@@ -726,11 +726,12 @@ class Cause(unittest.TestCase):
     def test_the_betweenness_of_a_graph_that_loses_a_tie_is_known(self):
         case = ROOT / "fuzz" / "cases" / "betweenness_weighted_strength--networkx--a9fc0937"
         edges = triage.weighted_edges((case / "edges.csv").read_text())
-        right = [100.0] * 140
-        read = [101.0] + right[1:]
-        for value, status in ((read, "known"), ([102.0] + right[1:], "unknown")):      # as the reading, and not
+        right = causes._strength_shares(causes.Case(140, edges, False, [], []), False)
+        read, moved = [right[0] + 1] + right[1:], [right[0] + 2] + right[1:]
+        # as the reading, and not; the other side by 1e-6 of itself wrong, and beside a tool's right one
+        for value, own, status in ((read, right, "known"), (moved, right, "unknown"), (read, [x * (1 + 1e-6) for x in right], "unknown")):
             st = committed("betweenness_weighted_strength",
-                           {"definition": right, "igraph": right, "networkx": value}, edges, 140,
+                           {"definition": own, "igraph": own, "networkx": value}, edges, 140,
                            {"betweenness_weighted_strength_as_networkx": {"definition": read}})
             self.assertEqual(set(st.values()), {status}, st)
 
@@ -757,8 +758,17 @@ class Cause(unittest.TestCase):
 
     def test_snas_last_iterate_is_known_and_no_other_vector(self):
         name = "eigenvector_sna--sna--5f8df88d"
-        perron = [0.585786437626905, 0.643594252905583, 0.266585470839345, 0.414213562373095]
-        last = [0.611809875, 0.611809875, 0.253419947, 0.432614921]
+        # A = 0 -> 1, 2; 1 -> 0, 3; 2 -> 3; 3 -> 1, of root r = 1.5538
+        a = np.zeros((4, 4))
+        for u, v in ((1, 3), (0, 2), (1, 0), (0, 1), (3, 1), (2, 3)):
+            a[u, v] = 1
+        w, x = np.linalg.eig(a)
+        x = abs(x[:, w.real.argmax()].real)
+        perron, x = (x / np.linalg.norm(x)).tolist(), np.ones(4)
+        for _ in range(100_000):
+            x = a @ x
+            x /= np.linalg.norm(x)
+        last = x.tolist()
         for tool, right, want in ((last, perron, "known"), ([0.5] * 4, perron, "unknown"),
                                   (perron[::-1], perron, "unknown"), (last, [0.5] * 4, "unknown")):
             with self.subTest(tool=tool, right=right):
@@ -1089,7 +1099,9 @@ class Cause(unittest.TestCase):
                 st = committed("cx_cbc", {"definition": [0.24002187524565347] * 12, tool: [wrong] * 12}, ring(12), 12)
                 self.assertEqual(set(st.values()), {"unknown"}, (tool, wrong))
             for wild in (-15.4, NAN):
-                st = committed("cx_cbc", {"definition": [0.24778108881921526] * 106, tool: [wild] * 106}, ring(106), 106)
+                right = causes._communicability_betweenness(causes.Case(106, ring(106), False, [], []))
+                self.assertAlmostEqual(right[0], 0.24778108881921526, 13)
+                st = committed("cx_cbc", {"definition": right, tool: [wild] * 106}, ring(106), 106)
                 self.assertEqual(set(st.values()), {"known"}, (tool, wild))
         # NetworkX measured 9.1e-14 and 1.2e-9 from the exact value
         self.assertTrue(9.1e-14 < triage.cmod.communicability_rounding(20, False, ring(20)) < 1e-7)

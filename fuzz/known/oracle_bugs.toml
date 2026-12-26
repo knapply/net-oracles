@@ -105,6 +105,7 @@ against = ["centiserve", "definition", "graphtool"]
 alone = ["centiserve", "graphtool"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
+cause = "other_is_communicability_betweenness"
 what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
@@ -116,6 +117,7 @@ against = ["definition", "graphtool", "networkx"]
 alone = ["graphtool", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
+cause = "other_is_communicability_betweenness"
 what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
@@ -126,6 +128,7 @@ group = "O9"
 against = ["centiserve", "definition", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
+cause = "other_is_communicability_betweenness"
 what = "Communicability betweenness from two matrix exponentials in double precision, which graph-tool takes from the eigenvectors of an undirected network, as documented: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential (F409; derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
@@ -603,6 +606,7 @@ group = "O30"
 against = ["definition", "graphtool"]
 outside = true
 within = {derived = "current_flow_digits"}
+cause = "other_is_current_flow"
 what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191); what every pair crosses, 1 in exact arithmetic, can come out above 1, the end of the range: 1.0000000126710955 at the centre of a star of six nodes with weights from 0.0016 to 1.2e5 (seed 472, s175_star)"
 
 [[key]]
@@ -613,6 +617,7 @@ group = "O30"
 against = ["definition", "networkx"]
 outside = true
 within = {derived = "current_flow_digits"}
+cause = "other_is_current_flow"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191); a node that carries nothing can come out a little below 0"
 
 [[key]]
@@ -622,6 +627,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "graphtool"]
 within = {derived = "current_flow_closeness_digits"}
+cause = "other_is_current_flow_closeness"
 what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
 [[key]]
@@ -631,6 +637,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "current_flow_closeness_digits"}
+cause = "other_is_current_flow_closeness"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
@@ -640,6 +647,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "sna"]
 within = {derived = "information_digits_of_a_tree"}
+cause = "other_is_information_centrality"
 what = "Weights over many orders of magnitude: NetworkX's double-precision inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191); where the condition number is too large for that bound, on a tree, no more than its ties let elimination lose (5e-6 of the value on a path of 66 nodes with weights from 2.8e-6 to 7.6e5)"
 
 [[key]]
@@ -649,6 +657,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "graphtool"]
 within = {derived = "resistance_digits"}
+cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
 [[key]]
@@ -658,6 +667,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "resistance_digits"}
+cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
@@ -667,6 +677,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "graphtool"]
 within = {derived = "effective_resistance_digits"}
+cause = "other_is_total_resistance"
 what = "Weights over many orders of magnitude: NetworkX's double-precision sum over the Laplacian eigenvalues loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
 [[key]]
@@ -676,6 +687,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "effective_resistance_digits"}
+cause = "other_is_total_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
@@ -685,6 +697,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "graphtool"]
 within = {derived = "second_order_digits"}
+cause = "other_is_second_order"
 what = "Weights over many orders of magnitude: NetworkX's double-precision solve loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
 # Found when scikit-network joined the fuzz lane; fuzz.md, O31.
@@ -696,6 +709,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "second_order_digits"}
+cause = "other_is_second_order"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
@@ -1214,6 +1228,7 @@ class = "oracle_bug"
 group = "O49"
 against = ["definition"]
 within = {derived = "trophic_digits"}
+cause = "other_is_trophic_levels"
 what = "Weights over many orders of magnitude: NetworkX inverts I - P in double precision, P the diet shares; where a group of nodes takes nearly everything from itself the matrix is close to singular (levels up to 5.7e8 on 131 nodes) and the levels are off by 1e-8 of their size"
 
 [[key]]
@@ -1223,6 +1238,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "graphtool"]
 within = {derived = "kemeny_digits"}
+cause = "other_is_kemeny"
 what = "Weights over many orders of magnitude: Kemeny's constant sums 1 / (1 - lambda) over the eigenvalues of the walk, and one within 1e-11 of 1 has lost the digits of the difference in double precision (F191)"
 
 [[key]]
@@ -1232,6 +1248,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "kemeny_grounded_digits"}
+cause = "other_is_kemeny"
 what = "Weights over many orders of magnitude: graph-tool takes Kemeny's constant as the difference of two sums over the inverse of the Laplacian without its first node, as documented; where that node hangs on light edges both are far larger than the constant and their digits are lost (F191; bound: fuzz/causes.py kemeny_grounded_digits)"
 
 [[key]]
@@ -1253,6 +1270,7 @@ class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "information_digits"}
+cause = "other_is_information_centrality"
 what = "Weights over many orders of magnitude: sna's double-precision inverse loses the digits the matrix's condition number takes, as NetworkX's does (F191)"
 
 # Both sides at fault, each by its own rounding (O9 above names one of them).

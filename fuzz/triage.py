@@ -59,7 +59,9 @@ explains, so that one that grows past the size recorded is no longer known:
     pairs      plus pairs * n^2 (a raw count of paths or flows, whose other side may be 0)
     cubes      plus cubes * n^3 (a sum over pairs of a resistance or a length, itself up to n)
     derived    in place of a size, a bound of fuzz/causes.py (DERIVED) on one side's error, computed
-               from the graph: the two values differ by twice it at most
+               from the graph: the two values differ by it at most, beside the pair's tolerance, and by
+               the bound of the other side where that is a tool with a key of the same group (other_room). The definition
+               oracle has its tolerance only
     weighted   true: abs, nodes, pairs and cubes are multiples of the largest |weight| of the graph (at least 1)
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"; without a size beside it, the numbers
@@ -275,7 +277,34 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
                                  "nothing holds the other side")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
+    for (entry, _tool), rs in out.items():
+        for r in rs:
+            r["others"] = {t: got for e, t in out if e == entry and t not in (ANY, _tool) and (got := beside(out, r, t))}
+            if one_sided(r):
+                r["alike"] = {t: sorted({x["within"]["derived"] for x in other if one_sided(x) and x["group"] == r["group"]})
+                              for (e, t), other in out.items() if e == entry and t not in (ANY, _tool)}
     return out
+
+
+def beside(known: dict, r: dict, other: str) -> list[dict]:
+    """The keys of the same defect (entry, group) that hold the other side, a tool, to a reading of its own."""
+    return [{k: x[k] for k in ("entry", "tool", "group", "same_as")} for x in known.get((r["entry"], other), [])
+            if x["group"] == r["group"] and x.get("same_as")] if r["tool"] != ANY else []
+
+
+def one_sided(r: dict) -> bool:
+    """Whether the key's `within` is a derived bound on the error of one side."""
+    return "derived" in (r.get("within") or {}) and r["within"]["derived"] not in cmod.APART
+
+
+def other_room(r: dict, other: str, bound) -> float:
+    """How far the side `other` may lie from the right value beside a side that a key with a `derived` bound blames:
+    nowhere but within its tolerance, unless a key of the same defect (entry, group) holds that tool to a bound too, or
+    the key is of any side. The definition oracle has its tolerance only. `bound`: a DERIVED name's value on the graph."""
+    if other == DEFINITION or not one_sided(r):
+        return 0.0
+    names = [r["within"]["derived"]] if r["tool"] == ANY else r.get("alike", {}).get(other, [])
+    return max((bound(x + cmod.WHOLE) for x in names), default=0.0)
 
 
 def cause_names(r: dict) -> list[str]:
@@ -1155,6 +1184,11 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
     memo, bounds = {} if memo is None else memo, {} if bounds is None else bounds
     sizes: dict[float, dict] = {}
 
+    def bound(name: str) -> float:
+        if graph and ("derived", name) not in bounds:
+            bounds["derived", name] = timed(f"bound {name}", cmod.derived, name, n, *graph())
+        return bounds["derived", name] if graph else 0.0
+
     def reasons(r: dict) -> bool:
         i = 0 if r["tool"] == ANY else names.index(r["tool"])
         t, o = (va, vb) if i == 0 else (vb, va)
@@ -1173,13 +1207,17 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         if graph is None:
             return False
         edges, directed = graph()
+        room = 0.0 if r["tool"] == ANY else other_room(r, names[1 - i], bound)
 
         def held_by(c):
-            k = (c, id(t), id(o), tol)
+            k = (c, id(t), id(o), tol, room)
             if k not in memo:
-                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol), t, o   # t, o: no id is reused
+                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol, room), t, o   # no id is reused
             return memo[k][0]
-        return all(map(held_by, cause_names(r)))
+
+        def reading_of_its_own():       # the other side is a tool with the same defect, and gives what its own key says
+            return equals is not None and any(equals(x, o) for x in r.get("others", {}).get(names[1 - i], ()))
+        return all(held_by(c) or c.startswith("other_is_") and reading_of_its_own() for c in cause_names(r))
 
     def near_reading(r: dict) -> bool:
         want = equals.named(r["reading"]) if equals is not None else None
@@ -1200,19 +1238,15 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         # a key of missing numbers alone names no size: beside them the numbers agree as any two values must
         bare = "derived" not in w and not any(k in w for k in SIZES)
-        rel = tol[0] if bare else float(w.get("rel", 0))
+        rel = tol[0] if bare or "derived" in w else float(w.get("rel", 0))
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
         d = sizes[rel]
         if d["shape"]:
             return bool(w.get("shape"))
         blamed = None if r["tool"] == ANY else names.index(r["tool"])
-        room = None
-        if "derived" in w:
-            k = ("derived", w["derived"])
-            if graph and k not in bounds:
-                bounds[k] = timed(f"bound {w['derived']}", cmod.derived, w["derived"], n, *graph())
-            room = bounds[k] if graph else 0.0
+        room = bound(w["derived"]) if "derived" in w else None
+        if room is not None:
             if any(d["nonfinite"]) and room < float("inf"):
                 return False        # rounding leaves every ratio a number there
         for i, odd in enumerate(d["nonfinite"]):
@@ -1220,7 +1254,9 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             if odd and w.get("nonfinite") not in ("any", side):
                 return False
         if room is not None:
-            return d["excess"] <= 2 * room      # each side within it
+            if blamed is None:      # each side but the definition may lie that far
+                return d["excess"] <= (room if w["derived"] in cmod.APART else sum(other_room(r, x, bound) for x in names)) + tol[1]
+            return d["excess"] <= room + other_room(r, names[1 - blamed], bound) + tol[1]
         if isinstance(w.get("abs"), list):
             return len(d["columns"]) == len(w["abs"]) and all(x <= y for x, y in zip(d["columns"], w["abs"]))
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]

@@ -125,7 +125,7 @@ class Divisions(unittest.TestCase):
 
     def test_the_spread_of_tied_runs(self):
         edges = saved("girvan_newman--networkx--3eca365a")
-        self.assertAlmostEqual(2 * causes.derived("tied_division_spread", 8, edges, False), 1 / 81, 9)
+        self.assertAlmostEqual(causes.derived("tied_division_spread", 8, edges, False), 1 / 81, 9)
         self.assertEqual(causes.derived("tied_division_spread", 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], False), 0)
         self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
         self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
@@ -200,7 +200,7 @@ class Vectors(unittest.TestCase):
     def test_a_cell_that_is_exactly_nothing(self):
         loops = [(0, 0, 0.000100845), (0, 0, 434944.0)]
         room = causes.derived("modularity_matrix_digits", 1, loops, False)
-        self.assertTrue(2.0 ** -34 < 2 * room < 1e-8, room)
+        self.assertTrue(2.0 ** -34 < room < 1e-8, room)
         self.assertTrue(math.isfinite(room))
         self.assertTrue(holds("modularity_in_doubles", 1, loops, [2.0 ** -34], [0.0]))
         self.assertFalse(holds("modularity_in_doubles", 1, loops, [1e-9], [0.0]))
@@ -269,10 +269,27 @@ class Bounds(unittest.TestCase):
         from fuzz.tests.test_triage import committed
         ring = [(i, (i + 1) % 32, 1.0) for i in range(32)]
         room = triage.cmod.communicability_rounding(32, False, ring)
-        self.assertTrue(0.08 < room < 0.09, room)               # a key allows it for either side
-        for off, want in ((1.98 * room, "known"), (2.02 * room, "unknown"), (-2.02 * room, "unknown")):
-            got = committed("cx_cbc", {"definition": [0.2437] * 32, "networkx": [0.2437 + off] * 32}, ring, 32)
-            self.assertEqual(set(got.values()), {want}, off)
+        self.assertTrue(0.08 < room < 0.09, room)               # a key allows it for the tool, once
+        right = causes._communicability_betweenness(causes.Case(32, ring, False, [], []))
+        for off, wrong, want in ((0.98 * room, 0, "known"), (1.02 * room, 0, "unknown"), (-1.02 * room, 0, "unknown"),
+                                 (0.5 * room, 1e-6, "unknown")):        # the definition has no share in it
+            got = committed("cx_cbc", {"definition": [x + wrong for x in right], "networkx": [x + off for x in right]}, ring, 32)
+            self.assertEqual(set(got.values()), {want}, (off, wrong))
+
+    def test_the_definition_is_held_where_no_bound_holds_a_tool(self):
+        """O9 on a path of 170 nodes: 1 / 169! is no number of double precision, and the value keeps its digits. A constant,
+        another normalization, two values exchanged or a NaN on the side of the definition is no rounding of the tool."""
+        from fuzz.tests.test_triage import committed
+        n, path = 170, [(i, i + 1, 1.0) for i in range(169)]
+        self.assertEqual(causes.communicability_rounding(n, False, path), math.inf)
+        right = causes._communicability_betweenness(causes.Case(n, path, False, [], []))
+        self.assertEqual((right[0], right[1]), (right[-1], right[-2]))
+        self.assertAlmostEqual(right[1], 2 * 168 / (169 * 168), 3)      # nearly every walk from node 0 or to it passes node 1
+        self.assertLess(right[0], 1e-2)
+        for wrong in (None, [math.fsum(right) / n] * n, [x * n / (n - 1) for x in right], [right[1], right[0], *right[2:]],
+                      [math.nan, *right[1:]]):
+            got = committed("cx_cbc", {"definition": wrong or right, "networkx": [0.3] * n}, path, n)
+            self.assertEqual(set(got.values()), {"unknown" if wrong else "known"})
 
     def test_the_current_of_loops_with_the_rounding_the_weights_leave(self):
         """s215_sbm of seed 20261231232: weights from 2.3e-5 to 2.5e5 and a loop of 30.5 at node 9. NetworkX is the exact

@@ -197,10 +197,10 @@ class Partitions(unittest.TestCase):
             self.assertFalse(explained(wrong, one, pairs), wrong)
         self.assertFalse(explained(one, [1, 0, -0.19, 1, -0.19, 0], pairs))          # igraph's has nothing below 0
         self.assertFalse(explained([1, 0, 1, 1, 1, 0], one, [*pairs, (0, 3, 1.0)]))  # one part has the eigenvalue alone
-        self.assertEqual(2 * causes.derived("leading_parts_spread", 6, pairs, True), 2)
+        self.assertEqual(causes.derived("leading_parts_spread", 6, pairs, True), 2)
         self.assertEqual(causes.derived("leading_parts_spread", 6, [*pairs, (0, 3, 1.0)], True), 0)
         # a loop counts twice: one node with a loop and a pair joined twice share 2; the pair's sum is twice the node's
-        self.assertEqual(2 * causes.derived("leading_parts_spread", 3, [(0, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)], True), 3)
+        self.assertEqual(causes.derived("leading_parts_spread", 3, [(0, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)], True), 3)
 
     def test_a_p_value_on_the_level(self):
         # node 1: weights 8 and 2 (p = 1/5 for the 8)

@@ -19,6 +19,8 @@ grossly wrong one, and asks fuzz/triage.py. No plant may be `known` through the 
     size               as far from the value as the key's own `within` allows (nine tenths of it, up or down, but
                        in the measure's range), where that is more than a rounding: a twentieth of the largest value, or of 1
     far, out           the far end of the measure's range; a value outside it (harness/value_ranges.tsv)
+    nan_one, mean, scaled, millionth, percent_one, exchanged   an error easily made (small_plants): one NaN; every number
+                       the mean of all, n / (n - 1) times itself, or 1e-6 of itself more; one number 1% more; two exchanged
     one, alone, drop, bogus   a partition into one group or into single nodes; a list one item short, or with a made-up one
 
 each with every side of the entry present and with the pair alone (nobody to ask). Where a key's tag is its
@@ -35,7 +37,11 @@ replaces, on the blamed tool's side, its defective value by
                                              of the largest value (at least 0.25), the first where the two sides agree,
                                              and the first where they differ
 
-and on the other side the right value by the same errors. The plants that a key still excuses there, by name, stand in
+    nan_one ... exchanged                    those easily made errors on top of the defect
+
+and on the other side the right value by the same errors. An easily made error below the tolerance of the pair is none.
+One of the blamed tool that is smaller than the `derived` bound of the key cannot be told from the tool's rounding and is
+counted apart, not listed; one of a tool on the other side that has the same defect is that tool's key's to refuse. The plants that a key still excuses there, by name, stand in
 fuzz/known/loose.tsv with the reason why the key cannot say more (`none` where no graph at hand shows the defect); no
 other may be excused, a line that excuses less is refused, and the number of lines (`loose_keys`) may only fall.
 
@@ -68,6 +74,8 @@ import collections
 import hashlib
 import json
 import math
+import multiprocessing
+import os
 import sys
 import tempfile
 import tomllib
@@ -96,6 +104,8 @@ FALSE_KEYS = (("leading_eigen", "igraph", "O28"), ("tree_minimal_branching", "ne
 LOOSE_KEYS = (("edge_betweenness_weighted_strength", "igraph", "O17"), ("cx_cfb", "networkx", "C6"))
 # what a manifest block declares of a difference
 DECLARED = ("differs_when", "differs_on", "pending_on", "expect", "reason", "witness")
+SMALL = ("nan_one", "mean", "scaled", "millionth", "percent_one", "exchanged")       # small_plants
+BENEATH = ":beneath"            # ends the name of a small plant that lies below the bound of its key
 TIGHT = ("cause", "gives", "other", "same_as")
 
 
@@ -127,7 +137,7 @@ def allowed(r: dict, g: "Graph", top: float, peak: float) -> float:
     w, n = r["within"], g.meta["n"]
     if "derived" in w:
         room = causes.derived(w["derived"], n, *g.edges())
-        return 2 * room if math.isfinite(room) else 0.0
+        return room if math.isfinite(room) else 0.0
     unit = max(1.0, top) if w.get("weighted") else 1.0
     most = w.get("abs", 0.0)            # a bound per column: the widest
     flat = max(most) if isinstance(most, list) else most
@@ -175,6 +185,33 @@ def moved(v: list, i: int, by: float, rng) -> list:
     return [*v[:i], (y, *r[1:]) if isinstance(r, tuple) else y, *v[i + 1:]]
 
 
+def small_plants(v: list, mode: str) -> list[tuple[str, list]]:
+    """(name, a value wrong by a mistake that is easily made and hard to see) for a side's value `v`: every number
+    n / (n - 1) times itself, n its length (another normalization), or 1e-6 of itself larger (single precision, an
+    iteration stopped early); the first number other than 0 1% larger; one NaN; the first two unequal numbers
+    exchanged; every number the mean of all. The numbers of a row that is a tuple count one by one."""
+    if mode not in ("values", "sorted", "ge", "le"):
+        return []
+    x = triage.flat(v)
+    fine = [i for i, y in enumerate(x) if math.isfinite(y)]
+    if not fine:
+        return []
+    n, at = len(v), next((i for i in fine if x[i]), None)
+    mean = math.fsum(x[i] for i in fine) / len(fine)
+    out = [("nan_one", {fine[0]: math.nan}), ("mean", {i: mean for i in fine})]
+    if at is not None:
+        out += [("scaled", {i: x[i] * n / max(n - 1, 1) for i in fine})] * (n > 1) + [
+            ("millionth", {i: x[i] * (1 + 1e-6) for i in fine}), ("percent_one", {at: 1.01 * x[at]})]
+    other = next((i for i in fine if x[i] != x[fine[0]]), None)
+    if other is not None:
+        out.append(("exchanged", {fine[0]: x[other], other: x[fine[0]]}))
+
+    def put(change):
+        numbers = iter([change.get(i, y) for i, y in enumerate(x)])
+        return mapped(v, lambda _y: next(numbers))
+    return [(k, w) for k, change in out if not same(w := put(change), v)]
+
+
 def named_by_first(v: list) -> list:
     first: dict = {}
     return [first.setdefault(x, i) for i, x in enumerate(v)]
@@ -198,6 +235,7 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
             got.append(("ones", mapped(base, lambda x: 1.0)))
         if side == "tool" and mode == "values":
             got += [("defect_reversed", own[::-1]), ("defect_neg", mapped(own, lambda x: -x))]
+        got += small_plants(own, mode)
         if mode == "values" and len(t) == len(o):
             step = 0.25 * max(1.0, max((abs(x) for x in triage.flat(o) if math.isfinite(x)), default=0.0))
             near = [i for i, (a, b) in enumerate(zip(t, o)) if same([a], [b]) or all(
@@ -208,7 +246,8 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
                 at = [i for i in at if triage.flat([own[i]]) and math.isfinite(triage.flat([own[i]])[0])]
                 if at:
                     got.append((name, moved(own, at[0], step, rng)))
-        out += [(side, k, w) for k, w in got if not near_to(w, o) and not near_to(w, t)]
+        fine = lambda k: same if k in SMALL else near_to       # noqa: E731    (an error below the tolerance: bites_defect)
+        out += [(side, k, w) for k, w in got if not fine(k)(w, o) and not fine(k)(w, t)]
     return out
 
 
@@ -238,10 +277,11 @@ def between_of(spec, g: Graph):
 def outcome(spec, g: Graph, sides: dict, a: str, b: str) -> tuple:
     """The triage's outcome of the pair a, b (in name order)."""
     between = between_of(spec, g)
+    mode = spec.get("compare", "values")
     return triage.pair_outcome(
         spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, sides[a], sides[b], g.name, g.tags, a, b, between,
         triage.cond_of(g.path, g.meta, spec, g.cache), lambda name: sides.get(name, g.named.get(name)),
-        rng=lambda: g.range(spec["entry"]))
+        rng=lambda: g.range(spec["entry"]), prove=triage.prover(g.path, g.meta, spec.get("params"), g.cache, sides, mode))
 
 
 def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list[dict]]:
@@ -264,6 +304,18 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
     return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
 
 
+def beneath(r: dict, g: Graph, o: str, was: list, w: list) -> bool:
+    """Whether a wrong value `w` of the blamed tool lies no farther from the one it had, `was`, than the bound that its key
+    computes for the tool's rounding, and for that of the other side `o` where it is a tool with the same defect: an error
+    that the instrument cannot tell from the rounding. It is counted apart (`beneath`)."""
+    if "derived" not in r["within"]:
+        return False
+    bound = lambda name: causes.derived(name, g.meta["n"], *g.edges())     # noqa: E731
+    room = bound(r["within"]["derived"]) + triage.other_room(r, o, bound)
+    x, y = triage.flat(was), triage.flat(w)
+    return math.isfinite(room) and len(x) == len(y) and all(p == q or abs(p - q) <= room for p, q in zip(x, y))
+
+
 def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[int, list[str]]:
     """(how many plants on this graph made the pair differ, the ones the key alone explained)."""
     known = {(r["entry"], r["tool"]): [r]}
@@ -271,15 +323,18 @@ def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[i
     top = triage.top_weight(g.path, g.meta, g.cache)
     for side, who in ((x, "tool"), (o, "other")):
         peak = max((abs(y) for y in triage.flat(sides[side]) if math.isfinite(y)), default=0.0)
-        for name, w in plants(sides[side], spec.get("compare", "values"), g.range(r["entry"]),
-                              allowed(r, g, top, peak)):
+        mode = spec.get("compare", "values")
+        for name, w in plants(sides[side], mode, g.range(r["entry"]), allowed(r, g, top, peak)) + small_plants(sides[side], mode):
+            if name in SMALL and outcome(spec, g, {side: w, o if side == x else x: sides[side]}, *sorted((x, o)))[0] == "agree":
+                continue        # below the tolerance of the pair: no error
             for left, how in ((sides, "all"), ({x: sides[x], o: sides[o]}, "pair")):
                 if how == "pair" and len(sides) == 2:
                     continue
                 status, recs = judge(known, spec, g, {**left, side: w}, x, o)
                 n += status in ("known", "unknown", "changed")
                 if status == "known" and recs:
-                    bad.append(f"{who}:{name}:{how}")
+                    hid = name in SMALL and who == "tool" and beneath(r, g, o, sides[side], w)
+                    bad.append(f"{who}:{name}:{how}" + BENEATH * hid)
     return n, bad
 
 
@@ -300,13 +355,18 @@ def bites_defect(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> 
     known, spec = {(r["entry"], r["tool"]): [r]}, undeclared(spec, x, o)
     n, bad = 0, []
     for who, name, w in defect_plants(sides[x], sides[o], spec.get("compare", "values"), g.range(r["entry"])):
+        if name in SMALL and outcome(spec, g, {x: w, o: sides[x]} if who == "tool" else {x: w, o: sides[o]}, *sorted((x, o)))[0] == "agree":
+            continue            # below the tolerance of the pair, or within what its conditioned bound leaves open: no error
+        if name in SMALL and who == "other" and r["tool"] != triage.ANY and r.get("alike", {}).get(o):
+            continue            # a tool with the same defect: its own key says what it may be off, against the definition
         for left, how in ((sides, "all"), ({x: sides[x], o: sides[o]}, "pair")):
             if how == "pair" and len(sides) == 2:
                 continue
             status, recs = judge(known, spec, g, {**left, x if who == "tool" else o: w}, x, o)
             n += status in ("known", "unknown", "changed")
             if status == "known" and recs:
-                bad.append(f"{who}:{name}:{how}")
+                hid = name in SMALL and who == "tool" and beneath(r, g, o, sides[x], w)
+                bad.append(f"{who}:{name}:{how}" + BENEATH * hid)
     return n, bad
 
 
@@ -497,11 +557,51 @@ def meets(r: dict, g: Graph, x: str, o: str) -> bool:
         r["tool"] == x and o in r.get("against", (o,)))
 
 
-def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list[dict]:
+def survey_of(rs: list[dict], manifest: dict, teeth: dict, graphs: dict, part: str) -> list[dict]:
+    """The rows of survey for the keys of one entry and tool."""
+    out = []
+    for name_of, r in numbered(rs):
+        spec = manifest.get(r["entry"], {})
+        row = {"key": key_id(r), "graphs": 0, "plants": 0, "explained": [], "beneath": [], "stale": [], "bare": [name_of]}
+        out.append(row)
+        for name, x, o in teeth.get(part, {}).get(key_id(r), []):
+            st = {k: decode(v) for k, v in teeth["values"][name][r["entry"]].items()}
+            g = graphs[name]
+            g.named = {k: v for k, v in st.items() if "/" in k}
+            sides = {k: v for k, v in st.items() if k in spec.get("oracles", {})
+                     and not triage.undefined(spec["oracles"][k] or {}, name, g.tags)}
+            if x not in sides or o not in sides:
+                continue            # declared undefined since
+            if not meets(r, g, x, o):
+                if part == "defects":
+                    row["stale"].append(f"{name}:{x}/{o}")
+                continue
+            if part == "defects" and not shows(r, spec, g, sides, x, o):
+                row["stale"].append(f"{name}:{x}/{o}")
+                continue
+            n, bad = (bites if part == "keys" else bites_defect)(r, spec, g, sides, x, o)
+            row["graphs"] += n > 0
+            row["plants"] += n
+            row["explained"] += [f"{name}:{b}" for b in bad if not b.endswith(BENEATH)]
+            row["beneath"] += [f"{name}:{b}" for b in bad if b.endswith(BENEATH)]
+            row["bare"] = [] if row["plants"] else row["bare"]
+    return out
+
+
+_ASKED: tuple = ()              # what the processes of survey work on, set before they start
+
+
+def _survey_part(i: int) -> list[dict]:
+    known, *rest = _ASKED
+    return survey_of(known[i], *rest)
+
+
+def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys", jobs: int = 0) -> list[dict]:
     """One row per entry, tool and group: the graphs of its keys, how many plants made a pair differ, and the ones a key
     explained. `part`: the graphs without its cause (keys), or those that show its disagreement (defects; `stale` where
-    one no longer does). `bare`: the keys (numbered) that none of the graphs says anything about."""
-    out = []
+    one no longer does). `bare`: the keys (numbered) that none of the graphs says anything about. In `jobs` processes (as
+    many as cores)."""
+    global _ASKED
     with tempfile.TemporaryDirectory() as tmp:
         graphs = {}
         for name, rec in teeth["graphs"].items():
@@ -510,36 +610,19 @@ def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list
             (d / "meta.json").write_text(json.dumps(rec["meta"]))
             (d / "edges.csv").write_text("\n".join(rec["edges"]) + "\n")
             graphs[name] = Graph(d, name)
-        for rs in known.values():
-            for name_of, r in numbered(rs):
-                spec = manifest.get(r["entry"], {})
-                row = {"key": key_id(r), "graphs": 0, "plants": 0, "explained": [], "stale": [], "bare": [name_of]}
-                out.append(row)
-                for name, x, o in teeth.get(part, {}).get(key_id(r), []):
-                    st = {k: decode(v) for k, v in teeth["values"][name][r["entry"]].items()}
-                    g = graphs[name]
-                    g.named = {k: v for k, v in st.items() if "/" in k}
-                    sides = {k: v for k, v in st.items() if k in spec.get("oracles", {})
-                             and not triage.undefined(spec["oracles"][k] or {}, name, g.tags)}
-                    if x not in sides or o not in sides:
-                        continue            # declared undefined since
-                    if not meets(r, g, x, o):
-                        if part == "defects":
-                            row["stale"].append(f"{name}:{x}/{o}")
-                        continue
-                    if part == "defects" and not shows(r, spec, g, sides, x, o):
-                        row["stale"].append(f"{name}:{x}/{o}")
-                        continue
-                    n, bad = (bites if part == "keys" else bites_defect)(r, spec, g, sides, x, o)
-                    row["graphs"] += n > 0
-                    row["plants"] += n
-                    row["explained"] += [f"{name}:{b}" for b in bad]
-                    row["bare"] = [] if row["plants"] else row["bare"]
+        _ASKED = (list(known.values()), manifest, teeth, graphs, part)
+        jobs = min(jobs or len(os.sched_getaffinity(0)), len(known))
+        if jobs > 1 and len(known) > 8:
+            with multiprocessing.get_context("fork").Pool(jobs) as pool:
+                got = pool.map(_survey_part, range(len(known)), chunksize=1)
+        else:
+            got = [_survey_part(i) for i in range(len(known))]
+        out = [r for rows in got for r in rows]
     merged: dict = {}               # keys that share entry, tool and group explain their graphs between them
     for r in out:
         if r["key"] in merged:
             m = merged[r["key"]]
-            merged[r["key"]] = {"key": r["key"], **{k: m[k] + r[k] for k in ("graphs", "plants", "explained", "bare")},
+            merged[r["key"]] = {"key": r["key"], **{k: m[k] + r[k] for k in ("graphs", "plants", "explained", "beneath", "bare")},
                                 "stale": [x for x in m["stale"] if x in r["stale"]]}
         else:
             merged[r["key"]] = r
@@ -712,12 +795,13 @@ def main(argv=None) -> int:
     more = [r["key"] for r in survey(loosened(known, LOOSE_KEYS), manifest, teeth, "defects") if r["explained"]]
     for k in sorted({"/".join(k) for k in LOOSE_KEYS} - set(more)):
         bad.append(f"plant: {k} without its cause was not flagged where its defect is at work")
+    low = [f"{x}:{r['key']}" for r in rows + at_work for x in r["beneath"]]
     for p in bad:
         print(p)
     print(f"{len(rows)} known keys, {sum(r['plants'] for r in rows)} planted errors, "
           f"{len(triage.table(LIST, COLS))} listed without teeth; {sum(r['plants'] for r in at_work)} more where the defects are "
           f"at work, {len(triage.table(LOOSE, LOOSE_COLS))} keys listed loose; {sum(map(len, tools.values()))} tools stood in for; plants {len(FALSE_KEYS) + len(LOOSE_KEYS)}, "
-          f"flagged {len(flagged) + len(more)}, "
+          f"flagged {len(flagged) + len(more)}; {len(low)} small errors of a tool lie below the bound of its key ({len({x.split(':')[0] for x in low})} graphs), "
           f"{len(bad)} problems")
     return 1 if bad else 0
 
