@@ -624,20 +624,21 @@ nxs_fw_tree_dist:
   oracles:
     definition:
       call: "plain Floyd-Warshall"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        The one arc of bea_use71 below 0 lies on no negative cycle, so distances exist there, but
-        the entry takes no negative length. senate_month: a negative edge of an undirected network
-        is a negative cycle, and there is no distance.
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. The arc of -156 of bea_use71 lies on
+        no such cycle, and every distance there is defined.
     networkx:
       call: "nx.floyd_warshall_tree(G): finite distances, sorted"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
-        undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
-        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected'). On
-        bea_use71 the one negative length lies on no negative cycle; the entry takes none (see the
-        definition).
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. NetworkX raises NetworkXUnbounded
+        there ('Negative cycle detected'). The arc of -156 of bea_use71 lies on no such cycle, and
+        every distance there is defined.
 
 nxs_fw_tree_pred:
   params: {fn: nxs_fw_tree, part: pred, negative: false}
@@ -666,16 +667,21 @@ nxs_fw_tree_valid:
   oracles:
     definition:
       call: "one 1 per reachable pair of distinct nodes (checked against plain Floyd-Warshall)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        The one arc of bea_use71 below 0 lies on no negative cycle, so distances exist there, but
-        the entry takes no negative length. senate_month: a negative edge of an undirected network
-        is a negative cycle, and there is no distance.
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. The arc of -156 of bea_use71 lies on
+        no such cycle, and every distance there is defined.
     networkx:
       call: "per reachable pair of distinct nodes, 1 when the predecessors of nx.floyd_warshall_tree(G) lead from the target back to the source along arcs summing to its distance: the definition's check applied to NetworkX's tree"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        As for the definition.
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. NetworkX raises NetworkXUnbounded
+        there ('Negative cycle detected'). The arc of -156 of bea_use71 lies on no such cycle, and
+        every distance there is defined.
 
 nxs_fw_tree_dist_negative:
   params: {fn: nxs_fw_tree, part: dist, negative: true}

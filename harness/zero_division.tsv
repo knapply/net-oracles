@@ -65,3 +65,4 @@ site	temporal.closeness	i == j -> 0	the distance of a node to itself
 site	topography.centralization	r < n - 1 or n < 2 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
 site	topography.closeness	r < n - 1 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
 site	traversal_b.compute	p is None -> 0	a network in several parts has no spanning tree: a count of 0
+site	resilience.every_set	measure == 'distance_fragmentation' 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0

@@ -1460,7 +1460,6 @@ items = [
   "cx_cfc_weighted/networkx: differs_when: + one_node",
   "cx_ebc_sampled/networkx: differs_when: + one_node",
   "cx_ebc_subset_nx/networkx: differs_when: + directed, undirected",
-  "cx_ebc_subset_nx_weighted/definition: undefined_when: + negative_weights",
   "cx_ebc_subset_nx_weighted/networkx: differs_when: + directed, undirected",
   "cx_ecfb/networkx: undefined_when: + one_node, two_nodes",
   "cx_ecfb_subset/networkx: undefined_when: + one_node, two_nodes",
@@ -2128,7 +2127,6 @@ items = [
   "nxs_euler_circuit/definition: undefined_when: + disconnected, null_graph",
   "nxs_from_prufer/networkx: undefined_when: + edgeless, one_node",
   "nxs_from_prufer_edges/networkx: undefined_when: + edgeless, one_node",
-  "nxs_fw_tree_dist/networkx: undefined_when: + negative_weights",
   "nxs_recursive_cycles/definition: undefined_on: + gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 6 more (53e402c3ed)",
   "nxs_recursive_cycles/networkx: undefined_on: + gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 6 more (53e402c3ed)",
   "nxs_recursive_cycles_set/definition: undefined_on: + gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 6 more (53e402c3ed)",
@@ -2491,4 +2489,35 @@ from = "item"
 why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
 items = [
   "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
+]
+
+[[loosened]]
+from = "item"
+why = "A tag computed from the network: with the weights as lengths a walk can go round a cycle of negative length, and then no path is shortest and there is no distance. It takes the place of negative_weights, which left out every network with a length below 0, also those where all distances exist (bea_use71), so more is answered than before. On state_migration the shortest paths over arcs of length 0 are finitely many and more than can be listed; the tag zero_weights, which covered that network and every other one with a length of 0, is gone from these two definitions."
+items = [
+  "betweenness_weighted/definition: undefined_when: + negative_cycle",
+  "cx_bc_all_distinct_weighted/definition: undefined_when: + negative_cycle",
+  "cx_bc_sampled_weighted/definition: undefined_when: + negative_cycle",
+  "cx_bc_subset_nx_weighted/definition: undefined_when: + negative_cycle",
+  "cx_ebc_subset_nx_weighted/definition: undefined_when: + negative_cycle",
+  "cx_load_weighted_definition/definition: undefined_when: + negative_cycle",
+  "cx_percolation_weighted/definition: undefined_when: + negative_cycle",
+  "edge_betweenness_weighted/definition: undefined_when: + negative_cycle",
+  "group_betweenness_weighted/definition: undefined_on: + real_small_state_migration",
+  "group_betweenness_weighted/definition: undefined_when: + negative_cycle",
+  "kpp_distance_fragmentation_single_weighted/definition: undefined_when: + negative_cycle",
+  "kpp_distance_reach_single_weighted/definition: undefined_when: + negative_cycle",
+  "nxo_prominent_value_options/definition: undefined_on: + real_small_state_migration",
+  "nxo_prominent_value_options/definition: undefined_when: + negative_cycle",
+  "nxs_fw_tree_dist/definition: undefined_when: + negative_cycle",
+  "nxs_fw_tree_dist/networkx: undefined_when: + negative_cycle",
+  "nxs_fw_tree_valid/definition: undefined_when: + negative_cycle",
+  "nxs_fw_tree_valid/networkx: undefined_when: + negative_cycle",
+]
+
+[[loosened]]
+from = "item"
+why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
+items = [
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (3df0ba98a8)",
 ]

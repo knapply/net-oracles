@@ -71,16 +71,12 @@ kpp_distance_fragmentation_single_weighted:
   oracles:
     definition:
       call: "eq. 9 with weights as path lengths (Floyd-Warshall in exact arithmetic)"
-      undefined_when: [zero_weights, negative_weights]
-      undefined_on: [real_small_activsg200]
+      undefined_when: [zero_weights, negative_cycle]
       undefined_reason: >-
-        Weights are path lengths: a negative length leaves shortest paths
-        undefined, and a length of 0 puts two nodes at distance 0, whose
-        reciprocal is not finite. activsg200: 200 nodes. The measure removes each
-        node in turn and recomputes all distances by Floyd-Warshall in exact rational
-        arithmetic (200 runs of 8 million additions on fractions with growing
-        denominators); it did not finish within 300 s in a measured run, so it is not
-        computed here.
+        A length of 0 puts two nodes at distance 0, whose reciprocal is not finite (tag
+        zero_weights). The tag negative_cycle is computed from the network: a walk can go round a
+        cycle of negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance.
     keyplayer:
       call: "1 - (1 - keyplayer::fragment(weighted adjacency, of parallel edges the shortest, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)"
       undefined_when: [directed, edgeless, negative_weights]
@@ -146,11 +142,12 @@ kpp_distance_reach_single_weighted:
   oracles:
     definition:
       call: "eq. 14 with weights as path lengths"
-      undefined_when: [zero_weights, negative_weights]
+      undefined_when: [zero_weights, negative_cycle]
       undefined_reason: >-
-        Weights are path lengths: a negative length leaves shortest paths
-        undefined, and a length of 0 puts two nodes at distance 0, whose
-        reciprocal is not finite.
+        A length of 0 puts two nodes at distance 0, whose reciprocal is not finite (tag
+        zero_weights). The tag negative_cycle is computed from the network: a walk can go round a
+        cycle of negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance.
     keyplayer:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix (of parallel edges the shortest) with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)"
       undefined_when: [edgeless, negative_weights]
@@ -191,20 +188,12 @@ kpp_fragmentation_optimum_k2:
   oracles:
     definition:
       call: "maximum of F(G - S) over every pair S; no value where fewer than two nodes are left (0 / 0)"
-      undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
-                     real_weights_dir, real_weights_und, real_small_activsg200,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration]
-      undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     sna:
       call: "the largest 1 - sna::gden(sna::reachability(m[-S, -S])) over every pair S"
-      undefined_on: [gnp_dir_sparse, gnp_und_sparse, les_miserables, real_small_activsg200,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration, real_weights_dir,
-                     real_weights_und, weighted_dir, weighted_und]
-      undefined_reason: Run where the definition oracle runs (networks of at most 40 nodes).
+      undefined_on: [real_small_activsg200, real_small_senate_month]
+      undefined_reason: >-
+        The search over every pair was left out on activsg200 (19,900 pairs) and senate_month (8,385
+        pairs): about 10 ms a pair, more than the time of a cell.
 
 kpp_distance_fragmentation_optimum_k2:
   non_numbers: [nan]
@@ -214,12 +203,6 @@ kpp_distance_fragmentation_optimum_k2:
   oracles:
     definition:
       call: "maximum of DF(G - S) over every pair S; no value where fewer than two nodes are left (0 / 0)"
-      undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
-                     real_weights_dir, real_weights_und, real_small_activsg200,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration]
-      undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     keyplayer:
       call: "maximum over every pair S of keyplayer::fragment(adjacency, S, binary = TRUE)"
       undefined_on: [single_node, real_small_activsg200, real_small_senate_month]
@@ -268,12 +251,6 @@ kpp_m_reach_optimum_k3:
   oracles:
     definition:
       call: "maximum over every set of three nodes of the number of non-members adjacent to the set; no value where there is no such set"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure
-        is an exhaustive search (its cost grows exponentially or with a high power of the
-        size), and it did not finish within 90 s in a measured run on these networks, so it
-        is not computed here.
     keyplayer:
       call: "maximum over every set S of three nodes of keyplayer::kpcent(adjacency, S, 'mreach.degree', M = 1, method = 'min', binary = TRUE, cmode = 'outdegree')"
       undefined_on: [pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
@@ -460,11 +437,18 @@ group_betweenness_weighted:
   oracles:
     definition:
       call: "as group_betweenness_raw with weights as path lengths, in exact arithmetic"
-      undefined_when: [zero_weights, negative_weights]
+      undefined_when: [negative_cycle]
+      undefined_on: [real_small_state_migration]
       undefined_reason: >-
-        Weights are path lengths: a negative length leaves shortest paths
-        undefined, and with a length of 0 a shortest path can be lengthened by
-        a cycle of length 0, so shortest paths cannot be counted.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       call: "nx.group_betweenness_centrality(G, C, normalized = False, weight = 'weight')"
       differs_when: [multi_edges, fractional_weights]
@@ -476,9 +460,12 @@ group_betweenness_weighted:
         F001). The definition oracle counts in exact arithmetic.
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
-        Weights are path lengths, as the definition says: with a length of 0 the shortest paths
-        cannot be counted (bea_use71 has 118 such edges, senate_month 70, state_migration 254), and
-        with a negative one there may be none.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"). It counts the paths by products of the counts of their parts, which with lengths of
+        0 count walks, and its search, Dijkstra's, needs lengths of 0 or more: on bea_use71 (one arc
+        of -156, 118 of length 0), where the definition has 1696.09, it gives -1654462.84 (measured,
+        NetworkX 3.7). On senate_month and state_migration the definition writes no value (see
+        there).
 
 flow_betweenness:
   params: {fn: flow_betweenness, scale: raw}

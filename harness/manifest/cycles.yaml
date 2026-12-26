@@ -61,11 +61,6 @@ cyc_min_basis_weights:
   oracles:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking (every edge of the multigraph counted)"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
-        (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
-        not finish within 90 s in a measured run, so it is not computed here.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G)"
       expect: [{same_as: definition/cyc_min_basis_weights_as_networkx}]

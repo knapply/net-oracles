@@ -76,13 +76,10 @@ bcapprox_all_weighted:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        lengths must be positive: with negative weights no shortest path need exist, and NetworkX's
-        path counts at zero weights follow another convention than igraph's. bea_use71,
-        senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths
-        (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight
-        vector must be positive'): zero-length arcs make the number of shortest paths between two
-        nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has
-        118, senate_month has 70, state_migration has 254 zero-weight edges).
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"): bea_use71 and senate_month have weights below 0, and state_migration and both of
+        these have weights of 0. igraph, the other side, refuses all three ('Weight vector must be
+        positive').
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
       reason: >-
@@ -92,7 +89,8 @@ bcapprox_all_weighted:
       call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
       undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
-        lengths must be positive: with negative weights no shortest path need exist
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive').
 
 bcapprox_mean:
   params: {fn: betweenness_approx, stat: mean}
