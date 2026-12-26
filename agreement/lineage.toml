@@ -252,7 +252,7 @@ area = "traversal"
 lineage = "networkx"
 what = "order"
 entries = ["trav_bfs_edges", "trav_bfs_layers", "trav_bfs_labeled", "trav_dfs_events", "trav_beam",
-    "trav_edge_bfs", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
+    "trav_edge_bfs", "trav_edge_bfs_source", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
     "trav_edge_bfs_ignore", "trav_edge_dfs_ignore", "ord_dijkstra_unit", "ord_dijkstra_weighted",
     "ord_dijkstra_preds", "ord_bfs_preds", "ord_bellman_ford", "ord_bidir_bfs",
     "ord_bidir_dijkstra", "ord_astar"]
@@ -333,7 +333,7 @@ entries = ["wl_hash", "wl_hash_iter5_digest8", "wl_hash_node_labels", "wl_hash_e
     "wl_hash_both_labels", "wl_subgraph", "wl_subgraph_initial", "wl_subgraph_node_labels",
     "wl_subgraph_edge_labels"]
 why = "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers"
-corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
 
 [[restated]]
 area = "graph_matrices"
@@ -604,7 +604,7 @@ area = "traversal_b"
 lineage = "networkx"
 what = "convention"
 entries = ["gb_dedensify"]
-why = "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges"
+why = "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone"
 corroborated_by = "a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
 
 [[restated]]

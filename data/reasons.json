@@ -21941,16 +21941,32 @@
  {
   "measure": "gb_dedensify",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F432: K3,3 goes from 9 edges to 12, K3,4 from 12 to 14, K4,4 stays at 16; both compressors of K3,3 are joined to all six nodes, so the two sides can no longer be told apart",
+  "expected": "F432: no compressor on K3,3, or one (3 + 3 = 6 edges for 9). The documentation says: \"Dedensification will only add a compressor node when doing so will reduce the total number of edges in the given graph.\"",
+  "findings": [
+   "F432"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "gb_isolates",
@@ -36328,16 +36344,32 @@
  {
   "measure": "trav_edge_bfs",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F431: (0, 3), (1, 2), (2, 3) on the path 0 - 3 - 2 - 1: the edge 1 - 2 comes before the edge 3 - 2 that leads to it, and is walked from its far end",
+  "expected": "F431: (0, 3), (3, 2), (2, 1), as from the source 0. The documentation says: \"If None, then a source is chosen arbitrarily and repeatedly until all edges from each node in the graph are searched\", which edge_dfs does.",
+  "findings": [
+   "F431"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "trav_edge_dfs",

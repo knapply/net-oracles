@@ -437,7 +437,7 @@ gb_chain_count,networkx,not-judged,20,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
 gb_cycle_count,ergm,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_cycle_count,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_d_separated,networkx,checked-agrees,13,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
-gb_dedensify,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
+gb_dedensify,networkx,checked-defect,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
 gb_disjoint_paths,networkx,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_disjoint_paths,pyigraph,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_is_eulerian,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -966,7 +966,7 @@ trav_bfs_layers,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 trav_bfs_layers,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
 trav_dfs_events,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 trav_dfs_events,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
-trav_edge_bfs,networkx,not-judged,0,0,0,0,0,0,0,0,4,0,65,0,0,0,0,0
+trav_edge_bfs,networkx,checked-defect,0,0,0,0,0,0,0,0,4,0,65,0,0,0,0,0
 trav_edge_dfs,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 trav_edge_dfs,networkx,not-judged,0,0,0,0,0,0,0,0,4,0,65,0,0,0,0,0
 tree_iso,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

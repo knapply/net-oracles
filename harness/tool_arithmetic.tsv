@@ -503,6 +503,7 @@ rustworkx_oracle.py	x /= x.max()	input	-	largest eigenvalue of the ties, for the
 rustworkx_oracle.py	x = y + 0.1 * high * x	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
 rustworkx_oracle.py	y = np.bincount(a, weights=c * x[b], minlength=len(nodes))	input	-	size, count or bound
 similarity_networkx_oracle.py	r = nx.panther_similarity(g, src, k=len(kept) - 1, eps=float(e["eps"]),	input	-	tolerance or guard
+similarity_networkx_oracle.py	others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges])),	input	-	numbering of nodes, edges or pairs
 sknetwork_oracle.py	a = a.maximum(a.T)	input	-	input, numbering or bound: no answer is changed
 sknetwork_oracle.py	a = sparse.csr_matrix(a.maximum(a.T))	input	-	input, numbering or bound: no answer is changed
 sknetwork_oracle.py	dense = np.eye(n) - h[:, None] * a.toarray() * h[None, :]	input	-	input, numbering or bound: no answer is changed

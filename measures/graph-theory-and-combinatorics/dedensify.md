@@ -30,7 +30,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_dedensify">Dedensify</a></td><td><code>gb_dedensify</code></td><td>1</td><td>The number of compressor nodes (groups) created for a degree threshold.</td></tr><tr><td><a href="#gb_quotient_internal">Quotient internal</a></td><td><code>gb_quotient_internal</code></td><td>1</td><td>The number of edges inside each block of a quotient graph.</td></tr><tr><td><a href="#gb_snap_groups">Snap groups</a></td><td><code>gb_snap_groups</code></td><td>1</td><td>The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_dedensify">Dedensify</a></td><td><code>gb_dedensify</code></td><td>1</td><td>The number of compressor nodes (groups) created for a degree threshold. The paper gives no count and no other tool computes one, so the number has one source, NetworkX; it describes directed networks, and on an undirected one the function can add edges (finding F432).</td></tr><tr><td><a href="#gb_quotient_internal">Quotient internal</a></td><td><code>gb_quotient_internal</code></td><td>1</td><td>The number of edges inside each block of a quotient graph.</td></tr><tr><td><a href="#gb_snap_groups">Snap groups</a></td><td><code>gb_snap_groups</code></td><td>1</td><td>The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -51,11 +51,11 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
-<p><strong>Definition.</strong> The number of compressor nodes (groups) created for a degree threshold.</p>
+<p><strong>Definition.</strong> The number of compressor nodes (groups) created for a degree threshold. The paper gives no count and no other tool computes one, so the number has one source, NetworkX; it describes directed networks, and on an undirected one the function can add edges (finding F432).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gb_dedensify-networkx">details</a></td><td><code>dedensify</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432). <a href="#why-gb_dedensify-networkx">details</a></td><td><code>dedensify</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
 <ul>
@@ -65,7 +65,7 @@ Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gb_dedensify-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
+- <a id="why-gb_dedensify-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F432](../../findings.html#f432). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -76,6 +76,10 @@ Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>gb_dedensify</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_b_networkx_oracle.py">traversal_b_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/gb_dedensify.csv">karate</a></td></tr></tbody></table></div>
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f432">F432</a></td><td>NetworkX</td><td>defect</td><td>dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

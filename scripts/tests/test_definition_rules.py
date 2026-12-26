@@ -273,6 +273,57 @@ class NothingToDivide(Base):
         self.same(value(NX, "cx_cfc", net([], 1)), [NAN])
         self.same(value(NX, "cx_load", two), [0, 0])
 
+    def test_the_estimate_is_held_to_the_exact_current(self):
+        """On a tree the current takes the one path, so a node's value is the share of the pairs it separates: on the path
+        of 5, 3 and 4 of 6. A wrong estimate (another scale, the neighbour's value) is off by more than the 0.05 allowed."""
+        spec = common.load_area(NX)["cx_cfb_approx_exact"]
+        path = net([(i, i + 1, 1) for i in range(4)], 5)
+        exact = flat(value(NX, "cx_cfb_approx_exact", path))
+        self.same(exact, [0, 1 / 2, 2 / 3, 1 / 2, 0])
+        self.same(value(NX, "cx_cfb_approx_exact", net([(0, 1, 1)], 2)), [NAN] * 2)
+        within = spec["oracles"]["networkx"]["tolerance"]["abs"]
+
+        def passes(estimate):
+            return all(abs(a - b) <= within for a, b in zip(estimate, exact))
+        self.assertTrue(passes([0, 0.46, 0.7, 0.54, 0]))
+        for wrong in ([0] * 5, [x / 2 for x in exact], [x + 0.06 for x in exact], exact[1:] + exact[:1]):
+            self.assertFalse(passes(wrong))
+
+    def test_equal_hashes_are_equal_colours(self):
+        """Two triangles and a ring of 6, its double cover, have the same colours: every node has two neighbours. The triangle
+        with its first edge replaced by one it has already is a path. A hash of the edges as numbered, or one that tells the
+        double cover apart, gives another row, and so does one round too few, on a path of 7."""
+        import networkx as nx
+        tri = net([(0, 1, 1), (1, 2, 1), (0, 2, 1)], 3)
+        self.same(value("similarity", "wl_hash_equal", tri), [1, 0, 1])
+        # the path 0-1-2-3 without 0-1 and with 0-3 is a path again
+        self.same(value("similarity", "wl_hash_equal", net([(0, 1, 1), (1, 2, 1), (2, 3, 1)], 4)), [1, 1, 1])
+        # a loop at one end of a tie counts twice in the degree; doubled it is a tie, and the degrees differ
+        self.same(value("similarity", "wl_hash_equal", net([(0, 0, 1), (0, 1, 1)], 2)), [1, 0, 0])
+        import similarity_networkx_oracle as tool
+        spec = common.load_area("similarity")["wl_hash_equal"]["params"]
+        right = nx.weisfeiler_lehman_graph_hash
+        nets = [common.load_fixture(f) for f in common.fixture_names()]
+        want = [flat(value("similarity", "wl_hash_equal", fx)) if fx.n else None for fx in nets]
+
+        def caught(wrong):
+            nx.weisfeiler_lehman_graph_hash = wrong
+            try:
+                return sum(fx.n > 0 and flat(tool.compute(fx, spec)) != w for fx, w in zip(nets, want))
+            finally:
+                nx.weisfeiler_lehman_graph_hash = right
+        self.assertEqual(caught(right), 0)
+        self.assertGreater(caught(lambda g, iterations: right(g, iterations=1)), 0)           # nothing refined
+        self.assertGreater(caught(lambda g, iterations: str(sorted(g.edges()))), 0)           # the numbering hashed
+        self.assertGreater(caught(lambda g, iterations: str(nx.number_connected_components(g.to_undirected()))), 0)
+        self.assertGreater(caught(lambda g, iterations: right(g.to_undirected(), iterations=iterations)), 0)
+        # one round too few: no small network of the harness shows it, this path of 7 against a triangle and a path of 4 does
+        tree = net([(0, 2, 1), (0, 1, 1), (1, 6, 1), (2, 4, 1), (3, 5, 1), (4, 5, 1)], 7)
+        nets, want = [tree], [flat(value("similarity", "wl_hash_equal", tree))]
+        self.same(want[0], [1, 0, 1])
+        self.assertEqual(caught(right), 0)
+        self.assertEqual(caught(lambda g, iterations: right(g, iterations=iterations - 1)), 1)
+
     def test_closeness_of_a_node_nobody_reaches(self):
         """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2. Without
         the share the mean distance of nobody is 0/0."""

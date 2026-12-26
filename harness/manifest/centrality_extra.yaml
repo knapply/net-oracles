@@ -832,6 +832,23 @@ cx_cfb_approx:
         the definition 0.026006660519145, NetworkX 0.026006660519100 (1.7e-12 relative), from the same
         solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
         number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
+cx_cfb_approx_exact:
+  non_numbers: [nan]
+  params: {fn: cx_current_flow_approx, seed: 1, epsilon: 0.05, against: exact}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "the exact measure: throughput summed over all pairs, currents from the Laplacian pseudo-inverse (numpy), over (n - 1)(n - 2) / 2; no pair is drawn; no value below three nodes, 0 / 0"
+    networkx:
+      call: "nx.approximate_current_flow_betweenness_centrality(G, epsilon = 0.05, seed = 1), held to the exact value within epsilon, the absolute error its documentation promises"
+      tolerance: {rel: 0, abs: 0.05}   # Brandes and Fleischer (2005), theorem 3: with that many pairs the error is at most epsilon with high probability
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
+      undefined_reason: >-
+        NetworkX defines these measures for connected simple graphs and raises an error otherwise
+        (on a disconnected network no current flows between the components, so the sum over all
+        pairs is not defined). One node or two have no pair of others, 0/0 in the scale, where NetworkX
+        writes 0.
 cx_cfc:
   non_numbers: [nan]
   params: {fn: cx_current_flow_closeness}

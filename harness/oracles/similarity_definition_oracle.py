@@ -120,6 +120,37 @@ def wl_classes(fx, e):
     return list(zip(*rounds))
 
 
+def wl_equal(fx, e):
+    """Whether Weisfeiler and Leman's refinement leaves the network and another with the same colours:
+    its copy with node v renamed n - 1 - v (always); its copy with the edge 0 to n - 1 in place of the
+    first edge; and, two copies of the network against its double cover (nodes (v, 0) and (v, 1), an edge
+    from (a, i) to (b, 1 - i) for each edge a, b), which no refinement tells apart without self-loops (a loop
+    counts twice in a degree, the edge it becomes once at either end). The colours start as
+    the degrees and are refined iterations - 1 times on both networks together; they are compared as
+    they are, nothing is hashed."""
+    n, edges = fx.n, list(zip(fx.src, fx.tgt))
+    others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges])),
+              ((n, edges), (n, edges[1:] + [(0, n - 1)])),
+              ((2 * n, edges + [(a + n, b + n) for a, b in edges]),
+               (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]))]
+    out = []
+    for one, two in others:
+        m = one[0]
+        ahead, back = [set() for _ in range(2 * m)], [set() for _ in range(2 * m)]
+        for shift, (_, es) in ((0, one), (m, two)):
+            for a, b in es:
+                ahead[a + shift].add(b + shift)
+                (back if fx.directed else ahead)[b + shift].add(a + shift)
+        colour = [(len(ahead[v]) + (not fx.directed and v in ahead[v]), len(back[v])) for v in range(2 * m)]
+        for _ in range(int(e["iterations"]) - 1):
+            seen = {}
+            sign = [(colour[v], tuple(sorted(colour[u] for u in ahead[v])), tuple(sorted(colour[u] for u in back[v])))
+                    for v in range(2 * m)]
+            colour = [seen.setdefault(s, (len(seen), 0)) for s in sign]
+        out.append(float(Counter(colour[:m]) == Counter(colour[m:])))
+    return [tuple(out)]
+
+
 def in_neighbours(fx, weighted):
     w = [dict() for _ in range(fx.n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -277,6 +308,8 @@ def cell(variant, v, fx):
     e = v["params"]
     if e["fn"] == "wl_subgraph" and e.get("output") == "classes":
         values = wl_classes(fx, e)
+    elif e["fn"] == "wl_hash_equal":
+        values = wl_equal(fx, e) if fx.n else None
     elif e["fn"] in ("wl_hash", "wl_subgraph"):
         values = wl(fx, e)
     elif e["fn"] == "simrank":

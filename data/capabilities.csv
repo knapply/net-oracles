@@ -1629,7 +1629,7 @@ gb_chain_count,networkx,not-judged,chain_decomposition,20,0,
 gb_cycle_count,ergm,checked-agrees,cycle; sum,37,0,
 gb_cycle_count,networkx,checked-agrees,,37,0,
 gb_d_separated,networkx,checked-agrees,is_d_separator,13,0,
-gb_dedensify,networkx,not-judged,dedensify,0,0,
+gb_dedensify,networkx,checked-defect,dedensify,0,0,
 gb_disjoint_paths,networkx,checked-agrees,,74,0,
 gb_disjoint_paths,pyigraph,checked-agrees,,74,0,
 gb_is_eulerian,networkx,checked-agrees,,37,0,
@@ -2650,7 +2650,7 @@ trav_bfs_layers,rustworkx,reported-in-docs,bfs_layers; digraph_bfs_layers; graph
 trav_dfs_events,graphtool,not-judged,,0,0,
 trav_dfs_events,jgrapht,reported-in-docs,DepthFirstIterator,0,0,API listing
 trav_dfs_events,networkx,not-judged,dfs_labeled_edges,0,0,
-trav_edge_bfs,networkx,not-judged,,0,0,
+trav_edge_bfs,networkx,checked-defect,,0,0,
 trav_edge_dfs,boost,reported-in-docs,depth_first_search; undirected_dfs,0,0,API listing
 trav_edge_dfs,graphtool,not-judged,dfs_search,0,0,API listing
 trav_edge_dfs,igraph,reported-in-docs,dfs,0,0,API listing

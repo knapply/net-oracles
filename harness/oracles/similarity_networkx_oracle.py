@@ -82,6 +82,22 @@ def compute(fx, e):
         hashes = nx.weisfeiler_lehman_subgraph_hashes(g, iterations=k)
         seen = [{} for _ in range(k)]     # per round, a class for each different hash
         return [tuple(float(s.setdefault(h, len(s))) for s, h in zip(seen, hashes[v])) for v in range(fx.n)]
+    if fn == "wl_hash_equal":
+        if fx.n == 0:
+            return None
+        n, edges = fx.n, list(zip(fx.src, fx.tgt))
+        others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges])),
+                  ((n, edges), (n, edges[1:] + [(0, n - 1)])),
+                  ((2 * n, edges + [(a + n, b + n) for a, b in edges]),
+                   (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]))]
+        hashes = []
+        for pair in others:
+            for m, es in pair:
+                g = nx.DiGraph() if fx.directed else nx.Graph()
+                g.add_nodes_from(range(m))
+                g.add_edges_from(es)
+                hashes.append(nx.weisfeiler_lehman_graph_hash(g, iterations=int(e["iterations"])))
+        return [tuple(float(a == b) for a, b in zip(hashes[::2], hashes[1::2]))]
     if fn in ("wl_hash", "wl_subgraph"):
         g = simple(fx)
         kw = dict(iterations=int(e.get("iterations", 3)), digest_size=int(e.get("digest_size", 16)),

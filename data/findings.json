@@ -4287,5 +4287,47 @@
    "version": "1.0.0",
    "date": "2026-12-25"
   }
+ },
+ {
+  "id": "F431",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "trav_edge_bfs",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search",
+  "affected_if": "you call edge_bfs(G) without a source and use the order or the direction of the edges",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_nodes_from(range(4))\nG.add_edges_from([(0, 3), (3, 2), (2, 1)])      # the path 0 - 3 - 2 - 1\nprint('edge_bfs(G)    ', list(nx.edge_bfs(G)))\nprint('edge_bfs(G, 0) ', list(nx.edge_bfs(G, 0)))\nprint('edge_dfs(G)    ', list(nx.edge_dfs(G)))",
+  "reproduction_env": "main",
+  "reproduction_output": "edge_bfs(G)     [(0, 3), (1, 2), (2, 3)]\nedge_bfs(G, 0)  [(0, 3), (3, 2), (2, 1)]\nedge_dfs(G)     [(0, 3), (3, 2), (2, 1)]",
+  "observed": "(0, 3), (1, 2), (2, 3) on the path 0 - 3 - 2 - 1: the edge 1 - 2 comes before the edge 3 - 2 that leads to it, and is walked from its far end",
+  "expected": "(0, 3), (3, 2), (2, 1), as from the source 0. The documentation says: \"If None, then a source is chosen arbitrarily and repeatedly until all edges from each node in the graph are searched\", which edge_dfs does.",
+  "evidence": "The result without a source is the result for all nodes as sources, in the order of the nodes: list(edge_bfs(G)) == list(edge_bfs(G, list(G))) on every network tried. With a source given, the order is that of a breadth-first search worked by hand. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F432",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "gb_dedensify",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back",
+  "affected_if": "you call dedensify on an undirected graph in which nodes of high degree share neighbours among themselves (a bipartite graph, the karate club)",
+  "reproduction": "import networkx as nx\nG = nx.complete_bipartite_graph(3, 3)\nH, compressors = nx.dedensify(G, threshold=2)\nprint(G.number_of_edges(), 'edges, then', H.number_of_edges(), 'with', len(compressors), 'compressors')\nprint(sorted({tuple(sorted(H[c])) for c in compressors}))\nD = nx.DiGraph([(a, b) for a in range(3) for b in range(3, 7)])      # one way: as documented\nprint(D.number_of_edges(), 'arcs, then', nx.dedensify(D, threshold=2)[0].number_of_edges())",
+  "reproduction_env": "main",
+  "reproduction_output": "9 edges, then 12 with 2 compressors\n[(0, 1, 2, 3, 4, 5)]\n12 arcs, then 7",
+  "observed": "K3,3 goes from 9 edges to 12, K3,4 from 12 to 14, K4,4 stays at 16; both compressors of K3,3 are joined to all six nodes, so the two sides can no longer be told apart",
+  "expected": "no compressor on K3,3, or one (3 + 3 = 6 edges for 9). The documentation says: \"Dedensification will only add a compressor node when doing so will reduce the total number of edges in the given graph.\"",
+  "evidence": "On an undirected graph the edge between two nodes of high degree is seen from either end: each side is grouped by the other, both groups get a compressor, and the 9 edges removed are counted twice, as 18. On the karate club two of the three compressors are such a pair (nodes 4, 5 with 0, 6, 10 and nodes 6, 10 with 0, 4, 5): together they take the edges from 8 to 10. A directed graph, the case of the paper (Maccioni and Abadi 2016), shrinks as documented. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-26"
+  }
  }
 ]

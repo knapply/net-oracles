@@ -83,6 +83,16 @@ wl_hash_both_labels:
 
 # What the refinement itself fixes: which nodes have the same colour after each round. The digests of the entries
 # around it are one tool's encoding of these classes.
+wl_hash_equal:
+  params: {fn: wl_hash_equal, iterations: 3}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "1 where the refinement gives two networks the same colours: the network and its copy with node v renamed n - 1 - v; the network and its copy with the edge 0 to n - 1 in place of the first edge; two copies of the network and its double cover, which the refinement cannot tell apart unless the network has a self-loop, two ends of an edge at one node and one at each of its two copies (similarity_definition_oracle.py: both networks refined together from their degrees, the signatures compared as they are, nothing hashed)"
+    networkx:
+      call: "nx.weisfeiler_lehman_graph_hash(G, iterations = 3) of the same six networks: 1 where the two hashes of a pair are equal"
+
 wl_subgraph_classes:
   params: {fn: wl_subgraph, output: classes, iterations: 3}
   applies_to: any

@@ -627,6 +627,7 @@ cx_cbc	networkx	value	-
 cx_cfb	graphtool	value	-
 cx_cfb	networkx	value	-
 cx_cfb_approx	networkx	value	-
+cx_cfb_approx_exact	networkx	value	-
 cx_cfb_raw	graphtool	value	-
 cx_cfb_raw	netrankr	value	-
 cx_cfb_raw	networkx	value	-
@@ -2417,6 +2418,7 @@ trav_dfs_events	networkx	value	-
 trav_edge_bfs	networkx	value	-
 trav_edge_bfs_ignore	networkx	value	-
 trav_edge_bfs_reverse	networkx	value	-
+trav_edge_bfs_source	networkx	value	-
 trav_edge_dfs	graphtool	value	-
 trav_edge_dfs	networkx	value	-
 trav_edge_dfs_ignore	networkx	value	-
@@ -2518,6 +2520,7 @@ walktrap_merges	igraph	value	-
 walktrap_steps2	igraph	value	-
 walktrap_weighted	igraph	value	-
 wl_hash	networkx	value	-
+wl_hash_equal	networkx	object	the hashes of six networks; whether two that must be equal, or may, are equal is read off
 wl_hash_both_labels	networkx	value	-
 wl_hash_edge_labels	networkx	value	-
 wl_hash_iter1	networkx	value	-

@@ -1023,7 +1023,7 @@
    ],
    "variants": {
     "cx_current_flow": "Node and edge current-flow betweenness over all pairs (raw or normalized).",
-    "cx_current_flow_approx": "The sampled-pairs estimate; random, compared as an estimate within its error.",
+    "cx_current_flow_approx": "The sampled-pairs estimate; random. The estimate over the pairs NetworkX draws is compared as it is, and the estimate at epsilon 0.05 is held to the exact value within that error.",
     "cx_current_flow_subset": "Pairs restricted to a source set and a target set instead of all pairs."
    },
    "edge_cases": [

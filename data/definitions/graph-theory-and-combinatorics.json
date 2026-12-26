@@ -5552,7 +5552,7 @@
     }
    ],
    "variants": {
-    "wl_hash": "The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.",
+    "wl_hash": "The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels. The digits of a hash are NetworkX's own encoding, so no second tool can give them; what a hash is for is checked without them: whether the hashes of two networks are equal exactly where the refinement gives both the same colours.",
     "wl_subgraph": "Per-node hashes of the subgraph reaching \\(t\\) steps from \\(v\\), for each round \\(t\\)."
    },
    "edge_cases": [
@@ -7227,7 +7227,7 @@
     }
    ],
    "variants": {
-    "gb_dedensify": "The number of compressor nodes (groups) created for a degree threshold.",
+    "gb_dedensify": "The number of compressor nodes (groups) created for a degree threshold. The paper gives no count and no other tool computes one, so the number has one source, NetworkX; it describes directed networks, and on an undirected one the function can add edges (finding F432).",
     "gb_quotient_internal": "The number of edges inside each block of a quotient graph.",
     "gb_snap_groups": "The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute."
    },

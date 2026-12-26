@@ -23,7 +23,7 @@ permalink: /measures/descriptive-statistics/
 
 ## Efficiency, compactness and hierarchy
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="compactness.html">Compactness</a></td><td>1</td><td>3</td><td>written</td><td></td></tr><tr><td><a href="krackhardt_dimensions.html">Krackhardt graph-theoretic dimensions</a></td><td>1</td><td>2</td><td>partly written</td><td></td></tr><tr><td><a href="resource_efficiency.html">Resource efficiency</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr><tr><td><a href="routing_efficiency.html">Routing efficiency</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="compactness.html">Compactness</a></td><td>1</td><td>4</td><td>written</td><td></td></tr><tr><td><a href="krackhardt_dimensions.html">Krackhardt graph-theoretic dimensions</a></td><td>1</td><td>2</td><td>partly written</td><td></td></tr><tr><td><a href="resource_efficiency.html">Resource efficiency</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr><tr><td><a href="routing_efficiency.html">Routing efficiency</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr></tbody></table></div>
 
 ## Reciprocity, dyad and triad census
 
