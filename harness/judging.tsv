@@ -775,7 +775,7 @@ harness/check_manifest.py	the lines outside every function	daed4f1e947e
 harness/check_manifest.py	unbounded_problems()	d0de27504943
 harness/check_manifest.py	undefined_valued()	868bc7528c49
 harness/check_manifest.py	undefined_valued_problems()	3c99803a6c17
-harness/check_manifest.py	uniqueness_problems()	758838e182e4
+harness/check_manifest.py	uniqueness_problems()	24dd5349d1d3
 harness/check_manifest.py	uniqueness_table()	2837eb5d89de
 harness/common.py	the file	af843ef1395b
 harness/derived/construct.py	the file	ad55cf648643
@@ -1237,19 +1237,29 @@ runner/emit.py	run()	9d08731f01d5
 runner/emit.py	text_of()	1ae225c33a55
 runner/emit.py	the lines outside every function	e3e8158c5b6c
 runner/emit.py	unflatten()	2ca47e5a67a5
-runner/equal_divisions.py	Equals.__init__()	a2b8ccc59f1f
-runner/equal_divisions.py	Equals.summary()	956230060b27
+runner/equal_divisions.py	FUNCTIONS	afa893158b7a
 runner/equal_divisions.py	KIND	011a9f307e6a
-runner/equal_divisions.py	check()	f8ce50efe92d
-runner/equal_divisions.py	class Equals	f865256c77f3
+runner/equal_divisions.py	Runs.__init__()	1c1344fc47b5
+runner/equal_divisions.py	Runs._form()	66f61cfcc1d0
+runner/equal_divisions.py	Runs.look()	a07a8a3bb7f4
+runner/equal_divisions.py	Runs.of()	09d344967637
+runner/equal_divisions.py	Runs.one()	082ac9b45076
+runner/equal_divisions.py	Runs.quality()	ccde5c5741c5
+runner/equal_divisions.py	Runs.settle()	310f96382bb0
+runner/equal_divisions.py	Runs.shape()	08d1165b9b04
+runner/equal_divisions.py	Runs.summary()	82549b86396c
+runner/equal_divisions.py	Runs.ties()	6a6e8b493436
+runner/equal_divisions.py	Runs.unique()	cc45555a5208
+runner/equal_divisions.py	_split()	5eaca3ce0669
+runner/equal_divisions.py	check()	976319efb167
+runner/equal_divisions.py	class Runs	f865256c77f3
+runner/equal_divisions.py	class TooLong	ca6dae1d1e36
 runner/equal_divisions.py	labels()	952dd27cf17b
 runner/equal_divisions.py	modularity()	2f80d7dc2f9a
 runner/equal_divisions.py	not_unique()	17c8ef6be97b
-runner/equal_divisions.py	of_graph()	e21a03ef295d
+runner/equal_divisions.py	of_graph()	0ba935eda7f2
 runner/equal_divisions.py	read()	ef99a414c2e8
-runner/equal_divisions.py	run()	89c195805f36
 runner/equal_divisions.py	simple()	5aa7610e4a33
-runner/equal_divisions.py	undecided()	58b22043e165
 runner/exact_roots.py	_charpoly_mod()	267e68562628
 runner/exact_roots.py	_primes()	998fed152b20
 runner/exact_roots.py	_primitive()	7e284a186bb0
@@ -1539,7 +1549,7 @@ runner/leading_eigen.py	of_graph()	d60bdc920818
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875
 runner/not_unique.py	PAIR	d29a887f1c8f
-runner/not_unique.py	PASSED	08eff3129726
+runner/not_unique.py	PASSED	845a31861adf
 runner/not_unique.py	_kind()	396024f7901f
 runner/not_unique.py	check()	43a8f40f9ba8
 runner/not_unique.py	find()	1336150f790d
@@ -2327,7 +2337,7 @@ runner/verify.py	_weights	da3c60430b70
 runner/verify.py	_whole_number()	f22ed27a3833
 runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
-runner/verify.py	beside()	fa6805bf62fb
+runner/verify.py	beside()	b7867d93da11
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	build()	752dadb0200e
 runner/verify.py	build_sized()	dde2d56c430d
@@ -3087,7 +3097,7 @@ scripts/separation.py	pairs()	d96d7bc167c4
 scripts/separation.py	same()	1069cf837ee6
 scripts/separation.py	the lines outside every function	89130dee9ece
 scripts/separation.py	unforced()	7e4b2c8b34c3
-scripts/separation.py	why_not()	42deeabc0b7a
+scripts/separation.py	why_not()	6aaa03dd9439
 scripts/separation_witness.py	FIELDS	9669e5345ccb
 scripts/separation_witness.py	HEAD	308075bddb9a
 scripts/separation_witness.py	LIST	08324deb13af

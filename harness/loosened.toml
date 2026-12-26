@@ -1772,8 +1772,6 @@ why = "A vector of a repeated eigenvalue stands where the references write NA, b
 items = [
   "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 41c0eb40c99e",
   "runner/not_unique.py: BESIDE: does c132da2268f9 -> bd6108eea3b5",
-  "runner/not_unique.py: PASSED: does 21547e7a4e4a -> 08eff3129726",
-  "runner/verify.py: beside(): does ba01d7808235 -> fa6805bf62fb",
   "runner/verify.py: settle(): does 648da0d77ed4 -> db7ed166df9b",
 ]
 
@@ -1826,7 +1824,6 @@ lets_pass = "more"
 why = "The declaration that a value is not unique is allowed for more entries: the capped, two-mode and centralized eigenvector measures, pairs of eigenvalue and vector, and hubs and authorities together. Each kind names the functions it may stand on, and any other is refused."
 items = [
   "harness/check_manifest.py: UNIQUENESS_KINDS: does a1f98361c2f3 -> 43f7405eefec",
-  "harness/check_manifest.py: uniqueness_problems(): does 5fa626c6e9ab -> 758838e182e4",
 ]
 
 [[loosened]]
@@ -1898,6 +1895,63 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A match on nx_label_propagation, nx_louvain_seeded, st_asteroidal, st_tsp, voronoi_membership_all and five entries with a value on one node only was counted as a checked value and is now counted as none. An entry whose reference is a trivial answer, such as the components, on every network that has one is no check of a candidate (harness/trivial_references.tsv), so its matches are classed with those of a constant reference and it is not established. graph-tool's oracle script gains the betweenness from sampled sources and changes nothing it answered before."
+items = [
+  "harness/oracles/graphtool_centrality_oracle.py: the file: does aa4d07dcbd12 -> 9edcbe9b3a24",
+  "runner/references.py: classed_constant(): does 6ed6f5b2b30e -> 5377e9511b40",
+  "scripts/corroboration.py: constant_lines(): does c5bfc0876d4f -> 57f7ea8a0453",
+]
+
+[[loosened]]
+from = "item"
+why = "Girvan and Newman (cond-mat/0210146) remove one of several equally central edges at random, and no paper says which of two partitions of exactly the highest modularity to take, so the answer of another run is not wrong. An answer passes only where a run that has it is found, betweenness and modularity in fractions; held to the search over all runs on every partition of 60 small networks, and wrong answers are planted on both sides (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py). In return the declared differences of girvan_newman (a band of 0.02, and igraph on any network with symmetric nodes) and three networks without a reference are gone."
+items = [
+  "girvan_newman: uniqueness: none -> girvan_newman",
+  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
+  "girvan_newman_membership: uniqueness: none -> girvan_newman",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Girvan and Newman remove one of the edges that tie at random, so the answer of any run is right, whichever edge goes first; only the partitions of the first run were. An answer passes when a run to it is found in exact arithmetic, and fails when no run has it. The search has a limit, and beyond it the row is undecided. The old functions that followed one run are gone with it."
+items = [
+  "runner/equal_divisions.py: Equals.__init__(): does a2b8ccc59f1f -> gone",
+  "runner/equal_divisions.py: Equals.summary(): does 956230060b27 -> gone",
+  "runner/equal_divisions.py: check(): does f8ce50efe92d -> 976319efb167",
+  "runner/equal_divisions.py: of_graph(): does e21a03ef295d -> 0ba935eda7f2",
+  "runner/equal_divisions.py: run(): does 89c195805f36 -> gone",
+  "runner/equal_divisions.py: undecided(): does 58b22043e165 -> gone",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two answers pass beside a reference that were called wrong: a vector of the space of a repeated eigenvalue where the reference writes NA, if the repetition is proved in exact arithmetic and the vector has the entry's scale and sign, and the division of any run of Girvan and Newman's method. What is not proved or not followed to the end is undecided, and any other answer fails as before."
+items = [
+  "runner/not_unique.py: PASSED: does 21547e7a4e4a -> 845a31861adf",
+  "runner/verify.py: beside(): does ba01d7808235 -> b7867d93da11",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The declaration that a value is not unique is allowed for more entries: the capped, two-mode and centralized eigenvector measures, pairs of eigenvalue and vector, hubs and authorities together, and the modularity and the cut of Girvan and Newman's division. Each kind names the functions it may stand on, and any other is refused."
+items = [
+  "harness/check_manifest.py: uniqueness_problems(): does 5fa626c6e9ab -> 24dd5349d1d3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The sentence that says why an entry is not compared names the list of trivial references beside that of constant ones. What is compared is decided elsewhere."
+items = [
+  "scripts/separation.py: why_not(): does 42deeabc0b7a -> 6aaa03dd9439",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -1911,6 +1965,15 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
+]
+
+[[loosened]]
+from = "item"
+why = "In each of these cases edges of equal betweenness leave the division a choice, and both values are those of a run of it, so the case says that the value is not unique and proves no fault of a tool any more."
+items = [
+  "fuzz/cases/girvan_newman--networkx--6af3111a: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_cut3--networkx--c59aee82: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_membership--networkx--3d50715f: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
 ]
 
 [[loosened]]
@@ -2986,23 +3049,4 @@ items = [
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A match on nx_label_propagation, nx_louvain_seeded, st_asteroidal, st_tsp, voronoi_membership_all and five entries with a value on one node only was counted as a checked value and is now counted as none. An entry whose reference is a trivial answer, such as the components, on every network that has one is no check of a candidate (harness/trivial_references.tsv), so its matches are classed with those of a constant reference and it is not established. graph-tool's oracle script gains the betweenness from sampled sources and changes nothing it answered before."
-items = [
-  "harness/oracles/graphtool_centrality_oracle.py: the file: does aa4d07dcbd12 -> 9edcbe9b3a24",
-  "runner/references.py: classed_constant(): does 6ed6f5b2b30e -> 5377e9511b40",
-  "scripts/corroboration.py: constant_lines(): does c5bfc0876d4f -> 57f7ea8a0453",
-]
-
-[[loosened]]
-from = "item"
-why = "Girvan and Newman (cond-mat/0210146) remove one of several equally central edges at random, and no paper says which of two partitions of exactly the highest modularity to take, so the answer of another run is not wrong. An answer passes only where a run that has it is found, betweenness and modularity in fractions; held to the search over all runs on every partition of 60 small networks, and wrong answers are planted on both sides (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py). In return the declared differences of girvan_newman (a band of 0.02, and igraph on any network with symmetric nodes) and three networks without a reference are gone."
-items = [
-  "girvan_newman: uniqueness: none -> girvan_newman",
-  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
-  "girvan_newman_membership: uniqueness: none -> girvan_newman",
 ]
