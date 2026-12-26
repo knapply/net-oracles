@@ -629,6 +629,21 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
         self.assertEqual(got[("leidenalg", "pyigraph")], "unknown")
         self.assertEqual(got[("networkx", "pyigraph")], "unknown")
 
+    def test_the_bound_that_grows_with_the_network_is_of_leidenalg_and_igraph(self):
+        """1,000 nodes, 225 groups of four all tied and 50 pairs: the mean numbers of groups 10 apart, 0.01 a node, are more
+        than the 3.1 that every other pair is held to, and within the 0.015 a node measured between these two."""
+        edges = [(4 * g + a, 4 * g + b, 1.0) for g in range(225) for a in range(4) for b in range(a + 1, 4)] \
+            + [(900 + 2 * i, 901 + 2 * i, 1.0) for i in range(50)]
+
+        def sample(joined):                 # the fours, `joined` of the pairs, and the ends of the others alone
+            squares = 225 * 16 + 4 * joined + 100 - 2 * joined
+            return [((2 * (1350 + joined) - squares / 10) / (2 * len(edges)), 325.0 - joined)] * 200
+        for pair, want in ((("leidenalg", "pyigraph"), "known"), (("networkx", "pyigraph"), "unknown"),
+                           (("leidenalg", "networkx"), "unknown")):
+            for few, many in (pair, pair[::-1]):
+                got = committed("leiden_seeds_cpm", {few: sample(40), many: sample(30)}, edges, 1000, tags=("x",))
+                self.assertEqual(got, {pair: want}, few)
+
 
 class CurrentsOfAStar(unittest.TestCase):
     """cx_cfb_weighted on a star of six nodes with weights from 0.0016 to 1.2e5 (O30): the leaves carry nothing and the centre

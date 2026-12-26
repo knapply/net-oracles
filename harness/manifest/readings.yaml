@@ -1440,8 +1440,9 @@ katz_as_networkit:
     definition:
       call: >-
         the iterates of x = alpha A^T (x + 1) + beta from 1 until the lengths of two differ by at most
-        1e-15, at unit norm: the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, but
-        for what no longer shows in the length (F063) (entry katz)
+        1e-15 or an iterate comes back, at unit norm, with no value after 10,000 steps: the solution of
+        x = alpha A^T x + beta + alpha s, s the in-strengths, but for what no longer shows in the length
+        (F063) (entry katz)
 
 katz_weighted_as_networkit:
   params: {fn: reading, of: katz_weighted, tool: networkit, rule: networkit_katz}
@@ -1452,8 +1453,9 @@ katz_weighted_as_networkit:
     definition:
       call: >-
         the iterates of x = alpha A^T (x + 1) + beta from 1 until the lengths of two differ by at most
-        1e-15, at unit norm: the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, but
-        for what no longer shows in the length (F063) (entry katz_weighted)
+        1e-15 or an iterate comes back, at unit norm, with no value after 10,000 steps: the solution of
+        x = alpha A^T x + beta + alpha s, s the in-strengths, but for what no longer shows in the length
+        (F063) (entry katz_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of katz_weighted, whose undefined_reason says why.
 

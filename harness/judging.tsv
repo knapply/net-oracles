@@ -1008,7 +1008,7 @@ harness/oracles/r_topography.R	the file	f0fa6758c4eb
 harness/oracles/r_twomode.R	the file	1ca8794fdb48
 harness/oracles/random_walks_definition_oracle.py	the file	16b0c4cc9d39
 harness/oracles/random_walks_networkx_oracle.py	the file	7011addc248d
-harness/oracles/readings_definition_oracle.py	the file	3d8471e32c36
+harness/oracles/readings_definition_oracle.py	the file	527e12c9fdba
 harness/oracles/relations_pyigraph_oracle.py	the file	14d50a4658ac
 harness/oracles/rem_definition_oracle.py	the file	5efb1e8c116f
 harness/oracles/resilience_definition_oracle.py	the file	ed09c0ce06e2

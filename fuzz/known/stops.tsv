@@ -527,3 +527,4 @@ traversal_b_networkx_oracle.py	^declined: parallel edges: NetworkX's function ta
 traversal_b_networkx_oracle.py	^refused: NetworkXError: graph has a negative-weighted edge\.$	negative_weights	0	Stoer and Wagner's search needs weights of 0 or more
 rewiring_networkx_oracle.py	^refused: NetworkX raises NetworkXAlgorithmError: Maximum number of swap attempts \(\d+\) exceeded		0	a random search out of tries: no swap exists, or the loops that the swaps needed are used up, or a try succeeds too seldom; it does not say which
 readings_definition_oracle.py	^declined: NetworkX's search for ten swaps is out of tries$		0	the reading follows NetworkX's random search draw by draw, and has no value where that is out of tries
+readings_definition_oracle.py	^declined: NetworKit's iteration has not come to rest in 10000 steps$		0	the reading follows NetworKit's Katz iteration until it stops, and has no value where neither a stop nor a repeated iterate comes in that many steps

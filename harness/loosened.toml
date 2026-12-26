@@ -2028,14 +2028,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and it matches NetworKit 11.3 on 602 networks."
-items = [
-  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 3d8471e32c36",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "An entry listed among the names whose reference outputs hold a number that is not whole is refused: the bidirectional search gives a length beside its nodes, and under the tolerance of names the last digit of that length was an error."
 items = [
@@ -2198,7 +2190,7 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Beyond 206 nodes the mean numbers of groups may lie 0.015 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0075 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement, F453). The rows of the sorted samples, which the key held to 0.052 and 16, are held by the cause to the same or 0.037 a node."
+why = "Beyond 206 nodes the mean numbers of groups may lie 0.015 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0075 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement in leidenalg, F453). The key names these two alone: a gap of 0.01 a node between python-igraph and NetworkX is planted and fails (fuzz/tests/test_triage.py, SidesOfAKeyThatNamesNone). The rows of the sorted samples, which the key held to 0.052 and 16, are held by the cause to the same or 0.037 a node."
 items = [
   "fuzz/causes.py: stable_cpm_laws(): does d1f8a8561e91 -> 626d4fe82d84",
 ]
@@ -2217,6 +2209,14 @@ lets_pass = "more"
 why = "Three more functions may be judged by a bound computed from the network: the centralization of the leading eigenvector, global efficiency, and Borgatti's distance fragmentation, for the side that keeps 1 + d. Differences past each bound are planted and fail (fuzz/tests/test_conditioned.py, Centralization, ReciprocalMean and PathSums)."
 items = [
   "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 4c0a2dad5bb3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it."
+items = [
+  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 527e12c9fdba",
 ]
 
 [[loosened]]

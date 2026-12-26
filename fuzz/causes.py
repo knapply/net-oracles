@@ -4253,7 +4253,8 @@ def stable_cpm_laws(c) -> bool:
     with the network, 0.015 a node, twice the largest on 20 random and regular graphs of 300 and 1,000 nodes (0.0075): the
     refinement of leidenalg joins a node to a neighbouring part drawn at random, that of igraph to the best one or nearly.
     Row by row, each sample sorted, the qualities are at most 0.052 and the numbers of groups at most 16 apart, or 0.037 a
-    node, twice the largest there (0.026; 8; 23 on 1,266 nodes)."""
+    node, twice the largest there (0.026; 8; 23 on 1,266 nodes). Measured between these two and explained by leidenalg: the
+    key that asks for it names no other tool."""
     if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in c.t + c.o) \
             or not c.edges or c.directed:
         return False
