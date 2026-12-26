@@ -292,14 +292,15 @@ class NothingToDivide(Base):
     def test_equal_hashes_are_equal_colours(self):
         """Two triangles and a ring of 6, its double cover, have the same colours: every node has two neighbours. The triangle
         with its first edge replaced by one it has already is a path. A hash of the edges as numbered, or one that tells the
-        double cover apart, gives another row, and so does one round too few, on a path of 7."""
+        double cover apart, gives another row. The fourth number is the same for every network, a path of 7 against a triangle
+        and a path of 4, which only the third round tells apart: one round too few gives another row on every one."""
         import networkx as nx
         tri = net([(0, 1, 1), (1, 2, 1), (0, 2, 1)], 3)
-        self.same(value("similarity", "wl_hash_equal", tri), [1, 0, 1])
+        self.same(value("similarity", "wl_hash_equal", tri), [1, 0, 1, 0])
         # the path 0-1-2-3 without 0-1 and with 0-3 is a path again
-        self.same(value("similarity", "wl_hash_equal", net([(0, 1, 1), (1, 2, 1), (2, 3, 1)], 4)), [1, 1, 1])
+        self.same(value("similarity", "wl_hash_equal", net([(0, 1, 1), (1, 2, 1), (2, 3, 1)], 4)), [1, 1, 1, 0])
         # a loop at one end of a tie counts twice in the degree; doubled it is a tie, and the degrees differ
-        self.same(value("similarity", "wl_hash_equal", net([(0, 0, 1), (0, 1, 1)], 2)), [1, 0, 0])
+        self.same(value("similarity", "wl_hash_equal", net([(0, 0, 1), (0, 1, 1)], 2)), [1, 0, 0, 0])
         import similarity_networkx_oracle as tool
         spec = common.load_area("similarity")["wl_hash_equal"]["params"]
         right = nx.weisfeiler_lehman_graph_hash
@@ -317,12 +318,8 @@ class NothingToDivide(Base):
         self.assertGreater(caught(lambda g, iterations: str(sorted(g.edges()))), 0)           # the numbering hashed
         self.assertGreater(caught(lambda g, iterations: str(nx.number_connected_components(g.to_undirected()))), 0)
         self.assertGreater(caught(lambda g, iterations: right(g.to_undirected(), iterations=iterations)), 0)
-        # one round too few: no small network of the harness shows it, this path of 7 against a triangle and a path of 4 does
-        tree = net([(0, 2, 1), (0, 1, 1), (1, 6, 1), (2, 4, 1), (3, 5, 1), (4, 5, 1)], 7)
-        nets, want = [tree], [flat(value("similarity", "wl_hash_equal", tree))]
-        self.same(want[0], [1, 0, 1])
-        self.assertEqual(caught(right), 0)
-        self.assertEqual(caught(lambda g, iterations: right(g, iterations=iterations - 1)), 1)
+        # one round too few is caught on every network, by the fourth pair
+        self.assertEqual(caught(lambda g, iterations: right(g, iterations=iterations - 1)), sum(w is not None for w in want))
 
     def test_closeness_of_a_node_nobody_reaches(self):
         """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2. Without

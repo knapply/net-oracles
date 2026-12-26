@@ -125,23 +125,27 @@ def wl_equal(fx, e):
     its copy with node v renamed n - 1 - v (always); its copy with the edge 0 to n - 1 in place of the
     first edge; and, two copies of the network against its double cover (nodes (v, 0) and (v, 1), an edge
     from (a, i) to (b, 1 - i) for each edge a, b), which no refinement tells apart without self-loops (a loop
-    counts twice in a degree, the edge it becomes once at either end). The colours start as
+    counts twice in a degree, the edge it becomes once at either end). The fourth pair is the same for every
+    network: a path of 7 nodes against a triangle and a path of 4, without directions, which two rounds leave
+    alike and the third tells apart. The colours start as
     the degrees and are refined iterations - 1 times on both networks together; they are compared as
     they are, nothing is hashed."""
     n, edges = fx.n, list(zip(fx.src, fx.tgt))
-    others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges])),
-              ((n, edges), (n, edges[1:] + [(0, n - 1)])),
+    path = [(v, v + 1) for v in range(6)]
+    others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges]), fx.directed),
+              ((n, edges), (n, edges[1:] + [(0, n - 1)]), fx.directed),
               ((2 * n, edges + [(a + n, b + n) for a, b in edges]),
-               (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]))]
+               (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]), fx.directed),
+              ((7, path), (7, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (5, 6)]), False)]
     out = []
-    for one, two in others:
+    for one, two, directed in others:
         m = one[0]
         ahead, back = [set() for _ in range(2 * m)], [set() for _ in range(2 * m)]
         for shift, (_, es) in ((0, one), (m, two)):
             for a, b in es:
                 ahead[a + shift].add(b + shift)
-                (back if fx.directed else ahead)[b + shift].add(a + shift)
-        colour = [(len(ahead[v]) + (not fx.directed and v in ahead[v]), len(back[v])) for v in range(2 * m)]
+                (back if directed else ahead)[b + shift].add(a + shift)
+        colour = [(len(ahead[v]) + (not directed and v in ahead[v]), len(back[v])) for v in range(2 * m)]
         for _ in range(int(e["iterations"]) - 1):
             seen = {}
             sign = [(colour[v], tuple(sorted(colour[u] for u in ahead[v])), tuple(sorted(colour[u] for u in back[v])))

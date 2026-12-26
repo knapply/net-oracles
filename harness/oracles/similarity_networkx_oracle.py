@@ -86,14 +86,18 @@ def compute(fx, e):
         if fx.n == 0:
             return None
         n, edges = fx.n, list(zip(fx.src, fx.tgt))
-        others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges])),
-                  ((n, edges), (n, edges[1:] + [(0, n - 1)])),
+        kind = nx.DiGraph if fx.directed else nx.Graph
+        others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges]), kind),
+                  ((n, edges), (n, edges[1:] + [(0, n - 1)]), kind),
                   ((2 * n, edges + [(a + n, b + n) for a, b in edges]),
-                   (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]))]
+                   (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]), kind),
+                  # the same for every network: alike for two rounds, told apart by the third
+                  ((7, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6)]),
+                   (7, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (5, 6)]), nx.Graph)]
         hashes = []
-        for pair in others:
-            for m, es in pair:
-                g = nx.DiGraph() if fx.directed else nx.Graph()
+        for one, two, new in others:
+            for m, es in (one, two):
+                g = new()
                 g.add_nodes_from(range(m))
                 g.add_edges_from(es)
                 hashes.append(nx.weisfeiler_lehman_graph_hash(g, iterations=int(e["iterations"])))
