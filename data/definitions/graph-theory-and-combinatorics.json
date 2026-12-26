@@ -465,8 +465,8 @@
      "definition_gives": "One clique, one node.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -4057,8 +4057,8 @@
      "definition_gives": "The edge is a Hamiltonian path; a cycle needs three nodes (simple graph).",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -4183,8 +4183,8 @@
      "definition_gives": "A tour of one node has length 0.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -4194,8 +4194,8 @@
      "definition_gives": "Fewer than three nodes: a cycle is a degenerate walk; conventions differ.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -4205,8 +4205,8 @@
      "definition_gives": "No tour visits every node: not defined.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

@@ -437,7 +437,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -1439,8 +1439,8 @@
      "definition_gives": "Every node keeps its own label (no neighbour).",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1450,8 +1450,8 @@
      "definition_gives": "One community.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1461,8 +1461,8 @@
      "definition_gives": "An isolate keeps its label and is a community of its own.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1518,8 +1518,8 @@
      "definition_gives": "Labels never cross components.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1540,8 +1540,8 @@
      "definition_gives": "Quickly converges to one label, but possibly after intermediate states.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2182,8 +2182,8 @@
      "definition_gives": "A bisection with cut 0 exists if components fit the sizes.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2215,8 +2215,8 @@
      "definition_gives": "Weights are cut costs.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (real_weights_und: nx_kernighan_lin).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2226,8 +2226,8 @@
      "definition_gives": "Equal gains: the pair chosen depends on iteration order.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
