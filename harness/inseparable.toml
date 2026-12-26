@@ -30,6 +30,7 @@
 # edges parts them.
 # 108 to 67: the entries of harness/trivial_references.tsv are no check of a candidate and are not compared here
 # (nx_label_propagation, nx_louvain_seeded, voronoi_membership_all), and label_prop_semisync has a reference on fewer networks.
+# That is no progress: no network was added and no pair is parted that was not; these pairs are only not looked at.
 open_pairs = 67
 
 # ------------------------------------------------------------------ one matrix, distance or path
