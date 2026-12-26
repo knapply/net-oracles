@@ -330,6 +330,39 @@ class Imports(unittest.TestCase):
         finally:
             h.close()
 
+    def reviewed(self, script, helper=None, **line):
+        """The problems import_review finds in a definition script of area x, with one [[reviewed]] line."""
+        with tempfile.TemporaryDirectory() as d:
+            oracles = Path(d) / "oracles"
+            oracles.mkdir()
+            (oracles / "x_definition_oracle.py").write_text(script)
+            if helper:
+                (Path(d) / "aid.py").write_text(helper)
+            lines = [dict({"area": "x", "why": "word " * co.MIN_REVIEW_WORDS}, **line)] if line else []
+            return co.import_review({"shared": [], "reviewed": lines}, {"x": {"definition", "scipy", "networkx"}}, oracles)
+
+    def test_a_library_routine_is_seen(self):
+        """The plants: a routine of numpy.linalg or SciPy called under every way of naming it, and in a helper."""
+        for script in ("import numpy as np\nx = np.linalg.eigh(a)", "from numpy.linalg import eigh\neigh(a)",
+                       "def f():\n    from numpy import linalg\n    return linalg.eigh(a)"):
+            self.assertIn("calls numpy.linalg.eigh:", " ".join(self.reviewed(script)), script)
+        self.assertIn("scipy.optimize.milp", " ".join(self.reviewed("from scipy.optimize import milp\nmilp(c)")))
+        aid = "import scipy.linalg\ndef f(a):\n    return scipy.linalg.expm(a)"
+        self.assertIn("calls scipy.linalg.expm:", " ".join(self.reviewed("import aid\naid.f(a)", aid)))
+        self.assertIn("imports networkx", " ".join(self.reviewed("import aid", "import networkx")))
+
+    def test_a_reviewed_routine_passes_and_a_stale_line_fails(self):
+        script = "import numpy as np\nx = np.linalg.eigh(a)\ny = np.linalg.norm(a)"
+        self.assertEqual(self.reviewed(script, imports=["numpy.linalg.eigh"]), [])
+        self.assertIn("does not call", " ".join(self.reviewed(script, imports=["numpy.linalg.eigh", "numpy.linalg.inv"])))
+        self.assertIn("say why", " ".join(self.reviewed(script, imports=["numpy.linalg.eigh"], why="it is fine")))
+
+    def test_every_definition_script_is_reviewed(self):
+        areas = {p.name.removesuffix("_definition_oracle.py"): {"definition", *co.IMPORTS}
+                 for p in (co.HARNESS / "oracles").glob("*_definition_oracle.py")}
+        found = [p for p in co.import_review(co.load_lineage(), areas) if " calls " in p or "does not call" in p]
+        self.assertEqual(found, [])
+
     def test_unrelated_import_passes(self):
         h = Harness(definition_imports="import numpy")
         try:

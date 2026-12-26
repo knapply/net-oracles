@@ -54,14 +54,11 @@ betweenness_networkx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
     pyigraph:
       call: "g.simplify(combine_edges = 'min'); g.betweenness(directed, weights = 'weight'): parallel edges merged into the lightest, as NetworkX's shortest paths use it"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -717,33 +714,32 @@ closeness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
     igraph:
       call: "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector
+        must be positive').
     pyigraph:
       call: "python-igraph: g.closeness( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]], normalized=True), without the ties of weight 0 (infinitely long)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the
-        betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses
-        them: 'Weight vector must be positive'). The tag negative_weights declares the
-        same on every input with a negative weight (both small networks that have one are listed),
-        so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector
+        must be positive').
     graphtool:
       call: >-
         gt.closeness(g without weight-0 edges, weight = 1 / w, norm = True)
@@ -751,9 +747,11 @@ closeness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w,
-        which graph-tool refuses ('edge weights must be non-negative'), as the definition oracle
-        declares here; the tag negative_weights covers every input with a negative weight.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. graph-tool refuses the lengths ('edge
+        weights must be non-negative').
 harmonic:
   params: {fn: harmonic, mode: out, normalized: false}
   applies_to: any
@@ -1626,11 +1624,10 @@ harmonic_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
     networkx:
       call: >-
         nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight
@@ -1639,11 +1636,10 @@ harmonic_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
     graphtool:
       call: >-
         gt.closeness(g without weight-0 edges, weight = 1 / w, harmonic = True, norm = False)
@@ -1651,9 +1647,11 @@ harmonic_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w,
-        which graph-tool refuses ('edge weights must be non-negative'), as the definition oracle
-        declares here; the tag negative_weights covers every input with a negative weight.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. graph-tool refuses the lengths ('edge
+        weights must be non-negative').
 
 harmonic_all_undirected:
   params: {fn: harmonic, mode: all, normalized: false}

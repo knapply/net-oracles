@@ -72,7 +72,7 @@ def horton_weights(fx, weighted):
         adj[a].append((b, e))
         if a != b:
             adj[b].append((a, e))
-    candidates = []
+    candidates = {}         # by the cycle's edges: the same cycle comes from many nodes
     for v in range(n):
         # Shortest path tree from v (Dijkstra, ties by node index).
         dist = {v: zero}
@@ -91,30 +91,25 @@ def horton_weights(fx, weighted):
                     via[y] = (x, e)
                     heapq.heappush(heap, (nd, y))
 
-        def path_edges(x):
-            out = []
-            while via[x] is not None:
+        on_path = {v: 0}        # the edges of the path from v, as bits (a node's predecessor is settled first)
+        for x in sorted(done, key=dist.__getitem__):
+            if via[x] is not None:
                 p, e = via[x]
-                out.append(e)
-                x = p
-            return out
+                on_path[x] = on_path[p] | 1 << e
         for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             if a not in dist or b not in dist:
                 continue
-            pa, pb = path_edges(a), path_edges(b)
-            if e in pa or e in pb:
+            if (on_path[a] | on_path[b]) >> e & 1:
                 continue
-            bits = 1 << e
-            for x in pa + pb:
-                bits ^= 1 << x
-            on = [x for x in range(m) if bits >> x & 1]
-            key = (sum((wp[x][0] for x in on), Fraction(0)), sum(wp[x][1] for x in on))
-            weight = sum(w[x] for x in range(m) if bits >> x & 1)
-            candidates.append((key, weight, bits))
-    candidates.sort()
+            bits = 1 << e ^ on_path[a] ^ on_path[b]
+            if bits not in candidates:
+                on = [x for x, bit in enumerate(reversed(bin(bits))) if bit == "1"]
+                # the second part of the total, the sum of 2^x over the edges, is `bits` itself
+                candidates[bits] = (sum((wp[x][0] for x in on), Fraction(0)), sum(w[x] for x in on))
+    ranked = sorted((total, bits, weight) for bits, (total, weight) in candidates.items())
     need = m - n + components(fx)
     basis, chosen = {}, []
-    for _, weight, bits in candidates:
+    for _, bits, weight in ranked:
         if len(chosen) == need:
             break
         v = bits

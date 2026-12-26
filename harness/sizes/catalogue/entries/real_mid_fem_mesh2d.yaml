@@ -65,6 +65,7 @@ graph:
   - high_clustering
   - high_diameter
   - loops
+  - negative_cycle
   - negative_weights
   - onemode
   - signed

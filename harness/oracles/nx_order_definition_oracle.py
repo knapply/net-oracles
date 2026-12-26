@@ -25,7 +25,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
+import exact_lengths  # noqa: E402
+import listed_paths  # noqa: E402
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
 
@@ -147,6 +149,39 @@ def node_reciprocity(fx):
     return out
 
 
+def _near_best_pairs(n, searches):
+    """The pairs of nodes whose group betweenness, in floating point, is within 1e-9 (relative) of the largest
+    over all pairs: the largest in exact fractions is among them. For a pair {x, y} the paths through it are
+    those through x and those through y less those through both, and paths that start or end in the other
+    member are left out."""
+    import numpy as np
+    if max((x for _, _, sigma in searches for x in sigma.values()), default=0) >= 2 ** 53:
+        raise ValueError("path counts beyond float precision")
+    dist, sig = np.full((n, n), -1, dtype=np.int64), np.zeros((n, n))
+    for s, (d, _, sigma) in enumerate(searches):
+        for t, x in d.items():
+            dist[s, t], sig[s, t] = x, sigma[t]
+    met = dist >= 0
+    share = np.where(met & ~np.eye(n, dtype=bool), 1.0 / np.where(sig > 0, sig, 1.0), 0.0)
+    alone, starts, ends = np.zeros(n), np.zeros((n, n)), np.zeros((n, n))
+    both = np.zeros((n, n))
+    for x in range(n):
+        past = met[:, x, None] & met[None, x, :] & (dist[:, x, None] + dist[None, x, :] == dist)
+        past[x, :] = past[:, x] = False
+        part = np.where(past, sig[:, x, None] * sig[None, x, :] * share, 0.0)      # by s and t, through x
+        alone[x], starts[x], ends[x] = part.sum(), part.sum(axis=1), part.sum(axis=0)
+        for y in range(n):                          # through x and then y, both between s and t
+            if x != y and met[x, y]:
+                then = past & met[None, y, :] & (dist[:, x, None] + dist[x, y] + dist[None, y, :] == dist)
+                then[:, y] = then[y, :] = False
+                both[x, y] = (np.where(then, sig[:, x, None] * sig[None, y, :] * share, 0.0) * sig[x, y]).sum()
+    score = alone[:, None] - starts - ends
+    score = score + score.T - both - both.T
+    pairs = [(x, y) for x in range(n) for y in range(x + 1, n)]
+    top = max(score[p] for p in pairs)
+    return [p for p in pairs if score[p] >= top - 1e-9 * max(1.0, abs(top))]
+
+
 _BEST = {"key": None, "value": None}
 
 
@@ -158,7 +193,7 @@ def _best_groups(fx, k):
     if _BEST["key"] != key:
         adj, searches = _path_counts(fx)
         best, arg = None, []
-        for group in itertools.combinations(range(fx.n), k):
+        for group in _near_best_pairs(fx.n, searches) if k == 2 else itertools.combinations(range(fx.n), k):
             through, _ = _group_betweenness(adj, searches, set(group))
             if best is None or through > best:
                 best, arg = through, [group]
@@ -545,13 +580,41 @@ def label_spreading_steps(fx, e, rel=1e-9):
 def _exact_lengths(fx):
     """Arc lengths as integers: each weight read as the exact decimal it is written as (Fraction of
     its shortest repr) and all of them scaled by the common denominator, so path lengths add and
-    compare exactly. None when a weight is not positive (Dijkstra's shortest paths, and NetworkX's,
-    need positive lengths; with a zero length the shortest paths need not be simple)."""
+    compare exactly."""
     ws = [Fraction(repr(float(w))) for w in fx.weights]
-    if any(w <= 0 for a, b, w in zip(fx.src, fx.tgt, ws) if a != b):
-        return None
     scale = math.lcm(*(w.denominator for w in ws)) if ws else 1
     return [int(w * scale) for w in ws]
+
+
+def _listed_prominent(adj, k):
+    """The largest sum over the ordered pairs (s, t), over all groups of k nodes, of the share of the shortest
+    s-t paths that hold a member (s and t included), the paths listed one by one (listed_paths). For every set
+    of up to k nodes the share of the paths that hold all of it is added up over the pairs; a group's sum
+    follows by inclusion and exclusion over its subsets. Exact throughout."""
+    n = len(adj)
+    arcs = [[(b, w, 1) for b, w in row.items()] for row in adj]
+    d = exact_lengths.distances(n, [(a, b, w) for a in range(n) for b, w in adj[a].items()])
+    budget, held = [listed_paths.MAX_STEPS], {}         # held[c][S]: paths of the pairs with c paths that hold S
+    try:
+        for s in range(n):
+            ends = [[] for _ in range(n)]
+            for nodes, _ in listed_paths.paths_from(n, arcs, d[s], s, budget):
+                ends[nodes[-1]].append(sorted(nodes))
+            for listed in ends:
+                here = held.setdefault(len(listed), {})
+                for nodes in listed:
+                    for size in range(1, k + 1):
+                        for part in itertools.combinations(nodes, size):
+                            here[part] = here.get(part, 0) + 1
+    except listed_paths.TooMany:
+        raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+    share = {}
+    for c, here in held.items():
+        for part, x in here.items():
+            share[part] = share.get(part, 0) + Fraction(x, c)
+    return max(sum((-1) ** (len(part) + 1) * share[part] for size in range(1, k + 1)
+                   for part in itertools.combinations(group, size) if part in share)
+               for group in itertools.combinations(range(n), k))
 
 
 def prominent_weighted_value(fx, k):
@@ -564,16 +627,17 @@ def prominent_weighted_value(fx, k):
     x, y, z in that order are the ones through x then z with y on a shortest x-z path. Summed over
     the pairs (s, t) first, each group costs O(k!) lookups. The search runs in floating point;
     every group within 1e-9 (relative) of its maximum is then recomputed in exact fractions and
-    the largest is written."""
+    the largest is written. With a length of 0 or below the products count walks, so the paths are
+    listed one by one (_listed_prominent)."""
     if k != 3:
         raise ValueError("the weighted search is written for k = 3")
     if fx.n < k:
         return [NA]                     # no group of k nodes; nothing is divided by here
     if "multi_edges" in fx.tags:
         return None  # undefined_when multi_edges, as for NetworkX
+    if closes_negative_cycle(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, fx.weights):
+        raise unit.Declined("a cycle of negative length: no shortest paths")
     lengths = _exact_lengths(fx)
-    if lengths is None:
-        return None
     n = fx.n
     adj = [dict() for _ in range(n)]
     for a, b, w in zip(fx.src, fx.tgt, lengths):
@@ -581,6 +645,8 @@ def prominent_weighted_value(fx, k):
             continue
         for x, y in ((a, b),) if fx.directed else ((a, b), (b, a)):
             adj[x][y] = w
+    if any(w <= 0 for row in adj for w in row.values()):
+        return [float(_listed_prominent(adj, k) / (1 if fx.directed else 2))]
     import heapq
     dist = [[None] * n for _ in range(n)]
     sigma = [[0] * n for _ in range(n)]

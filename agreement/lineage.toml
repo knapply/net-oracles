@@ -18,7 +18,12 @@
 #    the import must be reviewed here: [[shared]] makes the definition that
 #    tool's lineage on the listed entries (the definition calls it for the
 #    value), [[reviewed]] records that the import does not compute the value.
-#    An unreviewed import fails `scripts/corroboration.py check`.
+#    So must every routine of numpy.linalg and SciPy that the script or one of
+#    its helper modules calls, since tools stand on the same ones: the
+#    [[reviewed]] line of the area names it in full and says how the answer is
+#    checked without the routine, or that no tool of the entries stands on it.
+#    Where neither holds, the pair is one source and the entry is [[shared]].
+#    An unreviewed import or routine fails `scripts/corroboration.py check`.
 # 4b. A definition that restates a tool's procedure without importing it (its
 #    output order, tie rule, default or numerical routine) is that tool's
 #    lineage on the entries a [[restated]] table lists, with why and with what
@@ -136,6 +141,126 @@ lineage = "networkx"
 imports = ["networkx"]
 entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
+
+[[reviewed]]
+area = "bipartite_nx"
+imports = ["numpy.linalg.eigh", "scipy.optimize.milp"]
+why = "milp (HiGHS) solves the covers and the maximum matching of an integer program, whose optimum NetworkX finds with its own combinatorial search; eigh gives the spectrum of the spectral bipartivity, which NetworkX takes from scipy.linalg.expm, another routine; min_weight_full_matching, where NetworkX solves with SciPy too, calls neither: its script finds the cheapest alternating paths in whole numbers"
+
+[[reviewed]]
+area = "bmatching"
+imports = ["scipy.optimize.milp"]
+why = "the largest weight of a b-matching as an integer program (HiGHS); the tool of the area finds its matching with its own greedy code, and none of its sides solves a program"
+
+[[reviewed]]
+area = "centrality_extra"
+imports = ["numpy.linalg.inv", "scipy.linalg.expm"]
+why = "expm gives the communicability matrix, which NetworkX takes from the eigenvectors of the adjacency matrix, and netrankr and graph-tool from code of their own; inv gives a term of NetworkX's reading for loops only, in an entry that counts as NetworkX's lineage or a reading"
+
+[[reviewed]]
+area = "communities"
+imports = ["numpy.linalg.solve", "scipy.optimize.milp"]
+why = "solve gives the stationary flow of the map equation, which Infomap finds by its own iteration; milp (HiGHS) the partition of largest modularity, whose modularity is then evaluated exactly, and igraph solves its program with GLPK"
+
+[[reviewed]]
+area = "community_nx"
+imports = ["numpy.linalg.inv"]
+why = "inv only orders the edges by current flow: the edges near the largest score are scored again in rational arithmetic (cf_exact_scores), which decides"
+
+[[reviewed]]
+area = "eigenvectors"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "scipy.linalg.ldl"]
+why = "the eigenpairs of eigh are returned only with a bound on their distance from the exact ones that rests on matrix products alone (harness/eigen_check.py), so a tool that calls the same LAPACK routine is held to more than that routine; eigvalsh and ldl count and place eigenvalues for that check"
+
+[[reviewed]]
+area = "ergm"
+imports = ["numpy.linalg.eigvalsh", "numpy.linalg.matrix_power", "numpy.linalg.matrix_rank", "numpy.linalg.solve", "scipy.linalg.expm", "scipy.optimize.linprog"]
+why = "solve takes the Newton steps, and the fit is accepted by the size of the gradient at its end, not by the solver; the others count cycles, test the rank and the existence of a finite fit, and add up a Markov chain; the tools ergm and RSiena are R packages with estimation code of their own"
+
+[[reviewed]]
+area = "flow"
+imports = ["scipy.optimize.linprog"]
+why = "the maximum flow of least cost as two linear programs (HiGHS); the tools find it by augmenting paths or the network simplex method in their own code"
+
+[[reviewed]]
+area = "graph_matrices"
+imports = ["numpy.linalg.eigh"]
+why = "eigh gives the second eigenvector of the Laplacian; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition"
+
+[[reviewed]]
+area = "graph_theory"
+imports = ["scipy.optimize.milp"]
+why = "the smallest feedback arc sets, dominating and similar sets as integer programs (HiGHS); igraph solves its own with GLPK, and the size is checked by the set that is returned"
+
+[[reviewed]]
+area = "groups"
+imports = ["numpy.linalg.cholesky", "numpy.linalg.eigh", "numpy.linalg.lstsq", "numpy.linalg.solve", "scipy.optimize.minimize", "scipy.optimize.nnls"]
+why = "eigh gives the leading vector that splits a group, which igraph finds with ARPACK; the optimizers start from many points and their best one is polished by exact coordinate steps or restarted until nothing changes, so the value is the optimum and not where one optimizer stopped; lstsq, cholesky, solve and nnls give the limits that the fit approaches, which no tool computes"
+
+[[reviewed]]
+area = "inference"
+imports = ["numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
+why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines"
+
+[[reviewed]]
+area = "nx_order"
+imports = ["numpy.linalg.solve"]
+why = "solve starts the solution of the consistency system, refined with residuals in extended precision; the row is refused where the bound from the residual is above 1e-9, so the solver is checked without itself"
+
+[[reviewed]]
+area = "nx_power"
+imports = ["numpy.linalg.eigvals", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.solve"]
+why = "every solution carries a bound on its error from a residual formed exactly (certified, _bordered), and no value is written where the bound does not settle it, so the check does not rest on LAPACK"
+
+[[reviewed]]
+area = "random_walks"
+imports = ["numpy.linalg.solve"]
+why = "the expected visits of a walk with restart, the centre of a statistical test of the sampled walks of the tools; no tool of the area solves the system"
+
+[[reviewed]]
+area = "readings"
+imports = ["numpy.linalg.eig", "numpy.linalg.solve"]
+why = "the readings of single tools, each counted as that tool's lineage and never as a source, so no routine here corroborates a value"
+
+[[reviewed]]
+area = "rem"
+imports = ["numpy.linalg.inv", "numpy.linalg.solve"]
+why = "the Newton steps and the standard errors of the relational event model; remstimate and survival are R packages that maximize the likelihood in their own compiled code"
+
+[[reviewed]]
+area = "roles"
+imports = ["numpy.linalg.eigh", "numpy.linalg.inv"]
+why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet"
+
+[[reviewed]]
+area = "spectral"
+imports = ["numpy.linalg.cond", "numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.solve"]
+why = "NetworkX's katz_centrality_numpy and the solve() of R, on which the power centrality stands, are the same LAPACK routine as solve: its solutions are therefore checked by their residuals, for Katz against the sum over the walks element by element, for PageRank by the bound for a stochastic matrix, for the power centrality through an approximate inverse, and refused where the check fails"
+
+[[reviewed]]
+area = "spectral_matrices"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.slogdet", "scipy.linalg.ldl"]
+why = "the spectra are certified by matrix products alone (harness/eigen_check.py); slogdet gives the zeta function's determinant, which no tool of the area computes from the same matrix, and whether it is 0 is decided in whole numbers"
+
+[[reviewed]]
+area = "structure_nx"
+imports = ["scipy.optimize.milp"]
+why = "the best matchings, covers and factors as integer programs (HiGHS), rounded to whole choices and added up again; NetworkX finds them with the blossom method and its own searches"
+
+[[reviewed]]
+area = "topography"
+imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.inv"]
+why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines"
+
+[[reviewed]]
+area = "trees_random"
+imports = ["numpy.linalg.det"]
+why = "the number of spanning trees, rounded to a whole number, only chooses the networks small enough to test the samplers on; it is no value of an entry"
+
+[[reviewed]]
+area = "twomode"
+imports = ["numpy.linalg.svd"]
+why = "the leading singular vectors of the incidence matrix; no tool of the area answers the entry by a singular value decomposition"
 
 [[tool_area]]
 area = "nx_shims"

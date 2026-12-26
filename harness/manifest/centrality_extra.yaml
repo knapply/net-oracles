@@ -37,27 +37,28 @@ cx_bc_all_distinct_weighted:
   oracles:
     definition:
       call: "as cx_bc_all_distinct with weighted lengths"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
-        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
-        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
-        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
-        negative length leaves no shortest path.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
       differs_when: [multi_edges, zero_weights]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many
@@ -137,14 +138,18 @@ cx_bc_subset_nx_weighted:
   oracles:
     definition:
       call: "as cx_bc_subset_nx with weighted lengths, nothing halved: NetworkX and igraph both halve the sum of an undirected network, and the definition stands on the formula alone"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
-        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
-        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
-        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
-        negative length leaves no shortest path.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
       differs_when: [zero_weights, undirected]
@@ -158,21 +163,20 @@ cx_bc_subset_nx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
       expect: [{same_as: definition/cx_bc_subset_nx_weighted_as_networkx}]
     pyigraph:
       call: "g.betweenness(directed, weights, sources = even, targets = thirds) on the simple network with the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
-        igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
-        is not defined, and a negative one has no shortest path on an undirected network.
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0),
+        where the definition has a value. On senate_month and state_migration the definition writes
+        no value (see there).
       expect: [{scale: 0.5}]
       differs_when: [undirected]
       reason: >-
@@ -228,23 +232,27 @@ cx_ebc_subset_nx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
       everywhere: the split and the halving follow from the shortest paths, which no tag describes
       expect: [{same_as: definition/cx_ebc_subset_nx_weighted_as_networkx}]
     definition:
       call: "as cx_ebc_subset_nx with weighted lengths; each parallel edge of the shortest length gets an equal part; nothing is halved, though NetworkX halves the sum of an undirected network: the definition stands on the formula alone"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        As cx_bc_subset_nx_weighted: on state_migration the shortest paths over arcs of length 0 are
-        too many to list, and a cycle of negative length leaves no shortest path.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
 
 cx_bc_sampled:
   non_numbers: [nan]
@@ -326,27 +334,28 @@ cx_bc_sampled_weighted:
     definition:
       call: >-
         as cx_bc_sampled with weighted lengths
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
-        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
-        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
-        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
-        negative length leaves no shortest path.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, weight = 'weight', seed = 3)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
       differs_when: [zero_weights, directed, undirected]
       reason: >-
         O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so
@@ -361,8 +370,10 @@ cx_bc_sampled_weighted:
       call: "as cx_bc_sampled with weights, the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
-        igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
-        is not defined, and a negative one has no shortest path on an undirected network.
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0),
+        where the definition has a value. On senate_month and state_migration the definition writes
+        no value (see there).
 
 cx_ebc_sampled:
   non_numbers: [nan]
@@ -410,27 +421,29 @@ cx_percolation_weighted:
   oracles:
     definition:
       call: "as cx_percolation with weighted lengths"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
-        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
-        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
-        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
-        negative length leaves no shortest path.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       call: "nx.percolation_centrality(G, states = ..., weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is undefined
-        for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n = 2). bea_use71, senate_month, state_migration: zero weights taken
-        as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and
-        igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs
-        make the number of shortest paths between two nodes undefined (a zero-length cycle gives
-        infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has
-        254 zero-weight edges). The tag negative_weights declares the same on every input with a
-        negative weight (both small networks that have one are listed), so the real networks of the
-        sized tier are covered too.
+        for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n = 2). NetworkX's
+        documentation asks for lengths above 0 ("the edge weights must be greater than zero"), and
+        its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156 on no
+        negative cycle, where the definition has a value, and NetworkX returns another one without a
+        warning. The tag negative_weights declares it on every input with a length below 0. On
+        senate_month and state_migration the definition writes no value (see there).
       undefined_when: [one_node, two_nodes, negative_weights]
       differs_when: [zero_weights]
       reason: >-
@@ -498,14 +511,11 @@ cx_load_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
     definition/cx_load_weighted_definition:
       call: "as cx_load with weighted lengths, split among all the next nodes: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
       only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
@@ -1766,11 +1776,15 @@ cx_load_weighted_definition:
     definition:
       call: "as cx_load with weighted lengths; split among all the next nodes; no value where arcs of length 0 close a cycle of shortest-path arcs, round which the unit would go without end"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: arcs of length 0 or below close cycles of
-        shortest-path arcs, round which a unit sent on from node to node would go
-        without end. The tag negative_weights declares every input with a negative weight.
+        On bea_use71 and state_migration arcs of length 0 close cycles of shortest-path arcs. The
+        load is passed on from node to node among the next nodes of the shortest paths, and round
+        such a cycle it is passed without end; Goh, Kahng and Kim (2001) define it on networks
+        without lengths and do not say what becomes of it, so no value is written. The tag
+        negative_cycle is computed from the network: a walk can go round a cycle of negative length,
+        on an undirected network along a tie below 0 and back (836 of senate_month's 2,791), and
+        then no walk is shortest and there is no distance.
     networkx/cx_load_weighted:
       call: "nx.load_centrality(G, normalized = False, weight = 'weight'): the golden files of cx_load_weighted (NetworkX)"
       only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
@@ -1808,14 +1822,11 @@ cx_load_weighted_definition:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero (and on bea_use71 and senate_month
-        negative) weights taken as path lengths, as for the definition oracle: the number of
-        shortest paths is not defined. On senate_month, whose negative edges are negative cycles,
-        sna::geodist did not end and held more than 15 GB of memory within 90 s (measured, sna
-        2.7.2 locally; on the hosted runner a part of the r group holding this script was
-        stopped by a shutdown signal within two minutes, run 48990503927). The tag negative_weights
-        declares the same on every input with a negative weight (both small networks that have one
-        are listed), so the real networks of the sized tier are covered too.
+        bea_use71, state_migration: with arcs of length 0 the load has no value (see the
+        definition). On senate_month, whose edges below 0 are negative cycles, sna::geodist did not
+        end and held more than 15 GB of memory within 90 s (measured, sna 2.7.2). The tag
+        negative_weights declares every input with a length below 0, on which its search need not
+        end.
       size_limit: {nodes: 2950}
       size_reason: >-
         sna's valued shortest paths, not this script, set the cost: loadcent counts every shortest

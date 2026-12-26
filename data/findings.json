@@ -4350,5 +4350,45 @@
    "version": "0.3.6",
    "date": "2026-12-26"
   }
+ },
+ {
+  "id": "F434",
+  "tool": "networkit",
+  "version": "11.3",
+  "kind": "limitation",
+  "status": "reproduced",
+  "measure": "betweenness",
+  "title": "Betweenness has no input check: an arc of negative length gives wrong values",
+  "reproduction": "import networkit as nk\ng = nk.Graph(4, weighted=True, directed=True)\nfor a, b, w in [(0, 1, 1), (0, 2, 2), (2, 1, -2), (1, 3, 1)]:\n    g.addEdge(a, b, w)\nprint(nk.centrality.Betweenness(g).run().scores())",
+  "reproduction_env": "networkit",
+  "reproduction_output": "[0.0, 4.0, 2.0, 0.0]",
+  "observed": "4 for node 1.",
+  "expected": "[0, 2, 2, 0]. No cycle is negative, so every distance is defined: from 0 to 1 and on to 3 the shortest way leads over 2 (2 - 2 = 0), so 2 lies between 0 and 1 and between 0 and 3, and 1 between 0 and 3 and between 2 and 3.",
+  "evidence": "The class documents a graph and its running time and says nothing of the sign of the weights; APSP names Dijkstra's algorithm, which needs lengths of 0 or more. On the fixture bea_use71 (one arc of -156 on no negative cycle) it differs from the definition at 39 of the 71 nodes, without a warning. A limitation, as F123 and F241.",
+  "references": [],
+  "last_tested": {
+   "version": "11.3",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F435",
+  "tool": "bctpy",
+  "version": "0.6.1",
+  "kind": "limitation",
+  "status": "reproduced",
+  "measure": "betweenness",
+  "title": "betweenness_wei has no input check: a negative connection length gives wrong values",
+  "reproduction": "import bct\nimport numpy as np\nL = np.zeros((4, 4))\nfor a, b, w in [(0, 1, 1), (0, 2, 2), (2, 1, -2), (1, 3, 1)]:\n    L[a, b] = w\nprint(bct.betweenness_wei(L).tolist())",
+  "reproduction_env": "bctpy",
+  "reproduction_output": "[0.0, 2.0, 0.0, 0.0]",
+  "observed": "0 for node 2.",
+  "expected": "[0, 2, 2, 0]. No cycle is negative, so every distance is defined: from 0 to 1 and on to 3 the shortest way leads over 2 (2 - 2 = 0), so 2 lies between 0 and 1 and between 0 and 3, and 1 between 0 and 3 and between 2 and 3.",
+  "evidence": "betweenness_wei documents a connection-length matrix as its input and states no limit on the sign; it settles the nodes by their distance, which needs lengths of 0 or more, and does not check. On the fixture bea_use71 (one arc of -156 on no negative cycle) it differs from the definition at 48 of the 71 nodes. A limitation, as F241, the same in distance_wei.",
+  "references": [],
+  "last_tested": {
+   "version": "0.6.1",
+   "date": "2026-12-26"
+  }
  }
 ]
