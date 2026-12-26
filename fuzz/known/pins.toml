@@ -11,7 +11,8 @@ not_runnable_cases = 3
 # 19 to 18: C9 of edge_betweenness_weighted_strength asks for the definition's reading (`same_as`), so the
 # definition is there to be asked
 # 18 to 17: H4 of centralization_eigenvector went for a bound computed from the network
-alone_keys = 17
+# 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
+alone_keys = 12
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)

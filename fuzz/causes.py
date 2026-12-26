@@ -33,11 +33,25 @@ from fractions import Fraction
 from functools import cached_property, lru_cache, wraps
 
 CAUSES: dict = {}
+BOTH: set[str] = set()          # the rules that hold the side the key does not blame to its right value (computes_other)
 
 
 def cause(fn):
     CAUSES[fn.__name__] = fn
     return fn
+
+
+def both(fn):
+    """A cause that works out the right value from the network as well and holds the other side to it, beside the tool's own
+    wrong one. Where no third side has a value this is what one would have said (fuzz/triage.py blame): no key needs to name
+    the pair in `alone` for it. scripts/key_teeth.py plants errors on the other side of the bare pair."""
+    BOTH.add(fn.__name__)
+    return cause(fn)
+
+
+def computes_other(names) -> bool:
+    """Whether one of a key's causes holds the other side to its right value: other_is_*, by its name, or `both`."""
+    return any(c in BOTH or c.startswith("other_is_") for c in names)
 
 
 def per_graph(fn):
@@ -3386,25 +3400,25 @@ def _lengths_tied(c, edges, strength) -> bool:
         _is(c, _infinite_lengths(c, edges, 0, False, 0, length), c.o) for length in exact)
 
 
-@cause
+@both
 def lengths_tied(c) -> bool:
     """_lengths_tied: nodes, weights as lengths."""
     return _lengths_tied(c, False, False)
 
 
-@cause
+@both
 def lengths_tied_strength(c) -> bool:
     """_lengths_tied: nodes, lengths 1 / w."""
     return _lengths_tied(c, False, True)
 
 
-@cause
+@both
 def lengths_tied_edges(c) -> bool:
     """_lengths_tied: edges, weights as lengths."""
     return _lengths_tied(c, True, False)
 
 
-@cause
+@both
 def lengths_tied_edges_strength(c) -> bool:
     """_lengths_tied: edges, lengths 1 / w."""
     return _lengths_tied(c, True, True)

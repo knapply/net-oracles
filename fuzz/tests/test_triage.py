@@ -661,6 +661,26 @@ class TwoToolsOffForReasonsOfTheirOwn(unittest.TestCase):
                                  [{**k, "cause": "yes"} for k in plain])[("x", "y")], "unknown")
 
 
+class ShortRoutesBackAndForth(unittest.TestCase):
+    """igraph's rule for equal lengths (O46) where NetworkX is the only other tool, m001_path of seed 20270113555: on a path
+    every pair has one route, and beside a length of 1e10 the route over an edge of length 1 and back is as long to igraph.
+    The cause works out both sides, so nobody else is asked."""
+    PATH = [(0, 1, 1.0), (0, 2, 1e10)]
+
+    def test_known_as_igraphs_own_value_beside_the_right_one(self):
+        for entry in ("bcapprox_all_weighted", "betweenness_networkx_weighted"):
+            for ig, other, want in (([1.5, 0.0, 0.0], [1.0, 0.0, 0.0], "known"), ([1.4, 0.0, 0.0], [1.0, 0.0, 0.0], "unknown"),
+                                    ([1.5, 0.1, 0.0], [1.0, 0.0, 0.0], "unknown"), ([1.5, 0.0, 0.0], [1.0, 0.1, 0.0], "unknown"),
+                                    ([1.5, 0.0, 0.0], [NAN, 0.0, 0.0], "unknown"), ([1.0, 0.0, 0.0], [1.5, 0.0, 0.0], "unknown")):
+                got = committed(entry, {"networkx": other, "pyigraph": ig}, self.PATH, 3)
+                self.assertEqual(got[("networkx", "pyigraph")], want, (entry, ig, other))
+
+    def test_edges_and_strengths_with_nobody_to_ask(self):
+        got = committed("betweenness_weighted_strength", {"networkx": [1.0, 0.0, 0.0], "pyigraph": [1.5, 0.0, 0.0]},
+                        [(0, 1, 1.0), (0, 2, 1e-10)], 3)
+        self.assertEqual(got[("networkx", "pyigraph")], "known")
+
+
 class SubsetAgainstTwoSides(unittest.TestCase):
     """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
 

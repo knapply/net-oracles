@@ -107,8 +107,10 @@ alone where it answered, else every side that is not of the library of x or y (S
     one agrees with x and not with y      the key is contradicted
     one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
-    none decides                          the key explains the pair only where its `alone` names y,
-                                          the sides it was triaged against with nobody else to ask
+    none decides                          the key explains the pair where its `cause` works out the right value too and
+                                          holds y to it (causes.computes_other), which is all that a third side could say,
+                                          else only where its `alone` names y, the sides it was triaged against with
+                                          nobody else to ask
 
 Two sides whose difference a key names none of (`tool = "*"`) and whose `against` lists them both count as agreeing
 here: where the laws of two libraries' seed samples differ though each answer of both is a correct one, both bear out
@@ -1346,7 +1348,7 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
         return "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
         return "borne out"
-    return "borne out" if other in r.get("alone", ()) else "open"
+    return "borne out" if other in r.get("alone", ()) or cmod.computes_other(cause_names(r)) else "open"
 
 
 def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_of=None) -> tuple[str, list[dict]]:
