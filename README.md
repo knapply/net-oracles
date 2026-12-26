@@ -311,7 +311,10 @@ input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or
 a crash in place of the refusal fails. A
-row is not judged where no reference holds the value: the side belongs to
+row is not judged where no two sources agree on a value (`harness/one_source.tsv`,
+written from the corroboration rows: one source establishes no answer, so a
+candidate that differs from it is not wrong and one that repeats it has not
+agreed), or where no reference holds the value: the side belongs to
 other fixtures (`only_on`), the measure or the tool has no answer there, the
 value exists and the reference side does not give it, its search not run at
 that size or the tool not taking the input (`runner/catalog/not_computed.tsv`), the stated domain of the measure leaves the

@@ -82,7 +82,7 @@ class PlanTests(unittest.TestCase):
                 text = f.read()
             if name == "core.yaml":
                 m = yaml.safe_load(text)
-                del m["degree_all"]["oracles"]["networkx"]
+                del m["degree_all"]["oracles"]["igraph"]
                 text = yaml.safe_dump(m, sort_keys=False)
             with open(os.path.join(d, "manifest", name), "w") as f:
                 f.write(text)
@@ -90,7 +90,7 @@ class PlanTests(unittest.TestCase):
         planted = verify.plan_ids(verify.build(self.cand, d, refs.label(d), self.host, self.runmeta).spec["rows"])
         lost = {i for ids in real.values() for i in ids} - {i for ids in planted.values() for i in ids}
         self.assertTrue(lost)
-        self.assertTrue(all(i.endswith("/degree_all/networkx") for i in lost), sorted(lost)[:5])
+        self.assertTrue(all(i.endswith("/degree_all/igraph") for i in lost), sorted(lost)[:5])
         problems, added = verify.tree_plan_problems(real, planted)
         self.assertEqual(len(problems), len({i.split("/")[0] for i in lost}), problems)
         self.assertEqual(added, {})

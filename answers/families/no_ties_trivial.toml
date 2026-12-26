@@ -124,6 +124,7 @@ graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "information_centrality"
 derivation = """harness/fixtures/single_node: one node, no edge (undirected). An isolate's information centrality is 0 (harness/manifest/roles.yaml; Stephenson and Zelen's formula needs a connected graph)."""
+convention = "0 for an isolate, where the formula has no value"
 value = [0]
 [[case.plant]]
 why = "nan for an isolate"
@@ -134,6 +135,7 @@ graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "information_centrality"
 derivation = """harness/fixtures/empty: five nodes, no edge (directed). Every node is an isolate: 0 each (harness/manifest/roles.yaml)."""
+convention = "0 for an isolate, where the formula has no value"
 value = [0, 0, 0, 0, 0]
 [[case.plant]]
 why = "nan for an isolate"

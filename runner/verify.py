@@ -646,6 +646,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                                 refs_dir, name, key, gid, manifest_entries, golden_cache, mode, out)),
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
+                               "one_source": None if area == refs.OVERLAY_AREA else load_one_source().get((key, gid)),
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
@@ -716,6 +717,12 @@ def load_outside_domain():
     for entry, oracle, fixture, whose in _table("outside_domain.tsv"):
         out.setdefault((entry, oracle), {})[fixture] = whose
     return out
+
+
+def load_one_source():
+    if "one_source" not in _TABLES:
+        _TABLES["one_source"] = refs.one_source()
+    return _TABLES["one_source"]
 
 
 def load_bounds_proven():
@@ -956,6 +963,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                **held_forms(spec, os_, key, gid, declared.get((gid, key, oracle)), decl, waiver, special,
                                             tags, g, lambda name, out=None: sized_output(sdir, name, key, gid, packs, mode)),
                                "has_golden": rec is not None, "pin_id": rid,
+                               "one_source": load_one_source().get((key, "*")),
                                "constant": key in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
@@ -1956,8 +1964,12 @@ COARSE = "coarse"
 OWN_TESTED = "own_tested"
 OWN_UNLISTED = "own_unlisted"              # the reading holds, and the manifest knows no such convention of the measure
 OWN_UNTESTED = "own_untested"
+# a row whose cell has one source, or several of which no two agree (refs.one_source): nothing establishes an answer
+# there, so the candidate's value is neither agreed nor wrong. The class says whether it is that source's or another
+ONE_SOURCE, ONE_SOURCE_DIFFERS = "one_source", "one_source_differs"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
-                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, WITHIN_SAMPLING, COARSE, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED)
+                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, WITHIN_SAMPLING, COARSE, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED,
+                     ONE_SOURCE, ONE_SOURCE_DIFFERS)
 
 
 def bound_class(meta, ref=None):
@@ -2398,7 +2410,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                 r.info["class"] = str(r.outcome)
                 continue
         if m.get("waiver"):
-            m["established"] = None if m["waiver"] == "file" else established(
+            m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
             m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
             if declmod.property_of(m.get("own_reading") or m.get("expect")):
@@ -2421,6 +2433,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.detail = estimate_says(m["estimate"])
         elif r.info["class"] == COARSE:
             r.detail = m["coarse"]
+        if m.get("one_source") and not r.id.startswith("canary-"):
+            not_established(r, m)
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
@@ -2431,6 +2445,20 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for sides in hits_sides.values():
         if set(sides) == {"hubs", "authorities"}:
             hits_pair(sides["hubs"], sides["authorities"])
+
+
+def not_established(r, m):
+    """A row of a cell with one source (ONE_SOURCE): what compares the candidate's value with that source's is not
+    judged. What holds without it stays: a bound, a check of the candidate's own object or of a value that is not
+    unique, a pin, and an answer that is none (blocked, garbage)."""
+    if m.get("special") in ("ge", "le") or m.get("object") or m.get("decl") == "subspace":
+        return
+    cls, src = r.info["class"], m["one_source"].replace(";", ", ")
+    if cls == "match":
+        r.info["class"], r.detail = ONE_SOURCE, f"equals the only source ({src}), which establishes no answer"
+    elif r.outcome in (Outcome.mismatch_value, Outcome.mismatch_shape):
+        r.outcome, r.info["class"] = Outcome.not_judged, ONE_SOURCE_DIFFERS
+        r.detail = f"differs from {m['oracle']} ({r.detail}), and no two sources agree on a value here ({src})"
 
 
 def established(sides, ours, records, blobs):
@@ -2665,12 +2693,13 @@ def survivors(items):
     row within its bound), `empty` (the candidate's vector is empty) or `infinite` (only
     infinities, which the mutation keeps); anything else is `unexplained`, a hole in the judge. A
     size_limited sized row ran no candidate cell, and a declined row has no value, so nothing was
-    mutated: neither is a survivor (the summary counts them as not run and as declined)."""
+    mutated: neither is a survivor (the summary counts them as not run and as declined). Nor is a row whose
+    cell rests on one source: it is not judged, and counted so."""
     out = []
     for it in items:
         if it["canary"] or it["klass"] != "pass" or it["outcome"].startswith("blocked:"):
             continue
-        if it["class"] in (SIZE_LIMITED, declinedmod.DECLINED):
+        if it["class"] in (SIZE_LIMITED, declinedmod.DECLINED, ONE_SOURCE, ONE_SOURCE_DIFFERS):
             continue
         n = it.get("ours_n")
         if it["class"] in (ONE_SIDED, BOUNDED):
@@ -3040,7 +3069,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #   not_judged   no reference holds the value: declared undefined (the measure or the tool has no
 #                answer, the search was not run, the side belongs to other fixtures), within a bound
 #                with an open side, nothing to compare, size-limited, pending review, a row that
-#                cannot tell an answer from a constant, or one that no answer could fail (cannot_fail)
+#                cannot tell an answer from a constant, one that no answer could fail (cannot_fail), or a value
+#                that rests on one source (one_source, one_source_differs), which establishes no answer
 #   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
 #   overlay      a row of the candidate's own overlay.yaml: its author chose the tool's output it reads, so whatever it
 #                agrees with, it is no agreement with an established answer, holds no cell and is in no share
@@ -3105,7 +3135,8 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, "pinned", "untested", "property", "direction", "pending", CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
+NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, "pinned", "untested", "property", "direction", "pending", ONE_SOURCE_DIFFERS, ONE_SOURCE,
+                    CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
 
 

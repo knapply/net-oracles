@@ -520,6 +520,20 @@ def trivial_references(path=TRIVIAL_LIST):
     return {r[0]: r[1] for r in rows[1:] if r[2] in UNCHECKED}
 
 
+ONE_SOURCE_LIST = os.path.join(os.path.dirname(CONSTANT_LIST), "one_source.tsv")
+
+
+def one_source(path=ONE_SOURCE_LIST):
+    """{(entry, fixture): the sources} of the cells whose value rests on one source, or on several of which no two
+    agree (harness/one_source.tsv, written by scripts/corroboration.py from its rows); fixture "*": every cell of the
+    entry, its sized ones too."""
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
+    return {(r[0], g): r[2] for r in rows[1:] for g in r[3].split(" ")}
+
+
 def file_digest(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()

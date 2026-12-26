@@ -277,6 +277,14 @@ def screen(items, b, refs_dir):
         if its:
             lines.append(f"{head}: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, {what} "
                          "(why, per row, in rows.jsonl)")
+    alone = [it for it in main if it["class"] in ("one_source", "one_source_differs")]
+    if alone:
+        off = [it for it in alone if it["class"] == "one_source_differs"]
+        keys = sorted({i["entry"] for i in off})
+        lines.append(f"ONE SOURCE: {_count(len(alone), 'row')} where no two sources agree on a value, so none is established and "
+                     f"none is judged; yours differs on {len(off)}"
+                     + (f", of {', '.join(keys[:SCREEN_MEASURES])}" + (f" and {len(keys) - SCREEN_MEASURES} more" if len(keys) > SCREEN_MEASURES else "")
+                        if off else "") + (": look at them yourself (rows.jsonl)" if off else ""))
     if unpinned:
         lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
                      "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "

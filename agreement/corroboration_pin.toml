@@ -430,7 +430,10 @@ no_reference_entries = 41
 # corroboration_raise.tsv: 842 rows on cut_node_multi, repeated_arc_dir, two_cliques and twomode_split. The 37 older
 # networks fell from 7505 to 7168: 660 rows left and 323 came, each with its declared reason
 # (0/0 against a tool's number, a tool's own scaling, a value finished by the script, rows not value-checked before).
-uncorroborated_rows = 8010
+# 8010 to 8016 (lanes-held), a rise: information_centrality on two networks and the latest departure under two rules on the
+# same two had a known-answer case beside the definition that repeats a convention of the manifest (the case's
+# `convention`). That is no second source, so the count was too low; no value changed.
+uncorroborated_rows = 8016
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.
