@@ -456,10 +456,16 @@ class DigitsOfASpanningTree(unittest.TestCase):
         right, pairs = self.probabilities(g.n, edges)
         self.assertAlmostEqual(right[75], 0.8349830066551257, places=15)
         self.assertAlmostEqual(pairs[1], 0.9248339487568935, places=15)
-        for entry, want, at, values in ((self.ENTRIES[0], right, 75, (0.7193418598079806, 0.7188354683708916, 0.8347153877890394, 0.8343167273391345)),
-                                        (self.ENTRIES[1], pairs, 1, (0.9608790710466878, 0.9625887085919689, 0.9249114382184175))):
-            for x in values:
-                tool = [*want[:at], x, *want[at + 1:]]
+        # the last of each: the run of the seed with NumPy 2.5.5, 1.4e-7 off at the first edge and the first pair. So small an
+        # error is no proof: on this network nothing bounds it, and the edge 75 of the same answer may be 7e-4 off
+        self.assertAlmostEqual(right[0], 0.9993603379637556, places=15)
+        self.assertAlmostEqual(pairs[0], 0.9993602154313634, places=15)
+        self.assertEqual(min(causes._tree_probabilities(causes.Case(g.n, edges, False, [], []), False)[1]), math.inf)
+        for entry, want, at, values, lost in (
+                (self.ENTRIES[0], right, 75, (0.7193418598079806, 0.7188354683708916, 0.8347153877890394, 0.8343167273391345), 0.999360201311066),
+                (self.ENTRIES[1], pairs, 1, (0.9608790710466878, 0.9625887085919689, 0.9249114382184175), 0.999360078781803)):
+            for at_, x in [*((at, v) for v in values), (0, lost)]:
+                tool = [*want[:at_], x, *want[at_ + 1:]]
                 self.assertEqual(self.outcome(entry, want, tool, edges, g.n),
                                  [("other_unjudged", "-", [("unjudged", ["networkx"])])], (entry, x))
             wrong = [*want[:at], want[at] + 1e-6, *want[at + 1:]]
