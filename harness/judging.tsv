@@ -414,7 +414,7 @@ fuzz/compare.py	_laplacian_bound()	eb2737a38131
 fuzz/compare.py	_modularity_matrix_bound()	45efa4b975c0
 fuzz/compare.py	_nx_power_bound()	a1acee1c6c46
 fuzz/compare.py	_pagerank_bound()	ff32fbd87e5d
-fuzz/compare.py	_path_sums_bound()	a9fd84ffd1df
+fuzz/compare.py	_path_sums_bound()	6069cd8e60fd
 fuzz/compare.py	_peak()	96c5ddfe6e24
 fuzz/compare.py	_reciprocal_mean_bound()	a893b4106dcc
 fuzz/compare.py	_stress_bound()	d199cb2f31ae
@@ -739,7 +739,7 @@ harness/check_manifest.py	APPLIES	14588cd59104
 harness/check_manifest.py	BETWEEN_COMPONENTS	8e6b4259d539
 harness/check_manifest.py	CANDIDATE_REQUIREMENT	38b1cef16dc2
 harness/check_manifest.py	CANDIDATE_TEXTS	6ea7972df449
-harness/check_manifest.py	CONDITIONED	47e5bd000f2a
+harness/check_manifest.py	CONDITIONED	09b806f9cefa
 harness/check_manifest.py	DOC_PATH	50cb5f5b8df4
 harness/check_manifest.py	ENTRY_KEYS	8f2df530aefa
 harness/check_manifest.py	FITTED	ada1700ff83d
@@ -764,7 +764,7 @@ harness/check_manifest.py	bound_problem()	bc5e7e179fc4
 harness/check_manifest.py	candidate_mentions()	de316f20e5fd
 harness/check_manifest.py	candidate_problems()	07fa1e934feb
 harness/check_manifest.py	catalog_problems()	1c72b6aa89d7
-harness/check_manifest.py	check()	d209cbfd27bd
+harness/check_manifest.py	check()	6e426ce6c80f
 harness/check_manifest.py	check_sizes()	48a1c63292cd
 harness/check_manifest.py	duplicate_keys()	793cfb860f3e
 harness/check_manifest.py	fixture_tags()	a7e09c4a54e4
