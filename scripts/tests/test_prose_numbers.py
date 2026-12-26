@@ -11,12 +11,15 @@ spec.loader.exec_module(pn)
 
 README = """# x
 
+[![id](https://x.org/0000-0003)](https://x.org/0000-0003)
+
 1. The first of 40 rules (`limit = 7`, [page](a/2.html)).
 
 At most 10% of the rows, of
 1,000 values, measured on 3 May.
 """
 TABLE = """
+badges = '[![id](https://x.org/0000-0003)](https://x.org/0000-0003)'
 [[number]]
 says = "The first of {40} rules"
 file = "a.txt"
@@ -59,6 +62,10 @@ class Numbers(unittest.TestCase):
             bad = self.world(README.replace(a, b))
             self.assertEqual(len(bad), 1, bad)
             self.assertIn("says " + b.split()[0].rstrip("%"), bad[0])
+
+    def test_a_changed_badge_fails(self):
+        self.assertIn("row of badges", self.world(README.replace("org/0000-0003)]", "org/0000-0004)]"))[0])
+        self.assertIn("row of badges", self.world(README.replace("[![id]", "[[id]"))[0])
 
     def test_a_changed_tree_fails(self):
         self.assertIn("a.py has 20", self.world(code="SHARE = 0.20\nMOST = 1000\n")[0])

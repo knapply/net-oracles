@@ -16,7 +16,8 @@ text needs a line of data/prose_numbers.toml:
 Or `count = REGEX`: the number is how many matches it has in `file` (a list of files adds up). `times = 100` where the prose says a percentage of what the file holds. A number the tree cannot give is a `record`
 instead of `file` and `pattern`: what was measured, when and how, or why it is no fact (a power, an example). The number then stands in two
 files, and an edit of one of them fails. Lists' ordinals, code spans, links and the names of formats, versions and
-licences inside words are not numbers. A line whose words are gone, or whose file no longer holds the number, fails too.
+licences inside words are not numbers; the row of badges is held
+whole, against its copy in the table. A line whose words are gone, or whose file no longer holds the number, fails too.
 fuzz.md and the judge's own guides are not held here: their numbers are the record of runs that are over.
 Plants: scripts/tests/test_prose_numbers.py, and mistake E9 of scripts/mistakes.py."""
 import argparse
@@ -83,8 +84,11 @@ def value(root: Path, row: dict) -> tuple[str, str]:
 
 def check(root: Path = ROOT) -> tuple[list[str], int]:
     text = (root / PAGE).read_text()
-    rows = tomllib.loads((root / TABLE).read_text())["number"]
+    table = tomllib.loads((root / TABLE).read_text())
+    rows = table["number"]
     bad, covered = [], {}
+    if re.findall(r"^\[!\[.*$", text, re.M) != ([table["badges"]] if "badges" in table else []):
+        bad.append(f"{PAGE}: the row of badges is not the one that {TABLE} records")
     for r in rows:
         name = f"{TABLE}: {r.get('says', '')[:70]}"
         if ("record" in r) == ("file" in r) or "file" in r and ("pattern" in r) == ("count" in r) or "record" in r and len(r["record"].split()) < 4:

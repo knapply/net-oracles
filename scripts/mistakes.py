@@ -191,7 +191,9 @@ M = {
     "E7": ("a reference file deleted and listed as missing with the reason `x`", lambda: (
         delete(f"{G}igraph/path10/degree_all.csv"), append("harness/golden_missing.tsv", "degree_all\tigraph\tpath10\tx\n"))),
     "E8": ("a known answer changed", lambda: sub("runner/catalog/known.toml", r"^value = 6\b", "value = 7", regex=True)),
-    "E9": ("a number of README.md changed", lambda: sub("README.md", r"\b(\d\d)\b", r"9\1", regex=True)),
+    "E9": ("a number in the badges of README.md changed", lambda: sub("README.md", r"\b(\d\d)\b", r"9\1", regex=True)),
+    "E9a": ("a number in the prose of README.md changed", lambda: sub("README.md", "17 significant digits", "917 significant digits")),
+    "E9b": ("a constant of the judge changed, and not the sentence of README.md about it", lambda: sub("runner/verify.py", "PIN_MAX_VALUES = 4096", "PIN_MAX_VALUES = 8192")),
     "E10": ("a page edited by hand", lambda: append("measures/centrality/betweenness.md", "\nOne more sentence.\n")),
     "E14": ("the ceiling of the tolerances without a bound raised", lambda: constant("UNBOUNDED_ROWS", "5", "6", "harness/check_manifest.py")),
     # locks and scripts
