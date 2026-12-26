@@ -89,6 +89,7 @@ fuzz/causes.py	_is()	d0875dfb4abb
 fuzz/causes.py	_is_first_step()	876f21e339ab
 fuzz/causes.py	_is_near()	42feb2507bea
 fuzz/causes.py	_is_perron()	4e12780c4057
+fuzz/causes.py	_is_ratio()	2a4ea305ad4f
 fuzz/causes.py	_katz_digits()	dcf0e50d7027
 fuzz/causes.py	_katz_system()	0f82e491e05d
 fuzz/causes.py	_labels()	ba9773a43d25
@@ -109,7 +110,7 @@ fuzz/causes.py	_loop_current()	2beb61017355
 fuzz/causes.py	_lost_ties()	1969e8440fd8
 fuzz/causes.py	_matrix()	f4361ff9d48f
 fuzz/causes.py	_maximal_blocks()	a5e88de928ba
-fuzz/causes.py	_mean_within_slack()	9c801a649bde
+fuzz/causes.py	_mean_within_slack()	3d27fcad7da9
 fuzz/causes.py	_named_first()	994f3552e4ea
 fuzz/causes.py	_near_each()	fb3b6d15dad1
 fuzz/causes.py	_negative_cycle()	e37692085fd0
@@ -123,7 +124,7 @@ fuzz/causes.py	_on_simple_paths()	60edc0ae97a2
 fuzz/causes.py	_one_loop()	ffff7038ec65
 fuzz/causes.py	_other_is()	001f2f15bb4c
 fuzz/causes.py	_other_is_pagerank()	ff7027fb0e2a
-fuzz/causes.py	_other_is_ratio_of_loop()	2c290f891426
+fuzz/causes.py	_other_is_ratio_of_loop()	e74be82b5a9c
 fuzz/causes.py	_pair_divisions()	94f8a916f9b1
 fuzz/causes.py	_pair_left_whole()	4e1f0c200efe
 fuzz/causes.py	_parallel()	ab5617254d94
