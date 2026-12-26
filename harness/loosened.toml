@@ -2485,3 +2485,10 @@ why = "One run of the division can pass several partitions of exactly the highes
 items = [
   "girvan_newman_membership: uniqueness: none -> girvan_newman",
 ]
+
+[[loosened]]
+from = "item"
+why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
+]

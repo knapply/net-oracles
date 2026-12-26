@@ -165,6 +165,8 @@ to either side. The outcome has the same name and the same rule: a side passes
 with a partition (or the modularity of one) that those nodes allow, and with no
 other. On one with `uniqueness: girvan_newman` (runner/equal_divisions.py) a side
 passes with any partition of the run that has exactly the highest modularity.
+On one with `uniqueness: eigenvector` (runner/eigen_space.py) a side passes with any
+vector of the eigenspace of a leading eigenvalue that is repeated.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -1084,7 +1086,7 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
     declares `uniqueness`. The divisions of `leading_eigen` cost an eigensolve each and those of
     `girvan_newman` a run: they are asked for only where two sides differ as the entry compares them."""
     prm = spec.get("params") or {}
-    if spec["uniqueness"] in ("leading_eigen", "girvan_newman"):
+    if spec["uniqueness"] in ("leading_eigen", "eigenvector", "girvan_newman"):
         have = sorted(o for o, s in st.items() if isinstance(s, list))
         if all(pair_outcome(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, st[a], st[b], graph, tags,
                             a, b)[0] == "agree" for i, a in enumerate(have) for b in have[i + 1:]):

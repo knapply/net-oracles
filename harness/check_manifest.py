@@ -418,7 +418,7 @@ def object_problems(p: str, spec: dict) -> list[str]:
 
 
 UNIQUENESS_TABLE = Path(__file__).resolve().parent / "hits_uniqueness.tsv"
-UNIQUENESS_KINDS = ("hits", "leading_eigen", "girvan_newman")   # runner/not_unique.py KINDS
+UNIQUENESS_KINDS = ("hits", "leading_eigen", "eigenvector", "girvan_newman")   # runner/not_unique.py KINDS
 UNIQUENESS_SCALES = ("max", "sum", "unit")   # runner/hits_spectrum.py SCALES
 
 
@@ -444,7 +444,8 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     classifier, shows up here. An entry with `uniqueness: leading_eigen` (runner/leading_eigen.py) reads
     the graph by its fn and is undirected; its list needs an eigensolver and is held to the classifier by
     runner/tests/test_leading_eigen.py. One with `uniqueness: girvan_newman` (runner/equal_divisions.py) keeps
-    its references where several partitions are right, so it has no list."""
+    its references where several partitions are right, so it has no list, and one
+    with `uniqueness: eigenvector` (runner/eigen_space.py) is held to its definition by runner/tests/test_eigen_space.py."""
     from common import fixture_names, load_fixture
     kind = spec["uniqueness"]
     if kind not in UNIQUENESS_KINDS:
@@ -453,6 +454,10 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     if kind == "leading_eigen":
         return ([] if params.get("fn") == "leading_eigen" and spec.get("applies_to") == "undirected" else
                 [f"{p}: uniqueness: leading_eigen needs fn leading_eigen on undirected graphs"])
+    if kind == "eigenvector":
+        return ([] if params.get("fn") == "eigenvector" and params.get("scale") == "unit" and params.get("mode") in ("in", "out", "all")
+                and not params.get("simple") and not params.get("symmetrize") else
+                [f"{p}: uniqueness: eigenvector needs fn eigenvector, scale unit, neither simple nor symmetrize"])
     if kind == "girvan_newman":
         return ([] if params == {"fn": "girvan_newman", "output": "membership"} and spec.get("applies_to") == "undirected"
                 else [f"{p}: uniqueness: girvan_newman needs fn girvan_newman, output membership, on undirected graphs"])

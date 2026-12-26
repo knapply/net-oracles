@@ -1751,6 +1751,39 @@ class EqualDivisions(unittest.TestCase):
                 self.assertIn(name, detail[0])
 
 
+class RepeatedLeadingEigenvalue(unittest.TestCase):
+    """s061_power_law of seed 20270111333: the triangle with weights 1, 1, -1 has the eigenvalues 1, 1, -2, so two tools may
+    give two vectors (runner/eigen_space.py). graphblas-algorithms gave the first, NetworkX the second (its first
+    element is the run's; the others follow from length 1)."""
+    FIRST = (0.8164965809277231, 0.4082482904638631, 0.4082482904638631, 8.7e-15)
+    SECOND = (0.6788881740817532, 0.7322966488486844, -0.05340847476693117, 0.0)
+
+    def outcome(self, a, b):
+        spec = {"params": {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"},
+                "uniqueness": "eigenvector", "conditioned": "eigenvector", "applies_to": "any", "requires_weights": True,
+                "tolerance": {"rel": 1e-9, "abs": 1e-10}, "oracles": {"graphblas": {"power_tol": 1e-14}, "networkx": {}}}
+        with tempfile.TemporaryDirectory() as d:
+            g = Path(d, "graphs", "g")
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 4, "directed": False, "weighted": True, "tags": ["negative_weights"]}))
+            (g / "edges.csv").write_text("from,to,weight\n2,0,1.0\n0,1,1.0\n1,3,0.0\n1,2,-1.0\n")
+            for tool, v in (("graphblas", a), ("networkx", b)):
+                (Path(d) / "values" / tool / "g").mkdir(parents=True)
+                (Path(d) / "values" / tool / "g" / "ev.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(Path(d), {"ev": spec}, {})
+        return res["pairs"], [r["detail"] for r in res["rows"]]
+
+    def test_two_vectors_of_the_space_are_no_disagreement(self):
+        self.assertEqual(self.outcome(self.FIRST, self.SECOND), ({"subspace": 1}, []))
+
+    def test_a_planted_vector_off_it_is_one_on_either_side(self):
+        for bad in ((0.8164965809, 0.4082482905, 0.4082492905, 0.0), (-0.5773502692, 0.5773502692, 0.5773502692, 0.0)):
+            for sides, name in (((bad, self.SECOND), "graphblas "), ((self.FIRST, bad), "networkx ")):
+                pairs, detail = self.outcome(*sides)
+                self.assertEqual(pairs, {"differs": 1}, bad)
+                self.assertIn(name, detail[0])
+
+
 class HitsPair(unittest.TestCase):
     """Where the leading singular value is repeated, a tool's hubs and authorities must be one answer, not
     only each valid (compare.subspace_valid). On the arcs 0 -> 1 and 2 -> 3 the hubs (1, 0, x, 0) go with the
