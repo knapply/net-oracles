@@ -5,6 +5,7 @@ merge base with main; on main, the commit before) and lists whatever lets more p
     python3 scripts/loosening.py check [--base REF]    # every push (checks.yml): red without a reason
     python3 scripts/loosening.py list  [--base REF]    # every loosening, listed or not
     python3 scripts/loosening.py write [--base REF]    # bring the ledger up to date
+    python3 scripts/loosening.py keys                  # each key: which way is looser, and what its absence means
 
 The ledger is harness/loosened.toml. Its `items` are generated here (what: from -> to). `from` says how the
 reason of a group came about, and `check` holds each kind to what it says:
@@ -23,11 +24,15 @@ one change once: loosening the same thing again needs a new line. Tightening nee
 
 What counts (each has its planted mistakes in scripts/tests/test_loosening.py and scripts/mistakes.py):
 
-- the manifest: a tolerance that grew; an oracle, an entry or an `expect` that is gone; a form added to
-  an `expect`; a tag or network added to differs_when, differs_on, undefined_when, undefined_on; one
-  taken from only_on or held_on; any change of the comparison, the object check, a waiver or a size limit;
+- the manifest and the known keys, key by key (KEYS): which way lets more pass, and what it means that the key is not
+  there. A key whose absence is the loosest it can say (`other_side`, `within`) loosens when it goes; one whose absence
+  hands the question on (`precision` to the side's tolerance, that to the entry's) is compared with what then holds;
+- the manifest: an oracle, an entry or an `expect` that is gone; a form added to an `expect`; other `params`, so
+  another quantity; any change of the comparison, the object check, a waiver or a size limit;
 - the known keys (fuzz/known/*.toml): a key added, a bound that grew, any other change of its scope;
-- the ranges of values, wider or gone; known answers, gone or with a wider tolerance;
+- the ranges of values, wider or gone; known answers, gone, with a wider tolerance or with another answer;
+- what a tool is said to deliver (agreement/delivers.tsv), nearer to a value of its own than before;
+- the cases of the fuzz and the networks of the corpus, gone or changed;
 - the pins (every *pin.toml and pins.toml but the ones that name a reference pack), raised;
 - a file of pins, of code, of locks or of a workflow, gone;
 - the lists of exceptions (LISTS), a line added; agreement/*.toml, an exemption added or a statement
@@ -35,19 +40,21 @@ What counts (each has its planted mistakes in scripts/tests/test_loosening.py an
 - the constants of the judges, the checks and the generators: any new value, up or down, because the
   code does not say which way is looser; defaults of parameters that are not whole numbers too;
 - plants, mutations and the benches' planted subjects, gone or (plants) with another expected outcome;
+- the code that decides a verdict or an answer, function by function (scripts/judging.py says which): any other digest,
+  and a function that is gone. The line of the ledger is written for it (from = "item") and says in `lets_pass` what the
+  change lets through: "more", "fewer" or "the same" (JUDGED). No message of a commit stands for that;
 - tests, gone, renamed out of discovery, or skipped; the version of a package in a lock, any change;
 - the workflows: a path, a schedule, a command gone or changed, another condition on a job or step.
 
 No loosening, by rule, though something is gone or new (each rule planted with a case it must not excuse):
 an install without hashes; a test under another name, its body and its marks the same (`renamed`); a command that
 now runs on a wider condition, or in checks.yml on every push (`still_run`); a token for "no value" where a number
-of ours had stood for it (`out_of_band`); the exception to a demand that the base did not make (`new_demand`); an
+of ours had stood for it (`out_of_band`, `told_apart`); the exception to a demand that the base did not make (`new_demand`); an
 entry while another has its values and its tools (`held_elsewhere`); a digest where the graph itself is now the
 reference (`bench_stricter`); a lock with more lines or longer hashes.
 
-A file, an entry or a module that the base does not have is a first statement and no loosening. Neither
-is what these rules cannot see: a changed line of code inside a function. That is what the plants, the
-mutation campaign and the reader of the diff are for.
+A file, an entry or a module that the base does not have is a first statement and no loosening. A file of the
+places that judge (WATCHED) has a reader, or stands in UNREAD with the check that holds it instead.
 """
 from __future__ import annotations
 
@@ -67,6 +74,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import judging  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = "harness/loosened.toml"
@@ -88,10 +98,21 @@ LISTS = {
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
+    # what the row says decides too (the kind, the class, the words), so it is part of the name
+    "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
+    "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
+    "fuzz/same_values.tsv": 3,
 }
+# what a tool's side is, from what our script made to what is the tool's own: the later, the more it counts as a source
+DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
+# lists of names inside a .toml file: {file: {where: whether a name more (grows) or less (shrinks) lets more pass}}
+SETS = {"harness/labels.toml": {"names": "shrinks", "beside": "shrinks", "numbers": "grows"},
+        "runner/catalog/relabel.toml": {"node.fns": "shrinks", "graph.fns": "shrinks", "object.edge_group_checks": "shrinks",
+                                        "object.excluded_checks": "grows", "rules.excluded_params": "grows",
+                                        "rules.excluded_tags": "grows"}}
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
 PACK_PINS = ("agreement/pin.toml", "examples/*/pin.toml")       # name a reference pack; they bound nothing
-CODE = ("runner/*.py", "scripts/*.py", "fuzz/*.py", "bench/*.py", "harness/*.py", "harness/sizes/*.py", "harness/tools/*.py")
+CODE = ("runner/*.py", "runner/adapters/*.py", "scripts/*.py", "fuzz/*.py", "bench/*.py", "harness/*.py", "harness/sizes/*.py", "harness/tools/*.py")
 NO_BOUND = re.compile(r"SCHEMA|VERSION|SEED")                   # constants that name something
 # lists whose elements prove an alarm: {file: {name: whether the element's content counts}}
 PROOFS = {"runner/selftest.py": {"PLANTS": False, "VERIFY": True, "BENCH": True, "TOLP": True},
@@ -105,8 +126,91 @@ REASON_OF = {"undefined_when": "undefined_reason", "undefined_on": "undefined_re
              "rerun": "rerun_reason"}
 # an install that takes whatever bytes it is served proves nothing: leaving it out, or asking for hashes, lets nothing more pass
 UNHASHED = re.compile(r"\bpip install\b(?!.*--require-hashes)")
-PROSE = ("call", "reason", "note", "undefined_reason", "size_reason", "rerun_reason", "everywhere", "witness")
 SCOPES = ("differs_when", "differs_on", "undefined_when", "undefined_on")
+
+
+class Key(NamedTuple):
+    looser: str         # greater, more names, fewer names, any change; prose: it decides nothing
+    absent: str         # what it says that the key is not there: strictest, loosest, inherits (what then holds), change
+    says: str
+
+
+# Every key of a manifest entry ("entry"), of its oracle blocks ("oracle") and of a known key of the fuzz ("known"). A key
+# that is not here is an item with any change; scripts/tests/test_loosening.py holds the table to the keys that exist
+# (harness/check_manifest.py ENTRY_KEYS and ORACLE_KEYS, fuzz/triage.py) and takes each away in turn.
+KEYS = {
+    ("entry", "tolerance"): Key("greater", "strictest", "no room: equal values"),
+    ("entry", "other_side"): Key("greater", "loosest", "a one-sided row has no limit on its open side"),
+    ("entry", "non_numbers"): Key("more names", "strictest", "a reference holds numbers only"),
+    ("entry", "oracles"): Key("fewer names", "loosest", "nothing to compare with"),
+    ("entry", "params"): Key("any change", "change", "the function's defaults: another quantity"),
+    ("entry", "applies_to"): Key("any change", "change", "any network: others are asked"),
+    ("entry", "requires_weights"): Key("any change", "change", "networks without weights are asked too"),
+    ("entry", "compare"): Key("any change", "change", "value by value"),
+    ("entry", "object"): Key("any change", "change", "the answer itself is compared, no check of its properties"),
+    ("entry", "conditioned"): Key("any change", "change", "no room for the rounding of an ill-conditioned network"),
+    ("entry", "between_components"): Key("any change", "change", "no room at the scale of the matrix"),
+    ("entry", "uniqueness"): Key("any change", "change", "one answer is right"),
+    ("entry", "randomized"): Key("any change", "change", "no seeds, no laws"),
+    ("entry", "note"): Key("prose", "-", ""),
+    ("oracle", "tolerance"): Key("greater", "inherits", "the entry's tolerance"),
+    ("oracle", "precision"): Key("greater", "inherits", "the side's tolerance, which has room for draws"),
+    ("oracle", "other_side"): Key("greater", "inherits", "the entry's; without one there, no limit on the open side"),
+    ("oracle", "rerun"): Key("greater", "strictest", "a rerun gives the value again to 1e-9"),
+    ("oracle", "undefined_when"): Key("more names", "strictest", "the side has a value on every network"),
+    ("oracle", "undefined_on"): Key("more names", "strictest", "the side has a value on every network"),
+    ("oracle", "differs_when"): Key("more names", "strictest", "the side agrees on every network"),
+    ("oracle", "differs_on"): Key("more names", "strictest", "the side agrees on every network"),
+    ("oracle", "pending_on"): Key("more names", "strictest", "the side agrees on every network"),
+    ("oracle", "only_on"): Key("fewer names", "strictest", "the side answers on every network"),
+    ("oracle", "held_on"): Key("fewer names", "loosest", "the tags of differs_when excuse every network that has them"),
+    ("oracle", "expect"): Key("more names", "loosest", "beside a declared difference: nothing says what the side gives"),
+    ("oracle", "witness"): Key("fewer names", "loosest", "no network shows the declared difference"),
+    ("oracle", "exact_on"): Key("fewer names", "loosest", "the value counts as the tool's own"),
+    ("oracle", "compare"): Key("any change", "change", "as the entry says"),
+    ("oracle", "size_limit"): Key("any change", "change", "asked at every size"),
+    ("oracle", "partial"): Key("any change", "change", "every value is compared"),
+    ("oracle", "sampled"): Key("any change", "change", "a rerun gives the value again to 1e-9"),
+    ("oracle", "seed_sample"): Key("any change", "change", "the means are judged by the window alone"),
+    ("oracle", "own_law"): Key("any change", "change", "the law is the others'"),
+    ("oracle", "random_graphs"): Key("any change", "change", "beside only_on: no random network is asked"),
+    ("oracle", "lines"): Key("any change", "change", "the whole output is compared"),
+    ("oracle", "convention"): Key("any change", "change", "the entry's own"),
+    ("oracle", "pair"): Key("any change", "change", "two vectors of one call are one answer"),
+    ("oracle", "power_tol"): Key("any change", "change", "a dense solver's rounding"),
+    ("oracle", "power_step"): Key("any change", "change", "a dense solver's rounding"),
+    ("oracle", "distance_offset"): Key("any change", "change", "distances without the rounding of an offset"),
+    ("oracle", "tool_version"): Key("any change", "change", "the version of the lock"),
+    **{("oracle", k): Key("prose", "-", "") for k in ("call", "reason", "note", "undefined_reason", "size_reason", "rerun_reason",
+                                                      "pending_reason", "everywhere")},     # why undefined_when covers all networks
+    ("known", "within"): Key("greater", "loosest", "a difference of any size is explained"),
+    ("known", "alone"): Key("more names", "strictest", "a pair that no third side decides stays open"),
+    ("known", "outside"): Key("any change", "change", "the tool's value lies in the measure's range"),
+    ("known", "class"): Key("any change", "change", "refused by fuzz/triage.py"),
+    **{("known", k): Key("any change", "loosest", w) for k, w in (
+        ("when", "every network"), ("cause", "no rule is asked"), ("against", "every other side"),
+        ("gives", "whatever the tool gives"), ("other", "whatever the other side gives"),
+        ("same_as", "no other value of the tool is asked"), ("reading", "the difference is measured from the other side"))},
+    **{("known", k): Key("prose", "-", "names the key: another one is a new key") for k in ("entry", "tool", "group")},
+    ("known", "what"): Key("prose", "-", ""),
+}
+PROSE = tuple(k for (at, k), v in KEYS.items() if at == "oracle" and v.looser == "prose")
+JUDGED = ("more", "fewer", "the same")          # what a change of judging code lets pass, compared with before
+CODE_IS = ": does "                             # in the name of a fact about judging code
+# places whose files say what passes: each has a reader or a line here
+WATCHED = ("agreement/", "answers/", "fuzz/", "harness/", "runner/")
+UNREAD = {
+    LEDGER: "the ledger itself: a line of the base that is gone or changed fails", judging.RECORD: "read as the base's side of `judged`",
+    "*.md": "prose", "answers/TEMPLATE.toml": "a form to copy",
+    "harness/golden/*": "scripts/provenance.py and golden_audit.py hold every reference to a run",
+    "harness/golden-sized/*": "as harness/golden", "harness/provenance/*": "scripts/provenance.py check",
+    "harness/fixture_edges.R": "writes the networks, whose digests agreement/pin.toml holds",
+    "harness/fixtures-extra/*": "inputs of unit tests", "harness/declared_unshown.tsv": "scripts/excuses.py makes it anew and compares",
+    "harness/platforms/summary.tsv": "scripts/platforms.py makes it anew", "harness/sizes/*": "digests and sources of the large networks: "
+    "scripts/refpack.py and harness/sizes/selftest.py", "harness/tools/*": "installs what the locks name",
+    "fuzz/known/teeth.json": "scripts/key_teeth.py makes it anew and compares", "runner/tests/*": "data of the tests",
+    "*/__init__.py": "empty",
+}
 COMMAND = re.compile(r"(?:^|[\s(&|;])(?:python3?|Rscript|bash|test|grep -[a-zA-Z]*q[a-zA-Z]*|exit) ")
 
 
@@ -160,18 +264,24 @@ def rows(text: str) -> list[list[str]]:
 
 # ------------------------------------------------------------------ one reader per kind of file
 
+def room(x) -> dict[str, float | None]:
+    """{abs, rel} of a block that gives room: 0 for the one it does not name, None for both where there is no block."""
+    return {k: None if x is None else x.get(k, 0) for k in ("abs", "rel")}
+
+
 def manifest(path: str, text: str) -> dict[str, Fact]:
     out = {}
     d = yaml.load(text, Loader=LOADER) or {}
     out["the manifest: entries"] = Fact("loses", set(d))
     for e, v in d.items():
         p = f"entry {e}"
-        for k in ("tolerance", "other_side"):
-            for at, x in leaves(v.get(k) or {}):
-                out[f"{e}: {k} {at}"] = Fact("most", x, p, v.get("note", ""))
-        for k in ("compare", "object", "conditioned", "uniqueness", "between_components", "randomized", "applies_to",
-                  "requires_weights"):
-            if k in v:
+        for at, x in leaves(v.get("tolerance") or {}):
+            out[f"{e}: tolerance {at}"] = Fact("most", x, p, v.get("note", ""))
+        for at, x in room(v.get("other_side")).items():
+            if x is not None:
+                out[f"{e}: other_side {at}"] = Fact("cap", x, p, v.get("note", ""))
+        for k in v:
+            if KEYS.get(("entry", k), Key("any change", "", "")).looser == "any change":
                 x = {a: b for a, b in v[k].items() if a not in ("lines", "proves")} if k == "object" else v[k]   # both are prose
                 out[f"{e}: {k}"] = Fact("change", x, p)
         out[f"{e}: non_numbers"] = Fact("grows", set(map(str, v.get("non_numbers") or [])), p, v.get("note", ""))
@@ -183,8 +293,10 @@ def manifest(path: str, text: str) -> dict[str, Fact]:
             def why(k, b=b):
                 return str(b.get(REASON_OF.get(k, "note")) or "")
             out[q] = Fact("grows", set(), p)
-            for k in SCOPES:
+            for k in (*SCOPES, "pending_on"):
                 out[f"{e}/{o}: {k}"] = Fact("grows", set(map(str, b.get(k) or [])), q, why(k))
+            for k in ("witness", "exact_on"):
+                out[f"{e}/{o}: {k}"] = Fact("shrinks", set(map(str, b.get(k) or [])), q, why(k))
             nowhere = {"any": {"directed", "undirected"}}.get(v.get("applies_to"), {v.get("applies_to")}) <= set(
                 b.get("undefined_when") or [])          # no value on any network, which only_on then can only add to
             out[f"{e}/{o}: only_on"] = Fact("only", set(b["only_on"]) if "only_on" in b else set() if nowhere else None,
@@ -195,13 +307,15 @@ def manifest(path: str, text: str) -> dict[str, Fact]:
             forms = {text_of(f) for f in b.get("expect") or []}
             tested = "every value equal" if not any(b.get(k) for k in SCOPES[:2]) else "nothing"
             out[f"{e}/{o}: expect"] = Fact("expect", (forms, tested), q, why("expect"))
+            mine, entry = room(b.get("tolerance")), room(v.get("tolerance") or {})
+            holds = {at: entry[at] if x is None else x for at, x in mine.items()}
+            for k, then in (("tolerance", entry), ("precision", holds), ("other_side", room(v.get("other_side")))):
+                for at, x in room(b.get(k)).items():
+                    out[f"{e}/{o}: {k} {at}"] = Fact("inherits", (x, then[at]), q, why(k))
+            for at, y in leaves(b.get("rerun") or {}):
+                out[f"{e}/{o}: rerun {at}"] = Fact("most", y, q, why("rerun"))
             for k, x in b.items():
-                if k in PROSE or k in SCOPES or k in ("only_on", "expect", "held_on"):
-                    continue
-                if isinstance(x, dict) and k in ("tolerance", "precision", "other_side", "rerun"):
-                    for at, y in leaves(x):
-                        out[f"{e}/{o}: {k} {at}"] = Fact("most", y, q, why(k))
-                else:
+                if KEYS.get(("oracle", k), Key("any change", "", "")).looser == "any change":
                     out[f"{e}/{o}: {k}"] = Fact("change", x, q, why(k))
     return out
 
@@ -272,14 +386,66 @@ def exceptions(path: str, text: str) -> dict[str, Fact]:
 
 
 def pins(path: str, text: str) -> dict[str, Fact]:
-    return {path: Fact("shrinks", set())} | {f"{path}: {k}": Fact("most", v, path) for k, v in leaves(tomllib.loads(text))
+    return {path: Fact("shrinks", set())} | {f"{path}: {k}": Fact("cap", v, path) for k, v in leaves(tomllib.loads(text))
                                             if number(v) is not None}
 
 
 def numbers(path: str, text: str) -> dict[str, Fact]:
+    """The settings of a judge: any change of a number, a switch, a name or a list of names (of a bench: a number or a
+    switch, since `bench_stricter` reads the rest)."""
     d = tomllib.loads(text) if path.endswith(".toml") else yaml.load(text, Loader=LOADER)
+    d = {k: sorted(map(text_of, v)) if k == "variants" else v for k, v in d.items()}        # a list of rules, one by one
     return {path: Fact("shrinks", set())} | {f"{path}: {k}": Fact("change", v, path) for k, v in leaves(d)
-                                            if number(v) is not None or isinstance(v, bool)}
+                                            if k.rsplit(".", 1)[-1] not in ("why", "reason", "note", "what")
+                                            and (not path.startswith("bench/") or number(v) is not None or isinstance(v, bool))}
+
+
+def sets(path: str, text: str) -> dict[str, Fact]:
+    out, d = {path: Fact("shrinks", set())}, tomllib.loads(text)
+    for where, rule in SETS[path].items():
+        x = d
+        for k in where.split("."):
+            x = x.get(k, {})
+        got = {i for v in x.values() for i in v} if isinstance(x, dict) and rule == "shrinks" else set(x)
+        out[f"{path}: {where}"] = Fact(rule, got, path)
+    return out
+
+
+def delivers(path: str, text: str) -> dict[str, Fact]:
+    out = {path: Fact("shrinks", set())}
+    for r in rows(text)[1:]:
+        out[f"{path}: {r[0]}/{r[1]}"] = Fact("rank", r[2], path, r[3] if len(r) > 3 else "")
+    return out
+
+
+def uniqueness(path: str, text: str) -> dict[str, Fact]:
+    """What a network is said to be where no single answer is right: anything but unique lets more pass."""
+    out = {path: Fact("shrinks", set())}
+    for r in rows(text)[1:]:
+        out[f"{path} row {r[0]}"] = Fact("grows", set(), path)
+        f = out.setdefault(f"{path}: {r[0]}", Fact("grows", set(), f"{path} row {r[0]}"))
+        f.value.update({r[2]} - {"unique"})
+    return out
+
+
+def graphs(path: str, text: str) -> dict[str, Fact]:
+    return {path: Fact("shrinks", set())} | {f"{path}: {k}": Fact("held", v, path) for k, v in tomllib.loads(text).items()}
+
+
+EXCUSED = ("unstable", "not_runnable", "not_unique")            # why a case need not pass
+
+
+def networks(path: str, text: str) -> dict[str, Fact]:
+    """A directory with one network, or one case, in each directory: one that is gone, or another one under its name."""
+    at, _, file = path.rpartition("/")
+    out = {at: Fact("shrinks", {"the network"})}
+    if not file.endswith(".json"):
+        return out | {f"{at}: {file}": Fact("held", hashlib.sha256(text.encode()).hexdigest()[:12], at)}
+    for k, v in json.loads(text).items():
+        if k not in ("settled", "source", "licence", "versions", "class", "group"):       # prose, and names
+            f = Fact("shrinks", set(v)) if k == "also" else Fact("change" if k in EXCUSED else "held", v)
+            out[f"{at}: {k}"] = f._replace(parent=at)
+    return out
 
 
 # tables of agreement/*.toml and the catalog: whether a row is an exemption (grows) or a statement (shrinks)
@@ -316,6 +482,7 @@ def answers(path: str, text: str) -> dict[str, Fact]:
         if number(r.get("tol")) is not None:
             out[f"{path}: {k}: tol"] = Fact("most", r["tol"], f"{path}: {k}")
         out[f"{path}: {k}"] = Fact("shrinks", set(), path)
+        out[f"{path}: {k}: the answer"] = Fact("answer", r.get("value"), f"{path}: {k}", str(r.get("derivation", "")))
         out[f"{path}: {k}: plants"] = Fact("shrinks", {i + 1 for i in range(len(r.get("plant", [])))}, f"{path}: {k}")
         out[f"{path}: {k}: differs"] = Fact("grows", {text_of(x) for x in _list(r.get("differs"))}, f"{path}: {k}")
     return out
@@ -323,6 +490,12 @@ def answers(path: str, text: str) -> dict[str, Fact]:
 
 def _list(x) -> list:
     return [] if x is None else [f"{k}: {text_of(v)}" for k, v in x.items()] if isinstance(x, dict) else x if isinstance(x, list) else [x]
+
+
+def told_apart(x, y) -> bool:
+    """Whether an answer is only written in the newer format: NA where a -1 had said that there is none."""
+    flat = lambda v: [i for u in v for i in flat(u)] if isinstance(v, list) else [v]       # noqa: E731
+    return x != y and ["NA" if i == -1 else i for i in flat(x)] == flat(y)
 
 
 def _value(node):
@@ -463,17 +636,30 @@ def reader(path: str):
         return known_keys
     if path == "harness/value_ranges.tsv":
         return ranges
+    if path == "agreement/delivers.tsv":
+        return delivers
+    if path == "harness/hits_uniqueness.tsv":
+        return uniqueness
+    if path == "runner/catalog/graphs.toml":
+        return graphs
+    if path in SETS:
+        return sets
+    if path.startswith("fuzz/cases/"):
+        return networks
+    if path.startswith("harness/fixtures/"):
+        return networks
     if path in LISTS or path in SIZES:
         return exceptions
     if path == LEDGER or any(fnmatch(path, p) for p in PACK_PINS):
         return None
     if re.search(r"(^|_|/)pins?\.toml$", path):
         return pins
-    if path in ("runner/config.toml", "runner/catalog/sampling.toml", "bench/measures.yaml"):
+    if path in ("runner/config.toml", "runner/catalog/sampling.toml", "harness/sizes/limits.yaml",
+                "bench/measures.yaml"):
         return numbers
     if path.startswith("answers/families/") and path.endswith(".toml") or path == "runner/catalog/known.toml":
         return answers
-    if fnmatch(path, "agreement/*.toml") or path in ("runner/catalog/documented.toml", "harness/provenance/pending.toml"):
+    if fnmatch(path, "agreement/*.toml") or path in ("runner/catalog/documented.toml", "harness/provenance/pending.toml", "harness/inseparable.toml"):
         return tables
     if SUITES.match(path):
         return tests
@@ -483,9 +669,28 @@ def reader(path: str):
         return lock
     if re.fullmatch(r"\.github/workflows/[^/]+\.yml", path):
         return workflow
+    if judging.candidate(path):         # `judged` reads what it says; here only that it is there
+        return lambda p, t: {p: Fact("shrinks", set())}
     if fnmatch(path, "bench/plants/plant_*.py"):
         return lambda p, t: {"bench/plants": Fact("shrinks", {p})}
     return None
+
+
+def judged(held: dict[tuple[str, str], str]) -> dict[str, Fact]:
+    """The digests of scripts/judging.py as facts. The kinds of a digest: `does` (see `loosenings`)."""
+    return {f"{p}: {k}{CODE_IS.rstrip()}": Fact("does", d) for (p, k), d in held.items()}
+
+
+def first_record(root: Path, base: str) -> str:
+    """The record of the base; where the base is older than the rule, the first one that a commit since then holds, and
+    nothing where there is none yet."""
+    at = base
+    if not git("ls-tree", "--name-only", base, "--", judging.RECORD, root=root):
+        added = git("log", "--topo-order", "--diff-filter=A", "--format=%H", f"{base}..HEAD", "--", judging.RECORD, root=root).decode().split()
+        if not added:
+            return ""
+        at = added[-1]
+    return git("show", f"{at}:{judging.RECORD}", root=root).decode()
 
 
 # ------------------------------------------------------------------ the comparison
@@ -539,6 +744,23 @@ def loosenings(old: dict[str, Fact], new: dict[str, Fact]) -> dict[str, tuple[st
                     item = f"{k}: {names(fx)} -> nothing"
                 elif fx and fy - fx:
                     item = f"{k}: {names(fx)} -> {names(fy)}"
+        elif f.rule == "inherits":      # (its own, what holds without it; None: no limit)
+            if a is None or b is None or x[0] is None and y[0] is None:
+                continue
+            u, v = (float("inf") if (z := i[1] if i[0] is None else i[0]) is None else number(z) for i in (x, y))
+            if u is None or v is None or v > u:
+                said = [text_of(i[0]) if i[0] is not None else "none" + (f" ({text_of(i[1])} holds)" if i[1] is not None else "")
+                        for i in (x, y)]
+                item = f"{k}: {said[0].partition(' (')[0]} -> {said[1]}"
+        elif f.rule == "rank":
+            if a and b and x != y and (x not in DELIVERS or y not in DELIVERS or DELIVERS[y] > DELIVERS[x]):
+                item = f"{k}: {x} -> {y}"
+        elif f.rule == "answer":
+            if a and b and x != y and not told_apart(x, y):
+                item = f"{k}: {text_of(x)} -> {text_of(y)}"
+        elif f.rule == "does":          # what is new is called by something that does something else than before
+            if a and x != y:
+                item = f"{k} {x} -> {y or 'gone'}"
         elif f.rule in ("most", "cap", "least"):    # most: nothing is allowed where it says nothing; cap: anything is
             u, v = number(x), number(y)
             sign = -1 if f.rule == "least" else 1
@@ -736,6 +958,28 @@ def held_elsewhere(root: Path, base: str, gone: set[str], lives: dict[str, set[s
     return out
 
 
+def moved(old: dict[str, Fact], new: dict[str, Fact]) -> set[str]:
+    """The facts about functions that are gone from their place and do the same under a new name or in another file."""
+    fresh = defaultdict(int)
+    for k, f in new.items():
+        if k not in old:
+            fresh[f.value, k.endswith("()" + CODE_IS.rstrip())] += 1
+    out = set()
+    for k, f in old.items():
+        if k not in new and fresh[at := (f.value, k.endswith("()" + CODE_IS.rstrip()))]:
+            fresh[at] -= 1
+            out.add(k)
+    return out
+
+
+def of_code(root: Path, base: str) -> dict[str, tuple[str, str]]:
+    """The items about the code that judges: the record of the base against the code of the tree."""
+    old = judged(judging.read(first_record(root, base)))
+    new = judged(judging.judged(judging.tree_files(root))) if old else {}
+    same = moved(old, new)
+    return {i: v for i, v in loosenings(old, new).items() if v[0] not in same}
+
+
 def found(root: Path, base: str) -> dict[str, tuple[str, str]]:
     paths = changed(root, base)
     now = {p: (root / p).read_text() for p in paths if (root / p).is_file()}
@@ -766,7 +1010,7 @@ def found(root: Path, base: str) -> dict[str, tuple[str, str]]:
                 continue
             i = f"{v[0]}: - {names(left)}"
         kept[i] = v
-    return kept
+    return kept | of_code(root, base)
 
 
 # ------------------------------------------------------------------ the ledger
@@ -782,6 +1026,12 @@ def unfounded(g: dict, items, said: dict[str, str]) -> list[str]:
     """What is wrong with where a group says its reason comes from. said: {commit: its message} since the base."""
     why, kind = " ".join(str(g.get("why", "")).split()), g.get("from")
     about = f"for {text_of(g.get('items', []))}"
+    code = [i for i in g.get("items", []) if CODE_IS in i]
+    if code and (kind != "item" or g.get("lets_pass") not in JUDGED):
+        return [f"code that judges does something else, and no group written for it (from = \"item\") says what that lets pass "
+                f"(lets_pass = {', '.join(map(quote, JUDGED))}): {i}" for i in code]
+    if not code and "lets_pass" in g:
+        return [f"`lets_pass` speaks of code that judges, and there is none {about}"]
     if kind == "beside":
         return ["a group whose reasons stand beside the rules has no `why` of its own"] * bool(why) \
             + [f"no reason written or changed beside the rule: {i}" for i in g["items"]
@@ -789,7 +1039,7 @@ def unfounded(g: dict, items, said: dict[str, str]) -> list[str]:
     if kind == "commit":
         c = [m for k, m in said.items() for x in g.get("commits", []) if len(x) >= 7 and k.startswith(x)]
         return [] if c == [why] else [f"not the message of the commit it names: {text_of(why)!r} {about}"]
-    if kind != "item":
+    if kind not in FROM:
         return [f"`from` is one of {', '.join(FROM)} {about}"]
     if len(why.split()) < MIN_WORDS:
         return [f"a reason has fewer than {MIN_WORDS} words: {text_of(why)!r} {about}"]
@@ -841,14 +1091,22 @@ def message(text: str) -> str:
     return " ".join(text.split())
 
 
-def origins(root: Path, base: str) -> dict[str, str]:
-    """{fact: the last commit since the base that loosened it}. Of a merge only what it changed itself."""
-    out = {}
+def origins(root: Path, base: str, wanted: set[str] | None = None) -> dict[str, str]:
+    """{fact: the last commit since the base that loosened it}. Of a merge only what it changed itself. `wanted`: the
+    facts to look for, so that only the files that hold one of them are read."""
+    out, held = {}, None
+    if wanted is not None:
+        paths = changed(root, base)
+        texts = [read_base(root, base, paths), {p: (root / p).read_text() for p in paths if (root / p).is_file()}]
+        heads = {w[:i] for w in wanted for i in [*(m.start() for m in re.finditer(": ", w)), len(w)]}
+        held = {p for t in texts for p, x in t.items() for k, f in facts({p: x}).items()
+                if k in heads or f.rule == "lock" and f"lock {k.rpartition(': ')[2]}" in heads}
     for line in git("rev-list", "--reverse", "--parents", f"{base}..HEAD", root=root).decode().splitlines():
         commit, *parents = line.split()
         each = []
         for p in parents:
-            paths = [f for f in git("diff", "--name-only", "--no-renames", p, commit, root=root).decode().splitlines() if reader(f)]
+            paths = [f for f in git("diff", "--name-only", "--no-renames", p, commit, root=root).decode().splitlines()
+                     if (reader(f) if held is None else f in held)]
             each.append({f for f, _ in loosenings(facts(read_base(root, p, paths)), facts(read_base(root, commit, paths))).values()})
         for f in set.intersection(*each) if each else ():
             if len(parents) == 1 or f not in out:
@@ -864,20 +1122,28 @@ def group_text(g: dict) -> str:
     why = f"why = {quote(g['why'])}\n" if g.get("why") else ""
     commits = f"commits = [{', '.join(map(quote, g['commits']))}]\n" if g.get("commits") else ""
     kind = f"from = {quote(g['from'])}\n" if g.get("from") else ""
-    return "\n[[loosened]]\n" + kind + why + commits + "items = [\n" \
+    passes = f"lets_pass = {quote(g['lets_pass'])}\n" if "lets_pass" in g else ""
+    return "\n[[loosened]]\n" + kind + passes + why + commits + "items = [\n" \
         + "".join(f"  {quote(i)},\n" for i in g["items"]) + "]\n"
 
 
 def rewrite(items, now: list[dict], before: list[dict], origin: dict[str, str], said: dict[str, str]) -> list[dict]:
     """The groups since the base, brought up to date: an item that is no loosening any more goes, one whose fact a written
     reason already explains takes its place, one with its reason beside the rule goes to those, and the rest is
-    grouped by the commit that made it, whose message is the draft ('' where there is none)."""
+    grouped by the commit that made it, whose message is the draft ('' where there is none). A change of code that judges
+    gets a group whose `lets_pass` and `why` are empty, for the one who made it: also where the function has a reason for
+    an earlier change, which is quoted there and does not speak of this one."""
     old = [dict(g, items=list(g.get("items", []))) for g in now if g not in before and g.get("from") == "item"]
-    todo = {i: f for i, (f, _w) in items.items() if not any(i in g["items"] for g in old)}
+    code = defaultdict(list)
+    for i, (f, _w) in items.items():
+        if CODE_IS in i and not any(i in g["items"] for g in old):
+            said_ = next((g["why"] for g in old if any(j.startswith(f + " ") for j in g["items"])), "")
+            code["" if not said_ or said_.startswith("(") else f"(before: {said_})"].append(i)
+    todo = {i: f for i, (f, _w) in items.items() if CODE_IS not in i and not any(i in g["items"] for g in old)}
     for g in old:
         gone = [i for i in g["items"] if i not in items]
         for i, f in list(todo.items()):
-            if any(j.startswith(f + ": ") for j in gone):
+            if CODE_IS not in i and any(j.startswith(f + ": ") for j in gone):
                 g["items"].append(i)
                 del todo[i]
         g["items"] = sorted(i for i in g["items"] if i in items)
@@ -887,7 +1153,8 @@ def rewrite(items, now: list[dict], before: list[dict], origin: dict[str, str], 
         if i not in beside:
             by[origin.get(f, "")].append(i)
     drafts = [{"from": "commit", "why": said.get(c, ""), "commits": [c[:9]] if c else [], "items": sorted(v)} for c, v in by.items()]
-    return [g for g in old if g["items"]] + sorted(drafts, key=lambda g: g["items"][0]) \
+    asks = [{"from": "item", "lets_pass": "", "why": w, "items": sorted(v)} for w, v in sorted(code.items())]
+    return [g for g in old if g["items"]] + asks + sorted(drafts, key=lambda g: g["items"][0]) \
         + ([{"from": "beside", "items": beside}] if beside else [])
 
 
@@ -895,16 +1162,21 @@ HEAD = """# Every loosening of a rule, and why (scripts/loosening.py; a push tha
 # red). `items` are generated: what, from -> to. `from` says how the reason came about, and the check holds it:
 # "item", written for these items; "beside", standing in the manifest, the key or the row beside the rule, written
 # with it, so that it is not repeated here; "commit", the message of the commit named, word for word, which speaks
-# of the whole commit. Lines stay for good: they are the history of what is held less strictly than before.
+# of the whole commit. `lets_pass` says of code that judges ("does") whether it now lets more pass, fewer or the same.
+# Lines stay for good: they are the history of what is held less strictly than before.
 # After a merge or a further change, `python3 scripts/loosening.py write` brings the groups since the base up to date.
 """
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=("check", "list", "write"))
+    ap.add_argument("cmd", choices=("check", "list", "write", "keys"))
     ap.add_argument("--base")
     a = ap.parse_args(argv)
+    if a.cmd == "keys":
+        print("of\tkey\tlets more pass\tabsent\twhat its absence says")
+        print("\n".join("\t".join((*k, *v)) for k, v in KEYS.items()))
+        return 0
     base = base_of(ROOT, a.base)
     items = found(ROOT, base)
     if a.cmd == "list":
@@ -914,16 +1186,21 @@ def main(argv=None) -> int:
     now = groups(path.read_text()) if path.exists() else []
     before = groups(read_base(ROOT, base, [LEDGER]).get(LEDGER, ""))
     said = messages(ROOT, base)
+    held = judging.judged(judging.tree_files(ROOT))
     if a.cmd == "write":
+        (ROOT / judging.RECORD).write_text(judging.text_of(held))
         new = rewrite(items, now, before, {}, said)
         if any(g["from"] == "commit" for g in new):         # reads every commit since the base: minutes
-            new = rewrite(items, now, before, origins(ROOT, base), said)
+            new = rewrite(items, now, before, origins(ROOT, base, {items[i][0] for g in new
+                                                                             if g["from"] == "commit" for i in g["items"]}), said)
         path.write_text(HEAD + "".join(map(group_text, before + new)))
+        if n := sum(len(g["items"]) for g in new if g.get("lets_pass") == ""):
+            print(f"{LEDGER}: {n} changes of code that judges wait for `lets_pass` and `why`")
         drafts = [g for g in new if g["from"] == "commit"]
         print(f"{LEDGER}: {len(items)} items in {len(new)} groups since {base[:12]}; {sum(len(g['items']) for g in drafts)} items "
               f"rest on the message of a commit: read whether it speaks of them, and write their reason where it does not")
         return 0
-    bad = problems(items, now, before, said)
+    bad = problems(items, now, before, said) + judging.problems(held, (ROOT / judging.RECORD).read_text())
     for p in bad:
         print("PROBLEM " + p)
     print(f"{len(items)} loosenings against {base[:12]}, {len(bad)} problems")
