@@ -238,6 +238,13 @@ class Bounds(unittest.TestCase):
             self.assertTrue(holds(name, 3, arcs, [(tool,)], [(right,)]))
             for t, o in ((right + 1.01 * room, right), (right, right + 1), (tool + 1e-5, right), (1e6 + sign, right)):
                 self.assertFalse(holds(name, 3, arcs, [(t,)], [(o,)]), (t, o))
+        # the room is that of the arcs chosen: an arc of -1e12 which is not among them adds none
+        arcs = [(0, 1, 3.5), (1, 2, 0.001), (0, 2, -1e12)]
+        least, most, room = causes._shifted_arborescence(causes.Case(3, arcs, True, [], []), True)
+        self.assertEqual((least, most), (3.5009765625, 3.5009765625))
+        self.assertLess(room, 1e-14)
+        for t, want in ((3.5009765625, True), (3.5009, False), (3.4945, False), (3.5076, False)):
+            self.assertIs(holds("heaviest_of_shifted_weights", 3, arcs, [(t,)], [(3.501,)], True), want, t)
 
     def test_the_residue_of_a_coefficient_that_is_nothing(self):
         star = [(3, 1, 1.0), (2, 1, 0.0), (4, 1, 1.0), (6, 1, 1.0), (5, 1, 1.0), (0, 1, 3.0)]

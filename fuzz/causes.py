@@ -3275,7 +3275,7 @@ def _arborescence(n, arcs):
 
 
 def _shifted_arborescence(c, heaviest: bool):
-    """(least, most, room for the sum's rounding) of the weight that NetworkX's minimum_ or maximum_spanning_arborescence can return (F270): each weight w is
+    """(least, most, room for the rounding of the sum over the arcs chosen) of the weight that NetworkX's minimum_ or maximum_spanning_arborescence can return (F270): each weight w is
     replaced by 2 max - min + 1 - w, or w - 2 min + max + 1, in double precision, the arborescence that is best under
     those is taken, and its arcs get their weights back by the opposite steps, rounded again. Where several are
     equally good under the shifted weights, the least and the most of theirs. None where there is no arborescence."""
@@ -3294,14 +3294,13 @@ def _shifted_arborescence(c, heaviest: bool):
     # every sum of shifted weights is a multiple of `grid`; the weights given back are told apart below it
     grid = Fraction(1, max(Fraction(m).denominator for *_e, m in moved))
     small, ends = grid / (4 * (1 + sum(abs(Fraction(r)) for r in back))), []
-    for sign in (1, -1):
-        x = _arborescence(c.n, [(u, v, sign * small * Fraction(r) - Fraction(m)) for (u, v, m), r in zip(moved, back)])
+    for sign, part in ((1, Fraction), (-1, Fraction), (-1, lambda r: abs(Fraction(r)))):
+        x = _arborescence(c.n, [(u, v, sign * small * part(r) - Fraction(m)) for (u, v, m), r in zip(moved, back)])
         if x is None:
             return None
         ends.append(float((x - round(x / grid) * grid) / (sign * small)))
-    # the tool adds up to 2 n weights in double precision: 2 n u of the sum of their sizes
-    size = max(map(abs, ends)) + 2 * c.n * max(0.0, -min(back))
-    return ends[0], ends[1], 4 * c.n * 2.0 ** -53 * size
+    # the tool adds the weights of the arcs it chose in double precision: n u of the sum of their sizes, at most the last end
+    return ends[0], ends[1], c.n * 2.0 ** -53 * ends[2]
 
 
 def _of_shifted(c, heaviest: bool) -> bool:
