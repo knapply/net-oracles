@@ -172,6 +172,20 @@ class Freedom(unittest.TestCase):
 class PlantedWrongPartitions(unittest.TestCase):
     PARAMS = {"fn": "leading_eigen", "weighted": True, "output": "membership"}
 
+    def test_a_long_path_whose_parts_have_a_middle_node(self):
+        """A path of 427 nodes (seed 20261225000), where the definition cuts one part of 43 nodes as 21 and 22 and igraph as 22
+        and 21: the node in the middle has component zero. A cut one node on is no answer."""
+        sizes = [24, 20, 16, 16, 26, 26, 21, 21, 22, 21, 22, 21, 22, 21, 26, 26, 16, 16, 20, 24]       # the definition's
+        igraph = [24, 20, 16, 16, 26, 26, 21, 22, 21, 21, 21, 22, 22, 21, 26, 26, 16, 16, 20, 24]
+        div = le.of_graph({"fn": "leading_eigen", "output": "membership"}, 427, [(i, i + 1) for i in range(426)], None, False)
+        labels = lambda s: [c for c, k in enumerate(s) for _ in range(k)]  # noqa: E731
+        for s in (sizes, igraph):
+            self.assertTrue(div.valid(labels(s))[0], s)
+            for at in (0, 6, 11):
+                wrong = list(s)
+                wrong[at], wrong[at + 1] = wrong[at] + 2, wrong[at + 1] - 2
+                self.assertFalse(div.valid(labels(wrong))[0], (s, at))
+
     def test_wrong_partitions_of_the_graph_of_seed_28492(self):
         div = le.of_graph(self.PARAMS, *S007, False)
         for why, bad in (("node 3, of negative component, with 0 and 4", [0, 0, 1, 0, 0, 0]),
