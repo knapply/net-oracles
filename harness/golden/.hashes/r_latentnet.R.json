@@ -1,5 +1,5 @@
 {
- "inputs": "a9fb6b2020cd54a1ac05682b503212d50004cfe45f116258d98578badbd584fe",
+ "inputs": "fd05b878d6174ca6a092f868123b7e8c60afffa2efcb4cdf242e16e5e3ebb6b4",
  "oracles": [
   "latentnet"
  ],
@@ -7,8 +7,8 @@
   "script": "c54081f1cc056825836afa027df68976ee214a2c45c02aa214d66321174ffefe",
   "helpers": "52615633d029942c959143af5dd4a18ce2b714bdd5461344592169a4c612a3ea",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
-  "manifest": "08348f2842711cf97cf551504f48bc08ee03e2e55851b4f9454d22a3810726ee"
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "5181dbd58d2e89dbce564dbe6cb2b9a4564955a895b09dd0120f5c58349c1bf0"
  },
  "tools": [
   "--args==missing",

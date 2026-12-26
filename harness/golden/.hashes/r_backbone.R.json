@@ -1,5 +1,5 @@
 {
- "inputs": "8d44826d419f439c1f83b5f7319481c8e1f02b9cccebf96405d45d233a593ad2",
+ "inputs": "7283f3c878cb07cf95db8939f2d74d067e1d915cd093d0a53a29b209f278a839",
  "oracles": [
   "backbone"
  ],
@@ -7,7 +7,7 @@
   "script": "d576360d784ca701cecfce66750e0c13061cc999870e72e66d9dd57a84d40452",
   "helpers": "b49581bf7665a76b8be3df14fa9c8703cfb2e1603c25435cb5dc2a7a61d541e9",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "644e4044af401a96f454f0ef20e65dbb6d498d2118d4591e9995f9eacd5cb077"
  },
  "tools": [

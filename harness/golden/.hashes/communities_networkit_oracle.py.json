@@ -1,14 +1,14 @@
 {
- "inputs": "2b70be16bb5a97ba9324d4ba374a9e1652c5c060e5789fd6526ee1f7b7f0eb02",
+ "inputs": "5730de341f95c58cd4086331ed7cdeda81d961864b3eefbf3b03d1eb13c5186f",
  "oracles": [
   "networkit"
  ],
  "parts": {
   "script": "a55f7ab60c1d7389561f8c1ca84524c5b2532110ca143095ddab3bfea42a5b9f",
-  "helpers": "2884e775adddd8e29602649cf47fa45a862aa917cf8feca33197a8c57e4405ad",
+  "helpers": "8e2925e36edcf14bb04a77898044b790423209a753a6b7e0652b4e28ba6bcdcd",
   "lock": "d3ddbe65191ebe06095ae8b61f74dbd0e826f568ff0bd019f8e3451f5cc61f5a",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
-  "manifest": "89e58152d48f39d2950e672042c870e22b0f9c1c1ec89ab36edff83c3073b672"
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "26c12d9f94ba304058be17d0369649f7d9453f28ab98b84a4ba1ce30c9a51003"
  },
  "tools": [
   "networkit==11.3"

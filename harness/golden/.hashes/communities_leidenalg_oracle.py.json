@@ -1,14 +1,14 @@
 {
- "inputs": "c4548c41654f470cf920ae33e54634ba2fa537f2fdd7a2104f1eca3f85477dce",
+ "inputs": "222114763ac07f3db2297960ef686d6329784ebaaa2b9386328b451433a809d3",
  "oracles": [
   "leidenalg"
  ],
  "parts": {
   "script": "bc041aa5d496ddb2af9a94efb17208bfa50ef380f44647586aa0bbb572dd9e6b",
-  "helpers": "2884e775adddd8e29602649cf47fa45a862aa917cf8feca33197a8c57e4405ad",
+  "helpers": "8e2925e36edcf14bb04a77898044b790423209a753a6b7e0652b4e28ba6bcdcd",
   "lock": "e40b28293c2855b095ec83691d226b77a074af0a4f05a55792955c47df505dd7",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
-  "manifest": "89e58152d48f39d2950e672042c870e22b0f9c1c1ec89ab36edff83c3073b672"
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "26c12d9f94ba304058be17d0369649f7d9453f28ab98b84a4ba1ce30c9a51003"
  },
  "tools": [
   "igraph==1.0.0",
