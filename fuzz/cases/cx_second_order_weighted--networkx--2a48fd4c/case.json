@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "cx_second_order_weighted",
+ "group": "O30",
+ "tool": "networkx"
+}

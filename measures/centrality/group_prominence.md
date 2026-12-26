@@ -43,7 +43,7 @@ Family: [Centrality](index.html). Subfamily: Group centrality. Concept id: `grou
 
 **Not established for every form.** `nxo_prominent_greedy`: the answer follows NetworkX's own order or tie rule, which the reference restates. `nxo_prominent_group`, `nxo_prominent_group_options`: the answer follows one tool's own search order.
 
-**One source on some networks:** `nxo_prominent_value` on 2 of 26, `nxo_prominent_value_options` on 4 of 8.
+**One source on some networks:** `nxo_prominent_group_members` on 7 of 25, `nxo_prominent_value` on 10 of 39, `nxo_prominent_value_options` on 5 of 9.
 
 Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 

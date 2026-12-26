@@ -45,6 +45,8 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Average degree connectivity {#avg_deg_conn}
 
+**One source on some networks:** `avg_deg_conn` on 2 of 41, `avg_deg_conn_in_in` on 1 of 17, `avg_deg_conn_out_out` on 1 of 17, `avg_deg_conn_subset` on 2 of 41, `avg_deg_conn_weighted` on 7 of 15.
+
 Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 <p><strong>Definition.</strong> The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</p>
@@ -82,6 +84,8 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 
 ## Average neighbor degree {#avg_nbr_deg}
+
+**One source on some networks:** `avg_nbr_deg` on 2 of 41, `avg_nbr_deg_in_in` on 1 of 17, `avg_nbr_deg_out_in` on 1 of 17, `avg_nbr_deg_subset` on 2 of 41, `avg_nbr_deg_total` on 1 of 17, `avg_nbr_deg_weighted` on 6 of 15.
 
 Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 

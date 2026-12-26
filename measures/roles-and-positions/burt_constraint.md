@@ -50,7 +50,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Constraint {#constraint}
 
-**One source on some networks:** `constraint_weighted` on 1 of 10.
+**One source on some networks:** `constraint_weighted` on 1 of 13.
 
 Measure id: `constraint`. Original family: Roles and positions.
 

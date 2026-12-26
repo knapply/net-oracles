@@ -40,7 +40,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Efficiency {#efficiency}
 
-**One source on some networks:** `efficiency` on 4 of 37.
+**One source on some networks:** `efficiency` on 19 of 41.
 
 Measure id: `efficiency`. Original family: Roles and positions.
 

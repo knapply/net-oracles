@@ -44,7 +44,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Incidence {#gm_incidence}
 
-**One source on some networks:** `gm_incidence` on 4 of 37.
+**One source on some networks:** `gm_incidence` on 5 of 41.
 
 Measure id: `gm_incidence`. Original family: Matrices and spectra.
 

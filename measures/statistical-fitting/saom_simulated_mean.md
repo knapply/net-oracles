@@ -44,7 +44,7 @@ Simulates periods of network change under a stochastic actor-oriented model (Sni
 
 ## Saom sim mean {#saom_sim_mean}
 
-**One source on some networks:** `saom_sim_reciprocity` on 1 of 16.
+**One source on some networks:** `saom_sim_reciprocity` on 1 of 17.
 
 Measure id: `saom_sim_mean`. Original family: Statistical fitting.
 

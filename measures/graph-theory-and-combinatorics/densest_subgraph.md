@@ -44,7 +44,7 @@ The set of nodes with the most edges among them per node.
 
 ## Densest {#ap_densest}
 
-**One source on some networks:** `ap_densest` on 29 of 37.
+**One source on some networks:** `ap_densest` on 29 of 41.
 
 Measure id: `ap_densest`. Original family: Graph theory and combinatorics.
 

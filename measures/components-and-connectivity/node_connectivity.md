@@ -44,7 +44,7 @@ The fewest nodes whose removal disconnects the network or leaves a single node; 
 
 ## Node connectivity {#ap_node_connectivity}
 
-**One source on some networks:** `ap_node_connectivity` on 29 of 37, `ap_node_connectivity_any` on 30 of 37, `ap_node_connectivity_any_networkx` on 31 of 37.
+**One source on some networks:** `ap_node_connectivity` on 29 of 41, `ap_node_connectivity_any` on 30 of 41, `ap_node_connectivity_any_networkx` on 31 of 41.
 
 Measure id: `ap_node_connectivity`. Original family: Graph theory and combinatorics.
 

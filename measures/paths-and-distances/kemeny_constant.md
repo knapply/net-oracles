@@ -41,6 +41,8 @@ Kemeny's constant of the random walk: the expected steps to reach a stationary-d
 
 ## Kemeny {#cx_kemeny}
 
+**One source on some networks:** `cx_kemeny` on 1 of 24, `cx_kemeny_weighted` on 1 of 8.
+
 Measure id: `cx_kemeny`. Original family: Descriptive statistics.
 
 **Definition.** Kemeny's constant of the random walk: the expected steps to reach a stationary-distributed node, the same from every start.

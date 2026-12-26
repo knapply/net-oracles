@@ -68,7 +68,8 @@ explains, so that one that grows past the size recorded is no longer known:
                of the two agree within the pair's own tolerance
     shape      true: lists of another length, or labels and groups, whose difference has no size
     labels     true (alone, on a key with a `cause`): the numbers are positions in a list, names and not
-               sizes, so the difference has none, of any length; the cause has to judge both lists whole
+               sizes, so the difference has none, of any length; the cause has to judge both lists whole.
+               An entry of names (harness/labels.toml) takes no key with a size
     fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
                some of the other side's and holds nothing that is not there
 
@@ -162,7 +163,10 @@ authorities that share no block, a tool's own defect, and no other mismatch. On 
 one: a node with component zero in the leading eigenvector of a division may go
 to either side. The outcome has the same name and the same rule: a side passes
 with a partition (or the modularity of one) that those nodes allow, and with no
-other.
+other. On one with `uniqueness: girvan_newman` (runner/equal_divisions.py) a side
+passes with any partition of the run that has exactly the highest modularity.
+On one with `uniqueness: eigenvector` (runner/eigen_space.py) a side passes with any
+vector of the eigenspace of a leading eigenvalue that is repeated.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -204,6 +208,7 @@ DEFINITION = "definition"
 SAME_LIBRARY = ({"igraph", "pyigraph"},)
 SIDES = ("tool", "other", "any")
 PYTHON_SIDES = (DEFINITION, "networkx", "networkit", "rustworkx", "pyigraph", "cdlib")     # no R script writes them
+LABELS = Path(__file__).resolve().parent.parent / "harness" / "labels.toml"
 SIZES = ("abs", "rel", "peak", "nodes", "pairs", "cubes")
 
 
@@ -235,6 +240,14 @@ def read_yaml(p: Path):
     return yaml.load(p.read_text(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
 
 
+@lru_cache(maxsize=1)
+def labels() -> dict[str, list[str]]:
+    """harness/labels.toml: {"names", "beside", "numbers": the entries}, whatever their kind."""
+    said = tomllib.loads(LABELS.read_text())
+    return {k: [e for es in said[k].values() for e in (es if isinstance(es, list) else [es])] if k != "numbers"
+            else list(said[k]) for k in ("names", "beside", "numbers")}
+
+
 def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str], list[dict]]:
     """{(entry, tool): [key records]} from every TOML file of kdir. `bounded` False reads the keys of a
     pack made before every key had `within` (scripts/fuzzpack.py replay)."""
@@ -246,6 +259,8 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             if not isinstance(r.get("when", []), list):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `when` is not a list")
             bad = bad_within(r.get("within")) or ("has labels and no cause to judge the lists" if r["within"].get("labels") and not r.get("cause") else "")
+            if not bad and r.get("entry") in {*labels()["names"], *labels()["beside"]} and any(k in r["within"] for k in (*SIZES, "derived")):
+                bad = "gives a size to names (harness/labels.toml): use labels and a cause that judges both lists"
             if bad and bounded:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` {bad}")
             if "alone" in r and (r["tool"] == ANY or not isinstance(r["alone"], list) or not r["alone"]
@@ -1068,10 +1083,10 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
 
 def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: str, tags):
     """compare.subspace_of of the graph, computed once per graph and reading of it, for an entry that
-    declares `uniqueness`. The divisions of `leading_eigen` cost an eigensolve each: they are asked for
-    only where two sides differ as the entry compares them."""
+    declares `uniqueness`. The divisions of `leading_eigen` cost an eigensolve each and those of
+    `girvan_newman` a run: they are asked for only where two sides differ as the entry compares them."""
     prm = spec.get("params") or {}
-    if spec["uniqueness"] == "leading_eigen":
+    if spec["uniqueness"] in ("leading_eigen", "eigenvector", "girvan_newman"):
         have = sorted(o for o, s in st.items() if isinstance(s, list))
         if all(pair_outcome(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, st[a], st[b], graph, tags,
                             a, b)[0] == "agree" for i, a in enumerate(have) for b in have[i + 1:]):

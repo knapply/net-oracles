@@ -154,7 +154,7 @@ Measure id: `local_connectivity`. Original family: Components and connectivity.
 
 ## Local connectivity (approximate) {#ap_local_connectivity}
 
-**One source on some networks:** `ap_local_connectivity` on 30 of 35.
+**One source on some networks:** `ap_local_connectivity` on 30 of 39.
 
 Measure id: `ap_local_connectivity`. Original family: Graph theory and combinatorics.
 

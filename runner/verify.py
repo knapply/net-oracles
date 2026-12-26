@@ -133,6 +133,7 @@ import tomllib
 
 from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import not_unique as numod  # noqa: E402
+from runner import equal_divisions as eqmod  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
@@ -534,7 +535,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
                         or ("only_on" in os_ and gid not in os_["only_on"])):
                     decl, reason = "undefined", os_.get("undefined_reason", "")
-                subspace = numod.find(spec, os.path.dirname(g["path"])) if decl == "undefined" else None
+                subspace = numod.find(spec, os.path.dirname(g["path"])) if (
+                    decl == "undefined" and spec.get("uniqueness") not in numod.BESIDE) else None
                 if subspace is not None:
                     # the value is not unique (runner/not_unique.py): no golden is compared, the
                     # candidate's value is judged by the kind's own check (settle)
@@ -628,7 +630,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
-                               "subspace": None if decl != "subspace" else {
+                               "subspace": None if decl != "subspace" and not (decl is None and spec.get("uniqueness") in numod.BESIDE) else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
@@ -2018,6 +2020,8 @@ def settle(meta, ours, ref, tol, pin, reason):
     if decl == "subspace":
         return subspace_outcome(meta, ours)
     raw, detail = row_raw(meta, ours, ref, tol)
+    if decl is None and raw == Outcome.mismatch_value and meta.get("subspace"):
+        return beside(meta, ours, ref, raw, detail)
     if decl is None and raw != Outcome.match:
         return raw, detail, str(raw)
     if needs_pin(meta, ours, ref):
@@ -2146,6 +2150,18 @@ def subspace_outcome(meta, ours):
     if ok:
         return Outcome.match, "not uniquely defined: " + numod.PASSED[s["uniqueness"]], SUBSPACE_CHECKED
     return Outcome.mismatch_value, why + f" (not uniquely defined: {sp.summary()})", str(Outcome.mismatch_value)
+
+
+def beside(meta, ours, ref, raw, detail):
+    """(outcome, detail, class) of a value that differs from a reference which is one of several valid answers
+    (runner/not_unique.py BESIDE): right when it is another of them, undecided where they cannot be followed."""
+    s = meta["subspace"]
+    if numod.find({"uniqueness": s["uniqueness"], "params": meta["params"]}, s["dir"]) is not None:
+        return subspace_outcome(meta, ours)
+    if eqmod.undecided(s["dir"], ours, ref):
+        return Outcome.undecided, ("another partition of exactly the reference's modularity; the run is too long "
+                                   "to follow here"), UNDECIDED
+    return raw, detail, str(raw)
 
 
 def value_class(meta, cls, ref=()):

@@ -1597,12 +1597,17 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
     """The freedom of the entry's value on this graph when the entry declares `uniqueness` and the value
     is not unique there, else None: a runner.hits_spectrum Spectrum (its leading singular value is
     repeated, or tied within double precision), or runner.leading_eigen Divisions (a node of component
-    zero; `weights` are the edges', read by a weighted entry). `params` overrides the entry's (an
+    zero; `weights` are the edges', read by a weighted entry), or runner.equal_divisions Equals (several
+    partitions of highest modularity in one run), or a runner.eigen_space Space (a repeated leading eigenvalue). `params` overrides the entry's (an
     oracle's own `convention`)."""
     kind = spec.get("uniqueness")
     if kind is None:
         return None
-    from runner import hits_spectrum, leading_eigen
+    from runner import eigen_space, equal_divisions, hits_spectrum, leading_eigen
+    if kind == eigen_space.KIND:
+        return eigen_space.of_graph(spec.get("params") or {}, n, list(edges), weights, directed)
+    if kind == equal_divisions.KIND:
+        return equal_divisions.of_graph(spec.get("params") or {}, n, list(edges), directed)
     if kind == leading_eigen.KIND:
         return leading_eigen.of_graph(dict(spec.get("params") or {}, **(params or {})), n, list(edges), weights,
                                       directed)
@@ -1616,13 +1621,20 @@ def subspace_valid(spec: dict, ospec: dict, sp, values, other=None) -> tuple[boo
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
     valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
     with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
-    the nodes of zero component allow (runner.leading_eigen.check).
+    the nodes of zero component allow (runner.leading_eigen.check), or a partition of highest modularity
+    of the run (runner.equal_divisions.check), or a vector of the leading eigenspace, a power iteration's
+    within what its `power_tol` leaves (runner.eigen_space.check).
 
     `other`: (entry, oracle block, values) of the same tool's other HITS vector on the graph. Hubs and
     authorities that are each valid must also be one answer (runner.hits_spectrum.pair_check), else
     neither passes; a tool that has no call for the pair (`pair: separate`) is judged vector by vector,
     and an `other` that is no valid vector is its own entry's finding."""
-    from runner import hits_spectrum, leading_eigen, not_unique
+    from runner import eigen_space, equal_divisions, hits_spectrum, leading_eigen, not_unique
+    if spec["uniqueness"] == eigen_space.KIND:
+        return eigen_space.check(sp, spec["params"], values, *tolerance(spec, ospec),
+                                 eigen_space.left_by(sp, power_tol_of(ospec)))
+    if spec["uniqueness"] == equal_divisions.KIND:
+        return equal_divisions.check(sp, values)
     params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
     rel, abs_ = tolerance(spec, ospec)
     if spec["uniqueness"] == leading_eigen.KIND:

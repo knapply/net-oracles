@@ -58,8 +58,6 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Coloring {#st_coloring}
 
-**One source on some networks:** `st_coloring` on 4 of 6.
-
 Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> Colour of every node under largest-first greedy, greedy with interchange (Kosowski and Manuszewski 2004), DSATUR and equitable colouring with \(\Delta+1\) and \(\Delta+3\) colours.</p>

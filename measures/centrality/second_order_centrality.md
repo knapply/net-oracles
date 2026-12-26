@@ -42,9 +42,7 @@ Second-order centrality of every node: the standard deviation of its return time
 
 ## Second order {#cx_second_order}
 
-**Not established for every form.** `cx_second_order_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
-
-**One source on some networks:** `cx_second_order` on 13 of 20.
+**One source on some networks:** `cx_second_order` on 1 of 23, `cx_second_order_weighted` on 1 of 8.
 
 Measure id: `cx_second_order`. Original family: Centrality.
 

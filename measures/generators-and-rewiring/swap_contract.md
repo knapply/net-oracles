@@ -48,7 +48,7 @@ Two operations on edges: exchanging the ends of two edges, which keeps every deg
 
 **Not established for every form.** `reference_lattice`, `reference_random`, `swap_connected`: the reading or the scale is NetworkX's own, which the reference restates.
 
-**One source on some networks:** `swap_directed` on 2 of 16.
+**One source on some networks:** `swap_directed` on 4 of 17, `swap_double` on 2 of 24.
 
 Measure id: `swap_contract`. Original family: Generators and rewiring.
 

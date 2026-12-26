@@ -49,7 +49,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Hits {#hits}
 
-**One source on some networks:** `hits_authorities` on 2 of 27, `hits_authorities_networkx` on 2 of 27, `hits_hubs` on 2 of 27, `hits_hubs_networkx` on 2 of 27.
+**One source on some networks:** `hits_authorities` on 2 of 30, `hits_authorities_networkx` on 2 of 30, `hits_hubs` on 2 of 30, `hits_hubs_networkx` on 2 of 30.
 
 Measure id: `hits`. Original family: Centrality.
 
@@ -105,7 +105,7 @@ Measure id: `hits`. Original family: Centrality.
 
 ## HITS by NetworkX's method {#nxp_hits}
 
-**One source on some networks:** `nxp_hits` on 12 of 35, `nxp_hits_raw_weighted` on 3 of 9.
+**One source on some networks:** `nxp_hits` on 2 of 28, `nxp_hits_raw_weighted` on 3 of 11.
 
 Measure id: `nxp_hits`. Original family: Centrality.
 

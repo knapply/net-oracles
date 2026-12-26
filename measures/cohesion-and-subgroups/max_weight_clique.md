@@ -88,7 +88,7 @@ Measure id: `cat_clique_largest_weighted`. Original family: Cohesion and subgrou
 
 ## Max weight clique nodes {#max_weight_clique_nodes}
 
-**One source on some networks:** `max_weight_clique_nodes` on 13 of 15.
+**One source on some networks:** `max_weight_clique_nodes` on 16 of 18.
 
 Measure id: `max_weight_clique_nodes`. Original family: Cohesion and subgroups.
 

@@ -2464,3 +2464,31 @@ why = "The sign of the vector is nobody's document where weights are negative; t
 items = [
   "known key eigenvector_weighted_networkx/graphblas/C54: + known",
 ]
+
+[[loosened]]
+from = "item"
+why = "The same two terms, lost digits and a replaced loop, on a network with self-loops: NetworkX is held to its own reading within the bound of its solve, and the definition to the value computed anew in 60 digits (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key cx_second_order_weighted/networkx/O30 (2): + known",
+]
+
+[[loosened]]
+from = "item"
+why = "Reciprocal arcs, as for voronoi_radius1: the definition's partition is computed anew and must be the one of highest modularity, and igraph's one that some radius gives with the arcs counted apart; of the 203 partitions of the case three pass on igraph's side and one on the definition's (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key voronoi_membership/pyigraph/C52: + known",
+]
+
+[[loosened]]
+from = "item"
+why = "One run of the division can pass several partitions of exactly the highest modularity, and no paper says which to take: the entry's first is its own choice, so another of them is not wrong. Only those pass, compared in fractions: of the 33 partitions with that modularity on the network of seed 20270110222 the two of the run, and none of the run with a lower one (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py)."
+items = [
+  "girvan_newman_membership: uniqueness: none -> girvan_newman",
+]
+
+[[loosened]]
+from = "item"
+why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
+]

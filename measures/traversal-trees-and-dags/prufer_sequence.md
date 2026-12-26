@@ -42,8 +42,6 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## From prufer {#nxs_from_prufer}
 
-**One source on some networks:** `nxs_from_prufer` on 1 of 35.
-
 Measure id: `nxs_from_prufer`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The tree rebuilt from a sequence, edges added in the order of decoding.</p>

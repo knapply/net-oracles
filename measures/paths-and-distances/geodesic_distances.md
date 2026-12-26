@@ -103,8 +103,6 @@ Measure id: `distances`. Original family: Paths and distances.
 
 **Not established for every form.** `nxs_fw_tree_pred`, `nxs_fw_tree_pred_negative`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
-**One source on some networks:** `nxs_fw_tree_dist` on 1 of 36.
-
 Measure id: `nxs_fw_tree`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The Floyd-Warshall predecessor tree together with the distances; the tree is determined only up to ties between equal-length paths, the distances are determined.</p>

@@ -41,6 +41,8 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Adjacency {#gm_adjacency}
 
+**One source on some networks:** `gm_adjacency` on 2 of 41, `gm_adjacency_weighted` on 1 of 15.
+
 Measure id: `gm_adjacency`. Original family: Matrices and spectra.
 
 <p><strong>Definition.</strong> Dense or sparse matrix of the edge counts or weights; weights replace counts, directed edges fill one entry, undirected edges two, and an undirected loop one entry (or two under the doubling convention).</p>

@@ -48,7 +48,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 **Not established for every form.** `gt_plfit_alpha_continuous_small`, `gt_plfit_alpha_small`, `gt_plfit_loglik_small`: the reading or the scale is igraph (R)'s own, which the reference restates.
 
-**One source on some networks:** `gt_plfit_xmin` on 4 of 29.
+**One source on some networks:** `gt_plfit_xmin` on 5 of 33.
 
 Measure id: `power_law_fit`. Original family: Statistical fitting.
 

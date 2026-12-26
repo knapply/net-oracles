@@ -41,7 +41,7 @@ Percolation centrality of every node for given percolation states (Piraveenan, P
 
 ## Percolation {#cx_percolation}
 
-**One source on some networks:** `cx_percolation` on 2 of 37.
+**One source on some networks:** `cx_percolation` on 2 of 41.
 
 Measure id: `cx_percolation`. Original family: Centrality.
 

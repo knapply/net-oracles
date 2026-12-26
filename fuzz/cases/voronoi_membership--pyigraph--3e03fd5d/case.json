@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "voronoi_membership",
+ "group": "C52",
+ "tool": "pyigraph"
+}

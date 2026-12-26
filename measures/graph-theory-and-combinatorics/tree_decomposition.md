@@ -42,8 +42,6 @@ A tree of overlapping groups of nodes that covers every edge; the treewidth is t
 
 ## Tree decomposition by minimum degree {#ap_tw_min_degree}
 
-**One source on some networks:** `ap_tw_min_degree` on 6 of 10.
-
 Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
 **Definition.** Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
@@ -84,7 +82,7 @@ Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
 ## Treewidth {#ap_treewidth}
 
-**One source on some networks:** `ap_treewidth` on 29 of 37.
+**One source on some networks:** `ap_treewidth` on 29 of 41.
 
 Measure id: `ap_treewidth`. Original family: Graph theory and combinatorics.
 

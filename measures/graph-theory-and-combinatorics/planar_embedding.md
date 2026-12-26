@@ -42,8 +42,6 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Planarity. Conc
 
 ## Embedding {#st_embedding}
 
-**One source on some networks:** `pl_embedding` on 3 of 31, `st_embedding` on 3 of 31.
-
 Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The embedding as the clockwise neighbours of every node (not unique; none if the graph is not planar).</p>

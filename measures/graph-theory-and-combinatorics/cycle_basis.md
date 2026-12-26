@@ -77,7 +77,7 @@ Measure id: `cycle_basis`. Original family: Graph theory and combinatorics.
 
 ## Basis {#basis}
 
-**One source on some networks:** `cyc_basis_check` on 1 of 21.
+**One source on some networks:** `cyc_basis_check` on 3 of 24.
 
 Measure id: `basis`. Original family: Graph theory and combinatorics.
 

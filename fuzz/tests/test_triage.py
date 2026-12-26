@@ -220,6 +220,17 @@ class Within(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no cause to judge the lists"):
                 triage.load_known(Path(d))
 
+    def test_a_size_given_to_names_is_refused(self):
+        """An entry of harness/labels.toml takes no key with a size, whatever the size is made of."""
+        with tempfile.TemporaryDirectory() as d:
+            for entry in ("cx_voterank", "nxo_prominent_greedy"):
+                for within in ("peak = 1.2, shape = true", "abs = 0.5", "nodes = 1", 'derived = "degree_span"'):
+                    (Path(d) / "conventions.toml").write_text(
+                        f'[[key]]\nentry = "{entry}"\ntool = "networkx"\nclass = "convention"\ngroup = "C9"\n'
+                        f'within = {{{within}}}\ncause = "equal_votes"\nwhat = "w"\n')
+                    with self.assertRaisesRegex(ValueError, "gives a size to names", msg=(entry, within)):
+                        triage.load_known(Path(d))
+
     def test_jgrapht_scores_of_the_first_step(self):
         """O34, O35: the values JGraphT 1.5.2 gave (F202, F203); any other score, or a NaN elsewhere, is no
         known one."""
@@ -519,6 +530,22 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
                     (" ".join(map(repr, x)) if isinstance(x, tuple) else repr(x)) + "\n" for x in v))
         res = triage.triage(root, committed_manifest(), triage.load_known())
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
+
+
+class LoopsThatCancel(unittest.TestCase):
+    """F210 on s060_gnm of seed 20270109111: rustworkx's diagonal is its reading's, and any other value, on its side or
+    on the definition's, stays unknown."""
+    EDGES = [(0, 0, 2.0), (0, 0, -1.0), (0, 1, 1.0), (0, 0, -2.0)]
+
+    def test_known_only_as_the_reading(self):
+        read = {"gm_adjacency_weighted_as_rustworkx": {"definition": [-2.0, 1.0, 1.0, 0.0]}}
+        for entry in ("gm_adjacency_weighted", "gmx_adjacency_weighted"):
+            for right, tool, want in ((-1.0, -2.0, {}), (-1.0, -4.0, {"rustworkx"}), (-1.0, -3.0, {"rustworkx"}),
+                                      (-3.0, -2.0, {"definition"})):
+                got = committed(entry, {"definition": [right, 1.0, 1.0, 0.0], "networkx": [-1.0, 1.0, 1.0, 0.0],
+                                        "rustworkx": [tool, 1.0, 1.0, 0.0]}, self.EDGES, 2, read, tags=("weighted", "loops", "multi_edges"))
+                self.assertEqual(set(got.values()), {"unknown"} if want else set(), (entry, right, tool, got))
+                self.assertTrue(all(want & set(pair) for pair in got), (entry, right, tool, got))
 
 
 class AnotherEigenvalue(unittest.TestCase):
@@ -1688,6 +1715,73 @@ class LeadingEigenFreedom(unittest.TestCase):
             self.assertEqual(pairs, {"differs": 1}, bad)
             self.assertIn("igraph", detail[0])
             self.assertNotIn("definition ", detail[0])
+
+
+class EqualDivisions(unittest.TestCase):
+    """Two partitions of one run of Girvan and Newman's division with exactly the highest modularity are no
+    disagreement (runner/equal_divisions.py): s060_gnm of seed 20270110222, 17/126 at three groups and at five."""
+    EDGES = ("7,9 1,2 7,4 6,7 9,10 8,3 8,7 9,4 10,1 7,1 6,0 8,1 0,9 2,10 1,9 4,6 8,2 10,6 3,2 6,5 6,3").split()
+    FIRST, SECOND = (0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0), (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1)
+
+    def outcome(self, a, b):
+        spec = {"params": {"fn": "girvan_newman", "output": "membership"}, "applies_to": "undirected",
+                "uniqueness": "girvan_newman", "compare": "partition", "tolerance": {"rel": 0, "abs": 0},
+                "oracles": {"definition": {}, "igraph": {}}}
+        with tempfile.TemporaryDirectory() as d:
+            g = Path(d, "graphs", "g")
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 11, "directed": False, "weighted": False, "tags": []}))
+            (g / "edges.csv").write_text("from,to\n" + "".join(f"{e}\n" for e in self.EDGES))
+            for tool, v in (("definition", a), ("igraph", b)):
+                (Path(d) / "values" / tool / "g").mkdir(parents=True)
+                (Path(d) / "values" / tool / "g" / "gn.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(Path(d), {"gn": spec}, {})
+        return res["pairs"], [r["detail"] for r in res["rows"]]
+
+    def test_the_other_partition_of_the_run_is_no_disagreement(self):
+        self.assertEqual(self.outcome(self.FIRST, self.SECOND), ({"subspace": 1}, []))
+        self.assertEqual(self.outcome(self.SECOND, self.SECOND), ({"agree": 1}, []))
+
+    def test_a_planted_partition_of_lower_modularity_is_one_on_either_side(self):
+        lower, outside = (0, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1), (0, 1, 1, 0, 2, 0, 0, 2, 1, 2, 2)
+        for bad in (lower, outside):
+            for sides, name in (((self.FIRST, bad), "igraph "), ((bad, self.SECOND), "definition ")):
+                pairs, detail = self.outcome(*sides)
+                self.assertEqual(pairs, {"differs": 1})
+                self.assertIn(name, detail[0])
+
+
+class RepeatedLeadingEigenvalue(unittest.TestCase):
+    """s061_power_law of seed 20270111333: the triangle with weights 1, 1, -1 has the eigenvalues 1, 1, -2, so two tools may
+    give two vectors (runner/eigen_space.py). graphblas-algorithms gave the first, NetworkX the second (its first
+    element is the run's; the others follow from length 1)."""
+    FIRST = (0.8164965809277231, 0.4082482904638631, 0.4082482904638631, 8.7e-15)
+    SECOND = (0.6788881740817532, 0.7322966488486844, -0.05340847476693117, 0.0)
+
+    def outcome(self, a, b):
+        spec = {"params": {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"},
+                "uniqueness": "eigenvector", "conditioned": "eigenvector", "applies_to": "any", "requires_weights": True,
+                "tolerance": {"rel": 1e-9, "abs": 1e-10}, "oracles": {"graphblas": {"power_tol": 1e-14}, "networkx": {}}}
+        with tempfile.TemporaryDirectory() as d:
+            g = Path(d, "graphs", "g")
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 4, "directed": False, "weighted": True, "tags": ["negative_weights"]}))
+            (g / "edges.csv").write_text("from,to,weight\n2,0,1.0\n0,1,1.0\n1,3,0.0\n1,2,-1.0\n")
+            for tool, v in (("graphblas", a), ("networkx", b)):
+                (Path(d) / "values" / tool / "g").mkdir(parents=True)
+                (Path(d) / "values" / tool / "g" / "ev.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(Path(d), {"ev": spec}, {})
+        return res["pairs"], [r["detail"] for r in res["rows"]]
+
+    def test_two_vectors_of_the_space_are_no_disagreement(self):
+        self.assertEqual(self.outcome(self.FIRST, self.SECOND), ({"subspace": 1}, []))
+
+    def test_a_planted_vector_off_it_is_one_on_either_side(self):
+        for bad in ((0.8164965809, 0.4082482905, 0.4082492905, 0.0), (-0.5773502692, 0.5773502692, 0.5773502692, 0.0)):
+            for sides, name in (((bad, self.SECOND), "graphblas "), ((self.FIRST, bad), "networkx ")):
+                pairs, detail = self.outcome(*sides)
+                self.assertEqual(pairs, {"differs": 1}, bad)
+                self.assertIn(name, detail[0])
 
 
 class HitsPair(unittest.TestCase):

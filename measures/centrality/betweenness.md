@@ -131,6 +131,8 @@ Measure id: `betweenness`. Original family: Centrality.
 
 **Not established for every form.** `bcapprox_mean`, `bcapprox_spread`: only a limit is compared, not a value. `bcapprox_threads`: the reference is the same on every network, so a match says nothing about the tool.
 
+**One source on some networks:** `bcapprox_all_weighted` on 1 of 12.
+
 Measure id: `betweenness_approx`. Original family: Centrality.
 
 <p><strong>Definition.</strong> Same quantity, with the sum over sources \(s\) restricted to a random sample of size \(k\) and rescaled by \(n/k\); the value is an estimate, equal to the exact value when every node is a source.</p>
@@ -191,9 +193,7 @@ Measure id: `betweenness_simple`. Original family: Centrality.
 
 ## Betweenness subset {#cx_betweenness_subset}
 
-**Not established for every form.** `cx_bc_sampled_endpoints`, `cx_ebc_subset_nx`, `cx_ebc_subset_nx_weighted`: a value of it is still to be written by the next run of the tools.
-
-**One source on some networks:** `cx_bc_all_distinct` on 2 of 37, `cx_ebc_all_distinct` on 2 of 37, `cx_ebc_sampled` on 2 of 37.
+**One source on some networks:** `cx_bc_all_distinct` on 4 of 41, `cx_bc_all_distinct_weighted` on 1 of 12, `cx_bc_sampled` on 32 of 41, `cx_bc_sampled_endpoints` on 1 of 41, `cx_bc_sampled_raw` on 30 of 41, `cx_bc_sampled_weighted` on 10 of 12, `cx_bc_subset_nx_normalized` on 2 of 41, `cx_ebc_all_distinct` on 4 of 41, `cx_ebc_subset_nx` on 11 of 41, `cx_ebc_subset_nx_weighted` on 8 of 12.
 
 Measure id: `cx_betweenness_subset`. Original family: Centrality.
 

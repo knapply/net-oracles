@@ -43,7 +43,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Block density {#block_density}
 
-**One source on some networks:** `block_density` on 1 of 37, `block_density_loops` on 1 of 37, `block_density_mod2` on 1 of 37.
+**One source on some networks:** `block_density` on 1 of 41, `block_density_loops` on 1 of 41, `block_density_mod2` on 1 of 41.
 
 Measure id: `block_density`. Original family: Roles and positions.
 

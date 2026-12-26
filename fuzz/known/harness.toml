@@ -158,7 +158,7 @@ tool = "sna"
 class = "harness"
 group = "H13"
 against = ["definition"]
-within = {abs = 2.0}
+within = {labels = true}
 cause = "two_consensus_fits"
 what = "The informant reports the harness builds flip dyads by residue class mod 5, so informants k and k + 5 report alike and share their errors; the likelihood then has a higher maximum at such a shared report (those informants fitted as perfect) than at the network, which the definition oracle's EM reaches and sna's IPF fit, staying at the majority structure, does not"
 
@@ -327,7 +327,7 @@ tool = "backbone"
 class = "harness"
 group = "H19"
 against = ["definition"]
-within = {abs = 1.0}
+within = {labels = true}
 cause = "p_at_level"
 what = "An edge whose p is exactly the level: at a node of two edges with weights 8 and 2 the heavier has p = 1/5, which is not below 0.2; backbone computes 1 - 0.8, just below the double 0.2, and keeps it"
 
@@ -348,8 +348,9 @@ group = "H21"
 against = ["definition", "graphtool", "netrankr"]
 when = ["disconnected"]
 # the tolerance of the entry in the largest part; in the others the cause computes the leak from the elements between the
-# parts that the tool gives itself, and leaves the rounding of a small part beside it
-within = {rel = 1.0e-9, abs = 1.0}
+# parts that the tool gives itself, and leaves the rounding of a small part beside it. The bound grows with e^m, m the
+# largest eigenvalue: 1.0063 and 378.1 were seen for 1
+within = {derived = "communicability_leak"}
 cause = "communicability_leaks"
 # the products of the parts, exactly 0, come out below 0 too, each judged against its own bound
 outside = true
@@ -363,7 +364,7 @@ group = "H21"
 against = ["definition", "graphtool", "networkx"]
 when = ["disconnected"]
 # as for NetworkX
-within = {rel = 1.0e-9, abs = 1.0}
+within = {derived = "communicability_leak"}
 cause = "communicability_leaks"
 outside = true
 what = "As NetworkX: netrankr's walks_exp of the whole network gives an isolated node 1.0000005972797 for 1 beside a dense part of 59 nodes and 1,638 edges"
@@ -376,7 +377,7 @@ group = "H21"
 against = ["definition", "netrankr", "networkx"]
 when = ["disconnected"]
 # as for NetworkX
-within = {rel = 1.0e-9, abs = 1.0}
+within = {derived = "communicability_leak"}
 cause = "communicability_leaks"
 outside = true
 what = "As NetworkX: graph-tool takes the exponential of an undirected network from the eigenvectors of its whole matrix, as documented, and gives the isolated node beside the dense part of 59 nodes 1.0000000073 for the 1 it has with itself"
@@ -391,5 +392,5 @@ against = ["definition", "graphtool", "igraph", "pyigraph"]
 when = ["undirected"]
 # the entries of a vector scaled to 1; the cause gives the tool's own to 1e-10
 within = {abs = 1.0}
-cause = ["iterate_at_a_rounded_stop", "other_is_perron_weighted"]
+cause = ["iterate_at_a_rounded_stop", "other_is_perron_loops_twice"]
 what = "NetworKit stops its iteration when two successive lengths differ by at most 1e-9 (F064), and with weights up to 910,836 a length is known to 1e-9 only, so the step at which it stops is one of rounding: on 9 nodes NetworKit returns the iterate of step 188,848 (0.0317302 at node 2, to 1.2e-12), the reading that of step 197,822 (0.0317463 to 0.0320135 by the order of the sum), the eigenvector has 0.0319981"

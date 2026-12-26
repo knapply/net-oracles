@@ -40,7 +40,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 **Not established for every form.** `lr_qap_exact`, `lr_qap_y_exact`: no tool returns this value: both sides are scripts written here.
 
-**One source on some networks:** `lr_qap` on 1 of 31, `lr_qap_p` on 1 of 31.
+**One source on some networks:** `lr_qap` on 1 of 35, `lr_qap_p` on 1 of 35.
 
 Measure id: `lr_qap`. Original family: Inference (QAP, null models).
 

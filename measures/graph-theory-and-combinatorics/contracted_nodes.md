@@ -42,7 +42,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 **Not established for every form.** `nxs_contracted_loops_order`, `nxs_contracted_noloops_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
-**One source on some networks:** `nxs_contracted_loops_input` on 28 of 36, `nxs_contracted_noloops_input` on 28 of 36.
+**One source on some networks:** `nxs_contracted_loops_input` on 28 of 40, `nxs_contracted_noloops_input` on 28 of 40.
 
 Measure id: `nxs_contracted_nodes`. Original family: Graph theory and combinatorics.
 

@@ -52,8 +52,6 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Katz {#katz}
 
-**One source on some networks:** `katz_weighted` on 1 of 11.
-
 Measure id: `katz`. Original family: Centrality.
 
 **Definition.** Number of walks of every length that end at a node, each step of a walk discounted by a factor alpha, plus a constant (Katz 1953).
@@ -105,7 +103,7 @@ Measure id: `katz`. Original family: Centrality.
 
 ## Katz centrality by NetworkX's iteration {#nxp_katz}
 
-**One source on some networks:** `nxp_katz` on 3 of 34.
+**One source on some networks:** `nxp_katz` on 6 of 38, `nxp_katz_weighted_raw` on 3 of 10.
 
 Measure id: `nxp_katz`. Original family: Centrality.
 

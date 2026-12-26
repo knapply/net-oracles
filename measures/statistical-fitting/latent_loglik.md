@@ -43,7 +43,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Latent loglik {#latent_loglik}
 
-**One source on some networks:** `latent_loglik_case_control_all` on 5 of 37, `latent_loglik_d1` on 4 of 37, `latent_loglik_d2` on 6 of 37, `latent_loglik_d3` on 8 of 37.
+**One source on some networks:** `latent_loglik_case_control_all` on 3 of 41, `latent_loglik_d1` on 2 of 41, `latent_loglik_d2` on 4 of 41, `latent_loglik_d3` on 5 of 41.
 
 Measure id: `latent_loglik`. Original family: Statistical fitting.
 

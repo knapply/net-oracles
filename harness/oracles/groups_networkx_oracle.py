@@ -240,6 +240,13 @@ def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
     return float(q / two_m)
 
 
+def simple_modularity(g, groups) -> Fraction:
+    """The modularity of a partition of a simple graph without weights, exact."""
+    m = g.number_of_edges()
+    return sum((Fraction(g.subgraph(c).number_of_edges(), m) - Fraction(sum(d for _v, d in g.degree(c)), 2 * m) ** 2
+                for c in groups), Fraction(0))
+
+
 def compute(spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -265,8 +272,10 @@ def compute(spec: dict, fx):
         parts = [list(nx.connected_components(g))] + [list(c) for c in nx.community.girvan_newman(g)]
         qs = [nx.community.modularity(g, c) for c in parts]
         if e.get("output") == "membership":
-            # the first partition of highest modularity along the removals
-            return membership_of(parts[qs.index(max(qs))], fx.n)
+            # the first partition of highest modularity along the removals: of those within the rounding of nx's sum the
+            # modularity is compared as a fraction, or the last digit would choose between two that are equal
+            near = [c for c, q in zip(parts, qs) if q >= max(qs) - 1e-9]
+            return membership_of(max(near, key=lambda c: simple_modularity(g, c)), fx.n)
         return [max(qs)]
     if fn == "fast_greedy":
         weight = "weight" if e.get("weighted", False) else None

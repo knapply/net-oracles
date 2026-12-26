@@ -19,7 +19,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
-within = {abs = 2.0}
+within = {labels = true}
 cause = "zero_ties_not_tested"
 what = "backbone and zero weights"
 
@@ -250,7 +250,7 @@ tool = "sna"
 class = "convention"
 group = "C10"
 against = ["definition"]
-within = {abs = 6.0, shape = true}
+within = {labels = true}
 cause = "quantile_of_all_cells"
 what = "sna dichotomizes by a quantile of all matrix cells"
 
@@ -493,7 +493,7 @@ tool = "networkx"
 class = "convention"
 group = "C9"
 against = ["definition", "graphtool"]
-within = {peak = 1.2, shape = true}
+within = {labels = true}
 cause = "equal_votes"
 what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way; the election may then end a node sooner or later"
 
@@ -582,7 +582,7 @@ tool = "networkit"
 class = "convention"
 group = "C9"
 against = ["definition"]
-within = {pairs = 0.45}
+within = {labels = true}
 cause = "least_sum_picks"
 what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step); the first pick can also be a node of larger sum, a defect (F170)"
 
@@ -962,6 +962,17 @@ cause = "arcs_both_ways"
 what = "Reciprocal arcs: igraph's edge clustering coefficient counts an arc and its reverse as two ties, in the degrees and in the common neighbours (the smaller multiplicity of each), the definition reads the pair as one tie of the simple graph below; the lengths differ and with them the cells at radius 1. With the arcs counted apart the definition's own code gives igraph's partition on each of the 5 graphs of seed 20261224050 with reciprocal arcs (s002_isolates, s011_sbm, s019_isolates, s023_clique, l004_clique); the first four have no tie the method leaves open"
 
 [[key]]
+entry = "voronoi_membership"
+tool = "pyigraph"
+class = "convention"
+group = "C52"
+when = ["directed"]
+against = ["definition"]
+within = {shape = true}
+cause = "arcs_both_ways_searched"
+what = "Reciprocal arcs, as for voronoi_radius1: with the arcs counted apart the lengths and densities differ, and with them the cells at every radius and the radius of highest modularity"
+
+[[key]]
 entry = "louvain_seeds_weighted"
 tool = "*"
 class = "convention"
@@ -1003,9 +1014,8 @@ tool = "networkx"
 against = ["definition", "pyigraph", "graphtool"]
 class = "convention"
 group = "C9"
-# a node is on one side or the other
-within = {abs = 1.0}
-cause = ["capacities_rounded", "cut_tie_lost"]
+within = {labels = true}
+cause = ["capacities_rounded", "cut_tie_lost_smallest"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that can be reached from the source are others than in exact arithmetic"
 
 [[key]]
@@ -1014,8 +1024,7 @@ tool = "networkx"
 against = ["definition", "pyigraph", "graphtool"]
 class = "convention"
 group = "C9"
-# a node is on one side or the other
-within = {abs = 1.0}
+within = {labels = true}
 cause = ["capacities_rounded", "cut_tie_lost"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
 
@@ -1025,8 +1034,7 @@ tool = "networkx"
 against = ["definition", "pyigraph", "graphtool"]
 class = "convention"
 group = "C9"
-# a node is on one side or the other
-within = {abs = 1.0}
+within = {labels = true}
 cause = ["capacities_rounded", "cut_tie_lost_multi"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
 
@@ -1072,8 +1080,8 @@ tool = "graphtool"
 against = ["definition", "networkx", "pyigraph"]
 class = "convention"
 group = "C9"
-within = {abs = 1.0}
-cause = ["capacities_rounded", "cut_tie_lost"]
+within = {labels = true}
+cause = ["capacities_rounded", "cut_tie_lost_smallest"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
 
 [[key]]
@@ -1082,7 +1090,7 @@ tool = "graphtool"
 against = ["definition", "networkx", "pyigraph"]
 class = "convention"
 group = "C9"
-within = {abs = 1.0}
+within = {labels = true}
 cause = ["capacities_rounded", "cut_tie_lost"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
 
@@ -1092,7 +1100,7 @@ tool = "graphtool"
 against = ["definition", "networkx", "pyigraph"]
 class = "convention"
 group = "C9"
-within = {abs = 1.0}
+within = {labels = true}
 cause = ["capacities_rounded", "cut_tie_lost_multi"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
 

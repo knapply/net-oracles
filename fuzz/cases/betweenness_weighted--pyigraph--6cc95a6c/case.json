@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "betweenness_weighted",
+ "group": "O46",
+ "tool": "pyigraph"
+}

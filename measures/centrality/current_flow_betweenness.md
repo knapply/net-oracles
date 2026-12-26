@@ -86,9 +86,7 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 ## Current flow subset {#cx_current_flow_subset}
 
-**Not established for every form.** `cx_cfb_subset_nx`: the reading or the scale is NetworkX's own, which the reference restates.
-
-**One source on some networks:** `cx_cfb_subset` on 1 of 21.
+**One source on some networks:** `cx_cfb_subset` on 2 of 24, `cx_ecfb_subset` on 1 of 24.
 
 Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
@@ -132,7 +130,7 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 ## Current-flow betweenness of nodes and edges {#cx_current_flow}
 
-**One source on some networks:** `cx_cfb` on 1 of 21, `cx_cfb_raw` on 1 of 21, `cx_ecfb` on 17 of 21, `cx_ecfb_raw` on 17 of 21.
+**One source on some networks:** `cx_cfb` on 2 of 24, `cx_cfb_raw` on 1 of 24, `cx_cfb_weighted` on 1 of 8, `cx_ecfb` on 1 of 24, `cx_ecfb_raw` on 1 of 24.
 
 Measure id: `cx_current_flow`. Original family: Centrality.
 

@@ -51,7 +51,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Eccentricity {#eccentricity}
 
-**One source on some networks:** `eccentricity_weighted` on 1 of 11, `eccentricity_weighted_strength` on 1 of 11.
+**One source on some networks:** `eccentricity_weighted` on 1 of 14, `eccentricity_weighted_strength` on 1 of 14.
 
 Measure id: `eccentricity`. Original family: Paths and distances.
 

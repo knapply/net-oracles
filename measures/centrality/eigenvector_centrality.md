@@ -56,7 +56,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Eigenvector {#eigenvector}
 
-**One source on some networks:** `eigenvector` on 1 of 36, `eigenvector_networkx` on 2 of 34, `eigenvector_sna` on 1 of 31.
+**One source on some networks:** `eigenvector_sna` on 1 of 35.
 
 Measure id: `eigenvector`. Original family: Centrality.
 
@@ -122,7 +122,7 @@ Measure id: `eigenvector`. Original family: Centrality.
 
 ## Eigenvector centrality by NetworkX's iteration {#nxp_eigenvector}
 
-**One source on some networks:** `nxp_eigenvector` on 8 of 34, `nxp_eigenvector_weighted_capped` on 7 of 10.
+**One source on some networks:** `nxp_eigenvector` on 8 of 35, `nxp_eigenvector_weighted_capped` on 10 of 13.
 
 Measure id: `nxp_eigenvector`. Original family: Centrality.
 

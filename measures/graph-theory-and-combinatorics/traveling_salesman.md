@@ -49,6 +49,8 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 **Not established for every form.** `gt_tsp_nn_tour`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
+**One source on some networks:** `gt_tsp_christofides_tour` on 1 of 2.
+
 Measure id: `tsp`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> Collective entry: exact and heuristic travelling salesman.</p>
@@ -74,6 +76,8 @@ Measure id: `tsp`. Original family: Graph theory and combinatorics.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
 
 ## Traveling salesman tour {#st_tsp}
+
+**Not established for every form.** `st_tsp`: several answers are right and the tool returns one of them, so only the properties of an answer can be checked.
 
 Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
 

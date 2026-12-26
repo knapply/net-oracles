@@ -3014,14 +3014,15 @@ gm_modularity_weighted_as_pyigraph:
         self-loop entered twice
 
 gm_adjacency_as_rustworkx:
-  params: {fn: reading, of: gm_adjacency, tool: rustworkx, graph: [further_loops_twice]}
+  params: {fn: reading, of: gm_adjacency, tool: rustworkx, graph: [unit_weights, further_loops_twice]}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of gm_adjacency on the network as rustworkx reads it: the second and
-        every further self-loop of a node of an undirected graph entered twice (finding F210)
+        the definition of gm_adjacency on the network as rustworkx reads it: a self-loop
+        of an undirected graph entered twice, but once where the diagonal holds 0 when it comes: the
+        first loop of a node, and one after loops that cancel (finding F210)
 
 rw_end_as_pyigraph:
   params: {fn: reading, of: rw_end, tool: pyigraph, graph: [loops_twice]}
@@ -3042,8 +3043,9 @@ gm_adjacency_weighted_as_rustworkx:
   oracles:
     definition:
       call: >-
-        the definition of gm_adjacency_weighted on the network as rustworkx reads it: the second and
-        every further self-loop of a node of an undirected graph entered twice (finding F210)
+        the definition of gm_adjacency_weighted on the network as rustworkx reads it: a self-loop
+        of an undirected graph entered twice, but once where the diagonal holds 0 when it comes: the
+        first loop of a node, and one after loops that cancel (finding F210)
 
 rw_end_weighted_as_pyigraph:
   params: {fn: reading, of: rw_end_weighted, tool: pyigraph, graph: [loops_twice]}

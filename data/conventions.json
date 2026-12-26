@@ -15864,7 +15864,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "the first partition of highest modularity among the components and the partitions of nx.community.girvan_newman(simple graph)",
+  "call": "the first partition of highest modularity, compared as fractions, among the components and the partitions of nx.community.girvan_newman(simple graph)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [

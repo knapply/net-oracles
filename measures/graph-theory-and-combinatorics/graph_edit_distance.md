@@ -59,7 +59,7 @@ Measure id: `cat_ged_walk`. Original family: Paths and distances.
 
 ## Graph edit distance {#ged}
 
-**One source on some networks:** `ged` on 3 of 10, `ged_labels` on 3 of 10, `ged_node_labels` on 3 of 10.
+**One source on some networks:** `ged` on 5 of 14, `ged_labels` on 6 of 14, `ged_node_labels` on 5 of 14.
 
 Measure id: `ged`. Original family: Graph theory and combinatorics.
 

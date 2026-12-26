@@ -144,7 +144,7 @@ def compute(variant: str, spec: dict, fx):
     n = fx.n
     wt = bool(e.get("weighted"))
     if fn == "gm_adjacency" or (fn == "matrix_operators" and e.get("kind") == "adjacency"):
-        # the second and every further self-loop of a node is added twice (finding F210, declared)
+        # the second and every further self-loop of a node is added twice, but not after a 0 (finding F210, declared)
         return [float(x) for x in np.asarray(rx.adjacency_matrix(build(fx), weight_fn=wfn(wt))).ravel()]
     if fn == "steiner_tree" and e.get("method") == "mehlhorn" and e.get("stat") == "edges":
         if unit.declared_undefined(spec["oracles"][ORACLE], fx):

@@ -143,6 +143,16 @@ class Teeth(unittest.TestCase):
         self.assertEqual(tool["agreeing_moved"], [(0.0,), (0.75,), (0.25,)])
         self.assertEqual(tool["defect_moved"], [(0.25,), (0.5,), (0.25,)])
 
+    def test_wrong_names_on_both_sides(self):
+        """label_plants: each of the definition's names in turn another one, and names that are none on either side."""
+        got = kt.label_plants([3.0, 1.0], [2.0, 5.0, 1.0], True)
+        other = [w for s, _n, w in got if s == "other"]
+        for w in ([3.0, 5.0, 1.0], [2.0, 6.0, 1.0], [2.0, 5.0, 2.0], [2.5, 5.0, 1.0]):
+            self.assertIn(w, other)
+        self.assertIn([3.0, 3.0], [w for s, _n, w in got if s == "tool"])
+        self.assertIn([0.0, 0.0], [w for _s, _n, w in kt.label_plants([1.0, 1.0], [0.0, 1.0], True)])        # a mark turned
+        self.assertFalse([n for s, n, _w in kt.label_plants([3.0], [2.0], False) if n.startswith("another")])
+
     def test_small_errors(self):
         got = dict(kt.small_plants([(0.0,), (0.5,), (0.25,)], "values"))
         self.assertEqual(tuple(sorted(got)), tuple(sorted(kt.SMALL)))

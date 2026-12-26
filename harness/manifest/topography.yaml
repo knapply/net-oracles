@@ -1265,6 +1265,7 @@ eigenvector_weighted:
 
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
+  uniqueness: eigenvector      # a leading eigenvalue that is repeated (negative weights, or tied components): any vector of its space
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenvector

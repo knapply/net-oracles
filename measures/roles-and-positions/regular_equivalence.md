@@ -44,7 +44,7 @@ Family: [Roles and positions](index.html). Subfamily: Equivalence and clustering
 
 ## Regular equivalence {#regular_equivalence}
 
-**One source on some networks:** `regular_equivalence_weighted` on 11 of 12.
+**One source on some networks:** `regular_equivalence_weighted` on 14 of 15.
 
 Measure id: `regular_equivalence`. Original family: Roles and positions.
 

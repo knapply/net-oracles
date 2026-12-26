@@ -44,7 +44,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Vertex orderings (max cardinality, degeneracy) {#vertex_orderings}
 
-**One source on some networks:** `ord_degeneracy_order` on 26 of 37, `ord_mcs_order` on 26 of 37, `ord_mcs_width` on 26 of 37.
+**One source on some networks:** `ord_degeneracy_order` on 26 of 41, `ord_mcs_order` on 26 of 41, `ord_mcs_width` on 26 of 41.
 
 Measure id: `vertex_orderings`. Original family: Traversal, trees and DAGs.
 

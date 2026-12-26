@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Deterministic degree-sequence realization {#concept-top}
 
-**Not established: no reference value.** [Deterministic realisation of a degree sequence](#gen_degree_realization): see the first lines there.
-
 Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models. Concept id: `degree_sequence_realization`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -72,8 +70,6 @@ Measure id: `gen_realize_bipartite`. Original family: Generators and rewiring.
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph)
 
 ## Deterministic realisation of a degree sequence {#gen_degree_realization}
-
-**Not established: no reference value.** A value of it is still to be written by the next run of the tools (`gen_havel_hakimi`, `gen_kleitman_wang`).
 
 Measure id: `gen_degree_realization`. Original family: Generators and rewiring.
 

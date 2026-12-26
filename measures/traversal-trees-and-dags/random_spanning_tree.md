@@ -45,9 +45,9 @@ A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 ## Random spanning tree {#random_spanning_tree}
 
-**Not established for every form.** `rst_pair_freq_nx`, `rst_pair_freq_nx_weighted`: a value of it is still to be written by the next run of the tools. `rst_edge_freq_weighted`, `rst_pair_freq_weighted`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `rst_chi_square`: only a limit is compared, not a value.
+**Not established for every form.** `rst_edge_freq_weighted`, `rst_pair_freq_weighted`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `rst_chi_square`: only a limit is compared, not a value.
 
-**One source on some networks:** `rst_edge_freq` on 17 of 18, `rst_edge_freq_nx` on 14 of 18, `rst_edge_freq_nx_weighted` on 5 of 6, `rst_pair_freq` on 17 of 18.
+**One source on some networks:** `rst_edge_freq` on 19 of 20, `rst_edge_freq_nx` on 16 of 20, `rst_edge_freq_nx_weighted` on 6 of 7, `rst_pair_freq` on 19 of 20, `rst_pair_freq_nx` on 18 of 20, `rst_pair_freq_nx_weighted` on 6 of 7.
 
 Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
@@ -78,7 +78,7 @@ Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
 ## Edge frequencies of random spanning trees {#rst_edge_freq}
 
-**One source on some networks:** `rst_edge_freq_nx` on 14 of 18, `rst_edge_freq_nx_weighted` on 5 of 6.
+**One source on some networks:** `rst_edge_freq_nx` on 16 of 20, `rst_edge_freq_nx_weighted` on 6 of 7.
 
 Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 

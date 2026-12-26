@@ -93,7 +93,7 @@ Measure id: `cat_dfs_iterator`. Original family: Traversal, trees and DAGs.
 
 **Not established for every form.** `trav_edge_dfs_ignore`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
-**One source on some networks:** `trav_edge_dfs` on 21 of 37.
+**One source on some networks:** `trav_edge_dfs` on 24 of 41.
 
 Measure id: `trav_edge_dfs`. Original family: Traversal, trees and DAGs.
 

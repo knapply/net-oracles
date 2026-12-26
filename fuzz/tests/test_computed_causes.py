@@ -4,6 +4,8 @@ fuzz/leiden_runs.py; fuzz.md, O51, O42, C24, C34, C39, H18): each holds with the
     python3 -m pytest -q fuzz/tests/test_computed_causes.py
 """
 import csv
+import itertools
+import json
 import math
 import random
 import sys
@@ -129,6 +131,21 @@ class Divisions(unittest.TestCase):
         self.assertEqual(causes.derived("tied_division_spread", 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], False), 0)
         self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
         self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
+
+    def test_every_partition_of_the_highest_modularity_of_a_run(self):
+        """s060_gnm of seed 20270110222: three groups and then five at 17/126; between them one at 0.1032."""
+        edges = [(u, v, 1.0) for u, v in (
+            (7, 9), (1, 2), (7, 4), (6, 7), (9, 10), (8, 3), (8, 7), (9, 4), (10, 1), (7, 1), (6, 0), (8, 1), (0, 9), (2, 10),
+            (1, 9), (4, 6), (8, 2), (10, 6), (3, 2), (6, 5), (6, 3))]
+        first, second, lower, outside = ([(float(x),) for x in p] for p in (
+            (0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0), (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1), (0, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1),
+            (0, 1, 1, 0, 2, 0, 0, 2, 1, 2, 2)))
+        for a, b in ((first, second), (second, first)):
+            self.assertTrue(holds("division_of_tied_edges", 11, edges, a, b))
+        for good in (first, second):
+            for bad in (lower, outside):
+                self.assertFalse(holds("division_of_tied_edges", 11, edges, bad, good))
+                self.assertFalse(holds("division_of_tied_edges", 11, edges, good, bad))
 
     def test_rows_of_stable_divisions(self):
         two, one = (1 / 9, 7.0), (0.0, 6.0)
@@ -336,11 +353,50 @@ class Bounds(unittest.TestCase):
         self.assertAlmostEqual(value, 0.42, delta=0.005)
         true, tool = (value, 4, 2, 6), (0.48, 4, 2, 7)
         self.assertTrue(held(tool, true))
-        self.assertEqual(causes.derived("greedy_group_gap", 9, edges, True), 1.0)
         for t, o in ((true, true), (tool[:1] + true[1:], true), (true[:1] + tool[1:], true), ((0.49, 4, 2, 7), true),
-                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (value, 4, 2, 6.06)), (tool, (value, 4, 2, math.nan)),
-                     ((0.48, 4, 2, 7.07), true), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
+                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6)),
+                     ((0.48, 4, 2, 7.5), true), (tool, (value, 4, 2, 6.5)), ((0.48, 4, 2, 9), true),
+                     (tool, (value, 4, 2, 6.06)), (tool, (value, 4, 2, math.nan)), ((0.48, 4, 2, 7.07), true)):
             self.assertFalse(held(t, o), (t, o))
+
+
+class NamesInLists(unittest.TestCase):
+    """Rules that judge lists of names: each side is held to what its names stand for, one wrong name in either is refused."""
+
+    def test_a_cut_tie_lost(self):
+        """0.1 + 0.2 = 0.3 in decimals and not in doubles: 0 - 1, 0 - 2 against 3 - 4, by way of 3."""
+        edges = [(0, 1, 0.1), (0, 2, 0.2), (1, 3, 0.7), (2, 3, 0.7), (3, 4, 0.3)]
+        small, large = [1, 0, 0, 0, 0], [1, 1, 1, 1, 0]
+        held = lambda name, t, o: causes.holds(name, 5, edges, False, t, o)  # noqa: E731
+        self.assertTrue(held("cut_tie_lost", small, large))
+        self.assertTrue(held("cut_tie_lost_smallest", large, small))
+        self.assertFalse(held("cut_tie_lost_smallest", large, [1, 0, 1, 0, 0]))
+        for i in range(5):
+            for name, t, o in (("cut_tie_lost", small, large), ("cut_tie_lost_smallest", large, small)):
+                flip = lambda v: [1 - x if j == i else x for j, x in enumerate(v)]  # noqa: E731,B023
+                self.assertFalse(held(name, flip(t), o), (name, i))
+                self.assertFalse(held(name, t, flip(o)), (name, i))
+
+    def test_a_third_path_can_be_missed_only_where_a_choice_of_paths_misses_it(self):
+        """Between 0 and 1 of four nodes all joined every choice finds the three; in the second network the shortest path
+        through 2 and 5 takes an edge of each of two others."""
+        k4 = [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (1, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0)]
+        right = [(1.0, 1.0)] * 6
+        self.assertFalse(causes.holds("locally_connected_any_length", 4, k4, False, [(1.0, 0.0)] + right[1:], right))
+        self.assertFalse(causes._third_path_missed([[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]], 0, 1))
+        pairs = [(0, 1), (0, 2), (2, 5), (5, 1), (2, 6), (6, 7), (7, 8), (8, 1), (0, 3), (3, 4), (4, 9), (9, 5)]
+        adj = [sorted({b for a, b in pairs if a == v} | {a for a, b in pairs if b == v}) for v in range(10)]
+        self.assertTrue(causes._third_path_missed(adj, 0, 1))
+        self.assertFalse(causes._third_path_missed(adj, 0, 1, budget=0))
+
+    def test_a_hash_is_equal_or_wrong(self):
+        """A digest one off in one of its nine numbers, which nine digits would let pass."""
+        edges = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (0, 3, 1.0), (1, 3, 1.0), (1, 3, 1.0)]
+        t, o = causes._digest([(1, 3), (0, 1, 2, 3)]), causes._digest([(1, 3)])
+        self.assertTrue(causes.holds("chord_beside_start_digest", 4, edges, False, t, o))
+        for i in range(9):
+            self.assertFalse(causes.holds("chord_beside_start_digest", 4, edges, False, [x + (j == i) for j, x in enumerate(t)], o))
+            self.assertFalse(causes.holds("chord_beside_start_digest", 4, edges, False, t, [x + (j == i) for j, x in enumerate(o)]))
 
 
 class OtherSide(unittest.TestCase):
@@ -472,7 +528,7 @@ class SignOfAnEigenvector(unittest.TestCase):
             y = a.T @ y + y
             y /= np.linalg.norm(y)
         self.assertTrue(self.said(y, self.RIGHT))
-        self.assertAlmostEqual(causes.leading_vector_top(3, True, self.EDGES), 0.8336656024520, places=11)
+        self.assertAlmostEqual(causes.leading_vector_top(3, True, self.EDGES), 1.6673312049041, places=11)
 
 
 class TwoSteinerTrees(unittest.TestCase):
@@ -546,6 +602,79 @@ class SmallPartBesideALargeOne(unittest.TestCase):
         turn[:60, 63] = turn[63, :60] = math.exp(big) * lead * x[63]
         turn[63, 63] += math.exp(big) * x[63] ** 2
         self.assertFalse(held(turn, right))
+
+    def test_a_leak_of_377_where_the_value_is_1(self):
+        """The size of seed 20270110222, m000_isolates: known through its key, and one part in a million more is not."""
+        import numpy as np
+        edges, big = [(u, v, 1.0) for u in range(80) for v in range(u)], 79.0         # K80: the vector is 1 / sqrt(80)
+        right = np.full((81, 81), (math.exp(big) - math.exp(-1)) / 80)
+        right[range(80), range(80)] += math.exp(-1)
+        right[80], right[:, 80] = 0, 0
+        right[80, 80], x = 1, math.sqrt(377.1 / math.exp(big))
+        tool = right.copy()
+        tool[80, :80] = tool[:80, 80] = math.exp(big) * x / math.sqrt(80)
+        tool[80, 80] += 377.1
+        rows = lambda m: [tuple(map(float, r)) for r in m]          # noqa: E731
+        held = lambda t, o: causes.holds("communicability_leaks", 81, edges, False, rows(t), rows(o), 1e-9, 1e-10)    # noqa: E731
+        self.assertTrue(held(tool, right))
+        self.assertTrue(377.1 < causes.derived("communicability_leak", 81, edges, False) < 1e7)
+        for wrong in (378.1 + 4e-4, 377.1, 1, 0, math.nan):
+            t, o = tool.copy(), right.copy()
+            t[80, 80] = wrong
+            o[80, 80] = wrong if wrong != 1 else 1.000001
+            self.assertFalse(held(t, right), wrong)
+            self.assertFalse(held(tool, o), wrong)
+
+
+def saved_case(name):
+    case = ROOT / "fuzz" / "cases" / name
+    with open(case / "edges.csv") as f:
+        edges = [(int(a), int(b), float(w)) for a, b, w in list(csv.reader(f))[1:]]
+    meta = json.loads((case / "meta.json").read_text())
+    return meta["n"], edges, meta["directed"]
+
+
+class RoundOfSeed20270110222(unittest.TestCase):
+    def test_voronoi_cells_with_the_arcs_of_a_pair_apart(self):
+        """Every partition of the six nodes on either side: the definition's own alone, and those that some radius gives and no end of the search betters."""
+        n, edges, directed = saved_case("voronoi_membership--pyigraph--3e03fd5d")
+        held = lambda t, o: causes.holds("arcs_both_ways_searched", n, edges, directed,          # noqa: E731
+                                         [(float(x),) for x in t], [(float(x),) for x in o])
+        igraph, right = (0, 1, 1, 1, 0, 1), (0, 1, 1, 2, 0, 1)
+        self.assertTrue(held(igraph, right))
+        every = sorted({causes._labels(p) for p in itertools.product(range(n), repeat=n)})
+        self.assertEqual(len(every), 203)
+        self.assertEqual([p for p in every if held(igraph, p)], [causes._labels(right)])
+        self.assertEqual([p for p in every if held(p, right)], [(0, 1, 1, 0, 0, 1), igraph, causes._labels(right)])
+        self.assertFalse(held(igraph, [math.nan] * n) or held([math.nan] * n, right) or held(igraph[:-1], right))
+
+    def test_a_node_held_by_an_arc_of_weight_0(self):
+        n, edges, directed = saved_case("information_centrality_weighted--networkx--43ee7d33")
+        right = [0, 30 / 23, 30 / 17, 15 / 13, 6 / 7, 6 / 7]
+        held = lambda t, o: causes.holds("information_of_part", n, edges, directed, [(x,) for x in t], [(x,) for x in o])   # noqa: E731
+        self.assertTrue(held([1.3e-15] * n, right))
+        for t, o in (([1e-3] * n, right), ([math.nan] * n, right), (right, right), ([1.3e-15] * n, [math.nan] * n),
+                     ([1.3e-15] * n, [0, 1.31, *right[2:]]), ([1.3e-15] * n, [1.3e-15] * n), ([1.3e-15] * 5, right)):
+            self.assertFalse(held(t, o), (t, o))
+
+    def test_the_eigenvector_beside_networkit_counts_a_loop_twice(self):
+        import numpy as np
+        n, edges, _d = saved_case("eigenvector_weighted--networkit--2a48fd4c")
+        a = np.zeros((n, n))
+        for u, v, w in edges:
+            a[u, v] += w
+            a[v, u] += w                                            # a loop twice
+        right = abs(np.linalg.eigh(a)[1][:, -1])
+        once = abs(np.linalg.eigh(a - np.diag(np.diag(a)) / 2)[1][:, -1])
+        held = lambda x: causes.holds("other_is_perron_loops_twice", n, edges, False, [], [(float(y),) for y in x / x.max()])  # noqa: E731
+        self.assertTrue(held(right))
+        self.assertFalse(held(once) or held(right * np.nan) or held(right + 1e-3 * right.max()))
+
+    def test_the_second_order_centrality_of_a_network_with_loops(self):
+        """The bound for the walk without the loop is that of the entry's times the largest ratio of the nodes' weights."""
+        n, edges, _d = saved_case("cx_second_order_weighted--networkx--2a48fd4c")
+        bare, more = (causes.derived(k, n, edges, False) for k in ("second_order_digits", "second_order_digits_loops_lost"))
+        self.assertTrue(2.1e-4 < bare < more < 1.01 * bare < 0.2)
 
 
 class EigenvalueZero(unittest.TestCase):

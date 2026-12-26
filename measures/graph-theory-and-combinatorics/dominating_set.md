@@ -87,7 +87,7 @@ Measure id: `st_dominating`. Original family: Graph theory and combinatorics.
 
 ## Dominating set (approximate) {#ap_dominating_set}
 
-**One source on some networks:** `ap_dominating_set` on 29 of 37.
+**One source on some networks:** `ap_dominating_set` on 29 of 41.
 
 Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics.
 

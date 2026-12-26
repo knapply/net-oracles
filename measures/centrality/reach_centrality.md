@@ -77,7 +77,9 @@ Measure id: `cat_degree_mreach`. Original family: Paths and distances.
 
 ## Reach {#reach}
 
-**One source on some networks:** `reach_weighted` on 1 of 11, `reach_weighted_strength` on 1 of 11.
+**Not established for every form.** `reach_2_normalized`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `reach_weighted` on 1 of 14, `reach_weighted_strength` on 1 of 14.
 
 Measure id: `reach`. Original family: Centrality.
 

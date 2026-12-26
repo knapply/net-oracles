@@ -41,7 +41,10 @@ replaces, on the blamed tool's side, its defective value by
 
 and on the other side the right value by the same errors. An easily made error below the tolerance of the pair is none.
 One of the blamed tool that is smaller than the `derived` bound of the key cannot be told from the tool's rounding and is
-counted apart, not listed; one of a tool on the other side that has the same defect is that tool's key's to refuse. The plants that a key still excuses there, by name, stand in
+counted apart, not listed; one of a tool on the other side that has the same defect is that tool's key's to refuse. A key
+whose numbers are names (`within = {labels = true}`) gets on both sides half a name, a name there is none of and one name
+twice, and on the definition's side each name in turn made another one (label_plants). The plants that a key still excuses
+there, by name, stand in
 fuzz/known/loose.tsv with the reason why the key cannot say more (`none` where no graph at hand shows the defect); no
 other may be excused, a line that excuses less is refused, and the number of lines (`loose_keys`) may only fall.
 
@@ -251,6 +254,33 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
     return out
 
 
+def label_plants(t: list, o: list, exact: bool, most=40) -> list[tuple[str, str, list]]:
+    """(side, name, value): one wrong name in either side of a pair whose numbers are names (a key with `labels`), on
+    a graph that shows the key's defect: half a name and one past every other, at the first and the last place, and
+    the first name again in the last place. The tool may give several answers, so another name in its list can be
+    right; the definition (`exact`) has one, and each of its first `most` names in turn is made the next one (a
+    mark, 0 or 1, the other one)."""
+    out = []
+    marks = set(triage.flat(t) + triage.flat(o)) <= {0.0, 1.0}
+
+    def put(v, at, x):
+        return [*v[:at], (x, *v[at][1:]) if isinstance(v[at], tuple) else x, *v[at + 1:]]
+    first = lambda r: r[0] if isinstance(r, tuple) else r  # noqa: E731
+    past = max(triage.flat(t) + triage.flat(o), default=0.0) + 1e6
+    for side, v in (("tool", t), ("other", o)):
+        for i in sorted({0, len(v) - 1} & set(range(len(v)))):
+            out += [(side, f"half a name at {i}", put(v, i, first(v[i]) + 0.5)), (side, f"no name at {i}", put(v, i, past))]
+        if len(v) > 1 and not marks and not isinstance(v[0], tuple):
+            out.append((side, "a name twice", put(v, len(v) - 1, v[0])))
+    for i in range(min(len(o), most) if exact else 0):
+        for j in range(len(o[i]) if isinstance(o[i], tuple) else 1):
+            x = o[i][j] if isinstance(o[i], tuple) else o[i]
+            y = 1 - x if marks else x + 1
+            out.append(("other", f"another name at {i}, {j}", [*o[:i], (*o[i][:j], y, *o[i][j + 1:]) if isinstance(o[i], tuple) else y,
+                                                               *o[i + 1:]]))
+    return [(s, k, w) for s, k, w in out if not same(w, t) and not same(w, o)]
+
+
 class Graph:
     """A graph directory (edges.csv, meta.json) and what the triage reads of it, computed once."""
 
@@ -354,7 +384,10 @@ def bites_defect(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> 
     """As bites, on a graph that shows the key's disagreement (defect_plants), the key alone without the manifest."""
     known, spec = {(r["entry"], r["tool"]): [r]}, undeclared(spec, x, o)
     n, bad = 0, []
-    for who, name, w in defect_plants(sides[x], sides[o], spec.get("compare", "values"), g.range(r["entry"])):
+    wrong = defect_plants(sides[x], sides[o], spec.get("compare", "values"), g.range(r["entry"]))
+    if r["within"].get("labels"):
+        wrong += label_plants(sides[x], sides[o], o == triage.DEFINITION)
+    for who, name, w in wrong:
         if name in SMALL and outcome(spec, g, {x: w, o: sides[x]} if who == "tool" else {x: w, o: sides[o]}, *sorted((x, o)))[0] == "agree":
             continue            # below the tolerance of the pair, or within what its conditioned bound leaves open: no error
         if name in SMALL and who == "other" and r["tool"] != triage.ANY and r.get("alike", {}).get(o):

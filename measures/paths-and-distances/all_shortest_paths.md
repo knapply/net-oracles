@@ -40,7 +40,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Paths all shortest {#paths_all_shortest}
 
-**One source on some networks:** `paths_all_shortest_weighted` on 1 of 10.
+**One source on some networks:** `paths_all_shortest_weighted` on 1 of 13.
 
 Measure id: `paths_all_shortest`. Original family: Paths and distances.
 

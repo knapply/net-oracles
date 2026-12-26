@@ -40,7 +40,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Paths count {#paths_count}
 
-**One source on some networks:** `paths_count_weighted` on 1 of 10.
+**One source on some networks:** `paths_count_weighted` on 1 of 13.
 
 Measure id: `paths_count`. Original family: Paths and distances.
 

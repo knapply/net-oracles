@@ -42,7 +42,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Maximal extendability {#maximal_extendability}
 
-**One source on some networks:** `maximal_extendability` on 1 of 7.
+**One source on some networks:** `maximal_extendability` on 1 of 9.
 
 Measure id: `maximal_extendability`. Original family: Two-mode and bipartite.
 

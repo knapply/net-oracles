@@ -44,7 +44,7 @@ Load carried by every edge when each node sends one unit to every other node alo
 
 ## Edge load {#cx_edge_load}
 
-**One source on some networks:** `cx_edge_load` on 30 of 37, `cx_edge_load_cutoff` on 33 of 37.
+**One source on some networks:** `cx_edge_load` on 32 of 41, `cx_edge_load_cutoff` on 35 of 41.
 
 Measure id: `cx_edge_load`. Original family: Centrality.
 

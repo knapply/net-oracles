@@ -40,7 +40,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Balance {#cat_balance}
 
-**One source on some networks:** `balanced_triads` on 4 of 37.
+**One source on some networks:** `balanced_triads` on 9 of 41.
 
 Measure id: `cat_balance`. Original family: Signed and multilayer.
 

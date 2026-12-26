@@ -80,7 +80,7 @@ Measure id: `cat_capacity_cost_flow_minimum_scaling`. Original family: Component
 
 ## Max flow min cost {#max_flow_min_cost}
 
-**One source on some networks:** `flow_max_flow_min_cost` on 1 of 15.
+**One source on some networks:** `flow_max_flow_min_cost` on 1 of 16.
 
 Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 
@@ -118,7 +118,7 @@ Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 
 ## Mincost {#gb_mincost}
 
-**One source on some networks:** `gb_mincost` on 1 of 16.
+**One source on some networks:** `gb_mincost` on 1 of 17.
 
 Measure id: `gb_mincost`. Original family: Traversal, trees and DAGs.
 

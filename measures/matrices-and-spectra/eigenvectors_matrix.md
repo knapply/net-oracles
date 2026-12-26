@@ -42,7 +42,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `eig
 
 **Not established for every form.** `eig_normalized_laplacian`, `eig_normalized_laplacian_lanczos`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
-**One source on some networks:** `eig_adjacency_largest` on 1 of 21, `eig_adjacency_largest_lanczos` on 1 of 21, `eig_adjacency_smallest` on 1 of 21, `eig_laplacian_smallest` on 2 of 21, `eig_laplacian_smallest_lanczos` on 2 of 21, `eig_modularity_largest` on 1 of 21, `eig_modularity_largest_lanczos` on 1 of 21, `eig_normalized_embedding` on 3 of 20, `eig_signless_largest` on 19 of 21.
+**One source on some networks:** `eig_adjacency_largest` on 3 of 24, `eig_adjacency_largest_lanczos` on 3 of 24, `eig_adjacency_smallest` on 3 of 24, `eig_laplacian_smallest` on 3 of 24, `eig_laplacian_smallest_lanczos` on 3 of 24, `eig_laplacian_weighted` on 1 of 9, `eig_modularity_largest` on 3 of 24, `eig_modularity_largest_lanczos` on 3 of 24, `eig_normalized_embedding` on 3 of 23, `eig_signless_largest` on 22 of 24.
 
 Measure id: `eigenvectors_matrix`. Original family: Matrices and spectra.
 

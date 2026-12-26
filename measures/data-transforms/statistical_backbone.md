@@ -96,7 +96,7 @@ Measure id: `cat_bicm`. Original family: Graph theory and combinatorics.
 
 ## Disparity {#cat_disparity}
 
-**One source on some networks:** `bb_disparity_directed` on 1 of 4.
+**One source on some networks:** `bb_disparity` on 2 of 8, `bb_disparity_directed` on 2 of 5, `bb_disparity_kept` on 1 of 8.
 
 Measure id: `cat_disparity`. Original family: Graph theory and combinatorics.
 
@@ -210,7 +210,7 @@ Measure id: `cat_fixedrow`. Original family: Graph theory and combinatorics.
 
 ## Lans {#cat_lans}
 
-**One source on some networks:** `bb_lans_directed` on 1 of 4.
+**One source on some networks:** `bb_lans` on 2 of 8, `bb_lans_directed` on 2 of 5.
 
 Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 
@@ -238,7 +238,7 @@ Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 
 ## Mlf {#cat_mlf}
 
-**One source on some networks:** `bb_mlf` on 1 of 4, `bb_mlf_directed` on 1 of 3.
+**One source on some networks:** `bb_mlf` on 3 of 6, `bb_mlf_directed` on 2 of 4.
 
 Measure id: `cat_mlf`. Original family: Graph theory and combinatorics.
 

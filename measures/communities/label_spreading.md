@@ -43,7 +43,7 @@ Classes for unlabeled nodes, spread from the nodes with a known class along the 
 
 ## Label spreading {#nxo_label_spreading}
 
-**One source on some networks:** `nxo_harmonic_function` on 3 of 21, `nxo_local_global_weighted` on 4 of 6.
+**One source on some networks:** `nxo_harmonic_function` on 3 of 24, `nxo_local_global_weighted` on 4 of 8.
 
 Measure id: `nxo_label_spreading`. Original family: Communities.
 

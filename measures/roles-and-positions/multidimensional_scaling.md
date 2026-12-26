@@ -45,7 +45,7 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 ## Classical mds {#classical_mds}
 
-**One source on some networks:** `classical_mds_stress` on 29 of 30.
+**One source on some networks:** `classical_mds_stress` on 30 of 31.
 
 Measure id: `classical_mds`. Original family: Roles and positions.
 

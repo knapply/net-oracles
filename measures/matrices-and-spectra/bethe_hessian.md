@@ -40,9 +40,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Bethe hessian {#gm_bethe_hessian}
 
-**Not established for every form.** `gm_bethe_hessian_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
-
-**One source on some networks:** `gm_bethe_hessian` on 1 of 20.
+**One source on some networks:** `gm_bethe_hessian` on 2 of 23, `gm_bethe_hessian_weighted` on 1 of 9.
 
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 

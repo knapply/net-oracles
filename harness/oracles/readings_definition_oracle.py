@@ -202,12 +202,16 @@ def half_loops(fx):
 
 
 def further_loops_twice(fx):
-    """The second and every further self-loop of a node of an undirected network twice (finding F210)."""
-    seen, out = set(), []
+    """A self-loop of an undirected network once where the loops of its node before it, entered so, add up to 0 in double
+    precision (as before the first one), and twice elsewhere (finding F210): rustworkx takes a 0 in its matrix for an
+    entry not yet made."""
+    held, out = {}, []
     for a, b, w in edges_of(fx):
-        out += [(a, b, w)] * (2 if a == b and a in seen and not fx.directed else 1)
+        times = 2 if a == b and held.get(a, 0.0) != 0 and not fx.directed else 1
+        out += [(a, b, w)] * times
         if a == b:
-            seen.add(a)
+            for _ in range(times):
+                held[a] = held.get(a, 0.0) + w
     return with_edges(fx, out)
 
 

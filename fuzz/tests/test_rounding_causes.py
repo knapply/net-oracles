@@ -65,6 +65,17 @@ class TiedLengths(unittest.TestCase):
         self.assertTrue(holds("lengths_tied", 27, edges, tied, want))
 
 
+    def test_short_routes_tie_at_a_fixed_distance(self):
+        """What igraph 1.0.0 printed for a square whose two ways round differ by 1e-10, and by 3e-10."""
+        tied, right = [0.5] * 4, [1, 1, 0, 0]
+        square = lambda more: [(0, 1, 5e-6), (1, 3, 5e-6), (0, 2, 5e-6), (2, 3, 5e-6 + more)]       # noqa: E731
+        self.assertTrue(holds("lengths_tied", 4, square(1e-10), tied, right))
+        self.assertFalse(holds("lengths_tied", 4, square(3e-10), tied, right))
+        for wrong in ([0.5, 0.5, 0.5, 0.505], [0] * 4, [math.nan] * 4, [1, 0.99, 0, 0]):
+            self.assertFalse(holds("lengths_tied", 4, square(1e-10), wrong, right), wrong)
+            self.assertFalse(holds("lengths_tied", 4, square(1e-10), tied, wrong), wrong)
+
+
 class Epsilon(unittest.TestCase):
     PATH = [(v, v + 1, 1.0 if v < 5 else 1e9) for v in range(6)]
 

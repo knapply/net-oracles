@@ -41,7 +41,7 @@ A set of cycles of least total weight from which every cycle of the network can 
 
 ## Min basis {#min_basis}
 
-**One source on some networks:** `cyc_min_basis_check` on 2 of 21.
+**One source on some networks:** `cyc_min_basis_check` on 4 of 24.
 
 Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 
@@ -79,7 +79,7 @@ Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 
 ## Min basis weights {#min_basis_weights}
 
-**One source on some networks:** `cyc_min_basis_weights` on 1 of 20.
+**One source on some networks:** `cyc_min_basis_weights` on 3 of 23, `cyc_min_basis_weights_weighted` on 2 of 8.
 
 Measure id: `min_basis_weights`. Original family: Graph theory and combinatorics.
 

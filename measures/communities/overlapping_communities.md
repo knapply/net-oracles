@@ -40,6 +40,8 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Overlapping {#cnx_overlapping}
 
+**One source on some networks:** `nx_overlapping_modularity` on 2 of 41.
+
 Measure id: `cnx_overlapping`. Original family: Communities.
 
 <p><strong>Definition.</strong> The value of a given cover; no communities are searched for.</p>
