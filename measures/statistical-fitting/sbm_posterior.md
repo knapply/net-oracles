@@ -55,17 +55,13 @@ Name: Sampling the posterior of a block model.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-sbm_sample_posterior-graphtool">details</a></td><td><code>BlockState.multiflip_mcmc_sweep</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>BlockState.multiflip_mcmc_sweep</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
 <ul>
 <li>graph-tool: <code>sbm_posterior</code>, <code>sbm_posterior_dc</code>, <code>sbm_posterior_tempered</code></li>
 </ul>
 </details>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-sbm_sample_posterior-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **References:** [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric), [peixoto2020mergesplit](../../references.html#peixoto2020mergesplit)
 

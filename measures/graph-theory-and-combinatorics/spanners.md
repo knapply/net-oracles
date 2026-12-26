@@ -72,7 +72,7 @@ Measure id: `gb_spanner_ok`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gb_spanner_ok-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-gb_spanner_ok-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 14 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

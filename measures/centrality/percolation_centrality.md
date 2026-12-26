@@ -41,7 +41,7 @@ Percolation centrality of every node for given percolation states (Piraveenan, P
 
 ## Percolation {#cx_percolation}
 
-**One source on some networks:** `cx_percolation` on 2 of 41.
+**One source on some networks:** `cx_percolation` on 2 of 41, `cx_percolation_weighted` on 1 of 13.
 
 Measure id: `cx_percolation`. Original family: Centrality.
 
@@ -61,7 +61,7 @@ Measure id: `cx_percolation`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_percolation-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-cx_percolation-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

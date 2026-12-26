@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Lowest common ancestor in trees {#concept-top}
 
-**Not established: one source.** [Tree lca](#tree_lca): see the first lines there.
-
 Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and enumeration. Concept id: `tree_lca`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -43,7 +41,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Tree lca {#tree_lca}
 
-**Not established: one source.** The answer follows NetworkX's own order or tie rule, which the reference restates (`dag_tree_lca`).
+**One source on some networks:** `dag_tree_lca` on 32 of 41.
 
 Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
@@ -61,7 +59,7 @@ Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-tree_lca-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
+- <a id="why-tree_lca-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 - <a id="why-tree_lca-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).

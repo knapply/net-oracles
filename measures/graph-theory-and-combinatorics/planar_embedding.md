@@ -48,7 +48,7 @@ Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-st_embedding-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-st_embedding-boost">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_embedding-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where neither side has a value. <a href="#why-st_embedding-boost">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
 <ul>
@@ -59,8 +59,8 @@ Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-st_embedding-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more.
-- <a id="why-st_embedding-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
+- <a id="why-st_embedding-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut\_node\_multi, cycle7\_dir, florentine, kite, path10, real\_small\_glottolog\_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, cycle7\_dir, florentine, kite, path10, real\_small\_glottolog\_chibchan and 6 more. On complete5\_dir, complete6, davis\_twomode, gnp\_dir\_dense, gnp\_dir\_sparse, gnp\_und\_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut\_node\_multi, cycle7\_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 12 comparisons with the reference value 12 agree and 0 differ.
+- <a id="why-st_embedding-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On complete5\_dir, complete6, davis\_twomode, gnp\_dir\_dense, gnp\_dir\_sparse, gnp\_und\_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut\_node\_multi, cycle7\_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -82,13 +82,17 @@ Measure id: `st_embedding_euler`. Original family: Graph theory and combinatoric
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where neither side has a value. <a href="#why-st_embedding_euler-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
 <ul>
 <li>NetworkX: <code>st_embedding_euler</code></li>
 </ul>
 </details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-st_embedding_euler-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5\_dir, complete6, davis\_twomode, gnp\_dir\_dense, gnp\_dir\_sparse, gnp\_und\_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut\_node\_multi, cycle7\_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

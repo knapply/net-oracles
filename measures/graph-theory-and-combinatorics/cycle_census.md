@@ -46,7 +46,7 @@ Measure id: `gb_cycle_count`. Original family: Traversal, trees and DAGs.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>cycle; sum</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (not named): A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel edges are none; every longer cycle is counted alike. <em>(reason incomplete)</em> <a href="#why-gb_cycle_count-ergm">details</a></td><td><code>cycle; sum</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
@@ -54,6 +54,10 @@ Measure id: `gb_cycle_count`. Original family: Traversal, trees and DAGs.
 <li>NetworkX: <code>gb_cycle_count</code></li>
 </ul>
 </details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-gb_cycle_count-ergm"></a>**[ergm (statnet)](../../tools/ergm.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel edges are none; every longer cycle is counted alike. ergm (statnet) 4.12.0 was run. Of 14 comparisons with the reference value 12 agree and 2 differ, on cut\_node\_multi and twomode\_split. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

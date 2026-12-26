@@ -69,7 +69,7 @@ Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-core_periphery_continuous-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
-- <a id="why-core_periphery_continuous-cpnet"></a>**[cpnet](../../tools/cpnet.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> cpnet 0.0.21 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more.
+- <a id="why-core_periphery_continuous-cpnet"></a>**[cpnet](../../tools/cpnet.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> cpnet 0.0.21 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense, gnp\_dir\_sparse and 30 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

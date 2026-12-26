@@ -40,7 +40,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Bethe hessian {#gm_bethe_hessian}
 
-**One source on some networks:** `gm_bethe_hessian` on 2 of 23, `gm_bethe_hessian_weighted` on 1 of 9.
+**One source on some networks:** `gm_bethe_hessian_weighted` on 1 of 9.
 
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
@@ -59,7 +59,7 @@ Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gm_bethe_hessian-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. The default regularizer of the Bethe Hessian is 1 where the documented formula gives less (F408). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F408](../../findings.html#f408). **State by the comparisons alone** (not judged): graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
+- <a id="why-gm_bethe_hessian-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. The default regularizer of the Bethe Hessian is 1 where the documented formula gives less (F408). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.6 was run for the comparisons. Of 29 comparisons with the reference value 29 agree and 0 differ. The networks compared do not meet the defect. Findings: [F408](../../findings.html#f408).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

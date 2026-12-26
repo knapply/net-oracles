@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Group geometry {#concept-top}
 
-**Not established: one source.** [Group geometry](#group_geometry): see the first lines there.
-
 Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `group_geometry`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -40,7 +38,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `gro
 
 ## Group geometry {#group_geometry}
 
-**Not established: one source.** A value of it is still to be written by the next run of the tools (`spatial_group_geometry_c1`, `spatial_group_geometry_c2_p1`, `spatial_group_geometry_c2_p1_5`, `spatial_group_geometry_c3_manhattan`, `spatial_group_geometry_c4_p3`, `spatial_group_geometry_c5_chebyshev`, `spatial_group_geometry_pl3`). No tool returns this value: the tools give parts of it, and a script written here computes the rest (`group_geometry_lonlat`, `group_geometry_planar`, `spatial_group_geometry_ll2_chord`, `spatial_group_geometry_ll3_chord`, `spatial_group_geometry_ll3_surface`).
+**Not established for every form.** `group_geometry_lonlat`, `group_geometry_planar`, `spatial_group_geometry_ll2_chord`, `spatial_group_geometry_ll3_chord`, `spatial_group_geometry_ll3_surface`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
 Measure id: `group_geometry`. Original family: Paths and distances.
 
@@ -60,8 +58,8 @@ Measure id: `group_geometry`. Original family: Paths and distances.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-group_geometry-s2"></a>**[s2 (sphere geometry)](../../tools/s2.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> s2 (sphere geometry) 1.1.13 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
-- <a id="why-group_geometry-sf"></a>**[sf (planar geometry)](../../tools/sf.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> sf (planar geometry) 1.1.3 (GEOS 3.12.1) was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
+- <a id="why-group_geometry-s2"></a>**[s2 (sphere geometry)](../../tools/s2.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> s2 (sphere geometry) 1.1.13 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
+- <a id="why-group_geometry-sf"></a>**[sf (planar geometry)](../../tools/sf.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> sf (planar geometry) 1.1.3 (GEOS 3.12.1) was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

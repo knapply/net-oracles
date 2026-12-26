@@ -66,7 +66,7 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ap_clique_removal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more.
+- <a id="why-ap_clique_removal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -102,7 +102,7 @@ Measure id: `ap_large_clique_size`. Original family: Graph theory and combinator
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ap_large_clique_size-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real\_small\_bea\_use71 and real\_small\_state\_migration.
+- <a id="why-ap_large_clique_size-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real\_small\_bea\_use71 and real\_small\_state\_migration.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -122,6 +122,8 @@ Measure id: `ap_large_clique_size`. Original family: Graph theory and combinator
 
 ## Ramsey clique and independent set {#ap_nx_ramsey}
 
+**Not established for every form.** `ap_nx_ramsey`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The Ramsey procedure's clique and independent set, each set sorted with its size first.</p>
@@ -138,7 +140,7 @@ Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ap_nx_ramsey-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 30 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more. It agrees on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-ap_nx_ramsey-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 34 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 34 more. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -289,7 +289,7 @@ Measure id: `io_tsplib`. Original family: Input and output.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is only one comparison, and it agrees. <a href="#why-io_tsplib-jgrapht">details</a></td><td><code>TSPLIBImporter</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (not named): F130: the importer takes the degrees as the nearest integer of the coordinate, so 39.57 (39 degrees 57 minutes) is read as 40 degrees less 43 minutes. <em>(reason incomplete)</em> <a href="#why-io_tsplib-jgrapht">details</a></td><td><code>TSPLIBImporter</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
@@ -299,7 +299,7 @@ Measure id: `io_tsplib`. Original family: Input and output.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-io_tsplib-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> JGraphT 1.5.2 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ.
+- <a id="why-io_tsplib-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> F130: the importer takes the degrees as the nearest integer of the coordinate, so 39.57 (39 degrees 57 minutes) is read as 40 degrees less 43 minutes. The document writes nint for the degrees and its PostScript edition calls that "the C truncation function" (the library's FAQ describes a rounding nint); what settles it is that the published optimal tour of ulysses16 has its published length 6859 only with the integer part (6917 with the nearest integer). JGraphT 1.5.2 was run. Of 2 comparisons with the reference value 1 agrees and 1 differs, on pair. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
 
 **Findings**
 

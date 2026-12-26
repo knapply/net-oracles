@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Bridging coefficient {#concept-top}
 
-**Not established: one source.** [Bridging coefficient](#bridging_coefficient): see the first lines there.
-
 Family: [Centrality](index.html). Subfamily: Local and structural scores. Concept id: `bridging_coefficient`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -42,7 +40,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Bridging coefficient {#bridging_coefficient}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`bridging_coefficient`).
+**One source on some networks:** `bridging_coefficient` on 28 of 41.
 
 Measure id: `bridging_coefficient`. Original family: Roles and positions.
 
@@ -60,7 +58,7 @@ Measure id: `bridging_coefficient`. Original family: Roles and positions.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-bridging_coefficient-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
+- <a id="why-bridging_coefficient-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single\_node it gives no value, as the source it is compared with, which says nothing of the values it gives.
 - <a id="why-bridging_coefficient-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [hagberg2008exploring](../../references.html#hagberg2008exploring)
