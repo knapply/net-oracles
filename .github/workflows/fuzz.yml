@@ -37,6 +37,7 @@ on:
       - "scripts/fuzzpack.py"
       - "scripts/oracle_jobs.py"
       - "runner/config.py"
+      - "runner/pairs.py"
       - "runner/planarity.py"
       - "runner/program.py"
       - "runner/cells.py"
@@ -50,6 +51,7 @@ on:
       - "runner/objects.py"
       - "runner/optima.py"
       - "runner/ranges.py"
+      - "runner/references.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
       - "harness/laplacian.py"       # fuzz/compare.py reads it
       - "harness/value_ranges.tsv"
