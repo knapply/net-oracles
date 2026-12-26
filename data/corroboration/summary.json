@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 34,
-  "uncorroborated_rows": 6575,
+  "uncorroborated_rows": 6577,
   "unexplained_entries": 0,
   "constant_entries": 84,
   "limit_entries": 8
@@ -12,7 +12,7 @@
  "pin": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 34,
-  "uncorroborated_rows": 6573,
+  "uncorroborated_rows": 6575,
   "unexplained_entries": 0,
   "constant_entries": 84,
   "limit_entries": 8
@@ -36,29 +36,29 @@
  },
  "entries": {
   "constant": 84,
-  "corroborated": 901,
+  "corroborated": 900,
   "limit-established": 8,
   "no-reference": 34,
-  "partial": 381,
+  "partial": 382,
   "reading": 249,
   "uncorroborated": 121
  },
  "constant_entries_checked_on_the_object": 48,
  "rows": {
   "constant": 2581,
-  "corroborated": 32083,
+  "corroborated": 32081,
   "no_value": 357,
   "reading": 6760,
   "single": 5826,
-  "split": 749,
+  "split": 751,
   "unchecked": 8790
  },
  "corroborated_by": {
   "value_checked_rows": 38658,
-  "corroborated_rows": 32083,
-  "two_tools": 12346,
-  "definition_tool": 18818,
-  "tool_answer": 279,
+  "corroborated_rows": 32081,
+  "two_tools": 12345,
+  "definition_tool": 18816,
+  "tool_answer": 280,
   "definition_answer": 640,
   "definition_tool_in_tool_area": 2371,
   "tool_areas": {
@@ -111,8 +111,8 @@
   "refused": 170
  },
  "told_apart": {
-  "corroborated_entries": 901,
-  "counted_once": 821
+  "corroborated_entries": 900,
+  "counted_once": 820
  },
  "repeats": [
   [
@@ -661,7 +661,26 @@
    "walks_ppr_push_as_networkx"
   ]
  ],
- "disagreements": [],
+ "disagreements": [
+  {
+   "fixture": "real_small_bea_use71",
+   "entry": "cr_mean_weighted_min",
+   "a": "boost",
+   "b": "definition",
+   "abs": 2e-14,
+   "rel": 2e-12,
+   "detail": "mismatch.value: index 0: 0.0 against 9.858740343191008e-13"
+  },
+  {
+   "fixture": "real_small_state_migration",
+   "entry": "cr_mean_weighted_min",
+   "a": "boost",
+   "b": "definition",
+   "abs": 2e-14,
+   "rel": 2e-12,
+   "detail": "mismatch.value: index 0: 0.0 against 9.552058850923612e-13"
+  }
+ ],
  "pair_plants": [
   {
    "fixture": "complete5_dir",
@@ -1861,10 +1880,10 @@
   ]
  },
  "vectors": {
-  "value": 99152,
-  "uncorroborated": 12096,
+  "value": 99147,
+  "uncorroborated": 12100,
   "uncorroborated_by_oracle": {
-   "definition": 6398,
+   "definition": 6400,
    "networkx": 2695,
    "scipy": 820,
    "pyigraph": 540,
@@ -1884,7 +1903,8 @@
    "ergm": 35,
    "infomap": 31,
    "leidenalg": 24,
-   "sknetwork": 8
+   "sknetwork": 8,
+   "boost": 2
   }
  },
  "areas": {
@@ -1971,7 +1991,8 @@
   },
   "cycle_ratio": {
    "constant": 2,
-   "corroborated": 6
+   "corroborated": 5,
+   "partial": 1
   },
   "cycles": {
    "corroborated": 9,
@@ -2228,7 +2249,7 @@
   "N11a": 37,
   "N11b": 76,
   "N11c": 123,
-  "N11d": 300
+  "N11d": 301
  },
  "no_second_source": {
   "kinds": {
@@ -16129,15 +16150,6 @@
    "fixture": "pair",
    "entry": "centralization_eigenvector",
    "against": "igraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "roles_small_graphs",
-   "fixture": "pair",
-   "entry": "centralization_eigenvector",
-   "against": "sna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -73567,7 +73579,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "7d82cd1111f66b689c2f85bfbee6592d4f906a5b0737bfb1975b98d8cbfc0bc4",
+   "sha256": "5c62e9aac3c900ad6c4b6ef2d8936f592e23e159e2852273257ad1d819e044ce",
    "lines": 57146
   }
  }

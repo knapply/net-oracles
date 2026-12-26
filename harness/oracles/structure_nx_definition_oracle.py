@@ -25,6 +25,7 @@ from __future__ import annotations
 import itertools
 import sys
 from collections import deque
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -590,12 +591,35 @@ def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
     cons = [LinearConstraint(a, lb=node_lb, ub=node_ub)]
     if total is not None:
         cons.append(LinearConstraint(np.ones((1, len(pairs))), lb=total, ub=total))
-    res = milp(np.array(cost, dtype=float), constraints=cons, integrality=np.ones(len(pairs)),
-               bounds=Bounds(0, 1))
+    # HiGHS stops 1e-6 from the best total, and by itself also at 1e-4 of it: no relative gap, and costs of up to 1e6
+    # (the longest total is a number of edges where every cost is 1)
+    most = max(map(abs, cost))
+    res = milp(np.array(cost, dtype=float) * (1e6 / most if most else 1), constraints=cons, integrality=np.ones(len(pairs)),
+               bounds=Bounds(0, 1), options={"mip_rel_gap": 0})
     if res.status != 0:
         return None
     x = [round(v) for v in res.x]
     return sum(c * xi for c, xi in zip(cost, x)), sum(x)
+
+
+def least_of_size(n, pairs, weights, size):
+    """The least total weight of a matching of `size` edges. A constant added to every weight adds the same to each such
+    matching, so the weights are counted from the least one, and an edge that alone weighs more than the best matching found
+    is in no better one: it is left out and the rest solved again, until the total stays. Without that, weights over many
+    orders of magnitude leave a total that the solver's tolerance does not see."""
+    exact = [Fraction(w) for w in weights]
+    base = min(exact, default=Fraction(0))
+    left, best = [(p, w - base) for p, w in zip(pairs, exact)], None
+    while True:
+        cost = [w for _p, w in left]
+        found = edge_program(n, [p for p, _w in left], cost, 0, 1, total=size)
+        if found is None or best is not None and found[0] >= best:
+            return None if best is None else float(best + size * base)
+        best = found[0]
+        fewer = [(p, w) for p, w in left if w <= best]
+        if len(fewer) == len(left):
+            return float(best + size * base)
+        left = fewer
 
 
 @measure("st_mwm")
@@ -614,13 +638,12 @@ def _mwm(fx, e):
     sizes = []
     for k in range(card + 1):
         r = edge_program(fx.n, pairs, [-x for x in w], 0, 1, total=k)
-        if r is not None and abs(-r[0] - best) <= 1e-9 * max(1.0, abs(best)):
+        if r is not None and abs(-r[0] - best) <= 1e-9 * abs(best):
             sizes.append(k)
     if len(sizes) > 1:
         size = float("nan")
-    hi, _ = edge_program(fx.n, pairs, [-x for x in w], 0, 1, total=card)
-    lo, _ = edge_program(fx.n, pairs, least, 0, 1, total=card)
-    return [best, size, -hi, card, lo, card]
+    hi, lo = -least_of_size(fx.n, pairs, [-x for x in w], card), least_of_size(fx.n, pairs, least, card)
+    return [best, size, hi, card, lo, card]
 
 
 @measure("st_kfactor")

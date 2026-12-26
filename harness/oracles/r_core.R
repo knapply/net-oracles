@@ -78,6 +78,11 @@ jsonlite_free_read <- function(path) {
        weighted = get("weighted") == "true")
 }
 
+# The network whose ties are strengths, without those of strength 0: a length 1 / 0 is infinite, so no shortest
+# path takes the tie, but igraph counts a path of infinite length as one (betweenness) and its end as reached
+# (closeness).
+strong_ties <- function(g) igraph::delete_edges(g, which(igraph::E(g)$weight == 0))
+
 igraph_values <- function(variant, g, meta) {
   directed <- meta$directed
   switch(variant,
@@ -94,9 +99,10 @@ igraph_values <- function(variant, g, meta) {
     betweenness_weighted = igraph::betweenness(g, directed = directed,
                                                weights = igraph::E(g)$weight,
                                                normalized = FALSE),
-    betweenness_weighted_strength = igraph::betweenness(g, directed = directed,
-                                                        weights = 1 / igraph::E(g)$weight,
-                                                        normalized = FALSE),
+    betweenness_weighted_strength = {
+      s <- strong_ties(g)
+      igraph::betweenness(s, directed = directed, weights = 1 / igraph::E(s)$weight, normalized = FALSE)
+    },
     triad_census = suppressWarnings(igraph::triad_census(g)),
     NULL
   )

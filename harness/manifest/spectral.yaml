@@ -1530,6 +1530,7 @@ assortativity_degree_networkx:
   non_numbers: [nan]
   params: {fn: assortativity_degree, directed: true, loops: once}
   applies_to: any
+  conditioned: assortativity  # fuzz.md, conditioned tolerances
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:

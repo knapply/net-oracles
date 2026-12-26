@@ -109,7 +109,7 @@ def certified_eigh(m: np.ndarray):
     not certified is not written."""
     vals, vecs = np.linalg.eigh(m)
     bound = eigen_bound(m, vals, vecs)
-    scale = max(1.0, float(np.abs(m).sum(axis=1).max(initial=0.0)))
+    scale = (float(np.abs(m).sum(axis=1).max(initial=0.0)) or 1.0)
     if not bound <= CERTIFIED * scale:
         bound = split_bound(m, vals, vecs)
     if not bound <= CERTIFIED * scale:
@@ -123,7 +123,7 @@ def certified_eigvalsh(m: np.ndarray) -> np.ndarray:
     driver may differ from the certified values in the last bits, and that difference is added."""
     vals = np.linalg.eigvalsh(m)
     cert, _vecs, bound = certified_eigh(m)
-    scale = max(1.0, float(np.abs(m).sum(axis=1).max(initial=0.0)))
+    scale = (float(np.abs(m).sum(axis=1).max(initial=0.0)) or 1.0)
     total = bound + float(np.abs(vals - cert).max(initial=0.0))
     if not total <= CERTIFIED * scale:
         raise RuntimeError(f"eigenvalues certified only to {total:.3g} (scale {scale:.3g}): not written")
@@ -176,7 +176,7 @@ def certify_position(m: np.ndarray, value: float, rank: int) -> None:
     """Raises unless the rank-th largest eigenvalue of m (1 the largest) is `value` to within STURM
     times the scale of m, by two counts: fewer than `rank` eigenvalues above the interval, and at
     least `rank` above its lower end. For rank 1 the first count is 0: no eigenvalue is larger."""
-    width = STURM * max(1.0, float(np.abs(m).sum(axis=1).max(initial=0.0)))
+    width = STURM * (float(np.abs(m).sum(axis=1).max(initial=0.0)) or 1.0)
     above, e1 = count_above(m, value + width / 2)
     below, e2 = count_above(m, value - width / 2)
     if not max(e1, e2) <= width / 2:

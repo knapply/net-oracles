@@ -108,12 +108,16 @@ igraph_values <- function(variant, spec, g, meta) {
       }
     },
     edge_betweenness = {
-      weights <- if (isTRUE(e$weighted)) {
-        if (identical(e$weights_as, "strength")) 1 / w else w
-      } else {
-        NA
+      if (isTRUE(e$weighted) && identical(e$weights_as, "strength")) {
+        # a tie of strength 0 has the infinite length 1 / 0 and lies on no shortest path, but igraph counts a
+        # path of infinite length as one: the tie is left out, and its value is 0
+        out <- numeric(length(w))
+        there <- which(w != 0)
+        s <- igraph::delete_edges(g, which(w == 0))
+        out[there] <- igraph::edge_betweenness(s, directed = TRUE, weights = 1 / w[there])
+        return(out)
       }
-      igraph::edge_betweenness(g, directed = TRUE, weights = weights)
+      igraph::edge_betweenness(g, directed = TRUE, weights = if (isTRUE(e$weighted)) w else NA)
     },
     centralization_eigenvector = quiet(
       igraph::centr_eigen(g, directed = FALSE, scale = TRUE, normalized = TRUE)$centralization),
@@ -165,6 +169,7 @@ sna_values <- function(variant, spec, binary, valued, meta, edges) {
     },
     centralization_eigenvector = {
       if (!nrow(edges)) return(decline("no ties: no leading eigenvector"))
+      if (meta$n < 3) return(decline("fewer than three nodes: the largest sum n - 2 is not above 0"))
       # sna's centralization of its eigenvector centrality, the scores divided by the largest; asked for the
       # theoretical maximum (tmaxdev), the function gives n - 2, as igraph's
       scaled <- function(dat, g = 1, gmode = "graph", diag = TRUE, tmaxdev = FALSE, ...) {

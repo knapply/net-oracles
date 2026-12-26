@@ -55,6 +55,7 @@ on:
       - "runner/optima.py"
       - "runner/tool_rules.py"
       - "runner/again.py"
+      - "runner/in_words.py"
       - "runner/ranges.py"
       - "runner/references.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
@@ -402,6 +403,7 @@ jobs:
           python scripts/fuzzpack.py same pack triage-full.json | tee -a "$GITHUB_STEP_SUMMARY" || st=1
           awk '/^UNKNOWN / && n++ < 50 {sub(/^UNKNOWN /, ""); print "::warning title=untriaged key::" $0}' triage.txt
           awk '/^NEWOPEN / && n++ < 50 {sub(/^NEWOPEN /, ""); print "::warning title=passed unjudged::" $0}' triage.txt
+          awk '/^BROKEN / {sub(/^BROKEN /, ""); print "::error title=a rule of the triage broke::" $0}' triage.txt
           awk '/^(STOPPED|SILENT) / && n++ < 50 {print "::warning title=untriaged silence::" $0}' triage.txt
           exit $st
 

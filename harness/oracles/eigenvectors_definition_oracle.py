@@ -81,7 +81,7 @@ def eigenpairs(fx, e) -> list[float] | None:
     vals, vecs, _bound = certified_eigh(m)
     order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
     # Gershgorin bound of the matrix, the scale of the gap test.
-    scale = max(1.0, float(np.abs(m).sum(axis=1).max()))
+    scale = (float(np.abs(m).sum(axis=1).max()) or 1.0)
     tol = GAP * scale
     chosen = order[:count]
     values = [float(vals[i]) for i in chosen]

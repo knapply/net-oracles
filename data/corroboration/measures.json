@@ -2040,7 +2040,13 @@
   "established_entries": 8,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "cr_mean_weighted_min",
+    "one_source": 2,
+    "of": 6
+   }
+  ],
   "unsettled": []
  },
  {

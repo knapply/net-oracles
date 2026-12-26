@@ -101,6 +101,32 @@ class Epsilon(unittest.TestCase):
             self.assertFalse(holds("largest_within_epsilon", 7, self.PATH, [5], other), other)
 
 
+class ExtremeWithinRounding(unittest.TestCase):
+    """The weighted center and periphery from igraph's distances, two eccentricities one within 2 n u. Seed 20270118111, m002_cycle:
+    on a ring of 102 arcs the two largest are 5192148.886156339 and 1.2e-8 less, ten units of 2^-53 of them each a sum of 101
+    lengths rounds by. On a directed ring a node's eccentricity is the length of the ring less the arc into the node."""
+    RING = [(0, 1, 2e-9), (1, 2, 1e6), (2, 3, 1000000.000000001), (3, 0, 1e-9)]
+
+    def holds(self, name, tool, other, ring=RING):
+        return holds(name, len(ring), ring, tool, other, directed=True)
+
+    def test_a_ring(self):
+        self.assertTrue(self.holds("largest_within_rounding", [0, 1], [0]))          # 4.5 units of 2^-53 apart, 8 allowed
+        self.assertTrue(self.holds("least_within_rounding", [2, 3], [3]))
+        for tool, other in (([0, 1], [1]), ([0, 1], [0, 1]), ([0], [0]), ([1], [0]), ([0, 2], [0]), ([0, 1, 2], [0]), ([1, 0], [0]),
+                            ([0, 0.5], [0]), ([0, 4], [0]), ([], [0]), ([0, 1], [])):
+            self.assertFalse(self.holds("largest_within_rounding", tool, other), (tool, other))
+        for tool, other in (([2, 3], [2]), ([0, 3], [3]), ([3], [3]), ([2], [3])):
+            self.assertFalse(self.holds("least_within_rounding", tool, other), (tool, other))
+        self.assertFalse(self.holds("largest_within_rounding", [0, 1], [0], [(0, 1, 2e-8), *self.RING[1:]]))     # 86 units
+        self.assertFalse(self.holds("largest_within_rounding", [0, 1], [0], [(0, 1, 1e-9), *self.RING[1:]]))     # a tie: both are right
+
+    def test_what_must_not_be_left_out(self):
+        ring = [(0, 1, 1.1e-9), (1, 2, 1.2e-9), (2, 3, 2e6), (3, 0, 1e-9)]               # 0, 1 and 2 within one unit
+        self.assertTrue(self.holds("largest_within_rounding", [0, 1, 2], [0], ring))
+        self.assertFalse(self.holds("largest_within_rounding", [0, 2], [0], ring))
+
+
 class Cuts(unittest.TestCase):
     def test_whole_numbers_do_not_round(self):
         def rounds(weights):

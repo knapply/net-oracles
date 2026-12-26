@@ -306,6 +306,73 @@ class DigitsOfATree(unittest.TestCase):
         self.assertEqual(causes.derived("information_digits_of_a_tree", 4, [(0, 1, 1.0), (1, 2, 2.0), (2, 3, 3.0)], False), 0.0)
 
 
+class PerronInDigits(unittest.TestCase):
+    """The leading eigenvector of a ring whose weights span twelve orders of magnitude (seed 20270118111, m002_cycle): NetworkX's
+    ARPACK gives another vector at every call, each right for a matrix within rounding of this one. On a ring the eigenvalue
+    is the geometric mean g of the weights, and x_(v+1) = w_v x_v / g."""
+    N, KEY = 48, ("tool_of_a_matrix_within_rounding", "other_is_perron_in_digits")
+
+    def ring(self, span=6, seed=104):
+        r = random.Random(seed)
+        w = [10 ** r.uniform(-span, span) for _ in range(self.N)]
+        g, at = sum(map(math.log, w)) / self.N, [0.0]
+        for x in w[:-1]:
+            at.append(at[-1] + math.log(x) - g)
+        x = [math.exp(a - max(at)) for a in at]
+        size = math.sqrt(sum(a * a for a in x))
+        return [(v, (v + 1) % self.N, x) for v, x in enumerate(w)], [a / size for a in x], math.exp(g)
+
+    def of_a_solver(self, edges):
+        import numpy as np
+        g = nx.DiGraph()
+        g.add_nodes_from(range(self.N))
+        g.add_weighted_edges_from(edges)
+        rng = np.random.default_rng(1)                  # the start that eigenvector_centrality_numpy leaves to ARPACK
+        import scipy.sparse.linalg as spla
+        a = nx.to_scipy_sparse_array(g, nodelist=range(self.N), weight="weight", dtype=float)
+        x = spla.eigs(a.T, k=1, which="LR", v0=rng.standard_normal(self.N), maxiter=5000)[1].ravel().real
+        return x / (math.copysign(1, x.sum()) * np.linalg.norm(x))
+
+    def test_the_vector_in_digits(self):
+        edges, right, g = self.ring()
+        x, root = causes._perron_in_digits(causes.Case(self.N, edges, True, [], []), [1.0] * self.N, 400)
+        self.assertAlmostEqual(root / g, 1, delta=1e-12)
+        self.assertLess(max(abs(a / b - 1) for a, b in zip(x, right)), 1e-10)
+        case = lambda e, directed=True: causes.Case(self.N, e, directed, [], [])  # noqa: E731
+        self.assertIsNone(causes._perron_in_digits(case(edges[:-1]), right))                # not strongly connected
+        self.assertIsNone(causes._perron_in_digits(case([*edges[:-1], (self.N - 1, 0, -1.0)]), right))
+        self.assertIsNone(causes._perron_in_digits(case(edges, False), right))
+
+    def test_a_solver_on_the_ring(self):
+        edges, right, _g = self.ring()
+        x = [float(a) for a in self.of_a_solver(edges)]
+        self.assertGreater(max(abs(a - b) for a, b in zip(x, right)), 1e-3)
+        for name in self.KEY:
+            self.assertTrue(holds(name, self.N, edges, x, right, True), name)
+        for v in range(self.N):                                                             # one element 1e-6 off, on either side
+            wrong = [a + 1e-6 * (i == v) for i, a in enumerate(x)]
+            size = math.sqrt(sum(a * a for a in wrong))
+            self.assertFalse(holds(self.KEY[0], self.N, edges, [a / size for a in wrong], right, True), v)
+            self.assertFalse(holds(self.KEY[1], self.N, edges, x, [a + 1e-6 * (i == v) for i, a in enumerate(right)], True), v)
+        ones = [self.N ** -0.5] * self.N
+        for wrong in (ones, x[1:] + x[:1], [2 * a for a in x], [-a for a in x], x[:-1], [math.nan] * self.N):
+            self.assertFalse(holds(self.KEY[0], self.N, edges, wrong, right, True))
+        for wrong in (ones, x, right[1:] + right[:1], [2 * a for a in right], right[:-1], [math.nan] * self.N):
+            self.assertFalse(holds(self.KEY[1], self.N, edges, x, wrong, True))
+
+    def test_a_matrix_that_double_precision_holds(self):
+        """Weights from 0.5 to 2: no vector but the right one is excused, not even one that solves the equation of another eigenvalue."""
+        import numpy as np
+        edges, right, _g = self.ring(0.3)
+        m = causes._matrix(causes.Case(self.N, edges, True, [], []), True).T
+        vals, vecs = np.linalg.eig(m)
+        second = vecs[:, np.argsort(-vals.real)[1]].real
+        second = second / (math.copysign(1, second.sum()) * np.linalg.norm(second))
+        self.assertTrue(holds(self.KEY[1], self.N, edges, right, right, True))
+        for x in (second, right):
+            self.assertFalse(holds(self.KEY[0], self.N, edges, [float(a) for a in x], right, True))
+
+
 class DigitsOfACycle(unittest.TestCase):
     """Conductances over twelve orders of magnitude on a cycle and a path, where the condition number leaves no worst-case
     bound: seed 20270112444's m002_cycle and seed 20270113555's m001_path in small. On a cycle R = d (L - d) / L, d and
@@ -324,6 +391,25 @@ class DigitsOfACycle(unittest.TestCase):
         at, whole = [sum(long[:i]) for i in range(self.N)], sum(long) if len(edges) == self.N else None
         d = [[abs(x - y) for y in at] for x in at]
         return d if whole is None else [[x * (whole - x) / whole for x in row] for row in d]
+
+    def test_information_on_a_directed_cycle(self):
+        """The larger direction of each pair counts, so the room is that of the undirected network (seed 20270118111, m002_cycle:
+        102 arcs in a ring, NetworkX up to 3.4e-5 of the value off, and no room was given to a directed network)."""
+        n, edges = self.N, self.graphs()["cycle"]
+        arcs = [*edges, *((v, u, w / 3) for u, v, w in edges[::2])]
+        g = nx.Graph()
+        g.add_weighted_edges_from(edges)
+        right = [float(n / sum(row)) for row in self.resistances(edges, False)]
+        got = [n * x for _, x in sorted(nx.information_centrality(g, weight="weight").items())]
+        room = causes.derived("information_digits_of_a_tree", n, arcs, True)
+        self.assertEqual(room, causes.derived("information_digits_of_a_tree", n, edges, False))
+        off = max(abs(x - y) for x, y in zip(got, right))
+        self.assertTrue(1e-12 * max(right) < off <= room <= 100 * off, (off, room))
+        self.assertLess(room, 1e-2 * max(right))
+        case = lambda other: causes.Case(n, arcs, True, got, other, 1e-12, 1e-14)  # noqa: E731
+        self.assertTrue(causes.CAUSES["other_is_information_centrality"](case(right)))
+        self.assertFalse(causes.CAUSES["other_is_information_centrality"](case([right[0] * (1 + 1e-6), *right[1:]])))
+        self.assertEqual(causes.derived("information_digits_of_a_tree", n, [(u, v, 1.0) for u, v, _w in arcs], True), 0.0)
 
     def test_every_measure_from_the_laplacian(self):
         import numpy as np

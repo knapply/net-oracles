@@ -712,10 +712,9 @@ def prominent_weighted_value(fx, k):
     # The search in floating point, with exact integer comparisons of lengths: T[x, z] is
     # through(x, z) (T[a, a] the paths through a), B[x, y, z] is between(x, y, z).
     reach = np.array([[dist[s][t] is not None for t in range(n)] for s in range(n)])
-    if max(max(x for x in row if x is not None) for row in dist) >= 2 ** 62 // 3:
-        raise ValueError("path lengths too long for int64")
+    longest = max(max(x for x in row if x is not None) for row in dist)
     D = np.array([[dist[s][t] if dist[s][t] is not None else 0 for t in range(n)]
-                  for s in range(n)], dtype=np.int64)
+                  for s in range(n)], dtype=np.int64 if longest < 2 ** 62 // 3 else object)
     S = np.array([[float(sigma[s][t]) for t in range(n)] for s in range(n)])
     if max(max(row) for row in sigma) >= 2 ** 53:
         raise ValueError("path counts beyond float precision")

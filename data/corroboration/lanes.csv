@@ -328,6 +328,7 @@ N11d,css,css_consensus_las_union,css_accuracy,partial,41,40,definition;sna,docum
 N11d,css,css_consensus_or_col,css_accuracy,partial,41,40,definition;sna,documented: ucinet
 N11d,css,css_consensus_or_row,css_accuracy,partial,41,40,definition;sna,documented: ucinet
 N11d,css,css_consensus_romney_batchelder,css_accuracy,partial,39,32,definition;sna,documented: ucinet
+N11d,cycle_ratio,cr_mean_weighted_min,cycle_ratio,partial,6,4,boost;definition,run: networkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,descriptive,diameter_weighted,diameter,partial,14,13,bct;definition;graphtool;igraph;networkit;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,diameter_weighted_strength,diameter,partial,14,13,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit published pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,eccentricity_weighted,eccentricity,partial,14,13,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet

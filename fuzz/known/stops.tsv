@@ -333,6 +333,7 @@ r_inference.R	^declined: the logistic likelihood has no maximum: separated or co
 r_positions.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_resilience.R	^declined: fewer nodes than the set asked for$		0	the measure is of what the graph lacks
 r_resilience.R	^declined: more than 100000 sets to score$		0	the tool scores every set of the size asked for, up to the limit in the script
+r_roles.R	^declined: fewer than three nodes: the largest sum n - 2 is not above 0$		0	the centralization of the eigenvector divides by the largest sum a network of that many nodes can have
 r_roles.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_roles.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_spectral.R	^declined: no nodes$		0	the measure is of what the graph lacks

@@ -384,6 +384,9 @@ def _principal(m, undirected, whole=True):
     """The eigenvector of the largest eigenvalue of m (x = m x / lambda), any length, or None
     where there is none (see eigenvector)."""
     n = m.shape[0]
+    top = float(np.abs(m).max(initial=0.0))
+    if top:                             # the bounds below are for a largest element between 1/2 and 1; a power of 2 rounds nothing
+        m = np.ldexp(m, -math.frexp(top)[1])
     if undirected:
         vals, vecs = np.linalg.eigh(m)
     else:

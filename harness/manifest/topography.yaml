@@ -719,7 +719,7 @@ closeness_weighted_strength:
         weights below 0, which are no strengths and have no such length. The tag negative_weights
         declares it on every input with a weight below 0.
     igraph:
-      call: "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE)"
+      call: "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE), without the ties of weight 0 (infinitely long)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]

@@ -2057,7 +2057,7 @@ layout_stress_value,networkx,not-judged,,0,0,
 layout_sugiyama,igraph,reported-in-docs,layout_with_sugiyama,0,0,API listing
 layout_sugiyama,pyigraph,reported-in-docs,layout_sugiyama,0,0,API listing
 leading_eigen,igraph,checked-defect,cluster_leading_eigen,47,2,
-leading_eigen,pyigraph,reported-in-docs,community_leading_eigenvector,0,0,API listing
+leading_eigen,pyigraph,checked-defect,community_leading_eigenvector,0,0,API listing
 leading_eigen,ucinet,reported-in-docs,NCD,0,0,API listing
 leiden,igraph,checked-agrees,cluster_leiden,23,0,
 leiden,leidenalg,checked-defect,,54,28,

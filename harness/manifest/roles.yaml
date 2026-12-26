@@ -360,7 +360,7 @@ edge_betweenness_weighted_strength:
         Of parallel edges NetworkX keeps one arc, the shortest, so two of the same length are one
         path, where the definition counts two.
     igraph:
-      call: "igraph::edge_betweenness(g, directed, weights = 1 / E(g)$weight)"
+      call: "igraph::edge_betweenness(g, directed, weights = 1 / E(g)$weight), without the ties of weight 0 (infinitely long), whose value is 0"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -610,10 +610,12 @@ centralization_eigenvector:
     sna:
       call: "sna::centralization(m, scores, mode = 'graph', diag = TRUE), scores being sna::evcent(m, gmode = 'graph', diag = TRUE, use.eigen = TRUE) over its largest, with the theoretical maximum n - 2; m holds the numbers of ties of each pair without directions, a self-loop twice (r_roles.R)"
       undefined_on: [two_triangles_isolate]
-      undefined_when: [edgeless]
+      undefined_when: [edgeless, one_node, two_nodes]
       undefined_reason: >-
         Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the
-        leading eigenvalue is not simple, as in the definition.
+        leading eigenvalue is not simple, as in the definition. The theoretical maximum n - 2 that the script
+        hands sna is 0 on two nodes and below 0 on one, so there is nothing to divide by and the script does
+        not call the function there.
 
 # ---- Regular and automorphic equivalence --------------------------------------
 

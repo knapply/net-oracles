@@ -401,7 +401,7 @@ class Within(unittest.TestCase):
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
-            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15"]
+            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
             self.assertTrue(triage.gives(key, [0.0, 0.0]))
             self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
 
@@ -435,6 +435,44 @@ class Within(unittest.TestCase):
                                                   f'group = "O0"\nwhen = ["loops"]\nwithin = {{abs = 1.0}}\ngives = {given}\n')
                 with self.assertRaises(ValueError):
                     triage.load_known(Path(tmp))
+
+
+class ParallelTiesThatCancel(unittest.TestCase):
+    def test_a_sum_of_0_is_no_connection_to_bctpy(self):
+        """s044_power_law of seed 20270122555: 4-3 of weight 2 and 3-4 of weight -2. Held to the reading's values: another
+        number of bctpy there is no declared difference, nor is the reading's on a network without parallel edges."""
+        spec = triage.load_manifest(ROOT / "harness" / "manifest")["clustering_onnela"]
+        right, tool = [0.0, 0.10095114404622996, 0.6057068642773797, 0.20190228809245991, 0.0], \
+            [0.0, 0.10095114404622996, 0.6057068642773797, 0.6057068642773799, 0.0]
+        reading = {"definition/clustering_onnela_as_bctpy": tool}.get
+
+        def said(x, *more):
+            tags = {"undirected", "weighted", "integer_weights", "negative_weights", *more}
+            return triage.pair_outcome(spec, spec["oracles"]["bctpy"], spec["oracles"]["definition"], x, right, "g", tags,
+                                       "bctpy", "definition", named=reading)[0]
+        self.assertEqual(said(tool, "multi_edges"), "documented")
+        self.assertEqual(said([*tool[:3], 0.4, 0.0], "multi_edges"), "differs")
+        self.assertEqual(said(tool), "differs")
+
+
+class ReadingBesideABound(unittest.TestCase):
+    def test_a_reading_with_a_size_has_the_conditioned_bound_beside_it(self):
+        """The values of a tool against its own reading: the size computed for the defect, here 0, is what it adds to the
+        bound of the entry. An error over that bound is not excused by it."""
+        key = {"entry": "e", "tool": "x", "reading": "definition/r", "within": {"derived": "nothing"}, "class": "oracle_bug", "group": "O0"}
+
+        def equals(*_a):
+            return False
+        equals.named = {"definition/r": [(1.0,), (2.0,)]}.get
+
+        def said(x, **more):
+            return triage.within_fn(("definition", "x"), [(5.0,), (6.0,)], [(x,), (2.0,)], "values", n=2,
+                                    graph=lambda: ([(0, 1, 1.0)], False), equals=equals, **more)(key)
+        with mock.patch.dict(triage.cmod.DERIVED, {"nothing": lambda n, directed, edges: 0.0}):
+            self.assertTrue(said(1.0))
+            self.assertFalse(said(1.0 + 1e-10))
+            self.assertTrue(said(1.0 + 1e-10, leaves=[1e-9, 1e-9]))
+            self.assertFalse(said(1.0 + 1e-8, leaves=[1e-9, 1e-9]))
 
 
 class ExactSide(unittest.TestCase):
@@ -574,7 +612,7 @@ class LoopsThatCancel(unittest.TestCase):
         read = {"gm_adjacency_weighted_as_rustworkx": {"definition": [-2.0, 1.0, 1.0, 0.0]}}
         for entry in ("gm_adjacency_weighted", "gmx_adjacency_weighted"):
             for right, tool, want in ((-1.0, -2.0, {}), (-1.0, -4.0, {"rustworkx"}), (-1.0, -3.0, {"rustworkx"}),
-                                      (-3.0, -2.0, {"definition"})):
+                                      (-3.0, -2.0, {"definition", "networkx"})):   # NetworkX is then astray beside both
                 got = committed(entry, {"definition": [right, 1.0, 1.0, 0.0], "networkx": [-1.0, 1.0, 1.0, 0.0],
                                         "rustworkx": [tool, 1.0, 1.0, 0.0]}, self.EDGES, 2, read, tags=("weighted", "loops", "multi_edges"))
                 self.assertEqual(set(got.values()), {"unknown"} if want else set(), (entry, right, tool, got))
@@ -1411,7 +1449,7 @@ class CausesOfSeed20261230929(unittest.TestCase):
 
     def test_potentials_round_with_the_largest_resistance(self):
         path = [(i, i + 1, 5.0) for i in range(117)]
-        self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (6 * 2.0 ** -53 * 117), 1.0, places=6)
+        self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (11.8 * 2.0 ** -53 * 117), 1.0, places=6)
         self.assertEqual(causes.derived("potential_digits", 118, path[1:], False), 0.0)      # not connected
         self.assertAlmostEqual(causes.derived("potential_digits_pairs", 118, path, False)
                                / causes.derived("potential_digits", 118, path, False), 118 * 117 / 2, places=6)

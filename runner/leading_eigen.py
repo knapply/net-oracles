@@ -112,6 +112,7 @@ class Divisions:
         self._parts: dict = {}
         self._values: dict = {}
         self.work = 0
+        self.least = 0.0            # a group whose leading eigenvalue lies below it is left whole: 0 in Newman's method
 
     def part(self, g: frozenset) -> Fraction:
         """What the group g adds to the modularity, exactly."""
@@ -134,7 +135,7 @@ class Divisions:
             b -= np.diag(b.sum(axis=1))
             scale = np.abs(b).sum() / len(nodes)
             vals, vecs = np.linalg.eigh(b)
-            if vals[-1] > POSITIVE * scale:
+            if vals[-1] > POSITIVE * scale and vals[-1] >= self.least:
                 if vals[-1] - vals[-2] < GAP * scale:
                     raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is repeated")
                 u = vecs[:, -1] / np.abs(vecs[:, -1]).max()

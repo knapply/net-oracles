@@ -312,11 +312,12 @@ def find_cycle_check(fx, orientation, source):
 def fw_tree_valid(fx, negative):
     """One flag per reachable pair of distinct nodes: 1 when following NetworkX's
     predecessors from the target leads back to the source along arcs whose lengths sum to the
-    distance NetworkX reports (within 1e-9 relative)."""
+    distance NetworkX reports (within 1e-9 of the longest distance)."""
     s = D.fw_graph(fx, negative)
     g = weighted_digraph(s)
     pred, dist = nx.floyd_warshall_tree(g)
     out = []
+    longest = max((abs(x) for r in dist.values() for x in r.values() if x != float("inf")), default=0.0)
     for u in range(s.n):
         for v in range(s.n):
             d = dist[u].get(v, float("inf"))
@@ -332,7 +333,7 @@ def fw_tree_valid(fx, negative):
                     break
                 total += g[p][x]["weight"]
                 x = p
-            ok = ok and x == u and abs(total - d) <= 1e-9 * max(1.0, abs(d))
+            ok = ok and x == u and abs(total - d) <= 1e-9 * longest
             out.append(int(ok))
     return out
 

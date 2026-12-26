@@ -1,0 +1,357 @@
+"""The causes and bounds of the hosted fuzz of seed 20261226000 and of the round of seed 20270120333 (fuzz.md, H12, H24, O13,
+O46, O60, O63 to O65, C39, C52): each holds the answer it was written for and refuses it with a small fault put in, on the
+tool's side and on the other."""
+import math
+import random
+import sys
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
+
+import causes  # noqa: E402
+import compare  # noqa: E402
+import triage  # noqa: E402
+from fuzz import leiden_runs  # noqa: E402
+
+FOUR = [(0, 1, 5e-6), (1, 3, 5e-6), (0, 2, 5e-6), (2, 3, 5.0001e-6)]
+TRIANGLES = [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)]
+
+
+def rows(values):
+    return [x if isinstance(x, tuple) else (float(x),) for x in values]
+
+
+def holds(name, n, edges, t, o, directed=False):
+    return causes.holds(name, n, [(u, v, float(w)) for u, v, w in edges], directed, rows(t), rows(o), 1e-12, 1e-14)
+
+
+class Held(unittest.TestCase):
+    """`both`: the cause holds the two answers, and neither with a fault put in."""
+
+    def both(self, name, n, edges, t, o, faults_t, faults_o, directed=False):
+        self.assertTrue(holds(name, n, edges, t, o, directed), name)
+        for bad in faults_t:
+            self.assertFalse(holds(name, n, edges, bad, o, directed), (name, "tool", bad))
+        for bad in faults_o:
+            self.assertFalse(holds(name, n, edges, t, bad, directed), (name, "other", bad))
+
+
+class Trees(Held):
+    def path(self, n, seed=1):
+        at = list(range(n))
+        random.Random(seed).shuffle(at)
+        return at, [(at[i], at[i + 1], 1.0) for i in range(n - 1)]
+
+    def test_information_is_counted_on_a_tree(self):
+        n = 300
+        at, edges = self.path(n)
+        right = [0.0] * n
+        for i, v in enumerate(at):
+            right[v] = n / (i * (i + 1) / 2 + (n - 1 - i) * (n - i) / 2)
+        off = [x * (1 + 1e-13) for x in right]
+        self.both("other_is_unit_information", n, edges, off, right, [], [[right[0] * (1 + 1e-6), *right[1:]]])
+        # no tree: a cycle's resistances are k (n - k) / n
+        cycle = [(i, (i + 1) % 9, 2.0) for i in range(9)]
+        due = 9 / sum(k * (9 - k) / 9 for k in range(1, 9))
+        self.both("other_is_unit_information", 9, cycle, [due * (1 + 1e-13)] * 9, [due] * 9, [], [[due * 1.001] * 9])
+        # and one too large for decimals, by a step of refinement: a cycle, and the same without a tie of it and with a chord
+        n = 302
+        self.assertGreater(n, causes.EXACT_NODES)
+        ring = [(i, (i + 1) % n, 1.0) for i in range(n)]
+        due = n / sum(Fraction(k * (n - k), n) for k in range(1, n))
+        self.assertLess(max(abs(x / float(due) - 1) for x in causes._refined_information(n, ring)), 1e-15)
+        self.both("other_is_unit_information", n, ring, [float(due)] * n, [float(due)] * n, [], [[float(due) * (1 + 1e-9)] * n])
+        self.assertFalse(holds("other_is_unit_information", n, [*ring, (0, 150, 1)], [float(due)] * n, [float(due)] * n))
+
+    def test_information_digits_grow_with_the_condition_number(self):
+        size = lambda n: causes.derived("unit_information_digits", n, self.path(n)[1], False)      # noqa: E731
+        largest = lambda n: n / (2 * sum(range(1, n // 2 + 1)))                                    # noqa: E731
+        self.assertLess(abs(size(427) / largest(427) / 5e-11 - 1), 0.02)
+        self.assertLess(size(20) / largest(20), 1e-14)                          # a well conditioned path gets next to nothing
+        self.assertEqual(causes.derived("unit_information_digits", 4, [(0, 1, 1.0), (2, 3, 1.0)], False), 0.0)
+
+    def test_mean_edge_flow(self):
+        n = 30
+        at, edges = self.path(n)
+        right = [2 * (i + 1) * (n - 1 - i) / 2 / ((n - 1) * (n - 2)) for i in range(n - 1)]
+        off = [x + 1e-13 for x in right]
+        self.both("other_is_unit_edge_flow_mean", n, edges, off, right, [], [[right[0] * 1.001, *right[1:]], [n * x for x in right]])
+
+    def test_potentials_on_a_long_path(self):
+        u = 2.0 ** -53
+        size = lambda n: causes.derived("potential_digits", n, self.path(n)[1], False)     # noqa: E731
+        self.assertAlmostEqual(size(40) / (6 * u * 39), 1.0, places=9)
+        self.assertAlmostEqual(size(400) / (40 * u * 399), 1.0, places=9)
+        self.assertAlmostEqual(size(2517) / (251.7 * u * 2516), 1.0, places=9)             # by its longest path: any size
+        n, edges = 2517, self.path(2517)[1]
+        self.assertEqual(causes.derived("potential_digits", n, edges[1:], False), 0.0)     # in two parts
+
+    def test_resistances_of_a_network_in_parts(self):
+        # 0-1-2 of lengths 2 and 3, 3 alone, 4-5 of length 7
+        edges, inf = [(0, 1, 2.0), (1, 2, 3.0), (4, 5, 7.0)], math.inf
+        want = [[0, 2, 5, inf, inf, inf], [2, 0, 3, inf, inf, inf], [5, 3, 0, inf, inf, inf], [inf, inf, inf, 0, inf, inf],
+                [inf, inf, inf, inf, 0, 7], [inf, inf, inf, inf, 7, 0]]
+        o = [tuple(map(float, r)) for r in want]
+        t = [tuple(x * (1 + 1e-13) for x in r) for r in o]
+        wrong = [tuple(6.9 if x == 7 else x for x in r) for r in o]
+        joined = [tuple(9.0 if x == inf else x for x in r) for r in o]
+        self.both("other_is_resistance", 6, edges, t, o, [], [wrong, joined])
+
+
+class LeidenRows(Held):
+    def test_every_stable_division_of_a_path_passes(self):
+        from itertools import combinations
+        seen = others = 0
+        for m in range(8, 17):
+            for k in range(2, m):
+                for cut in combinations(range(1, m + 1), k - 1):
+                    d = [2 * (b - a) for a, b in zip((0, *cut), (*cut, m + 1))]
+                    d[0], d[-1] = d[0] - 1, d[-1] - 1
+                    if all(a * b >= 2 * m and abs(a - b) <= 2 for a, b in zip(d, d[1:])):
+                        seen += 1
+                        q = 1 - (k - 1) / m - sum(x * x for x in d) / (4 * m * m)
+                        self.assertTrue(leiden_runs.on_a_path(m, round(q, 10), k), (m, d))
+                        self.assertFalse(leiden_runs.on_a_path(m, round(q + 1 / (4 * m * m), 10), k), (m, d))
+                        others += leiden_runs.on_a_path(m, round(q, 10), k + 1)
+        self.assertGreater(seen, 30)
+        self.assertLess(others, seen / 5)             # with another number of groups hardly a row could be one
+
+    def test_a_long_path(self):
+        n = 500
+        edges = [(i, i + 1, 1.0) for i in range(n - 1)]
+
+        def row(pieces):
+            d = [2 * x for x in pieces]
+            d[0], d[-1], m = d[0] - 1, d[-1] - 1, n - 1
+            return 1 - (len(d) - 1) / m - sum(x * x for x in d) / (4 * m * m), float(len(d))
+        t, o = [row([25] * 20), row([24, 26] * 10)] * 3, [row([25] * 20)] * 6
+        unequal, crowded = row([15, 35] * 10), row([10] * 50)       # a node gains by moving over; two pieces gain by joining
+        self.both("stable_divisions", n, edges, t, o, [[unequal, *t[1:]], [crowded, *t[1:]]], [[unequal, *o[1:]]])
+        # a branch is no path, and its rows are looked for one by one
+        self.assertFalse(leiden_runs._is_path(4, ((0, 1, 1), (0, 2, 1), (0, 3, 1))))
+        self.assertFalse(leiden_runs._is_path(5, ((0, 1, 1), (2, 3, 1), (3, 4, 1), (4, 2, 1))))
+
+    def test_loops_taken_off_a_move(self):
+        # s032_messy: apart (12 - 0.2) / 14, in one group (14 - 0.4) / 14
+        edges = [(0, 0, 1)] * 4 + [(0, 1, 1)] + [(1, 1, 1)] * 2
+        self.both("move_short_of_the_loops", 2, edges, [11.8 / 14], [13.6 / 14], [[13.6 / 14], [0.85]], [[11.8 / 14], [0.98]])
+        # one loop at a node is right in leidenalg: nothing to explain
+        self.assertFalse(holds("move_short_of_the_loops", 2, [(0, 0, 1), (0, 1, 1), (1, 1, 1)], [3.8 / 6], [5.6 / 6]))
+
+
+class Paths(Held):
+    def test_two_routes_tied(self):
+        self.both("lengths_tied_sampled", 4, FOUR, [1 / 6] * 4, [1 / 3, 1 / 3, 0, 0],
+                  [[1 / 3, 1 / 3, 0, 0], [1 / 6, 1 / 6, 1 / 6, 0.17]], [[1 / 6] * 4, [1 / 3, 1 / 3, 0.001, 0]])
+
+    def test_first_node_of_a_lower_bound(self):
+        # F170's network: distance sums 15 10 10 9 10 15 11, and node 2 has a bound of 9
+        edges = [(0, 1, 1), (1, 2, 1), (1, 3, 1), (2, 3, 1), (2, 6, 1), (3, 4, 1), (4, 5, 1), (4, 6, 1)]
+        from itertools import permutations
+        from runner import objects
+        g = objects.Graph(7, False, [(a, b, 1.0) for a, b, _w in edges])
+        kinds = {rule: [p for p in permutations(range(7), 3) if objects.CHECKS[rule](g, {}, list(map(float, p))) == [1.0]]
+                 for rule in ("group_closeness_greedy", "group_closeness_cut")}
+        greedy, cut = kinds["group_closeness_greedy"], [p for p in kinds["group_closeness_cut"] if p[0] == 2]
+        self.assertTrue(greedy and cut)
+        self.both("first_node_of_a_lower_bound", 7, edges, cut[0], greedy[0],
+                  [greedy[-1], (1, *cut[0][1:]) if cut[0][1] != 1 else (0, *cut[0][1:])], [cut[0], cut[0][::-1]])
+
+    def test_compactness_has_the_bound_of_its_distances(self):
+        edges = [(0, 1, 1e-6), (1, 2, 3.0)]
+        params = {"fn": "compactness", "weighted": True}
+        plain = compare.conditioned_bound("path_sums", 3, edges, False, params)
+        self.assertIsNotNone(plain)
+        self.assertLess(plain[0], 1e-9)
+        offset = compare._path_sums_bound(3, edges, False, params, 1.0)
+        # one length of 1e-6 beside an offset of 1: 1 / d moves by some u / d^2, two of the six pairs
+        self.assertTrue(2 / 6 * 2.0 ** -53 * 1e12 < offset[0] < 2 / 6 * 6 * 2.0 ** -53 * 1e12, offset)
+
+
+class Matrices(Held):
+    def test_a_loop_added_and_taken_off(self):
+        arcs = [(0, 1, 0.397), (0, 0, 1e7), (1, 0, 2.0)]
+        o = [(0.397, -0.397), (-2.0, 2.0)]
+        lost = (0.397 + 1e7) - 1e7
+        self.assertNotEqual(lost, 0.397)
+        t = [(lost, -0.397), (-2.0, 2.0)]
+        self.both("loop_added_and_taken_off", 2, arcs, t, o,
+                  [[(0.39698, -0.397), (-2.0, 2.0)], [(lost, -0.39699999988), (-2.0, 2.0)], [(lost, -0.397), (-2.0, 2.0 + 1e-9)]],
+                  [t, [(0.397 + 1e7, -0.397), (-2.0, 2.0)]], directed=True)
+        room = causes.derived("loop_digits", 2, [(u, v, float(w)) for u, v, w in arcs], True)
+        self.assertTrue(abs(lost - 0.397) < room < 1e-8, room)
+        self.assertEqual(causes.derived("loop_digits", 2, [(0, 1, 1e7)], True), 0.0)
+
+    def test_strengths_that_cancel(self):
+        self.both("strengths_cancel", 4, FOUR, [5.169855605932926e-06], [0.0], [[math.nan], [-5.169855605932926e-06], [5e-6]], [[5.17e-6], [0.01]])
+        room = causes.derived("newman_strength_digits", 4, FOUR, False)
+        self.assertTrue(5.17e-6 < room < 1e-2, room)                             # the key's size: a value off by more is refused
+        self.assertLess(causes.derived("newman_strength_digits", 4, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0)], False), 1e-12)
+
+    def test_the_inverted_zero_in_spanning_trees(self):
+        n = 12
+        edges = [(i, j, 1) for i in range(n) for j in range(i)]
+        off, right = 0.16796875, 1 / 6
+        self.both("zero_eigenvalue_inverted_edges", n, edges, [off] * 66, [right] * 66,
+                  [[0.168123456789] * 66, [0.75] * 66], [[off] * 66])
+        pairs = [(e, f) for e in range(8) for f in range(e + 1, 8)]
+        near = [len({*edges[e][:2]} & {*edges[f][:2]}) for e, f in pairs]
+        # R^2 - K^2 with R = 2 / n, K = 1 / n for two edges with a node in common and 0 for others
+        o = [(4 - k) / n ** 2 for k in near]
+        r = off
+        t = [r * r - (r / 2) ** 2 * k for k in near]
+        self.both("zero_eigenvalue_inverted_pairs", n, edges, t, o, [[x + 1e-5 * math.pi for x in t], [0.5] * 28], [t])
+
+    def test_an_eigenvalue_below_the_threshold(self):
+        ties = lambda w: [(u, v, w) for u, v in TRIANGLES]            # noqa: E731
+        two = 5 / 14
+        self.both("small_eigenvalue_left_whole_weighted", 6, ties(1e-9), [0.0], [two], [[two], [0.1]], [[0.0], [0.3]])
+        self.assertFalse(holds("small_eigenvalue_left_whole_weighted", 6, ties(1e-8), [0.0], [two]))      # igraph divides there
+
+    def test_an_iteration_that_stops_early(self):
+        import numpy as np
+        n = 70
+        edges = [(i, i + 1, 1) for i in range(n - 1)] + [(9, 10, 1), (n - 12, n - 11, 1)]
+        a = np.zeros((n, n))
+        for u, v, _w in edges:
+            a[u, v] += 1
+            a[v, u] += 1
+        lam, vec = np.linalg.eigh(a)
+        self.assertLess(lam[-1] - lam[-2], 1e-6)
+        o, x = np.abs(vec[:, -1]), np.full(n, 1 / n)
+        for _ in range(100):
+            last, x = x, x + a @ x
+            x = x / np.linalg.norm(x)
+            if np.abs(x - last).sum() < n * 1e-6:
+                break
+        self.assertGreater(np.abs(o - x).max(), 1e-4)
+        self.both("nx_eigenvector_stops_early", n, edges, list(x), list(o), [list(o), [x[0] + 1e-6, *x[1:]]], [list(x)])
+
+
+class Voronoi(Held):
+    def test_the_modularity_of_the_cells(self):
+        def held(rng):
+            n = 7
+            arcs = [(u, v, 1.0) for u in range(n) for v in range(n) if u != v and rng.random() < 0.35]
+            case = causes.Case(n, tuple(arcs), True, [], [])
+            if not causes._arcs_and_reverses(case) or (best := causes._voronoi_best(case)) is None:
+                return None
+            whole = len({e[:2] for e in arcs}) ** 2
+            o, found = causes._quality(case, best) / whole, [q for q, _x in causes._voronoi_cells(case, True)]
+            for q in found:
+                if q > max(found[0], found[-1]) and abs(q / whole - o) > 1e-6:
+                    return n, arcs, q / whole, o
+            return None
+        got = next(x for seed in range(300) if (x := held(random.Random(seed))))
+        n, arcs, t, o = got
+        self.both("arcs_both_ways_modularity", n, arcs, [t], [o], [[t + 1e-6]], [[o + 1e-6]], directed=True)
+
+
+class Walks(Held):
+    def test_a_search_given_up_is_an_open_pair(self):
+        from runner import again, in_words
+        edges = [(u, v, 1.0) for u, v in TRIANGLES]
+        case = causes.Case(6, tuple(edges), False, [], [])
+        due = 5 / 14
+        self.assertEqual(again.AGAIN["walktrap_weighted"](case, [due]), "")
+        self.assertFalse(holds("queue_not_searched_out", 6, edges, [0.1], [due]))            # the search ends: no run gives 0.1
+        tries, in_words.TRIES = in_words.TRIES, 0
+        try:
+            in_words._search.cache_clear()
+            self.assertTrue(holds("queue_not_searched_out", 6, edges, [0.1], [due]))
+            self.assertFalse(holds("queue_not_searched_out", 6, edges, [0.1], [due + 0.01]))  # the definition's must be its own
+            self.assertFalse(holds("queue_not_searched_out", 6, edges, [0.9], [due]))         # no modularity of six nodes
+        finally:
+            in_words.TRIES = tries
+
+
+class Judged(unittest.TestCase):
+    """What the triage does with a size, a range and an undeclared difference."""
+
+    def test_a_derived_size_is_beside_the_conditioned_bound(self):
+        a, b = [1.0, 5.0], [1.0 + 3e-6, 5.0]
+        gap = lambda leaves: compare.difference(a, b, "values", rel=1e-12, leaves=leaves)["excess"]       # noqa: E731
+        self.assertAlmostEqual(gap(None), 3e-6, places=10)
+        self.assertAlmostEqual(gap([2e-6, 0.0]), 1e-6, places=10)
+        self.assertAlmostEqual(gap([0.0, 2e-6]), 3e-6, places=10)               # the bound of another element is no help
+        self.assertAlmostEqual(gap([2e-6]), 3e-6, places=10)                    # not one an element: not read
+
+    def test_the_range_is_not_asked_of_a_rounding_between_components(self):
+        spec = {"entry": "cx_communicability", "tool": "networkx", "group": "H21", "within": {"abs": 1e-3}}
+        part, room = [0, 0, 1], 1e-9
+        right = [(1.5, 0.5, 0.0), (0.5, 1.5, 0.0), (0.0, 0.0, 1.0)]
+        for x, due in ((-0.9e-9, True), (-2e-6, False)):
+            t = [(1.5001, 0.5, x), (0.5, 1.5, 0.0), (x, 0.0, 1.0)]
+            fits = triage.within_fn(("definition", "networkx"), right, t, "values", between=(part, room), top=1.5, n=3,
+                                    graph=lambda: ([(0, 1, 1.0)], False), tol=(1e-12, 1e-12))
+            self.assertEqual(bool(fits(spec)), due, x)
+
+    def test_the_flow_is_read_where_the_least_is_lost(self):
+        import ast
+        import types
+        tree = ast.parse((ROOT / "harness/oracles/graphtool_core_oracle.py").read_text())
+        one = types.ModuleType("one")
+        one.math = math
+        exec(compile(ast.Module([x for x in tree.body if getattr(x, "name", "") == "flow_value"], []), "flow", "exec"), one.__dict__)
+        due = 0.00345634604                     # 0 -> 1 of 45312.6, then 1 -> 2 that is full
+        arcs, res = [(0, 1, 45312.6), (1, 2, due)], [45312.6 - due, 0.0]
+        self.assertNotEqual(one.flow_value(arcs, res, {0}), due)
+        self.assertEqual(one.flow_value(arcs, res, {0}, {0, 1}), due)
+        # what enters one set and does not leave the other is no flow: the source's side is read
+        self.assertEqual(one.flow_value(arcs, [45311.6, 0.0], {0}, {0, 1}), 1.0)
+
+
+class Round(unittest.TestCase):
+    """The round of seed 20270121444."""
+
+    def test_the_current_of_a_loop_on_as_many_edges_as_nodes(self):
+        """0-1 and a loop at 1: two edges, two nodes, and the value of the loop's edge must not be read as node 1's."""
+        edges = [(0, 1, 2.5), (1, 1, 1.5)]
+        self.assertTrue(holds("loops_carry_current", 2, edges, [0.5, 0.5], [0.5, 0.0]))
+        for t, o in (([0.5, 0.6], [0.5, 0.0]), ([0.5, 0.5], [0.4, 0.0]), ([0.6, 0.0], [0.5, 0.0])):
+            self.assertFalse(holds("loops_carry_current", 2, edges, t, o), (t, o))
+
+    def test_copies_of_zero(self):
+        """Three paths of 3, 4 and 5 nodes: 0 three times. The tool may have one copy or two, with the vectors of what follows."""
+        import numpy as np
+        nan = math.nan
+        edges = [(i, i + 1, 1.0) for i in range(11) if i not in (2, 6)]
+        a = np.zeros((12, 12))
+        for u, v, _w in edges:
+            a[u, v] = a[v, u] = 1
+        d = a.sum(1)
+        lam, q = np.linalg.eigh(np.eye(12) - a / np.sqrt(np.outer(d, d)))
+        q = [list(x if x[np.argmax(np.abs(x) > np.abs(x).max() * (1 - 1e-6))] > 0 else -x) for x in q.T]
+        self.assertLess(abs(lam[2]), 1e-12)
+        self.assertGreater(lam[3], 0.1)
+        o = [0.0, 0.0, 0.0, 0.0] + [nan] * 24
+        one = [0.0, lam[3], 0.0, 1.0] + [nan] * 12 + q[3]
+        two = [lam[3], lam[4], 1.0, 1.0] + q[3] + q[4]
+        for t in (one, two):
+            self.assertTrue(holds("copies_of_zero_missed", 12, edges, t, o))
+        # planted: an eigenvalue of its own left out, a wrong flag, a vector of the other sign, a wrong other side, nothing missed
+        flipped = [0.0, lam[3], 0.0, 1.0] + [nan] * 12 + [-x for x in q[3]]
+        for t, right in (([lam[4], lam[5], 1.0, 1.0] + q[4] + q[5], o), ([0.0, lam[3], 0.0, 0.0] + one[4:], o), (flipped, o),
+                         (one, [0.0, 0.1] + o[2:]), (o, o)):
+            self.assertFalse(holds("copies_of_zero_missed", 12, edges, t, right))
+        joined = [*edges, (2, 3, 1.0), (6, 7, 1.0)]
+        self.assertFalse(holds("copies_of_zero_missed", 12, joined, one, o))
+
+    def test_the_walk_that_starts_again(self):
+        """0 -> 1 and 2 -> 0: 1 has no way out, 2 is never reached. x0 = 1 / 1.8, x1 = 0.8 x0."""
+        arcs, due = [(0, 1, 3.0), (2, 0, 2.0)], [1 / 1.8, 0.8 / 1.8, 0.0]
+        rest = [due[0], due[1] - 5e-14, 5e-14]
+        for name in ("other_is_restarted_walk", "other_is_restarted_walk_weighted"):
+            self.assertTrue(holds(name, 3, arcs, rest, due, directed=True))
+            self.assertFalse(holds(name, 3, arcs, rest, [due[0], due[1] - 1e-9, 1e-9], directed=True))
+        split = [(0, 1, 3.0), (0, 2, 1.0)]
+        self.assertTrue(holds("other_is_restarted_walk", 3, split, [0], [1 / 1.8, 0.4 / 1.8, 0.4 / 1.8], directed=True))
+        self.assertTrue(holds("other_is_restarted_walk_weighted", 3, split, [0], [1 / 1.8, 0.6 / 1.8, 0.2 / 1.8], directed=True))
+        self.assertAlmostEqual(causes.derived("walk_stop_digits", 123, arcs, True), 4.92e-12, 20)
+
+
+if __name__ == "__main__":
+    unittest.main()

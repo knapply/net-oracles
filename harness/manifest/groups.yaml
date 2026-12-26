@@ -1112,6 +1112,7 @@ compactness_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
       call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic; nan where a cycle of negative length exists, no value where two distinct nodes are at distance 0"
@@ -1152,6 +1153,7 @@ compactness_weighted:
         sized tier are covered too, and zero_weights the same for zero weights.
     igraph:
       call: "igraph::global_efficiency(g, weights = E(g)$weight, directed = TRUE)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [zero_weights]
       undefined_reason: >-

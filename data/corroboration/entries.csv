@@ -184,7 +184,7 @@ centralization_degree,topography,N11d,corroborated,41,41,0,0,41,0,0,0,0,0,0,answ
 centralization_degree_in,topography,N11d,corroborated,17,17,17,0,0,0,0,0,0,0,0,answers:degree_centralization_loops;igraph;sna,answers:degree_centralization_loops;igraph;sna,degree_centralization_loops,-,0,0
 centralization_degree_sna,topography,N11d,corroborated,41,41,2,39,0,0,0,0,0,0,0,definition;published;sna,definition;published;sna,-,-,0,0
 centralization_degree_ucinet,topography,N11d,corroborated,41,41,0,41,0,0,0,0,0,0,0,definition;sna,definition;sna,-,-,0,0
-centralization_eigenvector,roles,N11d,corroborated,40,40,38,0,2,0,0,0,0,0,0,answers:roles_small_graphs;igraph;sna,answers:roles_small_graphs;igraph;sna,roles_small_graphs,-,0,0
+centralization_eigenvector,roles,N11d,corroborated,40,40,37,0,3,0,0,0,0,0,0,answers:roles_small_graphs;igraph;sna,answers:roles_small_graphs;igraph;sna,roles_small_graphs,-,0,0
 clapprox_all,approx_centrality,N11d,partial,41,28,0,28,0,0,0,0,13,0,0,definition;networkx,definition;networkx,-,-,0,0
 clapprox_mean,approx_centrality,N11d,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,25,0
 classical_mds_eigenvalues,roles,N11d,corroborated,39,39,0,39,0,0,0,0,0,0,0,definition;r-stats,definition;r-stats,-,-,0,0
@@ -336,7 +336,7 @@ cr_cycle_valid_karp,cycle_ratio,N11d,constant,0,0,0,0,0,0,0,0,0,17,0,-,-,cycle_r
 cr_mean_max,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_mean_min,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_mean_weighted_max,cycle_ratio,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
-cr_mean_weighted_min,cycle_ratio,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
+cr_mean_weighted_min,cycle_ratio,N11d,partial,6,4,0,4,0,0,0,0,2,0,0,boost;definition,boost;definition,-,-,0,0
 cr_ratio_max,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_ratio_min,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 css_accuracy_central,css,N11d,uncorroborated,41,0,0,0,0,0,0,41,0,0,0,definition,-,-,steps,0,0

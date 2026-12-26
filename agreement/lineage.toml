@@ -178,11 +178,6 @@ imports = ["numpy.linalg.eigvalsh", "numpy.linalg.matrix_power", "numpy.linalg.m
 why = "solve takes the Newton steps, and the fit is accepted by the size of the gradient at its end, not by the solver; the others count cycles, test the rank and the existence of a finite fit, and add up a Markov chain; the tools ergm and RSiena are R packages with estimation code of their own"
 
 [[reviewed]]
-area = "flow"
-imports = ["scipy.optimize.linprog"]
-why = "the maximum flow of least cost as two linear programs (HiGHS); the tools find it by augmenting paths or the network simplex method in their own code"
-
-[[reviewed]]
 area = "graph_matrices"
 imports = ["numpy.linalg.eigh"]
 why = "eigh gives the second eigenvector of the Laplacian; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition"

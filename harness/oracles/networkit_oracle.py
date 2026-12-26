@@ -122,7 +122,7 @@ def eigenpairs(e: dict, fx):
         pairs = pairs[::-1]
     pairs = pairs[:count]
     spectrum = np.linalg.eigvalsh(full)
-    tol = GAP * max(1.0, float(np.abs(full).sum(axis=1).max()))
+    tol = GAP * (float(np.abs(full).sum(axis=1).max()) or 1.0)
     values = [p[0] for p in pairs]
     simple = [0 if sum(abs(spectrum - x) <= tol) > 1 else 1 for x in values]
     out = values + [float(x) for x in simple]
@@ -146,7 +146,7 @@ def fiedler_vector(fx, weighted):
     vals, vecs = nk.algebraic.laplacianEigenvectors(g, cutoff=1, reverse=True)
     full = nk.algebraic.laplacianMatrix(g)
     spectrum = np.linalg.eigvalsh(full.toarray() if hasattr(full, "toarray") else np.asarray(full))
-    if spectrum[2] - spectrum[1] <= GAP * max(1.0, abs(spectrum[2])):
+    if spectrum[2] - spectrum[1] <= GAP * (abs(spectrum[2]) or 1.0):
         return [NA]
     second = int(np.argsort(np.asarray(vals, dtype=float))[1])
     return fiedler_sign(vecs[second])

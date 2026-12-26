@@ -34,7 +34,8 @@ import parts  # noqa: E402
 from fuzz import causes, run as fuzz_run  # noqa: E402
 
 # what a cause may ask beside the standard library: exact mathematics of this repository, and no script of a tool
-HELPERS = {"numpy", "harness.perron", "fuzz.compare", "fuzz.leiden_runs", "runner.hits_spectrum", "runner.leading_eigen", "runner.objects"}
+HELPERS = {"numpy", "harness.perron", "fuzz.compare", "fuzz.leiden_runs", "runner.hits_spectrum", "runner.leading_eigen", "runner.objects",
+           "runner.again", "runner.in_words", "runner.optima"}
 
 
 def imports_of(text: str) -> set[str]:
@@ -57,8 +58,8 @@ class NoScriptOfATool(unittest.TestCase):
         self.assertEqual(imports_of((ROOT / "fuzz" / "causes.py").read_text()) - HELPERS, set())
 
     def test_nor_do_their_helpers_and_the_readings(self):
-        for p in ("harness/perron.py", "fuzz/compare.py", "fuzz/leiden_runs.py", "runner/hits_spectrum.py", "runner/leading_eigen.py", "runner/objects.py",
-                  "harness/oracles/readings_definition_oracle.py"):
+        for p in ("harness/perron.py", "fuzz/compare.py", "fuzz/leiden_runs.py", "runner/hits_spectrum.py", "runner/leading_eigen.py",
+                  "runner/objects.py", "runner/again.py", "runner/in_words.py", "runner/optima.py", "harness/oracles/readings_definition_oracle.py"):
             self.assertEqual(tool_scripts((ROOT / p).read_text()), set(), p)
 
     def test_plant(self):

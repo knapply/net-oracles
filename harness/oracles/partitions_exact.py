@@ -485,7 +485,8 @@ def _optimal_modularity(fx, weighted, gamma):
     for r, terms in enumerate(rows):
         for col, v in terms:
             mat[r, col] = v
-    res = milp(c, integrality=np.ones(len(pairs)), bounds=Bounds(0, 1),
+    # HiGHS stops 1e-6 from the best total and takes a cost below 1e-7 for none: the largest counts as 1e6
+    res = milp(c * (1e6 / np.abs(c).max() if c.any() else 1), integrality=np.ones(len(pairs)), bounds=Bounds(0, 1),
                constraints=LinearConstraint(mat.tocsr(), -np.inf, 1),
                options={"mip_rel_gap": 0.0, "time_limit": 600})
     if not res.success:

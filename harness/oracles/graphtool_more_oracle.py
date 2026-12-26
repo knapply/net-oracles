@@ -138,11 +138,12 @@ def other_searches(g, w, n):
 
 def held(rows, others):
     """The searches answer one question: a matrix of another search that is not `rows` stops the cell
-    (an infinity equals the same infinity only; numbers within 1e-12, relative above 1)."""
+    (an infinity equals the same infinity only; numbers within 1e-12 of the longest distance)."""
+    longest = max((abs(x) for r in rows for x in r if math.isfinite(x)), default=0.0)
     for name, other in others:
         for s, (mine, its) in enumerate(zip(rows, other, strict=True)):
             for t, (x, y) in enumerate(zip(mine, its, strict=True)):
-                if x != y and not abs(x - y) <= 1e-12 * max(1.0, abs(x)):
+                if x != y and not abs(x - y) <= 1e-12 * longest:
                     raise AssertionError(f"{name} gives {y} for the distance from {s} to {t}, the search from {s} {x}")
 
 

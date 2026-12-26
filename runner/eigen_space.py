@@ -232,10 +232,10 @@ def _space_of_parts(exact, symmetric: bool) -> Space | None:
     spectra = [np.linalg.eigvals(m[np.ix_(p, p)]) for p in parts]
     roots = [float(z.real.max()) for z in spectra]
     top = max(roots)
-    tied = [i for i, r in enumerate(roots) if top - r <= NEAR * max(1.0, top)]
+    tied = [i for i, r in enumerate(roots) if top - r <= NEAR * (top or 1.0)]
     if top <= 0 or len(tied) < 2:
         return None
-    below = [z.real for i in tied for z in spectra[i] if abs(z.imag) <= NEAR * top and z.real < roots[i] - NEAR * max(1.0, top)]
+    below = [z.real for i in tied for z in spectra[i] if abs(z.imag) <= NEAR * top and z.real < roots[i] - NEAR * (top or 1.0)]
     lo = (max([0.0, *below]) + min(roots[i] for i in tied)) / 2
     if not _share([[[exact[u][v] for v in parts[i]] for u in parts[i]] for i in tied], lo):
         return None
@@ -399,7 +399,7 @@ def slots_of(params: dict, n: int, edges, weights, directed: bool) -> Slots | No
         return None
     m, exact, a = built
     vals, vecs = np.linalg.eigh(m)
-    size, scale = float(abs(vals).max()), max(1.0, float(abs(m).sum(axis=1).max()))
+    size, scale = float(abs(vals).max()), (float(abs(m).sum(axis=1).max()) or 1.0)
     if fiedler:
         if vals[1] <= NEAR * scale:
             return None                              # not connected: the entry has no vector there

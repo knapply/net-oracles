@@ -13,8 +13,8 @@ The minimum cuts of a network are closed under union and
 intersection, so the smallest and largest source sides are the
 intersection and the union of every minimum cut's source side. Node cuts
 are found by trying node sets in increasing size. Minimum-cost flows are
-solved as linear programs (scipy's HiGHS), independently of any flow
-algorithm.
+found in whole numbers, and shown to be of least cost by the potentials
+of the nodes (least_cost_flow).
 
 The flow problem of a fixture (terminals, capacities, costs, node
 capacities) is the one manifest/flow.yaml describes.
@@ -25,6 +25,7 @@ Too few nodes for the terminals is no flow problem (unit.Refused); adjacent term
 
 from __future__ import annotations
 
+import heapq
 import itertools
 import math
 import sys
@@ -117,7 +118,13 @@ def min_cuts(fx, sources, sinks, cap):
 
 
 def whole_flow(fx, sources, sinks, cap):
-    """What min_cuts returns, for a network of any size: capacities as whole numbers in one unit (each the decimal it is
+    """maximum_flow with its value as a double."""
+    found = maximum_flow(fx, sources, sinks, cap)
+    return None if found is None else (float(found[0]), *found[1:])
+
+
+def maximum_flow(fx, sources, sinks, cap):
+    """What min_cuts returns, the value a fraction, for a network of any size: capacities as whole numbers in one unit (each the decimal it is
     written as), a flow raised along shortest augmenting paths (Edmonds and Karp 1972), and the cuts of its
     residual network (Picard and Queyranne 1980). Nothing is taken on trust: the flow is checked to be one, and its value to
     be the capacity of both cuts, which by weak duality makes it a maximum flow and them minimum cuts."""
@@ -178,7 +185,7 @@ def whole_flow(fx, sources, sinks, cap):
         if not set(sources) <= side or side & set(sinks) or \
                 sum(c for (a, b), c in arcs.items() if a in side and b not in side) != value:
             raise ValueError("not a minimum cut")
-    return float(Fraction(value, unit_)), sum(1 << v for v in largest), sum(1 << v for v in smallest)
+    return Fraction(value, unit_), sum(1 << v for v in largest), sum(1 << v for v in smallest)
 
 
 def flags(bits, n):
@@ -223,30 +230,85 @@ def min_node_cut(fx, weights):
     return float(best)
 
 
-def lp_max_flow_min_cost(fx, cap, cost):
-    from scipy.optimize import linprog
-    n, m = fx.n, len(fx.src)
-    if m == 0:
-        return [0.0, 0.0]
-    s, t = 0, n - 1
-    inc = np.zeros((n, m))
+def least_cost_flow(fx, cap, cost):
+    """[F, C]: the value of a maximum flow from 0 to n - 1 and the least cost of a flow of that value, `cost` whole numbers. In
+    whole numbers throughout, the capacities in one unit: every arc of negative cost is filled, and what the nodes then have too
+    much or too little of goes along cheapest paths of the residual network, all that fits at each length (the primal-dual method
+    of Ford and Fulkerson 1962). The answer proves itself: the flow keeps every capacity and every balance, and under the
+    final potentials no arc with room left has a reduced cost below 0, so that none costs less."""
+    most = maximum_flow(fx, [0], [fx.n - 1], cap)
+    if most is None:
+        return None
+    exact = [Fraction(repr(float(c))) for c in cap]
+    unit_ = math.lcm(most[0].denominator, *(c.denominator for c in exact))
+    n, value = fx.n, int(most[0] * unit_)
+    price, out = [int(c) for c in cost], [[] for _ in range(n)]
+    head, room, dear = [], [], []           # arc 2 e and, against it, arc 2 e + 1
+    spare = [0] * n                         # what a node has yet to send on
+    spare[0], spare[n - 1] = value, -value
+    for e, (a, b, c) in enumerate(zip(fx.src, fx.tgt, exact)):
+        full = int(c * unit_)
+        fill = full if price[e] < 0 else 0
+        head += [b, a]
+        room += [full - fill, fill]
+        dear += [price[e], -price[e]]
+        out[a].append(2 * e)
+        out[b].append(2 * e + 1)
+        spare[a] -= fill
+        spare[b] += fill
+    high = [0] * n
+    while any(x > 0 for x in spare):
+        far = {v: 0 for v in range(n) if spare[v] > 0}
+        queue, done = [(0, v) for v in far], set()
+        while queue:
+            d, v = heapq.heappop(queue)
+            if v in done:
+                continue
+            done.add(v)
+            for i in out[v]:
+                w = head[i]
+                if room[i] and d + dear[i] + high[v] - high[w] < far.get(w, math.inf):
+                    far[w] = d + dear[i] + high[v] - high[w]
+                    heapq.heappush(queue, (far[w], w))
+        last = min(far[v] for v in far if spare[v] < 0)
+        for v in range(n):
+            high[v] += min(far.get(v, last), last)
+        while True:                         # all that fits along arcs of reduced cost 0
+            by = {v: None for v in range(n) if spare[v] > 0}
+            queue, end = list(by), None
+            for v in queue:
+                if spare[v] < 0:
+                    end = v
+                    break
+                for i in out[v]:
+                    w = head[i]
+                    if room[i] and w not in by and dear[i] + high[v] == high[w]:
+                        by[w] = i
+                        queue.append(w)
+            if end is None:
+                break
+            path, v = [], end
+            while by[v] is not None:
+                path.append(by[v])
+                v = head[by[v] ^ 1]
+            push = min([spare[v], -spare[end], *(room[i] for i in path)])
+            for i in path:
+                room[i] -= push
+                room[i ^ 1] += push
+            spare[v] -= push
+            spare[end] += push
+    flow, net = room[1::2], [0] * n
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        if a != b:
-            inc[a, e] -= 1.0
-            inc[b, e] += 1.0
-    # Stage 1: maximise F subject to inflow - outflow = F at t, -F at s.
-    col = np.zeros((n, 1))
-    col[s, 0], col[t, 0] = 1.0, -1.0
-    a_eq = np.hstack([inc, col])
-    c = np.zeros(m + 1)
-    c[-1] = -1.0
-    bounds = [(0.0, cap[e]) for e in range(m)] + [(0.0, None)]
-    r1 = linprog(c, A_eq=a_eq, b_eq=np.zeros(n), bounds=bounds, method="highs")
-    flow = -r1.fun
-    b = np.zeros(n)
-    b[s], b[t] = -flow, flow
-    r2 = linprog(np.array(cost), A_eq=inc, b_eq=b, bounds=bounds[:m], method="highs")
-    return [flow, r2.fun]
+        net[a] -= flow[e]
+        net[b] += flow[e]
+        for v, w, i in ((a, b, 2 * e), (b, a, 2 * e + 1)):
+            if room[i] < 0 or room[i] and dear[i] + high[v] - high[w] < 0:
+                raise ValueError("not a flow of least cost")
+        if flow[e] > exact[e] * unit_:
+            raise ValueError("not a flow")
+    if net[0] != -value or net[n - 1] != value or any(net[1:n - 1]):
+        raise ValueError("not a flow")
+    return [float(most[0]), float(Fraction(sum(map(int.__mul__, flow, price)), unit_))]
 
 
 def gh_values(fx, cap):
@@ -271,7 +333,10 @@ def compute(spec, fx):
         p = problem(fx)
         if p is None:
             raise unit.Refused(NO_FLOW)
-        return lp_max_flow_min_cost(fx, p[2], p[3])
+        found = least_cost_flow(fx, p[2], p[3])
+        if found is None:
+            raise unit.Declined("a capacity below 0 admits no flow")
+        return found
     if fn == "min_node_cut":
         unit.within(fx.n, MAX_NODES)
         if fx.n < 2:

@@ -166,15 +166,17 @@ class PowerFixedPoints(unittest.TestCase):
         got = nxp.eigenvector(chain, {})
         for x, want in zip(got, (0, 0, math.sqrt(0.5), math.sqrt(0.5))):
             self.assertAlmostEqual(x, want, delta=1e-15)
-        self.assertEqual(topo.eigenvector(chain, {"mode": "in", "scale": "max", "loops": "twice"}), [0.0, 0.0, 1.0, 1.0])
-        self.assertEqual(topo.eigenvector(chain, {"mode": "out", "scale": "max", "loops": "twice"}), [1.0, 1.0, 0.0, 0.0])
+        for x, want in zip(topo.eigenvector(chain, {"mode": "in", "scale": "max", "loops": "twice"}), [0.0, 0.0, 1.0, 1.0], strict=True):
+            self.assertAlmostEqual(x, want, delta=1e-15)
+        for x, want in zip(topo.eigenvector(chain, {"mode": "out", "scale": "max", "loops": "twice"}), [1.0, 1.0, 0.0, 0.0], strict=True):
+            self.assertAlmostEqual(x, want, delta=1e-15)
         # one tied class feeding two that do not feed each other: a nonnegative vector for each, no value
         fork = fixture("tied_fork", 6, [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4), (0, 2), (0, 4)], True)
         self.assertIsNone(nxp.eigenvector(fork, {}))
         self.assertIsNone(topo.eigenvector(fork, {"mode": "in", "scale": "max", "loops": "twice"}))
         # ... and the same fork read the other way has one: the two feed the third
-        self.assertEqual(topo.eigenvector(fork, {"mode": "out", "scale": "max", "loops": "twice"}),
-                         [1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+        for x, want in zip(topo.eigenvector(fork, {"mode": "out", "scale": "max", "loops": "twice"}), [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], strict=True):
+            self.assertAlmostEqual(x, want, delta=1e-15)
 
     def test_eigenvector_has_no_value_without_a_unique_leading_vector(self):
         two = fixture("two_triangles", 6, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)])

@@ -612,6 +612,7 @@ layout_random,rustworkx,not-judged,0,0,0,0,0,0,0,0,0,42,0,0,40,0,0,0,0,0,0
 layout_stress_quality,networkx,not-judged,0,0,0,0,0,0,0,54,0,0,0,0,2,0,0,0,0,0,0
 layout_stress_value,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,53,0,3,0,0,0,0,0,0
 leading_eigen,igraph,checked-defect,47,2,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,1,0
+leading_eigen,pyigraph,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 leiden,igraph,checked-agrees,23,0,0,0,0,0,0,0,0,0,23,0,1,0,0,0,0,0,1
 leiden,leidenalg,checked-defect,54,28,0,4,0,0,0,0,0,0,23,15,41,0,0,0,0,0,1
 leiden,networkit,checked-convention,14,17,0,3,0,0,0,0,0,0,0,10,25,0,0,0,0,0,0

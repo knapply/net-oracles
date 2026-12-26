@@ -502,6 +502,22 @@ def compute(variant, spec, fx):
 
 
 
+def flow_value(arcs, res, *sides):
+    """The flow over the arcs that leave a set with the source and without the sink, less that over those that enter it: the
+    same for every such set. An arc's flow is its capacity less its residual, which has lost the digits below the last
+    place of the capacity unless the arc is empty or full, so of `sides` the set that has lost the least is read: 45312.6 out
+    of the source in one arc give 0.0034563460431 for the flow 0.00345634604 (fuzz seed 20261226000, s019_isolates). Two sets
+    that differ by more than the roundings of their arcs, one for each push over an arc, are no flow, and the first is read."""
+    read = []
+    for some in sides:
+        over = [(1 if a in some else -1, x, r) for (a, b, x), r in zip(arcs, res) if (a in some) != (b in some)]
+        read.append((math.fsum(sign * (x - r) for sign, x, r in over), math.fsum(math.ulp(x) for _s, x, r in over if 0 < r < x)))
+    room = len(arcs) * math.fsum(lost for _v, lost in read) + len(arcs) * math.ulp(max(abs(v) for v, _l in read))
+    if max(v for v, _l in read) - min(v for v, _l in read) > room:
+        return float(read[0][0])
+    return float(min(read, key=lambda x: x[1])[0])
+
+
 def flow(fx, e, fn):
     """Maximum flow from 0 to n - 1 (or from {0, 1} to {n - 2, n - 1} through a super-source and
     super-sink joined by arcs of twice the capacity at the terminal, or 1, which no cut reaches: one of the total
@@ -532,11 +548,9 @@ def flow(fx, e, fn):
     c = g.new_ep("double", vals=[x for _, _, x in arcs])
     res = gt.push_relabel_max_flow(g, g.vertex(s), g.vertex(t), c)
     if fn == "max_flow":
-        f = c.a - res.a
-        out = {0, 1, s} if multi else {s}
-        value = sum(f[i] for i, (a, b, _) in enumerate(arcs) if a in out and b not in out) - \
-            sum(f[i] for i, (a, b, _) in enumerate(arcs) if b in out and a not in out)
-        return [float(value)]
+        ends = ({0, 1, s}, set(range(total)) - {n - 2, n - 1, t}) if multi else ({s}, set(range(total)) - {t})
+        side = gt.minimum_st_cut(g, g.vertex(s), c, res).a
+        return [flow_value(arcs, res.a, *ends, {v for v in range(total) if side[v]})]
     if e["side"] == "smallest":
         side = gt.minimum_st_cut(g, g.vertex(s), c, res).a[:n]
         return [1.0 if side[v] else 0.0 for v in range(n)]

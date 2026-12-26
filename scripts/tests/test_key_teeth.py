@@ -45,6 +45,18 @@ class Teeth(unittest.TestCase):
         r = row(gives=[0], other=[0.6])
         self.assertEqual(r["explained"], ["g:tool:zero:all"])
 
+    def test_what_the_tool_gives_already_is_no_plant(self):
+        """The graph shows the defect, one group of all nodes under any name; an error in the other side stays one, and so does
+        another wrong division."""
+        spec = dict(SPEC, entry="walktrap_membership", compare="partition")
+        key = dict(KEY, entry="walktrap_membership", within={"labels": True})
+        teeth = dict(TEETH, values={"g": {"walktrap_membership": {"definition": [0.0, 0.0, 2.0], "x": [7.0, 7.0, 7.0]}}},
+                     keys={"walktrap_membership/x/C0": [["g", "x", "definition"]]})
+        (r,) = kt.survey({("walktrap_membership", "x"): [key]}, {"walktrap_membership": spec}, teeth)
+        self.assertNotIn("g:tool:one:all", r["explained"])
+        self.assertIn("g:tool:alone:all", r["explained"])
+        self.assertIn("g:other:alone:all", r["explained"])
+
     def test_a_key_without_a_graph_is_refused(self):
         (r,) = kt.survey({(ENTRY, "x"): [KEY]}, {ENTRY: SPEC}, dict(TEETH, keys={}))
         self.assertIn("no graph with its tags", kt.said(r))
@@ -161,6 +173,16 @@ class Teeth(unittest.TestCase):
         self.assertEqual((got["percent_one"][1:], got["exchanged"]), ([(0.505,), (0.25,)], [(0.5,), (0.0,), (0.25,)]))
         self.assertAlmostEqual(got["millionth"][1][0], 0.5000005, 12)
         self.assertEqual(kt.small_plants([0, 0, 1], "partition") + kt.small_plants([math.nan], "values"), [])
+
+    def test_a_tool_that_the_key_leaves_out_is_named(self):
+        """The planted case: `y` could be met and is not in `against`. It is no gap where it has no value on every network of
+        which the key speaks, and it is one again where the key speaks of another."""
+        spec = lambda **y: {"oracles": {"definition": {}, "x": {}, "y": y}}  # noqa: E731
+        key = {"entry": ENTRY, "tool": "x", "against": ["definition"]}
+        self.assertEqual(kt.left_out(key, spec()), ["y"])
+        self.assertEqual(kt.left_out(key, spec(undefined_when=["disconnected"])), ["y"])
+        self.assertEqual(kt.left_out(dict(key, when=["disconnected"]), spec(undefined_when=["disconnected"])), [])
+        self.assertEqual(kt.left_out(dict(key, when=["disconnected", "loops"]), spec(undefined_when=["disconnected"])), ["y"])
 
     def test_a_small_error_of_the_other_side_is_flagged_and_one_beneath_the_bound_is_counted_apart(self):
         """The planted case: a key whose size covers 1% excuses it on either side; a cause that holds the other side does

@@ -54,6 +54,11 @@ fragmentation <- function(g, mode) {
   1 - sum(size * (size - 1)) / (n * (n - 1))
 }
 
+# The network whose ties are strengths, without those of strength 0: a length 1 / 0 is infinite, so no shortest
+# path takes the tie, but igraph counts a path of infinite length as one (betweenness) and its end as reached
+# (closeness).
+strong_ties <- function(g) igraph::delete_edges(g, which(igraph::E(g)$weight == 0))
+
 igraph_values <- function(variant, g, meta) {
   w <- if (meta$weighted) igraph::E(g)$weight else NULL
   quiet <- function(expr) suppressWarnings(expr)
@@ -69,8 +74,10 @@ igraph_values <- function(variant, g, meta) {
     closeness_in = igraph::closeness(g, mode = "in", weights = NA, normalized = TRUE),
     closeness_all = igraph::closeness(g, mode = "all", weights = NA, normalized = TRUE),
     closeness_weighted = igraph::closeness(g, mode = "out", weights = w, normalized = TRUE),
-    closeness_weighted_strength = igraph::closeness(g, mode = "out", weights = 1 / w,
-                                                    normalized = TRUE),
+    closeness_weighted_strength = {
+      s <- strong_ties(g)
+      igraph::closeness(s, mode = "out", weights = 1 / igraph::E(s)$weight, normalized = TRUE)
+    },
     harmonic = igraph::harmonic_centrality(g, mode = "out", weights = NA, normalized = FALSE),
     harmonic_normalized = igraph::harmonic_centrality(g, mode = "out", weights = NA,
                                                       normalized = TRUE),
