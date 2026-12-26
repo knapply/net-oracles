@@ -81,7 +81,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O6"
 when = ["zero_weights"]
-alone = ["centiserve", "graphtool"]
 within = {abs = 0.67, nonfinite = "tool"}
 cause = "zero_ties_not_communicating"
 what = "The script passes the weighted graph; NetworkX builds the matrix from the weights and keeps the nonzero entries, so a zero-weight edge disappears, and where that parts two nodes it returns nan, 0/0, for every other node"
@@ -666,6 +665,28 @@ cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
+entry = "rst_edge_freq_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "tree_edge_digits"}
+cause = "other_is_tree_edge_probability"
+unjudged = "tree_edges_not_judgeable"
+what = "Weights over many orders of magnitude: the probability that a random spanning tree holds an edge is its weight times the resistance between its ends, and NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes (F191). Each edge is held to a bound of its own; where the condition number leaves none below 0.05 the value is not judged: on a cycle of 166 nodes with weights from 1.1e-6 to 9.8e5 the same call gives 0.7193 with NumPy 2.5.4 and 0.8347 with 2.5.5 for 0.8350"
+
+[[key]]
+entry = "rst_pair_freq_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "tree_pair_digits"}
+cause = "other_is_tree_pair_probability"
+unjudged = "tree_pairs_not_judgeable"
+what = "As the key above, for the probability that a random spanning tree holds both of two edges, a difference of products of such numbers (F191)"
+
+[[key]]
 entry = "cx_effective_resistance_weighted"
 tool = "networkx"
 class = "oracle_bug"
@@ -1130,6 +1151,19 @@ outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied"
 what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "cx_bc_subset_nx_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+# NetworkX halves an undirected network too, which its declared reading says; on a digraph it gives the definition's value
+against = ["definition", "networkx"]
+outside = true
+# twice the largest of 1,500 random networks, 0.275: the halving of an undirected network, which the manifest declares, and a tie
+within = {pairs = 0.6}
+cause = "lengths_tied_subset"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): on a complete network of 137 nodes with lengths from 1e-6 to 1e6 (m004_clique of seed 20270116888) two short routes tie that are not equally long, and 7 nodes of 137 are off half the sum by at most 0.25"
 
 [[key]]
 entry = "betweenness_networkx_weighted"

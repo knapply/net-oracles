@@ -146,7 +146,7 @@ VALUE = {
     **{("oracle", k): (MANY, ["kite"]) for k in ("only_on", "held_on", "witness", "exact_on")},
     ("oracle", "expect"): ([{"scale": 2}], [{"scale": 2}, {"scale": 3}]),
     ("entry", "object"): ({"check": "tour", "lines": "l"}, {"check": "cycle", "lines": "l"}),
-    ("known", "alone"): (["b"], ["b", "c"]),
+    ("known", "alone"): (["b"], ["b", "c"]), ("known", "unjudged"): (["b"], ["b", "c"]),
 }
 BESIDE = {("oracle", "held_on"): {"differs_when": ["loops"]}, ("oracle", "expect"): {"differs_when": ["loops"]}}
 

@@ -539,7 +539,13 @@ def committed_manifest() -> dict:
 
 
 def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False, tags=("weighted",)) -> dict:
-    """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
+    """{(a, b): status} of the pairs that differ (committed_rows)."""
+    return {(r["a"], r["b"]): r["status"] for r in committed_rows(entry, values, edges, n, named, directed, tags)
+            if r["outcome"] == "differs" and r["entry"] == entry}
+
+
+def committed_rows(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False, tags=("weighted",)) -> list[dict]:
+    """The rows of the triage of one weighted graph with the committed manifest and keys;
     `named`: {entry: {oracle: values}} of further entries."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -555,7 +561,7 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
                 (d / f"{e}.csv").write_text("value\n" + "".join(
                     (" ".join(map(repr, x)) if isinstance(x, tuple) else repr(x)) + "\n" for x in v))
         res = triage.triage(root, committed_manifest(), triage.load_known())
-    return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
+    return res["rows"]
 
 
 class LoopsThatCancel(unittest.TestCase):
@@ -1288,6 +1294,18 @@ class Cause(unittest.TestCase):
         for d, nx in ((right, [NAN] * 3), (right, [0.0, NAN, 0.0]), ([0.5, *right[1:]], [NAN, NAN, 0.0])):
             self.assertEqual(self.case(name, {"definition": d, "networkx": nx}), "unknown", (d, nx))
 
+    def test_the_lost_edge_of_a_long_tree_is_known_without_a_third_tool(self):
+        """A star of ten and a path of nine more, the edge 0-2 of weight 0: two exponentials subtracted are 2e-9 off there."""
+        ties = [(0, i) for i in range(1, 11)] + [(i, i + 1) for i in range(10, 19)]
+        edges = [(a, b, float((a, b) != (0, 2))) for a, b in ties]
+        right = causes._communicability_betweenness(causes.Case(20, edges, False, [], []))
+        self.assertGreater(max(abs(x - y) for x, y in zip(right, causes._communicability(20, ties))), 1e-9)
+        lost = [NAN] * 2 + [causes._communicability(20, [e for e in ties if e != (0, 2)])[2]] + [NAN] * 17
+        for d, nx, want in ((right, lost, "known"), ([right[0] + 1e-8, *right[1:]], lost, "unknown"), (right, [NAN] * 20, "unknown"),
+                            (right, [0.5, *lost[1:]], "unknown")):
+            got = committed("cx_cbc", {"definition": d, "networkx": nx}, edges, 20, tags=["zero_weights", "weighted"])
+            self.assertEqual(set(got.values()), {want})
+
     def test_a_subset_with_no_number_is_known_as_an_infinity_too(self):
         edges = [(0, 2, 1.0), (4, 2, 1.0), (4, 6, 1.0)]        # out-degrees 1, 2, 2 and in-degrees 2, 2, 1
         # every arc between even nodes ends at node 0; the arc 8 -> 1 gives node 8 another out-degree
@@ -2012,6 +2030,44 @@ class RepeatedEigenvalue(unittest.TestCase):
         head, none = [0, 1, 1, 0, *[1 / 5 ** .5] * 5], ["NA"] * 5
         self.holds([*head, 0, r, -r, 0, 0], [*head, *none], ([*head, 0, .7, -r, 0, 0], [0, 1.1, 1, 0, *head[4:], *none]),
                    {"fn": "graph_eigenvectors", "kind": "laplacian", "count": 2, "end": "smallest"}, "eigenpairs", 5, star, same="agree")
+
+    def test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it(self):
+        """s023_clique of seed 20270116888: 10 nodes, all joined, loops at 4 and 8, parallel edges 5-2 and 7-0. Its matrix has 0
+        four times; with one edge a pair, as NetworKit reads it, 9.217, 0 and -0.217 are there once, each with its vector."""
+        pairs = [(a, b) for a in range(10) for b in range(a)] + [(4, 4), (8, 8)]
+        edges, r = [*pairs, (5, 2), (7, 0)], 0.5 ** 0.5
+
+        def three(edges):
+            m = np.zeros((10, 10))
+            for a, b in edges:
+                m[a, b] += 1
+                m[b, a] += a != b
+            w, v = np.linalg.eigh(m)
+            out = [w[9], w[8], w[7]]
+            once = [int((abs(w - x) < 1e-9).sum() == 1) for x in out]
+            signed = [v[:, 9 - i] * (1 if v[np.nonzero(abs(v[:, 9 - i]) > abs(v[:, 9 - i]).max() * (1 - 1e-6))[0][0], 9 - i] > 0 else -1)
+                      for i in range(3)]
+            return [*out, *once, *(x for k, s in zip(once, signed) for x in (s.tolist() if k else ["NA"] * 10))]
+        definition, read = three(edges), three(pairs)
+        self.assertEqual((definition[3:6], read[3:6]), ([1, 0, 0], [1, 1, 1]))
+        off = [*read[:20], r + 1e-3, *read[21:]]
+        spec = {"params": {"fn": "graph_eigenvectors", "kind": "adjacency", "count": 3, "end": "largest"}, "uniqueness": "eigenpairs",
+                "applies_to": "undirected", "tolerance": {"rel": 1e-9, "abs": 1e-9}, "non_numbers": ["NA"],
+                "oracles": {"definition": {}, "networkit": {"differs_when": ["multi_edges"], "expect": [{"same_as": "definition/ev_read"}]}}}
+
+        def outcome(tool, reading):
+            with tempfile.TemporaryDirectory() as d:
+                g = Path(d) / "graphs/g"
+                g.mkdir(parents=True)
+                (g / "meta.json").write_text(json.dumps({"n": 10, "directed": False, "weighted": False, "tags": ["multi_edges", "loops"]}))
+                (g / "edges.csv").write_text("from,to\n" + "".join(f"{a},{b}\n" for a, b in edges))
+                for side, name, v in (("definition", "ev", definition), ("definition", "ev_read", reading), ("networkit", "ev", tool)):
+                    (Path(d) / "values" / side / "g").mkdir(parents=True, exist_ok=True)
+                    (Path(d) / "values" / side / "g" / f"{name}.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+                return triage.triage(Path(d), {"ev": spec}, {})["pairs"]
+        self.assertEqual(outcome(read, read), {"other_unjudged": 1})
+        for tool, reading in ((off, read), (read, off), (definition[:3] + read[3:], read)):
+            self.assertEqual(outcome(tool, reading), {"differs": 1})
 
 
 class HitsPair(unittest.TestCase):

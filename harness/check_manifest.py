@@ -128,7 +128,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
                "path_sums": ("harmonic", "closeness", "diameter", "mean_distance", "kpp_single"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
-               "classical_scaling": ("classical_mds",)}
+               "classical_scaling": ("classical_mds",), "spectrum": ("graph_spectrum",)}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t; its
@@ -936,6 +936,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                                          and params.get("measure") != "distance_fragmentation")))
                         or (kind == "modularity_matrix" and (not params.get("weighted")
                                                              or params.get("kind", "modularity") != "modularity"))
+                        or (kind == "spectrum" and (params.get("kind") != "laplacian" or not params.get("weighted")
+                                                    or spec.get("applies_to") != "undirected"))
                         or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "

@@ -12,7 +12,8 @@ not_runnable_cases = 3
 # definition is there to be asked
 # 18 to 17: H4 of centralization_eigenvector went for a bound computed from the network
 # 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
-alone_keys = 12
+# 12 to 11: O6 of cx_cbc works out the right value of the other side
+alone_keys = 11
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
@@ -43,4 +44,7 @@ loose_keys = 28
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
 # 426 to 274: values worked out a second time (runner/again.py); a line for each reading without a value on large networks
 # in place of one for all
-open_pairs = 274
+# 274 to 277: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound (two): they were
+# unknown, and are neither agreed nor explained there; python-igraph beside NetworkX on the weighted betweenness from a subset, where
+# igraph's rule for equal lengths counts: NetworkX is held to its reading, and python-igraph to its rule beside the definition alone
+open_pairs = 277

@@ -867,7 +867,7 @@ def main(argv=None) -> int:
                 [f"not known on {g}" for g in r["stale"]] + [f"excuses {m}" for m in sorted(more)]))
     bad += [f"{g}: {e} without {', '.join(sorted(v))}, by which a tool's difference there is judged: python3 "
             f"scripts/key_teeth.py readings" for (g, e), v in sorted(readings_lacking(manifest, teeth).items())]
-    named = {c for rs in known.values() for r in rs for c in triage.cause_names(r)}
+    named = {c for rs in known.values() for r in rs for c in (*triage.cause_names(r), r.get("unjudged"))}
     bad += [f"fuzz/causes.py: no key names the cause {c}" for c in sorted(set(causes.CAUSES) - named)]
     flagged = [r["key"] for r in survey(loosened(known), manifest, teeth) if r["explained"]]
     for k in sorted({"/".join(k) for k in FALSE_KEYS} - set(flagged)):

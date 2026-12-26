@@ -96,6 +96,11 @@ by the reading and by the error, and the error is what the key explains: the too
 of that output. The other side is then held by the key's `cause`, a rule that computes its right value (other_is_* in
 fuzz/causes.py): without one the key would explain any error of the other side as well.
 
+`unjudged`: RULE (optional, beside a `derived` bound) names the rule of fuzz/causes.py that says where the network leaves the
+tool's value no bound at all: its condition number is so large that a correct double-precision method may return anything in
+the range of the measure. There the pair is `other_unjudged`, an open pair that nothing judged, and neither agreed nor known;
+the rule still holds the other side to its right value, and those values of the tool that have a bound to it.
+
 Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
@@ -304,6 +309,9 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             if s is not None and not any(c.startswith("other_is_") for c in cause_names(r)):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `reading` without a `cause` other_is_*: "
                                  "nothing holds the other side")
+            if "unjudged" in r and (r["unjudged"] not in cmod.CAUSES or r.get("tool") == ANY or "derived" not in r["within"]):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `unjudged` names one rule of fuzz/causes.py, of "
+                                 "one tool whose `within` is `derived`")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     for (entry, _tool), rs in out.items():
@@ -969,7 +977,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         if spec.get("uniqueness"):
             sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
             if sub is not None and spec["uniqueness"] == "eigenpairs":
-                st, sub = pairs_written(spec, st, sub), None
+                st, sub = pairs_written(spec, st, sub, g, tags, named_fn(vdir, g, entry, st, files=files)), None
         other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
         if (g, entry) in asked:
             out.states[(g, entry)] = dict(st)
@@ -998,6 +1006,11 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         if sub is None:
             outcomes = judge_cell(spec, st, outcomes, g, tags, named, rng, prove, entry)
         for (a, b), (oc, detail) in outcomes.items():
+            if oc == "differs":
+                too_ill = not_judgeable(known, entry, (a, b), st, meta["n"], lambda: graph_of(gdir / g, meta, blocks),  # noqa: B023
+                                        pair_tolerance(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}))
+                if too_ill:
+                    oc, detail = pmod.OTHER_UNJUDGED, f"{UNJUDGED}{too_ill['tool']}; {NO_BOUND}; {detail}"[:400]
             out.counts[oc] += 1
             if oc == "subspace":
                 out.subspace[(g, entry)] += 1
@@ -1172,13 +1185,24 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
     return cache[kind]
 
 
-def pairs_written(spec, st: dict, slots) -> dict:
+def pairs_written(spec, st: dict, slots, graph: str = "", tags=(), named=None) -> dict:
     """The sides' values with NA, as the definition writes it, for each vector that lies in the space of an eigenvalue
-    proved to be repeated (runner/eigen_space.py `written`); the pairs are then compared as any others."""
+    proved to be repeated (runner/eigen_space.py `written`); the pairs are then compared as any others. A side keeps its
+    own values where they are the output that its declared difference names (`same_as`, by `named`): it reads another
+    network, on which the eigenvalue may be there once (0 of the complete network of 10 nodes with loops at two, 7 times
+    0 with the edges that make parallel ones of it)."""
+    def as_it_reads(o: str, v: list) -> bool:
+        block = spec["oracles"][o] or {}
+        if named is None or "expect" not in block or not documented(block, graph, tags):
+            return False
+        wants = [named(n) for n in dmod.same_as(dmod.forms_on(block["expect"], graph))]
+        rel, abs_ = tolerance(spec, block)
+        return any(isinstance(w, list) and compare(v, w, spec.get("compare", "values"), rel, abs_, False, False, (o, o))[0]
+                   for w in wants)
     out = {}
     for o, v in st.items():
         out[o] = v
-        if isinstance(v, list):
+        if isinstance(v, list) and not as_it_reads(o, v):
             got, proved, _why = eigen_space.written(slots, v, *tolerance(spec, spec["oracles"][o] or {}))
             if proved:
                 out[o] = got
@@ -1442,6 +1466,16 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_
         return "changed", recs
     both = each_known(known, entry, a, b, outcomes, st, tags, fits_of)
     return ("known", both) if both else ("unknown", [])
+
+
+def not_judgeable(known: dict, entry: str, pair, st: dict, n: int, graph, tol) -> dict | None:
+    """The known key whose rule `unjudged` says that the network leaves the value of the tool it blames no bound: any
+    answer of a correct method, right or far off, would look like this one, so the pair neither agrees nor is explained."""
+    for tool, other in (pair, pair[::-1]):
+        for r in known.get((entry, tool), []):
+            if r.get("unjudged") and other in r.get("against", [other]) and cmod.holds(r["unjudged"], n, *graph(), st[tool], st[other], *tol):
+                return r
+    return None
 
 
 def each_known(known, entry, a, b, outcomes, st, tags, fits_of) -> list[dict]:
@@ -1723,6 +1757,7 @@ def summary(res: dict) -> str:
 OPEN_COLS = ("entry", "side", "against", "kind", "min_n", "reason")
 OPEN_KINDS = ("words", "untested", "unjudged")
 UNJUDGED = "nothing here judges the value of "
+NO_BOUND = "the condition number of the network leaves it no bound"
 
 
 def open_of(spec: dict, row: dict, graph: str) -> list[tuple[str, list[str]]]:

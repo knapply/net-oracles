@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 
 from runner.objects import Graph, written
+from runner.tool_rules import burt_constraint
 
 NAN = math.nan
 CLOSE = 1e-10                   # relative room of a value worked out in floating point by both, and 1e-12 absolute
@@ -492,35 +493,6 @@ def communicability_betweenness(g):
         out.append(math.fsum((full[p, q] - rest[p, q]) / full[p, q] for p in range(n) for q in range(n)
                              if p != q and r not in (p, q) and piece[p] == piece[q]) / ((n - 1) ** 2 - (n - 1)))
     return out
-
-
-def burt_constraint(weighted):
-    """Burt (1992), Structural Holes, chapter 2: the sum over a node's contacts j of (p_ij + sum over q of p_iq
-    p_qj)^2, p_ij the share of i's ties that lie with j, both directions and parallel edges added up, loops left out.
-    A node without contacts has no value."""
-    def rule(g):
-        if any(w < 0 for _a, _b, w in g.edges) and weighted:
-            return None
-        ties = [{} for _ in range(g.n)]
-        for a, b, w in g.edges:
-            w = w if weighted else 1.0
-            if a != b and w:
-                ties[a].setdefault(b, []).append(w)
-                ties[b].setdefault(a, []).append(w)
-        share = []
-        for t in ties:
-            all_ = math.fsum(w for ws in t.values() for w in ws)
-            share.append({j: math.fsum(ws) / all_ for j, ws in t.items()})
-        out = []
-        for i, mine in enumerate(share):
-            through = {j: [p] for j, p in mine.items()}
-            for q, p in mine.items():
-                for j, x in share[q].items():
-                    if j in mine:
-                        through[j].append(p * x)
-            out.append(math.fsum(math.fsum(x) ** 2 for x in through.values()) if mine else NAN)
-        return out
-    return rule
 
 
 def hierarchy(g):

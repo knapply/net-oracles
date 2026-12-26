@@ -30,6 +30,37 @@ class PipLock(unittest.TestCase):
                           (good.replace(H, "abc"), "is expected"), ("# nothing\n", "pins nothing")):
             self.assertIn(why, " ".join(pip_lock.parse(text)[1]), text)
 
+    def test_one_version_in_all_locks(self):
+        """Until 26 December 2026 packs/ and runner/ held numpy 2.5.4 beside the 2.5.5 of the oracles, with every check green."""
+        why = {"numpy": {"old": "needs numpy < 2"}}
+        pins = {"main.txt": {"numpy": "2.5.5"}, "packs": {"numpy": "2.5.5"}, "old": {"numpy": "1.26.4"}, "new": {"numpy": "2.5.5"}}
+        find = lambda pins, why, envs=("old", "new"): " ".join(pip_lock.versions(pins, set(envs), why))  # noqa: E731
+        self.assertEqual(find(pins, why), "")
+        self.assertIn("two versions: 2.5.5 in main.txt, 2.5.5 in new, 2.5.4 in packs", find({**pins, "packs": {"numpy": "2.5.4"}}, why))
+        self.assertIn("two versions", find(pins, {}))
+        self.assertIn("does not differ in new", find(pins, {"numpy": {**why["numpy"], "new": "x"}}))
+        self.assertIn("does not differ in new", find(pins, {**why, "scipy": {"new": "x"}}))
+        self.assertIn("without a reason", find(pins, {"numpy": {"old": " "}}))
+        self.assertIn("no environment", find({**pins, "packs": {"numpy": "2.5.4"}}, {"numpy": {**why["numpy"], "packs": "x"}}))
+        for line, bad in (("old.txt numpy", 1), ("old.txt", 1), ("new.txt numpy", 0), ("old.txt scipy", 0)):
+            text = f"      - run: python harness/tools/pip_lock.py install harness/oracles/envs/{line}\n"
+            self.assertEqual(len(pip_lock.beside({"a.yml": text}, pins, why)), bad, line)
+
+    def test_a_disagreement_planted_in_the_locks_of_the_repository(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            for p in pip_lock.locks():
+                to = Path(d) / p.relative_to(ROOT)
+                to.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(p, to)
+            self.assertEqual(pip_lock.check(Path(d)), [])
+            p = Path(d) / "packs" / "requirements.txt"
+            p.write_text(p.read_text().replace("numpy==2.5.5", "numpy==2.5.4"))
+            got = pip_lock.check(Path(d))
+            self.assertEqual(len(got), 1, got)
+            self.assertIn("numpy stands at two versions", got[0])
+            self.assertIn("2.5.4 in packs/requirements.txt", got[0])
+
     def test_subset_keeps_the_hashes_and_refuses_an_unknown_package(self):
         text = f"PyYAML==6.0.4 \\\n    --hash=sha256:{H}\nnumpy==2.5.5 \\\n    --hash=sha256:{H}\n"
         self.assertEqual(pip_lock.subset(text, ["pyyaml"]), text[:text.index("numpy")])

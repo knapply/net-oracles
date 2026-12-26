@@ -69,6 +69,7 @@ cx_bc_subset_nx	definition	pyigraph	unjudged	0	every side beside it documents a 
 cx_bc_subset_nx_weighted	definition	networkx	unjudged	250	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 cx_bc_subset_nx_weighted	definition	pyigraph	unjudged	250	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 cx_bc_subset_nx_weighted	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
+cx_bc_subset_nx_weighted	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
 cx_cbc	centiserve	*	untested	127	the reading has no value on a network of that size: the time of the script is up
 cx_cbc	definition	centiserve	unjudged	50	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 cx_cbc	definition	graphtool	unjudged	53	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
@@ -238,6 +239,8 @@ paths_predecessors_weighted	definition	networkx	unjudged	0	the formula worked ou
 pl_embedding	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 pl_embedding_smallest	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 radius	boost	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
+rst_edge_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
+rst_pair_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
 rw_end	definition	pyigraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 rw_end_weighted	definition	pyigraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 square_clustering	definition	graphblas	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
