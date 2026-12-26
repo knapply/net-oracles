@@ -174,6 +174,7 @@ ergm_sim_dyadind_undirected:
   tolerance: {rel: 0.01, abs: 0.05}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact expectation, dyads independent (ergm_definition_oracle.py)"
     ergm:
       call: >-
@@ -198,6 +199,7 @@ ergm_sim_dyadind_directed:
   tolerance: {rel: 0.01, abs: 0.05}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact expectation, unordered pairs independent (ergm_definition_oracle.py)"
     ergm:
       call: >-
@@ -415,6 +417,7 @@ ergm_fit_exact6_triangle:
     maximum likelihood estimate (all 2^15 graphs enumerated); ergm's is a Monte Carlo estimate.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood by enumerating every graph on six nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
@@ -448,6 +451,7 @@ ergm_fit_exact6_gwesp:
     GWESP term.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood by enumerating every graph on six nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
@@ -488,6 +492,7 @@ ergm_fit_exact6_missing:
     exactly.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact missing-data maximum likelihood by enumeration, the missing dyads summed out (ergm_definition_oracle.py)"
       only_on: [florentine, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
@@ -611,6 +616,7 @@ ergm_fit_exact5_dir_stars:
     counterpart of ergm_fit_exact6_triangle's design, with mutual and in- and out-two-stars.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -649,6 +655,7 @@ ergm_fit_exact5_dir_ttriple:
     ergm_fit_exact6_triangle).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -687,6 +694,7 @@ ergm_fit_exact5_dir_gwesp:
     counterpart of ergm_fit_exact6_gwesp).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -728,6 +736,7 @@ ergm_fit_exact5_dir_missing:
     ergm_fit_exact6_missing).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact missing-data maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -771,6 +780,7 @@ ergm_fit_exact7_triangle:
     likelihood estimate from the tally of all 2^21 graphs.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -811,6 +821,7 @@ ergm_fit_exact7_kstar:
     statistics, so the maximum is not finite there).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, les_miserables]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -858,6 +869,7 @@ ergm_fit_exact7_missing:
     exactly.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact missing-data maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -924,6 +936,7 @@ saom_sim_density:
   tolerance: {rel: 0.01, abs: 0.3}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact expectation: per actor, exp(Q) of the chain on (initial ties kept, ties added) (ergm_definition_oracle.py)"
     rsiena:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with

@@ -1102,15 +1102,6 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "NetworkX's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py. The lists hold fewer networks than before, because an answer that only changes its order counts no more (st_chordal_order, st_mwm_pairs). On real_weights_und the method of Kernighan and Lin has one answer, and NetworkX's documented modification of it another, of a larger cut."
-items = [
-  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
-  "st_chordal_order/networkx: differs_on: + twomode_split",
-  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
-]
-
-[[loosened]]
-from = "item"
 why = "The step called its fixtures by `ls`, which took LICENCES.txt for a network, and it went on to the coverage whatever verify answered. The names come from the runner now (runner.replay fixtures), verify's own exit code is read, and anything above 1 (nothing judged) ends the step with verify's sentence."
 items = [
   "replay.yml: commands: - echo \"verify exit $?\"",
@@ -1253,6 +1244,53 @@ items = [
   "fuzz.yml: commands: - python scripts/fuzzpack.py build stage --out again > /dev/null",
   "fuzz.yml: commands: - python scripts/fuzzpack.py build stage --out dist | tee build.json",
   "fuzz.yml: commands: - python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit \"$G... (107ecc4d0f)",
+]
+
+[[loosened]]
+from = "item"
+why = "Each key computes the tool's own number, or the three eigenvalues it returned and their vectors, from the graph, and fails on another (fuzz/tests/test_computed_causes.py): the rounding of NetworkX's degree sums on a nearly regular network, one eigendecomposition for parts of very different size, an eigenvalue 0 left out by eigsh, and a cut-off chosen by the gap just below the degrees."
+items = [
+  "known key assort_degree_subset/networkx/H1: + known",
+  "known key assort_degree_subset_both_ends/networkx/H1: + known",
+  "known key cx_communicability/graphtool/H21: + known",
+  "known key cx_communicability/netrankr/H21: + known",
+  "known key cx_communicability/networkx/H21: + known",
+  "known key eig_adjacency_largest/networkit/O10 (2): + known",
+  "known key eig_adjacency_largest_lanczos/networkit/O10 (2): + known",
+  "known key gt_plfit_xmin_bounded/powerlaw/O44: + known",
+]
+
+[[loosened]]
+from = "item"
+why = "The stress of a path is 0, and the tolerance asked for 1e-14 of it whatever the size of the network; the bound is derived from the graph (Weyl, Davis and Kahan) and is 5.2e-10 on a path of 169 nodes, where the axes themselves are held to the same bound of their eigenvalues."
+items = [
+  "classical_mds_stress: conditioned: none -> classical_scaling",
+]
+
+[[loosened]]
+from = "item"
+why = "A convention key for NetworkX's Leiden sample where its one iteration, computed seed by seed, ends in stable divisions only; one seed off, or another sample of the same divisions, stays unknown (fuzz/tests/test_triage.py, test_computed_causes.py)."
+items = [
+  "known key leiden_seeds_cpm/*/C34 (4): + known",
+]
+
+[[loosened]]
+from = "item"
+why = "The key runs NetworKit's iteration and admits only the iterate, to 1e-10, of a step at which the rounding of the lengths can have ended it, against the eigenvector itself; one element moved, or an iterate of another step, stays unknown (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key eigenvector_weighted/networkit/H22: + known",
+]
+
+[[loosened]]
+from = "item"
+why = "igraph keeps 1 + d for a distance d (F190), so its largest and its mean distance have an error absolute in that 1: the bound that harmonic centrality and closeness had follows from the graph for these two as well, n u or so on igraph's side, and the other sides keep the rounding of their own sums."
+items = [
+  "diameter_weighted/igraph: distance_offset: none -> 1",
+  "diameter_weighted/pyigraph: distance_offset: none -> 1",
+  "diameter_weighted: conditioned: none -> path_sums",
+  "mean_distance_weighted/igraph: distance_offset: none -> 1",
+  "mean_distance_weighted/pyigraph: distance_offset: none -> 1",
+  "mean_distance_weighted: conditioned: none -> path_sums",
 ]
 
 [[loosened]]
@@ -2347,37 +2385,64 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "Each key computes the tool's own number, or the three eigenvalues it returned and their vectors, from the graph, and fails on another (fuzz/tests/test_computed_causes.py): the rounding of NetworkX's degree sums on a nearly regular network, one eigendecomposition for parts of very different size, an eigenvalue 0 left out by eigsh, and a cut-off chosen by the gap just below the degrees."
+why = "A precision takes the place of the tolerance of an exact side where two sides are compared, so each of these holds a pair closer than before: the tolerance of the row is wide because a candidate's value is an estimate from draws, and these sides are computed exactly (a linear solve, a product of matrices, an enumeration of every network). It admits nothing that was refused."
 items = [
-  "known key assort_degree_subset/networkx/H1: + known",
-  "known key assort_degree_subset_both_ends/networkx/H1: + known",
-  "known key cx_communicability/graphtool/H21: + known",
-  "known key cx_communicability/netrankr/H21: + known",
-  "known key cx_communicability/networkx/H21: + known",
-  "known key eig_adjacency_largest/networkit/O10 (2): + known",
-  "known key eig_adjacency_largest_lanczos/networkit/O10 (2): + known",
-  "known key gt_plfit_xmin_bounded/powerlaw/O44: + known",
+  "ergm_fit_exact5_dir_gwesp/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact5_dir_gwesp/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact5_dir_missing/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact5_dir_missing/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact5_dir_stars/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact5_dir_stars/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact5_dir_ttriple/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact5_dir_ttriple/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact6_gwesp/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact6_gwesp/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact6_missing/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact6_missing/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact6_triangle/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact6_triangle/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact7_kstar/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact7_kstar/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact7_missing/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact7_missing/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact7_triangle/definition: precision abs: none -> 1e-10",
+  "ergm_fit_exact7_triangle/definition: precision rel: none -> 1e-07",
+  "ergm_sim_dyadind_directed/definition: precision abs: none -> 1e-12",
+  "ergm_sim_dyadind_directed/definition: precision rel: none -> 1e-10",
+  "ergm_sim_dyadind_undirected/definition: precision abs: none -> 1e-12",
+  "ergm_sim_dyadind_undirected/definition: precision rel: none -> 1e-10",
+  "panther/definition: precision abs: none -> 1e-12",
+  "panther/definition: precision rel: none -> 1e-10",
+  "rw_end/definition: precision abs: none -> 1e-12",
+  "rw_end/definition: precision rel: none -> 1e-10",
+  "rw_end_weighted/definition: precision abs: none -> 1e-12",
+  "rw_end_weighted/definition: precision rel: none -> 1e-10",
+  "rws_visits/definition: precision abs: none -> 1e-12",
+  "rws_visits/definition: precision rel: none -> 1e-10",
+  "rws_visits/networkx: precision abs: none -> 1e-12",
+  "rws_visits/networkx: precision rel: none -> 1e-10",
+  "rws_visits_weighted/definition: precision abs: none -> 1e-12",
+  "rws_visits_weighted/definition: precision rel: none -> 1e-10",
+  "rws_visits_weighted/networkx: precision abs: none -> 1e-12",
+  "rws_visits_weighted/networkx: precision rel: none -> 1e-10",
+  "saom_sim_density/definition: precision abs: none -> 1e-12",
+  "saom_sim_density/definition: precision rel: none -> 1e-10",
 ]
 
 [[loosened]]
 from = "item"
-why = "The stress of a path is 0, and the tolerance asked for 1e-14 of it whatever the size of the network; the bound is derived from the graph (Weyl, Davis and Kahan) and is 5.2e-10 on a path of 169 nodes, where the axes themselves are held to the same bound of their eigenvalues."
+why = "Replaced by test_an_estimate_beside_an_exact_value_has_its_own_tolerance_alone: an estimate beside an exact value is no longer given the exact side's tolerance as well, 0.05 in place of 0.025."
 items = [
-  "classical_mds_stress: conditioned: none -> classical_scaling",
+  "tests of scripts/tests: - Precision.test_a_sampled_side_keeps_the_entry_tolerance",
 ]
 
 [[loosened]]
 from = "item"
-why = "A convention key for NetworkX's Leiden sample where its one iteration, computed seed by seed, ends in stable divisions only; one seed off, or another sample of the same divisions, stays unknown (fuzz/tests/test_triage.py, test_computed_causes.py)."
+why = "NetworkX's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py. The lists hold fewer networks than before, because an answer that only changes its order counts no more (st_chordal_order, st_mwm_pairs). On real_weights_und the method of Kernighan and Lin has one answer, and NetworkX's documented modification of it another, of a larger cut."
 items = [
-  "known key leiden_seeds_cpm/*/C34 (4): + known",
-]
-
-[[loosened]]
-from = "item"
-why = "The key runs NetworKit's iteration and admits only the iterate, to 1e-10, of a step at which the rounding of the lengths can have ended it, against the eigenvector itself; one element moved, or an iterate of another step, stays unknown (fuzz/tests/test_computed_causes.py)."
-items = [
-  "known key eigenvector_weighted/networkit/H22: + known",
+  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
+  "st_chordal_order/networkx: differs_on: + twomode_split",
+  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
 ]
 
 [[loosened]]
@@ -2385,18 +2450,6 @@ from = "item"
 why = "Each line says of which measure a value that was already run and compared is evidence; no value, tolerance or excuse changes. A line can make a judged state rest on more values, never on fewer. scripts/entries.py check fails for a value of a tool with neither a measure nor a reason, and for a line about nothing (scripts/tests/test_entries.py plants each)."
 items = [
   "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 246 more (97e80bdc7f)",
-]
-
-[[loosened]]
-from = "item"
-why = "igraph keeps 1 + d for a distance d (F190), so its largest and its mean distance have an error absolute in that 1: the bound that harmonic centrality and closeness had follows from the graph for these two as well, n u or so on igraph's side, and the other sides keep the rounding of their own sums."
-items = [
-  "diameter_weighted/igraph: distance_offset: none -> 1",
-  "diameter_weighted/pyigraph: distance_offset: none -> 1",
-  "diameter_weighted: conditioned: none -> path_sums",
-  "mean_distance_weighted/igraph: distance_offset: none -> 1",
-  "mean_distance_weighted/pyigraph: distance_offset: none -> 1",
-  "mean_distance_weighted: conditioned: none -> path_sums",
 ]
 
 [[loosened]]

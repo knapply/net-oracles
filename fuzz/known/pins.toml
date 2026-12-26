@@ -27,4 +27,6 @@ toothless_keys = 3
 # 23 to 23 (gt-46): one went with its key (O50: repaired in graph-tool 4.6), eigenvector's key of C53 came
 # 22 to 23 (gt-46): graph-tool joined cx_cbc as a third tool that divides one rounding error by another (O9; F409): no bound
 # holds for G_pq below the error of the exponential, as for the two tools listed before it
-loose_keys = 23
+# 23 to 35 (judge-holes): the check plants small errors too, on both sides (one NaN, the mean, n / (n - 1), 1e-6, 1% at one
+# node, two values exchanged); the twelve keys that excuse one of the blamed tool's came to the list, with their reasons
+loose_keys = 35

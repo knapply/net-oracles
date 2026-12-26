@@ -90,7 +90,11 @@ reading (section 5).
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`
-  (or `known`, if a known key explains it), and the unit is not a `convention`. The blocks of a
+  (or `known`, if a known key explains it), and the unit is not a `convention`. A form whose reading has
+  no reference output, or whose property is not decided, documents nothing: the pair is `untested` and names it. A
+  form that reads the tool's value alone (`same_as`, `values`, `instead`, `property`, a direction) says nothing of the
+  other side; where no other source judges that one, the pair is `other_unjudged`, counted apart and listed per entry
+  in data/agreement/unjudged.csv (runner/pairs.py, one rule for this lane and the fuzz triage). The blocks of a
   pack cut before `expect` existed have none and are judged as before; the reference outputs of
   the tree are held by scripts/declared.py meanwhile.
 - **Verify lane (runner/verify.py, settle).** The reference of a waived row is the tool's value t.
@@ -108,9 +112,9 @@ reading (section 5).
 - **Fuzz triage (fuzz/triage.py, as_declared).** On a generated graph that carries a tag of
   `differs_when`, a disagreement is `documented` only if the `expect` holds there; otherwise it is
   `differs` and goes to the known keys, and an unexplained one fails the run. `same_as` reads the
-  named oracle's value on the same graph (undecided, and documented, where it did not run). A
-  `property` is undecided in the agreement and fuzz lanes, which hand the judge no graph:
-  there it excuses no less and no more than before, and the committed outputs are its test.
+  named oracle's value on the same graph; where it did not run the pair is `untested`, never documented, and the
+  summary names the reading. A `property` is asked of the tool's answer on the graph, in this lane and in the
+  agreement lane. The other side is judged as there, `other_unjudged` where nothing does.
 
 Blocks without an `expect`, `pending_on` cells, partial tables and seed distributions are taken at
 their word in every lane, as before.
@@ -181,7 +185,8 @@ Most of them are of three kinds.
   end of the measure's range that the form leaves open (a `ge` value above the high end, a `le` value
   below the low one). It prints `plants N, flagged N`.
 - scripts/agreement.py: canaries `declared` (a real documented pair, given an `expect` its values
-  meet, stays documented) and `undeclared` (one wrong value under that `expect`: differs).
+  meet, stays documented), `undeclared` (one wrong value under that `expect`: differs) and `no_reading` (an `expect`
+  that names a reading without a value: untested).
 - python3 -m runner selftest: `VE2` (a waived row whose pinned candidate value fits neither the
   reference nor the declared form: mismatch.value) and `VEH` (the declared relation: documented);
   `VSB` and `VSG` the same for a `same_as` row; `VWO` and `VWH` a factor on part of the answer and on all of it.

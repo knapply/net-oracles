@@ -125,7 +125,7 @@ class Divisions(unittest.TestCase):
 
     def test_the_spread_of_tied_runs(self):
         edges = saved("girvan_newman--networkx--3eca365a")
-        self.assertAlmostEqual(2 * causes.derived("tied_division_spread", 8, edges, False), 1 / 81, 9)
+        self.assertAlmostEqual(causes.derived("tied_division_spread", 8, edges, False), 1 / 81, 9)
         self.assertEqual(causes.derived("tied_division_spread", 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], False), 0)
         self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
         self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
@@ -200,7 +200,7 @@ class Vectors(unittest.TestCase):
     def test_a_cell_that_is_exactly_nothing(self):
         loops = [(0, 0, 0.000100845), (0, 0, 434944.0)]
         room = causes.derived("modularity_matrix_digits", 1, loops, False)
-        self.assertTrue(2.0 ** -34 < 2 * room < 1e-8, room)
+        self.assertTrue(2.0 ** -34 < room < 1e-8, room)
         self.assertTrue(math.isfinite(room))
         self.assertTrue(holds("modularity_in_doubles", 1, loops, [2.0 ** -34], [0.0]))
         self.assertFalse(holds("modularity_in_doubles", 1, loops, [1e-9], [0.0]))
@@ -238,6 +238,13 @@ class Bounds(unittest.TestCase):
             self.assertTrue(holds(name, 3, arcs, [(tool,)], [(right,)]))
             for t, o in ((right + 1.01 * room, right), (right, right + 1), (tool + 1e-5, right), (1e6 + sign, right)):
                 self.assertFalse(holds(name, 3, arcs, [(t,)], [(o,)]), (t, o))
+        # the room is that of the arcs chosen: an arc of -1e12 which is not among them adds none
+        arcs = [(0, 1, 3.5), (1, 2, 0.001), (0, 2, -1e12)]
+        least, most, room = causes._shifted_arborescence(causes.Case(3, arcs, True, [], []), True)
+        self.assertEqual((least, most), (3.5009765625, 3.5009765625))
+        self.assertLess(room, 1e-14)
+        for t, want in ((3.5009765625, True), (3.5009, False), (3.4945, False), (3.5076, False)):
+            self.assertIs(holds("heaviest_of_shifted_weights", 3, arcs, [(t,)], [(3.501,)], True), want, t)
 
     def test_the_residue_of_a_coefficient_that_is_nothing(self):
         star = [(3, 1, 1.0), (2, 1, 0.0), (4, 1, 1.0), (6, 1, 1.0), (5, 1, 1.0), (0, 1, 3.0)]
@@ -262,10 +269,27 @@ class Bounds(unittest.TestCase):
         from fuzz.tests.test_triage import committed
         ring = [(i, (i + 1) % 32, 1.0) for i in range(32)]
         room = triage.cmod.communicability_rounding(32, False, ring)
-        self.assertTrue(0.08 < room < 0.09, room)               # a key allows it for either side
-        for off, want in ((1.98 * room, "known"), (2.02 * room, "unknown"), (-2.02 * room, "unknown")):
-            got = committed("cx_cbc", {"definition": [0.2437] * 32, "networkx": [0.2437 + off] * 32}, ring, 32)
-            self.assertEqual(set(got.values()), {want}, off)
+        self.assertTrue(0.08 < room < 0.09, room)               # a key allows it for the tool, once
+        right = causes._communicability_betweenness(causes.Case(32, ring, False, [], []))
+        for off, wrong, want in ((0.98 * room, 0, "known"), (1.02 * room, 0, "unknown"), (-1.02 * room, 0, "unknown"),
+                                 (0.5 * room, 1e-6, "unknown")):        # the definition has no share in it
+            got = committed("cx_cbc", {"definition": [x + wrong for x in right], "networkx": [x + off for x in right]}, ring, 32)
+            self.assertEqual(set(got.values()), {want}, (off, wrong))
+
+    def test_the_definition_is_held_where_no_bound_holds_a_tool(self):
+        """O9 on a path of 170 nodes: 1 / 169! is no number of double precision, and the value keeps its digits. A constant,
+        another normalization, two values exchanged or a NaN on the side of the definition is no rounding of the tool."""
+        from fuzz.tests.test_triage import committed
+        n, path = 170, [(i, i + 1, 1.0) for i in range(169)]
+        self.assertEqual(causes.communicability_rounding(n, False, path), math.inf)
+        right = causes._communicability_betweenness(causes.Case(n, path, False, [], []))
+        self.assertEqual((right[0], right[1]), (right[-1], right[-2]))
+        self.assertAlmostEqual(right[1], 2 * 168 / (169 * 168), 3)      # nearly every walk from node 0 or to it passes node 1
+        self.assertLess(right[0], 1e-2)
+        for wrong in (None, [math.fsum(right) / n] * n, [x * n / (n - 1) for x in right], [right[1], right[0], *right[2:]],
+                      [math.nan, *right[1:]]):
+            got = committed("cx_cbc", {"definition": wrong or right, "networkx": [0.3] * n}, path, n)
+            self.assertEqual(set(got.values()), {"unknown" if wrong else "known"})
 
     def test_the_current_of_loops_with_the_rounding_the_weights_leave(self):
         """s215_sbm of seed 20261231232: weights from 2.3e-5 to 2.5e5 and a loop of 30.5 at node 9. NetworkX is the exact
@@ -314,7 +338,8 @@ class Bounds(unittest.TestCase):
         self.assertTrue(held(tool, true))
         self.assertEqual(causes.derived("greedy_group_gap", 9, edges, True), 1.0)
         for t, o in ((true, true), (tool[:1] + true[1:], true), (true[:1] + tool[1:], true), ((0.49, 4, 2, 7), true),
-                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
+                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (value, 4, 2, 6.06)), (tool, (value, 4, 2, math.nan)),
+                     ((0.48, 4, 2, 7.07), true), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
             self.assertFalse(held(t, o), (t, o))
 
 
@@ -484,57 +509,105 @@ class PairsOfEnds(unittest.TestCase):
 
 class SmallPartBesideALargeOne(unittest.TestCase):
     """e^A from one eigendecomposition (fuzz.md, H21)."""
-    N = 44
-    EDGES = [(u, v, 1.0) for u in range(40) for v in range(u)] + [(41, 42, 1.0)]
+    N = 64
+    EDGES = [(u, v, 1.0) for u in range(60) for v in range(u) if (u * v) % 7 != 3] + [(61, 62, 1.0)]
 
-    def test_the_leak(self):
+    def test_the_leak_is_the_one_the_tool_shows_between_the_parts(self):
         import numpy as np
         a = np.zeros((self.N, self.N))
         for u, v, _w in self.EDGES:
             a[u, v] = a[v, u] = 1
         right = np.zeros_like(a)
-        for part in (range(40), (40,), (41, 42), (43,)):
+        for part in (range(60), (60,), (61, 62), (63,)):
             at = np.ix_(part, part)
             w, v = np.linalg.eigh(a[at])
             right[at] = (v * np.exp(w)) @ v.T
-        lab, most, lead = causes._leak_bounds(self.N, self.EDGES)
-        self.assertEqual(lead, lab[0])
-        small = most[lab[43]]
-        self.assertTrue(1e-14 < small < 1)
+            if len(part) == 60:
+                lead, big = v[:, -1], w[-1]
+        self.assertTrue(40 < big < 60)
+        # the leading eigenvector with 5e-16 to 1e-15 of its length on the small parts, less than n^(1/2) roundings of the solver
+        x = np.zeros(self.N)
+        x[:60], x[60:] = lead, [5e-16, -7e-16, 7e-16, 1e-15]
+        tool = right + math.exp(big) * (np.outer(x, x) - np.outer([*lead, 0, 0, 0, 0], [*lead, 0, 0, 0, 0]))
+        leak = tool[63, 63] - 1
+        self.assertTrue(1e-9 < leak)
         rows = lambda m: [tuple(map(float, r)) for r in m]          # noqa: E731
-        for i, j, by, ok in ((43, 43, 0.9, True), (41, 42, 0.9, True), (43, 43, 1.1, False), (3, 3, 1e12, False)):
-            tool = right.copy()
-            tool[i, j] += by * most[lab[i]] if i > 39 else by
-            self.assertEqual(holds("communicability_leaks", self.N, self.EDGES, rows(tool), rows(right)), ok, (i, j, by))
-        wrong = right.copy()
-        wrong[43, 43] = 0
-        self.assertFalse(holds("communicability_leaks", self.N, self.EDGES, rows(right), rows(wrong)))
+        held = lambda t, o: holds("communicability_leaks", self.N, self.EDGES, rows(t), rows(o))    # noqa: E731
+        self.assertTrue(held(tool, right) and held(right, tool) and held(tool, tool))
+        for i, j, by in ((63, 63, leak), (63, 63, -leak), (63, 63, 0.0063), (60, 60, 1e-9), (61, 62, 1e-6), (62, 62, 1e-10), (3, 3, 1e22)):
+            wrong = tool.copy()
+            wrong[i, j] += by
+            self.assertFalse(held(wrong, right), (i, j, by))
+            wrong = right.copy()
+            wrong[i, j] += by                                       # the other side has no leak to show for it
+            self.assertFalse(held(tool, wrong), (i, j, by))
+        turn = right + 0
+        x[63] = 1e-12                                               # farther than rounding turns an eigenvector
+        turn[:60, 63] = turn[63, :60] = math.exp(big) * lead * x[63]
+        turn[63, 63] += math.exp(big) * x[63] ** 2
+        self.assertFalse(held(turn, right))
 
 
 class EigenvalueZero(unittest.TestCase):
     """The simple eigenvalue 0 that NetworKit's solver leaves out (fuzz.md, O10)."""
     N = 40
 
-    def sides(self, loops, leave_out):
+    def sides(self, loops, *left_out, n=N, without=()):
+        """(edges, the pairs without those at the places `left_out`, the three largest) in the entry's own form."""
         import numpy as np
-        edges = [(u, v, 1.0) for u in range(self.N) for v in range(u)] + [(x, x, 1.0) for x in loops]
-        a = np.zeros((self.N, self.N))
+        edges = [(u, v, 1.0) for u in range(n) for v in range(u) if (u, v) not in without] + [(x, x, 1.0) for x in loops]
+        a = np.zeros((n, n))
         for u, v, _w in edges:
             a[u, v] = a[v, u] = 1
         w, v = np.linalg.eigh(a)
-        order = list(range(self.N))[::-1]
+        order = list(range(n))[::-1]
 
         def answer(ks):
-            return [(float(w[k]),) for k in ks] + [(1.0,)] * 3 + [(float(x),) for k in ks for x in v[:, k]]
-        return edges, answer([k for i, k in enumerate(order) if i != leave_out][:3]), answer(order[:3])
+            simple = [sum(abs(w - w[k]) < 1e-8) == 1 for k in ks]
+            sign = [-1 if v[np.nonzero(abs(v[:, k]) >= abs(v[:, k]).max() * (1 - 1e-6))[0][0], k] < 0 else 1 for k in ks]
+            return [(float(w[k]),) for k in ks] + [(float(s),) for s in simple] + [
+                (float(g * x) if s else math.nan,) for k, s, g in zip(ks, simple, sign) for x in v[:, k]]
+        return edges, answer([k for i, k in enumerate(order) if i not in left_out][:3]), answer(order[:3])
+
+    def held(self, name, edges, t, o, n=N):
+        return holds(name, n, edges, t, o)
 
     def test_what_is_left_out(self):
+        name = "adjacency_eigenvalue_zero_missed"
         edges, tool, right = self.sides((1, 3), 1)
-        self.assertTrue(holds("adjacency_eigenvalue_zero_missed", self.N, edges, tool, right))
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, edges, right, right))
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, edges, tool[:6] + right[6:], right))      # not their vectors
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, *self.sides((1, 3), 2)))
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, *self.sides((1,), 1)))      # no eigenvalue 0
+        self.assertTrue(self.held(name, edges, tool, right))
+        self.assertFalse(self.held(name, edges, right, right))
+        self.assertFalse(self.held(name, edges, tool[:6] + right[6:], right))      # not their vectors
+        self.assertFalse(self.held(name, *self.sides((1, 3), 2)))
+        self.assertFalse(self.held(name, *self.sides((1,), 1)))      # no eigenvalue 0
+
+    def test_without_loops(self):
+        """A complete network less one edge: 40 nodes, 38.9512, 0, -1; the solver gives 38.9512, -1, -1."""
+        edges, tool, right = self.sides((), 1, without={(5, 3)})
+        self.assertEqual([round(x, 4) + 0 for (x,) in tool[:3] + right[:3]], [38.9512, -1, -1, 38.9512, 0, -1])
+        self.assertTrue(self.held("adjacency_eigenvalue_zero_missed", edges, tool, right))
+
+    def test_both_sides_are_held(self):
+        """A wrong number anywhere, on either side, and a NaN in place of a vector are no known error."""
+        ring = [(i, (i + 1) % 12, 1.0) for i in range(12)]
+        import numpy as np
+        a = np.zeros((12, 12))
+        for u, v, _w in ring:
+            a[u, v] = a[v, u] = 1
+        w = np.linalg.eigvalsh(a)[::-1]
+        one = [(1 / math.sqrt(12),)] * 12
+        flags, blank = [(1.0,), (0.0,), (0.0,)], [(math.nan,)] * 24
+        repeated = (ring, [(float(w[i]),) for i in (0, 1, 3)] + flags + one + blank, [(float(x),) for x in w[:3]] + flags + one + blank)
+        for name, n, (edges, tool, right) in (("adjacency_eigenvalue_zero_missed", 40, self.sides((1, 3), 1)),
+                                              ("adjacency_eigenvalue_repeated", 12, repeated)):
+            self.assertTrue(self.held(name, edges, tool, right, n), name)
+            for i in (0, 1, 2, 3, 6, 9):
+                for bad in (math.nan, 1.01 * right[i][0] + 1e-3):
+                    self.assertFalse(self.held(name, edges, tool, right[:i] + [(bad,)] + right[i + 1:], n), (name, i, bad))
+                    self.assertFalse(self.held(name, edges, tool[:i] + [(bad,)] + tool[i + 1:], right, n), (name, i, bad))
+            empty = [(math.nan,)] * (3 * n)
+            self.assertFalse(self.held(name, edges, tool[:6] + empty, right, n), name)
+            self.assertFalse(self.held(name, edges, tool, right[:6] + empty, n), name)
 
 
 class CutOffByTheGapBelow(unittest.TestCase):

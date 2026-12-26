@@ -21,6 +21,17 @@
 # gives the draws behind each sampled source, and every source not named is exact.
 z = 5
 
+# Rows whose shares have a sum that every estimate has exactly, whatever was drawn: each walk ends at one
+# node and each move is at one node (the sum is 1), each spanning tree has n - 1 edges, each node is in one
+# compartment at each step (the sum is the number of steps written). An answer within the sampling tolerance
+# at every index whose sum is not the reference's to 1e-9 is no estimate from draws and no exact value: a
+# scale, or one node a percent off, is far inside the tolerance and changes the sum (runner/verify.py row_raw).
+# An entry whose values are part of a whole (pairs of edges, one compartment of two) has no such sum.
+[[total]]
+entries = ["rw_end", "rw_end_weighted", "rws_visits", "rws_visits_weighted", "rst_edge_freq", "rst_edge_freq_weighted",
+           "rst_edge_freq_nx", "rst_edge_freq_nx_weighted", "epi_sir_discrete", "epi_sis_discrete",
+           "epi_sirs_discrete", "epi_sis_spontaneous", "epi_seir_discrete"]
+
 [[share]]
 entries = ["rw_end", "rw_end_weighted"]
 draws = 20000

@@ -31,7 +31,7 @@ sum and its projections by less than their bounds. What an agreement here says i
 "no difference in anything the summary holds", weaker than the element-by-element agreement of the
 small corpus; the table counts the two kinds apart (`agree_full`, `agree_summary`).
 
-Outcomes of a pair: agree, vacuous, bound, documented, known (as in agreement.py), explained (a
+Outcomes of a pair: agree, no_value, vacuous, bound, documented, known (as in agreement.py), explained (a
 difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
 its `within` and to the side its `direction` says), and
 differs. `check` fails on any `differs`, and on an explanation that explains nothing.
@@ -63,13 +63,14 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as ag  # noqa: E402
 import refpack  # noqa: E402
+from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner import sized  # noqa: E402
 
 EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
 OUT = ROOT / "data" / "agreement"
 DIRECTIONS = ("below", "above", "either")
-OUTCOMES = ("agree_full", "agree_summary", "vacuous", "bound", "documented", "known", "explained", "differs")
+OUTCOMES = ("agree_full", "agree_summary", "no_value", "vacuous", "bound", "documented", "known", "explained", "differs")
 
 
 # ------------------------------------------------------------- comparison
@@ -146,14 +147,18 @@ def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[
 
 
 def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, str]:
-    """(agree_full | agree_summary | vacuous | differs, detail) of two lookups (runner.sized.lookup)."""
+    """(agree_full | agree_summary | no_value | vacuous | differs, detail) of two lookups (runner.sized.lookup)."""
     if a[0] == b[0] == "full":
         oc, detail = ag.compare_sides(spec, refs.flatten(a[1]), refs.flatten(b[1]), *partial, tol)
+        if oc == "agree" and all(pmod.says_none(refs.flatten(x[1])) for x in (a, b)):
+            return pmod.NO_VALUE, detail
         return ("agree_full" if oc == "agree" else oc), detail
     if a[0] != b[0]:
         n = [len(x[1]) if x[0] == "full" else x[1]["n"] for x in (a, b)]
         return "differs", f"length {n[0]} against {n[1]}"
     ok, detail = summaries_agree(a[1], b[1], tol, spec.get("compare", "values"))
+    if ok and a[1]["kind"] != "tuple" and 0 < a[1]["nan"] == a[1]["n"]:
+        return pmod.NO_VALUE, detail
     return ("agree_summary" if ok else "differs"), detail
 
 
@@ -215,7 +220,11 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     tol = ag.pair_tol(ra, rb, ag.precision(spec, a), ag.precision(spec, b))
     out = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"], "outcome": "bound", "why": "", "detail": ""}
     if ra["compare"] in ag.BOUNDS or rb["compare"] in ag.BOUNDS:
-        return out
+        if va[0] == vb[0] == "full":
+            limits = [pmod.how(spec, (spec.get("oracles") or {}).get(x) or {}) for x in (a, b)]
+            why = pmod.limited(refs.flatten(va[1]), refs.flatten(vb[1]), *limits, tol)
+            return out | {"outcome": "differs", "detail": why} if why else out
+        return out | {"detail": "a summary does not order every value"}
     partial = tuple("partial" in r["flags"].split(";") for r in (ra, rb))
     oc, detail = compare(spec, va, vb, tol, partial)
     out.update(outcome=oc, detail=detail)

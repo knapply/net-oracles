@@ -1,10 +1,12 @@
 """scripts/key_teeth.py: what it plants and refuses, on hand-made keys (the committed keys and the check's own
 plants run in `scripts/key_teeth.py check`)."""
 import json
+import math
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -132,10 +134,42 @@ class Teeth(unittest.TestCase):
     def test_defect_plants_are_neither_the_defect_nor_the_right_value(self):
         t, o = [(0.0,), (0.5,), (0.25,)], [(1.0,), (0.5,), (0.25,)]
         got = kt.defect_plants(t, o, "values", (0.0, 1.0))
-        self.assertTrue(all(not kt.near_to(w, t) and not kt.near_to(w, o) for _s, _n, w in got))
+        for _s, name, w in got:
+            alike = kt.same if name in kt.SMALL else kt.near_to
+            self.assertFalse(alike(w, t) or alike(w, o), name)
+        self.assertEqual({(s, n) for s, n, _w in got if n in kt.SMALL} >= {(s, n) for s in ("tool", "other") for n in
+                                                                          ("nan_one", "mean", "scaled", "millionth", "percent_one")}, True)
         tool = {n: w for s, n, w in got if s == "tool"}
         self.assertEqual(tool["agreeing_moved"], [(0.0,), (0.75,), (0.25,)])
         self.assertEqual(tool["defect_moved"], [(0.25,), (0.5,), (0.25,)])
+
+    def test_small_errors(self):
+        got = dict(kt.small_plants([(0.0,), (0.5,), (0.25,)], "values"))
+        self.assertEqual(tuple(sorted(got)), tuple(sorted(kt.SMALL)))
+        self.assertTrue(math.isnan(got["nan_one"][0][0]) and got["nan_one"][1:] == [(0.5,), (0.25,)])
+        self.assertEqual((got["mean"], got["scaled"]), ([(0.25,)] * 3, [(0.0,), (0.75,), (0.375,)]))
+        self.assertEqual((got["percent_one"][1:], got["exchanged"]), ([(0.505,), (0.25,)], [(0.5,), (0.0,), (0.25,)]))
+        self.assertAlmostEqual(got["millionth"][1][0], 0.5000005, 12)
+        self.assertEqual(kt.small_plants([0, 0, 1], "partition") + kt.small_plants([math.nan], "values"), [])
+
+    def test_a_small_error_of_the_other_side_is_flagged_and_one_beneath_the_bound_is_counted_apart(self):
+        """The planted case: a key whose size covers 1% excuses it on either side; a cause that holds the other side does
+        not. An error of the tool below the bound that is computed for it is no gap of the key, and no agreement either."""
+        def errors(**more):
+            (r,) = kt.survey({(ENTRY, "x"): [dict(KEY, **more)]}, {ENTRY: SPEC},
+                             dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.5]}}},
+                                  defects={f"{ENTRY}/x/C0": [["g", "x", "definition"]]}), "defects")
+            return {tuple(b.split(":")[1:3]) for b in r["explained"]}, r["beneath"]
+        wide, _none = errors(within={"abs": 0.2})
+        self.assertLessEqual({("tool", "percent_one"), ("other", "percent_one"), ("other", "millionth")}, wide)
+        held, _none = errors(within={"abs": 0.2}, other=[0.6])
+        self.assertFalse([b for b in held if b[0] == "other"])
+        with mock.patch.dict(kt.causes.DERIVED, {"planted": lambda n, directed, edges: 0.11}):
+            kt.causes._derived.cache_clear()
+            loose, low = errors(within={"derived": "planted"})
+        self.assertNotIn(("tool", "percent_one"), loose)
+        self.assertTrue([b for b in low if ":tool:percent_one:" in b])
+        self.assertFalse([b for b in low if ":other:" in b])
 
     def test_the_list_may_only_shrink(self):
         bad, good = row(), row(cause="long_cycle")

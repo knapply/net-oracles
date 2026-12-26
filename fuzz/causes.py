@@ -58,12 +58,13 @@ def per_graph(fn):
 class Case:
     """One graph and the two values of a pair on it."""
 
-    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0):
+    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0):
         self.n, self.directed = n, directed
         self.edges = [(int(u), int(v), float(w)) for u, v, w in edges]
         self._t = [x if isinstance(x, tuple) else (x,) for x in t]
         self._o = [x if isinstance(x, tuple) else (x,) for x in o]
         self.rel, self.abs = rel, abs_
+        self.room = room        # how far the other side may lie from the right value: 0 but for a tool that keys hold to a bound
         self.read, self.allowed = False, None       # what the rule looked at: the values, the rows it lets differ
 
     @property
@@ -136,10 +137,10 @@ def absent(name: str, n, edges, directed, v, rel=0.0, abs_=0.0) -> bool | None:
     return None if c.read else not r
 
 
-def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0) -> bool:
+def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0) -> bool:
     """Whether the cause `name` holds; a value of another shape than the rule reads is not the defect's."""
     try:
-        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_)))
+        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_, room)))
     except (IndexError, ValueError, OverflowError):
         return False
 
@@ -266,18 +267,18 @@ def few_scores_above_zero(c) -> bool:
     """At most half of the scores are not 0: a vector whose sign is taken by counting entries can then be turned
     the wrong way (F120). The tool then clips every one of those scores to 0 and scales the residue left on the
     others to sum 1. The other side is held to the hub or authority vector itself: it lies in the leading singular
-    subspace of the matrix to 1e-6. The scores are those of one block of the hub-authority graph that holds the
+    subspace of the matrix to 1e-9. The scores are those of one block of the hub-authority graph that holds the
     leading singular value; the residue is a product of the matrix and so lies only on nodes with an arc out (hubs)
     or in (authorities), those of the other blocks. It is the sign with more entries that is kept, so it has at least
     as many entries above 0 as there are true scores."""
     from runner import hits_spectrum
     o, t = c.flat(c.o), c.flat(c.t)
     if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < 0 or min(t) < 0 \
-            or not any(o) or abs(math.fsum(t) - 1) > 1e-6:
+            or not any(o) or abs(math.fsum(t) - 1) > 1e-9:
         return False
     sp = hits_spectrum.classify(hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once"))
     for which in ("hubs", "authorities"):
-        if not hits_spectrum.subspace_check(sp, o, which, "sum", 0.0, 1e-6)[0] \
+        if not hits_spectrum.subspace_check(sp, o, which, "sum", 0.0, 1e-9)[0] \
                 or hits_spectrum.subspace_check(sp, t, which, "sum", 0.0, 1e-6)[0]:
             continue                # with several leading blocks the tool's vector may be another right answer
         sides = [set(b.rows if which == "hubs" else b.cols) for b in sp.blocks]
@@ -397,7 +398,7 @@ def zero_tie_kemeny(c) -> bool:
         return abs(t[0]) >= 1 / (16 * c.n * 2.0 ** -52)
     r = np.array([1 / math.sqrt(x) if x else 0.0 for x in d])
     want = float((1 / (1 - np.sort(np.linalg.eigvalsh(r[:, None] * a * r))[:-1])).sum())
-    return abs(t[0] - want) <= 1e-6 * abs(want)
+    return abs(t[0] - want) <= 1e-9 * abs(want)
 
 
 def zero_length_cycle(c) -> bool:
@@ -907,11 +908,12 @@ def _loop_current(n, edges):
 
 @cause
 def loops_carry_current_weighted(c) -> bool:
-    """The tool has the other side's value and the current of the loops (_loop_current, some node grounded), each node to
-    1e-8 or to the rounding its conditioning leaves, whichever is more."""
+    """The other side is the current-flow betweenness, on which a loop has no effect, and the tool has that and the current
+    of the loops (_loop_current, some node grounded), each node to 1e-8 or to the rounding its conditioning leaves,
+    whichever is more."""
     import numpy as np
     got = _loop_current(c.n, tuple(c.edges)) if not c.directed and len(c.o) == c.n else None
-    if got is None:
+    if got is None or not _other_is(c, _current_flow(c), 1e-12):
         return False
     want = np.array(c.flat(c.o)) + got[0]
     return bool((np.abs(want - np.array(c.flat(c.t))) <= np.maximum(1e-8 * np.maximum(1.0, want), got[1])).all(1).any())
@@ -929,11 +931,38 @@ def loops_carry_current_subset(c) -> bool:
     return _current_of_loops(c, True)
 
 
+def _unit_currents(c, m, nodes, sources, sinks):
+    """The sum over the pairs s, t of nodes (s in `sources`, t in `sinks`; of all, each once, where `sources` is None) of the
+    current through each edge, every edge of conductance 1 and a loop without one, or through each node: half that of its
+    edges, over the pairs without it. `m`: the inverse of the Laplacian."""
+    import numpy as np
+
+    def apart(x):                       # the sum over the pairs of |x_i - x_j|
+        return float(np.sort(x) @ (2 * np.arange(len(x)) - len(x) + 1.0))
+    out = np.zeros(c.n if nodes else len(c.edges))
+    for i, (u, v, _w) in enumerate(c.edges):
+        if u == v:
+            continue
+        x = m[u] - m[v]
+        if sources is None:
+            whole, ends = apart(x), {y: np.abs(x - x[y]).sum() for y in (u, v)}
+        else:
+            a, b = x[sources], x[sinks]
+            whole = apart(np.concatenate([a, b])) - apart(a) - apart(b)
+            ends = {y: (y in sources) * np.abs(b - x[y]).sum() + (y in sinks) * np.abs(a - x[y]).sum() for y in (u, v)}
+        if not nodes:
+            out[i] = whole
+        for y in (u, v) if nodes else ():
+            out[y] += (whole - ends[y]) / 2
+    return out
+
+
 def _current_of_loops(c, subset) -> bool:
     """Current-flow betweenness, per node or per edge: a loop at v adds to the tool's value, there alone, what an
     edge from v to the node its solver holds at potential 0 would carry: the sum over the pairs s, t of
     |C_vs - C_vt|, C the inverse Laplacian with that node (some node of the network) grounded; halved for an edge,
-    over the pairs of the two node sets (even nodes, every third node) for the subset entries, and scaled as they are."""
+    over the pairs of the two node sets (even nodes, every third node) for the subset entries, and scaled as they are.
+    The other side is the measure itself (_unit_currents), scaled alike."""
     import numpy as np
     loops = [(i, u) for i, (u, v, w) in enumerate(c.edges) if u == v]
     nodes = len(c.o) == c.n and loop_node_rows(c)
@@ -953,8 +982,11 @@ def _current_of_loops(c, subset) -> bool:
             total = np.sort(r, axis=1) @ (2 * np.arange(c.n) - c.n + 1.0)
         carried[:, v if nodes else i] += total
     t, o = np.array(c.flat(c.t)), np.array(c.flat(c.o))
+    right = _unit_currents(c, m, nodes, even if subset else None, third)
     for scale in (1 / pairs,) if subset else (1.0, 2 / pairs):
         want = o + carried * scale * (1 if nodes else 0.5)
+        if not (np.abs(o - right * scale * (1 if nodes else 0.5)) <= 1e-9 * np.maximum(1.0, np.abs(o))).all():
+            continue
         if (np.abs(want - t) <= 1e-8 * np.maximum(1.0, np.abs(want))).all(1).any():
             return True
     return False
@@ -1358,7 +1390,7 @@ def leading_eigenvalue_near_tie(c) -> bool:
     v = np.linalg.eigvalsh(a)
     sides = [np.array([r[0] for r in s]) for s in (c.t, c.o)]
     return bool(v[-1] - v[-2] <= c.n * 2.3e-16 * max(1.0, abs(v[-1]))) and all(
-        np.isfinite(x).all() and x.sum() > 0 and abs(np.linalg.norm(x) - 1) <= 1e-6 and _eigen_equation(a, x, v[-1])
+        np.isfinite(x).all() and x.sum() > 0 and abs(np.linalg.norm(x) - 1) <= 1e-9 and _eigen_equation(a, x, v[-1], 1e-9)
         for x in sides)
 
 
@@ -1380,20 +1412,9 @@ def no_perron_vector(c) -> bool:
                for x, y in (sides, sides[::-1]))
 
 
-def _eigenvalue_skipped(c, a, k, rev) -> bool:
+def _eigen_equation(a, x, value, near=1e-6) -> bool:
     import numpy as np
-    v = np.linalg.eigvalsh(a)
-    v = v[::-1] if rev else v
-    near = lambda x, y: abs(x - y) <= 1e-6 * max(1.0, abs(x))    # noqa: E731
-    if not any(near(v[i], v[i + 1]) for i in range(min(k, len(v) - 1))):
-        return False
-    t = [r[0] for r in c.t[:k]]
-    return len(c.t) == len(c.o) and all(math.isfinite(x) and any(near(x, y) for y in v[:2 * k]) for x in t)
-
-
-def _eigen_equation(a, x, value) -> bool:
-    import numpy as np
-    return bool(np.abs(a.T @ x - value * x).max() <= 1e-6 * max(1.0, np.abs(a).sum(0).max()) * np.abs(x).max())
+    return bool(np.abs(a.T @ x - value * x).max() <= near * max(1.0, np.abs(a).sum(0).max()) * np.abs(x).max())
 
 
 def _is_perron(a, rows) -> bool:
@@ -1401,9 +1422,9 @@ def _is_perron(a, rows) -> bool:
     a^T x = rho x."""
     import numpy as np
     x = np.array([r[0] for r in rows])
-    if len(x) != len(a) or not np.isfinite(x).all() or x.min() < -1e-9 or min(abs(x.max() - 1), abs(np.linalg.norm(x) - 1)) > 1e-6:
+    if len(x) != len(a) or not np.isfinite(x).all() or x.min() < -1e-9 or min(abs(x.max() - 1), abs(np.linalg.norm(x) - 1)) > 1e-8:
         return False
-    return _eigen_equation(a, x, max(abs(_spectrum(a))))
+    return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
 
 
 @cause
@@ -1520,7 +1541,7 @@ def _of_another_eigenvalue(a, rows) -> bool:
     root = max(y.real for y in z)
     size = max(1.0, abs(z).max() ** 2)
     one, two = a.T @ x, a.T @ (a.T @ x)
-    return any(np.abs(two - 2 * y.real * one + abs(y) ** 2 * x).max() <= 1e-6 * size * abs(x).max()
+    return any(np.abs(two - 2 * y.real * one + abs(y) ** 2 * x).max() <= 1e-9 * size * abs(x).max()
                for y in z if abs(y - root) ** 2 > 1e-5 * size)
 
 
@@ -1604,31 +1625,79 @@ def zero_eigenvalue_inverted_weighted(c) -> bool:
     return bool(unit > least and np.abs(np.array(c.o) - right).max() <= least and np.abs(t - right).max() <= 6 * unit)
 
 
+def _eigenpairs_stated(a, spectrum, values, flat) -> bool:
+    """Whether a side states the eigenpairs of the symmetric matrix `a` for these eigenvalues, in the entry's own form:
+    the values, for each 1 where it is simple in the spectrum or 0, and for each a vector: NaN throughout at a 0, else of
+    unit length with its first largest entry positive, and an eigenvector of its value. A pair that is simple by less than
+    the rounding of the two solvers may be stated either way."""
+    import numpy as np
+    n, k = len(a), len(values)
+    if len(flat) != 2 * k + k * n:
+        return False
+    size = max(1.0, float(np.abs(a).sum(axis=1).max()))
+    for i, right in enumerate(values):
+        value, simple, x = flat[i], flat[k + i], np.array(flat[2 * k + i * n:2 * k + (i + 1) * n])
+        if not abs(value - right) <= 1e-9 * size or simple not in (0, 1):
+            return False
+        gap = min((abs(right - y) for y in np.delete(spectrum, int(np.argmin(np.abs(spectrum - right))))), default=math.inf)
+        if simple != (gap > 1e-8 * size) and not 0.5e-8 * size < gap < 2e-8 * size:
+            return False
+        if not simple:
+            if not np.isnan(x).all():
+                return False
+            continue
+        top = np.abs(x).max()
+        if not abs(np.linalg.norm(x) - 1) <= 1e-7 or np.abs(a @ x - right * x).max() > 1e-7 * size:
+            return False
+        if x[np.nonzero(np.abs(x) >= top * (1 - 1e-6))[0][0]] < 0:
+            return False
+    return True
+
+
+def _largest_eigenpairs(c):
+    """(the adjacency matrix without its parallel edges and its spectrum from the top, whether the other side states the
+    three largest eigenpairs of the network with them or without)."""
+    import numpy as np
+    many, k = _matrix(c, False), min(3, c.n)
+    one, o = np.minimum(many, 1.0), c.flat(c.o)
+    down = lambda a: np.linalg.eigvalsh(a)[::-1]    # noqa: E731
+    v = down(one)
+    return one, v, _eigenpairs_stated(one, v, v[:k], o) or _eigenpairs_stated(many, down(many), down(many)[:k], o)
+
+
 @cause
 def adjacency_eigenvalue_repeated(c) -> bool:
-    """One of the three largest eigenvalues is repeated, and the three the tool gives are eigenvalues of the
-    matrix (it returned the next one in place of a copy)."""
-    a = _matrix(c, False)
-    return _eigenvalue_skipped(c, a, min(3, c.n), True)
+    """One of the three largest eigenvalues is repeated, and the three the tool states are the largest of the matrix
+    without one or more of the copies (it returned the next eigenvalue in place of a copy), each stated as the entry asks;
+    the other side states the three largest."""
+    import numpy as np
+    one, v, right = _largest_eigenpairs(c)
+    k, t = min(3, c.n), c.flat(c.t)
+    if not right or len(t) != 2 * k + k * c.n:
+        return False
+    size, at, taken = max(1.0, float(np.abs(one).sum(axis=1).max())), 0, []
+    for x in t[:k]:                     # the tool's values are met in order from the top; what is passed over is a copy
+        while at < c.n and not abs(v[at] - x) <= 1e-9 * size:
+            if not (taken and abs(v[at] - v[taken[-1]]) <= 1e-9 * size):
+                return False
+            at += 1
+        if at == c.n:
+            return False
+        taken.append(at)
+        at += 1
+    return taken != list(range(k)) and _eigenpairs_stated(one, v, v[taken], t)
 
 
 @cause
 def adjacency_eigenvalue_zero_missed(c) -> bool:
-    """0 is one of the three largest eigenvalues of the network without its parallel edges, once, and the tool gives the
-    three that follow with 0 left out, each with its eigenvector; the other side gives the three largest of the network with them
-    or without."""
+    """0 is one of the three largest eigenvalues of the network without its parallel edges, once, and the tool states the
+    three largest with 0 left out; the other side states the three largest. Not only loops give a simple 0: a complete
+    network less one edge has one too."""
     import numpy as np
-    many, one = _matrix(c, False), np.minimum(_matrix(c, False), 1.0)
-    t, o = c.flat(c.t), c.flat(c.o)
-    v = np.linalg.eigvalsh(one)[::-1]
+    one, v, right = _largest_eigenpairs(c)
     zero = [i for i, x in enumerate(v) if abs(x) <= 1e-9 * max(1.0, v[0])]
-    if c.n < 5 or len(zero) != 1 or zero[0] > 2 or len(t) != 6 + 3 * c.n or len(o) != len(t):
-        return False
-    near = lambda x, y: all(abs(p - q) <= 1e-6 * max(1.0, abs(q)) for p, q in zip(x, y))    # noqa: E731
-    rows = [np.array(t[6 + i * c.n:6 + (i + 1) * c.n]) for i in range(3)]
-    return near(t[:3], np.delete(v, zero[0])[:3]) \
-        and all(np.isnan(x).all() or _eigen_equation(one, x, y) for x, y in zip(rows, t)) \
-        and any(near(o[:3], np.linalg.eigvalsh(a)[::-1][:3]) for a in (many, one))
+    return right and c.n >= 5 and len(zero) == 1 and zero[0] <= 2 \
+        and _eigenpairs_stated(one, v, np.delete(v, zero[0])[:3], c.flat(c.t))
 
 
 @cause
@@ -1824,8 +1893,9 @@ def modularity_in_doubles(c) -> bool:
 
 
 def _other_is(c, right, room=0.0) -> bool:
-    """Whether every value of the side the key does not blame is the right one, to the pair's tolerance and `room`."""
-    o = c.flat(c.o)
+    """Whether every value of the side the key does not blame is the right one, to the pair's tolerance and `room` (or
+    the bound of a tool that keys hold to one, c.room)."""
+    o, room = c.flat(c.o), max(room, c.room)
     return right is not None and len(o) == len(right) and all(
         c.same(x, y) or abs(x - y) <= room for x, y in zip(o, right))
 
@@ -1850,64 +1920,239 @@ def other_is_modularity(c) -> bool:
     return _other_is(c, [float(a[u][v] - out[u] * into[v] / m) for u in range(c.n) for v in range(c.n)], room)
 
 
+EXACT_NODES = 300           # nodes of a network solved in decimal arithmetic (some ten seconds)
+
+
+def _inverse(m, digits=60):
+    """The inverse of a matrix of Decimal numbers, a numpy array, by elimination with row pivoting; None where it has none."""
+    import numpy as np
+    k, m = len(m), m.copy()
+    rows = np.arange(k)
+    with localcontext() as ctx:
+        ctx.prec = digits
+        for i in range(k):
+            q = max(range(i, k), key=lambda r: abs(m[r, i]))
+            if not m[q, i]:
+                return None
+            m[[i, q]], rows[[i, q]] = m[[q, i]], rows[[q, i]]
+            x = m[i, i]
+            m[i, i] = Decimal(1)
+            m[i] = m[i] / x
+            for r in range(k):
+                f = m[r, i]
+                if r != i and f:
+                    m[r, i] = Decimal(0)
+                    m[r] = m[r] - f * m[i]
+        out = m.copy()
+        out[:, rows] = m
+    return out
+
+
+def _decimals(shape):
+    import numpy as np
+    out = np.empty(shape, dtype=object)
+    out.fill(Decimal(0))
+    return out
+
+
+def _strengths(c, lengths=False):
+    """The symmetric matrix of the summed weights of parallel ties, Decimal numbers, self-loops on the diagonal once; the
+    larger direction of an arc pair; with `lengths` of 1 / w. None where a weight is below 0 or no number (a length: not
+    above 0)."""
+    a = _decimals((c.n, c.n))
+    with localcontext() as ctx:
+        ctx.prec = 60
+        for u, v, w in c.edges:
+            if not (0 < w if lengths else 0 <= w) or w == math.inf:
+                if u == v:
+                    continue
+                return None
+            x = 1 / Decimal(w) if lengths else Decimal(w)
+            a[u, v] += x
+            if u != v and not c.directed:
+                a[v, u] += x
+        for i in range(c.n if c.directed else 0):
+            for j in range(i):
+                a[i, j] = a[j, i] = max(a[i, j], a[j, i])
+    return a
+
+
+@per_graph
+def _grounded(c, lengths=False):
+    """(strengths, G) of a connected network: G the inverse of its Laplacian without the last node, that node's row and
+    column 0; None for another network, or one of more than EXACT_NODES nodes."""
+    if not 2 <= c.n <= EXACT_NODES:
+        return None
+    a = _strengths(c, lengths)
+    if a is None or len(c.reach([(u, v) for u in range(c.n) for v in range(u) if a[u, v]], False)[0]) < c.n:
+        return None
+    k = c.n - 1
+    with localcontext() as ctx:
+        ctx.prec = 60
+        m = -a[:k, :k]
+        for i in range(k):
+            m[i, i] = sum(a[i]) - a[i, i]
+        inv = _inverse(m)
+    if inv is None:
+        return None
+    g = _decimals((c.n, c.n))
+    g[:k, :k] = inv
+    return a, g
+
+
+def _resistances(c, lengths=False):
+    """(strengths, resistances between all pairs, Decimal), None where _grounded has none."""
+    got = _grounded(c, lengths)
+    if got is None:
+        return None
+    a, g = got
+    with localcontext() as ctx:
+        ctx.prec = 60
+        d = g.diagonal()
+        return a, d[:, None] + d[None, :] - g - g.T
+
+
+@per_graph
+def _current_flow(c) -> list[float] | None:
+    """Current-flow betweenness, weights conductances: for each node v and each pair s < t without it, half the currents
+    through the ties of v when a unit enters at s and leaves at t, summed over (n - 1) (n - 2) / 2. The current from u
+    to v is a_uv (x_u - x_v), x = G e_s - G e_t: a difference of two columns taken in decimals."""
+    import numpy as np
+    got = _grounded(c)
+    if got is None or c.n < 3:
+        return None if got is None else [0.0] * c.n
+    a, g = got
+    n, through = c.n, np.zeros((c.n, c.n))      # through[v, s]: the sum over t of the currents through v
+    with localcontext() as ctx:
+        ctx.prec = 60
+        ties = [(u, v, (a[u, v] * (g[u] - g[v])).astype(float)) for u in range(n) for v in range(u) if a[u, v]]
+    for u, v, x in ties:
+        far = np.abs(x[:, None] - x[None, :])
+        for y in (u, v):
+            others = np.arange(n) != y
+            through[y] += np.where(others, far[:, others].sum(axis=1), 0.0) / 2
+    return [float(row.sum() / 2 / ((n - 1) * (n - 2) / 2)) for row in through]
+
+
+@cause
+def other_is_current_flow(c) -> bool:
+    """The other side is current-flow betweenness, weights conductances and loops without effect, from node potentials in 60
+    digits (_current_flow)."""
+    return _other_is(c, _current_flow(c), 1e-12)
+
+
+@cause
+def other_is_current_flow_closeness(c) -> bool:
+    """The other side is 1 over the sum of the resistances of a node, weights conductances, computed in 60 digits."""
+    got = _resistances(c)
+    return got is not None and _other_is(c, [float(1 / sum(r)) for r in got[1]])
+
+
+@cause
+def other_is_information_centrality(c) -> bool:
+    """The other side is n over the sum of the resistances of a node, weights conductances, computed in 60 digits."""
+    got = _resistances(c)
+    return got is not None and _other_is(c, [float(c.n / sum(r)) for r in got[1]])
+
+
+@cause
+def other_is_resistance(c) -> bool:
+    """The other side is the resistance between every two nodes, the weights resistances, computed in 60 digits."""
+    got = None if c.directed else _resistances(c, True)
+    return got is not None and _other_is(c, [float(x) for r in got[1] for x in r])
+
+
+@cause
+def other_is_total_resistance(c) -> bool:
+    """The other side is the sum of the resistances of all pairs of nodes, the weights resistances, computed in 60 digits."""
+    got = None if c.directed else _resistances(c, True)
+    return got is not None and _other_is(c, [float(sum(x for r in got[1] for x in r) / 2)])
+
+
+@cause
+def other_is_second_order(c) -> bool:
+    """The other side is the standard deviation of the time a walk takes to return, its tie weights raised by loops to the
+    largest weight at a node, d: with R the resistances and S_i their sums the mean time from s to i is h = d / 2 (n R_si + S_i
+    - S_s), n from i itself, and the variance 2 sum h - n (n + 1), computed in 60 digits."""
+    got = None if c.directed else _resistances(c)
+    if got is None:
+        return False
+    (a, r), n = got, c.n
+    with localcontext() as ctx:
+        ctx.prec = 60
+        d, sums = max(sum(row) for row in a), [sum(row) for row in r]
+        out = []
+        for i in range(n):
+            h = sum(d / 2 * (n * r[s, i] + sums[i] - sums[s]) for s in range(n) if s != i) + n
+            out.append(float(max(2 * h - n * (n + 1), Decimal(0)).sqrt()))
+    return _other_is(c, out)
+
+
 @cause
 def other_is_kemeny(c) -> bool:
     """The other side is Kemeny's constant of the walk that takes a self-loop as one step: with d the weights at a node, a
-    loop once, and C the inverse of the Laplacian without its last row and column, K = sum_i d_i C_ii - d' C d / sum d, by
-    elimination in 80 digits."""
-    if c.directed or c.n < 2:
+    loop once, and R the resistances, d' R d / (2 sum d), computed in 60 digits."""
+    got = None if c.directed else _resistances(c)
+    if got is None:
         return False
     with localcontext() as ctx:
-        ctx.prec = 80
-        k = c.n - 1
-        d, m = [Decimal(0)] * c.n, [[Decimal(0)] * k + [Decimal(int(i == j)) for j in range(k)] for i in range(k)]
+        ctx.prec = 60
+        d = got[0].sum(axis=1)
+        return _other_is(c, [float(d @ (got[1] @ d) / (2 * sum(d)))])
+
+
+@cause
+def other_is_trophic_levels(c) -> bool:
+    """The other side is the trophic levels: 1 where nothing is eaten, else 1 and the mean level of the prey by their
+    weights, computed in 60 digits; an arc of weight 0 is no feeding."""
+    if not c.directed or not 1 <= c.n <= EXACT_NODES or any(not 0 <= w < math.inf for *_e, w in c.edges):
+        return False
+    with localcontext() as ctx:
+        ctx.prec = 60
+        a = _decimals((c.n, c.n))
         for u, v, w in c.edges:
-            x = Decimal(w)
-            d[u] += x
-            if u == v:
-                continue
-            d[v] += x
-            for i, j in ((u, v), (v, u)):
-                if i < k:
-                    m[i][i] += x
-                    if j < k:
-                        m[i][j] -= x
-        for i in range(k):              # symmetric and positive definite where the network is connected: no pivoting
-            if not m[i][i] > 0:
-                return False
-            m[i] = [x / m[i][i] for x in m[i]]
-            for j in range(k):
-                if j != i and m[j][i]:
-                    f = m[j][i]
-                    m[j] = [x - f * y for x, y in zip(m[j], m[i])]
-        inv = [r[k:] for r in m]
-        right = (sum(d[i] * inv[i][i] for i in range(k))
-                 - sum(d[i] * inv[i][j] * d[j] for i in range(k) for j in range(k)) / sum(d))
-        return _other_is(c, [float(right)])
+            a[v, u] += Decimal(w)
+        for i in range(c.n):
+            total = sum(a[i])
+            a[i] = -a[i] / total if total else a[i]
+            a[i, i] += 1
+        inv = _inverse(a)
+    return inv is not None and _other_is(c, [float(x) for x in inv.sum(axis=1)])
 
 
 @per_graph
 def _communicability_betweenness(c) -> list[float] | None:
     """The mean over the pairs p, q of 1 - H_pq / G_pq for each node r, G = e^A and H the same without r's edges, a self-loop
-    once in A; both exponentials are series of non-negative terms, so each element keeps its digits however small it is."""
+    once in A; both exponentials are series of non-negative terms, so each element keeps its digits however small it is.
+    None for more than 200 nodes, or walks too many to count."""
     import numpy as np
     n = c.n
     a = np.zeros((n, n))
     for u, v, _w in c.edges:
         a[u, v] = a[v, u] = 1.0
-    if n < 3 or n > 150 or a.sum(axis=1).max() > 300:
+    if n < 3 or n > 200 or a.sum(axis=1).max() > 300:
         return None
 
+    apart = np.full((n, n), n)          # the steps between two nodes; n where no walk joins them
+    np.fill_diagonal(apart, 0)
+
     def exponential(m):
-        g, term, k, far = np.eye(n), np.eye(n), 0, True
-        while far or (term > 2.0 ** -56 * g).any():
+        """e^m, the element p, q times d!, d the steps between them in a: 1 / 169! is no number of double precision."""
+        g, walks, share, k, far = np.eye(n), np.eye(n), np.eye(n), 0, True
+        while far or (walks * share > 2.0 ** -56 * g).any():
             k += 1
-            term = term @ m / k
-            term[term < 1e-290] = 0.0        # subnormal numbers are slow; a first term is at least 1 / 149!, 3e-261
-            far = bool(((term > 0) & (g == 0)).any())      # no pair first joined by k steps: none by more
-            g += term
+            walks = walks @ m
+            if walks.max() > 1e290:
+                return None
+            if m is a:
+                apart[(walks > 0) & (apart == n)] = k
+            share = np.where(apart == k, 1.0, share / k)
+            far = bool(((walks > 0) & (g == 0)).any())     # no pair first joined by k steps: none by more
+            g += walks * share
         return g
     g = exponential(a)
+    if g is None:
+        return None
     out = []
     for r in range(n):
         m = a.copy()
@@ -2086,19 +2331,20 @@ def division_into_three(c) -> bool:
 @cause
 def equal_votes(c) -> bool:
     """Both lists are runs of VoteRank: each node elected has the largest score of its round, or one within
-    rounding of it, and the list stops where no score is left (a tie taken the other way may end it sooner)."""
-    return _votes(c, c.t, False) and _votes(c, c.o, False)
+    rounding of it, and the list stops where no score is left (a tie taken the other way may end it sooner). The other
+    side's takes the first node of a tie."""
+    return _votes(c, c.t, False) and _votes(c, c.o, False, True)
 
 
 @cause
 def votes_of_rounding(c) -> bool:
     """The other side's list is a run of VoteRank, the tool's is one that goes on past the round where no score is
     left, electing nodes whose votes are what rounding leaves of a voting ability of 0 (F261)."""
-    return _votes(c, c.t, True) and not _votes(c, c.t, False) and _votes(c, c.o, False)
+    return _votes(c, c.t, True) and not _votes(c, c.t, False) and _votes(c, c.o, False, True)
 
 
-def _votes(c, rows, dust) -> bool:
-    """`dust`: past the round where every score is 0, a pick may be one with the largest score in the abilities as
+def _votes(c, rows, dust, first=False) -> bool:
+    """`first`: each pick is the first node with the largest score, as the entry breaks a tie. `dust`: past the round where every score is 0, a pick may be one with the largest score in the abilities as
     double precision has them: a vote less 1 / <k> for every elected node that reaches it, 1 - 1/3 - 1/3 - 1/3 =
     1.1e-16 (each ability is a run of equal subtractions, the same in any order), and the list then stops where these
     are 0 too."""
@@ -2128,6 +2374,8 @@ def _votes(c, rows, dust) -> bool:
         elif pick is None:
             return top <= Fraction(1, 10 ** 12) and not (past and scores(kept, 0.0)[1])
         elif score[pick] < top - Fraction(1, 10 ** 12) or top == 0:
+            return False
+        elif first and pick != min(v for v in range(c.n) if v not in done and score[v] == top):
             return False
         done.add(pick)
         able[pick], kept[pick] = Fraction(0), 0.0
@@ -2409,7 +2657,7 @@ def own_likelihood(c) -> bool:
     log-likelihood must be those of the model at the parameter it reports, and inside [-1, 1] its likelihood
     no higher than the other side's, which must be those of the model at a parameter within [-1, 1]."""
     return len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3 and any(
-        _profile(c, c.t, m, 2e-2) and _profile(c, c.o, m, 2e-2) and abs(c.o[1][0]) <= 1 + 1e-9 and (
+        _profile(c, c.t, m, 1e-9) and _profile(c, c.o, m, 1e-9) and abs(c.o[1][0]) <= 1 + 1e-9 and (
             abs(c.t[1][0]) > 1 or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])) for m in ("lag", "error"))
 
 
@@ -2640,7 +2888,7 @@ def _communicability(n, edges):
 @cause
 def zero_ties_not_communicating(c) -> bool:
     """Communicability betweenness: the tool's is that of the network without its edges (loops too) of weight 0,
-    the other side's that of all of them (to six digits). Where the lost edges part two nodes, the tool divides 0 by
+    the other side's that of all of them. Where the lost edges part two nodes, the tool divides 0 by
     0 for them: nan at every node but the two themselves."""
     left = [e[:2] for e in c.edges if e[2] != 0]
     if len(left) == len(c.edges) or len(c.t) != c.n or len(c.o) != c.n:
@@ -2648,9 +2896,9 @@ def zero_ties_not_communicating(c) -> bool:
     apart = [set(range(c.n)) - {v} - set(r) for v, r in enumerate(Case(c.n, [(*e, 1) for e in left], False, [], []).reach(left))]
     # nan at r: two nodes other than r that no walk joins
     lost = [any(p != r and apart[p] - {r} for p in range(c.n)) for r in range(c.n)]
-    return all(x != x if gone else abs(x - y) <= 1e-6
+    return all(x != x if gone else abs(x - y) <= 1e-9
                for x, y, gone in zip(c.flat(c.t), _communicability(c.n, left), lost)) and \
-        all(abs(x - y) <= 1e-6 for x, y in zip(c.flat(c.o), _communicability(c.n, [e[:2] for e in c.edges])))
+        all(abs(x - y) <= 1e-9 for x, y in zip(c.flat(c.o), _communicability(c.n, [e[:2] for e in c.edges])))
 
 
 @per_graph
@@ -2762,7 +3010,7 @@ def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w)
                 adj[v].append((u, length(w) if w else math.inf, i))
     nodes, on = [0.0] * c.n, [0.0] * len(c.edges)
     for s in range(c.n):
-        dist, paths, pred, settled, heap = {s: 0.0}, {s: 1.0}, {s: []}, [], [(0.0, 0, s)]
+        dist, paths, pred, settled, heap = {s: 0}, {s: 1.0}, {s: []}, [], [(0, 0, s)]
         done = set()
         while heap:
             d, _first, v = heapq.heappop(heap)
@@ -3012,13 +3260,13 @@ def infinite_length_tally(edges):
     largest value _infinite_lengths reaches over twelve orders of settling the nodes at infinite distance (four
     above 400 nodes). That order, which the graph does not fix, decides the value, and no number of the graph bounds
     it: on 1,344 random networks python-igraph's largest value was up to 27 times the number of pairs, and at most
-    1.6 times this (`within` allows twice)."""
+    1.6 times that largest value; twice it is allowed."""
     def bound(n: int, directed: bool, ties) -> float:
         if not any(w == 0 for _u, _v, w in ties):
             return 0.0
         c = Case(n, list(ties), directed, [], [])
-        return max((x for k in range(12 if n <= 400 else 4) for x in _infinite_lengths(c, edges, 1e-10, True, k)),
-                   default=0.0)
+        return 2 * max((x for k in range(12 if n <= 400 else 4) for x in _infinite_lengths(c, edges, 1e-10, True, k)),
+                       default=0.0)
     return bound
 
 
@@ -3118,13 +3366,13 @@ def _information(c, nodes, isolates=True):
 def information_of_part(c) -> bool:
     """Ties of weight 0 alone join nodes. If the nodes with other ties hang together, sna's value divides by the
     number of all nodes, the definition's by theirs; if not, the matrix is singular: the definition has no value,
-    and sna and NetworkX (which has none but this) give its rounding, less than 1e-6."""
+    and sna and NetworkX (which has none but this) give its rounding, less than 1e-9."""
     if not zero_tie_joins(c):
         return False
     tied = [e for e in c.ties if e[2] != 0]
     held = {x for u, v, _w in tied for x in (u, v)}
     whole = not held or len(c.reach(tied, False)[min(held)]) == len(held)
-    nothing = lambda rows: all(abs(x) <= 1e-6 for x in c.flat(rows))  # noqa: E731
+    nothing = lambda rows: all(abs(x) <= 1e-9 for x in c.flat(rows))  # noqa: E731
 
     def right(rows):
         x = c.flat(rows)
@@ -3139,7 +3387,7 @@ def information_of_part(c) -> bool:
 
 
 def _is_near(a, b) -> bool:
-    return len(a) == len(b) and all(abs(x - y) <= 1e-6 * max(1.0, abs(y)) for x, y in zip(a, b))
+    return len(a) == len(b) and all(abs(x - y) <= 1e-10 * max(1.0, abs(y)) for x, y in zip(a, b))
 
 
 def _digest(groups) -> list[float]:
@@ -3292,7 +3540,7 @@ def _arborescence(n, arcs):
 
 
 def _shifted_arborescence(c, heaviest: bool):
-    """(least, most, room for the sum's rounding) of the weight that NetworkX's minimum_ or maximum_spanning_arborescence can return (F270): each weight w is
+    """(least, most, room for the rounding of the sum over the arcs chosen) of the weight that NetworkX's minimum_ or maximum_spanning_arborescence can return (F270): each weight w is
     replaced by 2 max - min + 1 - w, or w - 2 min + max + 1, in double precision, the arborescence that is best under
     those is taken, and its arcs get their weights back by the opposite steps, rounded again. Where several are
     equally good under the shifted weights, the least and the most of theirs. None where there is no arborescence."""
@@ -3311,14 +3559,13 @@ def _shifted_arborescence(c, heaviest: bool):
     # every sum of shifted weights is a multiple of `grid`; the weights given back are told apart below it
     grid = Fraction(1, max(Fraction(m).denominator for *_e, m in moved))
     small, ends = grid / (4 * (1 + sum(abs(Fraction(r)) for r in back))), []
-    for sign in (1, -1):
-        x = _arborescence(c.n, [(u, v, sign * small * Fraction(r) - Fraction(m)) for (u, v, m), r in zip(moved, back)])
+    for sign, part in ((1, Fraction), (-1, Fraction), (-1, lambda r: abs(Fraction(r)))):
+        x = _arborescence(c.n, [(u, v, sign * small * part(r) - Fraction(m)) for (u, v, m), r in zip(moved, back)])
         if x is None:
             return None
         ends.append(float((x - round(x / grid) * grid) / (sign * small)))
-    # the tool adds up to 2 n weights in double precision: 2 n u of the sum of their sizes
-    size = max(map(abs, ends)) + 2 * c.n * max(0.0, -min(back))
-    return ends[0], ends[1], 4 * c.n * 2.0 ** -53 * size
+    # the tool adds the weights of the arcs it chose in double precision: n u of the sum of their sizes, at most the last end
+    return ends[0], ends[1], c.n * 2.0 ** -53 * ends[2]
 
 
 def _of_shifted(c, heaviest: bool) -> bool:
@@ -3803,6 +4050,24 @@ def lost_ties(c) -> bool:
     return _lost_ties(c.n, c.directed, tuple(c.edges))
 
 
+@per_graph
+def _strength_shares(c, edges) -> list[float]:
+    """Betweenness of the nodes or the edges on lengths 1 / w in rational numbers, a tie of weight 0 absent."""
+    return _infinite_lengths(c, edges, 0, False, 0, lambda w: 1 / Fraction(w))
+
+
+@cause
+def other_is_strength_betweenness(c) -> bool:
+    """The other side is betweenness on the lengths 1 / w, whose ties are found in rational numbers."""
+    return _other_is(c, _strength_shares(c, False))
+
+
+@cause
+def other_is_strength_edge_betweenness(c) -> bool:
+    """As other_is_strength_betweenness, of the edges."""
+    return _other_is(c, _strength_shares(c, True))
+
+
 @cause
 def subset_value_missing(c) -> bool:
     """An arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set and the
@@ -3825,9 +4090,9 @@ def period_iterate(c) -> bool:
     for u, v, _w in c.ties:
         a[u, v] = 1.0
     t, o = (np.array([r[0] for r in s]) for s in (c.t, c.o))
-    if not (np.isfinite(t).all() and np.isfinite(o).all()) or o.min() < -1e-9 or abs(np.linalg.norm(o) - 1) > 1e-6:
+    if not (np.isfinite(t).all() and np.isfinite(o).all()) or o.min() < -1e-9 or abs(np.linalg.norm(o) - 1) > 1e-9:
         return False
-    if np.abs(a @ o - (o @ a @ o) * o).max() > 1e-6 * max(1.0, a.sum(axis=1).max()):
+    if np.abs(a @ o - (o @ a @ o) * o).max() > 1e-9 * max(1.0, a.sum(axis=1).max()):
         return False
     power, x, k = a, np.ones(c.n), 99_999          # A^k by squaring, scaled as it goes
     while k:
@@ -3840,7 +4105,7 @@ def period_iterate(c) -> bool:
         power = power @ power
         power /= max(power.max(), 1e-300)
     x = a @ x
-    return bool(np.abs(x / np.linalg.norm(x) - t).max() <= 1e-6)
+    return bool(np.abs(x / np.linalg.norm(x) - t).max() <= 1e-9)
 
 
 # ------------------------------------------------------------ Boost, JGraphT, Gephi, python-igraph
@@ -4348,63 +4613,71 @@ def gap_below_the_points(c) -> bool:
 
 # ------------------------------------------------------------ bounds computed from the graph
 
-def _leak_bounds(n, edges):
-    """(labels of the components, [the bound for a node of each], the component of the largest eigenvalue) of communicability from one eigendecomposition of the
-    whole matrix in double precision. The symmetric eigensolver is exact for A + E, ||E||_2 <= n u ||A||_2, so a unit
-    eigenvector of eigenvalue w of one component has at most sin(t) <= min(1, 2 n u ||A||_2 / |w - m|) of its length on a
-    component whose nearest eigenvalue is m (Davis and Kahan 1970), and an element of e^A between two nodes of that
-    component gains at most |e^w - e^m| sin(t)^2 from it, besides what rounding leaves of its own part."""
+@per_graph
+def _spectra(c) -> list:
+    """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights."""
     import numpy as np
-    a = np.zeros((n, n))
-    for u, v, _w in edges:
-        if u != v:
-            a[u, v] = a[v, u] = 1.0
-    lab, spectra = [-1] * n, []
-    for s in range(n):
-        if lab[s] < 0:
-            lab[s], todo, part = len(spectra), [s], [s]
-            while todo:
-                for x in np.nonzero(a[todo.pop()])[0]:
-                    if lab[x] < 0:
-                        lab[x] = lab[s]
-                        todo.append(x)
-                        part.append(x)
-            spectra.append(np.linalg.eigvalsh(a[np.ix_(part, part)]))
-    e = 2 * n * 2.0 ** -53 * max(1.0, max((abs(x).max() for x in spectra), default=0.0))
+    a = np.minimum(_matrix(c, False, False), 1.0)
+    np.fill_diagonal(a, 0.0)
     out = []
-    for i, own in enumerate(spectra):
-        far = 0.0
-        for j, w in enumerate(spectra):
-            if j != i:
-                gap = np.abs(w[:, None] - own[None, :])
-                near = own[gap.argmin(axis=1)]
-                gap = gap.min(axis=1)
-                sin = np.where(gap > e, e / np.maximum(gap, e), 1.0)
-                far += float((np.abs(np.exp(w) - np.exp(near)) * sin ** 2).sum())
-        out.append(far + e * math.exp(min(700.0, own.max())))
-    return lab, out, max(range(len(spectra)), key=lambda i: spectra[i].max(), default=0)
+    for part in sorted({tuple(sorted(r)) for r in c.reach(c.edges, False)}):
+        out.append((list(part), *np.linalg.eigh(a[np.ix_(part, part)])))
+    return out
+
+
+def _leaks(c, rows, i: int) -> bool:
+    """Whether `rows` are e^A between the nodes of component i, but for what one eigendecomposition V e^W V' of the whole
+    matrix mixes in of the other components, and for its own rounding. The eigenvector k of another component, of eigenvalue
+    w, has some x_k in place of 0 on this one, which adds e^w x_k x_k'. The same x_k stands in the elements between the two
+    components, e^w x_k v_k' with v_k the eigenvector itself, where it can be read off, so the sum of e^w x_k x_k' is
+    computed from the elements the side itself gives there, for the eigenvalues within 5 of the largest. A side without
+    a leak has 0 there, and the sum is 0.
+
+    The symmetric eigensolver is exact for A + E, and the length of x_k is at most sin = d / |w - m|, m the nearest eigenvalue
+    of the component and d = 2 sqrt(n) u ||A||_2 (Davis and Kahan 1970; ||E||_2 of a rounding whose elements are not of one
+    sign: on 2,356 components beside a larger one it was at most 0.28 of that). An x_k beyond it is no rounding. The
+    other eigenvalues may add |e^w - e^m| sin^2 each, and the component's own part is right to d times its e^m."""
+    import numpy as np
+    t, parts = np.array(rows, dtype=float), _spectra(c)
+    if t.shape != (c.n, c.n) or not np.isfinite(t).all():
+        return False
+    here, own, vectors = parts[i]
+    norm = max(1.0, *(float(np.abs(w).max()) for _p, w, _v in parts))
+    d = 2 * math.sqrt(c.n) * 2.0 ** -53 * norm
+    if own.max() > 700 or norm > 700:
+        return False
+    left, room = t[np.ix_(here, here)] - (vectors * np.exp(own)) @ vectors.T, d * math.exp(own.max())
+    top = max(float(w.max()) for _p, w, _v in parts)
+    for j, (there, w, v) in enumerate(parts):
+        for k in range(len(w)) if j != i else ():
+            m = own[np.abs(own - w[k]).argmin()]
+            sin = min(1.0, d / max(abs(w[k] - m), d))
+            if w[k] > max(top - 5, own.max() + 1):
+                x = [t[np.ix_(here, there)] @ v[:, k], t[np.ix_(there, here)].T @ v[:, k]]
+                if max(np.linalg.norm(y) for y in x) > sin * math.exp(w[k]):
+                    return False
+                left -= np.outer(*x) / math.exp(w[k])
+            else:
+                room += abs(math.exp(w[k]) - math.exp(m)) * sin ** 2
+    return bool((np.abs(left) <= room).all())
 
 
 @cause
 def communicability_leaks(c) -> bool:
-    """The other side is e^A, and the tool differs from it only between two nodes of one component that is not the one with
-    the largest eigenvalue, by no more than an eigendecomposition of the whole matrix leaves there (_leak_bounds)."""
+    """Both sides are e^A within every component but the one with the largest eigenvalue, each but for the leak it shows itself in the elements
+    between the components (_leaks), and the two agree within that one."""
     import numpy as np
     if len(c.t) != c.n or len(c.o) != c.n or any(len(r) != c.n for r in c.t + c.o):
         return False
-    a = np.minimum(_matrix(c, False, False), 1.0)
-    lab, most, lead = _leak_bounds(c.n, c.edges)
-    t, o = np.array(c.t), np.array(c.o)
-    if not (np.isfinite(t).all() and np.isfinite(o).all()):
-        return False
-    for i in range(max(lab) + 1):
-        at = np.ix_(*[[x for x in range(c.n) if lab[x] == i]] * 2)
-        far = np.abs(t[at] - o[at]) > c.abs + c.rel * np.maximum(np.abs(t[at]), np.abs(o[at]))
-        if far.any():
-            w, v = np.linalg.eigh(a[at])
-            right = (v * np.exp(w)) @ v.T
-            if i == lead or (np.abs(t[at] - right) > most[i]).any() or (np.abs(o[at] - right) > 1e-9 * right.max()).any():
+    parts = _spectra(c)
+    lead = max(range(len(parts)), key=lambda i: parts[i][1].max(), default=0)
+    for i, (part, _w, _v) in enumerate(parts):
+        if i == lead:
+            t, o = (np.array(x, dtype=float)[np.ix_(part, part)] for x in (c.t, c.o))
+            if not (np.abs(t - o) <= c.abs + c.rel * np.maximum(np.abs(t), np.abs(o))).all():
                 return False
+        elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
+            return False
     return True
 
 
@@ -4456,14 +4729,15 @@ def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int,
 def _digits_lost(kind, fn):
     """The conditioned bound `kind` (fuzz/compare.py) without its cap, where the cap refuses it: the largest element.
     0 where the graph is well enough conditioned for the comparison itself to allow the rounding, or too badly for
-    any bound."""
-    def bound(n: int, directed: bool, edges) -> float:
+    any bound. `whole`: the same whether the comparison allows it or not, for the other side of a pair."""
+    def bound(n: int, directed: bool, edges, whole=False) -> float:
         from fuzz import compare
         params = {"fn": fn, "weighted": True}
-        if compare.conditioned_bound(kind, n, edges, directed, params) is not None:
+        if not whole and compare.conditioned_bound(kind, n, edges, directed, params) is not None:
             return 0.0
         b = compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf)
         return max((float(x) for r in b or [] for x in (r if isinstance(r, tuple) else (r,))), default=0.0)
+    bound.whole = lambda *graph: bound(*graph, whole=True)
     return bound
 
 
@@ -4506,9 +4780,9 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
 
 
 def paths_listed_again(n: int, directed: bool, edges) -> float:
-    """Half the most entries NetworkX's all_shortest_paths repeats for a node (`within` allows twice the bound)."""
+    """The most entries NetworkX's all_shortest_paths repeats for a node."""
     listed = _paths_listed(n, directed, tuple((int(u), int(v), float(w)) for u, v, w in edges))
-    return max((entries - paths for paths, entries in listed or []), default=0) / 2
+    return float(max((entries - paths for paths, entries in listed or []), default=0))
 
 
 def howard_slack(n: int, directed: bool, edges) -> float:
@@ -4596,26 +4870,26 @@ def shifted_weight_digits(n: int, directed: bool, edges) -> float:
 
 
 def tied_division_spread(n: int, directed: bool, edges) -> float:
-    """Half the distance between the largest and the least modularity that runs of Girvan and Newman's division end at, by
+    """The distance between the largest and the least modularity that runs of Girvan and Newman's division end at, by
     which of the edges that tie is removed (_divisions); 0, no bound, where the runs are too many to follow."""
     runs = _divisions(n, tuple(sorted({(min(u, v), max(u, v)) for u, v, _w in edges if u != v})), 0)
     best = [q for q, _p in runs or ()]
-    return float(max(best) - min(best)) / 2 * (1 + 1e-9) if best else 0.0
+    return float(max(best) - min(best)) * (1 + 1e-9) if best else 0.0
 
 
 def group_number_span(n: int, directed: bool, edges) -> float:
-    """Half the most by which the numbers of groups of two divisions of n nodes can differ, n - 1 (their qualities differ
+    """The most by which the numbers of groups of two divisions of n nodes can differ, n - 1 (their qualities differ
     by less than 1.5). It says no more than that: for a key whose cause judges every row of both samples."""
-    return max(n - 1, 2) / 2
+    return float(max(n - 1, 2))
 
 
 def zero_length_paths(n: int, directed: bool, edges) -> float:
-    """How far Brandes's count with lengths 0 lies from the share of the listed paths (zero_length_edges_both_ways),
-    halved (`within` allows twice the bound); 0 where the paths are too many to list."""
+    """How far Brandes's count with lengths 0 lies from the share of the listed paths (zero_length_edges_both_ways);
+    0 where the paths are too many to list."""
     c = Case(n, edges, directed, [], [])
     listed = _on_simple_paths(c)
     far = [abs(x - y) for x, y in zip(_path_betweenness(c, True, True), listed or [])]
-    return (1 + 1e-9) * max(far, default=0.0) / 2
+    return (1 + 1e-9) * max(far, default=0.0)
 
 
 def trophic_digits(n: int, directed: bool, edges) -> float:
@@ -4748,7 +5022,7 @@ def _katz_digits(fraction):
 
 
 def leading_parts_spread(n: int, directed: bool, edges) -> float:
-    """Half of how far two leading eigenvectors of a network read undirected can lie apart when both have a largest element
+    """How far two leading eigenvectors of a network read undirected can lie apart when both have a largest element
     of 1, one has nothing below 0 and the other no sum below 0. x = sum of w_j p_j over the parts that share the
     eigenvalue (_leading_parts), w_j <= 1, and sum of w_j s_j >= 0 with s_j the sum of p_j: w_j is at least minus the
     other parts' sums over its own. 0 where one part has the eigenvalue alone."""
@@ -4756,14 +5030,14 @@ def leading_parts_spread(n: int, directed: bool, edges) -> float:
     if len(parts) < 2:
         return 0.0
     sums = [float(x.sum()) for x in parts]
-    return max(1 + (sum(sums) - s) / s for s in sums) / 2
+    return max(1 + (sum(sums) - s) / s for s in sums)
 
 
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 def degree_span(n: int, directed: bool, edges) -> float:
-    """Half the span of the degrees, one of which every cut-off is (`within` allows twice the bound)."""
+    """The span of the degrees, one of which every cut-off is."""
     values = _degrees(Case(n, edges, directed, [], []))
-    return (values[-1] - values[0]) / 2 if values else 0.0
+    return float(values[-1] - values[0]) if values else 0.0
 
 
 DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top, "paths_listed_again": paths_listed_again,
@@ -4795,9 +5069,19 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "second_order_digits": _digits_lost("second_order", "cx_second_order")}
 
 
+WHOLE = ":whole"             # after a name of DERIVED: the bound also where the comparison itself allows for the rounding
+
+
 @lru_cache(maxsize=256)
 def _derived(name: str, n: int, directed: bool, edges: tuple) -> float:
-    return DERIVED[name](n, directed, edges)
+    whole = name.endswith(WHOLE)
+    f = DERIVED[name.removesuffix(WHOLE)]
+    return (getattr(f, "whole", f) if whole else f)(n, directed, edges)
+
+
+# the bounds that say how far the two values can lie apart, not how far one of them lies from the right one
+APART = ("degree_span", "leading_parts_spread", "tied_division_spread", "group_number_span", "infinite_length_tally",
+         "infinite_length_tally_edges")
 
 
 def derived(name: str, n: int, edges, directed: bool) -> float:
@@ -4923,7 +5207,7 @@ def group_updated_twice(c) -> bool:
     member on the group, can be another. The tool's number is the one computed here, rounded to two decimals."""
     t, o = c.flat(c.t), c.flat(c.o)
     k = len(o) - 1
-    if not c.directed or k < 1 or c.n < k + 2 or len(t) != k + 1:
+    if not c.directed or k < 1 or c.n < k + 2 or len(t) != k + 1 or not all(x in range(c.n) for x in t[1:] + o[1:]):
         return False
     div = (c.n - k) * (c.n - k - 1)
     named, true = _greedy_by_networkx(c, k, [int(v) for v in t[1:]]), _greedy(c, k)

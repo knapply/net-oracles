@@ -82,6 +82,20 @@ class SamplingCatalog(unittest.TestCase):
             seen += 1
         self.assertGreaterEqual(seen, 30)
 
+    def test_every_committed_reference_has_the_one_total(self):
+        """What verify.load_totals claims, on every committed reference: the sampled and the exact sides of a
+        cell have the same sum. An entry left out of the list has cells where they differ, or one side only."""
+        totals, seen = verify.load_totals(), 0
+        for e in sorted(totals):
+            self.assertEqual(self.man[e].get("compare", "values"), "values")
+            for fx in sorted(os.listdir(os.path.join(GOLDEN, "definition"))):
+                refs = [golden(src, fx, e) for src in self.man[e]["oracles"]]
+                refs = [r for r in refs if r]
+                for r in refs[1:]:
+                    self.assertEqual(verify.other_total(r, refs[0]), "", f"{e} on {fx}")
+                    seen += 1
+        self.assertGreater(seen, 300)
+
     def test_derivation(self):
         d = verify.derived_tolerance
         self.assertEqual(d({"draws": 20000, "reference": 0, "z": 5.0}), 0.018)

@@ -425,6 +425,20 @@ class Within(unittest.TestCase):
                     triage.load_known(Path(tmp))
 
 
+class ExactSide(unittest.TestCase):
+    """An exact side of a sampled entry counts with its precision, not with the room of a candidate's draws."""
+
+    def test_the_tolerance_of_a_pair(self):
+        spec, exact = {"tolerance": {"rel": 0, "abs": 0.018}}, {"precision": {"rel": 1e-10, "abs": 1e-12}}
+        estimate = {"tolerance": {"rel": 0, "abs": 0.025}}
+        self.assertEqual(triage.pair_tolerance(spec, {}, estimate), (0.0, 0.05))
+        for pair in ((exact, estimate), (estimate, exact)):
+            rel, abs_ = triage.pair_tolerance(spec, *pair)
+            self.assertAlmostEqual(abs_, 0.025, places=11)
+            self.assertEqual(rel, 1e-10)
+        self.assertEqual(triage.pair_tolerance(spec, exact, exact), (2e-10, 2e-12))      # an error of 1e-6 is seen
+
+
 class AbsentDefinition(unittest.TestCase):
     """The plant of a new bug of y on an entry whose known key blames x: the definition did not run."""
     BARE = {k: v for k, v in KEY.items() if k != "alone"}
@@ -741,11 +755,12 @@ class Cause(unittest.TestCase):
     def test_the_betweenness_of_a_graph_that_loses_a_tie_is_known(self):
         case = ROOT / "fuzz" / "cases" / "betweenness_weighted_strength--networkx--a9fc0937"
         edges = triage.weighted_edges((case / "edges.csv").read_text())
-        right = [100.0] * 140
-        read = [101.0] + right[1:]
-        for value, status in ((read, "known"), ([102.0] + right[1:], "unknown")):      # as the reading, and not
+        right = causes._strength_shares(causes.Case(140, edges, False, [], []), False)
+        read, moved = [right[0] + 1] + right[1:], [right[0] + 2] + right[1:]
+        # as the reading, and not; the other side by 1e-6 of itself wrong, and beside a tool's right one
+        for value, own, status in ((read, right, "known"), (moved, right, "unknown"), (read, [x * (1 + 1e-6) for x in right], "unknown")):
             st = committed("betweenness_weighted_strength",
-                           {"definition": right, "igraph": right, "networkx": value}, edges, 140,
+                           {"definition": own, "igraph": own, "networkx": value}, edges, 140,
                            {"betweenness_weighted_strength_as_networkx": {"definition": read}})
             self.assertEqual(set(st.values()), {status}, st)
 
@@ -772,8 +787,17 @@ class Cause(unittest.TestCase):
 
     def test_snas_last_iterate_is_known_and_no_other_vector(self):
         name = "eigenvector_sna--sna--5f8df88d"
-        perron = [0.585786437626905, 0.643594252905583, 0.266585470839345, 0.414213562373095]
-        last = [0.611809875, 0.611809875, 0.253419947, 0.432614921]
+        # A = 0 -> 1, 2; 1 -> 0, 3; 2 -> 3; 3 -> 1, of root r = 1.5538
+        a = np.zeros((4, 4))
+        for u, v in ((1, 3), (0, 2), (1, 0), (0, 1), (3, 1), (2, 3)):
+            a[u, v] = 1
+        w, x = np.linalg.eig(a)
+        x = abs(x[:, w.real.argmax()].real)
+        perron, x = (x / np.linalg.norm(x)).tolist(), np.ones(4)
+        for _ in range(100_000):
+            x = a @ x
+            x /= np.linalg.norm(x)
+        last = x.tolist()
         for tool, right, want in ((last, perron, "known"), ([0.5] * 4, perron, "unknown"),
                                   (perron[::-1], perron, "unknown"), (last, [0.5] * 4, "unknown")):
             with self.subTest(tool=tool, right=right):
@@ -1104,7 +1128,9 @@ class Cause(unittest.TestCase):
                 st = committed("cx_cbc", {"definition": [0.24002187524565347] * 12, tool: [wrong] * 12}, ring(12), 12)
                 self.assertEqual(set(st.values()), {"unknown"}, (tool, wrong))
             for wild in (-15.4, NAN):
-                st = committed("cx_cbc", {"definition": [0.24778108881921526] * 106, tool: [wild] * 106}, ring(106), 106)
+                right = causes._communicability_betweenness(causes.Case(106, ring(106), False, [], []))
+                self.assertAlmostEqual(right[0], 0.24778108881921526, 13)
+                st = committed("cx_cbc", {"definition": right, tool: [wild] * 106}, ring(106), 106)
                 self.assertEqual(set(st.values()), {"known"}, (tool, wild))
         # NetworkX measured 9.1e-14 and 1.2e-9 from the exact value
         self.assertTrue(9.1e-14 < triage.cmod.communicability_rounding(20, False, ring(20)) < 1e-7)
@@ -1195,12 +1221,15 @@ class AsDeclared(unittest.TestCase):
             res = triage.triage(root, manifest, {})
         return {(r["a"], r["b"]): (r["outcome"], r["status"], r["detail"]) for r in res["rows"]}
 
+    WITNESS = {"y": {"call": "-"}}      # a third side, undeclared, that says what the definition says
+
     def test_without_an_expect_any_difference_is_documented(self):
-        self.assertEqual(self.status([5.0, 2.0])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([5.0, 2.0], None, self.WITNESS, (1.0, 2.0))[("definition", "x")][0], "documented")
 
     def test_the_declared_difference_is_documented(self):
         self.assertEqual(self.status([2.0, 4.0], [{"scale": 2}])[("definition", "x")][0], "documented")
-        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0],
+                         "documented")
 
     def test_planted_wrong_value_under_the_tag_is_not_documented(self):
         oc, st, detail = self.status([2.0, 4.5], [{"scale": 2}])[("definition", "x")]
@@ -1209,13 +1238,13 @@ class AsDeclared(unittest.TestCase):
 
     def test_a_marker_in_place_of_a_list(self):
         """`instead`: the tool's -1 where the definition gives a list, and no other output."""
-        self.assertEqual(self.status([-1.0], [{"instead": [-1]}])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([-1.0], [{"instead": [-1]}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0], "documented")
         for wrong in ([1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 2.0, -1.0]):
             self.assertEqual(self.status(wrong, [{"instead": [-1]}])[("definition", "x")][0], "differs", wrong)
 
     def test_same_as_reads_the_named_oracle_on_the_graph(self):
         y = {"y": {"call": "-", "differs_when": ["weighted"]}}
-        self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "other_unjudged")
         self.assertEqual(self.status([8.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "differs")
 
     def test_same_as_with_another_number_of_rows(self):
@@ -1231,11 +1260,70 @@ class AsDeclared(unittest.TestCase):
 
     def test_same_as_holds_for_a_list_of_another_length(self):
         """A node set of another size than the entry's: equal to the named output or not."""
-        for named, want in (([9.0, 2.0, 3.0], "documented"), ([9.0, 2.0, 4.0], "differs"),
+        for named, want in (([9.0, 2.0, 3.0], "other_unjudged"), ([9.0, 2.0, 4.0], "differs"),
                             ([9.0, 2.0], "differs")):
             y = {"y": {"call": "-", "differs_when": ["weighted"]}}
             got = self.status([9.0, 2.0, 3.0], [{"same_as": "y"}], y, named)[("definition", "x")][0]
             self.assertEqual(got, want, named)
+
+
+    def test_a_reading_that_is_not_at_hand_is_named_and_documents_nothing(self):
+        """The planted value is wrong by any reading; nobody can say so without the reading, and the outcome says that."""
+        oc, _st, detail = self.status([0.123, 0.123], [{"same_as": "definition/e_as_x"}])[("definition", "x")]
+        self.assertEqual(oc, "untested")
+        self.assertIn("definition/e_as_x", detail)
+        # a form that holds without it, and one that no reading could mend
+        self.assertEqual(self.status([2.0, 4.0], [{"same_as": "definition/e_as_x"}, {"scale": 2}])[("definition", "x")][0], "documented")
+
+    def test_the_other_side_of_a_declared_difference_is_judged(self):
+        """The tool gives its constant whatever the definition says; only a third side can tell a wrong definition."""
+        fill = [{"values": [0]}]
+        for right, third, want in (((1.0, 2.0), None, "other_unjudged"), ((1.0, 2.0), (1.0, 2.0), "documented"),
+                                   ((1.0, 2.0), (1.5, 2.0), "other_unjudged")):
+            got = self.status([0.0, 2.0], fill, self.WITNESS if third else None, third or ())
+            self.assertEqual(got[("definition", "x")][0], want, (right, third))
+            self.assertIn("definition", got[("definition", "x")][2])
+        # where the tool has the definition's value but for its constant, nothing more is open
+        self.assertNotIn(("definition", "x"), self.status([1.0, 2.0], fill))
+        # a form that reads the other side judges it: twice a wrong value is not the tool's
+        self.assertEqual(self.status([2.0, 4.4], [{"scale": 2}])[("definition", "x")][0], "differs")
+
+
+class OneSided(unittest.TestCase):
+    """A pair with a one-sided side is ordered: it is a `bound` only where some answer satisfies both."""
+
+    def outcome(self, a, b, heuristic, rng=(0.0, 9.0), tags=()):
+        spec = {"tolerance": {"rel": 1e-9, "abs": 0}, "oracles": {"definition": {}, "x": heuristic}}
+        return triage.pair_outcome(spec, {}, heuristic, a, b, "g", set(tags), "definition", "x", rng=lambda: rng)[0]
+
+    def test_ordered(self):
+        low = {"compare": "ge"}             # the tool's search: an answer is at least this
+        self.assertEqual(self.outcome([5.0], [4.0], low), "bound")
+        for a, b in (([3.9], [4.0]), ([NAN], [4.0]), ([5.0], [NAN]), ([5.0], [-1.0]), ([99.0], [4.0]), ([5.0, 1.0], [4.0])):
+            self.assertEqual(self.outcome(a, b, low), "differs", (a, b))
+
+    def test_words_never_let_a_value_pass_a_limit(self):
+        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"]}, tags=("loops",)), "differs")
+        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": [4]}]},
+                                      tags=("loops",)), "documented")
+
+
+class DeclaredProperty(unittest.TestCase):
+    """`property`: the check of the runner decides on the tool's own answer, on the graph."""
+
+    def test_a_colouring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "edges.csv").write_text("from,to\n0,1\n1,2\n")
+            meta = {"n": 3, "directed": False, "weighted": False}
+            spec = {"params": {}, "oracles": {}}
+            tool = {"differs_when": ["ties"], "expect": [{"property": "greedy_color_valid"}]}
+            for mine, want in (([0.0, 1.0, 0.0], True), ([0.0, 0.0, 1.0], False)):
+                prove = triage.prover(Path(tmp), meta, {}, {}, {"x": mine}, "values")
+                got = triage.as_declared(spec, ("definition", {}, [1.0, 0.0, 1.0]), ("x", tool, mine), "g", {"ties"}, 0.0, 0.0,
+                                         prove=prove)
+                self.assertIs(got[0], want, got)
+            got = triage.as_declared(spec, ("definition", {}, [1.0, 0.0, 1.0]), ("x", tool, [0.0, 0.0, 1.0]), "g", {"ties"}, 0.0, 0.0)
+            self.assertIsNone(got[0])       # without the graph nothing is decided
 
 
 class WhenAgainstChanged(unittest.TestCase):
