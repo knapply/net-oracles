@@ -334,10 +334,10 @@ gb_stoer_wagner:
         Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
-        no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
+        no tool run here computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
         edge"; no value here), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
-        -1), and no source enumerates the 2^129 bipartitions.
+        -1), and nothing here enumerates the 2^129 bipartitions.
     pyigraph:
       call: "g.mincut_value(capacity = weight) on the multigraph; NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
       undefined_when: [negative_weights]
@@ -345,10 +345,10 @@ gb_stoer_wagner:
         Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
-        no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
+        no tool run here computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
         edge"; no value here), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
-        -1), and no source enumerates the 2^129 bipartitions.
+        -1), and nothing here enumerates the 2^129 bipartitions.
 
 gb_d_separated:
   non_numbers: [NA]
@@ -442,7 +442,7 @@ gb_dedensify:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "number of compressor nodes of Maccioni and Abadi (2016) at threshold 2: sets of nodes with the same set h of neighbours of in-degree above the threshold, counted where a compressor saves edges (|h| |set| > |h| + |set|); the threshold on in-degree and the set-by-set grouping are NetworkX's reading of the paper, which gives no count to compare (K3,4: 2)"
+      call: "number of compressor nodes of Maccioni and Abadi (2016) at threshold 2: sets of nodes with the same set h of neighbours of in-degree above the threshold, counted where a compressor saves edges (|h| |set| > |h| + |set|); the threshold on in-degree and the set-by-set grouping are NetworkX's reading (K3,4: 2)"
     networkx:
       call: "len(nx.dedensify(M, 2)[1])"
 

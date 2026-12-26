@@ -16,7 +16,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 
 
-*Definition not yet written.* The documentation says it considers all closed walks of even or odd length on the induced neighbourhoods of a vertex and calls the index illustrative; it gives no formula and no reference.
+*Definition not yet written.* The documentation says it considers all closed walks of even or odd length on the induced neighbourhoods of a vertex and calls the index illustrative; no formula was found in the documentation read.
 
 ## Hyperbolic index {#cat_hyperbolic}
 

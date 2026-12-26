@@ -955,7 +955,7 @@
     },
     {
      "case": "directed_unreachable",
-     "definition_gives": "Not covered: the paper treats undirected graphs."
+     "definition_gives": "Not defined here: the formula is written for undirected graphs."
     }
    ],
    "references": [
@@ -5127,7 +5127,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "Each community of \\(v\\) is weighted by its similarity to the other communities of \\(v\\); described in words in the tool's documentation, the exact expression is not stated there."
+     "where": "Each community of \\(v\\) is weighted by its similarity to the other communities of \\(v\\); described in words in the tool's documentation; no exact expression was found in the documentation read."
     }
    ],
    "variants": {
@@ -6177,7 +6177,7 @@
     },
     {
      "case": "weights",
-     "definition_gives": "The paper has none. NetworkX's extension: each edge with probability \\(w/s_{\\max}\\), \\(s_{\\max}\\) the largest strength."
+     "definition_gives": "None in the definition here. NetworkX's extension: each edge with probability \\(w/s_{\\max}\\), \\(s_{\\max}\\) the largest strength."
     },
     {
      "case": "isolates",
@@ -6510,7 +6510,7 @@
   },
   "hyperbolic_index": {
    "status": "name_only",
-   "note": "The documentation says it considers all closed walks of even or odd length on the induced neighbourhoods of a vertex and calls the index illustrative; it gives no formula and no reference."
+   "note": "The documentation says it considers all closed walks of even or odd length on the induced neighbourhoods of a vertex and calls the index illustrative; no formula was found in the documentation read."
   },
   "neighborhood_inclusion": {
    "status": "complete",
@@ -7934,7 +7934,7 @@
     },
     {
      "case": "self_loops",
-     "definition_gives": "A loop is an out-link to itself; the paper does not discuss them."
+     "definition_gives": "A loop is an out-link to itself, a convention of this catalogue."
     },
     {
      "case": "multi_edges",
@@ -8495,7 +8495,7 @@
     "cat_exp_odd_walk": "Odd-length exponential walk sum.",
     "cat_attenuated_walk": "Attenuated walks \\((I-\\alpha A)^{-1}\\).",
     "cat_uptok_walk": "Walks up to length \\(k\\).",
-    "cat_limit_prop_walk": "Limit proportion of walks between pairs; the documentation gives no formula and states that its row sums give the principal eigenvector."
+    "cat_limit_prop_walk": "Limit proportion of walks between pairs; no formula was found in the documentation read, which states that its row sums give the principal eigenvector."
    },
    "edge_cases": [
     {
@@ -8527,7 +8527,7 @@
   },
   "centrality_worlds": {
    "status": "partial",
-   "note": "The papers the comparison names for possible worlds (Potamias et al. 2010) and for the effect of missing ties on centrality (Frantz et al. 2009; Smith and Moody 2013) could not be read here. No paper fixes which ties a given seed draws, so the drawn networks are an input that every source shares: what is compared is the value in each of them, not the drawing.",
+   "note": "The papers the comparison names for possible worlds (Potamias et al. 2010) and for the effect of missing ties on centrality (Frantz et al. 2009; Smith and Moody 2013) could not be read here. Which ties a given seed draws is no part of a definition, so the drawn networks are an input that every source shares: what is compared is the value in each of them, not the drawing.",
    "notation": [
     {
      "symbol": "p",

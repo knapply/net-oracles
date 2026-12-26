@@ -207,7 +207,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -273,7 +273,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node ramsey_R2, clique_removal and the routines built on them take first, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_ramsey_valid checks an answer's sets (a clique, independent sets, a cover by disjoint cliques).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node ramsey_R2, clique_removal and the routines built on them take first, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_ramsey_valid checks an answer's sets (a clique, independent sets, a cover by disjoint cliques).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -355,7 +355,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_random_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_random_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -440,7 +440,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node of least degree is eliminated first among ties, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an answer's decomposition (bags cover every node and edge, a tree with the running intersection property, the width its largest bag less one).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node of least degree is eliminated first among ties, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an answer's decomposition (bags cover every node and edge, a tree with the running intersection property, the width its largest bag less one).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5213,7 +5213,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy (groups.yaml) compares the modularity that the greedy merging reaches (NetworkX, igraph and the definition under a stated tie rule), and nx_modularity_nx checks the modularity of a given partition.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy (groups.yaml) compares the modularity that the greedy merging reaches (NetworkX, igraph and the definition under a stated tie rule), and nx_modularity_nx checks the modularity of a given partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5259,7 +5259,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy_resolution (groups.yaml) compares the modularity that the greedy merging reaches with a resolution (NetworkX and the definition), and nx_modularity_nx checks the modularity of a given partition.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy_resolution (groups.yaml) compares the modularity that the greedy merging reaches with a resolution (NetworkX and the definition), and nx_modularity_nx checks the modularity of a given partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5349,7 +5349,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. label_prop_fixed_point_semisync (communities.yaml) checks, on undirected networks, the share of nodes that hold a dominant label in a candidate's partition.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. label_prop_fixed_point_semisync (communities.yaml) checks, on undirected networks, the share of nodes that hold a dominant label in a candidate's partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5398,7 +5398,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_leiden_seeded_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_leiden_seeded_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5469,7 +5469,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_louvain_seeded_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_louvain_seeded_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5588,7 +5588,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. Rounding adds to it: a merge of gain 0 can look like a gain and is then made (F391).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. Rounding adds to it: a merge of gain 0 can look like a gain and is then made (F391).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5680,7 +5680,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_seeded_labels_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_seeded_labels_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15522,7 +15522,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative weights; with negative weights (senate_month's votes against, -1) the least cut over all bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and no source computes it: NetworkX's stoer_wagner refuses (\"graph has a negative-weighted edge\"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is -1), and no source enumerates the 2^129 bipartitions.",
+  "note": "Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative weights; with negative weights (senate_month's votes against, -1) the least cut over all bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and no tool run here computes it: NetworkX's stoer_wagner refuses (\"graph has a negative-weighted edge\"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is -1), and nothing here enumerates the 2^129 bipartitions.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -20972,7 +20972,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the clique itself (another clique of the same weight). max_weight_clique checks the weight of a candidate's clique and that it is a clique. The renamings keep every node's weight ((7 v) mod 5 - 1).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the clique itself (another clique of the same weight). max_weight_clique checks the weight of a candidate's clique and that it is a clique. The renamings keep every node's weight ((7 v) mod 5 - 1).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -22451,7 +22451,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. nx_eppstein_size checks the size of a candidate's matching and that every pair is an edge matched both ways.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. nx_eppstein_size checks the size of a candidate's matching and that every pair is an edge matched both ways.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -22533,7 +22533,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. hopcroft_karp checks the size of a candidate's matching and that it is a matching.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. hopcroft_karp checks the size of a candidate's matching and that it is a matching.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29592,7 +29592,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which asteroidal triple is found first, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_asteroidal_valid checks whether a triple exists, which does not depend on the order.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which asteroidal triple is found first, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_asteroidal_valid checks whether a triple exists, which does not depend on the order.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29706,7 +29706,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which completion the maximum cardinality search makes, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_chordal judges chordality and treewidth, which do not depend on the order.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which completion the maximum cardinality search makes, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_chordal judges chordality and treewidth, which do not depend on the order.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29747,7 +29747,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is a colouring's classes, not only their numbers. st_coloring_valid checks that a candidate's colourings are proper and, for the last two, equitable.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is a colouring's classes, not only their numbers. st_coloring_valid checks that a candidate's colourings are proper and, for the last two, equitable.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29901,7 +29901,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_embedding_euler checks a candidate's rotation system by Euler's formula.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_embedding_euler checks a candidate's rotation system by Euler's formula.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29971,7 +29971,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which the nodes are inserted, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property holds for every answer here: the procedure is published for tournaments, and of the corpus' directed graphs only pair is one; on the others the answer need not be a Hamiltonian path, and the row is NetworkX's insertion order only. st_hampath_valid checks an answer as a path.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which the nodes are inserted, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property holds for every answer here: the procedure is published for tournaments, and of the corpus' directed graphs only pair is one; on the others the answer need not be a Hamiltonian path, and the row is NetworkX's insertion order only. st_hampath_valid checks an answer as a path.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30033,7 +30033,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which maximum-weight clique tree is returned and the order of its nodes, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_junction_valid checks an answer's junction tree (cliques cover every edge, sepsets are the intersections of their cliques, running intersection).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which maximum-weight clique tree is returned and the order of its nodes, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_junction_valid checks an answer's junction tree (cliques cover every edge, sepsets are the intersections of their cliques, running intersection).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30121,7 +30121,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the factor itself (its set of edges). st_kfactor checks the number of edges of each factor, which every answer shares, and st_kfactor_edges_valid the factors themselves.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the factor itself (its set of edges). st_kfactor checks the number of edges of each factor, which every answer shares, and st_kfactor_edges_valid the factors themselves.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30249,7 +30249,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal matching is returned, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_mwm judges the matchings' weights and sizes, which do not depend on the order, and st_mwm_pairs_valid the matchings themselves.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal matching is returned, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_mwm judges the matchings' weights and sizes, which do not depend on the order, and st_mwm_pairs_valid the matchings themselves.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30472,7 +30472,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's walks are closed walks (a path for the third) that visit every node along edges.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's walks are closed walks (a path for the third) that visit every node along edges.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32460,7 +32460,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level how igraph treats parallel edges and self-loops in the walk was not found",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -32502,7 +32502,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32542,7 +32542,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32586,7 +32586,7 @@
    "ties",
    "weights"
   ],
-  "note": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010) loops and parallel edges as for walktrap; on disconnected networks igraph completes the dendrogram by joining components, which the reference (like the paper) does not",
+  "note": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010) loops and parallel edges as for walktrap; on disconnected networks igraph completes the dendrogram by joining components, which the reference (like the paper) does not",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32666,7 +32666,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14

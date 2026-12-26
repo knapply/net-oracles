@@ -678,7 +678,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
+  "detail": "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
  },
  {
   "entry": "gen_gale_ryser",
@@ -703,7 +703,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
+  "detail": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no other definition of the graph this way is known here What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
  },
  {
   "entry": "gmx_ihara_bass",
@@ -757,7 +757,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows JGraphT's own order or tie rule, which the reference restates",
-  "detail": "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
+  "detail": "the greedy matching is fixed only once equal weights have an order, a choice; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
  },
  {
   "entry": "gt_match_half_bound",
@@ -780,7 +780,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_alpha_small",
@@ -789,7 +789,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_loglik_small",
@@ -798,7 +798,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_tsp_christofides_ratio",
@@ -1272,7 +1272,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading What would corroborate it: a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
+  "detail": "no published measure is known here to be this one: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading What would corroborate it: a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
  },
  {
   "entry": "nxs_colliders_order",
@@ -1389,7 +1389,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-  "detail": "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+  "detail": "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
  },
  {
   "entry": "nxs_greedy_branching_min",
@@ -1398,7 +1398,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-  "detail": "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+  "detail": "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
  },
  {
   "entry": "nxs_johnson_lengths",

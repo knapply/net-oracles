@@ -75,3 +75,16 @@ Between packs a branch may add a network to `harness/fixtures`. `scripts/pins.py
     added = "2026-12-23"
 
 `data/agreement/summary.json` names every such network under `fixtures_not_judged`.
+
+## Networks wanted in the next corpus
+
+A new network needs reference outputs of every tool, so it waits for the next release of the corpus. Each line
+names what the committed networks never show and what would show it.
+
+- A connected, undirected, unweighted simple network with one loop, for `cx_cfb_subset_nx`: the entry's networks
+  have no loop where all its sides answer, so what each side does with one is not compared.
+- A network with exactly one asteroidal triple, for `st_asteroidal` (a spider with three legs of two edges, 7
+  nodes): on the networks of today either there is none or several are right, and only a check of the answer's
+  properties holds it.
+- A planar network whose rotation at each node is forced up to reflection or free of choice (disjoint edges, a
+  cycle), for `pl_embedding` and `st_embedding`: elsewhere several embeddings are right.
