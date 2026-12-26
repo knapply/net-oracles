@@ -52,7 +52,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Information centrality {#information_centrality}
 
-**One source on some networks:** `information_centrality` on 5 of 37.
+**One source on some networks:** `information_centrality` on 6 of 41, `information_centrality_weighted` on 1 of 13.
 
 Measure id: `information_centrality`. Original family: Centrality.
 
@@ -101,7 +101,7 @@ Measure id: `information_centrality`. Original family: Centrality.
 
 ## Current flow closeness {#cx_current_flow_closeness}
 
-**One source on some networks:** `cx_cfc` on 1 of 21.
+**One source on some networks:** `cx_cfc` on 2 of 24, `cx_cfc_weighted` on 1 of 8.
 
 Measure id: `cx_current_flow_closeness`. Original family: Centrality.
 

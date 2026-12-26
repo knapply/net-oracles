@@ -338,7 +338,7 @@ girvan_newman_membership:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the component partition of highest modularity, with the first of equally central edges removed (a choice of this harness)"
+      call: "the component partition of highest modularity, the first where several have it, with the first of equally central edges removed (both choices of this harness)"
       undefined_on: [kite, path10, twomode_weighted, gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
         real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
@@ -352,7 +352,7 @@ girvan_newman_membership:
         on senate_month, above the script's 30,000,000).
 
     networkx:
-      call: "the first partition of highest modularity among the components and the partitions of nx.community.girvan_newman(simple graph)"
+      call: "the first partition of highest modularity, compared as fractions, among the components and the partitions of nx.community.girvan_newman(simple graph)"
       undefined_on: [kite, path10, twomode_weighted, real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         On kite, path10, twomode_weighted and activsg200 the partition is not uniquely defined: at

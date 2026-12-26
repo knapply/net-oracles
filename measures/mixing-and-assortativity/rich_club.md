@@ -46,7 +46,7 @@ How densely the nodes of degree above k are tied to each other, for every k; oft
 
 ## Rich club {#rich_club}
 
-**One source on some networks:** `rich_club_normalized` on 2 of 8.
+**One source on some networks:** `rich_club_normalized` on 3 of 11.
 
 Measure id: `rich_club`. Original family: Generators and rewiring.
 

@@ -41,7 +41,7 @@ Wiener index of the network minus that of the network without the node, for ever
 
 ## Closeness vitality {#dm_closeness_vitality}
 
-**One source on some networks:** `dm_closeness_vitality` on 1 of 37, `dm_closeness_vitality_weighted` on 2 of 11.
+**One source on some networks:** `dm_closeness_vitality` on 1 of 41, `dm_closeness_vitality_weighted` on 2 of 14.
 
 Measure id: `dm_closeness_vitality`. Original family: Paths and distances.
 

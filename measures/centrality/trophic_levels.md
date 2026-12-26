@@ -43,7 +43,7 @@ Position of each node of a directed network in a hierarchy of who feeds on whom:
 
 ## Trophic {#cx_trophic}
 
-**One source on some networks:** `cx_trophic_differences` on 5 of 16, `cx_trophic_incoherence` on 2 of 16, `cx_trophic_incoherence_cannibalism` on 2 of 16.
+**One source on some networks:** `cx_trophic_differences` on 6 of 17, `cx_trophic_incoherence` on 3 of 17, `cx_trophic_incoherence_cannibalism` on 3 of 17.
 
 Measure id: `cx_trophic`. Original family: Centrality.
 

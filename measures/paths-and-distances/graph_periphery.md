@@ -41,7 +41,7 @@ The nodes of largest eccentricity. On a network that is not connected the distan
 
 ## Periphery {#dm_periphery}
 
-**One source on some networks:** `dm_periphery` on 13 of 37, `dm_periphery_weighted` on 2 of 11.
+**One source on some networks:** `dm_periphery` on 15 of 41, `dm_periphery_weighted` on 4 of 14.
 
 Measure id: `dm_periphery`. Original family: Paths and distances.
 

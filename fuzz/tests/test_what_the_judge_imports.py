@@ -136,7 +136,7 @@ parts, square = tuple(1000.0 + v for v in range(5)), (2000.0, 2001.0, 2002.0, 20
 assert causes.holds("cycles_left_out", 3, both, True, [], [(1.0, 2.0)])
 assert causes.holds("blocks_not_maximal", 5, path, False, [parts], [parts, square])
 assert causes.holds("other_is_best_cutoff", 3, [(0, 1, 1.0), (0, 2, 1.0), (2, 0, 1.0)], True, [1.0], [2.0])
-assert causes._voronoi_possible(3, {(0, 1), (1, 0), (1, 2)}, [0, 0, 0], True) in (True, False)
+assert causes._voronoi_possible(causes.Case(3, [(0, 1, 1.0), (1, 0, 1.0), (1, 2, 1.0)], True, [], []), [0, 0, 0], True) in (True, False)
 """
         r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-800:])

@@ -45,9 +45,9 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Random walk generation and sampling {#random_walk_sampling}
 
-**Not established for every form.** `rws_nodes_weighted`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `rws_nodes_weighted`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
-**One source on some networks:** `rws_nodes` on 23 of 37.
+**One source on some networks:** `rws_nodes` on 23 of 41.
 
 Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 

@@ -46,7 +46,7 @@ Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept
 
 **Not established for every form.** `pn_centrality_coupled`, `pn_centrality_signed_coupled`, `pn_centrality_signed_in_coupled`: the reading or the scale is signnet's own, which the reference restates.
 
-**One source on some networks:** `pn_centrality` on 13 of 36, `pn_centrality_signed` on 13 of 36, `pn_centrality_signed_in` on 13 of 16.
+**One source on some networks:** `pn_centrality` on 14 of 40, `pn_centrality_signed` on 14 of 40, `pn_centrality_signed_in` on 14 of 17.
 
 Measure id: `pn_centrality`. Original family: Signed and multilayer.
 

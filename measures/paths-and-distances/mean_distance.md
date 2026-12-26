@@ -48,7 +48,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Mean distance {#mean_distance}
 
-**One source on some networks:** `mean_distance_weighted` on 1 of 11, `mean_distance_weighted_strength` on 1 of 11.
+**One source on some networks:** `mean_distance_weighted` on 1 of 14, `mean_distance_weighted_strength` on 1 of 14.
 
 Measure id: `mean_distance`. Original family: Paths and distances.
 

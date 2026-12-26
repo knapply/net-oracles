@@ -43,7 +43,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 **Not established for every form.** `steiner_bounds_kou`, `steiner_bounds_kou_weighted`, `steiner_bounds_mehlhorn`, `steiner_bounds_mehlhorn_weighted`: only a limit is compared, not a value.
 
-**One source on some networks:** `steiner_kou` on 8 of 17, `steiner_kou_weighted` on 2 of 6, `steiner_mehlhorn` on 11 of 17, `steiner_mehlhorn_weighted` on 3 of 6.
+**One source on some networks:** `steiner_mehlhorn` on 12 of 18, `steiner_mehlhorn_weighted` on 3 of 6.
 
 Measure id: `steiner_tree`. Original family: Traversal, trees and DAGs.
 

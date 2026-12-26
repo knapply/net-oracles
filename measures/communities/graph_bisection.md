@@ -60,7 +60,7 @@ Measure id: `cat_bipartition_greedy_swap@community`. Original family: Generators
 
 ## Kernighan lin {#cnx_kernighan_lin}
 
-**One source on some networks:** `nx_kernighan_lin` on 8 of 12.
+**One source on some networks:** `nx_kernighan_lin` on 2 of 13, `nx_kernighan_lin_valid` on 1 of 23.
 
 Measure id: `cnx_kernighan_lin`. Original family: Communities.
 

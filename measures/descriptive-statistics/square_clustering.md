@@ -44,6 +44,8 @@ Square clustering of every node: the share of possible squares through it that e
 
 ## Square clustering {#square_clustering}
 
+**One source on some networks:** `square_clustering` on 1 of 24.
+
 Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 **Definition.** Square clustering of every node: the share of possible squares through it that exist.

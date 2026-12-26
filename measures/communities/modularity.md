@@ -104,6 +104,8 @@ Measure id: `modularity`. Original family: Communities.
 
 ## Modularity nx {#cnx_modularity_nx}
 
+**One source on some networks:** `nx_modularity_nx` on 2 of 41.
+
 Measure id: `cnx_modularity_nx`. Original family: Communities.
 
 <p><strong>Definition.</strong> \(Q\) of a partition of the graph with the node set read in its natural order, unweighted or with edge weights.</p>

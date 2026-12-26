@@ -40,7 +40,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Ei index {#ei_index}
 
-**One source on some networks:** `ei_index_group` on 35 of 37, `ei_index_group_homophily` on 35 of 37, `ei_index_group_out` on 15 of 16, `ei_index_node` on 11 of 37, `ei_index_node_homophily` on 35 of 37.
+**One source on some networks:** `ei_index_group` on 39 of 41, `ei_index_group_homophily` on 39 of 41, `ei_index_group_out` on 16 of 17, `ei_index_node_homophily` on 39 of 41.
 
 Measure id: `ei_index`. Original family: Mixing and assortativity.
 

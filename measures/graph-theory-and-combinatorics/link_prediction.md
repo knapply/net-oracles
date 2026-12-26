@@ -65,6 +65,8 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Link prediction {#link_prediction}
 
+**One source on some networks:** `lp_jaccard_all` on 3 of 41, `lp_jaccard_non_edges` on 3 of 41.
+
 Measure id: `link_prediction`. Original family: Graph theory and combinatorics.
 
 **Definition.** Link prediction score of each listed pair of nodes: common neighbors, Jaccard, Adamic-Adar and the other neighborhood indices.

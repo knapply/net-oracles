@@ -40,7 +40,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Kfactor {#st_kfactor}
 
-**One source on some networks:** `st_kfactor` on 1 of 36.
+**One source on some networks:** `st_kfactor` on 1 of 40.
 
 Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.
 
@@ -69,8 +69,6 @@ Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Kfactor edges {#st_kfactor_edges}
-
-**One source on some networks:** `st_kfactor_edges` on 5 of 25.
 
 Measure id: `st_kfactor_edges`. Original family: Graph theory and combinatorics.
 

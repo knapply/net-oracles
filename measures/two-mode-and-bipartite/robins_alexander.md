@@ -40,6 +40,8 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Robins alexander {#robins_alexander}
 
+**One source on some networks:** `robins_alexander` on 3 of 24.
+
 Measure id: `robins_alexander`. Original family: Two-mode and bipartite.
 
 <p><strong>Definition.</strong> A single graph-level coefficient; no node version and no parameter.</p>

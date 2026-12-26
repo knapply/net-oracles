@@ -41,7 +41,7 @@ Communicability betweenness of every node: the loss of communicability when the 
 
 ## Communicability betweenness {#cx_communicability_betweenness}
 
-**One source on some networks:** `cx_cbc` on 4 of 21.
+**One source on some networks:** `cx_cbc` on 2 of 24.
 
 Measure id: `cx_communicability_betweenness`. Original family: Centrality.
 

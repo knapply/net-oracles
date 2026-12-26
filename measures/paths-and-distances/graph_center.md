@@ -41,7 +41,7 @@ The nodes of smallest eccentricity. On a network that is not connected the dista
 
 ## Center {#dm_center}
 
-**One source on some networks:** `dm_center` on 13 of 37, `dm_center_weighted` on 2 of 11.
+**One source on some networks:** `dm_center` on 15 of 41, `dm_center_weighted` on 4 of 14.
 
 Measure id: `dm_center`. Original family: Paths and distances.
 

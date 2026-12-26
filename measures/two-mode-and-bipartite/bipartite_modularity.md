@@ -40,6 +40,8 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Bipartite modularity {#bipartite_modularity}
 
+**One source on some networks:** `bipartite_modularity` on 1 of 24.
+
 Measure id: `bipartite_modularity`. Original family: Two-mode and bipartite.
 
 <p><strong>Definition.</strong> The single formula above, evaluated for a given assignment of nodes to communities; nothing is optimized.</p>

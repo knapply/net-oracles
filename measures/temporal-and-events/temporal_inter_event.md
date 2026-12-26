@@ -42,7 +42,7 @@ The times between consecutive events of a node, an event being the start of one 
 
 ## Inter-event times {#temporal_inter_event}
 
-**One source on some networks:** `temporal_inter_event_nodes` on 30 of 37.
+**One source on some networks:** `temporal_inter_event_nodes` on 30 of 41.
 
 Measure id: `temporal_inter_event`. Original family: Temporal and events.
 

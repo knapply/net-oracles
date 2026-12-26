@@ -43,7 +43,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Temporal reach {#temporal_reach}
 
-**One source on some networks:** `temporal_reach_out_max_wait` on 2 of 37.
+**One source on some networks:** `temporal_reach_out_max_wait` on 2 of 41.
 
 Measure id: `temporal_reach`. Original family: Temporal and events.
 

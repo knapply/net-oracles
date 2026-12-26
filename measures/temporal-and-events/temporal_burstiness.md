@@ -44,7 +44,7 @@ Burstiness says whether the events of a node or a pair come evenly or in bursts,
 
 ## Burstiness and memory {#temporal_burstiness}
 
-**One source on some networks:** `temporal_burstiness_nodes` on 30 of 37, `temporal_burstiness_nodes_out` on 13 of 16, `temporal_burstiness_pairs` on 30 of 37.
+**One source on some networks:** `temporal_burstiness_nodes` on 30 of 41, `temporal_burstiness_nodes_out` on 14 of 17, `temporal_burstiness_pairs` on 30 of 41.
 
 Measure id: `temporal_burstiness`. Original family: Temporal and events.
 

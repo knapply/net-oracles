@@ -60,7 +60,7 @@ Measure id: `cat_community_voronoi`. Original family: Communities.
 
 ## Voronoi {#voronoi}
 
-**One source on some networks:** `voronoi_all_radius1` on 9 of 13, `voronoi_membership_all` on 1 of 2, `voronoi_radius1` on 5 of 24, `voronoi_weighted` on 1 of 2.
+**One source on some networks:** `voronoi_all_radius1` on 10 of 14, `voronoi_membership` on 1 of 7, `voronoi_membership_all` on 2 of 3, `voronoi_modularity` on 1 of 7, `voronoi_radius1` on 8 of 28, `voronoi_weighted` on 2 of 3.
 
 Measure id: `voronoi`. Original family: Communities.
 
@@ -98,7 +98,7 @@ Measure id: `voronoi`. Original family: Communities.
 
 **Not established for every form.** `gt_voronoi_cells`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
-**One source on some networks:** `gt_voronoi_distance` on 1 of 36.
+**One source on some networks:** `gt_voronoi_distance` on 1 of 40.
 
 Measure id: `cat_cells_voronoi`. Original family: Graph theory and combinatorics.
 

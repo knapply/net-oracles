@@ -80,8 +80,6 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 ## Maximum matching by Eppstein's algorithm {#nx_eppstein}
 
-**One source on some networks:** `nx_eppstein` on 1 of 2.
-
 Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
 <p><strong>Definition.</strong> The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</p>

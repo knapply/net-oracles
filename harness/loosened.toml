@@ -2464,3 +2464,17 @@ why = "The sign of the vector is nobody's document where weights are negative; t
 items = [
   "known key eigenvector_weighted_networkx/graphblas/C54: + known",
 ]
+
+[[loosened]]
+from = "item"
+why = "The same two terms, lost digits and a replaced loop, on a network with self-loops: NetworkX is held to its own reading within the bound of its solve, and the definition to the value computed anew in 60 digits (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key cx_second_order_weighted/networkx/O30 (2): + known",
+]
+
+[[loosened]]
+from = "item"
+why = "Reciprocal arcs, as for voronoi_radius1: the definition's partition is computed anew and must be the one of highest modularity, and igraph's one that some radius gives with the arcs counted apart; of the 203 partitions of the case three pass on igraph's side and one on the definition's (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key voronoi_membership/pyigraph/C52: + known",
+]

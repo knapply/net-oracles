@@ -93,6 +93,23 @@ class Ties(unittest.TestCase):
         self.assertIn("path10", found["girvan_newman"])
         self.assertIn("path10", found["color_smallest_last"])
 
+    def test_the_networkx_script_takes_the_first_of_two_equal_partitions(self):
+        """Seed 20270110222, s060_gnm: along the removals three groups and then five have modularity 17/126 exactly, and in
+        doubles the second is 3e-17 larger. The entry takes the first, as its row states."""
+        import groups_networkx_oracle as script
+        import networkx as nx
+        edges = [(7, 9), (1, 2), (7, 4), (6, 7), (9, 10), (8, 3), (8, 7), (9, 4), (10, 1), (7, 1), (6, 0), (8, 1), (0, 9), (2, 10),
+                 (1, 9), (4, 6), (8, 2), (10, 6), (3, 2), (6, 5), (6, 3)]
+        fx = types.SimpleNamespace(name="s060", n=11, src=[u for u, _v in edges], tgt=[v for _u, v in edges],
+                                   weights=[1.0] * 21, directed=False, weighted=False)
+        spec = {"params": {"fn": "girvan_newman", "output": "membership"}}
+        got = script.compute(spec, fx)
+        g = nx.Graph(edges)
+        parts = [{0, 1, 4, 6, 7, 9, 10}, {2, 3, 8}, {5}], [{0}, {1, 9, 10}, {2, 3, 8}, {4, 6, 7}, {5}]
+        self.assertEqual([script.simple_modularity(g, p) for p in parts], [Fraction(17, 126)] * 2)
+        self.assertEqual(classes(got), [0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0])
+        self.assertEqual(classes(got), classes(groups.girvan_newman(fx, "membership")))
+
     def test_saturation_ties_go_by_the_degree_among_the_uncoloured(self):
         """On this graph no choice of the last tie under Brelaz's rule gives the colours that ties by the
         degree in the whole graph give (NetworkX 3.7's DSATUR)."""

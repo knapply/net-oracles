@@ -49,7 +49,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 
 ## Relational event statistics {#rem_statistic}
 
-**One source on some networks:** `rem_cyclic_product` on 33 of 35, `rem_inertia_type1` on 1 of 35, `rem_recency_dyad_ties` on 34 of 35, `rem_shared_in_binary_decay` on 2 of 35, `rem_shared_in_product` on 33 of 35, `rem_shared_out_product` on 33 of 35, `rem_transitive_product` on 33 of 35, `rem_transitive_product_decay` on 33 of 35, `rem_transitive_type1` on 1 of 35.
+**One source on some networks:** `rem_cyclic_product` on 37 of 39, `rem_inertia_type1` on 1 of 39, `rem_recency_dyad_ties` on 38 of 39, `rem_shared_in_binary_decay` on 2 of 39, `rem_shared_in_product` on 37 of 39, `rem_shared_out_product` on 37 of 39, `rem_transitive_product` on 37 of 39, `rem_transitive_product_decay` on 37 of 39, `rem_transitive_type1` on 1 of 39.
 
 Measure id: `rem_statistic`. Original family: Temporal and events.
 

@@ -49,7 +49,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 **Not established for every form.** `ergm_terms_stats_bipartite`, `ergm_terms_stats_directed`, `ergm_terms_stats_undirected`: the reading or the scale is ergm (statnet)'s own, which the reference restates.
 
-**One source on some networks:** `ergm_terms_stats_directed_contested` on 12 of 16.
+**One source on some networks:** `ergm_terms_stats_directed_contested` on 13 of 17.
 
 Measure id: `ergm_statistics`. Original family: Statistical fitting.
 

@@ -163,7 +163,7 @@ Measure id: `cat_matcher_multi`. Original family: Graph theory and combinatorics
 
 ## Vf2pp {#vf2pp}
 
-**One source on some networks:** `vf2pp_iso` on 1 of 37, `vf2pp_iso_labels` on 1 of 37.
+**One source on some networks:** `vf2pp_iso` on 1 of 41, `vf2pp_iso_labels` on 1 of 41.
 
 Measure id: `vf2pp`. Original family: Graph theory and combinatorics.
 

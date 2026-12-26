@@ -135,7 +135,7 @@ Measure id: `longest_length`. Original family: Traversal, trees and DAGs.
 
 ## Longest path {#longest_path}
 
-**One source on some networks:** `dag_longest_path` on 23 of 37, `dag_longest_path_weighted` on 2 of 12.
+**One source on some networks:** `dag_longest_path` on 26 of 41, `dag_longest_path_weighted` on 3 of 15.
 
 Measure id: `longest_path`. Original family: Traversal, trees and DAGs.
 

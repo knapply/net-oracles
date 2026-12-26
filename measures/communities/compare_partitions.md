@@ -54,7 +54,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Compare partitions {#compare_partitions}
 
-**One source on some networks:** `compare_adjusted_rand` on 1 of 37.
+**One source on some networks:** `compare_adjusted_rand` on 1 of 41, `compare_ami` on 2 of 41.
 
 Measure id: `compare_partitions`. Original family: Communities.
 

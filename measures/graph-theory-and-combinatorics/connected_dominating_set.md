@@ -40,7 +40,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Cds {#st_cds}
 
-**One source on some networks:** `st_cds` on 15 of 18.
+**One source on some networks:** `st_cds` on 17 of 20.
 
 Measure id: `st_cds`. Original family: Graph theory and combinatorics.
 

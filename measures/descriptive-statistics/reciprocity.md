@@ -57,7 +57,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Reciprocity {#reciprocity}
 
-**One source on some networks:** `reciprocity_correlation` on 3 of 16.
+**One source on some networks:** `reciprocity_correlation` on 3 of 17.
 
 Measure id: `reciprocity`. Original family: Descriptive statistics.
 

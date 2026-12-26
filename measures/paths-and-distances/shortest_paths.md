@@ -53,7 +53,7 @@ Shortest-path lengths from one node by Delta-stepping; infinity for unreached no
 
 ## Astar {#ord_astar}
 
-**One source on some networks:** `ord_astar` on 15 of 32.
+**One source on some networks:** `ord_astar` on 16 of 34.
 
 Measure id: `ord_astar`. Original family: Traversal, trees and DAGs.
 
@@ -89,7 +89,7 @@ Measure id: `ord_astar`. Original family: Traversal, trees and DAGs.
 
 ## Bellman ford {#ord_bellman_ford}
 
-**One source on some networks:** `ord_bellman_ford` on 10 of 36.
+**One source on some networks:** `ord_bellman_ford` on 13 of 40.
 
 Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
@@ -132,7 +132,7 @@ Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
 ## Bidir bfs {#ord_bidir_bfs}
 
-**One source on some networks:** `ord_bidir_bfs` on 18 of 33.
+**One source on some networks:** `ord_bidir_bfs` on 18 of 35.
 
 Measure id: `ord_bidir_bfs`. Original family: Traversal, trees and DAGs.
 
@@ -168,7 +168,7 @@ Measure id: `ord_bidir_bfs`. Original family: Traversal, trees and DAGs.
 
 ## Bidir dijkstra {#ord_bidir_dijkstra}
 
-**One source on some networks:** `ord_bidir_dijkstra` on 18 of 36.
+**One source on some networks:** `ord_bidir_dijkstra` on 16 of 40.
 
 Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
@@ -204,9 +204,7 @@ Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
 ## Dijkstra {#ord_dijkstra}
 
-**Not established for every form.** `ord_dijkstra_unit`, `ord_dijkstra_weighted`: the answer follows NetworkX's own order or tie rule, which the reference restates.
-
-**One source on some networks:** `ord_dijkstra_preds` on 7 of 36.
+**One source on some networks:** `ord_dijkstra_preds` on 8 of 40, `ord_dijkstra_weighted` on 8 of 40.
 
 Measure id: `ord_dijkstra`. Original family: Traversal, trees and DAGs.
 
@@ -352,7 +350,7 @@ Measure id: `paths_negative`. Original family: Paths and distances.
 
 ## Paths predecessors {#paths_predecessors}
 
-**One source on some networks:** `paths_predecessors_weighted` on 2 of 11.
+**One source on some networks:** `paths_predecessors_weighted` on 2 of 14.
 
 Measure id: `paths_predecessors`. Original family: Paths and distances.
 
@@ -387,7 +385,7 @@ Measure id: `paths_predecessors`. Original family: Paths and distances.
 
 ## Paths sssp {#paths_sssp}
 
-**One source on some networks:** `paths_sssp_cutoff_weighted` on 1 of 11.
+**One source on some networks:** `paths_sssp_cutoff_weighted` on 1 of 14.
 
 Measure id: `paths_sssp`. Original family: Paths and distances.
 

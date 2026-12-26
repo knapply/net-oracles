@@ -41,8 +41,6 @@ Communicability of every pair of nodes: the matrix exponential of the adjacency 
 
 ## Communicability {#cx_communicability}
 
-**One source on some networks:** `cx_communicability` on 1 of 21.
-
 Measure id: `cx_communicability`. Original family: Centrality.
 
 **Definition.** Communicability of every pair of nodes: the matrix exponential of the adjacency matrix, per component (Estrada and Hatano 2008).
@@ -80,7 +78,7 @@ Measure id: `cx_communicability`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f116">F116</a></td><td>NetworkX</td><td>limitation</td><td>communicability leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="../../findings.html#f117">F117</a></td><td>netrankr</td><td>limitation</td><td>indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f116">F116</a></td><td>NetworkX</td><td>limitation</td><td>communicability leaves rounding noise where the exact value is 0 (pairs in different components), and adds to an isolated node's 1</td></tr><tr><td><a href="../../findings.html#f117">F117</a></td><td>netrankr</td><td>limitation</td><td>indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr></tbody></table></div>
 
 **References:** [estrada2008communicability](../../references.html#estrada2008communicability)
 

@@ -61,6 +61,8 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Fast greedy {#fast_greedy}
 
+**One source on some networks:** `fast_greedy_membership` on 1 of 12.
+
 Measure id: `fast_greedy`. Original family: Communities.
 
 **Definition.** Greedy modularity communities by repeated best mergers (Clauset, Newman and Moore); returns the best level, its modularity and the mergers.
@@ -105,8 +107,6 @@ Measure id: `fast_greedy`. Original family: Communities.
 
 ## Greedy modularity {#cnx_greedy_modularity}
 
-**One source on some networks:** `nx_greedy_modularity` on 11 of 16, `nx_greedy_modularity_res` on 20 of 25.
-
 Measure id: `cnx_greedy_modularity`. Original family: Communities.
 
 <p><strong>Definition.</strong> Greedy modularity communities by repeated best merges (the Clauset-Newman-Moore procedure).</p>
@@ -140,7 +140,7 @@ Measure id: `cnx_greedy_modularity`. Original family: Communities.
 
 ## Leading eigen {#leading_eigen}
 
-**One source on some networks:** `leading_eigen` on 3 of 21, `leading_eigen_weighted` on 3 of 7.
+**One source on some networks:** `leading_eigen` on 1 of 24, `leading_eigen_weighted` on 3 of 9.
 
 Measure id: `leading_eigen`. Original family: Communities.
 
@@ -190,7 +190,7 @@ Measure id: `leading_eigen`. Original family: Communities.
 
 **Not established for every form.** `leiden_cpm_quality`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
-**One source on some networks:** `leiden_cpm` on 1 of 7.
+**One source on some networks:** `leiden_cpm` on 4 of 10, `leiden_modularity` on 3 of 11, `leiden_modularity_weighted` on 2 of 3.
 
 Measure id: `leiden`. Original family: Communities.
 
@@ -240,8 +240,6 @@ Measure id: `leiden`. Original family: Communities.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork), [traag2019louvain](../../references.html#traag2019louvain)
 
 ## Leiden seeded {#cnx_leiden_seeded}
-
-**One source on some networks:** `nx_leiden_seeded` on 5 of 9.
 
 Measure id: `cnx_leiden_seeded`. Original family: Communities.
 
@@ -311,7 +309,7 @@ Measure id: `cat_iteration_louvain`. Original family: Communities.
 
 ## Louvain modularity {#louvain_modularity}
 
-**One source on some networks:** `louvain_modularity` on 1 of 5, `louvain_modularity_resolution` on 1 of 8.
+**One source on some networks:** `louvain_modularity` on 1 of 7, `louvain_modularity_resolution` on 1 of 11.
 
 Measure id: `louvain_modularity`. Original family: Communities.
 
@@ -400,8 +398,6 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 ## Louvain seeded {#cnx_louvain_seeded}
 
-**One source on some networks:** `nx_louvain_seeded` on 4 of 8.
-
 Measure id: `cnx_louvain_seeded`. Original family: Communities.
 
 <p><strong>Definition.</strong> Louvain with a fixed random seed: one reproducible run of the procedure.</p>
@@ -433,8 +429,6 @@ Measure id: `cnx_louvain_seeded`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Naive greedy nx {#cnx_naive_greedy_nx}
-
-**One source on some networks:** `nx_naive_greedy_exact` on 9 of 15.
 
 Measure id: `cnx_naive_greedy_nx`. Original family: Communities.
 

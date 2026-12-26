@@ -44,6 +44,8 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Latapy clustering {#latapy_clustering}
 
+**One source on some networks:** `latapy_clustering_dot` on 2 of 9, `latapy_clustering_max` on 2 of 9, `latapy_clustering_min` on 2 of 9.
+
 Measure id: `latapy_clustering`. Original family: Two-mode and bipartite.
 
 <p><strong>Definition.</strong> Choice of \(\bullet\): dot (Jaccard), min or max overlap; the three modes differ only in the denominator of the pairwise term.</p>

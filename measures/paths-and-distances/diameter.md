@@ -51,7 +51,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Diameter {#diameter}
 
-**One source on some networks:** `diameter_weighted` on 1 of 11, `diameter_weighted_strength` on 1 of 11.
+**One source on some networks:** `diameter_weighted` on 1 of 14, `diameter_weighted_strength` on 1 of 14.
 
 Measure id: `diameter`. Original family: Paths and distances.
 

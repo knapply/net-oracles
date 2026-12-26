@@ -44,7 +44,7 @@ Communities found by giving every node its own label and letting it take, repeat
 
 ## Label propagation {#label_propagation}
 
-**One source on some networks:** `label_prop_semisync` on 3 of 7.
+**One source on some networks:** `label_prop_semisync` on 4 of 8.
 
 Measure id: `label_propagation`. Original family: Communities.
 
@@ -93,8 +93,6 @@ Measure id: `label_propagation`. Original family: Communities.
 
 ## Label propagation in NetworkX {#cnx_label_propagation}
 
-**One source on some networks:** `nx_label_propagation` on 9 of 14.
-
 Measure id: `cnx_label_propagation`. Original family: Communities.
 
 <p><strong>Definition.</strong> Label propagation communities by the asynchronous procedure.</p>
@@ -126,8 +124,6 @@ Measure id: `cnx_label_propagation`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Seeded labels {#cnx_seeded_labels}
-
-**One source on some networks:** `nx_seeded_labels` on 1 of 4.
 
 Measure id: `cnx_seeded_labels`. Original family: Communities.
 

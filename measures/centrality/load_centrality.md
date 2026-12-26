@@ -43,7 +43,7 @@ Load carried by every node when each node sends one unit to every other node alo
 
 ## Load {#cx_load}
 
-**One source on some networks:** `cx_load_weighted` on 4 of 9, `cx_load_weighted_definition` on 4 of 9.
+**One source on some networks:** `cx_load` on 7 of 41, `cx_load_normalized` on 9 of 41, `cx_load_weighted` on 7 of 12, `cx_load_weighted_definition` on 7 of 12.
 
 Measure id: `cx_load`. Original family: Centrality.
 

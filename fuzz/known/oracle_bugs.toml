@@ -700,6 +700,18 @@ within = {derived = "second_order_digits"}
 cause = "other_is_second_order"
 what = "Weights over many orders of magnitude: NetworkX's double-precision solve loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+when = ["loops"]
+reading = "definition/cx_second_order_weighted_as_networkx"
+within = {derived = "second_order_digits_loops_lost"}
+cause = "other_is_second_order"
+what = "As the key above, on a network with self-loops, which NetworkX replaces by its own: what its solve loses is held to its own reading (F191). On 11 nodes with weights from 4.3e-5 to 393,563 it gives 81426.20430 where its method has 81426.20451, 2.5e-9 of the value, and the definition, which keeps the loop, 81426.91407"
+
 # Found when scikit-network joined the fuzz lane; fuzz.md, O31.
 
 [[key]]
@@ -1075,7 +1087,7 @@ outside = true
 # twice the largest of 12,000 results on 3,000 random networks, 1.16 at a node and 0.67 at an edge
 within = {pairs = 2.4}
 cause = "lengths_tied"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 [[key]]
 entry = "betweenness_weighted"
@@ -1086,7 +1098,7 @@ against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "
 outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 [[key]]
 entry = "betweenness_weighted_strength"
@@ -1097,7 +1109,7 @@ against = ["definition", "networkx", "graphtool", "tnet"]
 outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied_strength"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 [[key]]
 entry = "betweenness_weighted_strength"
@@ -1108,7 +1120,7 @@ against = ["definition", "networkx", "graphtool", "tnet"]
 outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied_strength"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 [[key]]
 entry = "betweenness_weighted_strength"
@@ -1119,7 +1131,7 @@ against = ["definition", "networkx", "graphtool", "igraph", "pyigraph"]
 outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied_strength"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it (tnet computes with igraph)"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it (tnet computes with igraph)"
 
 [[key]]
 entry = "edge_betweenness_weighted"
@@ -1130,7 +1142,7 @@ against = ["definition", "networkx", "graphtool"]
 outside = true
 within = {pairs = 1.4}
 cause = "lengths_tied_edges"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 [[key]]
 entry = "edge_betweenness_weighted_strength"
@@ -1141,7 +1153,7 @@ against = ["definition", "networkx", "graphtool"]
 outside = true
 within = {pairs = 1.4}
 cause = "lengths_tied_edges_strength"
-what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 # Found in the same run; fuzz.md, O47.
 [[key]]

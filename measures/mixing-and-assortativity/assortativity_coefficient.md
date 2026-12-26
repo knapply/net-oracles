@@ -58,6 +58,8 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Assort {#assort}
 
+**One source on some networks:** `assort_attribute` on 2 of 41, `assort_attribute_subset` on 2 of 41, `assort_degree_weighted` on 1 of 15.
+
 Measure id: `assort`. Original family: Mixing and assortativity.
 
 <p><strong>Definition.</strong> The scalar-property coefficient of Newman 2002 (degree) computed on a generic assortativity entry point (the binary or weighted adjacency matrix in BCT, with direction flags); the formula is the Pearson form above.</p>
@@ -98,6 +100,8 @@ Measure id: `assort`. Original family: Mixing and assortativity.
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex), [tool_netseg](../../references.html#tool_netseg)
 
 ## Assortativity degree {#assortativity_degree}
+
+**One source on some networks:** `assortativity_degree_weighted` on 1 of 15.
 
 Measure id: `assortativity_degree`. Original family: Mixing and assortativity.
 

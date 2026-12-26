@@ -40,6 +40,8 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## K edge subgraphs {#gb_k_edge_subgraphs}
 
+**One source on some networks:** `gb_k_edge_subgraphs` on 2 of 23.
+
 Measure id: `gb_k_edge_subgraphs`. Original family: Traversal, trees and DAGs.
 
 <p><strong>Definition.</strong> The maximal subgraphs (as node sets) with internal edge connectivity at least \(k\) (\(k=2\) compared).</p>

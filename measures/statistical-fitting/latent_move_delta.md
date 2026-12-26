@@ -43,7 +43,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Latent move delta {#latent_move_delta}
 
-**One source on some networks:** `latent_move_delta_d2` on 5 of 37.
+**One source on some networks:** `latent_move_delta_d2` on 3 of 41.
 
 Measure id: `latent_move_delta`. Original family: Statistical fitting.
 

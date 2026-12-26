@@ -58,8 +58,6 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Structural equivalence {#structural_equivalence}
 
-**One source on some networks:** `structural_equivalence_correlation` on 26 of 37.
-
 Measure id: `structural_equivalence`. Original family: Roles and positions.
 
 **Definition.** Pairwise structural equivalence of all nodes: Euclidean distance, correlation or Hamming distance between their tie profiles.

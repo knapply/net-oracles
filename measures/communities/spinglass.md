@@ -43,7 +43,7 @@ Spinglass communities of a connected network by simulated annealing of a Potts H
 
 **Not established for every form.** `spinglass_energy`, `spinglass_energy_simple`: the value is one random run of a single tool, which no other run repeats.
 
-**One source on some networks:** `spinglass_quality` on 15 of 17.
+**One source on some networks:** `spinglass_quality` on 17 of 19.
 
 Measure id: `spinglass`. Original family: Communities.
 

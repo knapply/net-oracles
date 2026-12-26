@@ -44,7 +44,7 @@ The static network that a temporal one adds up to: for every pair of nodes the n
 
 ## Aggregated temporal network {#temporal_aggregate}
 
-**One source on some networks:** `temporal_aggregate` on 30 of 37, `temporal_aggregate_window` on 30 of 37.
+**One source on some networks:** `temporal_aggregate` on 30 of 41, `temporal_aggregate_window` on 30 of 41.
 
 Measure id: `temporal_aggregate`. Original family: Temporal and events.
 

@@ -41,7 +41,7 @@ Orbits of the automorphism group of the binary ties: nodes that map to each othe
 
 ## Automorphic equivalence {#automorphic_equivalence}
 
-**One source on some networks:** `automorphic_equivalence` on 4 of 37.
+**One source on some networks:** `automorphic_equivalence` on 5 of 41.
 
 Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 

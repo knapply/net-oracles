@@ -49,7 +49,7 @@ The key player criteria of Borgatti (2006) for given nodes: how much the network
 
 ## Distance-weighted fragmentation of a given set {#kpp_single-distance_fragmentation}
 
-**One source on some networks:** `kpp_distance_fragmentation_single` on 18 of 37, `kpp_distance_fragmentation_single_weighted` on 3 of 9.
+**One source on some networks:** `kpp_distance_fragmentation_single` on 19 of 41, `kpp_distance_fragmentation_single_weighted` on 4 of 12.
 
 Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
@@ -88,7 +88,7 @@ Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
 ## Distance-weighted reach of a given set {#kpp_single-distance_reach}
 
-**One source on some networks:** `kpp_distance_reach_single` on 2 of 37, `kpp_distance_reach_single_in` on 1 of 16, `kpp_distance_reach_single_weighted` on 1 of 10.
+**One source on some networks:** `kpp_distance_reach_single` on 2 of 41, `kpp_distance_reach_single_in` on 1 of 17.
 
 Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 

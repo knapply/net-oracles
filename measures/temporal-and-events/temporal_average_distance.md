@@ -44,7 +44,7 @@ How long the first path from one node to another takes, averaged over all times 
 
 ## Average temporal distance {#temporal_average_distance}
 
-**One source on some networks:** `temporal_average_distance` on 32 of 37.
+**One source on some networks:** `temporal_average_distance` on 32 of 41.
 
 Measure id: `temporal_average_distance`. Original family: Temporal and events.
 

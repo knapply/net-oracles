@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Panther {#concept-top}
 
-**Not established: one source.** [Panther](#panther): see the first lines there.
-
 Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and link prediction. Concept id: `panther`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -41,8 +39,6 @@ The k nodes most similar to a source by Panther: how often random paths contain 
 - [zhang2015panther](../../references.html#zhang2015panther) Zhang, J.; Tang, J.; Ma, C.; Tong, H.; Jing, Y.; Li, J. (2015) Panther: Fast Top-k Similarity Search on Large Networks. *Proceedings of the 21th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 1445–1454. doi:10.1145/2783258.2783267
 
 ## Panther {#panther}
-
-**Not established: one source.** A value of it is still to be written by the next run of the tools (`panther`).
 
 Measure id: `panther`. Original family: Graph theory and combinatorics.
 

@@ -1914,9 +1914,9 @@
   "reproduction": "import igraph as ig\ng = ig.Graph(3, [(0, 1), (0, 2)])                 # node 0 lies on the one shortest path between 1 and 2\nfor long in (1e9, 1e10, float('inf')):\n    print(long, g.betweenness(weights=[1, long]))",
   "reproduction_env": "pyigraph",
   "reproduction_output": "1000000000.0 [1.0, 0.0, 0.0]\n10000000000.0 [1.5, 0.0, 0.0]\ninf [1.5, 0.0, 0.0]",
-  "observed": "1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10, and for every larger ratio and an infinite length; 1.0 for ratios up to 1e9.",
+  "observed": "1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10, and for every larger ratio and an infinite length; 1.0 for ratios up to 1e9. Short routes tie as well: of two routes of 9.60819e-06 and 9.60828e-06 both are counted, and node 18 of a complete graph of 62 nodes gets 8 for 9.",
   "expected": "1 at node 0 for any positive lengths: the only path between nodes 1 and 2 passes through node 0, and the centre of a three-node path has betweenness 1 (the largest value possible with one pair). With an infinite length, nodes 1 and 2 are not connected (as igraph's own distances say), so 0.",
-  "evidence": "The threshold fits the tolerance that igraph itself names in a warning, \"Some weights are smaller than the path length comparison tolerance (1e-10)\". That warning is given for weights below 1e-10 and not for the lengths here, where 1e10 + 1 and 1e10 differ by less than the tolerance: node 1 is taken to lie as far from node 2 as node 0 does, and the edge 0-1 is credited in both directions. A value above the maximum is wrong under any tolerance. R igraph 1.6.0 gives the same. Run as a black box.",
+  "evidence": "The threshold fits the tolerance that igraph itself names in a warning, \"Some weights are smaller than the path length comparison tolerance (1e-10)\". That warning is given for weights below 1e-10 and not for the lengths here, where 1e10 + 1 and 1e10 differ by less than the tolerance: node 1 is taken to lie as far from node 2 as node 0 does, and the edge 0-1 is credited in both directions. A value above the maximum is wrong under any tolerance. R igraph 1.6.0 gives the same. Run as a black box. Two routes from 1e-6 to 1e6 long tie where they differ by at most 1e-10 times the sum of their lengths and 2, so by 2e-10 however short they are, without a warning for weights above 1e-10.",
   "references": [],
   "last_tested": {
    "version": "1.0.0",
@@ -2199,13 +2199,13 @@
   "measure": "cx_communicability",
   "kind": "limitation",
   "status": "reproduced",
-  "title": "communicability leaves rounding noise where the exact value is 0 (pairs in different components)",
+  "title": "communicability leaves rounding noise where the exact value is 0 (pairs in different components), and adds to an isolated node's 1",
   "reproduction": "import networkx as nx\nclique = [i for i in range(30) if i % 3 != 1]     # 20 nodes; 1-4-7 a path; 10, 13, ..., 28 isolates\nG = nx.Graph()\nG.add_nodes_from(range(30))\nG.add_edges_from((a, b) for i, a in enumerate(clique) for b in clique[i + 1:])\nG.add_edges_from([(1, 4), (4, 7)])\nc = nx.communicability(G)\nworst = max(abs(c[u][v]) for u in range(30) for v in range(30) if (u in clique) != (v in clique))\nprint(\"largest entry between two components, exactly 0, above 1e-12:\", worst > 1e-12)",
   "reproduction_env": "main",
   "reproduction_output": "largest entry between two components, exactly 0, above 1e-12: True",
-  "observed": "4.7e-4 between two components of a graph of 108 nodes whose exp(A) reaches 6.75e11; the entries within components are right to 2.4e-14 (relative).",
+  "observed": "4.7e-4 between two components of a graph of 108 nodes whose exp(A) reaches 6.75e11; the entries within components are right to 2.4e-14 (relative). On an isolated node of a graph of 184 nodes whose adjacency matrix has the largest eigenvalue 79.4, 378.1044 for the exact 1; the same matrix gives 378.1044, 588.5 or 1.023 there with three eigensolvers of LAPACK (evr, ev, evd).",
   "expected": "0 between components: exp(A) is block diagonal over the connected components",
-  "evidence": "NetworkX computes exp(A) from the eigendecomposition of the whole matrix, and the eigenvectors of a disconnected graph are mixed between components to rounding, so an entry that is 0 comes out as rounding of the size of eps exp(lambda_max): at most 0.23 times that over 60 random graphs of 20 to 700 nodes. That is what double precision holds of exp(A). scipy's expm of the whole matrix leaves the entry exactly 0.",
+  "evidence": "NetworkX computes exp(A) from the eigendecomposition of the whole matrix, and the eigenvectors of a disconnected graph are mixed between components to rounding, so an entry that is 0 comes out as rounding of the size of eps exp(lambda_max): at most 0.23 times that over 60 random graphs of 20 to 700 nodes. That is what double precision holds of exp(A). scipy's expm of the whole matrix leaves the entry exactly 0. Between two nodes of a small component the rounding enters squared, times exp(lambda_max) = 3e34: 377.1 is what a length of 1.1e-16 of the leading eigenvector on the isolated node gives, and the elements between that node and the large component show the same length.",
   "references": [
    "estrada2008communicability"
   ],

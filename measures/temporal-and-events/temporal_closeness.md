@@ -46,7 +46,7 @@ How soon a node reaches the others over time: the mean over the other nodes of o
 
 ## Temporal closeness {#temporal_closeness}
 
-**One source on some networks:** `temporal_closeness` on 32 of 37, `temporal_closeness_max_wait` on 32 of 37, `temporal_closeness_pan_saramaki` on 32 of 37.
+**One source on some networks:** `temporal_closeness` on 32 of 41, `temporal_closeness_max_wait` on 32 of 41, `temporal_closeness_pan_saramaki` on 32 of 41.
 
 Measure id: `temporal_closeness`. Original family: Temporal and events.
 

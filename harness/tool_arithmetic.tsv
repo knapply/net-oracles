@@ -176,6 +176,7 @@ groups_networkx_oracle.py	gains[(x, y)] = two_m * w - gamma * sum(k[u] for u in 
 groups_networkx_oracle.py	q += a[u][v] - gamma * k[u] * k[v] / two_m	formula	-	modularity of the partition, or a merge's gain in it
 groups_networkx_oracle.py	return [c, total / pairs if pairs else math.nan]	formula	-	mean over pairs
 groups_networkx_oracle.py	return float(q / two_m)	formula	-	modularity of the partition, or a merge's gain in it
+groups_networkx_oracle.py	return sum((Fraction(g.subgraph(c).number_of_edges(), m) - Fraction(sum(d for _v, d in g.degree(c)), 2 * m) ** 2	formula	-	modularity of the partition, or a merge's gain in it
 groups_networkx_oracle.py	return total / (fx.n * (fx.n - 1))	formula	-	mean reciprocal distance
 groups_networkx_oracle.py	score = two_m * w - gamma * sum(k[u] for u in groups[x]) * \	formula	-	modularity of the partition, or a merge's gain in it
 groups_networkx_oracle.py	total += sum(1.0 / d for u, d in dist.items() if u != v)	formula	-	mean reciprocal distance

@@ -2279,7 +2279,7 @@
   "short": "Wrong on some inputs: Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more (F100).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F100: 1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10, and for every larger ratio and an infinite length; 1.0 for ratios up to 1e9.",
+  "observed": "F100: 1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10, and for every larger ratio and an infinite length; 1.0 for ratios up to 1e9. Short routes tie as well: of two routes of 9.60819e-06 and 9.60828e-06 both are counted, and node 18 of a complete graph of 62 nodes gets 8 for 9.",
   "expected": "F100: 1 at node 0 for any positive lengths: the only path between nodes 1 and 2 passes through node 0, and the centre of a three-node path has betweenness 1 (the largest value possible with one pair). With an infinite length, nodes 1 and 2 are not connected (as igraph's own distances say), so 0.",
   "findings": [
    "F100"

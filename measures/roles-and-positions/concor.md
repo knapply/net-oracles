@@ -43,7 +43,7 @@ CONCOR blocks: repeated splits of the nodes by iterated correlation of their cor
 
 ## Concor {#concor}
 
-**One source on some networks:** `concor` on 8 of 37, `concor_depth2` on 9 of 35.
+**One source on some networks:** `concor` on 11 of 40, `concor_depth2` on 13 of 39.
 
 Measure id: `concor`. Original family: Roles and positions.
 

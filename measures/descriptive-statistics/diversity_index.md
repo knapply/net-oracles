@@ -40,7 +40,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Diversity {#cat_diversity}
 
-**One source on some networks:** `gt_diversity` on 1 of 21.
+**One source on some networks:** `gt_diversity` on 16 of 24, `gt_diversity_weighted` on 5 of 8.
 
 Measure id: `cat_diversity`. Original family: Graph theory and combinatorics.
 

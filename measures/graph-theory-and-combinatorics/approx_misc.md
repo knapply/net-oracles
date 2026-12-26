@@ -87,6 +87,8 @@ Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 
 ## Traveling salesman by simulated annealing {#ap_nx_anneal}
 
+**Not established for every form.** `ap_nx_anneal`: the value is one random run of a single tool, which no other run repeats.
+
 Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> Tours of the travelling salesman problem found by simulated annealing and by threshold accepting from a greedy tour, with two kinds of move; the result depends on the random seed.</p>

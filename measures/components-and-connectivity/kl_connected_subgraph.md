@@ -42,7 +42,7 @@ Family: [Components and connectivity](index.html). Subfamily: Robustness and per
 
 ## Kl {#st_kl}
 
-**One source on some networks:** `st_kl` on 26 of 37.
+**One source on some networks:** `st_kl` on 29 of 41.
 
 Measure id: `st_kl`. Original family: Graph theory and combinatorics.
 

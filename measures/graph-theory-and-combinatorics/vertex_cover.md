@@ -73,7 +73,7 @@ Measure id: `vertex_cover`. Original family: Two-mode and bipartite.
 
 ## Vertex cover (approximate) {#ap_vertex_cover}
 
-**One source on some networks:** `ap_vertex_cover` on 28 of 37.
+**One source on some networks:** `ap_vertex_cover` on 28 of 41.
 
 Measure id: `ap_vertex_cover`. Original family: Graph theory and combinatorics.
 

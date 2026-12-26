@@ -581,12 +581,14 @@ def _each_has_its_own(choices) -> bool:
     return True
 
 
-def _voronoi_possible(n, arcs, rows, apart):
-    """Whether a partition is one that the Voronoi method (Deritei et al. 2014) can end with at radius 1 on a simple digraph,
-    over every order of the generators of equal density and every choice between equally near generators. `apart`: an arc
-    and its reverse count as two ties, in the degrees and densities and in the common neighbours; otherwise as one."""
+@per_graph
+def _voronoi_field(c, apart):
+    """(density of each node, distances as whole numbers or None, the whole number of the radius 1) of the Voronoi method
+    (Deritei et al. 2014) on the simple digraph c. `apart`: an arc and its reverse count as two ties, in the degrees and
+    densities and in the common neighbours; otherwise as one."""
+    n, arcs = c.n, {(u, v) for u, v, _w in c.ties}
     ties = Counter()
-    for u, v in set(arcs):
+    for u, v in arcs:
         ties[u, v] += 1
         ties[v, u] += 1
     near = [defaultdict(int) for _ in range(n)]
@@ -600,7 +602,7 @@ def _voronoi_possible(n, arcs, rows, apart):
         out = sum(k for a in closed for b, k in near[a].items() if b not in closed)
         density.append(Fraction(sum(ties[v, u] for u in near[v]) * inside, inside + out) if inside + out else Fraction(0))
     length = {(u, v): (max(min(degree[u], degree[v]) - 1, 0),
-                       sum(min(k, near[v][w]) for w, k in near[u].items() if w in near[v]) + 1) for u, v in set(arcs)}
+                       sum(min(k, near[v][w]) for w, k in near[u].items() if w in near[v]) + 1) for u, v in arcs}
     one = math.lcm(*(b for _a, b in length.values()))        # distances as whole numbers: the radius is `one`
     out_of = [[] for _ in range(n)]
     for (u, v), (a, b) in length.items():
@@ -616,6 +618,51 @@ def _voronoi_possible(n, arcs, rows, apart):
                     if best[v] is None:
                         heapq.heappush(heap, (d + x, v))
         far.append(best)
+    return density, far, one
+
+
+def _voronoi_searched(c, apart) -> list:
+    """The radii at which the cells of _voronoi_field can change: every distance, and one beyond them all."""
+    _density, far, _one = _voronoi_field(c, apart)
+    seen = sorted({x for row in far for x in row if x})
+    return [*seen, (seen or [0])[-1] + 1]
+
+
+def _quality(c, cells) -> int:
+    """The directed modularity of a partition of the simple digraph c without weights, times the square of its arcs."""
+    arcs = {(u, v) for u, v, _w in c.ties}
+    a, b = Counter(cells[u] for u, _v in arcs), Counter(cells[v] for _u, v in arcs)
+    return len(arcs) * sum(cells[u] == cells[v] for u, v in arcs) - sum(a[x] * b[x] for x in a)
+
+
+def _voronoi_cells(c, apart) -> list:
+    """[(_quality, the cells as labels)] at every radius, from the smallest to the largest. Of nodes that tie the first is taken."""
+    density, far, _one = _voronoi_field(c, apart)
+    order, out = sorted(range(c.n), key=lambda v: (-density[v], v)), []
+    for radius in _voronoi_searched(c, apart):
+        gone, chosen = set(), []
+        for v in order:
+            if v not in gone:
+                chosen.append(v)
+                gone |= {v} | {x for x in range(c.n) if far[v][x] is not None and far[v][x] < radius}
+        cells = _labels([min((far[s][v], i) for i, s in enumerate(chosen) if far[s][v] is not None)[1] for v in range(c.n)])
+        out.append((_quality(c, cells), cells))
+    return out
+
+
+def _voronoi_best(c):
+    """The cells of highest directed modularity over every radius, a pair of arcs one tie; None where two radii with other
+    cells share it. The entry has no value where a tie of nodes decides."""
+    cells = _voronoi_cells(c, False)
+    top = {x for q, x in cells if q == max(cells)[0]}
+    return next(iter(top)) if len(top) == 1 else None
+
+
+def _voronoi_possible(c, rows, apart, radius=None):
+    """Whether a partition is one that the method can end with at the radius (1 without one), over every order of the
+    generators of equal density and every choice between equally near generators."""
+    n, (density, far, one) = c.n, _voronoi_field(c, apart)
+    one = one if radius is None else radius
     groups = defaultdict(set)
     for v in range(n):
         groups[density[v]].add(v)
@@ -661,11 +708,27 @@ def arcs_both_ways(c) -> bool:
     """Some pair of nodes is tied by an arc each way, which one tool counts as two ties and another as one: the tool's
     partition is one the Voronoi method gives at radius 1 with the two arcs counted apart, and the other side's one it
     gives with the pair as one tie."""
-    arcs = {(u, v) for u, v, _w in c.ties}
-    if not c.directed or len(arcs) != len(c.edges) or not any((v, u) in arcs for u, v in arcs):
-        return False
     t, o = c.flat(c.t), c.flat(c.o)
-    return len(t) == len(o) == c.n and _voronoi_possible(c.n, arcs, t, True) and _voronoi_possible(c.n, arcs, o, False)
+    return _arcs_and_reverses(c) and len(t) == len(o) == c.n and _voronoi_possible(c, t, True) and _voronoi_possible(c, o, False)
+
+
+def _arcs_and_reverses(c) -> bool:
+    arcs = {(u, v) for u, v, _w in c.ties}
+    return c.directed and len(arcs) == len(c.edges) and any((v, u) in arcs for u, v in arcs)
+
+
+@cause
+def arcs_both_ways_searched(c) -> bool:
+    """The same where the radius is searched for the highest modularity, up to 60 nodes. The tool looks for it by a local
+    search, so its partition is one the method gives at some radius with the two arcs counted apart, of more modularity
+    than at the smallest radius and at the largest, or the most of all (python-igraph's on 282 of 287 random digraphs without
+    a tie); the other side's is the one of highest modularity over every radius with the pair as one tie."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if not _arcs_and_reverses(c) or not len(t) == len(o) == c.n <= 60 or not all(map(math.isfinite, (*t, *o))):
+        return False
+    found, got = [q for q, _x in _voronoi_cells(c, True)], _quality(c, t)
+    return _labels(o) == _voronoi_best(c) and (got > max(found[0], found[-1]) or got == max(found)) and any(
+        _voronoi_possible(c, t, True, r) for r in _voronoi_searched(c, True))
 
 
 # ------------------------------------------------------------ negative weights
@@ -1510,17 +1573,25 @@ def iteration_ends_at_the_negative(c) -> bool:
 
 
 def leading_vector_top(n: int, directed: bool, edges) -> float:
-    """The largest element of the leading eigenvector of a digraph's weight matrix at length 1, and what its rounding may add:
-    two vectors that differ in sign alone lie twice that apart. 0 where the matrix has no such vector."""
+    """How far apart two leading eigenvectors of a digraph's weight matrix that differ in sign alone lie: twice the largest
+    element at length 1, and what the rounding of both may add. 0 where the matrix has no such vector."""
     c = Case(n, edges, directed, [], [])
     found = _signs_of_leading(_matrix(c, True)) if directed and 1 < n <= 200 else None
-    return float(abs(found[0]).max() + found[3]) if found else 0.0
+    return float(2 * (abs(found[0]).max() + found[3])) if found else 0.0
 
 
 @cause
 def other_is_perron(c) -> bool:
     """The other side's value is the leading eigenvector of the adjacency matrix."""
     return _is_perron(_matrix(c, False), c.o)
+
+
+@cause
+def other_is_perron_loops_twice(c) -> bool:
+    """The other side's value is the leading eigenvector of the weight matrix of an undirected network, a loop twice in it."""
+    import numpy as np
+    a = _matrix(c, True)
+    return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
 
 
 @cause
@@ -3036,7 +3107,7 @@ def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w)
     """Betweenness of the nodes or the edges under the lengths 1 / w (or `length`). A tie of weight 0 is absent, or with
     `infinite` as long as infinity, and then every node past it is at the same infinite distance: one settled
     already gains the paths of the node that reaches it again, which Brandes's sums back along the predecessors
-    then divide by. Lengths within a share `near` of their sum are equal. `order`: which of two nodes at one distance
+    then divide by. Two lengths are equal within a share `near` of their sum and 2 (igraph's rule, F100). `order`: which of two nodes at one distance
     is settled first."""
     step = (1, 7919, 15485863, 32452843, 49979687, 67867967)[order // 2]
     turn = -1 if order % 2 else 1
@@ -3061,7 +3132,7 @@ def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w)
             settled.append(v)
             for x, w, i in adj[v]:
                 new, old = d + w, dist.get(x)
-                same = old is not None and (new == old or new < math.inf and abs(new - old) <= near * (new + old))
+                same = old is not None and (new == old or new < math.inf and abs(new - old) <= near * (new + old + 2))
                 if old is None or new < old and not same:
                     dist[x], paths[x], pred[x] = new, paths[v], [(v, i)]
                     heapq.heappush(heap, (new, first(x), x))
@@ -3312,8 +3383,8 @@ def infinite_length_tally(edges):
 
 
 def _lengths_tied(c, edges, strength) -> bool:
-    """igraph's betweenness (F100): two path lengths within 1e-10 of their sum count as equal. Past a distance D an
-    edge shorter than about 2e-10 D leads to a node "as far away" as the one it starts from, and a search counts
+    """igraph's betweenness (F100): two path lengths within 1e-10 of their sum and 2 count as equal (measured on
+    two routes of lengths from 1e-6 to 1e6), so routes shorter than about 1e-3 tie within 2e-10. Past a distance D an edge shorter than about 2e-10 D leads to a node "as far away" as the one it starts from, and a search counts
     routes that go over it and back. The tool's values are those of a search with that rule, in one of four orders of
     settling nodes at equal distance, and the other side's those of the lengths themselves, in exact arithmetic or
     in doubles that are equal only when their digits are."""
@@ -3423,7 +3494,9 @@ def information_of_part(c) -> bool:
     if c.directed:                      # the definition adds the two directions
         if whole:
             total = Case(c.n, c.ties, False, [], [])
-            return _is_near(c.flat(c.t), _information(c, c.n)) and _is_near(c.flat(c.o), _information(total, len(held)))
+            # NetworkX's matrix, with a node of no conductance, is singular as in the undirected case
+            alone = len(held) < c.n == len(c.t) and nothing(c.t)
+            return (alone or _is_near(c.flat(c.t), _information(c, c.n))) and _is_near(c.flat(c.o), _information(total, len(held)))
     return right(c.o) and (right(c.t) or nothing(c.t))
 
 
@@ -4702,6 +4775,40 @@ def gap_below_the_points(c) -> bool:
 
 # ------------------------------------------------------------ bounds computed from the graph
 
+def communicability_leak(n: int, directed: bool, edges) -> float:
+    """The most that one eigendecomposition of the whole matrix can add between two nodes of a component without the
+    largest eigenvalue (_leaks): |e^w - e^m| sin^2 for every eigenvalue w of the others, and the rounding of its own part."""
+    parts = [w for _p, w, _v in _spectra(Case(n, list(edges), directed, [], []))]
+    norm = max((float(abs(w).max()) for w in parts), default=0.0)
+    if norm > 700:
+        return math.inf
+    d, most = 2 * math.sqrt(n) * 2.0 ** -53 * max(1.0, norm), 0.0
+    lead = max(range(len(parts)), key=lambda i: parts[i].max(), default=0)
+    for i, own in enumerate(parts):
+        if i != lead:
+            near = [(float(x), float(own[abs(own - x).argmin()])) for j, w in enumerate(parts) if j != i for x in w]
+            most = max(most, d * math.exp(own.max()) + sum(
+                abs(math.exp(x) - math.exp(m)) * min(1.0, d / max(abs(x - m), d)) ** 2 for x, m in near))
+    return most
+
+
+def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
+    """second_order_digits for NetworkX's walk on a network with loops, whose nodes carry the weight m_i = d_max less the
+    loop that is replaced: the column sums that bound the solve grow by the largest m_i / m_j, and the error with them."""
+    strength, loop = [0.0] * n, [0.0] * n
+    for u, v, w in edges:
+        strength[u] += w
+        if u == v:
+            loop[u] += w
+        else:
+            strength[v] += w
+    top = max(strength, default=0.0)
+    m = [top - (x if s < top else 0.0) for x, s in zip(loop, strength)]
+    if not m or min(m) <= 0:
+        return 0.0
+    return _digits_lost("second_order", "cx_second_order")(n, directed, edges) * max(m) / min(m)
+
+
 @per_graph
 def _spectra(c) -> list:
     """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights."""
@@ -4725,7 +4832,8 @@ def _leaks(c, rows, i: int) -> bool:
     The symmetric eigensolver is exact for A + E, and the length of x_k is at most sin = d / |w - m|, m the nearest eigenvalue
     of the component and d = 2 sqrt(n) u ||A||_2 (Davis and Kahan 1970; ||E||_2 of a rounding whose elements are not of one
     sign: on 2,356 components beside a larger one it was at most 0.28 of that). An x_k beyond it is no rounding. The
-    other eigenvalues may add |e^w - e^m| sin^2 each, and the component's own part is right to d times its e^m."""
+    other eigenvalues may add |e^w - e^m| sin^2 each, and the component's own part is right to d times its e^m. A leak read off
+    sums of n terms is known to 8 n u of itself."""
     import numpy as np
     t, parts = np.array(rows, dtype=float), _spectra(c)
     if t.shape != (c.n, c.n) or not np.isfinite(t).all():
@@ -4745,7 +4853,8 @@ def _leaks(c, rows, i: int) -> bool:
                 x = [t[np.ix_(here, there)] @ v[:, k], t[np.ix_(there, here)].T @ v[:, k]]
                 if max(np.linalg.norm(y) for y in x) > sin * math.exp(w[k]):
                     return False
-                left -= np.outer(*x) / math.exp(w[k])
+                leak = np.outer(*x) / math.exp(w[k])
+                left, room = left - leak, room + 8 * c.n * 2.0 ** -53 * np.abs(leak)
             else:
                 room += abs(math.exp(w[k]) - math.exp(m)) * sin ** 2
     return bool((np.abs(left) <= room).all())
@@ -5155,6 +5264,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "infinite_length_tally": infinite_length_tally(False),
            "infinite_length_tally_edges": infinite_length_tally(True),
            "kemeny_digits": _digits_lost("kemeny", "cx_kemeny"),
+           "communicability_leak": communicability_leak, "second_order_digits_loops_lost": second_order_digits_loops_lost,
            "second_order_digits": _digits_lost("second_order", "cx_second_order")}
 
 
@@ -5170,7 +5280,7 @@ def _derived(name: str, n: int, directed: bool, edges: tuple) -> float:
 
 # the bounds that say how far the two values can lie apart, not how far one of them lies from the right one
 APART = ("degree_span", "leading_parts_spread", "tied_division_spread", "group_number_span", "infinite_length_tally",
-         "infinite_length_tally_edges")
+         "infinite_length_tally_edges", "leading_vector_top")
 
 
 def derived(name: str, n: int, edges, directed: bool) -> float:

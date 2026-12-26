@@ -126,7 +126,7 @@ Measure id: `chordal`. Original family: Graph theory and combinatorics.
 
 ## Fill {#st_fill}
 
-**One source on some networks:** `st_fill` on 19 of 21.
+**One source on some networks:** `st_fill` on 22 of 24.
 
 Measure id: `st_fill`. Original family: Graph theory and combinatorics.
 

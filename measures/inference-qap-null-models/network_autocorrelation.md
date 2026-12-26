@@ -44,7 +44,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Network autocorrelation: lag/error model, Moran, Geary {#network_autocorrelation}
 
-**One source on some networks:** `network_autocorrelation_geary_exact` on 1 of 8, `network_autocorrelation_moran_exact` on 1 of 8, `network_error_model` on 5 of 34, `network_lag_model` on 4 of 34.
+**One source on some networks:** `network_autocorrelation_covariance` on 13 of 41, `network_autocorrelation_geary` on 13 of 41, `network_autocorrelation_geary_exact` on 1 of 8, `network_autocorrelation_geary_total` on 7 of 17, `network_autocorrelation_moran` on 13 of 41, `network_autocorrelation_moran_exact` on 1 of 8, `network_autocorrelation_moran_in` on 8 of 17, `network_error_model` on 8 of 38, `network_lag_model` on 4 of 38.
 
 Measure id: `network_autocorrelation`. Original family: Inference (QAP, null models).
 

@@ -41,7 +41,7 @@ Closeness of a set of nodes taken together, from the distance of every node outs
 
 ## Group / closeness {#group-closeness}
 
-**One source on some networks:** `grpcl_greedy` on 16 of 30.
+**One source on some networks:** `grpcl_greedy` on 19 of 33.
 
 Measure id: `group:closeness`. Original family: Centrality.
 

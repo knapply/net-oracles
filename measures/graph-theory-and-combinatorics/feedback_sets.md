@@ -38,6 +38,8 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Feedback arc and vertex sets {#feedback_sets}
 
+**One source on some networks:** `gt_fvs_size` on 5 of 41.
+
 Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The size of a smallest feedback arc set or vertex set, whether the set a tool returns leaves no cycle, and the bound of the approximation by Eades, Lin and Smyth.</p>

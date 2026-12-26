@@ -38,7 +38,7 @@ Factions: a partition into k groups that best fits the ideal pattern of ties ins
 
 ## Factions {#cat_factions}
 
-**One source on some networks:** `factions_correlation_k2` on 10 of 11.
+**One source on some networks:** `factions_correlation_k2` on 14 of 15.
 
 Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
@@ -62,7 +62,7 @@ Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
 ## Factions errors {#factions_errors}
 
-**One source on some networks:** `factions_errors_k2` on 9 of 11, `factions_errors_k3` on 6 of 8.
+**One source on some networks:** `factions_errors_k2` on 13 of 15, `factions_errors_k3` on 10 of 12.
 
 Measure id: `factions_errors`. Original family: Cohesion and subgroups.
 

@@ -42,7 +42,7 @@ Communities found by merging, step by step, the groups whose short random walks 
 
 ## Walktrap {#walktrap}
 
-**One source on some networks:** `walktrap` on 3 of 21, `walktrap_cut2` on 8 of 20, `walktrap_membership` on 4 of 21, `walktrap_merges` on 15 of 21, `walktrap_steps2` on 4 of 21.
+**One source on some networks:** `walktrap` on 4 of 24, `walktrap_cut2` on 9 of 23, `walktrap_membership` on 5 of 24, `walktrap_merges` on 18 of 24, `walktrap_steps2` on 5 of 24, `walktrap_weighted` on 1 of 8.
 
 Measure id: `walktrap`. Original family: Communities.
 

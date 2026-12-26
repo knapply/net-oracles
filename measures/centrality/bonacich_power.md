@@ -41,7 +41,7 @@ Bonacich power centrality of every node for a given attenuation exponent.
 
 ## Bonacich {#bonacich}
 
-**One source on some networks:** `bonacich_sna` on 2 of 32, `bonacich_unit` on 2 of 32.
+**One source on some networks:** `bonacich_sna` on 2 of 35, `bonacich_unit` on 2 of 35.
 
 Measure id: `bonacich`. Original family: Centrality.
 

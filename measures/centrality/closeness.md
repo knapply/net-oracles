@@ -69,7 +69,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 **Not established for every form.** `closeness_ucinet_in`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
-**One source on some networks:** `closeness_ucinet` on 36 of 37.
+**One source on some networks:** `closeness_ucinet` on 40 of 41.
 
 Measure id: `closeness`. Original family: Centrality.
 
@@ -133,6 +133,8 @@ Measure id: `closeness`. Original family: Centrality.
 ## Approximate, top-k and group closeness {#closeness_approx}
 
 **Not established for every form.** `clapprox_mean`: only a limit is compared, not a value.
+
+**One source on some networks:** `clapprox_all` on 13 of 41.
 
 Measure id: `closeness_approx`. Original family: Centrality.
 

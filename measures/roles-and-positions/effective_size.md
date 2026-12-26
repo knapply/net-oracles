@@ -51,7 +51,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Effective size {#effective_size}
 
-**One source on some networks:** `effective_size` on 3 of 37, `effective_size_weighted` on 1 of 10.
+**One source on some networks:** `effective_size` on 4 of 41, `effective_size_weighted` on 2 of 13.
 
 Measure id: `effective_size`. Original family: Roles and positions.
 
