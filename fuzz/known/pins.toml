@@ -44,4 +44,6 @@ loose_keys = 28
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
 # 426 to 428: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound: they were unknown,
 # and are neither agreed nor explained there
-open_pairs = 428
+# 428 to 429: python-igraph beside NetworkX on the weighted betweenness from a subset, where igraph's rule for equal lengths counts:
+# NetworkX is held to its reading, and python-igraph to its rule in the pair with the definition alone
+open_pairs = 429

@@ -74,6 +74,16 @@ class TiedLengths(unittest.TestCase):
         for wrong in ([0.5, 0.5, 0.5, 0.505], [0] * 4, [math.nan] * 4, [1, 0.99, 0, 0]):
             self.assertFalse(holds("lengths_tied", 4, square(1e-10), wrong, right), wrong)
             self.assertFalse(holds("lengths_tied", 4, square(1e-10), tied, wrong), wrong)
+        # from the even nodes to 0 and 3, what igraph printed; the other side counts both ends of a pair
+        half, whole = [0, 0.25, 0.25, 0], [0, 1, 0, 0]
+        loop = [(1, 1, 3.0), (1, 0, 7.0), *square(1e-10)]           # a loop and a longer parallel edge are not seen
+        self.assertTrue(holds("lengths_tied_subset", 4, square(1e-10), half, whole))
+        self.assertTrue(holds("lengths_tied_subset", 4, loop, half, whole))
+        self.assertFalse(holds("lengths_tied_subset", 4, square(3e-10), half, whole))
+        for wrong in (whole, [0, 0.5, 0, 0], [0, 0.25, 0.2525, 0], [0] * 4, [math.nan] * 4, [0, 0.5, 0.5, 0]):
+            self.assertFalse(holds("lengths_tied_subset", 4, square(1e-10), wrong, whole), wrong)
+        for wrong in (half, [0, 0.99, 0, 0], [0, 0.5, 0.5, 0], [0] * 4, [math.nan] * 4):
+            self.assertFalse(holds("lengths_tied_subset", 4, square(1e-10), half, wrong), wrong)
 
 
 class Epsilon(unittest.TestCase):

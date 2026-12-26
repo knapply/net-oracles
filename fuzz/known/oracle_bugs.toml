@@ -1153,6 +1153,19 @@ cause = "lengths_tied"
 what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
 
 [[key]]
+entry = "cx_bc_subset_nx_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+# NetworkX halves an undirected network too, which its declared reading says; on a digraph it gives the definition's value
+against = ["definition", "networkx"]
+outside = true
+# twice the largest of 1,500 random networks, 0.275: the halving of an undirected network, which the manifest declares, and a tie
+within = {pairs = 0.6}
+cause = "lengths_tied_subset"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): on a complete network of 137 nodes with lengths from 1e-6 to 1e6 (m004_clique of seed 20270116888) two short routes tie that are not equally long, and 7 nodes of 137 are off half the sum by at most 0.25"
+
+[[key]]
 entry = "betweenness_networkx_weighted"
 tool = "pyigraph"
 class = "oracle_bug"

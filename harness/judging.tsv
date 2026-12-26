@@ -80,7 +80,7 @@ fuzz/causes.py	_hits_stopped()	b86e78800b8e
 fuzz/causes.py	_igraph_cancellation()	4b4b1ca7b753
 fuzz/causes.py	_igraph_sums()	9402abd119e6
 fuzz/causes.py	_induced_cycles()	6fef9129ed72
-fuzz/causes.py	_infinite_lengths()	84399ed75886
+fuzz/causes.py	_infinite_lengths()	dcd64cf22ff7
 fuzz/causes.py	_informants()	951fc6d159b4
 fuzz/causes.py	_information()	803b334ad883
 fuzz/causes.py	_information_digits	a1f9eed4d682
@@ -291,6 +291,7 @@ fuzz/causes.py	lengths_tied()	b41c34dbefa5
 fuzz/causes.py	lengths_tied_edges()	6be76b1c1b04
 fuzz/causes.py	lengths_tied_edges_strength()	7de1969f9b23
 fuzz/causes.py	lengths_tied_strength()	0b341175cb74
+fuzz/causes.py	lengths_tied_subset()	c1ed382567e4
 fuzz/causes.py	lightest_of_shifted_weights()	6f6a58c05b7d
 fuzz/causes.py	loads_of_sna()	6fe658a76e20
 fuzz/causes.py	locally_connected_any_length()	8bd34f65f141

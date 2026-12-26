@@ -117,6 +117,7 @@ cx_bc_subset_nx	definition	networkx	unjudged	0	every other library documents a d
 cx_bc_subset_nx	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
 cx_bc_subset_nx_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
 cx_bc_subset_nx_weighted	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_subset_nx_weighted	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
 cx_cbc	definition	centiserve	unjudged	0	the other libraries differ by a declaration of their own there or have no value
 cx_cbc	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
 cx_cbc	graphtool	centiserve	unjudged	100	the other libraries differ by a declaration of their own there or have no value

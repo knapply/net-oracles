@@ -2362,6 +2362,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search can count the routes from some nodes to some others only, for the betweenness of a subset; by default it counts every pair as before, and the keys that use it so are held to the values they had (fuzz/tests/test_rounding_causes.py)."
+items = [
+  "fuzz/causes.py: _infinite_lengths(): does 84399ed75886 -> dcd64cf22ff7",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -2917,6 +2925,7 @@ items = [
   "known key cr_mean_weighted_min/boost/O43: + known",
   "known key cr_ratio_max/boost/O33: + known",
   "known key cr_ratio_min/boost/O33: + known",
+  "known key cx_bc_subset_nx_weighted/pyigraph/O46: + known",
   "known key cx_cbc/*/O9: + known",
   "known key cx_cbc/centiserve/O9: against: [\"definition\", \"networkx\"] -> [\"definition\", \"graphtool\", \"networkx\"]",
   "known key cx_cbc/graphtool/O9 (2): + known",

@@ -3326,12 +3326,12 @@ def zero_length_edges_one_way(c) -> bool:
 
 
 @per_graph
-def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w):
+def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w, sources=1, targets=1):
     """Betweenness of the nodes or the edges under the lengths 1 / w (or `length`). A tie of weight 0 is absent, or with
     `infinite` as long as infinity, and then every node past it is at the same infinite distance: one settled
     already gains the paths of the node that reaches it again, which Brandes's sums back along the predecessors
     then divide by. Two lengths are equal within a share `near` of their sum and 2 (igraph's rule, F100). `order`: which of two nodes at one distance
-    is settled first."""
+    is settled first. The routes from the nodes divisible by `sources` to those divisible by `targets` are counted."""
     step = (1, 7919, 15485863, 32452843, 49979687, 67867967)[order // 2]
     turn = -1 if order % 2 else 1
 
@@ -3344,7 +3344,7 @@ def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w)
             if not c.directed:
                 adj[v].append((u, length(w) if w else math.inf, i))
     nodes, on = [0.0] * c.n, [0.0] * len(c.edges)
-    for s in range(c.n):
+    for s in range(0, c.n, sources):
         dist, paths, pred, settled, heap = {s: 0}, {s: 1.0}, {s: []}, [], [(0, 0, s)]
         done = set()
         while heap:
@@ -3366,7 +3366,7 @@ def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w)
         gain = dict.fromkeys(settled, 0.0)
         for v in reversed(settled):
             for p, i in pred[v]:
-                part = paths[p] / paths[v] * (1 + gain[v])
+                part = paths[p] / paths[v] * ((v % targets == 0) + gain[v])
                 gain[p] += part
                 on[i] += part
             if v != s:
@@ -3660,6 +3660,27 @@ def lengths_tied_edges(c) -> bool:
 def lengths_tied_edges_strength(c) -> bool:
     """_lengths_tied: edges, lengths 1 / w."""
     return _lengths_tied(c, True, True)
+
+
+@both
+def lengths_tied_subset(c) -> bool:
+    """_lengths_tied over the shortest routes from the even nodes to those divisible by 3, on the network with the lightest
+    of parallel edges and no loop: the other side has the plain sum, the tool half of its own on an undirected network, and
+    not half the plain one."""
+    least: dict = {}
+    for u, v, w in c.edges:
+        at = (u, v) if c.directed else (min(u, v), max(u, v))
+        if u != v:
+            least[at] = min(w, least.get(at, math.inf))
+    if not least or min(least.values()) <= 0:
+        return False
+    one, same = Case(c.n, [(u, v, w) for (u, v), w in least.items()], c.directed, [], []), lambda w: w      # noqa: E731
+    whole = 1.0 if c.directed else 2.0
+    if _is(c, [x / whole for x in c.flat(c.o)]):
+        return False                # no tie counts: the tool halves, as declared
+    return any(_is(c, _infinite_lengths(one, False, 1e-10, False, k, same, 2, 3), c.t) for k in range(4)) and any(
+        _is(c, [whole * x for x in _infinite_lengths(one, False, 0, False, 0, length, 2, 3)], c.o)
+        for length in (same, Fraction, lambda w: Fraction(repr(w))))
 
 
 def _strength_betweenness(c, edges) -> bool:
