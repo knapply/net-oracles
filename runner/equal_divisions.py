@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from fractions import Fraction
 
 KIND = "girvan_newman"
@@ -88,6 +89,8 @@ class Runs:
         self.start = frozenset(_split(self.edges))
         self.looked: dict = {}
         self.worth: dict = {}
+        self.shapes: dict = {}
+        self.forms: dict = {}
         self.cut = params["groups"] if params["fn"] == "girvan_newman_cut" else None
 
     def summary(self) -> str:
@@ -135,6 +138,38 @@ class Runs:
             inside |= self.worth[c][1]
         return total - sum(d * d for v, d in enumerate(self.degree) if v not in inside)
 
+    def shape(self, part):
+        """A name that components share only where one is the other with its nodes renamed, their degrees in the network
+        kept: a tree by its form from its centre (Aho, Hopcroft and Ullman 1974), any other component by itself."""
+        if part not in self.shapes:
+            adj: dict = {}
+            for u, v in part:
+                adj.setdefault(u, []).append(v)
+                adj.setdefault(v, []).append(u)
+            self.shapes[part] = self._form(adj) if len(part) == len(adj) - 1 else part
+        return self.shapes[part]
+
+    def _form(self, adj) -> tuple:
+        left, ends = {v: len(x) for v, x in adj.items()}, [v for v, x in adj.items() if len(x) == 1]
+        order, inside = [], len(adj)
+        while inside > 2:                # take off the leaves until the centre, one node or two, is left
+            inside -= len(ends)
+            order += ends
+            gone, ends = ends, []
+            for v in gone:
+                left[v] = 0
+                for w in adj[v]:
+                    if left[w] > 0:
+                        left[w] -= 1
+                        if left[w] == 1:
+                            ends.append(w)
+        centre = [v for v in adj if v not in set(order)]
+        form: dict = {}
+        for v in order + centre:         # every number stands for (degree, the numbers of the branches)
+            below = sorted(form[w] for w in adj[v] if w in form and not (v in centre and w in centre))
+            form[v] = self.forms.setdefault((self.degree[v], tuple(below)), len(self.forms))
+        return "tree", *sorted(form[v] for v in centre)
+
     def one(self) -> list[tuple[int, tuple[int, ...], bool]]:
         """(quality, partition, whether several edges tied) of each network of the entry's run: the first edge goes."""
         state, out = self.start, []
@@ -180,8 +215,13 @@ class Runs:
             return low <= self.quality(state) <= high if want is None else self.of(state) == want
         if not whole_groups(self.start) or (self.cut is None and self.quality(self.start) > high):
             return False, "no run of the division gives it"
+        def name(state, met):
+            """(what tells a network from another in this search, met): once only modularity counts, networks that differ
+            in the names of their nodes alone have the same runs ahead of them."""
+            same = want is None or met
+            return (tuple(sorted(Counter(map(self.shape, state)).items(), key=repr)) if same else state), met
         first = self.start, there(self.start)
-        seen, todo = {first}, [first]
+        seen, todo = {name(*first)}, [first]
         try:
             while todo:
                 state, met = todo.pop()
@@ -194,8 +234,8 @@ class Runs:
                     if (not met and not whole_groups(left)) or (self.cut is None and self.quality(left) > high):
                         continue
                     now = left, met or there(left)
-                    if now not in seen:
-                        seen.add(now)
+                    if name(*now) not in seen:
+                        seen.add(name(*now))
                         todo.append(now)
                 if len(seen) > self.max_states:
                     raise TooLong

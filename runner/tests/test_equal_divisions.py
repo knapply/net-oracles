@@ -97,6 +97,43 @@ class EqualDivisions(unittest.TestCase):
         for x, due in (((0, 0, 1, 2, 2), True), ((0, 0, 1, 1, 2), True), ((0, 1, 1, 1, 2), False), ((0, 0, 1, 1, 1), False)):
             self.assertIs(cut.settle(x)[0], due, x)
 
+    def test_the_form_of_a_tree_is_shared_by_renamed_trees_alone(self):
+        rng = random.Random(9)
+
+        def key(edges, degree):         # by trying every renaming
+            nodes = sorted({v for e in edges for v in e})
+            return min((tuple(sorted(tuple(sorted((p[nodes.index(u)], p[nodes.index(v)]))) for u, v in edges)),
+                        tuple(degree[nodes[p.index(i)]] for i in range(len(nodes)))) for p in itertools.permutations(range(len(nodes))))
+        seen: dict = {}
+        for _ in range(150):
+            n = rng.randint(2, 6)
+            tree = [(rng.randrange(v), v) for v in range(1, n)]
+            names = rng.sample(range(8), n)
+            tree = eq.simple([(names[u], names[v]) for u, v in tree])
+            runs = seen.setdefault("runs", eq.Runs(PARAMS, 8, [(0, 1)]))
+            runs.degree = [1 + (v % 3 == 0) for v in range(8)]
+            seen.setdefault(runs.shape(frozenset(tree)), set()).add(key(tree, runs.degree))
+        seen.pop("runs")
+        self.assertTrue(all(len(x) == 1 for x in seen.values()))
+        self.assertEqual(len(seen), len(set().union(*seen.values())))
+
+    def test_a_long_path_ends(self):
+        """The case girvan_newman--igraph--38a39ec6: a path of 76 nodes, where igraph and NetworkX end at two modularities."""
+        path = [(v, v + 1) for v in range(75)]
+        answers = {}
+        for last in (0, -1):
+            runs = eq.Runs({"fn": "girvan_newman"}, 76, path)
+            state, best = runs.start, runs.quality(runs.start)
+            while state:
+                c, e = runs.ties(state)[last]
+                state = (state - {c}) | frozenset(eq._split(c - {e}))
+                best = max(best, runs.quality(state))
+            answers[last] = best / (4 * 75 ** 2)
+        found = eq.of_graph({"fn": "girvan_newman"}, 76, path, False)
+        for q in answers.values():
+            self.assertEqual(found.settle([q]), (True, ""), q)
+        self.assertIs(found.settle([answers[0] + 1e-4])[0], False)
+
     def test_every_answer_against_all_runs_followed(self):
         """The search towards one answer against the search over all of them that the known keys use (fuzz/causes.py)."""
         sys.path.insert(0, os.path.join(ROOT, "fuzz"))
