@@ -18,10 +18,12 @@ method reaches the same one, and a node without ties in a group of its own, whic
 is refused.
 
 The arithmetic. The modularity of a group, and so the gain of a division, is exact (fractions). The
-signs come from numpy's symmetric eigensolver: a component below ZERO of the largest is zero, one
-between ZERO and SMALL has no sign the solver vouches for, and an eigenvalue closer to the next than
-GAP has no determined vector; both leave the graph `unresolved`, where this module answers nothing (the
-definition oracle declines by the same thresholds).
+signs come from numpy's symmetric eigensolver. Where a component is below SMALL the vector is worked out
+beyond double precision (`sharpened`), because the solver's rounding in a component that is zero lies on
+either side of ZERO by the processor (3e-13 or 1.2e-12 on a path of 427 nodes). A component below ZERO of
+the largest is then zero, one between ZERO and SMALL has no sign that a tool in double precision vouches
+for, and an eigenvalue closer to the next than GAP has no determined vector; both leave the graph
+`unresolved`, where this module answers nothing (the definition oracle declines by the same thresholds).
 
 Nodes without ties (a zero row of the adjacency matrix) have component zero in every division and
 change no gain: they are set aside, and may end in any group that holds a node with ties.
@@ -35,6 +37,7 @@ from itertools import product
 
 KIND = "leading_eigen"
 ZERO, SMALL, GAP, POSITIVE = 1e-12, 1e-7, 1e-7, 1e-10
+BITS = 160                        # of the fixed-point numbers of `sharpened`
 MAX_NODES = 600                   # beyond, the eigensolves and exact sums are too long for a judge (half a second here)
 MAX_WORK = 20000                  # assignments tried on one graph
 
@@ -51,6 +54,44 @@ def adjacency(n: int, edges, weights=None) -> list[list[Fraction]]:
         a[s][t] += w
         a[t][s] += w
     return a
+
+
+def sharpened(a, k, two_m, nodes, vals, vecs):
+    """The leading eigenvector of B(g) for the group `nodes`, scaled to largest 1, right to about 1e-20: the eigensolver's
+    `vecs` corrected by the residual (B - l) u, which is worked out in whole numbers of 2^-BITS from the exact entries.
+    None where the corrections do not shrink. A step leaves about the last error times that of `vecs`."""
+    import numpy as np
+    one = 1 << BITS
+    fixed = lambda x: int(x * one)                                       # noqa: E731
+    row = [[(q, fixed(a[v][w])) for q, w in enumerate(nodes) if a[v][w]] for v in nodes]
+    deg = [fixed(k[v]) for v in nodes]
+    total, whole = fixed(two_m), sum(deg)
+    # a group's own row sums of A - k k' / 2m are taken from the diagonal
+    own = [sum(w for _q, w in r) - d * whole // total for r, d in zip(row, deg)]
+    top = int(np.argmax(np.abs(vecs[:, -1])))
+    u = [fixed(Fraction(float(x))) for x in vecs[:, -1] / vecs[top, -1]]
+    apart = vals[-1] - vals[:-1]
+    last = np.inf
+    for _ in range(8):
+        along = sum(d * x for d, x in zip(deg, u)) // total              # k'u / 2m
+        bu = [(sum(w * u[q] for q, w in r) - d * along - o * x) >> BITS for r, d, o, x in zip(row, deg, own, u)]
+        value = bu[top]                                                  # u[top] is 1, so B u there is the eigenvalue
+        left = [y - (value * x >> BITS) for y, x in zip(bu, u)]
+        size = max(map(abs, left))
+        if not size:
+            break
+        step = vecs[:, :-1] @ ((vecs[:, :-1].T @ np.array([float(Fraction(x, size)) for x in left])) / apart)
+        step -= step[top] * np.array([float(Fraction(x, one)) for x in u])
+        now = float(np.abs(step).max()) * float(Fraction(size, one))
+        u = [x + fixed(Fraction(float(y))) * size // one for x, y in zip(u, step)]
+        if now < 1e-20:
+            break
+        if not now < last / 2:
+            return None
+        last = now
+    else:
+        return None
+    return np.array([float(Fraction(x, one)) for x in u])
 
 
 class Divisions:
@@ -97,6 +138,10 @@ class Divisions:
                 if vals[-1] - vals[-2] < GAP * scale:
                     raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is repeated")
                 u = vecs[:, -1] / np.abs(vecs[:, -1]).max()
+                if np.abs(u).min() < SMALL:
+                    u = sharpened(self.a, self.k, self.two_m, nodes, vals, vecs)
+                    if u is None:
+                        raise Unresolved(f"the eigenvector of a group of {len(nodes)} nodes is not found beyond double precision")
                 if np.any((np.abs(u) >= ZERO) & (np.abs(u) < SMALL)):
                     raise Unresolved(f"a component of a group of {len(nodes)} nodes is too small for its sign")
                 out = tuple(frozenset(v for v, x in zip(nodes, u) if keep(x)) for keep in

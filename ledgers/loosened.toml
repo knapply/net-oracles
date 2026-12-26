@@ -2593,6 +2593,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component)."
+items = [
+  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 9f012a47c54f",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

@@ -1753,7 +1753,7 @@ runner/leading_eigen.py	Divisions.assignments()	8ce42c10734c
 runner/leading_eigen.py	Divisions.free()	16bcb8d78c4a
 runner/leading_eigen.py	Divisions.part()	8f3029c4cbf9
 runner/leading_eigen.py	Divisions.raises()	1db8f2c09bc2
-runner/leading_eigen.py	Divisions.signs()	d7160b116599
+runner/leading_eigen.py	Divisions.signs()	9f012a47c54f
 runner/leading_eigen.py	Divisions.summary()	9fb25ac32a03
 runner/leading_eigen.py	Divisions.valid()	ca641ffe84c4
 runner/leading_eigen.py	Divisions.values()	b5361524adf3
@@ -1764,6 +1764,7 @@ runner/leading_eigen.py	class Divisions	f865256c77f3
 runner/leading_eigen.py	class Unresolved	ca6dae1d1e36
 runner/leading_eigen.py	not_unique()	7e129ddacfe0
 runner/leading_eigen.py	of_graph()	d60bdc920818
+runner/leading_eigen.py	sharpened()	b038a51812af
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875
 runner/not_unique.py	PAIR	d29a887f1c8f
