@@ -146,7 +146,8 @@ of each script is kept in `golden/.hashes/`. The hash covers what a script can c
 the sentences of a manifest entry (`reason`, `note`, `call`, ...), its tolerance and its declared
 differences, unless the script asks for them or its reading of the entries cannot be followed
 (`harness/manifest_reads.py`), and `scripts/unread_keys.py SCRIPT` shows by running it that other text there
-changes no byte. Scripts whose tool is not
+changes no byte (for `r_rem.R` and the keyplayer values of `r_resilience.R` with a stand-in for the R package; the
+full hosted run at the lock runs the real tools). Scripts whose tool is not
 installed are skipped and keep their committed outputs. To compare another
 implementation, compute the same entries on the same graphs and compare with
 `golden/<tool>/` using the tolerances in each manifest entry and the method

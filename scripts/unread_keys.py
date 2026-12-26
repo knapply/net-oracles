@@ -14,6 +14,10 @@ turned round (a network or a kind of network they named is not named, every othe
 files, byte for byte. Where they do not, the script runs once more with the manifest as it is: a tool that starts from a
 drawn vector writes other last digits each time, and a value that moves so by itself must move no further than STEP with
 the changed manifest. Such values are counted apart. Nothing in the repository is written.
+
+Two R scripts were shown here with a stand-in for a package that could not be installed on the machine of the proof:
+r_rem.R (every value) and r_resilience.R (the values of keyplayer only). For these the proof covers what the script
+hands on to the package, not the package itself; the full hosted run at the lock computes both with the real tools.
 """
 from __future__ import annotations
 
