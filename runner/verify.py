@@ -483,6 +483,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
     golden_cache, vectors = read.setdefault("goldens", {}), read.setdefault("vectors", {})
     sampling, totals, estimated, rounded = load_sampling(), load_totals(), estmod.load(), estmod.load_rounded()
+    promised = load_promised()
     try:
         own_draws = estmod.declared(getattr(cand, "estimates", None), estimated, cand.verify_entries)
     except estmod.EstimateError as e:
@@ -649,6 +650,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
+                               "promised": promised.get((key, oracle)),
                                "estimate": est, "exact_room": room,
                                "coarse": coarse_side(rounded.get((key, oracle)), otol, tol, est, special),
                                "subspace": None if decl != "subspace" and not (decl is None and spec.get("uniqueness") in numod.BESIDE) else {
@@ -1601,7 +1603,8 @@ def row_raw(meta, ours, ref, tol):
         lo, hi = (min(fin), max(fin)) if fin else (None, None)
     if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):
         # a match of a vector with no variation against a reference with variation is no match
-        why = judgemod.flat_against_varied(ours, lo, hi, reference_noise(meta.get("sampled_reference"), ref), tol)
+        noise = max(reference_noise(meta.get("sampled_reference"), ref), 2.0 * (meta.get("promised") or 0.0))
+        why = judgemod.flat_against_varied(ours, lo, hi, noise, tol)
         if not why and meta.get("total") and meta.get("summary") is None:
             why = other_total(ours, ref)
         if not why and (meta.get("estimate") or {}).get("kind") == "share" and meta.get("summary") is None:
@@ -1662,6 +1665,12 @@ def load_sampling(path=SAMPLING_CATALOG):
             for src, n in block["references"].items():
                 out[(e, src)] = {"draws": draws, "reference": int(n), "z": float(t["z"])}
     return out
+
+
+def load_promised(path=SAMPLING_CATALOG):
+    """{(entry, source): the largest error the source's method states} of the estimates that are no shares."""
+    with open(path, "rb") as f:
+        return {(e, b["source"]): float(b["error"]) for b in tomllib.load(f).get("promised", []) for e in b["entries"]}
 
 
 def load_totals(path=SAMPLING_CATALOG):

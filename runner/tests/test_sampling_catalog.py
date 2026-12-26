@@ -131,6 +131,33 @@ class SamplingCatalog(unittest.TestCase):
         self.assertEqual(passes - FLAT_PASSES, set(), "the mean of a reference passes on a new row")
         self.assertEqual(FLAT_PASSES - passes, set(), "rows that no longer pass a flat vector: remove them from the list")
 
+    def test_a_promised_error_is_the_side_s_tolerance_and_beside_an_exact_side(self):
+        for (e, src), err in verify.load_promised().items():
+            tol = self.man[e]["oracles"][src]["tolerance"]
+            self.assertEqual((float(tol["rel"]), float(tol["abs"])), (0.0, err), f"{e}/{src}")
+            others = [o.get("tolerance", self.man[e]["tolerance"]) for s, o in self.man[e]["oracles"].items() if s != src]
+            self.assertTrue(any(float(t["abs"]) < 1e-9 for t in others), f"{e}: no exact side holds its value")
+
+    def test_an_exact_flat_answer_passes_a_promised_estimate_and_a_constant_no_exact_side(self):
+        e, tol = "cx_cfb_approx_exact", {"abs": 0.05, "rel": 0.0}
+        meta = {"special": None, "mode": "values", "other_side": None}
+        exact, est = golden("definition", "complete6", e), golden("networkx", "complete6", e)
+        self.assertEqual(verify.row_raw(dict(meta, promised=0.05), exact, est, tol)[0], Outcome.match)
+        self.assertEqual(verify.row_raw(meta, exact, est, tol)[0], Outcome.mismatch_value)        # without the record
+        self.assertEqual(verify.row_raw(dict(meta, promised=0.05), [v + 0.06 for v in exact], est, tol)[0], Outcome.mismatch_value)
+        # more variation than twice the error is real: here every value is within the tolerance and the range is 0.09,
+        # which a smaller error does not explain
+        self.assertEqual(verify.row_raw(dict(meta, promised=0.04), [0.5] * 3, [0.455, 0.5, 0.545], tol)[0], Outcome.mismatch_value)
+        seen = 0
+        for fx in sorted(os.listdir(os.path.join(GOLDEN, "definition"))):
+            ref = golden("definition", fx, e) or []
+            fin = [v for v in ref if math.isfinite(v)]
+            if len(fin) > 1 and max(fin) - min(fin) > 1e-6:
+                seen += 1
+                got = verify.row_raw(meta, [sum(fin) / len(fin)] * len(fin), ref, {"abs": 1e-14, "rel": 1e-12})[0]
+                self.assertNotEqual(got, Outcome.match, fx)
+        self.assertGreater(seen, 10)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,7 @@ from = "item"
 why = "The rows on real networks whose second source turned out to be the same code or our own arithmetic, and the entries that hold one tool's seeded search. Each lost a source that never was one; the header of the file names the group behind every addition. A row that gains a real second source has to leave the list, or the check fails."
 items = [
   "agreement/corroboration_raise.tsv: rows of entry: + entry / - / infomap_codelength, entry / - / spinglass_energy, entry / - / spinglass_energy_simple",
-  "agreement/corroboration_raise.tsv: rows of row: + row / complete5_dir / infomap_codelength, row / complete6 / infomap_codelength, row / cut_node_multi / assort_degree_weighted, row / cut_node_multi / assortativity_degree_weighted, row / cut_node_multi / avg_deg_conn_weighted, row / cut_node_multi / avg_nbr_deg_weighted and 2359 more (6540daceb3)",
+  "agreement/corroboration_raise.tsv: rows of row: + row / complete5_dir / infomap_codelength, row / complete6 / infomap_codelength, row / cut_node_multi / assort_degree_weighted, row / cut_node_multi / assortativity_degree_weighted, row / cut_node_multi / avg_deg_conn_weighted, row / cut_node_multi / avg_nbr_deg_weighted and 1911 more (c3aea2e09d)",
   "agreement/corroboration_raise.tsv: rows of scope: + scope / entry / eigenvector_networkx, scope / entry / infomap_codelength, scope / entry / mixing_expansion_weighted, scope / entry / spinglass_energy, scope / entry / spinglass_energy_simple, scope / fixture / cut_node_multi and 3 more (3de4ca900c)",
 ]
 
@@ -1392,24 +1392,24 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "Entries whose reference is one constant on every network rose from 52 to 76 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (48 of the 76). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
+why = "Entries whose reference is one constant on every network rose from 52 to 84 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (48 of the 84); eight have a reference only where a trivial answer is right (harness/trivial_references.tsv). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
 items = [
-  "agreement/corroboration_pin.toml: constant_entries: 52 -> 76",
+  "agreement/corroboration_pin.toml: constant_entries: 52 -> 84",
 ]
 
 [[loosened]]
 from = "item"
-why = "Four more entries hold no reference value: bcapprox_spread is a bound, and ap_nx_anneal, ap_nx_random, nxo_prominent_group and st_tsp are held to a property of the answer, which the runner tests, while one entry left the list. Each step stands in the comment above the pin."
+why = "Five more entries hold no reference value: bcapprox_spread is a bound, and ap_nx_anneal, ap_nx_random, nxo_prominent_group, st_tsp and label_prop_semisync are held to a property of the answer, which the runner tests, while one entry left the list. Each step stands in the comment above the pin."
 items = [
-  "agreement/corroboration_pin.toml: no_reference_entries: 37 -> 41",
+  "agreement/corroboration_pin.toml: no_reference_entries: 37 -> 42",
 ]
 
 [[loosened]]
 from = "item"
-why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 180 entries and 8010 rows are shown to rest on one source, 842 of the rows on four networks that are new. No value changed and none lost a source; every step is in the comments above the pin."
+why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 121 entries and 6573 rows are shown to rest on one source, after the update of December 2026 gave many a second one. 93 rows lost a source with it, nearly all where 0 / 0 has no value and a tool writes a number (agreement/corroboration_lost.tsv); every step is in the comments above the pin."
 items = [
-  "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 180",
-  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 8010",
+  "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 121",
+  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 6573",
 ]
 
 [[loosened]]
@@ -2243,12 +2243,10 @@ items = [
   "runner/candidate.py: Candidate.anchor(): does 0b2615fecfc0 -> 98215fa58390",
   "runner/verify.py: GROUPS: does 911974ae31c3 -> b4fa41ec59f4",
   "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> ed61cafef7bb",
-  "runner/verify.py: build(): does 752dadb0200e -> bff7745c0554",
   "runner/verify.py: build_sized(): does dde2d56c430d -> 47c39b3e9c75",
   "runner/verify.py: cell_states(): does 9dff43777b78 -> 102551526ac1",
   "runner/verify.py: load_sampling(): does ce7fb977e8ec -> aabf57d4f5f5",
   "runner/verify.py: row_group(): does ffee581c1e21 -> a2ed9813f23d",
-  "runner/verify.py: row_raw(): does c1d2dafcc007 -> fad2fe6318e0",
   "runner/verify.py: settle_rows(): does 66d1aaa4d5bd -> 9a6d9125bd35",
   "runner/verify.py: value_class(): does 2d43150607c1 -> e5d67418e85e",
   "runner/verify.py: verdict_line(): does 782873985150 -> 6c0ab828898f",
@@ -2441,6 +2439,15 @@ lets_pass = "the same"
 why = "The tree of the values gets this tree's second file of the rule too (harness/manifest_reads.py, which run_oracles.py imports), or no tree from before it could be read. The files it compares are the same ones (fuzz/tests/test_rejudge.py plants such a tree)."
 items = [
   "fuzz/rejudge.py: export(): does 62bfe338799d -> c272e7722ca1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws; only a candidate that says in [estimates] that its value is one has the room of its draws, and its row counts apart. New since: beside a side whose method states its largest error (runner/catalog/sampling.toml [[promised]], one entry, NetworkX's current-flow estimate), an answer without variation passes where that error alone explains the variation of the reference. The exact answer had failed there on complete6. Such a match holds no value, and a constant still fails the exact side on every network where the measure varies (runner/tests/test_sampling_catalog.py)."
+items = [
+  "runner/verify.py: build(): does 752dadb0200e -> fe6f5e89d657",
+  "runner/verify.py: row_raw(): does c1d2dafcc007 -> 4225547e4c3a",
 ]
 
 [[loosened]]

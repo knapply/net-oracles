@@ -2567,7 +2567,7 @@ runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
 runner/verify.py	beside()	b7867d93da11
 runner/verify.py	bound_class()	50fe15553154
-runner/verify.py	build()	bff7745c0554
+runner/verify.py	build()	fe6f5e89d657
 runner/verify.py	build_sized()	47c39b3e9c75
 runner/verify.py	cannot_fail()	056d8102a581
 runner/verify.py	cell_counts()	7ec5f9db24e7
@@ -2602,6 +2602,7 @@ runner/verify.py	load_declared()	be9c08a9e1db
 runner/verify.py	load_not_computed()	cc2fe4b29e55
 runner/verify.py	load_outside_domain()	8d6a9c70817a
 runner/verify.py	load_pins()	41e8d0710f8f
+runner/verify.py	load_promised()	a75a9c447800
 runner/verify.py	load_reasons()	681d2fce2d18
 runner/verify.py	load_relabel()	bc9f2ec597c7
 runner/verify.py	load_sampling()	aabf57d4f5f5
@@ -2637,7 +2638,7 @@ runner/verify.py	renamed()	fb962a1e583c
 runner/verify.py	renamed_edge_groups()	b0fd625f024d
 runner/verify.py	resolve_sized_jobs()	49cde7e3f372
 runner/verify.py	row_group()	a2ed9813f23d
-runner/verify.py	row_raw()	fad2fe6318e0
+runner/verify.py	row_raw()	4225547e4c3a
 runner/verify.py	run_canaries()	dd9bb3de52a7
 runner/verify.py	run_memory_limit_mb()	34259d0012a7
 runner/verify.py	run_relabel()	8ede963aab08
