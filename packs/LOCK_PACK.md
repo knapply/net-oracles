@@ -4,12 +4,20 @@ The agreement states of `data/capabilities.csv` are judged on a released referen
 working tree. This is the whole procedure for replacing that pack. The pack of the lock is cut the same
 way, at the lock commit, with the two steps marked **lock**.
 
-A pack is cut from a commit that is already on `main`, and the pins that name it come in the next commit.
+A pack is cut from a commit C, and the pins that name it come in the next commit.
 So the lock is two commits: C, whose `harness/` is final, and P, right after it, which moves the pins and
 regenerates what is judged from them. P changes nothing under `harness/`, and
 `scripts/pins.py check --lock` proves that.
 
-1. Choose C on `main`. **lock**: `agreement/unpacked_fixtures.toml` is empty or absent, no branch that
+C has to be in the history of `main` when the pack is released (`scripts/release_gate.py` refuses it
+otherwise), and need not be there before. A branch may pin a commit of its own: it builds the pack from C
+(step 4), judges it and commits P, and the agreement workflow, which finds no release, builds the same bytes
+from C. The branch is then merged, never squashed or rebased, so that C and P become part of `main`; the
+release (steps 2 and 3) follows. `scripts/pins.py check` fails wherever the pinned commit is not in the
+history of what is checked out, so a squashed branch fails on `main`. **lock**: C is on `main` first, and the
+steps are taken in order.
+
+1. Choose C. **lock**: `agreement/unpacked_fixtures.toml` is empty or absent, no branch that
    changes `harness/` is waiting, `harness/golden_missing.tsv` lists nothing (from 2026.12.6 on the build
    refuses a pack in which a value, bound or documented row has no reference output), and the version of
    the tag is YYYY.MM.N with N one above the last release.
@@ -33,7 +41,7 @@ regenerates what is judged from them. P changes nothing under `harness/`, and
    empty directory DIR. The build depends on C alone, so building there instead gives the same bytes
    (`scripts/refpack.py build TAG --commit C --out DIR`, `scripts/refpack.py sized TAG --tier TIER --commit C
    --out DIR --sources SOURCES` for mid and large, SOURCES holding the files of the release `sized-sources`).
-5. Move every pin in one change, on a branch cut from `main`:
+5. Move every pin in one change, in the commit after C or on a branch cut from `main`:
 
        python3 scripts/pins.py move DIR
        python3 scripts/version_lock.py check     # names each `pack_version` of data/tools.json to add or drop

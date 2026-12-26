@@ -93,7 +93,9 @@ LISTS = {
     "harness/tolerance_unbounded.tsv": 2, "harness/version_stale.tsv": 1, "harness/provenance/unmade.tsv": 1,
     "harness/platforms/reasons.tsv": 3, "harness/platforms/differences.tsv": 5,
     "harness/sizes/bare_declines.tsv": 3, "harness/sizes/carried.tsv": 3,
-    "agreement/corroboration_raise.tsv": 3, "fuzz/nightly.tsv": 1, "fuzz/known/loose.tsv": 4,
+    "agreement/corroboration_raise.tsv": 3, "agreement/corroboration_lost.tsv": 3,
+    "fuzz/nightly.tsv": 1, "fuzz/known/loose.tsv": 4,
+    "fuzz/known/open_pairs.tsv": 5,         # the number of nodes from which a pair may pass is part of the name
     "fuzz/known/silent.tsv": 4, "fuzz/known/stops.tsv": 4, "fuzz/known/toothless.tsv": 3,
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,

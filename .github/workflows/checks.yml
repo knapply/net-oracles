@@ -82,7 +82,6 @@ jobs:
           python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
           python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
           python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
-          python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna
       - name: The pinned micromamba (for the plant of the native tools' lock through micromamba itself)
@@ -98,6 +97,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0       # scripts/pins.py asks whether the pinned pack's commit is in the history
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"

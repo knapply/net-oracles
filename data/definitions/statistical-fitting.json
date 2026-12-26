@@ -1783,9 +1783,8 @@
      "tools": {
       "rsiena": {
        "status": "no_value",
-       "behaviour": "RSiena needs at least three actors (no value on empty, pair and single_node fixtures).",
-       "source": "reasons.json saom_sim_mean",
-       "measure": "saom_sim_mean"
+       "behaviour": "RSiena needs at least three actors.",
+       "source": "harness/manifest, saom_sim_density"
       }
      }
     },
@@ -1796,8 +1795,7 @@
       "rsiena": {
        "status": "differs",
        "behaviour": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
-       "source": "reasons.json saom_sim_mean",
-       "measure": "saom_sim_mean",
+       "source": "findings.json F085",
        "finding": "F085"
       }
      }

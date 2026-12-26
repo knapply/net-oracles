@@ -196,7 +196,7 @@ EXACT_INVERSE = 200
 # vectors the definition calls unique but no bound could judge, and 1e-5 closes it: the next power of
 # ten above 4.4e-6. A cap decides which graphs get a bound, never how wide a bound is.
 CONDITIONED_MAX_EIGEN = 1e-5
-EIGEN_MAX_NODES = 2500
+EIGEN_MAX_NODES = 3000          # what a dense eigh is worth its time for: the mid-size networks (scripts/sized_agreement.py) too
 U = EPS / 2
 
 

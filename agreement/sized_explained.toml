@@ -22,60 +22,131 @@ sum of one path rounds differently from its two ends. python-igraph agrees with 
 sampled node."""
 
 [[explained]]
-entry = "hits_authorities_networkx"
-tools = ["networkx", "rustworkx"]
-fixtures = ["mid_twomode_2500"]
-class = "not_unique"
-# the largest seen is 2.4e-4, on vectors whose largest entries are 1.16e-3 and 1.37e-3
-within = {abs = 3.0e-4}
-direction = "either"
-why = """The network is bipartite, so the largest singular value of its adjacency matrix is
-repeated (eigenvalues 8.477424 and -8.477424): every mixture of the two vectors is a leading pair, and each
-tool's answer follows from its start. NetworkX's authorities are rustworkx's hubs."""
-
-[[explained]]
-entry = "hits_hubs_networkx"
-tools = ["networkx", "rustworkx"]
-fixtures = ["mid_twomode_2500"]
-class = "not_unique"
-# the largest seen is 2.4e-4, on vectors whose largest entries are 1.16e-3 and 1.37e-3
-within = {abs = 3.0e-4}
-direction = "either"
-why = "As hits_authorities_networkx: the largest singular value is repeated on a bipartite network."
-
-[[explained]]
-entry = "hits_authorities_networkx"
-tools = ["networkx", "rustworkx"]
+entry = "betweenness_weighted"
+tools = ["graphtool"]
 fixtures = ["real_mid_activsg2000"]
-class = "precision"
-# the largest seen is 7.8e-11
-within = {abs = 1.0e-10}
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 75.14
+within = {abs = 75.14}
 direction = "either"
-why = """The two largest singular values are 11.539423 and 11.538612, a relative gap of 1.4e-4 between
-their squares. Both tools stop when a step changes the vector by less than 1e-13 in the 1-norm, which leaves
-an error of up to 1e-13 / 1.4e-4 = 7e-10 along the second vector; the tools differ by up to 7.8e-11, and
-at the sampled nodes each is within 1.4e-11 of the eigenvector ARPACK gives."""
+finding = "F454"
+why = """The lengths are decimals of at most five digits, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
 
 [[explained]]
-entry = "hits_hubs_networkx"
-tools = ["networkx", "rustworkx"]
+entry = "edge_betweenness_weighted"
+tools = ["graphtool"]
 fixtures = ["real_mid_activsg2000"]
-class = "precision"
-# the largest seen is 7.8e-11
-within = {abs = 1.0e-10}
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 75.14
+within = {abs = 75.14}
 direction = "either"
-why = "As hits_authorities_networkx on this network: the stopping rule over a gap of 1.4e-4."
+finding = "F454"
+why = """The lengths are decimals of at most five digits, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
 
 [[explained]]
-entry = "leiden_cpm_quality"
-tools = ["networkx"]
-fixtures = ["real_mid_activsg2000"]
-class = "not_unique"
-# the difference is 0.0594
-within = {abs = 0.06}
-direction = "below"
-why = """Both values are the mean quality that a seeded heuristic reaches, over 20 seeds, not the
-optimum, so neither is the answer. NetworkX's Leiden stops at a lower quality than igraph's, which runs until no
-move helps (n_iterations = -1): its mean lies below igraph's on every one of the 16 networks both
-answer, by 0.00008 to 0.043 elsewhere and by 0.0594 here (0.4385 against 0.4979), past the 0.055 that the
-two sides' tolerances add up to."""
+entry = "betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["mid_gnm_und_int_2500"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 23.01
+within = {abs = 30.42}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "edge_betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["mid_gnm_und_int_2500"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 11.67
+within = {abs = 24.26}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["mid_messy_dir_int_2000"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 49.51
+within = {abs = 58.84}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "edge_betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["mid_messy_dir_int_2000"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 30.01
+within = {abs = 49.34}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["real_mid_clics3"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 41.76
+within = {abs = 337.6}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "edge_betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["real_mid_clics3"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 11.17
+within = {abs = 337.6}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["real_mid_osm_town"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 11.01
+within = {abs = 1156.6}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""
+
+[[explained]]
+entry = "edge_betweenness_weighted_strength"
+tools = ["graphtool"]
+fixtures = ["real_mid_osm_town"]
+class = "tool_defect"
+# the largest difference of all values between the two counts, worked out from the network; at the sampled places 12.01
+within = {abs = 1165.6}
+direction = "either"
+finding = "F454"
+why = """The lengths are 1 / w of whole-number weights, and many paths tie. graph-tool takes two paths for equally
+long only where the sums of their doubles are equal. That count, worked out here, is graph-tool's value at every
+sampled place, and the count in exact fractions is igraph's. Doubles added without rounding give neither."""

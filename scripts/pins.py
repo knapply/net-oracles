@@ -19,10 +19,11 @@ candidate in examples/ (tag, commit, sha256 of the pack, and the sized assets of
   named there, with the reason and the date it was added, until a pack holds it;
 - a network of the pinned pack is no longer in the tree;
 - the published list of the small networks (data/fixtures.json) is not the tree's;
-- a listed network is in the pack as it is in the tree (the listing is stale: drop it).
+- a listed network is in the pack as it is in the tree (the listing is stale: drop it);
+- the pinned commit is not in the history of HEAD. A branch may pin a commit of its own, which reaches main with
+  the branch if it is merged and not squashed or rebased; on main this alarm says when it did not.
 
-A pack is cut from a commit of main, so a network joins the tree before any pack can hold it; the list
-is what keeps that interval visible. With `--lock` the list must be empty, and no file of harness/ may
+A network joins the tree before any pack can hold it; the list is what keeps that interval visible. With `--lock` the list must be empty, and no file of harness/ may
 differ between the pinned commit and HEAD: what is judged is then exactly what is committed.
 
 `move` reads refpack-TAG.tar.zst, harness-TAG.tar.zst and the sized assets a candidate pins from DIR,
@@ -86,9 +87,19 @@ def fixture_problems(pinned: dict[str, str], tree: dict[str, str], listed: dict[
     return out
 
 
+def history_problem(root: Path, commit: str) -> str | None:
+    """Why the pinned commit is not one that HEAD contains; None where it is."""
+    r = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"], capture_output=True, text=True)
+    return None if r.returncode == 0 else (
+        f"agreement/pin.toml: commit {commit} is not in the history of HEAD, so no release can be cut from it on main "
+        "(a branch that pins its own commit is merged, never squashed or rebased)" + (f": {r.stderr.strip()}" if r.stderr.strip() else ""))
+
+
 def check(root: Path = ROOT, lock: bool = False) -> list[str]:
     main = read(root / "agreement" / "pin.toml")
     out = []
+    if (root / ".git").exists() and (why := history_problem(root, str(main.get("commit")))):
+        out.append(why)
     for k, form in FORMS.items():
         if not re.fullmatch(form, str(main.get(k, ""))):
             out.append(f"agreement/pin.toml: {k} {main.get(k)!r} is not of the form {form}")

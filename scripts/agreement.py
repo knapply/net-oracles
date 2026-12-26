@@ -129,7 +129,8 @@ other sides.
 
 A documented cell (differs_on or pending_on, not a tag) whose unit agrees is a
 stale waiver, as in the verify lane: listed in the summary and failing `check`
-unless agreement/stale_waivers.toml lists it for the manifest's owner.
+unless agreement/stale_waivers.toml lists it for the manifest's owner. A line there that no such cell
+needs fails too.
 
 Measures. A unit belongs to the measure of its entry: the manifest's
 `params.fn` (with `:measure` when params has one, without a trailing `_valid`
@@ -1468,6 +1469,17 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     return assemble(pin, pairs, units, manifest, canaries, kdigest)
 
 
+def stale_waivers(units: list[dict], listed: dict) -> tuple[list[dict], list[str]]:
+    """The units that agree in a cell the manifest lists as differing, and the problems: one that is not listed with its
+    reason in agreement/stale_waivers.toml, and a line there that no such unit needs."""
+    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] in ("agree", "one_source", pmod.AGREE_NO_VALUE, pmod.NO_VALUE)]
+    at = {(u["fixture"], u["entry"], u["oracle"]) for u in stale}
+    return stale, [f"stale waiver: {u['fixture']}/{u['entry']}/{u['oracle']} is listed in differs_on or "
+                   f"pending_on but agrees with {u['against']} (list it in agreement/stale_waivers.toml "
+                   f"for the manifest's owner, or drop the listing)" for u in stale if (u["fixture"], u["entry"], u["oracle"]) not in listed
+                   ] + [f"{STALE.name}: {'/'.join(k)} is no cell that agrees against its listing: drop the line" for k in sorted(set(listed) - at)]
+
+
 def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, canaries: list[dict],
              kdigest: str) -> tuple[dict, list[str], list[str], dict, dict]:
     """The committed files, problems, notes, summary and full tables of judged pairs and units."""
@@ -1478,13 +1490,8 @@ def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, ca
     prow, pprob = platform_rows(measures, link_map, skip)
     problems += pprob
     files[OUT / "platforms.csv"] = csv_text(PLATFORM_COLUMNS, prow)
-    stale_ok = load_stale()
-    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] in ("agree", "one_source", pmod.AGREE_NO_VALUE, pmod.NO_VALUE)]
-    for u in stale:
-        if (u["fixture"], u["entry"], u["oracle"]) not in stale_ok:
-            problems.append(f"stale waiver: {u['fixture']}/{u['entry']}/{u['oracle']} is listed in differs_on or "
-                            f"pending_on but agrees with {u['against']} (list it in agreement/stale_waivers.toml "
-                            f"for the manifest's owner, or drop the listing)")
+    stale, bad = stale_waivers(units, load_stale())
+    problems += bad
     for c in canaries:
         if not c["ok"]:
             problems.append(f"canary {c['canary']} at {c['row']}: {c['outcome']}, planted for {c['expect']}")

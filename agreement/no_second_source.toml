@@ -274,8 +274,15 @@ degrees; the definition oracle's clique number is a bound on the greedy value (c
 the value itself."""
 
 # ---- one_of_many: several right answers, the tool returns the one it meets first -----------------
-# None: where a network has one right answer only, the definition gives it (harness/forced.py) and the tool
-# is held to it; the entries that had this reason have such networks.
+# Where a network has one right answer only, the definition gives it (harness/forced.py) and the tool is held
+# to it, in an entry of its own.
+
+[[entry]]
+entry = "label_prop_semisync"
+kind = "one_of_many"
+reason = """The groups at which NetworkX's label propagation stops follow the order in which Python meets the nodes, and
+no rule of the method singles out one of its end states. label_prop_fixed_point_semisync checks what every right answer
+has, a dominant label at each node, and nx_label_propagation has the networks with one right answer."""
 
 # ---- seeded: fixed by one tool's own draws or randomized procedure ------------------------------
 

@@ -466,6 +466,17 @@ def open_page(d, mpath):
         body += table(["Entry", "Measure", "Why", "Detail"], [[
             code(o["entry"]), "; ".join("[%s](%s#%s)" % (esc(m), mpath(m)[0], mpath(m)[1]) for m in o["measures"]) or "none",
             esc(o["why"]), esc(o["detail"])] for o in rows]) + "\n"
+    # the tools whose value no comparison settles, by cause (reasons.json, scripts/agreement.py)
+    tool = {t["id"]: t["name"] for t in d["tools"]}
+    by = collections.defaultdict(list)
+    for r in d["reasons"]:
+        if r["state"] == "not-judged":
+            by[r["short"]].append(r)
+    body += "\n## Tools not judged {#tools-not-judged}\n\nA measure can have an established value while the comparison of one tool settles nothing. These are all the measures and tools of the state [not judged](method.html#state-not-judged), by cause. Entries: **%d**.\n" % sum(map(len, by.values()))
+    for short, rows in sorted(by.items(), key=lambda x: (-len(x[1]), x[0])):
+        body += "\n### %s\n\nEntries: **%d**.\n\n" % (esc(short.removeprefix("Not judged: ").split(". ")[0].rstrip(".")).capitalize(), len(rows))
+        body += table(["Measure", "Tool", "Cause"], [["[%s](%s#%s)" % (esc(r["measure"]), *mpath(r["measure"])[:2]), esc(tool[r["tool"]]), esc(r["why"])]
+                                                    for r in sorted(rows, key=lambda r: (r["measure"], r["tool"]))]) + "\n"
     return body
 
 
@@ -477,7 +488,22 @@ def check_open(d, files):
     want = {r["entry"] for r in d["corroboration"] if r["status"] not in ("corroborated", "partial", "reading") and r["entry"] not in real}
     got = {o["entry"] for o in d["open"] if md_inline(code(o["entry"])) in files["not-established.md"]}
     return ["page not-established.md: %s is not established and not listed" % e for e in sorted(want - got)] + \
-           ["page not-established.md: %s is listed and is established" % e for e in sorted(got - want)]
+           ["page not-established.md: %s is listed and is established" % e for e in sorted(got - want)] + \
+           not_judged_listed(d, files["not-established.md"])
+
+
+def not_judged_listed(d, text):
+    """Every measure and tool without a judged comparison is on the page once, with its cause."""
+    tool = {t["id"]: t["name"] for t in d["tools"]}
+    why = {(r["measure"], r["tool"]): r["why"] for r in d["reasons"] if r["state"] == "not-judged"}
+    want = {(r["measure"], r["tool"]) for r in d["capabilities"] if r["state"] == "not-judged"}
+    rows = re.findall(r"<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", text.split("{#tools-not-judged}")[-1])
+    got = {(re.sub("<[^>]*>", "", m), t, w) for m, t, w in rows}
+    out = ["page not-established.md: %s/%s is not judged and not listed with its cause" % k for k in sorted(want)
+           if k not in why or tuple(re.sub("<[^>]*>", "", md_inline(esc(x))) if n == 0 else md_inline(esc(x)) for n, x in enumerate((k[0], tool[k[1]], why[k]))) not in got]
+    if len(rows) != len(want):
+        out.append("page not-established.md: %d tools are listed as not judged, %d are" % (len(rows), len(want)))
+    return out
 
 
 def check_standing(d):

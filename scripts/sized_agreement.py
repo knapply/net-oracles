@@ -31,6 +31,11 @@ sum and its projections by less than their bounds. What an agreement here says i
 "no difference in anything the summary holds", weaker than the element-by-element agreement of the
 small corpus; the table counts the two kinds apart (`agree_full`, `agree_summary`).
 
+An entry that declares `conditioned` (a leading eigenvector) has a bound for each element, computed from the
+network and the sides' stopping rules (fuzz/compare.py conditioned_of: the sum of the two sides' distances
+from the exact vector). Where two such sides are further apart than the tolerance and each number is within
+its bound, they agree (`within_bounds`), and the detail gives the largest bound.
+
 Outcomes of a pair: agree, no_value, vacuous, bound, documented, known (as in agreement.py), explained (a
 difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
 its `within` and to the side its `direction` says), and
@@ -43,7 +48,8 @@ data/agreement/sized-summary.json, the assets, the counts per tier, the plants a
 Plants, made in real agreeing pairs before anything is written, each required at its outcome: a value
 moved by twice the tolerance and by half of it, in full vectors and at a sampled position; two values
 swapped at unsampled positions of a summarized vector (caught by the projections alone); a whole-number
-vector changed at one unsampled position (caught by the sha256).
+vector changed at one unsampled position (caught by the sha256); and where a pair agrees by a computed bound,
+its largest sampled value moved to twice the bound of that element past the other side's.
 """
 from __future__ import annotations
 
@@ -63,6 +69,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as ag  # noqa: E402
 import refpack  # noqa: E402
+from fuzz import compare as bounds  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner import sized  # noqa: E402
@@ -162,6 +169,27 @@ def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, s
     return ("agree_summary" if ok else "differs"), detail
 
 
+def within_bounds(spec: dict, a, b, tol: dict, cond: list[float]) -> str:
+    """"" where every number of two lookups lies within the tolerance or the computed bound of its element, else the
+    first that does not. A summary's sampled values are held to their own bounds, the rest of it (sum, extremes,
+    deciles, projections) to the largest."""
+    if a[0] != b[0]:
+        return "a full vector against a summary"
+    if a[0] == "full":
+        x, y, at = refs.flatten(a[1]), refs.flatten(b[1]), range(len(cond))
+    else:
+        x, y, at = a[1]["val"], b[1]["val"], a[1].get("idx", [])
+        if a[1]["kind"] == "tuple" or a[1]["n"] != len(cond) or b[1].get("idx") != at:
+            return "no vector of one number for each element"
+    if not len(x) == len(y) == len(at):
+        return f"length {len(x)} against {len(y)}"
+    for i, p, q in zip(at, x, y):
+        if not close(p, q, tol) and not (p is not None and q is not None and abs(p - q) <= cond[i]):
+            return f"index {i}: {p!r} against {q!r}, bound {cond[i]:.3g}"
+    oc, detail = compare(spec, a, b, dict(tol, abs=tol["abs"] + max(cond, default=0.0)))
+    return detail if oc == "differs" else ""
+
+
 # ------------------------------------------------------------------ judge
 
 class Asset:
@@ -181,6 +209,18 @@ class Asset:
             g = p.name.removesuffix(".json.gz")
             if g in metas:
                 self.packs[g][p.parent.name] = json.loads(gzip.decompress(p.read_bytes()))
+        self._bounds: dict = {}
+
+    def bounds_of(self, g: str, e: str, a: str, b: str) -> list[float] | None:
+        """The computed bound of each element of a pair (fuzz/compare.py conditioned_of); None without one."""
+        spec, key = self.manifest[e], (g, e, a, b)
+        if not spec.get("conditioned") or g not in self.nodes:
+            return None
+        if key not in self._bounds:
+            got = bounds.conditioned_of(spec, self.nodes[g], (self.dir / sized.FIXTURES / g / "edges.csv").read_text(),
+                                        "directed" in self.tags[g], [(spec["oracles"].get(o) or {}) for o in (a, b)])
+            self._bounds[key] = got if got and all(isinstance(x, float) for x in got) else None
+        return self._bounds[key]
 
 
 def judge(asset: Asset, known: dict, library: dict, explained: list[dict]) -> tuple[list[dict], dict]:
@@ -232,6 +272,9 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
         return out
     if "documented" in (ra["class"], rb["class"]):
         return out | {"outcome": "documented"}
+    cond = None if any(partial) else asset.bounds_of(g, e, a, b)
+    if cond and not within_bounds(spec, va, vb, tol, cond):
+        return out | {"outcome": "agree_" + va[0], "why": "bound", "detail": f"{detail}; within the computed bounds, the largest {max(cond):.3g}"}
     if va[0] == vb[0] == "full":
         recs = ag.known_for(known, e, a, b, asset.tags[g], (refs.flatten(va[1]), refs.flatten(vb[1]), *partial),
                             spec.get("compare", "values"), (asset.nodes.get(g, 0), 1.0))
@@ -338,7 +381,7 @@ def plants(asset: Asset, pairs: list[dict]) -> list[dict]:
     for p in pairs:
         if not want:
             break
-        if not p["outcome"].startswith("agree"):
+        if not p["outcome"].startswith("agree") or p["why"] == "bound":
             continue
         a, b = (sized.lookup(asset.packs[p["fixture"]][o], p["entry"]) for o in (p["a"], p["b"]))
         loose = 0 < p["rel"] + p["abs"] and p["rel"] < 0.1
@@ -368,6 +411,16 @@ def plants(asset: Asset, pairs: list[dict]) -> list[dict]:
             want.discard("sha")
             changed = dict(b[1], sha=hashlib.sha256(b"one unsampled value changed").hexdigest())
             add("whole-number vector changed", p, a, ("summary", changed), "differs")
+    for p in [p for p in pairs if p["why"] == "bound" and p["outcome"] == "agree_summary"][:1]:
+        g, e = p["fixture"], p["entry"]
+        a, b = (sized.lookup(asset.packs[g][o], e) for o in (p["a"], p["b"]))
+        cond, tol, idx = asset.bounds_of(g, e, p["a"], p["b"]), {"abs": p["abs"], "rel": p["rel"]}, a[1]["idx"]
+        k = max(range(len(idx)), key=lambda i: abs(a[1]["val"][i]))
+        room = tol["abs"] + tol["rel"] * abs(a[1]["val"][k])
+        far = dict(b[1], val=[*b[1]["val"][:k], a[1]["val"][k] + 2 * max(cond[idx[k]], room), *b[1]["val"][k + 1:]])
+        why = within_bounds(asset.manifest[e], a, ("summary", far), tol, cond)
+        out.append({"plant": "past the computed bound", "row": f"{g}/{e}/{p['a']}~{p['b']}", "expect": "differs",
+                    "outcome": "differs" if why else "agree_summary", "ok": bool(why), "detail": why})
     return out + [{"plant": w, "row": "", "expect": "", "outcome": "no pair to plant in", "ok": False, "detail": ""} for w in sorted(want)]
 
 
@@ -389,7 +442,7 @@ def open_asset(path: Path, tier: str, pin: dict, dest: Path) -> Path:
     if (meta["tier"], meta["version"], meta["harness_commit"]) != (tier, pin["tag"], pin["commit"]):
         raise SystemExit(f"{path.name} refused: tier, tag or commit is not the pinned one")
     for rel, data in files.items():
-        if rel.startswith(("manifest/", sized.GOLDEN + "/")) or rel.endswith("/meta.json"):
+        if rel.startswith(("manifest/", sized.GOLDEN + "/")) or rel.endswith(("/meta.json", "/edges.csv")):
             if ".." in rel.split("/") or rel.startswith("/"):
                 raise SystemExit(f"{path.name} refused: path {rel}")
             p = dest / rel

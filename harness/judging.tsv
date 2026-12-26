@@ -2552,7 +2552,7 @@ scripts/agreement.py	UNDECLARED	7b593f515259
 scripts/agreement.py	UNJUDGED	b97e55a4c89b
 scripts/agreement.py	UNJUDGED_COLUMNS	dc4cb3db27a4
 scripts/agreement.py	as_declared()	d277fbcf28e4
-scripts/agreement.py	assemble()	3c2519691375
+scripts/agreement.py	assemble()	6fc0227b0850
 scripts/agreement.py	base()	9e73d7739191
 scripts/agreement.py	blamed()	f8ac2cbf7c6b
 scripts/agreement.py	build()	1d76fca08c2b
@@ -2599,6 +2599,7 @@ scripts/agreement.py	run_canaries()	de7f1402f899
 scripts/agreement.py	script_limits()	d705611d200c
 scripts/agreement.py	settle_unit()	c10aee2c67a9
 scripts/agreement.py	side_values()	7906d6a62972
+scripts/agreement.py	stale_waivers()	9d9906da6e02
 scripts/agreement.py	state_of()	90bc15057e05
 scripts/agreement.py	state_of_side()	8bf19a60e4d8
 scripts/agreement.py	sys.path[:0]	55e6e0e703f9
@@ -2655,6 +2656,7 @@ scripts/corroboration.py	LANES	c00f7b758934
 scripts/corroboration.py	LANES_MD	f57b816a1048
 scripts/corroboration.py	LANE_REST	3aa849cbe030
 scripts/corroboration.py	LINEAGE	ea7458000274
+scripts/corroboration.py	LOST_KINDS	86293dfcdab0
 scripts/corroboration.py	MARKER_KINDS	8a3eeeb4efe9
 scripts/corroboration.py	NOTHING	53900f29b8fe
 scripts/corroboration.py	NO_ROUTINE	f08e194b262c
@@ -2709,6 +2711,7 @@ scripts/corroboration.py	load_markers()	a044fbea6919
 scripts/corroboration.py	load_pin()	38ff1181541e
 scripts/corroboration.py	load_raise()	afb691f3c6fc
 scripts/corroboration.py	load_reasons()	83aa7ef818f3
+scripts/corroboration.py	lost_problems()	05958c2ebf81
 scripts/corroboration.py	main()	9ef6eadbb0be
 scripts/corroboration.py	marker_of()	251d54c19ccb
 scripts/corroboration.py	measure_states()	b27970ff2eca
@@ -2718,7 +2721,7 @@ scripts/corroboration.py	moved()	9aed7337eab8
 scripts/corroboration.py	object_checked()	2ec3276b98e9
 scripts/corroboration.py	one_answer()	32c4430bac27
 scripts/corroboration.py	open_entries()	9b001232b309
-scripts/corroboration.py	outputs()	70d350e2aa9b
+scripts/corroboration.py	outputs()	bfe23bda92d7
 scripts/corroboration.py	parse_plant()	1fde155186f1
 scripts/corroboration.py	plain_reason()	ebfdf835f8ca
 scripts/corroboration.py	positions_of()	5b226c993b68
@@ -3213,7 +3216,8 @@ scripts/separation_witness.py	sys.path[:0]	214da11eb2d9
 scripts/separation_witness.py	the lines outside every function	e3e8158c5b6c
 scripts/separation_witness.py	told()	9a8854b25b33
 scripts/separation_witness.py	write()	b0523fc19f5f
-scripts/sized_agreement.py	Asset.__init__()	76568002dece
+scripts/sized_agreement.py	Asset.__init__()	9c47e6a17b57
+scripts/sized_agreement.py	Asset.bounds_of()	76a2118c085a
 scripts/sized_agreement.py	DIRECTIONS	a29059fc00f2
 scripts/sized_agreement.py	EXPLAINED	85662a1f95c0
 scripts/sized_agreement.py	OUT	a7c208dec90c
@@ -3226,16 +3230,17 @@ scripts/sized_agreement.py	close()	d83f9d924d07
 scripts/sized_agreement.py	compare()	e2fc721e1105
 scripts/sized_agreement.py	explains()	8213eafb9b5e
 scripts/sized_agreement.py	judge()	6f6d3117cda7
-scripts/sized_agreement.py	judge_pair()	21a10e17c556
+scripts/sized_agreement.py	judge_pair()	648ee59ee6c7
 scripts/sized_agreement.py	load_explained()	978fce612848
 scripts/sized_agreement.py	main()	eb39d6e249c3
 scripts/sized_agreement.py	numbers()	8ff2d3d464bc
-scripts/sized_agreement.py	open_asset()	aa2150a6c64b
-scripts/sized_agreement.py	plants()	68d083628926
+scripts/sized_agreement.py	open_asset()	8bfa97cea5a4
+scripts/sized_agreement.py	plants()	f454a9a68e51
 scripts/sized_agreement.py	summaries_agree()	4707db606edb
 scripts/sized_agreement.py	summary_keys()	93d5f22cb9e3
 scripts/sized_agreement.py	summary_within()	6ebb44bf4e7e
 scripts/sized_agreement.py	the lines outside every function	5cd4069d3273
+scripts/sized_agreement.py	within_bounds()	444a42aee9fa
 scripts/trivial_references.py	HARNESS	1a2c50fa513c
 scripts/trivial_references.py	LIST	50064536f097
 scripts/trivial_references.py	OUTCOMES	042717be64d2

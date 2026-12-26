@@ -1,0 +1,208 @@
+# The rows of the older networks that came to be without a second source when every value was made again with the tools of
+# December 2026, by cause (scripts/corroboration.py lost_problems holds each to the count: a row that gains a second source
+# leaves this list). kind, entry, network, cause. lost: it had a second source, and what that source writes there is no
+# agreeing value; never: it never had one (a new entry, or a row that was not checked before); ours: the second value was
+# computed by our own script from what the tool gives.
+# lost: 93
+# never: 67
+# ours: 40
+lost	avg_deg_conn	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_deg_conn	single_node	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_deg_conn_in_in	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_deg_conn_out_out	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_deg_conn_subset	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_deg_conn_subset	single_node	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg	single_node	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg_in_in	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg_out_in	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg_subset	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg_subset	single_node	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	avg_nbr_deg_total	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
+lost	balanced_triads	pair	two nodes: ergm writes no statistic for a triad
+lost	compare_ami	pair	0 / 0 has no value; scikit-learn writes 1
+lost	compare_ami	single_node	0 / 0 has no value; scikit-learn writes 1
+lost	core_periphery_minres	real_small_senate_month	psych's factor analysis stops with a LAPACK error at some scalings there, so its best value is not known
+lost	core_periphery_minres_coreness	real_small_senate_month	psych's factor analysis stops with a LAPACK error at some scalings there, so its best value is not known
+lost	cx_bc_subset_nx_normalized	pair	0 / 0 has no value; NetworkX writes 0, and python-igraph and the definition agree only that there is none
+lost	cx_bc_subset_nx_normalized	single_node	0 / 0 has no value; NetworkX writes 0, and python-igraph and the definition agree only that there is none
+lost	gm_adjacency	multi_loops_und	loops at one node: graph-tool enters each twice (its convention) and rustworkx the second one (F210); NetworkX alone has the value
+lost	gmx_adjacency	multi_loops_und	loops at one node: graph-tool enters each twice (its convention) and rustworkx the second one (F210); NetworkX alone has the value
+lost	gt_diversity	florentine	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	gnp_und_sparse	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	karate	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	kite	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	les_miserables	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	path10	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	real_small_activsg200	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	real_small_senate_month	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	single_node	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	star8	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	two_triangles_isolate	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	twomode_random	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity	weighted_und	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with fewer than two neighbours 1)
+lost	gt_diversity_weighted	les_miserables	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with one edge 0)
+lost	gt_diversity_weighted	real_small_activsg200	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with one edge 0)
+lost	gt_diversity_weighted	weighted_und	0 / 0 has no value and the other source writes a number there; at the other places the two agree (igraph gives a node with one edge 0)
+lost	network_autocorrelation_covariance	complete5_dir	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	complete6	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	empty	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	gnp_dir_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	gnp_und_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	pair	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	real_small_bea_use71	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	real_small_go_slim	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	real_small_state_migration	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	star8	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_covariance	two_triangles_isolate	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	complete5_dir	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	complete6	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	empty	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	gnp_dir_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	gnp_und_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	pair	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	real_small_bea_use71	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	real_small_go_slim	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	real_small_state_migration	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	star8	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary	two_triangles_isolate	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary_total	complete5_dir	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary_total	empty	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary_total	gnp_dir_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary_total	pair	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary_total	real_small_bea_use71	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_geary_total	real_small_state_migration	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	complete5_dir	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	complete6	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	empty	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	gnp_dir_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	gnp_und_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	pair	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	real_small_bea_use71	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	real_small_go_slim	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	real_small_state_migration	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	star8	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran	two_triangles_isolate	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	complete5_dir	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	empty	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	gnp_dir_dense	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	pair	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	real_small_bea_use71	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	real_small_go_slim	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	network_autocorrelation_moran_in	real_small_state_migration	0 / 0 has no value and the other source writes a number there; at the other places the two agree (sna writes 0 at a lag without pairs)
+lost	robins_alexander	single_node	0 / 0 has no value; NetworkX writes 0
+lost	robins_alexander	star8	0 / 0 has no value; NetworkX writes 0
+lost	robins_alexander	two_triangles_isolate	0 / 0 has no value; NetworkX writes 0
+lost	rst_pair_freq_nx	complete6	the pair probabilities 1/12 and 1/9 are closer than 2000 drawn trees can tell apart, so the sample is not compared
+lost	swap_directed	complete5_dir	NetworkX is the other source; it raises or has no graph to look for there, and an absent value is no longer counted as agreement
+lost	swap_directed	real_small_go_slim	NetworkX is the other source; it raises or has no graph to look for there, and an absent value is no longer counted as agreement
+lost	swap_directed	real_small_state_migration	NetworkX is the other source; it raises or has no graph to look for there, and an absent value is no longer counted as agreement
+lost	swap_double	complete6	NetworkX is the other source; it raises or has no graph to look for there, and an absent value is no longer counted as agreement
+lost	swap_double	star8	NetworkX is the other source; it raises or has no graph to look for there, and an absent value is no longer counted as agreement
+never	betweenness_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	cx_bc_all_distinct_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	cx_bc_sampled_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	cx_bc_subset_nx_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	cx_cfb_approx_exact	gnp_und_sparse	new entry; NetworkX is not asked where no value exists
+never	cx_cfb_approx_exact	multi_loops_und	new entry; NetworkX is not asked where no value exists
+never	cx_cfb_approx_exact	single_node	new entry; NetworkX is not asked where no value exists
+never	cx_cfb_approx_exact	two_triangles_isolate	new entry; NetworkX is not asked where no value exists
+never	cx_ebc_subset_nx_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	cx_percolation_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	cyc_min_basis_weights	real_small_senate_month	NetworkX does not finish there
+never	edge_betweenness_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	girvan_newman	real_small_senate_month	the exact definition and NetworkX take longer than a cell allows; igraph alone
+never	girvan_newman_membership	kite	several divisions are right (ties); the tools return one of them
+never	girvan_newman_membership	path10	several divisions are right (ties); the tools return one of them
+never	girvan_newman_membership	real_small_senate_month	several divisions are right (ties); the tools return one of them
+never	girvan_newman_membership	twomode_weighted	several divisions are right (ties); the tools return one of them
+never	group_betweenness_weighted	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	kpp_fragmentation_optimum_k2	gnp_dir_sparse	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	gnp_und_sparse	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	les_miserables	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_activsg200	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_bea_use71	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_borders_africa	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_borders_europe	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_glottolog_chibchan	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_go_slim	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_osm_village	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_senate_month	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_small_state_migration	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_weights_dir	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	real_weights_und	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	weighted_dir	new definition; the other value is our search over sna's measure
+never	kpp_fragmentation_optimum_k2	weighted_und	new definition; the other value is our search over sna's measure
+never	nx_kernighan_lin	real_weights_und	NetworkX runs a modified form of the method and its cut is larger
+never	nx_kernighan_lin	twomode_weighted	NetworkX runs a modified form of the method and its cut is larger
+never	nx_kernighan_lin_valid	real_weights_und	NetworkX runs a modified form of the method and its cut is larger
+never	nxo_prominent_value_options	real_small_bea_use71	lengths below 0: NetworkX is outside its domain
+never	trav_edge_bfs_source	complete5_dir	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	davis_twomode	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	florentine	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	gnp_dir_dense	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	gnp_dir_sparse	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	gnp_und_dense	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	gnp_und_sparse	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	karate	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	kite	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	les_miserables	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	multi_loops_dir	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	multi_loops_und	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_activsg200	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_bea_use71	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_borders_africa	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_borders_europe	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_glottolog_chibchan	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_go_slim	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_osm_village	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_senate_month	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_small_state_migration	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_weights_dir	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	real_weights_und	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	southern_women	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	twomode_random	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	twomode_weighted	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	uniform_weights	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	weighted_dir	new entry; the definition restates the order NetworkX states
+never	trav_edge_bfs_source	weighted_und	new entry; the definition restates the order NetworkX states
+ours	cx_bc_sampled_raw	davis_twomode	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	florentine	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	gnp_dir_dense	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	gnp_dir_sparse	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	gnp_und_dense	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	gnp_und_sparse	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	karate	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	kite	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	les_miserables	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	multi_loops_dir	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	multi_loops_und	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	path10	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_activsg200	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_bea_use71	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_borders_africa	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_borders_europe	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_glottolog_chibchan	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_osm_village	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_small_senate_month	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_weights_dir	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	real_weights_und	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	southern_women	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	star8	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	twomode_random	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	twomode_weighted	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	uniform_weights	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	weighted_dir	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	cx_bc_sampled_raw	weighted_und	igraph's sum over the sampled sources is scaled to all sources by our script, so the value is one source; NetworkX scales by another rule
+ours	efficiency	complete5_dir	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	cycle7_dir	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	gnp_dir_dense	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	gnp_dir_sparse	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	pair	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	real_small_borders_africa	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	real_small_borders_europe	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	real_small_glottolog_chibchan	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	real_small_go_slim	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	real_small_osm_village	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	real_weights_dir	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula
+ours	efficiency	weighted_dir	NetworkX has the effective size and our script divides it by the degree, so the value is one source; manynet follows another formula

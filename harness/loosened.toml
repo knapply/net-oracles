@@ -1061,7 +1061,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 6 more (35be617b55)",
+  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 7 more (e2aba04085)",
 ]
 
 [[loosened]]
@@ -2301,6 +2301,61 @@ items = [
   "scripts/key_teeth.py: main(): does 7f79dbd44935 -> 6b2985731e0c",
   "scripts/key_teeth.py: small_plants(): does f4c6050baaa2 -> 29472df4e7c6",
   "scripts/key_teeth.py: survey_of(): does 8c163611b703 -> 019f7d374d73",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A line of agreement/stale_waivers.toml that no agreeing cell needs fails now, as an agreeing cell without a line did before. The rule moved into a function of its own; what counts as a stale cell is unchanged."
+items = [
+  "scripts/agreement.py: assemble(): does 3c2519691375 -> 6fc0227b0850",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before."
+items = [
+  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> bfe23bda92d7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The asset keeps the bounds it has computed, one for each network, entry and pair of tools. What passes is decided in judge_pair."
+items = [
+  "scripts/sized_agreement.py: Asset.__init__(): does 76568002dece -> 9c47e6a17b57",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two values of an entry that says how a power iteration stops, further apart than the tolerance, agree when they are within the bound that fuzz/compare.py computes for the two stopping rules on that network, as they do in the comparisons with other tools. The bound is worked out from the network and is no number someone chose: on the Minnesota roads it is 6.1e-8 for a difference of 2.2e-9. Without a bound the pair differs as before, and a planted value past the bound must differ."
+items = [
+  "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 648ee59ee6c7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The edges of each network are unpacked beside its description, for the bound that is computed from them. They are held to FILES.sha256 like every other file."
+items = [
+  "scripts/sized_agreement.py: open_asset(): does aa2150a6c64b -> 8bfa97cea5a4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "One more plant: a value further from the other than the computed bound must be called different."
+items = [
+  "scripts/sized_agreement.py: plants(): does 68d083628926 -> f454a9a68e51",
+]
+
+[[loosened]]
+from = "item"
+why = "The number of nodes up to which the bound of a power iteration is computed from all eigenvalues, so that the Minnesota roads (2,642 nodes) have one. Above it there is no bound, and values past the tolerance differ."
+items = [
+  "fuzz/compare.py: EIGEN_MAX_NODES: 2500 -> 3000",
 ]
 
 [[loosened]]

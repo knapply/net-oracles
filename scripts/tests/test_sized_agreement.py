@@ -58,7 +58,7 @@ class Summaries(unittest.TestCase):
 
 class Pair(unittest.TestCase):
     def setUp(self):
-        self.asset = type("A", (), {"tags": {"g": set()}, "nodes": {"g": 2}})()
+        self.asset = type("A", (), {"tags": {"g": set()}, "nodes": {"g": 2}, "bounds_of": lambda *_: None})()
         self.x = [1.0, 2.0]
 
     def judge(self, b, klass="value", explained=(), compare="values", known=None):
@@ -99,6 +99,47 @@ class Pair(unittest.TestCase):
         known = {("e", "q"): [key]}
         self.assertEqual(self.judge([1.0, 2.001], known=known)["outcome"], "known")
         self.assertEqual(self.judge([1.0, 2.1], known=known)["outcome"], "differs")
+
+
+class Bounds(unittest.TestCase):
+    """A star of 300 nodes with one edge between two leaves: its leading eigenvalue is far from the next, so the bound of a power iteration that
+    stops at n 1e-9 is small, and is known only from the network."""
+    N = 300
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = Path(d.name)
+        (self.dir / sized.FIXTURES / "g").mkdir(parents=True)
+        (self.dir / sized.FIXTURES / "g" / "edges.csv").write_text(
+            "from,to\n" + "".join(f"0,{i}\n" for i in range(1, self.N)) + "1,2\n")
+        self.spec = {"params": {"fn": "eigenvector", "mode": "in", "scale": "unit", "loops": "once"}, "conditioned": "eigenvector",
+                     "compare": "values", "oracles": {"p": {}, "q": {"power_tol": 1e-9}}}
+
+    def judge(self, off, at=0, **spec):
+        a = type("A", (sa.Asset,), {"__init__": lambda s: None})()
+        a.dir, a.manifest, a.tags, a.nodes, a._bounds = self.dir, {"e": self.spec | spec}, {"g": {"undirected"}}, {"g": self.N}, {}
+        x = [2 ** -0.5] + [(2 * (self.N - 1)) ** -0.5] * (self.N - 1)
+        y = list(x)
+        y[at] += off
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-12, "flags": "-"}
+        have = {o: (row, ("summary", sized.summarize(v))) for o, v in (("p", x), ("q", y))}
+        return sa.judge_pair(a, "g", "e", a.manifest["e"], "p", "q", have, {}, []), a.bounds_of("g", "e", "p", "q")
+
+    def test_a_difference_within_the_bound_of_the_stopping_rule_agrees_and_one_past_it_does_not(self):
+        at = sized.summarize([0.0] * self.N)["idx"][5]
+        _, cond = self.judge(0.0)
+        self.assertTrue(1e-9 < cond[at] < 1e-5)
+        got = self.judge(cond[at] / 2, at)[0]
+        self.assertEqual((got["outcome"], got["why"]), ("agree_summary", "bound"))
+        self.assertEqual(self.judge(cond[at] * 2, at)[0]["outcome"], "differs")
+        self.assertEqual(self.judge(cond[at] / 2, at, conditioned=None)[0]["outcome"], "differs")
+
+    def test_a_side_without_a_stopping_rule_has_the_rounding_alone(self):
+        at = sized.summarize([0.0] * self.N)["idx"][5]
+        _, cond = self.judge(0.0)
+        self.spec["oracles"]["q"] = {}
+        self.assertEqual(self.judge(cond[at] / 2, at)[0]["outcome"], "differs")
 
 
 class Explanations(unittest.TestCase):

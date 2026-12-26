@@ -304,8 +304,8 @@ paths_predecessors_weighted:
         and 1 - 2 (length 0) it gives node 1 the predecessors 0 and 2, though the only shortest
         path to 1 is 0 - 1 (node 2 is reached through 1); a zero-length arc into the source
         makes its tail a predecessor of the source, whose shortest path has no arc. On
-        state_migration NetworkX lists 13 such pairs (nodes 19 and 45 before the source 0
-        among them) beside the 244 that end a shortest path. With positive lengths the two
+        state_migration NetworkX lists 14 such pairs (nodes 19 and 45 before the source 0
+        among them) beside the 243 that end a shortest path. With positive lengths the two
         readings are the same set.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
