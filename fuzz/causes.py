@@ -2176,6 +2176,121 @@ def other_is_resistance(c) -> bool:
     return _other_is(c, _all_resistances(c))
 
 
+def _tree_current(c, first=None):
+    """(Y, room) of the first `first` edges, all without it: Y_ef = sqrt(w_e w_f) b_e' L+ b_f, b_e = 1 at one end of e and
+    -1 at the other, in 60 digits, and how far a correct double-precision method may be off it: of all pairs of edges, or
+    without `first` of each edge with itself. The room is None where the condition number leaves none.
+
+    The method, NetworkX's resistance_distance: P, the pseudo-inverse of the Laplacian from its eigenvectors without the
+    one whose eigenvalue is 0, and sums of four of its elements. Let y_e = L+ b_e, lam the smallest eigenvalue above 0 and
+    lam_max the largest, t = n u as for every conditioned bound (fuzz/compare.py tau), and k = t lam_max / lam. The
+    eigensolver works with L + E, ||E|| <= t lam_max, the eigenvalue it drops counted in, and v its vector: (L + E) v = 0.
+    P = (L + E)+ and x = P b_f solve (L + E) x = b_f - (v' b_f) v, so
+        b_e' x - b_e' y_f = - (v' b_f) (v' y_e) - y_e' E x .
+    L v = -E v gives |v' b_f| <= t lam_max ||y_f|| and |v' y_e| <= k ||y_e||, and x, orthogonal to v, has ||x|| (1 - 2 k) <=
+    ||y_f|| (1 + k^2). So P loses at most t lam_max ||y_e|| ||y_f|| ((1 + k^2) / (1 - 2 k) + k): an edge's own weight and
+    y, not the largest resistance, say what it loses. Forming P rounds by g_n sqrt(P_ii P_jj), its four elements by 3 u and
+    their factors by 2 u. From k = 1/2 on there is no bound."""
+    import numpy as np
+    from fuzz import compare
+    got = None if c.directed else _grounded(c)
+    if got is None:
+        return None
+    g, ends = got[1], c.edges[:first]
+    with localcontext() as ctx:
+        ctx.prec = 60
+        x = _decimals((len(ends), c.n))
+        for e, (a, b, _w) in enumerate(ends):
+            if a != b:
+                x[e] = g[a] - g[b]
+                x[e] -= sum(x[e]) / c.n
+        root = [Decimal(w).sqrt() if a != b else Decimal(0) for a, b, w in ends]
+        at = [(e, f) for e in range(len(ends)) for f in (range(len(ends)) if first is not None else (e,))]
+        y = {(e, f): float((x[e][ends[f][0]] - x[e][ends[f][1]]) * root[e] * root[f]) for e, f in at}
+        rows, inner = g.sum(axis=0) / c.n, g.sum() / c.n ** 2
+        pinv = (g - rows[None, :] - rows[:, None] + inner).astype(float)
+        lap = (np.diag([sum(r) - r[i] for i, r in enumerate(got[0])]) - got[0] * (1 - np.eye(c.n, dtype=int))).astype(float)
+    most, u = float(np.linalg.eigvalsh(lap)[-1]) * (1 + c.n * compare.EPS), compare.U
+    loss = compare.tau(c.n) * most
+    k = loss * float(np.linalg.norm(pinv, 2))
+    if k >= 0.5:
+        return y, None
+    long, top = np.linalg.norm(x.astype(float), axis=1), np.sqrt(np.diag(pinv))
+    turn, formed = (1 + k * k) / (1 - 2 * k) + k, c.n * u / (1 - c.n * u) + 3 * u
+    size = [float(top[a] + top[b]) for a, b, _w in ends]
+    return y, {(e, f): float(root[e] * root[f]) * float(loss * long[e] * long[f] * turn + formed * size[e] * size[f])
+               + 2 * u * abs(y[e, f]) for e, f in at}
+
+
+PAIRED = 8              # the edges whose pairs rst_pair_freq reads
+
+
+@per_graph
+def _tree_probabilities(c, pairs=False):
+    """(right values, rooms) of the probability that a random spanning tree holds an edge, Y_ee, or both of a pair of the
+    first eight, Y_ee Y_ff - Y_ef^2: how far each may be off in double precision (_tree_current), infinite where that is
+    more than MOST_LOST, a twentieth of the range of a probability, or where there is no bound."""
+    got = _tree_current(c, PAIRED if pairs else None)
+    if got is None:
+        return None
+    y, room = got
+    m = min(PAIRED, len(c.edges)) if pairs else len(c.edges)
+    if not pairs:
+        right, rooms = [y[e, e] for e in range(m)], [room[e, e] if room else math.inf for e in range(m)]
+    else:
+        at = [(e, f) for e in range(m) for f in range(e + 1, m)]
+        right = [y[e, e] * y[f, f] - y[e, f] ** 2 for e, f in at]
+        rooms = [abs(y[e, e]) * room[f, f] + abs(y[f, f]) * room[e, e] + room[e, e] * room[f, f]
+                 + 2 * abs(y[e, f]) * room[e, f] + room[e, f] ** 2 if room else math.inf for e, f in at]
+    return right, [x if x <= MOST_LOST else math.inf for x in rooms]
+
+
+def _tree_digits(pairs):
+    def bound(n: int, directed: bool, edges) -> float:
+        """The largest room of a value that has one."""
+        got = _tree_probabilities(Case(n, edges, directed, [], []), pairs)
+        return max((x for x in got[1] if x < math.inf), default=0.0) if got else 0.0
+    return bound
+
+
+def _tree_digits_lost(c, pairs, judged: bool) -> bool:
+    """The other side is the probabilities in 60 digits, and each value of the tool lies within its own room of them.
+    `judged`: whether every value has a room; without, one at least has none, and is held to its size alone: finite, and no further off than
+    a probability can be."""
+    got = _tree_probabilities(c, pairs)
+    if got is None or not _other_is(c, got[0]):
+        return False
+    t, rooms = c.flat(c.t), got[1]
+    return len(t) == len(rooms) and (max(rooms, default=0.0) < math.inf) == judged and all(
+        abs(x - y) <= min(room, 1.0) + c.abs + c.rel * abs(y) for x, y, room in zip(t, got[0], rooms))
+
+
+@cause
+def other_is_tree_edge_probability(c) -> bool:
+    """The other side is, for each edge, the probability that a random spanning tree holds it, the weights conductances, and the tool's
+    is off it by no more than the conditioning of the edge leaves in double precision (_tree_current)."""
+    return _tree_digits_lost(c, False, True)
+
+
+@cause
+def other_is_tree_pair_probability(c) -> bool:
+    """As other_is_tree_edge_probability, for the pairs of the first eight edges."""
+    return _tree_digits_lost(c, True, True)
+
+
+@cause
+def tree_edges_not_judgeable(c) -> bool:
+    """The condition number leaves some value of the tool no bound below MOST_LOST: a correct double-precision method may give
+    any probability there. The other side is right in 60 digits, and what has a bound lies within it."""
+    return _tree_digits_lost(c, False, False)
+
+
+@cause
+def tree_pairs_not_judgeable(c) -> bool:
+    """As tree_edges_not_judgeable, for the pairs of the first eight edges."""
+    return _tree_digits_lost(c, True, False)
+
+
 def _total_resistance(c) -> list[float] | None:
     got = None if c.directed else _resistances(c, True)
     return None if got is None else [float(sum(x for r in got[1] for x in r) / 2)]
@@ -5696,6 +5811,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "inverted_zero_digits": inverted_zero_digits,
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance", "kirchhoff"),
            "effective_resistance_digits_grounded": _digits_lost("kirchhoff", "cx_effective_resistance", "kirchhoff_grounded"),
+           "tree_edge_digits": _tree_digits(False), "tree_pair_digits": _tree_digits(True),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
            "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
            "trophic_digits": trophic_digits,

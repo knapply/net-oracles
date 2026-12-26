@@ -2188,14 +2188,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The table of bounds has three new names: the two for graph-tool's inverse without one node and for unit vectors of parts that share the leading eigenvalue, whose loop counts once there and twice as before elsewhere, and how far Boost's count over edges of length 0 can lie from the listed paths. Each is planted on both sides (fuzz/tests/test_rounding_causes.py, test_computed_causes.py)."
-items = [
-  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> aa6d6c212556",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "Three more functions may be judged by a bound computed from the network: the centralization of the leading eigenvector, global efficiency, and Borgatti's distance fragmentation, for the side that keeps 1 + d. Differences past each bound are planted and fail (fuzz/tests/test_conditioned.py, Centralization, ReciprocalMean and PathSums)."
 items = [
   "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 4c0a2dad5bb3",
@@ -2243,7 +2235,6 @@ items = [
   "fuzz/rejudge.py: outcome(): does 5bf9437ab600 -> 934cb0e313ef",
   "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 02a43e36d3bc",
   "fuzz/triage.py: failing(): does 0ffc1b83db83 -> e9f7fcb82630",
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> caf12a73e233",
   "fuzz/triage.py: main(): does 1dd9adb11f28 -> 323de9d8b2c5",
   "fuzz/triage.py: open_lines(): does 9b1a9e50b895 -> d0e04bfe78f0",
   "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> c7e006bf2d57",
@@ -2298,9 +2289,47 @@ lets_pass = "fewer"
 why = "The check plants half, nine tenths and 99 hundredths of the value beside the small errors it had, so a key that excuses one of these must be listed; and a graph whose recorded values lack a reading that the manifest names is reported and filled by the new command `readings`, so a side can be judged by it."
 items = [
   "scripts/key_teeth.py: SMALL: does 2063147f2141 -> caa1b237c4ec",
-  "scripts/key_teeth.py: main(): does 7f79dbd44935 -> 6b2985731e0c",
   "scripts/key_teeth.py: small_plants(): does f4c6050baaa2 -> 29472df4e7c6",
   "scripts/key_teeth.py: survey_of(): does 8c163611b703 -> 019f7d374d73",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A key may name in `unjudged` the rule that says where the network leaves the tool's value no bound; a name that is no rule of fuzz/causes.py, on a key of any side or without a computed bound, is refused when the keys are read."
+items = [
+  "fuzz/triage.py: load_known(): does 3a750901323e -> 5a9a23c596f6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail. Two entries more pass so, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing or being called known; the definition's value is still held to 60 digits (DigitsOfASpanningTree)."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 53e2814e3c20",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check plants half, nine tenths and 99 hundredths of the value beside the small errors it had, so a key that excuses one of these must be listed; and a graph whose recorded values lack a reading that the manifest names is reported and filled by the new command `readings`, so a side can be judged by it. A rule that a key names in `unjudged` counts as named."
+items = [
+  "scripts/key_teeth.py: main(): does 7f79dbd44935 -> a8e118959477",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The table of bounds has five new names: the two for graph-tool's inverse without one node and for unit vectors of parts that share the leading eigenvalue, whose loop counts once there and twice as before elsewhere, how far Boost's count over edges of length 0 can lie from the listed paths, and the two for spanning-tree probabilities formed from a pseudo-inverse, each edge with a bound of its own from its weight and the potentials of its current. Each is planted on both sides (fuzz/tests/test_rounding_causes.py, test_computed_causes.py)."
+items = [
+  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 66edfc8c26c4",
+]
+
+[[loosened]]
+from = "item"
+why = "The packs and the runner judge with the NumPy that main.txt installs for the oracles, 2.5.5 in place of 2.5.4. A run that installed both locks had computed its values with 2.5.4, whose eigh loses more digits on a badly conditioned Laplacian (F191); pip_lock.py check now refuses a package at two versions, and a test plants this one."
+items = [
+  "lock numpy: 2.5.4 -> 2.5.5 in packs/requirements.txt, runner/requirements.txt",
 ]
 
 [[loosened]]
@@ -2967,6 +2996,8 @@ items = [
   "known key pagerank_weighted/jgrapht/O34: + known",
   "known key pagerank_weighted/jgrapht/O35: + known",
   "known key paths_goldberg_radzik_potential/networkx/O39: + known",
+  "known key rst_edge_freq_weighted/networkx/O30: + known",
+  "known key rst_pair_freq_weighted/networkx/O30: + known",
   "known key tree_max_arborescence/networkx/O41: + known",
   "known key tree_min_arborescence/networkx/O41: + known",
   "known key tree_minimal_branching/networkx/C32: + known",

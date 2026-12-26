@@ -375,6 +375,99 @@ class DigitsOfACycle(unittest.TestCase):
         self.assertEqual(causes.lost_in_doubles("resistance", 5, False, [(u, v, 1 / w) for u, v, w in edges]), 0.0)
 
 
+class DigitsOfASpanningTree(unittest.TestCase):
+    """The probabilities of the edges of a random spanning tree, w_e R_e, from a double-precision pseudo-inverse. On a cycle an
+    edge is left out with probability (1 / w_e) / sum(1 / w)."""
+    ENTRIES = ("rst_edge_freq_weighted", "rst_pair_freq_weighted")
+
+    def probabilities(self, n, edges):
+        """The two entries on a cycle: P(e) = 1 - q_e, P(e and f) = 1 - q_e - q_f, q in fractions."""
+        from fractions import Fraction
+        whole = sum(1 / Fraction(w) for *_e, w in edges)
+        q = [1 / Fraction(w) / whole for *_e, w in edges]
+        return [float(1 - x) for x in q], [float(1 - q[i] - q[j]) for i in range(8) for j in range(i + 1, 8)]
+
+    def networkx(self, n, edges):
+        sys.path.append(str(ROOT / "harness" / "oracles"))
+        import common
+        import trees_random_networkx_oracle as nxo
+        fx = common.Fixture("t", n, False, True, [], [u for u, _v, _w in edges], [v for _u, v, _w in edges], [w for *_e, w in edges])
+        return tuple(nxo.compute(fx, {"stat": s, "weighted": True}) for s in ("edge_freq", "pair_freq"))
+
+    def outcome(self, entry, right, tool, edges, n):
+        from fuzz.tests.test_triage import committed_rows
+        rows = [r for r in committed_rows(entry, {"definition": right, "networkx": tool}, edges, n) if r["entry"] == entry]
+        return [(r["outcome"], r["status"], r["open"] if "open" in r else None) for r in rows]
+
+    def test_each_edge_within_its_own_bound(self):
+        """Six orders of magnitude up and down on 30 nodes and nine: the loss is over the tolerance and within a fifth of the bound; an
+        error beyond the bound is unknown, on the tool's side or on the definition's."""
+        import random
+        rng = random.Random(11)
+        seen = 0
+        for n in (9, 30):
+            edges = [(i, (i + 1) % n, 10 ** rng.uniform(-5.5, 5.5)) for i in range(n)]
+            for k, entry in enumerate(self.ENTRIES):
+                right, tool = self.probabilities(n, edges)[k], self.networkx(n, edges)[k]
+                want, room = causes._tree_probabilities(causes.Case(n, edges, False, [], []), bool(k))
+                self.assertLess(max(abs(x - y) for x, y in zip(want, right)), 1e-15)
+                self.assertLess(max(room), causes.MOST_LOST)
+                for x, y, b in zip(tool, right, room):
+                    self.assertLessEqual(abs(x - y), b / 5)
+                off = max(range(len(right)), key=lambda i: abs(tool[i] - right[i]))
+                seen += abs(tool[off] - right[off]) > 1e-9
+                inside, beyond = list(right), list(right)
+                least = min((i for i in range(len(right)) if room[i] > 1e-9), key=lambda i: room[i])
+                inside[least] -= 0.9 * room[least]
+                beyond[least] -= 1.1 * room[least] + 1e-9       # though another edge may lose more than that
+                moved = list(right)
+                moved[off] -= 1e-6
+                with self.subTest(n=n, entry=entry):
+                    if n == 30:
+                        self.assertLess(1.1 * room[least] + 1e-9, max(room))
+                    self.assertEqual(self.outcome(entry, right, inside, edges, n)[0][:2], ("differs", "known"))
+                    self.assertEqual(self.outcome(entry, right, beyond, edges, n)[0][:2], ("differs", "unknown"))
+                    self.assertEqual(self.outcome(entry, moved, inside, edges, n)[0][:2], ("differs", "unknown"))
+        self.assertGreater(seen, 1)
+
+    def test_a_key_that_names_no_rule_for_it_is_refused(self):
+        import tempfile
+        import triage
+        good = ('[[key]]\nentry = "e"\ntool = "networkx"\nclass = "oracle_bug"\ngroup = "O30"\n'
+                'within = {derived = "tree_edge_digits"}\nunjudged = "tree_edges_not_judgeable"\n')
+        with tempfile.TemporaryDirectory() as d:
+            file = Path(d) / "k.toml"
+            file.write_text(good)
+            self.assertEqual(list(triage.load_known(Path(d))), [("e", "networkx")])
+            for old, new in (("tree_edges_not_judgeable", "no_such_rule"), ('tool = "networkx"', 'tool = "*"'),
+                             ('derived = "tree_edge_digits"', "abs = 0.1")):
+                file.write_text(good.replace(old, new))
+                with self.assertRaisesRegex(ValueError, "`unjudged` names one rule"):
+                    triage.load_known(Path(d))
+
+    def test_a_network_that_leaves_no_bound_is_not_judged(self):
+        """m002_cycle of seed 20270112444, n u kappa 1.16. With NumPy 2.5.4 (OpenBLAS 0.3.34.106.0) NetworkX 3.7 gives 0.71934 at
+        edge 75 with the Haswell kernel and 0.71884 with SkylakeX, with 2.5.5 (0.3.34.237.2) 0.83472 and 0.83432, for
+        0.83498: none is agreed, none is known, and each is counted as judged by nothing."""
+        import generators
+        g = generators.draw(20270112446, "medium", "cycle")
+        edges = [(u, v, w) for (u, v), w in zip(g.edges, g.weights)]
+        self.assertGreater(len(edges), 75)
+        right, pairs = self.probabilities(g.n, edges)
+        self.assertAlmostEqual(right[75], 0.8349830066551257, places=15)
+        self.assertAlmostEqual(pairs[1], 0.9248339487568935, places=15)
+        for entry, want, at, values in ((self.ENTRIES[0], right, 75, (0.7193418598079806, 0.7188354683708916, 0.8347153877890394, 0.8343167273391345)),
+                                        (self.ENTRIES[1], pairs, 1, (0.9608790710466878, 0.9625887085919689, 0.9249114382184175))):
+            for x in values:
+                tool = [*want[:at], x, *want[at + 1:]]
+                self.assertEqual(self.outcome(entry, want, tool, edges, g.n),
+                                 [("other_unjudged", "-", [("unjudged", ["networkx"])])], (entry, x))
+            wrong = [*want[:at], want[at] + 1e-6, *want[at + 1:]]
+            self.assertEqual(self.outcome(entry, wrong, want, edges, g.n)[0][:2], ("differs", "unknown"))      # the definition's error
+            for bad in ([10 * x for x in want], [-x for x in want], [math.nan] * len(want), want[:-1]):
+                self.assertEqual(self.outcome(entry, want, bad, edges, g.n)[0][:2], ("differs", "unknown"))
+
+
 class Divisions(unittest.TestCase):
     # 2 7 8 9 3 and five isolates: 2 8 9 and 3 7 (modularity 1/9), or the five nodes together (0)
     HOUSE = [(2, 7, 1.0), (2, 8, 1.0), (2, 9, 2.0), (7, 3, 1.0), (8, 9, 2.0), (9, 3, 2.0)]

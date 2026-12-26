@@ -666,6 +666,28 @@ cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
+entry = "rst_edge_freq_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "tree_edge_digits"}
+cause = "other_is_tree_edge_probability"
+unjudged = "tree_edges_not_judgeable"
+what = "Weights over many orders of magnitude: the probability that a random spanning tree holds an edge is its weight times the resistance between its ends, and NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes (F191). Each edge is held to a bound of its own; where the condition number leaves none below 0.05 the value is not judged: on a cycle of 166 nodes with weights from 1.1e-6 to 9.8e5 the same call gives 0.7193 with NumPy 2.5.4 and 0.8347 with 2.5.5 for 0.8350"
+
+[[key]]
+entry = "rst_pair_freq_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "tree_pair_digits"}
+cause = "other_is_tree_pair_probability"
+unjudged = "tree_pairs_not_judgeable"
+what = "As the key above, for the probability that a random spanning tree holds both of two edges, a difference of products of such numbers (F191)"
+
+[[key]]
 entry = "cx_effective_resistance_weighted"
 tool = "networkx"
 class = "oracle_bug"

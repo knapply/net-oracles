@@ -96,6 +96,11 @@ by the reading and by the error, and the error is what the key explains: the too
 of that output. The other side is then held by the key's `cause`, a rule that computes its right value (other_is_* in
 fuzz/causes.py): without one the key would explain any error of the other side as well.
 
+`unjudged`: RULE (optional, beside a `derived` bound) names the rule of fuzz/causes.py that says where the network leaves the
+tool's value no bound at all: its condition number is so large that a correct double-precision method may return anything in
+the range of the measure. There the pair is `other_unjudged`, an open pair that nothing judged, and neither agreed nor known;
+the rule still holds the other side to its right value, and those values of the tool that have a bound to it.
+
 Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
@@ -304,6 +309,9 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             if s is not None and not any(c.startswith("other_is_") for c in cause_names(r)):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `reading` without a `cause` other_is_*: "
                                  "nothing holds the other side")
+            if "unjudged" in r and (r["unjudged"] not in cmod.CAUSES or r.get("tool") == ANY or "derived" not in r["within"]):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `unjudged` names one rule of fuzz/causes.py, of "
+                                 "one tool whose `within` is `derived`")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     for (entry, _tool), rs in out.items():
@@ -976,6 +984,11 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         if sub is None:
             outcomes = judge_cell(spec, st, outcomes, g, tags, named, rng, prove, entry)
         for (a, b), (oc, detail) in outcomes.items():
+            if oc == "differs":
+                too_ill = not_judgeable(known, entry, (a, b), st, meta["n"], lambda: graph_of(gdir / g, meta, blocks),  # noqa: B023
+                                        pair_tolerance(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}))
+                if too_ill:
+                    oc, detail = pmod.OTHER_UNJUDGED, f"{UNJUDGED}{too_ill['tool']}; {NO_BOUND}; {detail}"[:400]
             out.counts[oc] += 1
             if oc == "subspace":
                 out.subspace[(g, entry)] += 1
@@ -1420,6 +1433,16 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_
     return ("known", both) if both else ("unknown", [])
 
 
+def not_judgeable(known: dict, entry: str, pair, st: dict, n: int, graph, tol) -> dict | None:
+    """The known key whose rule `unjudged` says that the network leaves the value of the tool it blames no bound: any
+    answer of a correct method, right or far off, would look like this one, so the pair neither agrees nor is explained."""
+    for tool, other in (pair, pair[::-1]):
+        for r in known.get((entry, tool), []):
+            if r.get("unjudged") and other in r.get("against", [other]) and cmod.holds(r["unjudged"], n, *graph(), st[tool], st[other], *tol):
+                return r
+    return None
+
+
 def each_known(known, entry, a, b, outcomes, st, tags, fits_of) -> list[dict]:
     """The keys of two tools that are each off the definition for a reason of their own (one lost digits, the other gives a
     loop current): the two then differ by both reasons, which no key of one of them covers. Each side is judged against the
@@ -1699,6 +1722,7 @@ def summary(res: dict) -> str:
 OPEN_COLS = ("entry", "side", "against", "kind", "min_n", "reason")
 OPEN_KINDS = ("words", "untested", "unjudged")
 UNJUDGED = "nothing here judges the value of "
+NO_BOUND = "the condition number of the network leaves it no bound"
 
 
 def open_of(spec: dict, row: dict, graph: str) -> list[tuple[str, list[str]]]:

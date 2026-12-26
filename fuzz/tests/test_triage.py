@@ -539,7 +539,13 @@ def committed_manifest() -> dict:
 
 
 def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False, tags=("weighted",)) -> dict:
-    """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
+    """{(a, b): status} of the pairs that differ (committed_rows)."""
+    return {(r["a"], r["b"]): r["status"] for r in committed_rows(entry, values, edges, n, named, directed, tags)
+            if r["outcome"] == "differs" and r["entry"] == entry}
+
+
+def committed_rows(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False, tags=("weighted",)) -> list[dict]:
+    """The rows of the triage of one weighted graph with the committed manifest and keys;
     `named`: {entry: {oracle: values}} of further entries."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -555,7 +561,7 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
                 (d / f"{e}.csv").write_text("value\n" + "".join(
                     (" ".join(map(repr, x)) if isinstance(x, tuple) else repr(x)) + "\n" for x in v))
         res = triage.triage(root, committed_manifest(), triage.load_known())
-    return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
+    return res["rows"]
 
 
 class LoopsThatCancel(unittest.TestCase):

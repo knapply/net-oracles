@@ -382,6 +382,8 @@ pn_centrality_signed_in	definition	signnet	unjudged	0	every other library docume
 reciprocity_correlation	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
 rem_recency_dyad_ties	definition	remstats	unjudged	0	every other library documents a difference of its own on some networks
 robins_alexander	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+rst_edge_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
+rst_pair_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
 rw_end	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
 rw_end_weighted	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
 square_clustering	definition	graphblas	unjudged	0	every other library documents a difference of its own on some networks

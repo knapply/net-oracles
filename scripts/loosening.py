@@ -102,7 +102,7 @@ LISTS = {
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
     "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
-    "fuzz/same_values.tsv": 3,
+    "fuzz/same_values.tsv": 3, "fuzz/known/open_pairs.tsv": 5,
 }
 # what a tool's side is, from what our script made to what is the tool's own: the later, the more it counts as a source
 DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
@@ -186,6 +186,7 @@ KEYS = {
                                                       "pending_reason", "everywhere")},     # why undefined_when covers all networks
     ("known", "within"): Key("greater", "loosest", "a difference of any size is explained"),
     ("known", "alone"): Key("more names", "strictest", "a pair that no third side decides stays open"),
+    ("known", "unjudged"): Key("more names", "strictest", "a pair on a network that leaves no bound is unknown"),
     ("known", "outside"): Key("any change", "change", "the tool's value lies in the measure's range"),
     ("known", "class"): Key("any change", "change", "refused by fuzz/triage.py"),
     **{("known", k): Key("any change", "loosest", w) for k, w in (
@@ -339,8 +340,8 @@ def known_keys(path: str, text: str) -> dict[str, Fact]:
             if k == "within":
                 for at, y in leaves(x):
                     out[f"{p}: within {at}"] = Fact("cap", y, p, r.get("what", ""))
-            elif k == "alone":
-                out[f"{p}: {k}"] = Fact("grows", set(map(str, x)), p, r.get("what", ""))
+            elif k in ("alone", "unjudged"):
+                out[f"{p}: {k}"] = Fact("grows", set(map(str, x if isinstance(x, list) else [x])), p, r.get("what", ""))
             else:           # against, when, cause, gives, other, same_as: each narrows what the key explains
                 if isinstance(x, list):     # a NaN equals no NaN, and the key would differ from itself
                     x = ["nan" if y != y else y for y in x]
