@@ -786,10 +786,16 @@ def exact_compare(vc, vs, side_row: dict) -> bool:
 
 def moved(vec: list, tol: dict, factor: float) -> list | None:
     """`vec` with its first finite value moved `factor` times its tolerance (abs + rel |x|) up,
-    or one ulp for a tolerance of 0; None when no value is finite."""
-    i = next((k for k, x in enumerate(vec) if math.isfinite(x)), None)
-    if i is None:
+    or one ulp for a tolerance of 0; None when no value is finite. A relative tolerance alone gives
+    no room at 0: there the first value with room is moved, and where every value is 0 there is
+    nothing within the tolerance to move by (None for a factor below 1, one ulp above)."""
+    finite = [k for k, x in enumerate(vec) if math.isfinite(x)]
+    if not finite:
         return None
+    room = [k for k in finite if tol["abs"] + tol["rel"] * abs(vec[k]) > 0]
+    if tol["rel"] > 0 and not room and factor < 1:
+        return None
+    i = (room or finite)[0]
     x = vec[i]
     t = tol["abs"] + tol["rel"] * abs(x)
     out = list(vec)

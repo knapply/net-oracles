@@ -300,7 +300,7 @@ value is a function of those draws. Given the drawn pairs the throughput is reco
 definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml,
 shared), so it is not independent. No other tool samples current-flow betweenness (igraph,
 NetworKit and graph-tool have only the exact measure or other approximations); the exact value
-is corroborated under cx_cfb."""
+is corroborated under cx_cfb, and cx_cfb_approx_exact holds an estimate to it within epsilon."""
 
 [[entry]]
 entry = "infomap_codelength"

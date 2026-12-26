@@ -67,7 +67,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Closeness {#closeness}
 
-**Not established for every form.** `closeness_ucinet_in`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**Not established for every form.** `closeness_ucinet_in`: a value of it is still to be written by the next run of the tools.
 
 **One source on some networks:** `closeness_ucinet` on 40 of 41.
 

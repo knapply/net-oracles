@@ -1948,7 +1948,7 @@ ei_index_node_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count; Krackhardt and Stern 1988 do not treat loops); no value without a tie (0 / 0)"
+      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count of loops); no value without a tie (0 / 0)"
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'node')"
       undefined_reason: >-

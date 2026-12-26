@@ -18,20 +18,11 @@
   "detail": "NetworkX's large_clique_size picks the node of largest degree from a Python set, so ties go to another node than the first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
  },
  {
-  "entry": "ap_nx_anneal",
-  "measures": [
-   "ap_nx_anneal"
-  ],
-  "state": "no_reference",
-  "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "Two tours of NetworkX's simulated annealing and threshold accepting with seed 7, each a function of the draws of Python's generator applied to the nodes in NetworkX's set and dict order. No other tool of the harness consumes the same draws, and a copy of NetworkX's order of drawing would be NetworkX again, not a second source. ap_nx_anneal_valid checks that a candidate's tours are tours."
- },
- {
   "entry": "ap_nx_random",
   "measures": [
    "ap_nx_random"
   ],
-  "state": "no_reference",
+  "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
   "detail": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
  },
@@ -183,6 +174,15 @@
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "8 by theorem on every graph counting parallel edges: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs_multi, which compare canonical forms of distinct graphs."
+ },
+ {
+  "entry": "centralization_closeness_sna",
+  "measures": [
+   "centralization:closeness"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "centralization_eigenvector",
@@ -383,6 +383,15 @@
   "detail": "sna gives the Hamming distance of each report to the consensus; the rates over the cells are the script's"
  },
  {
+  "entry": "cx_bc_sampled_endpoints",
+  "measures": [
+   "cx_betweenness_subset"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "cx_cfb_approx",
   "measures": [
    "cx_current_flow_approx"
@@ -390,6 +399,58 @@
   "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
   "detail": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb."
+ },
+ {
+  "entry": "cx_cfb_subset_nx",
+  "measures": [
+   "cx_current_flow_subset"
+  ],
+  "state": "one_source",
+  "why": "the reading or the scale is NetworkX's own, which the reference restates",
+  "detail": "NetworkX credits each end of a pair with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is its code's and not Brandes and Fleischer (2005), and the definition restates it What would corroborate it: nothing needs to: the entry records what the function returns, and cx_cfb_subset is the measure a tool should be held to"
+ },
+ {
+  "entry": "cx_ebc_subset_nx",
+  "measures": [
+   "cx_betweenness_subset"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "cx_ebc_subset_nx_weighted",
+  "measures": [
+   "cx_betweenness_subset"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "cx_ecfb_subset_nx",
+  "measures": [],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "cx_second_order_weighted",
+  "measures": [
+   "cx_second_order"
+  ],
+  "state": "one_source",
+  "why": "the reading or the scale is NetworkX's own, which the reference restates",
+  "detail": "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights What would corroborate it: nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate; graph-tool's second_order_centrality now documents the same extension of the walk to weights and is a second tool for it"
+ },
+ {
+  "entry": "cx_voterank",
+  "measures": [
+   "cx_voterank"
+  ],
+  "state": "one_source",
+  "why": "the reading or the scale is NetworkX's own, which the reference restates",
+  "detail": "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated What would corroborate it: the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows; graph-tool's voterank now documents the same reading of digraphs, self-loops and ties, and keeps the abilities as whole numbers"
  },
  {
   "entry": "cyc_find_cycle",
@@ -678,7 +739,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
+  "detail": "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
  },
  {
   "entry": "gen_gale_ryser",
@@ -690,11 +751,29 @@
   "detail": "the theorems of Gale and Ryser prove that a realization exists; which one is built rests on the row order and the choice among equal columns, and the one written is the one igraph documents for its largest-first method What would corroborate it: a property entry (a simple bipartite graph with the asked degrees), which any realization passes, or a second tool with the same documented order"
  },
  {
+  "entry": "gen_havel_hakimi",
+  "measures": [
+   "gen_degree_realization"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "gen_invalid",
   "measures": [],
   "state": "one_source",
   "why": "the entry holds no value: it tests which inputs a tool refuses",
   "detail": "One line per parameter set a generator must refuse, each outside the family's definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there (some raise, some clamp, some build another graph), so a refusal is a requirement and not a value that a second tool computes."
+ },
+ {
+  "entry": "gen_kleitman_wang",
+  "measures": [
+   "gen_degree_realization"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "gen_triangular_lattice",
@@ -703,7 +782,16 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
+  "detail": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no other definition of the graph this way is known here What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
+ },
+ {
+  "entry": "gm_bethe_hessian_weighted",
+  "measures": [
+   "gm_bethe_hessian"
+  ],
+  "state": "one_source",
+  "why": "the reading or the scale is NetworkX's own, which the reference restates",
+  "detail": "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), written here for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated What would corroborate it: a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers); graph-tool's bethe_hessian now documents the same matrix, weighted A and weighted D, and is a second tool for it when it is given the same r"
  },
  {
   "entry": "gmx_ihara_bass",
@@ -713,6 +801,24 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the line graph of the arcs; the matrix and its log determinant are the script's (numpy)"
+ },
+ {
+  "entry": "gmx_non_backtracking",
+  "measures": [
+   "matrix_operators"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "gmx_non_backtracking_ones",
+  "measures": [
+   "matrix_operators"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "group_geometry_lonlat",
@@ -757,7 +863,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows JGraphT's own order or tie rule, which the reference restates",
-  "detail": "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
+  "detail": "the greedy matching is fixed only once equal weights have an order, a choice; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
  },
  {
   "entry": "gt_match_half_bound",
@@ -780,7 +886,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_alpha_small",
@@ -789,7 +895,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_loglik_small",
@@ -798,7 +904,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_tsp_christofides_ratio",
@@ -1252,7 +1358,7 @@
   "measures": [
    "nxo_prominent"
   ],
-  "state": "no_reference",
+  "state": "one_source",
   "why": "the answer follows one tool's own search order",
   "detail": "NetworkX's prominent group of two nodes: the value, then the members in the order its branch-and-bound search added them, which is the path of that search and no property of the group. The value and the group as a set are checked against the definition's exhaustive search in nxo_prominent_value and nxo_prominent_group_members."
  },
@@ -1272,7 +1378,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading What would corroborate it: a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
+  "detail": "no published measure is known here to be this one: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading What would corroborate it: a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
  },
  {
   "entry": "nxs_colliders_order",
@@ -1389,7 +1495,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-  "detail": "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+  "detail": "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
  },
  {
   "entry": "nxs_greedy_branching_min",
@@ -1398,7 +1504,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-  "detail": "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+  "detail": "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
  },
  {
   "entry": "nxs_johnson_lengths",
@@ -1444,6 +1550,33 @@
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
   "detail": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+ },
+ {
+  "entry": "ord_dijkstra_unit",
+  "measures": [
+   "ord_dijkstra"
+  ],
+  "state": "one_source",
+  "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
+  "detail": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries, its Dijkstra search the weighted sequences where no two distances tie, and its one shortest path the paths of the entries of two nodes"
+ },
+ {
+  "entry": "ord_dijkstra_weighted",
+  "measures": [
+   "ord_dijkstra"
+  ],
+  "state": "one_source",
+  "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
+  "detail": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries, its Dijkstra search the weighted sequences where no two distances tie, and its one shortest path the paths of the entries of two nodes"
+ },
+ {
+  "entry": "panther",
+  "measures": [
+   "panther"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "paths_negative_cycle_potential",
@@ -1572,15 +1705,6 @@
   "detail": "networkx gives the pairs with a shared partner and the partners; the sum of products of weights is the script's function, which NetworkX calls"
  },
  {
-  "entry": "reach_2_normalized",
-  "measures": [
-   "reach"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the number of nodes within two steps, compared as it is in reach_2; the division by n - 1 is the script's"
- },
- {
   "entry": "reference_lattice",
   "measures": [
    "swap_contract"
@@ -1617,6 +1741,24 @@
   "detail": "networkx gives the resistance distance; the probability of an edge from it is the script's formula (no tree is drawn)"
  },
  {
+  "entry": "rst_pair_freq_nx",
+  "measures": [
+   "random_spanning_tree"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "rst_pair_freq_nx_weighted",
+  "measures": [
+   "random_spanning_tree"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "rst_pair_freq_weighted",
   "measures": [
    "random_spanning_tree"
@@ -1648,9 +1790,9 @@
   "measures": [
    "random_walk_sampling"
   ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the walks and the reach; the order in which nodes are sampled, and its check, are the script's"
+  "state": "nothing_checked",
+  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "detail": "[1, min(5, reach)]: the first value is a check of the candidate's own sample across threads, which a single answer cannot show, and every weighted fixture reaches at least five nodes from node 0 along arcs of positive weight, so the second is 5 everywhere; the unweighted twin rws_nodes varies (reach 1 to 5)."
  },
  {
   "entry": "sbm_fit_check",
@@ -1980,15 +2122,6 @@
   "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
   "detail": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible. igraph states no energy for this null model (the script counts it on igraph's partition), so there is no stated value to hold to its partition."
- },
- {
-  "entry": "st_tsp",
-  "measures": [
-   "st_tsp"
-  ],
-  "state": "no_reference",
-  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
-  "detail": "The walks that meet every node, by Christofides' method and by the nearest neighbour, with and without the way back. Where one starts and which way round it goes is open, and only NetworkX returns such walks over the edges of a network; st_tsp_valid checks what every right answer has: each step an edge, every node met, the stated length."
  },
  {
   "entry": "steiner_bounds_kou",

@@ -80,7 +80,7 @@ reach_2_normalized:
     definition:
       call: "reach / (n - 1); undefined for one node"
     igraph:
-      call: "(igraph::ego_size(g, order = 2, mode = 'out') - 1) / (n - 1); undefined for one node"
+      call: "igraph::degree(igraph::connect(igraph::simplify(g), 2, mode = 'out'), mode = 'out', normalized = TRUE): the nodes joined within two steps, each degree over n - 1; undefined for one node"
 
 reach_weighted:
   params: {fn: reach, k: 3, mode: out, weighted: true}
@@ -515,7 +515,7 @@ hierarchy:
     definition:
       call: "Coleman-Theil index of Burt's c_ij = (p_ij + sum_q p_iq p_qj)^2 over contacts, exact before the logarithms; NaN for < 2 contacts"
     networkx:
-      call: "Coleman-Theil index of nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped); NaN for < 2 contacts"
+      call: "scipy.stats.entropy(c, equal shares, base = k) of the k values c = nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped): Theil's index over its largest value; NaN for < 2 contacts"
 hierarchy_weighted:
   non_numbers: [nan]
   params: {fn: hierarchy, weighted: true}
@@ -544,8 +544,8 @@ hierarchy_weighted:
       call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
       differs_when: [zero_weights]
       reason: >-
-        Whether a neighbour joined only by ties of weight 0 is a contact is not fixed by
-        Burt's definition (its p_ij is 0). The definition leaves it out; the oracle takes
+        Whether a neighbour joined only by ties of weight 0 is a contact is a choice (its
+        p_ij is 0). The definition leaves it out; the oracle takes
         NetworkX's neighbours, which keep it (a constraint term of the indirect paths
         alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces
         the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight
@@ -604,6 +604,13 @@ centralization_eigenvector:
         Without edges the matrix is zero and has no leading eigenvector (0/0). Where two components share the
         leading eigenvalue (compared component by component with the tool) the eigenvector is not
         unique, as in the definition.
+    sna:
+      call: "sna::centralization(m, scores, mode = 'graph', diag = TRUE), scores being sna::evcent(m, gmode = 'graph', diag = TRUE, use.eigen = TRUE) over its largest, with the theoretical maximum n - 2; m holds the numbers of ties of each pair without directions, a self-loop twice (r_roles.R)"
+      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the
+        leading eigenvalue is not simple, as in the definition.
 
 # ---- Regular and automorphic equivalence --------------------------------------
 
@@ -766,6 +773,10 @@ block_fit:
       call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic; no fit where the ties or the densities do not vary (0 / 0), neither value without a pair"
     sna:
       call: "c(sna::gden(m, mode, diag = FALSE), stats::cor(x, y)^2): x the off-diagonal ties, y their block's density from sna::blockmodel(m, v %% 3, block.content = 'density')$block.model (r_roles.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node, which has no off-diagonal pair.
+    stats:
+      call: "the density: the constant of stats::lm(tie ~ 1); the fit: summary(stats::lm(tie ~ block))$r.squared, block the pair of classes as a factor, over the off-diagonal ties (r_roles.R); no fit where the ties or the densities do not vary (0 / 0)"
       undefined_on: [single_node]
       undefined_reason: The oracle script does not compute it on a network of one node, which has no off-diagonal pair.
 

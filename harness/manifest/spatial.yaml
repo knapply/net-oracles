@@ -63,7 +63,7 @@ spatial_group_geometry_ll3_surface:
     definition:
       call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector and the mean height) and the means are our script's; the distance is our script's: the great circle R atan2(|u x v|, u . v) with numpy, and the root of the sum of squares; SciPy gives the height difference |dz| alone (scipy.spatial.distance.cdist, cityblock)"
+      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector and the mean height) is our script's, the mean is scipy.stats.describe's and the root mean square scipy.stats.pmean(d, 2); the distance is our script's: the great circle R atan2(|u x v|, u . v) with numpy, and the root of the sum of squares; SciPy gives the height difference |dz| alone (scipy.spatial.distance.cdist, cityblock)"
 
 spatial_edge_lengths_ll3_chord:
   params: {fn: spatial_edge_lengths, crs: lonlat, dim: 3, height: chord}
@@ -103,7 +103,7 @@ spatial_group_geometry_ll3_chord:
     definition:
       call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector and the mean height) and the means are our script's; our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the distances to the centroid"
+      call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector and the mean height) is our script's, the mean is scipy.stats.describe's and the root mean square scipy.stats.pmean(d, 2); our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_ll2_chord:
   params: {fn: spatial_edge_lengths, crs: lonlat, dim: 2, height: chord}
@@ -143,7 +143,7 @@ spatial_group_geometry_ll2_chord:
     definition:
       call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector) and the means are our script's; our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the distances to the centroid"
+      call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector) is our script's, the mean is scipy.stats.describe's and the root mean square scipy.stats.pmean(d, 2); our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_pl3:
   params: {fn: spatial_edge_lengths, crs: planar, dim: 3}
@@ -183,7 +183,7 @@ spatial_group_geometry_pl3:
     definition:
       call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.euclidean gives the distances to the centroid"
+      call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_c1:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 1, metric: euclidean}
@@ -223,7 +223,7 @@ spatial_group_geometry_c1:
     definition:
       call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.euclidean gives the distances to the centroid"
+      call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_c3_manhattan:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 3, metric: manhattan}
@@ -263,7 +263,7 @@ spatial_group_geometry_c3_manhattan:
     definition:
       call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.cityblock gives the distances to the centroid"
+      call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.cityblock gives the distances to the centroid"
 
 spatial_edge_lengths_c5_chebyshev:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 5, metric: chebyshev}
@@ -303,7 +303,7 @@ spatial_group_geometry_c5_chebyshev:
     definition:
       call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.chebyshev gives the distances to the centroid"
+      call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.chebyshev gives the distances to the centroid"
 
 spatial_edge_lengths_c4_p3:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 4, metric: minkowski, p: 3.0}
@@ -343,7 +343,7 @@ spatial_group_geometry_c4_p3:
     definition:
       call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.minkowski (p = 3.0) gives the distances to the centroid"
+      call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.minkowski (p = 3.0) gives the distances to the centroid"
 
 spatial_edge_lengths_c2_p1_5:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 2, metric: minkowski, p: 1.5}
@@ -383,7 +383,7 @@ spatial_group_geometry_c2_p1_5:
     definition:
       call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.minkowski (p = 1.5) gives the distances to the centroid"
+      call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.minkowski (p = 1.5) gives the distances to the centroid"
 
 spatial_edge_lengths_c2_p1:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 2, metric: minkowski, p: 1.0}
@@ -423,7 +423,7 @@ spatial_group_geometry_c2_p1:
     definition:
       call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.minkowski (p = 1.0) gives the distances to the centroid"
+      call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node % 3); scipy.stats.describe gives the centroid axis by axis and the mean, scipy.stats.pmean(d, 2) the root mean square; scipy.spatial.distance.minkowski (p = 1.0) gives the distances to the centroid"
 
 spatial_within_ll3_surface_tie:
   params: {fn: spatial_proximity, crs: lonlat, dim: 3, height: surface, r: 100000.0}

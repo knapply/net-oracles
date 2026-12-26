@@ -533,7 +533,7 @@
   "reproduction_env": "main",
   "reproduction_output": "[0, 1, 2]\n[0, 3, 2]",
   "observed": "results depend on iteration order",
-  "expected": "tie rule not specified by the published algorithm",
+  "expected": "a tie rule is no part of the algorithm as this catalogue writes it",
   "evidence": "Same for greedy modularity, lowest common ancestors, dispersion, shortest-path choice and minimum cuts.",
   "references": [],
   "last_tested": {
@@ -724,7 +724,7 @@
   "reproduction_output": "runs of 20 with nodes 2 and 3 in one group\nthe path 1 - 2 - 3 - 4: 0\nits middle edge three times: 0\nits middle edge of weight 3: 20",
   "observed": "On the path 1 - 2 - 3 - 4 with its middle edge three times no run of 20 puts the nodes 2 and 3 in one group, as on the simple path; with one middle edge of weight 3 every run does.",
   "expected": "The same groups for three parallel edges as for one edge of weight 3: the Hamiltonian adds up the edges between two nodes.",
-  "evidence": "The help page does not say what a parallel edge counts for. The modularity that the result reports is F400.",
+  "evidence": "The help page (cluster_spinglass) does not say what a parallel edge counts for. The modularity that the result reports is F400.",
   "references": [],
   "last_tested": {
    "version": "2.3.4",
@@ -1567,7 +1567,7 @@
   "reproduction_output": "netrics 0.043611 0.043611 0.000005 \nBurt, over C[i, j] 0.009938 0.009938 0.052205 \nover the contacts' own constraint 0.043611 0.043611 0.000005",
   "observed": "0.043611 at the first node of a triangle with a pendant node",
   "expected": "0.009938, Burt's Coleman-Theil index of the c_ij of node i",
-  "evidence": "Burt (1992) measures how far a node's constraint is concentrated in one contact, so the index runs over c_ij, what contact j adds to the constraint of i. The tool's value is the same index over c_j, the contacts' own totals. The help page states no formula. On the first node of Zachary's karate club it gives 0.0285 for 0.0875. Run as a black box.",
+  "evidence": "Burt (1992) measures how far a node's constraint is concentrated in one contact, so the index runs over c_ij, what contact j adds to the constraint of i. The tool's value is the same index over c_j, the contacts' own totals. On the first node of Zachary's karate club it gives 0.0285 for 0.0875. Run as a black box.",
   "references": [
    "burt1992structural"
   ],
@@ -1895,7 +1895,7 @@
   "reproduction_output": "off by more than 1e-8: TRUE \noff by more than 1e-6: FALSE",
   "observed": "summary(nw ~ tripercent(\"mod3\")) on karate is 7.8947365283966064; with diff = TRUE the levels give 5.882352963089943, 0, 11.764705926179886",
   "expected": "150/19 = 7.894736842105263 (3 triangles inside levels over 41 - 3 = 38 connected triples there: 100 t / (two-paths - 2 t)); 100/17 = 5.882352941176471 and 200/17 = 11.764705882352942",
-  "evidence": "100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 of 19 undirected networks and within 4.5e-8 relative on the other five: the digits of single precision. The help page promises no precision.",
+  "evidence": "100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 of 19 undirected networks and within 4.5e-8 relative on the other five: the digits of single precision.",
   "references": [],
   "last_tested": {
    "version": "4.12.0",
@@ -2247,7 +2247,7 @@
   "reproduction_env": "main",
   "reproduction_output": "0\n0\n1.0",
   "observed": "On G, node 0 counts squares = 1 (1 and 2 share the node 3, found as a successor of 1 whose own successors are 1 and 2) and potential = 2 - 2 - 0 - 1 = -1 possible squares, so it returns 0; on H, where 3 is a common successor of 0's successors, the square is not counted at all (0). On the corpus the directed fixtures (complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, weighted_dir, real_weights_dir and the seven directed real small networks; empty and pair have no pair of neighbours) were NetworkX's values alone.",
-  "expected": "No value: the formula of Lind et al. (2005) and Zhang et al. (2008) that NetworkX documents is stated for undirected graphs, and no published directed form exists. Under any reading the number of possible squares is at least the number of squares, so a value of 0 with a square present (G) and a square left uncounted (H) are wrong; the undirected reading of H gives 1.",
+  "expected": "No value: the formula of Lind et al. (2005) and Zhang et al. (2008) that NetworkX documents is stated for undirected graphs, and this catalogue has no directed form of it. Under any reading the number of possible squares is at least the number of squares, so a value of 0 with a square present (G) and a square left uncounted (H) are wrong; the undirected reading of H gives 1.",
   "evidence": "NetworkX's closed form (BSD source, square_clustering) runs on a DiGraph with G._adj, the successor sets: a successor u of v is taken to have v as a neighbour (its degree less one, uw_count) whether or not u links back, the common corners x are counted through x's own successors (the predecessors of v's successors), and x is looked for only among the successors of v's successors. No other tool computes the measure on directed graphs (graphblas-algorithms stops with KeyError 'degrees+'; the definition is declared undefined there), so NetworkX's directed values are not a reference (manifest matching.yaml, square_clustering).",
   "references": [],
   "last_tested": {
@@ -2765,8 +2765,8 @@
   "reproduction_env": "r",
   "reproduction_output": "concorR: 2 1 1 2 2\nleft missing: A B B A A\ntaken as 0: A A B B A",
   "observed": "against the definition of concor (such a correlation taken as 0, nodes with a constant profile set apart): different blocks on multi_loops_dir and real_small_glottolog_chibchan at depth 1 and on those two, real_small_borders_europe and real_small_go_slim at depth 2; the same blocks on the 27 and 24 other fixtures where concorR has an answer",
-  "expected": "the source is silent (see the notes)",
-  "evidence": "Breiger, Boorman and Arabie (1975) do not say what CONCOR does with a correlation of 0/0. concorR's rule, written out in harness/oracles/positions_definition_oracle.py (concor_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor_missing, concor_missing_depth2: 29 and 28 fixtures), so the rule accounts for every difference",
+  "expected": "a choice this catalogue makes for itself (see the evidence)",
+  "evidence": "What CONCOR does with a correlation of 0/0 is a choice, and this catalogue makes one for itself. concorR's rule, written out in harness/oracles/positions_definition_oracle.py (concor_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor_missing, concor_missing_depth2: 29 and 28 fixtures), so the rule accounts for every difference",
   "references": [],
   "last_tested": {
    "version": "0.2.1",
@@ -2849,7 +2849,7 @@
   "reproduction_output": "5 nodes without edges: 0.8571428571428571\n6 nodes without edges: 0.42857142857142855",
   "observed": "a triangle with one doubled edge has 6/7 among 3 to 8 nodes and 3/7 among 9 or more, the added nodes having no edges",
   "expected": "one value whatever the number of nodes without edges, which are in no triple: 6/7 with the parallel edges counted, 1 on the simple graph",
-  "evidence": "The documentation gives 3 x triangles / triplets and does not exclude multigraphs. Whatever counts as a triangle there, nodes without edges are in none. The tool's values are 3 T over the sum of d (d - 1) / 2; T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula gives the tool's value on 13,697 of 14,000 random pseudographs of up to 45 nodes. The same in version 1.5.3. Run as a black box.",
+  "evidence": "The documentation gives 3 x triangles / triplets; what else it says of multigraphs is not recorded. Whatever counts as a triangle there, nodes without edges are in none. The tool's values are 3 T over the sum of d (d - 1) / 2; T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula gives the tool's value on 13,697 of 14,000 random pseudographs of up to 45 nodes. The same in version 1.5.3. Run as a black box.",
   "references": [],
   "last_tested": {
    "version": "1.5.3",
@@ -3162,7 +3162,7 @@
   "reproduction_output": "IndexError: index 1 is out of bounds for axis 0 with size 1\n{1: 1, 2: 1, 3: 1, 4: 1, 0: 2.0}\nTrue",
   "observed": "IndexError on a food web in which every arc into some node weighs 0; on another, where the arcs of positive weight leave five nodes unreached from the basal node, levels of the order of -1e16 without an error. Of 373 random weighted digraphs with some weights 0, 118 raised IndexError.",
   "expected": "An arc of weight 0 is a diet share of 0, no feeding: the levels of the food web without those arcs (2, 1, 1, 1, 1 in the first example), and the NetworkXError the function raises for a node unreached from the basal nodes where those arcs leave one.",
-  "evidence": "The documentation names the argument weight and states no limit on it. NetworkX's source was read (BSD): the equations are formed from the rows of the weighted adjacency matrix whose sum is not 0, so a node fed only through arcs of weight 0 is left out of them, but the basal nodes are then listed by in_degree, which counts those arcs; the two lists differ in length. The check that every node is reached from a basal node also follows arcs of weight 0.",
+  "evidence": "The function takes an argument weight, of which its documentation says nothing. NetworkX's source was read (BSD): the equations are formed from the rows of the weighted adjacency matrix whose sum is not 0, so a node fed only through arcs of weight 0 is left out of them, but the basal nodes are then listed by in_degree, which counts those arcs; the two lists differ in length. The check that every node is reached from a basal node also follows arcs of weight 0.",
   "references": [],
   "last_tested": {
    "version": "3.7",
@@ -4101,7 +4101,7 @@
   "reproduction_output": "{0: 1.0, 1: 1.0, 2: 1.0}\n{0: 0.125, 1: 0.125, 2: 0.125}",
   "observed": "A loop of weight 8 at one corner of a triangle with weights 1 takes the coefficient of every node from 1 to 0.125.",
   "expected": "1 at every node where the weights are scaled by the largest weight between two distinct nodes, a loop being no side of a triangle.",
-  "evidence": "The documentation gives the formula: the weights are \"normalized by the maximum weight in the network\", and the value follows it, so this is a convention. A note on the same page says \"Self loops are ignored\", which holds for the triangles and the degrees and not for this maximum. average_clustering does the same. Onnela et al. (2005) do not speak of loops. On a table of migration between states, whose largest entry is on the diagonal, the values are 35.7 times smaller than without it.",
+  "evidence": "The documentation gives the formula: the weights are \"normalized by the maximum weight in the network\", and the value follows it, so this is a convention. A note on the same page says \"Self loops are ignored\", which holds for the triangles and the degrees and not for this maximum. average_clustering does the same.   On a table of migration between states, whose largest entry is on the diagonal, the values are 35.7 times smaller than without it.",
   "references": [],
   "last_tested": {
    "version": "3.7",
@@ -4286,6 +4286,69 @@
   "last_tested": {
    "version": "1.0.0",
    "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F431",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "trav_edge_bfs",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search",
+  "affected_if": "you call edge_bfs(G) without a source and use the order or the direction of the edges",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_nodes_from(range(4))\nG.add_edges_from([(0, 3), (3, 2), (2, 1)])      # the path 0 - 3 - 2 - 1\nprint('edge_bfs(G)    ', list(nx.edge_bfs(G)))\nprint('edge_bfs(G, 0) ', list(nx.edge_bfs(G, 0)))\nprint('edge_dfs(G)    ', list(nx.edge_dfs(G)))",
+  "reproduction_env": "main",
+  "reproduction_output": "edge_bfs(G)     [(0, 3), (1, 2), (2, 3)]\nedge_bfs(G, 0)  [(0, 3), (3, 2), (2, 1)]\nedge_dfs(G)     [(0, 3), (3, 2), (2, 1)]",
+  "observed": "(0, 3), (1, 2), (2, 3) on the path 0 - 3 - 2 - 1: the edge 1 - 2 comes before the edge 3 - 2 that leads to it, and is walked from its far end",
+  "expected": "(0, 3), (3, 2), (2, 1), as from the source 0. The documentation says: \"If None, then a source is chosen arbitrarily and repeatedly until all edges from each node in the graph are searched\", which edge_dfs does.",
+  "evidence": "The result without a source is the result for all nodes as sources, in the order of the nodes: list(edge_bfs(G)) == list(edge_bfs(G, list(G))) on every network tried. With a source given, the order is that of a breadth-first search worked by hand. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F432",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "gb_dedensify",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back",
+  "affected_if": "you call dedensify on an undirected graph in which nodes of high degree share neighbours among themselves (a bipartite graph, the karate club)",
+  "reproduction": "import networkx as nx\nG = nx.complete_bipartite_graph(3, 3)\nH, compressors = nx.dedensify(G, threshold=2)\nprint(G.number_of_edges(), 'edges, then', H.number_of_edges(), 'with', len(compressors), 'compressors')\nprint(sorted({tuple(sorted(H[c])) for c in compressors}))\nD = nx.DiGraph([(a, b) for a in range(3) for b in range(3, 7)])      # one way: as documented\nprint(D.number_of_edges(), 'arcs, then', nx.dedensify(D, threshold=2)[0].number_of_edges())",
+  "reproduction_env": "main",
+  "reproduction_output": "9 edges, then 12 with 2 compressors\n[(0, 1, 2, 3, 4, 5)]\n12 arcs, then 7",
+  "observed": "K3,3 goes from 9 edges to 12, K3,4 from 12 to 14, K4,4 stays at 16; both compressors of K3,3 are joined to all six nodes, so the two sides can no longer be told apart",
+  "expected": "no compressor on K3,3, or one (3 + 3 = 6 edges for 9). The documentation says: \"Dedensification will only add a compressor node when doing so will reduce the total number of edges in the given graph.\"",
+  "evidence": "On an undirected graph the edge between two nodes of high degree is seen from either end: each side is grouped by the other, both groups get a compressor, and the 9 edges removed are counted twice, as 18. On the karate club two of the three compressors are such a pair (nodes 4, 5 with 0, 6, 10 and nodes 6, 10 with 0, 4, 5): together they take the edges from 8 to 10. A directed graph, the case of the paper (Maccioni and Abadi 2016), shrinks as documented. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F433",
+  "tool": "tsna",
+  "version": "0.3.6",
+  "measure": "temporal_paths",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "tPath searching backwards misses every path that makes two contacts at the same instant",
+  "affected_if": "you call tPath(direction = \"bkwd\", type = \"latest.depart\") on contacts recorded as instants or on a coarse clock, where one contact can follow another at the same time",
+  "reproduction": "suppressMessages(library(tsna))\ntwo <- function(t) suppressMessages(networkDynamic::networkDynamic(\n  base.net = network::network.initialize(3), verbose = FALSE,\n  edge.spells = data.frame(onset = t, terminus = t, tail = 1:2, head = 2:3)))\nfrom <- function(nd) is.finite(tPath(nd, 1, start = 0, end = 9)$tdist[3])\ninto <- function(nd) is.finite(tPath(nd, 3, direction = \"bkwd\", type = \"latest.depart\", start = 0, end = 9)$tdist[1])\ncat(\"1 -> 2 at 3, 2 -> 3 at 4: forwards\", from(two(c(3, 4))), \"backwards\", into(two(c(3, 4))), \"\\n\")\ncat(\"both at 3:                forwards\", from(two(c(3, 3))), \"backwards\", into(two(c(3, 3))), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "1 -> 2 at 3, 2 -> 3 at 4: forwards TRUE backwards TRUE \nboth at 3:                forwards TRUE backwards FALSE",
+  "observed": "With 1 -> 2 and 2 -> 3 both at time 3, the forward search from 1 reaches 3 and the backward search from 3 does not find 1.",
+  "expected": "The same pairs from both ends, with latest departure 3 from node 1. The help page says that successive elements of a path have onset times \"greater than or equal than those of the previous\", and that with graph.step.time = 0, the default, \"'transmission' can cross multiple edges in a single instant\".",
+  "evidence": "On 26 of 35 small and real networks with contacts at whole times the latest departures read from the backward search differ from the definition (karate: 62 of its pairs), and on random networks of 3 and 4 nodes with 2 to 4 contacts they differ only where two contacts share a time: with all times different none differed. The forward search is right on all of them, and so is the latest departure taken from it with the time read backwards, which is what the harness compares. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "0.3.6",
+   "date": "2026-12-26"
   }
  }
 ]

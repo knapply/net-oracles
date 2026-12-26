@@ -19,7 +19,10 @@ as a black box:
   difference comes from scipy.spatial.distance.cdist; pairs are compared
   by brute force. SciPy gives those entries |dz| and nothing else.
 - Our script's in every entry: the coordinates (R + h) u of the chord entries,
-  the choice of the k nearest, the centroids, and the means over a group.
+  the choice of the k nearest, and the centroid of points on the sphere. The
+  centroid of points in the plane or in space, axis by axis, and the mean
+  distance are scipy.stats.describe's mean; the root mean square distance is
+  scipy.stats.pmean's power mean of order 2.
 
     python3 oracles/spatial_scipy_oracle.py
 """
@@ -34,6 +37,7 @@ import numpy as np
 import scipy
 from scipy.spatial import cKDTree
 from scipy.spatial import distance as sd
+from scipy.stats import describe, pmean
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -166,11 +170,10 @@ def group_geometry(fx, spec):
                 coords = (R + h)[:, None] * unit_vectors(rows)
                 dists = [pair_distance(coords[i], coords[c], 2.0) for i in members]
         else:
-            center = list(m.coords[members].mean(axis=0))
+            center = [float(describe(axis, ddof=0).mean) for axis in m.coords[members].T]
             dists = [pair_distance(m.coords[i], np.array(center), m.p) for i in members]
-        d = np.array(dists)
         out.append(tuple([float(len(members))] + [float(c) for c in center]
-                         + [float(d.mean()), float(math.sqrt((d * d).mean()))]))
+                         + [float(describe(dists, ddof=0).mean), float(pmean(dists, 2))]))
     return out
 
 

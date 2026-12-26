@@ -73,13 +73,7 @@ def multigraph(fx, weighted: bool):
 
 
 def power_cliques(g: nx.Graph, n: int) -> list[tuple[int, ...]]:
-    p = nx.Graph()
-    p.add_nodes_from(g)
-    for v in g:
-        for u, d in nx.single_source_shortest_path_length(g, v, cutoff=n).items():
-            if u != v:
-                p.add_edge(u, v)
-    return [tuple(sorted(c)) for c in nx.find_cliques(p)]
+    return [tuple(sorted(c)) for c in nx.find_cliques(nx.power(g, n))]
 
 
 def is_clan(g: nx.Graph, members, n: int) -> bool:
@@ -99,19 +93,15 @@ def connectivity(g: nx.Graph):
     return m
 
 
-def lambda_sets(m, n):
-    top = max((max(r) for r in m), default=0)
+def lambda_sets(g: nx.Graph):
+    """NetworkX's k-edge-connected components (any two nodes joined by k edge-disjoint paths of the whole
+    network) with two nodes or more, for k = 1, 2, ... until none is left."""
     out = set()
-    for k in range(1, top + 1):
-        seen = [False] * n
-        for v in range(n):
-            if seen[v]:
-                continue
-            cls = [u for u in range(n) if u == v or m[v][u] >= k]
-            for u in cls:
-                seen[u] = True
-            if len(cls) > 1:
-                out.add(tuple(cls))
+    for k in range(1, g.number_of_nodes()):
+        found = [tuple(sorted(c)) for c in nx.k_edge_components(g, k) if len(c) > 1]
+        if not found:
+            break
+        out.update(found)
     return sorted(out)
 
 
@@ -272,7 +262,7 @@ def compute(spec: dict, fx):
         m = connectivity(g)
         return [m[i][j] for i in range(fx.n) for j in range(i + 1, fx.n)]
     if fn == "lambda_sets":
-        return lambda_sets(connectivity(g), fx.n)
+        return lambda_sets(g)
     if fn == "girvan_newman":
         if g.number_of_edges() == 0:
             # no edge to remove: no level, so no membership (no value); its modularity is 0 / 0 (nan)

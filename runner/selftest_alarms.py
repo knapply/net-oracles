@@ -48,7 +48,8 @@ def judge_plants():
     # an infinity is no number within a relative tolerance of a finite one (rel * inf is inf)
     got = _judged([inf] + base[1:], base).rows[0]
     out.append(_row("JIF", "mismatch.value", got.outcome, "an infinite answer, a finite reference, rel 1e-9"))
-    got = _judged(base, [inf] + base[1:]).rows[0]
+    # with a unit part: without one the comparison's 0 * inf is NaN, and no number is below it either
+    got = _judged(base, [inf] + base[1:], tol={"abs": 0.0, "rel": 1e-9, "unit_rel": 1e-9}).rows[0]
     out.append(_row("JFI", "mismatch.value", got.outcome, "a finite answer, an infinite reference, rel 1e-9"))
     same = _judged([inf, -inf] + base, [inf, -inf] + base).rows[0]
     flip = _judged([-inf] + base, [inf] + base).rows[0]

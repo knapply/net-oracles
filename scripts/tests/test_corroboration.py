@@ -200,6 +200,17 @@ class Rows(unittest.TestCase):
         self.assertEqual({p["plant"] for p in res["plants"]}, {"ulp", "named1"})
         self.assertTrue(all(p["ok"] for p in res["plants"]))
 
+    def test_plant_moves_a_value_the_tolerance_gives_room_at(self):
+        """A relative tolerance gives no room at 0: half of it moved there is one ulp, which the case must
+        contradict, so the plant would ask for the wrong outcome. The next value is moved."""
+        rel = {"abs": 0.0, "rel": 1e-9}
+        self.assertEqual(co.moved([0.0, 2.0], rel, 0.5), [0.0, 2.0 + 0.5 * 2e-9])
+        self.assertEqual(co.moved([math.nan, 0.0], rel, 2.0)[1], math.nextafter(0.0, math.inf))
+        self.assertIsNone(co.moved([0.0, 0.0], rel, 0.5))       # nothing lies within the tolerance
+        self.assertEqual(co.moved([0.0, 2.0], {"abs": 1e-9, "rel": 0.0}, 0.5), [0.5e-9, 2.0])
+        self.assertEqual(co.moved([0.0, 2.0], {"abs": 0.0, "rel": 0.0}, 0.5)[0], math.nextafter(0.0, math.inf))
+        self.assertIsNone(co.moved([math.nan], rel, 2.0))
+
     def test_partial_case_does_not_corroborate(self):
         self.h.family(family(value=[1, 2], plant=[1, 5], entry="m_two", extra="first = 2"))
         res = self.h.build()
@@ -477,7 +488,7 @@ class Markers(unittest.TestCase):
     def test_the_file_is_well_formed(self):
         kinds, _ours, problems = co.load_markers()
         self.assertEqual(problems, [])
-        self.assertEqual(kinds["gb_cycle_count"], "limit")
+        self.assertEqual(kinds["nxs_recursive_cycles_set"], "limit")
 
 
 class Pin(unittest.TestCase):

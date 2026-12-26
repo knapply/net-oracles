@@ -244,10 +244,10 @@ def flow_table(fx, use_weights):
 
 
 def key_player(fx, e):
-    """Borgatti's (2006) key-player measures from igraph's shortest-path
-    lengths (Graph.distances, Dijkstra with weights), loops dropped:
-    distance-weighted fragmentation of G - S from the distances of
-    Graph.induced_subgraph, distance-weighted reach and m-reach from the
+    """Borgatti's (2006) key-player measures from igraph, loops dropped:
+    distance-weighted fragmentation of G - S, one less the mean of igraph's
+    normalized harmonic centralities in Graph.induced_subgraph; from
+    Graph.distances (Dijkstra with weights), distance-weighted reach and m-reach from the
     distances of G; one value per node for single sets, the maximum over
     every set of k nodes for the optimum (NaN where undefined)."""
     n = fx.n
@@ -272,10 +272,9 @@ def key_player(fx, e):
                 sub.delete_vertices(sorted(members))
             else:
                 sub = g.induced_subgraph(rest)
-            d = sub.distances(weights=ws, mode=mode)
-            total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)
-                        if i != j and x != math.inf)
-            return 1 - total / (len(rest) * (len(rest) - 1))
+            # igraph's harmonic centrality is each node's mean of 1/distance to the others, 0 where none is
+            each = sub.harmonic_centrality(mode=mode, weights=ws, normalized=True)
+            return 1 - math.fsum(each) / len(rest)
         near = [min((full[i][j] for i in members), default=math.inf)
                 for j in range(n) if j not in members]
         if measure == "m_reach":

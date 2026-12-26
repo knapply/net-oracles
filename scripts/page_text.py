@@ -90,8 +90,8 @@ def fitted(entries, m) -> str:
     """The rules fitted to a tool's own output that its values are held to on the page of measure m."""
     here = entries.fitted.get(m)
     if not here: return ""
-    return ("\n**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state "
-            "it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a "
+    return ("\n**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. "
+            "That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a "
             "definition and no second source.\n\n" + "\n".join(fitted_line(html.escape(entries.names.get(t, t), quote=False), e, x) for t, e, x in here) + "\n")
 
 

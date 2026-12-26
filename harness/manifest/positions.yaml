@@ -386,7 +386,7 @@ concor:
         nodes' own entries left out, the profile of one of them can be
         constant (its only ties are with the other node, or it is tied to
         every other node), and its correlation with the other is 0/0.
-        Breiger, Boorman and Arabie (1975) do not say what CONCOR does then.
+        What CONCOR does then is a choice, which this catalogue makes for itself.
         The definition takes such a correlation as 0 and sets a node whose
         whole profile is constant apart; concorR 0.2.1 keeps the correlation
         missing, leaves it out of the later correlations (pairwise complete)

@@ -13923,6 +13923,20 @@
  },
  {
   "measure": "centralization_eigenvector",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "centralization_eigenvector",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -15354,6 +15368,20 @@
  },
  {
   "measure": "compactness",
+  "tool": "bctpy",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.6.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "compactness",
   "tool": "igraph",
   "state": "not-judged",
   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
@@ -15424,7 +15452,7 @@
    {
     "variant": "compare_adjusted_rand",
     "outcome": "differs",
-    "reason": "On one, two and three nodes (and on no larger number) both fixed partitions are all single nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1, its value for identical partitions; the paper gives none, and igraph writes NaN. Declared by the tags, so that every graph of that size is covered (single_node and the fuzz lane's).",
+    "reason": "On one, two and three nodes (and on no larger number) both fixed partitions are all single nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1, its value for identical partitions; this catalogue gives 0 / 0 no value, and igraph writes NaN. Declared by the tags, so that every graph of that size is covered (single_node and the fuzz lane's).",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -18147,12 +18175,16 @@
  {
   "measure": "degree_distribution",
   "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "degree_distribution",
@@ -21500,8 +21532,8 @@
   "measure": "fast_greedy",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers. NetworkX 3.7 was run. Of 57 comparisons with the reference value 55 agree and 2 differ, on real_small_activsg200 and real_small_senate_month.",
-  "short": "Different convention (several valid answers): Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers.",
+  "reason": "Two mergers can raise the modularity by exactly the same amount, and which comes first is no part of the rule as this catalogue writes it: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers. NetworkX 3.7 was run. Of 57 comparisons with the reference value 55 agree and 2 differ, on real_small_activsg200 and real_small_senate_month.",
+  "short": "Different convention (several valid answers): Two mergers can raise the modularity by exactly the same amount, and which comes first is no part of the rule as this catalogue writes it: NetworkX takes the one its internal order gives, the reference value the one with the lower group...",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "variants": [
@@ -21539,7 +21571,7 @@
    "agreeing": 55,
    "differing": 2
   },
-  "why": "Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers.",
+  "why": "Two mergers can raise the modularity by exactly the same amount, and which comes first is no part of the rule as this catalogue writes it: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers.",
   "convention": [
    "several valid answers"
   ]
@@ -21888,6 +21920,20 @@
  },
  {
   "measure": "fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "fragmentation",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -21927,16 +21973,32 @@
  {
   "measure": "gb_dedensify",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F432: K3,3 goes from 9 edges to 12, K3,4 from 12 to 14, K4,4 stays at 16; both compressors of K3,3 are joined to all six nodes, so the two sides can no longer be told apart",
+  "expected": "F432: no compressor on K3,3, or one (3 + 3 = 6 edges for 9). The documentation says: \"Dedensification will only add a compressor node when doing so will reduce the total number of edges in the given graph.\"",
+  "findings": [
+   "F432"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "gb_isolates",
@@ -24454,15 +24516,15 @@
   "measure": "hierarchy",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
-  "short": "Different convention (edges of weight 0): Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out.",
+  "reason": "Whether a neighbour joined only by ties of weight 0 is a contact is a choice: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
+  "short": "Different convention (edges of weight 0): Whether a neighbour joined only by ties of weight 0 is a contact is a choice: NetworkX keeps such a neighbour, the reference value leaves it out.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "variants": [
    {
     "variant": "hierarchy_weighted",
     "outcome": "differs",
-    "reason": "Whether a neighbour joined only by ties of weight 0 is a contact is not fixed by Burt's definition (its p_ij is 0). The definition leaves it out; the oracle takes NetworkX's neighbours, which keep it (a constraint term of the indirect paths alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0), and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927 against 0.33058 with the weight-0 arc 4 -> 2 kept).",
+    "reason": "Whether a neighbour joined only by ties of weight 0 is a contact is a choice (its p_ij is 0). The definition leaves it out; the oracle takes NetworkX's neighbours, which keep it (a constraint term of the indirect paths alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0), and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927 against 0.33058 with the weight-0 arc 4 -> 2 kept).",
     "tolerance": {
      "abs": 1e-12,
      "rel": 1e-09
@@ -24493,7 +24555,7 @@
    "agreeing": 0,
    "differing": 2
   },
-  "why": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value.",
+  "why": "Whether a neighbour joined only by ties of weight 0 is a contact is a choice: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value.",
   "convention": [
    "edges of weight 0"
   ]
@@ -34468,6 +34530,20 @@
  },
  {
   "measure": "simmelian",
+  "tool": "manynet",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "manynet 2.5.0 (netrics 1.2.0) was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "simmelian",
   "tool": "networkx",
   "state": "not-judged",
   "reason_incomplete": false,
@@ -35786,6 +35862,24 @@
   "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
+  "measure": "temporal_paths",
+  "tool": "tsna",
+  "state": "checked-defect",
+  "reason": "tsna / networkDynamic gives a wrong result on some inputs. tPath searching backwards misses every path that makes two contacts at the same instant (F433). Each finding has a program that shows it, with what it prints and the versions it was run on. tsna / networkDynamic 0.3.6 was run for the comparisons. Of 222 comparisons with the reference value 222 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: tPath searching backwards misses every path that makes two contacts at the same instant (F433).",
+  "reason_incomplete": false,
+  "tool_version": "0.3.6",
+  "observed": "F433: With 1 -> 2 and 2 -> 3 both at time 3, the forward search from 1 reaches 3 and the backward search from 3 does not find 1.",
+  "expected": "F433: The same pairs from both ends, with latest departure 3 from node 1. The help page says that successive elements of a path have onset times \"greater than or equal than those of the previous\", and that with graph.step.time = 0, the default, \"'transmission' can cross multiple edges in a single instant\".",
+  "findings": [
+   "F433"
+  ],
+  "comparisons": {
+   "agreeing": 222,
+   "differing": 0
+  }
+ },
+ {
   "measure": "temporal_reachability_ratio",
   "tool": "tsna",
   "state": "not-judged",
@@ -36300,16 +36394,32 @@
  {
   "measure": "trav_edge_bfs",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F431: (0, 3), (1, 2), (2, 3) on the path 0 - 3 - 2 - 1: the edge 1 - 2 comes before the edge 3 - 2 that leads to it, and is walked from its far end",
+  "expected": "F431: (0, 3), (3, 2), (2, 1), as from the source 0. The documentation says: \"If None, then a source is chosen arbitrarily and repeatedly until all edges from each node in the graph are searched\", which edge_dfs does.",
+  "findings": [
+   "F431"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "trav_edge_dfs",
@@ -37282,8 +37392,8 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on complete6, davis_twomode, karate, kite, path10, real_small_senate_month and 5 more.",
-   "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document.",
+   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own. How its random walk treats self-loops and parallel edges was not found either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on complete6, davis_twomode, karate, kite, path10, real_small_senate_month and 5 more.",
+   "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
    "convention": [
@@ -37339,7 +37449,7 @@
       ],
       "named": []
      },
-     "no_value_reason": "igraph's treatment of parallel edges and self-loops in the walk is not documented.",
+     "no_value_reason": "How igraph treats parallel edges and self-loops in the walk was not found.",
      "not_compared_at_size": [
       {
        "inputs": [
@@ -37351,7 +37461,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges igraph's treatment of them in the walk is not documented and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12
@@ -37425,7 +37535,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges igraph's treatment of them in the walk is not documented and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -37460,7 +37570,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the definition oracle breaks by group names and igraph by an undocumented rule; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010). On the connected networks compared every group but the last is merged exactly once, so however ties are broken the merge lists hold the same group numbers in another order.",
+     "reason": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010). On the connected networks compared every group but the last is merged exactly once, so however ties are broken the merge lists hold the same group numbers in another order.",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -37502,7 +37612,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "as for walktrap_merges: ties broken differently, and on twomode_weighted igraph merges pairs that do not have the smallest delta sigma, which leads to a different best level; the same on the mid-size random networks listed by name (finding F010); with self-loops or parallel edges igraph's treatment of them in the walk is not documented and its result is its own (on multi_loops_und a best level of modularity 0.33169, where the definition's is 0.35619)",
+     "reason": "as for walktrap_merges: ties broken differently, and on twomode_weighted igraph merges pairs that do not have the smallest delta sigma, which leads to a different best level; the same on the mid-size random networks listed by name (finding F010); with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own (on multi_loops_und a best level of modularity 0.33169, where the definition's is 0.35619)",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12
@@ -37517,7 +37627,7 @@
      }
     }
    ],
-   "why": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined."
+   "why": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own. How its random walk treats self-loops and parallel edges was not found either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined."
   }
  },
  {

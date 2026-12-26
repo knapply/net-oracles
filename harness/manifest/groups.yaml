@@ -44,7 +44,7 @@ n_cliques_2:
         no exact answer is written.
 
     networkx:
-      call: "nx.find_cliques on the graph joining nodes at distance <= 2 (single_source_shortest_path_length, cutoff 2)"
+      call: "nx.find_cliques(nx.power(G, 2)), the maximal cliques of the square of the network"
     pyigraph:
       call: "Graph.maximal_cliques() of the graph joining nodes at distance <= 2 (Graph.neighborhood, order 2), undirected simple reading (pyigraph_oracle.py)"
 
@@ -75,7 +75,7 @@ n_cliques_3_min4:
         26 s, state_migration 13 s), so no exact answer is written.
 
     networkx:
-      call: "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4"
+      call: "nx.find_cliques(nx.power(G, 3)), the maximal cliques of the cube of the network, those of at least 4"
     pyigraph:
       call: "Graph.maximal_cliques(min = 4) of the graph joining nodes at distance <= 3 (Graph.neighborhood, order 3), undirected simple reading (pyigraph_oracle.py)"
 
@@ -102,7 +102,7 @@ n_clans_2:
         written.
 
     networkx:
-      call: "2-cliques whose induced subgraph is connected with nx.diameter <= 2"
+      call: "2-cliques, nx.find_cliques(nx.power(G, 2)), whose induced subgraph is connected with nx.diameter <= 2"
     pyigraph:
       call: "Graph.maximal_cliques() of the distance-2 graph, kept when the induced subgraph is connected with Graph.diameter() <= 2 (pyigraph_oracle.py)"
 
@@ -178,12 +178,7 @@ lambda_sets:
     definition:
       call: "classes of connectivity >= k, each checked against the definition of a lambda set"
     networkx:
-      call: "classes of nx.edge_connectivity >= k with at least two members, for every k >= 1"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
-        grows exponentially or with a high power of the size), and it did not finish within
-        90 s in a measured run on this network, so it is not computed here.
+      call: "nx.k_edge_components(G, k) with at least two members, for every k >= 1 until none is left"
     igraph:
       call: "the classes of igraph::edge_connectivity(g, source = u, target = v) >= k on simplify(as_undirected(g)), for every k >= 1, those with at least two members (r_groups.R)"
 
@@ -548,7 +543,7 @@ fast_greedy:
                    weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several mergers have the same
-        largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0351 away in 13 other runs a fixture, inside the
         distance stated. No closer form: each order of the ties ends at its own value, and their
@@ -597,8 +592,8 @@ fast_greedy_membership:
                      twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         On the listed fixtures the partition is not uniquely defined: at some step several mergers have
-        the same largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is
-        made, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
+        the same largest gain in exact arithmetic, an order among them is no part of the rule
+        as this catalogue writes it, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
         them on the small fixtures). fast_greedy holds the modularity reached.
     networkx:
       call: "membership of nx.community.greedy_modularity_communities(multigraph)"
@@ -615,8 +610,8 @@ fast_greedy_membership:
                      twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         On the listed fixtures the partition is not uniquely defined: at some step several mergers have
-        the same largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is
-        made, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
+        the same largest gain in exact arithmetic, an order among them is no part of the rule
+        as this catalogue writes it, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
         them on the small fixtures); NetworkX
         follows its own order.
 
@@ -632,7 +627,7 @@ fast_greedy_weighted:
       differs_on: [uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several mergers have the same
-        largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0266 away in 13 other runs a fixture, inside the
         distance stated. No closer form: each order of the ties ends at its own value, and their
@@ -701,7 +696,7 @@ fast_greedy_resolution:
                    weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several mergers have the same
-        largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0212 away in 13 other runs a fixture, inside the
         distance stated. No closer form: each order of the ties ends at its own value, and their
@@ -1135,7 +1130,9 @@ compactness:
     networkx:
       call: "nx.global_efficiency (undirected), or mean of 1/d from nx.shortest_path_length (directed)"
     igraph:
-      call: "mean of 1 / igraph::distances(g, mode = 'out', weights = NA) off the diagonal"
+      call: "igraph::global_efficiency(g, weights = NA, directed = TRUE)"
+    bctpy:
+      call: "bct.efficiency_bin(A binary, local = False)"
 
 compactness_weighted:
   params: {fn: compactness, mode: out, weighted: true}
@@ -1181,7 +1178,7 @@ compactness_weighted:
         negative weight (both small networks that have one are listed), so the real networks of the
         sized tier are covered too, and zero_weights the same for zero weights.
     igraph:
-      call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
+      call: "igraph::global_efficiency(g, weights = E(g)$weight, directed = TRUE)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [zero_weights]
       undefined_reason: >-
@@ -1196,6 +1193,13 @@ compactness_weighted:
         nearer still), and the tools part ways there, none of them with a finite reciprocal:
         igraph's mean of 1 / distances is Inf (igraph 1.6.0 on the path 0-1 (0), 1-2 (2)), the
         NetworkX script divides by zero, and the definition gives no value.
+    bctpy:
+      call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        A length of 0 or less has no reciprocal BCT could read as the strength of a tie: the script
+        hands 0 over, which BCT reads as no connection, so what it returns is the efficiency of another
+        network.
 
 small_world_observed:
   non_numbers: [nan]

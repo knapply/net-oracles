@@ -1,0 +1,195 @@
+# Known answers: fragmentation on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "fragmentation_small_graphs"
+title = "Fragmentation on small networks"
+area = "topography"
+measure = "the share of ordered pairs of nodes without a path, direction ignored, and the share of pairs that do not reach each other both ways"
+covers = ["direction ignored or followed both ways",
+          "nodes without a tie",
+          "a network of one node"]
+source = """Borgatti (2006), Identifying sets of key players in a social network, equation 3. Definitions as in
+harness/manifest/topography.yaml. No published worked example covers these networks; the values are worked here."""
+method = """The components (strong components for the directed form) are read off the edge list; 1 - sum s (s - 1)/(n (n -
+1)) over their sizes s."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "fragmentation"
+derivation = """A path is connected. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "fragmentation"
+derivation = """All leaves reach one another by the centre. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "fragmentation"
+derivation = """All nodes are tied. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "fragmentation"
+derivation = """Node 0 joins the block 0, 1, 2, 3 to 4 and 5. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "fragmentation"
+derivation = """Node 2 joins the two cliques. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "fragmentation"
+derivation = """The arc joins the two nodes, direction ignored. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "fragmentation"
+derivation = """Direction ignored, a ring. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "fragmentation"
+derivation = """All nodes are tied. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "fragmentation"
+derivation = """Direction ignored, node 1 is tied to all others. No pair is without a path: 0."""
+value = "0"
+[[case.plant]]
+why = "the share of pairs with a path"
+value = "1"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "fragmentation"
+derivation = """Components of 3, 3 and 1 nodes: 6 + 6 = 12 of the 42 ordered pairs have a path. 1 - 12/42 = 5/7."""
+value = "5/7"
+[[case.plant]]
+why = "over n^2, each node with itself"
+value = "30/49"
+[[case.plant]]
+why = "the node without a tie left out"
+value = "3/5"
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "fragmentation"
+derivation = """Components of 5 (0, 1, 2, 5, 6) and 4 nodes (3, 4, 7, 8): 20 + 12 = 32 of 72 ordered pairs have a path. 1 -
+32/72 = 5/9."""
+value = "5/9"
+[[case.plant]]
+why = "over n^2, each node with itself"
+value = "40/81"
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "fragmentation"
+derivation = """No pair has a path: 1."""
+value = "1"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "fragmentation"
+derivation = """No pair of nodes: 0/0."""
+value = "nan"
+[[case.plant]]
+why = "0 for 0/0"
+value = "0"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "fragmentation_strong"
+derivation = """Every node reaches every other round the cycle: 0."""
+value = "0"
+[[case.plant]]
+why = "1: no arc is returned"
+value = "1"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "fragmentation_strong"
+derivation = """Every pair is tied both ways: 0."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "fragmentation_strong"
+derivation = """1 does not reach 0: the pair is not connected both ways. 1."""
+value = "1"
+[[case.plant]]
+why = "direction ignored"
+value = "0"
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "fragmentation_strong"
+derivation = """Only 0 and 1 reach each other: 2 has no arc out, 3 has none in, and 4 is reached from 3 alone. 2 of 20 ordered
+pairs: 1 - 1/10 = 9/10."""
+value = "9/10"
+[[case.plant]]
+why = "one-way reach: 0, 1 to 0, 1, 2; 4 to 0, 1, 2; 3 to all: 11 of 20"
+value = "9/20"
+[[case.plant]]
+why = "direction ignored"
+value = "0"

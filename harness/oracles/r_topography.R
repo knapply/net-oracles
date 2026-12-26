@@ -97,12 +97,11 @@ igraph_values <- function(variant, g, meta) {
 ucinet_closeness <- function(m, meta, out) {
   n <- meta$n
   if (n < 2) return(decline("fewer than two nodes"))
-  d <- sna::geodist(m, inf.replace = Inf)$gdist
-  if (!out) d <- t(d)
-  longest <- max(c(0, d[is.finite(d)]))
-  d[!is.finite(d)] <- longest + 1
-  diag(d) <- 0
-  (n - 1) / rowSums(d)
+  if (!out) m <- t(m)
+  d <- sna::geodist(m)$gdist
+  # sna's own replacement of an unreachable distance, and its closeness on those distances
+  d <- sna::geodist(m, inf.replace = max(d[is.finite(d)]) + 1)
+  sna::closeness(m, gmode = "digraph", cmode = "directed", geodist.precomp = d)
 }
 
 # The number of parallel ties of each pair, a self-tie once.
@@ -129,6 +128,10 @@ sna_values <- function(variant, m, meta) {
   path_mode <- if (meta$directed) "directed" else "undirected"
   switch(variant,
     density_simple = sna::gden(m, mode = gmode, diag = FALSE),
+    # one less the share of the pairs that Krackhardt's connectedness finds joined, directions ignored; one less
+    # the density of the pairs that sna finds able to reach each other both ways
+    fragmentation = if (meta$n < 2) NA_real_ else 1 - sna::connectedness(m),
+    fragmentation_strong = 1 - sna::gden(sna::symmetrize(sna::reachability(m), rule = "strong"), diag = FALSE),
     degree_sna = sna::degree(m, gmode = gmode,
                              cmode = if (meta$directed) "freeman" else "indegree"),
     betweenness_networkx = sna::betweenness(m, gmode = gmode, cmode = path_mode),

@@ -105,7 +105,7 @@ why = "the R psych package (Revelle), a black box: its minimum residual factor a
 tool = "manynet"
 lineage = "igraph"
 entries = "*"
-why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
+why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph, its tie_is_simmelian is counted with them; counted as igraph, which can only lower the count"
 
 [[wrapper]]
 tool = "cdlib"
@@ -197,7 +197,7 @@ area = "nx_shims"
 lineage = "networkx"
 what = "order"
 entries = ["nxs_greedy_branching_max", "nxs_greedy_branching_min"]
-why = "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way"
+why = "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way"
 corroborated_by = "a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
 
 [[restated]]
@@ -221,7 +221,7 @@ area = "nx_order"
 lineage = "networkx"
 what = "convention"
 entries = ["nxo_successor_transitivity"]
-why = "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading"
+why = "no published measure is known here to be this one: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading"
 corroborated_by = "a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
 
 # Not listed: nxo_prominent_value, nxo_prominent_group_members (the group as a set, on the rows where only
@@ -252,7 +252,7 @@ area = "traversal"
 lineage = "networkx"
 what = "order"
 entries = ["trav_bfs_edges", "trav_bfs_layers", "trav_bfs_labeled", "trav_dfs_events", "trav_beam",
-    "trav_edge_bfs", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
+    "trav_edge_bfs", "trav_edge_bfs_source", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
     "trav_edge_bfs_ignore", "trav_edge_dfs_ignore", "ord_dijkstra_unit", "ord_dijkstra_weighted",
     "ord_dijkstra_preds", "ord_bfs_preds", "ord_bellman_ford", "ord_bidir_bfs",
     "ord_bidir_dijkstra", "ord_astar"]
@@ -333,14 +333,14 @@ entries = ["wl_hash", "wl_hash_iter5_digest8", "wl_hash_node_labels", "wl_hash_e
     "wl_hash_both_labels", "wl_subgraph", "wl_subgraph_initial", "wl_subgraph_node_labels",
     "wl_subgraph_edge_labels"]
 why = "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers"
-corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
 
 [[restated]]
 area = "graph_matrices"
 lineage = "networkx"
 what = "convention"
 entries = ["gm_bethe_hessian_weighted"]
-why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
+why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), written here for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
 corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers); graph-tool's bethe_hessian now documents the same matrix, weighted A and weighted D, and is a second tool for it when it is given the same r"
 
 [[restated]]
@@ -372,7 +372,7 @@ area = "centrality_extra"
 lineage = "networkx"
 what = "convention"
 entries = ["cx_ecfb", "cx_ecfb_raw"]
-why = "the currents are Kirchhoff's, solved exactly, but the scale of the score is NetworkX's: its documented constant 2 / ((n - 1)(n - 2)) on a raw value that is half the sum over unordered pairs, which no paper gives"
+why = "the currents are Kirchhoff's, solved exactly, but the scale of the score is NetworkX's: its documented constant 2 / ((n - 1)(n - 2)) on a raw value that is half the sum over unordered pairs, for which no paper is known here"
 corroborated_by = "a second tool's edge current-flow betweenness with its scale stated, or an entry that compares the currents of each pair without a scale"
 
 [[restated]]
@@ -412,7 +412,7 @@ area = "similarity"
 lineage = "networkx"
 what = "format"
 entries = ["wl_hash_iter1"]
-why = "the digest of one Weisfeiler-Leman round: which text is hashed, with which digest and size, is NetworkX's encoding, and no literature value exists for the string"
+why = "the digest of one Weisfeiler-Leman round: which text is hashed, with which digest and size, is NetworkX's encoding, and no published value of the string is known here"
 corroborated_by = "the colour classes after one round compared as a partition, which any refinement can give, in place of the digest"
 
 [[restated]]
@@ -429,7 +429,7 @@ lineage = "networkx"
 what = "convention"
 entries = ["gmx_adjacency", "gmx_adjacency_weighted", "gmx_modularity", "gmx_modularity_weighted",
     "gmx_normalized_laplacian"]
-why = "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees"
+why = "NetworkX's conventions: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees"
 corroborated_by = "graph-tool on every graph (its matrices of the symmetric digraph, a loop as one arc), rustworkx for the adjacency matrix and igraph for the modularity matrix, on every graph too; graspologic for the normalized Laplacian"
 
 [[restated]]
@@ -437,7 +437,7 @@ area = "generators_ext"
 lineage = "networkx"
 what = "convention"
 entries = ["gen_triangular_lattice"]
-why = "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way"
+why = "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no other definition of the graph this way is known here"
 corroborated_by = "a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
 
 [[restated]]
@@ -536,7 +536,7 @@ area = "graph_theory"
 lineage = "igraph"
 what = "convention"
 entries = ["gt_plfit_alpha_small", "gt_plfit_loglik_small", "gt_plfit_alpha_continuous_small"]
-why = "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit"
+why = "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit"
 corroborated_by = "the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
 
 [[restated]]
@@ -544,7 +544,7 @@ area = "graph_theory"
 lineage = "jgrapht"
 what = "order"
 entries = ["gt_match_greedy"]
-why = "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them"
+why = "the greedy matching is fixed only once equal weights have an order, a choice; edges by decreasing weight with ties by input position is the order in which JGraphT meets them"
 corroborated_by = "gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
 
 [[restated]]
@@ -587,7 +587,7 @@ area = "positions"
 lineage = "concorr"
 what = "convention"
 entries = ["concor_missing", "concor_missing_depth2"]
-why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs because Breiger, Boorman and Arabie (1975) give none (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
+why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test concorR's declared difference, and concor and concor_depth2 are the measures a tool should be held to"
 reading = true
 
@@ -604,7 +604,7 @@ area = "traversal_b"
 lineage = "networkx"
 what = "convention"
 entries = ["gb_dedensify"]
-why = "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges"
+why = "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone"
 corroborated_by = "a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
 
 [[restated]]
@@ -632,7 +632,7 @@ area = "graph_matrices"
 lineage = "networkx"
 what = "convention"
 entries = ["gm_adjacency", "gm_adjacency_weighted", "gm_modularity", "gm_modularity_weighted"]
-why = "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix"
+why = "NetworkX's conventions, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix"
 corroborated_by = "graph-tool on every graph (its matrices of the symmetric digraph, a loop as one arc), rustworkx for the adjacency matrix and igraph for the modularity matrix, on every graph too; graspologic for the normalized Laplacian"
 
 [[restated]]

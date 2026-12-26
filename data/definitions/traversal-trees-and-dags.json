@@ -2359,7 +2359,7 @@
     "trav_bfs_edges": "The BFS tree edges \\((\\pi(v),v)\\) in discovery order.",
     "trav_bfs_labeled": "Every edge visited, labelled as a tree edge or a non-tree edge.",
     "trav_bfs_layers": "The layers \\(L_0,L_1,\\dots\\) as lists of nodes.",
-    "trav_edge_bfs": "Edge-based BFS: edges (not nodes) in the order they are reached, each edge once."
+    "trav_edge_bfs": "Edge-based BFS: edges (not nodes) in the order they are reached, each edge once, from one source node; without a source, as NetworkX has it, node by node, each node's edges in turn, which is no breadth-first order (finding F431)."
    },
    "edge_cases": [
     {

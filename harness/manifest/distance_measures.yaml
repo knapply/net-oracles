@@ -457,7 +457,7 @@ dm_schultz_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over unordered pairs of (deg u + deg v) d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; Schultz (1989) defines the index on unweighted graphs and no source gives a weighted form"
+      call: "sum over unordered pairs of (deg u + deg v) d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; the entry without weights is dm_schultz, and no written weighted form is known here"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -525,7 +525,7 @@ dm_gutman_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over unordered pairs of deg u deg v d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; Gutman (1994) defines the index on unweighted graphs and no source gives a weighted form"
+      call: "sum over unordered pairs of deg u deg v d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; the entry without weights is dm_gutman, and no written weighted form is known here"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an

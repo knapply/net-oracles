@@ -33,6 +33,7 @@ class Campaign(unittest.TestCase):
             text = (ROOT / "runner" / name).read_text()
             if name == "judge.py":
                 text = text.replace("    if math.isinf(a) or math.isinf(b):\n        return False\n", "")
+            (self.tmp / "runner" / name).parent.mkdir(parents=True, exist_ok=True)
             (self.tmp / "runner" / name).write_text(text)
         bad = mc.apply_problems(self.tmp)
         self.assertEqual(len(bad), 1)
@@ -43,11 +44,23 @@ class Campaign(unittest.TestCase):
         self.assertEqual({"inf-finite", "undefined-length", "nothing-judged", "sum", "extremes", "order-statistics", "sample",
                 "counts", "nonfinite-positions", "connected", "node-optimal", "merge-optimal", "dominant",
                 "finite-labels", "opaque-input", "renamed-answer", "group-sizes", "no-variation"} - ids, set())
-        self.assertGreaterEqual(len(mc.MUTATIONS), 58)
+        self.assertGreaterEqual(len(mc.MUTATIONS), 137)
+
+    def test_a_plant_without_a_mutation_or_a_reason_is_named(self):
+        sys.path.insert(0, str(ROOT))
+        from runner.selftest import PLANTS as plants
+        self.assertEqual(mc.unproved(plants), [])
+        self.assertIn("ZZ: no mutation", " ".join(mc.unproved([*plants, "ZZ"])))
+        less = [m for m in mc.MUTATIONS if "JFI" not in m[4]]
+        self.assertEqual([x.split(":")[0] for x in mc.unproved(plants, less)], ["JIF", "JFI"])
+        self.assertIn("a reason for a plant that a mutation names", mc.unproved(plants, by_reason={**mc.BY_REASON, "JFI": "x"})[-1])
+        self.assertIn("does not run", mc.unproved(plants, by_reason={**mc.BY_REASON, "ZZ": "x"})[-1])
+        self.assertIn("P13: no mutation", mc.unproved(plants, by_reason={"VSD": "x", "P13": " "})[0])
 
     def test_killed_survived_and_broken_are_told_apart(self):
         m = mc.by_id()["inf-finite"]
-        for seen, state in (({"JIF": "MISSED", "JFI": "flagged"}, "KILLED"), ({"JIF": "flagged", "JFI": "flagged"}, "SURVIVED"),
+        for seen, state in (({"JIF": "MISSED", "JFI": "MISSED"}, "KILLED"), ({"JIF": "MISSED", "JFI": "flagged"}, "SURVIVED"),
+                            ({"JIF": "flagged", "JFI": "flagged"}, "SURVIVED"),
                             ({"JIF": "flagged"}, "BROKEN")):
             with mock.patch.object(mc, "run_selftest", lambda cwd, plants, timeout, seen=seen: (seen, "tail")):
                 self.assertEqual(mc.run_mutant(m, self.tmp, 5)[1], state)

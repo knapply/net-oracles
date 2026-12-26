@@ -17,9 +17,12 @@ weakens it, and the plants of `python3 -m runner selftest` that must then miss. 
      rewritten or dropped fails here, so the list cannot fall behind the code);
   2. runs the named plants on the unchanged runner: each must be flagged;
   3. for each mutation, copies runner/ to a scratch directory, applies it, and runs the plants it
-     names there: at least one of them must be MISSED. A mutant no named plant misses SURVIVES and
-     fails the campaign: nothing would notice if that check stopped working. A mutant under which
-     the selftest cannot run at all is reported as BROKEN and fails too (it shows nothing).
+     names there: every one of them must be MISSED. A plant still flagged means that the mutant
+     SURVIVES it: another check stands in front, so the plant does not show this one, and the
+     campaign fails. A mutant under which the selftest cannot run at all is reported as BROKEN and
+     fails too (it shows nothing).
+
+Every plant of the selftest is named by a mutation, or by BY_REASON with why it needs none.
 
 Exit 0 when every mutant is killed. --check does step 1 only (the checks workflow runs it on every
 change; scripts/tests/test_mutation_campaign.py holds the list's shape).
@@ -47,20 +50,20 @@ MUTATIONS = [
     ("rel-wide", "judge.py", 'tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)',
      'tol["abs"] + 3 * tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)', ("T2R",),
      "the relative tolerance"),
-    ("abs-wide", "judge.py", 'return abs(a - b) <= tol["abs"] +', 'return abs(a - b) <= 3 * tol["abs"] +', ("T2A",),
+    ("abs-wide", "judge.py", 'return abs(a - b) <= tol["abs"] +', 'return abs(a - b) <= 3 * tol["abs"] +', ("T2A", "VP2", "VSR"),
      "the absolute tolerance"),
     ("unit-wide", "judge.py", 'max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))\n\n\n#',
-     'max(abs(a), abs(b)) + 3 * tol.get("unit_rel", 0.0) * max(1.0, abs(b))\n\n\n#', ("T2U",), "the per-unit tolerance"),
+     'max(abs(a), abs(b)) + 3 * tol.get("unit_rel", 0.0) * max(1.0, abs(b))\n\n\n#', ("T2U", "K2"), "the per-unit tolerance"),
     ("inf-finite", "judge.py", "    if math.isinf(a) or math.isinf(b):\n        return False\n    return abs(a - b) <= tol",
      "    return abs(a - b) <= tol", ("JIF", "JFI"), "an infinity never equals a finite value"),
     ("length", "judge.py", "    return len(a) == len(b) and all(_eq(x, y, tol) for x, y in zip(a, b))",
-     "    return all(_eq(x, y, tol) for x, y in zip(a, b))", ("P3a",), "vectors of two lengths never match"),
+     "    return all(_eq(x, y, tol) for x, y in zip(a, b))", ("P3a", "P3b"), "vectors of two lengths never match"),
     ("swapped", "judge.py", "        if o is not None and _same(ours, o, tol):", "        if False:", ("P2",),
      "an answer equal to another cell's reference is named swapped"),
     ("permuted", "judge.py", "    if _same(sorted(ours, key=_sort_key), sorted(ref, key=_sort_key), tol):", "    if False:",
      ("JPM",), "the reference's values in another order are named permuted"),
     ("undefined-length", "judge.py", "all(v != v for v in ours) and (len(ours) == len(ref_vals) or not ref_vals)",
-     "all(v != v for v in ours)", ("JUL",), "an undefined row accepts NaN of the reference's length only"),
+     "all(v != v for v in ours)", ("JUL", "KU"), "an undefined row accepts NaN of the reference's length only"),
     ("no-variation", "judge.py", "    if hi - lo > floor:", "    if False:", ("JCV", "JCS"),
      "a vector with no variation does not pass a reference with variation"),
     ("no-variation-nudge", "judge.py", "    if z - a > level(a, z):", "    if z != a:", ("JCF",),
@@ -80,16 +83,16 @@ MUTATIONS = [
     ("inner-over-outer", "judge.py", '        if inner > outer + c["inner_over_outer_s"]:', "        if False:", ("JTI",),
      "a reported time above the observed time"),
     ("outer-minus-inner", "judge.py", '        if outer - inner > max(c["clock_abs_s"], c["clock_rel"] * outer):',
-     "        if False:", ("JTO",), "work outside the reported time"),
+     "        if False:", ("JTO", "P11"), "work outside the reported time"),
     ("fetch-time", "judge.py",
      '    if t["fetch_s"] is not None and t["fetch_s"] > c["fetch_base_s"] + c["fetch_per_byte_s"] * nbytes:',
-     "    if False:", ("JTF",), "work hidden in the fetch"),
+     "    if False:", ("JTF", "P12"), "work hidden in the fetch"),
     # ---- the load proof (runner/run.py)
     ("loaded-n", "run.py", '    if resp["loaded_n"] != g["n"]:', "    if False:", ("LN",), "the node count loaded"),
     ("loaded-m", "run.py", '    if resp["loaded_m"] != g["m"]:', "    if False:", ("LM",), "the edge count loaded"),
     ("degree-digest", "run.py", '    if want_degrees is not None and resp["degree_digest"] != want_degrees:', "    if False:",
      ("LD",), "the degree sequence loaded"),
-    ("edge-digest", "run.py", '    elif resp["edge_digest"] != want_edges:', "    elif False:", ("LE", "P5s"),
+    ("edge-digest", "run.py", '    elif resp["edge_digest"] != want_edges:', "    elif False:", ("LE", "P5e", "P5w", "P5s", "V5e", "V5w", "V5s"),
      "the edge list loaded"),
     ("no-edge-digest", "run.py", "    if want_edges is None:\n        facts.append(", "    if False:\n        facts.append(",
      ("LX",), "a load that cannot be proved fails"),
@@ -173,7 +176,9 @@ MUTATIONS = [
     ("group-hash", "sized.py",
      '        if exact and "sha" in mine and "sha" in theirs:\n            if mine["sha"] == theirs["sha"]:\n                return True, "", False',
      '        if exact and "sha" in mine and "sha" in theirs:\n            if True:\n                return True, "", False',
-     ("ZGH", "SX"), "groups compared exactly in full"),
+     ("ZGH",), "groups compared exactly in full"),
+    ("labels-hash", "sized.py", 'theirs["kind"] == "int" and mine["sha"] != theirs["sha"]:', 'theirs["kind"] == "int" and False:', ("SX",),
+     "labels compared exactly in full"),
     ("group-hash-infinity", "sized.py", "        if all(x.is_integer() for x in flat):\n            s[\"sha\"]",
      "        if len(flat) == len(members) and all(x.is_integer() for x in flat):\n            s[\"sha\"]", ("ZGH",),
      "the hash of groups survives an infinity"),
@@ -184,7 +189,7 @@ MUTATIONS = [
     # ---- the layers (runner/layers.py)
     ("recompute", "layers.py", '    ok = d <= Fraction(float(spec.get("tol", 1e-12)))', "    ok = True", ("RQ",),
      "the reported quality recomputed"),
-    ("connected", "layers.py", "        if len(seen) != len(members):", "        if False:", ("LCN",), "connected groups"),
+    ("connected", "layers.py", "        if len(seen) != len(members):", "        if False:", ("LCN", "RDIS"), "connected groups"),
     ("node-optimal", "layers.py",
      '    gain, where = _gains_node(g, lab, spec["objective"], gamma)\n    ok = gain <= Fraction(float(spec.get("slack", 0.0)))',
      '    gain, where = _gains_node(g, lab, spec["objective"], gamma)\n    ok = True', ("LNO",), "no node gains by moving"),
@@ -206,7 +211,169 @@ MUTATIONS = [
      '    return [("ks", d, p_ks), (f"chi2[{df}]", c2, 1.0)]', ("LCH",), "the chi-square test"),
     ("determinism", "layers.py", '        h.update(struct.pack("<d", float(x)))', "        pass", ("RNOND",),
      "the same seeds give the same bytes"),
+    # ---- a judge too strict, or too wide by an order: the controls and the coarse plants
+    ("rel-ten", "judge.py", 'tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)',
+     'tol["abs"] + 20 * tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)', ("P1", "C1"),
+     "a value ten tolerances off, in a row and in a canary"),
+    ("rel-narrow", "judge.py", 'tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)',
+     'tol["abs"] + 0.3 * tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)', ("THR",),
+     "a value inside the relative tolerance matches"),
+    ("abs-narrow", "judge.py", 'return abs(a - b) <= tol["abs"] +', 'return abs(a - b) <= 0.3 * tol["abs"] +',
+     ("THA", "VPH", "VDH"), "a value inside the absolute tolerance matches"),
+    ("unit-narrow", "judge.py", 'max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))\n\n\n#',
+     'max(abs(a), abs(b)) + 0.3 * tol.get("unit_rel", 0.0) * max(1.0, abs(b))\n\n\n#', ("THU", "KH"),
+     "a value inside the per-unit tolerance matches"),
+    ("exact-bits", "judge.py", "    if a == b:                                  # also inf == inf and -0.0 == 0.0",
+     "    if a == b or abs(a - b) <= 1e-12:", ("T0", "K0"), "a zero tolerance asks for the same number"),
+    ("inf-itself", "judge.py", "    if a == b:                                  # also inf == inf and -0.0 == 0.0",
+     "    if a == b and not math.isinf(a):", ("JII",), "an infinity equals itself"),
+    ("no-variation-floor", "judge.py", 'FLAT_FLOOR = {"abs": 1e-9, "rel": 1e-6}', 'FLAT_FLOOR = {"abs": 1e-2, "rel": 1e-6}',
+     ("JCA",), "an answer that varies is held to the tolerance alone"),
+    ("no-variation-solver", "judge.py",
+     "    floor = max(float(noise), level(lo, hi))\n    if tol is not None:", "    floor = float(noise)\n    if False:",
+     ("JCH",), "a reference that varies by a solver's residue counts as flat"),
+    ("no-variation-sampled", "judge.py", "    floor = max(float(noise), level(lo, hi))", "    floor = level(lo, hi)", ("JCD",),
+     "a sampled reference's own error is no variation"),
+    ("missing-judged", "judge.py", "        if row.outcome != Outcome.missing:\n            judged += 1",
+     "        if True:\n            judged += 1", ("P15",), "a planned cell without a record is not judged"),
+    ("missing-blob", "judge.py", '    if vals is not None and len(vals) != rec["value"]["len"]:\n        return None\n    return vals',
+     '    if vals is not None and len(vals) != rec["value"]["len"]:\n        return None\n    return [] if vals is None else vals',
+     ("VU",), "a value vector that cannot be read is no value"),
+    ("clock-strict", "judge.py", '        if outer - inner > max(c["clock_abs_s"], c["clock_rel"] * outer):',
+     '        if outer - inner > 0:', ("JT0",),
+     "a clean timing record passes"),
+    # ---- the executor: each way a tool can fail is called by its name (runner/run.py)
+    ("load-refused", "run.py", "    if facts:\n        raise CellFail(Status.wrong_input,",
+     "    if False:\n        raise CellFail(Status.wrong_input,", ("P5a", "P5b", "P5c", "V5a", "V5b", "V5c"),
+     "a load that differs from the fixture stops the cell"),
+    ("stall", "run.py", '            if now - last_progress >= lim["stall_s"]:', "            if False:", ("P6",),
+     "a process that does nothing"),
+    ("wall-limit", "run.py", "                raise CellFail(Status.timeout, f\"wall limit", "                raise CellFail(Status.stalled, f\"wall limit",
+     ("P7",), "a run at its wall limit is called a timeout"),
+    ("memory-limit", "run.py", "                raise CellFail(Status.oom, f\"resident", "                raise CellFail(Status.crash, f\"resident",
+     ("P10",), "a run past its memory limit is called out of memory"),
+    ("exit-code", "run.py", "        if rc == 0:\n            return CellFail(Status.garbage,",
+     "        if rc is not None:\n            return CellFail(Status.garbage,", ("P8a", "P8b"), "a tool that dies is a crash"),
+    ("not-json", "run.py", '            raise CellFail(Status.garbage, f"not JSON: {head!r}")', '            resp = {"ok": False}',
+     ("P9a",), "a line that is not JSON"),
+    ("response-shape", "run.py", "        if name not in resp or not pred(resp[name]):", "        if False:", ("P9b",),
+     "a response of the wrong shape"),
+    ("record-per-cell", "run.py", "        out = [records[c.key] for c in cells]",
+     "        out = [records[c.key] for c in cells + cells[-1:]]", ("P15x",), "one record per planned cell"),
+    ("cache-audit", "run.py", "            if diff:\n                rows.append(", "            if False:\n                rows.append(",
+     ("F17",), "a cached record that a new run contradicts"),
+    # ---- the cache (runner/store.py, runner/plan.py)
+    ("record-checksum", "store.py", "    if schema.sha256_text(schema.canon(rec)) != total:", "    if False:", ("F15",),
+     "a cached record edited after it was written"),
+    ("key-graph", "plan.py", '[graph["sha256"], graph["n"],', '[graph["n"],', ("P16", "F16"), "the graph is part of a cell's key"),
+    ("key-settings", "plan.py", "akey, graph_sha, entry, settings, work]", "akey, graph_sha, entry, work]", ("P16", "F16"),
+     "the settings are part of a cell's key"),
+    ("key-version", "plan.py", 'tool.get("name"), tool.get("version"), tool.get("env_lock")', 'tool.get("name"), tool.get("env_lock")',
+     ("P16", "F16"), "the tool's version is part of a cell's key"),
+    ("key-adapter", "plan.py", "not cmd else None, [_file_digest(f) for f in files],", "not cmd else None, len(files),",
+     ("P16", "F16"), "the adapter's text is part of a cell's key"),
+    ("key-dirty", "plan.py", "        if diff.strip() or untracked.strip():", "        if False:", ("P16", "F16"),
+     "an uncommitted change of the candidate is part of a cell's key"),
+    # ---- the verify lane
+    ("verify-load", "verify.py", '            parts["load"], parts["tool"] = lresp, resp\n            raise\n',
+     '            parts["load"], parts["tool"] = lresp, resp\n', ("V5a", "V5b", "V5c", "V5e", "V5w", "V5s"),
+     "the verify lane stops at a load that differs"),
+    ("bound-narrow", "verify.py", '        slack = tol["abs"] + tol["rel"] * max(abs(a), abs(b))\n        if (mode == "ge" and a < b - slack)',
+     '        slack = 0.3 * (tol["abs"] + tol["rel"] * max(abs(a), abs(b)))\n        if (mode == "ge" and a < b - slack)',
+     ("VOH", "VLH"), "a value inside the slack of a bound matches"),
+    ("expect-unfit", "verify.py", '    if fits is False and any(k not in ("same_as", "property") for f in expect for k in f):',
+     "    if False:", ("VE2",), "a waived value that does not fit the declared form"),
+    ("expect-fit", "verify.py", '    if fits is False and any(k not in ("same_as", "property") for f in expect for k in f):',
+     '    if any(k not in ("same_as", "property") for f in expect for k in f):', ("VEH",), "a waived value that fits the declared form passes"),
+    ("established-fit", "verify.py", "    if known is not None and not known[0]:", "    if known is not None:", ("VSG",),
+     "a waived row passes with the established value"),
+    ("own-fit", "verify.py", "        if fits:\n            return True, why, cls\n", "        if fits:\n            return False, why, cls\n",
+     ("VWH",), "a candidate's reading that holds passes"),
+    ("valid-only", "verify.py", '        if only and r.info["class"] == OBJECT_CHECKED:', "        if False:", ("BL", "BP"),
+     "an object that proves nothing does not agree"),
+    ("undecided", "verify.py", '    elif how == "NotDecided":\n        out = {"undecided":', '    elif how == "NotDecided":\n        out = {"refused":',
+     ("BU",), "a check that cannot decide says so"),
+    ("undecided-undefined", "verify.py", '                if m["decl"] == "undefined":\n                    r.outcome, r.info["class"] = Outcome.undefined',
+     '                if False:\n                    r.outcome, r.info["class"] = Outcome.undefined', ("BN",),
+     "a cell declared undefined waits for no decision"),
+    ("broken-check", "verify.py", '    else:\n        out = {"broken": f"the runner', '    else:\n        out = {"refused": f"the runner',
+     ("BE",), "a check that breaks is the runner's error, not the answer's"),
+    ("check-time", "guarded.py", "os.WTERMSIG(status) in (signal.SIGXCPU, signal.SIGKILL):", "os.WTERMSIG(status) in (signal.SIGKILL,):",
+     ("BT",), "a check past its time limit decides nothing"),
+    # ---- the object checks and what they prove (runner/objects.py, runner/standing.py)
+    ("arcs-too-many", "objects.py",
+     "    if any(not reach[c] >> a & 1 for a, c in (pairs[i] for i in cut)):\n        return [0.0]\n    fewest = fewest_arcs(g, len(cut))\n"
+     "    return [b(fewest is None or len(cut) <= fewest)]", "    return [1.0]", ("BF",), "more arcs removed than needed"),
+    ("nodes-too-many", "objects.py",
+     "        if acyclic(g.n, more, g.directed):\n            return [0.0]\n    fewest = fewest_nodes(g, len(s))\n"
+     "    return [b(fewest is None or len(s) <= fewest)]", "        pass\n    return [1.0]", ("BV",), "more nodes removed than needed"),
+    ("colours-too-many", "objects.py",
+     "    given = proper(adj, col) and _strategy_gives(g, adj, col, strategy) is not False\n    return [b(given), b(_few_colours(adj, col, strategy, given))]",
+     "    return [b(proper(adj, col)), 1.0]", ("BC",), "a colouring that no greedy order gives"),
+    ("matching-not-maximal", "objects.py", "    return [b(ok), b(ok and not any(u not in used for v in free for u in adj[v]))]",
+     "    return [b(ok), b(ok)]", ("BM",), "a matching with an edge left free"),
+    ("louvain-unmoved", "objects.py", "    return [1.0, b(q.total(lab) >= 0 and all(x <= LOUVAIN_STOPS * q.scale() for x in q.merge_gains(lab).values()))]",
+     "    return [1.0, 1.0]", ("BQ",), "groups that would gain by joining"),
+    ("answer-size", "objects.py", "    if len(flat) > most:", "    if False:", ("BS",), "an answer longer than any right one"),
+    ("coordinate-size", "objects.py", "        return [(math.nan, math.nan), (0.0, 0.0)]", "        return [(0.0, 0.0), (0.0, 0.0)]", ("BX",),
+     "coordinates whose squares are no numbers"),
+    # ---- the overlay (runner/references.py, runner/verify.py, runner/candidate.py)
+    ("overlay-read", "references.py", "                out.append((OVERLAY_AREA, key, spec))", "                pass", ("OM", "OC", "OS"),
+     "the rows of an overlay are planned"),
+    ("overlay-canary", "verify.py", "([OVERLAY_CANARY] if has_overlay else [])", "[]", ("OC",), "a canary on an overlay row"),
+    ("overlay-counted", "verify.py",
+     'head = "overlay." if r.get("overlay") else "sized." if r.get("sized") else ""\n        by.setdefault(head + r["graph"], [])',
+     'head = "sized." if r.get("sized") else ""\n        by.setdefault(head + r["graph"], [])', ("OS",),
+     "overlay rows counted apart"),
+    ("overlay-public", "references.py", "        if key in public:", "        if False:", ("OR1",), "an overlay key of the public manifest"),
+    ("overlay-key-form", "references.py",
+     "                raise ReferenceError_(f\"{where}: oracle key {oracle!r} is not of the form <tool>/<entry> \"\n"
+     "                                      \"(an overlay row reads another entry's goldens)\")",
+     '                parts = [str(oracle), "degree"]', ("OR2",), "an overlay source that names no entry"),
+    ("overlay-only-on", "references.py",
+     "                raise ReferenceError_(f\"{where}: oracle {oracle!r} has no `only_on` (the fixtures it is read on)\")",
+     "                os_[\"only_on\"] = only = []", ("OR3",), "an overlay source without its fixtures"),
+    ("overlay-golden", "references.py", "                if fx not in undefined and not os.path.isfile(golden_path(", "                if False and not os.path.isfile(golden_path(",
+     ("OR4",), "an overlay source with no reference file"),
+    ("overlay-call", "verify.py", "        if missing:\n            raise refs.ReferenceError_(\"overlay.yaml: entry", "        if False:\n            raise refs.ReferenceError_(\"overlay.yaml: entry",
+     ("OR5",), "an overlay entry with no call"),
+    ("overlay-anchor", "candidate.py", 'ANCHORED = ("pin.toml", "entries.toml", OVERLAY, "expect")', 'ANCHORED = ("pin.toml", "entries.toml", "expect")',
+     ("OA", "OAN"), "an overlay changed without a review"),
+    # ---- the sized tier through a whole run
+    ("sized-judged", "verify.py", "    if ok:\n        return Outcome.match, \"\"\n    return (Outcome.mismatch_shape if shape",
+     "    if True:\n        return Outcome.match, \"\"\n    return (Outcome.mismatch_shape if shape", ("SM", "SX", "SU"),
+     "what the summary comparison finds is the row's outcome"),
+    ("sized-refused", "verify.py", "                if why is not None:\n                    b.leave_out(", "                if False:\n                    b.leave_out(",
+     ("SA",), "a reference of a size that the rule does not admit"),
+    ("sized-budget", "verify.py", "                    if mine is not None:", "                    if False:", ("SL",), "a row over the candidate's budget"),
+    ("sized-counted", "verify.py",
+     'head = "overlay." if r.get("overlay") else "sized." if r.get("sized") else ""\n        by.setdefault(head + r["graph"], [])',
+     'head = "overlay." if r.get("overlay") else ""\n        by.setdefault(head + r["graph"], [])', ("SG",), "sized rows held to their planned number"),
+    ("sized-canary", "verify.py", "([SIZED_CANARY] if has_sized else [])", "[]", ("SC",), "a canary on a sized row"),
+    ("sized-files", "sized.py", "        if _sha_file(os.path.join(d, p)) != listed[p]:", "        if False:", ("ST",), "a file of a sized asset changed"),
+    ("sized-pin", "sized.py", "    if have != sha256:", "    if False:", ("ST",), "a sized archive that is not the pinned one"),
+    ("summary-strict", "sized.py", "> abs_ * nfin + rel * max(", ">= abs_ * 0 + rel * 0 * max(", ("Z0",), "a vector agrees with its own summary"),
+    # ---- the renamed inputs, the layers and the mutation runs
+    ("renamed-object", "verify.py", "    if m.get(\"object\"):\n        passed =", "    if m.get(\"object\"):\n        return None\n        passed =", ("NRO", "NRT"),
+     "an object asked again on the renamed graph"),
+    ("groups-k", "layers.py", '    return have == k, "" if have == k', '    return True, "" if have == k', ("LGK",), "exactly k groups"),
+    ("holm-strict", "layers.py", "        if pvalues[i] <= alpha / (m - rank):", "        if pvalues[i] <= 1.0:", ("R0",),
+     "a correct randomized method passes"),
+    ("mutation-run", "adapters/fault_proxy.py", "        vals = [_mut(v) for v in vals]", "        pass", ("RMUT", "SU"),
+     "the mutation run changes the answers"),
+    ("only-fixed-point", "standing.py",
+     "    if not weighed and all(len(adj[v]) == len(comp) - 1 for comp in objects.pieces(adj) for v in comp):\n        return \"\"\n"
+     "    if len(adj) <= optima.PARTITIONS_TO and not any(\n"
+     "            fixed(x) for x in optima.partitions(len(adj)) if x != first_seen(lab)):\n        return \"\"\n", "", ("BR",),
+     "one group where nothing else is a fixed point is the answer"),
 ]
+# {plant: why no mutation of its own}: the alarm it shows is proved by the plants it names
+BY_REASON = {
+    "P13": "threads of a real process, which shows only on a machine with a free second CPU: a mutant would be told from "
+           "the unchanged runner by the load of the machine. The proof it goes through is the mutation `threads`, seen by JTT",
+    "VSD": "the other side of VSG's cell, which holds the established value: a plain row whose answer equals its reference. "
+           "That an equal value matches is proved by JII, THR and VPH; that the side is read, by VSG and VSB",
+}
 
 
 def by_id():
@@ -240,7 +407,17 @@ def plant_problems(root: Path = ROOT) -> list[str]:
         sys.path.pop(0)
     known = set(selftest.PLANTS)
     return [f"{mid}: names the plant {p}, which the selftest does not run"
-            for mid, _f, _o, _n, plants, _w in MUTATIONS for p in plants if p not in known]
+            for mid, _f, _o, _n, plants, _w in MUTATIONS for p in plants if p not in known] + unproved(selftest.PLANTS)
+
+
+def unproved(plants, mutations=None, by_reason=None) -> list[str]:
+    """Plants that no mutation proves and no reason explains, and reasons that are not due."""
+    by_reason = BY_REASON if by_reason is None else by_reason
+    named = {p for m in (MUTATIONS if mutations is None else mutations) for p in m[4]}
+    return ([f"{p}: no mutation names this plant, so nothing shows that its alarm is what it needs (a mutation, or a reason in "
+             "BY_REASON)" for p in plants if p not in named and not by_reason.get(p, "").strip()]
+            + [f"{p}: a reason for a plant that " + ("a mutation names" if p in named else "the selftest does not run")
+               for p in by_reason if p in named or p not in plants])
 
 
 def run_selftest(cwd: Path, plants: tuple[str, ...], timeout: int) -> tuple[dict[str, str], str]:
@@ -273,11 +450,11 @@ def run_mutant(m, scratch: Path, timeout: int) -> tuple[str, str, str]:
     shutil.rmtree(work, ignore_errors=True)
     absent = [p for p in plants if p not in seen]
     missed = [p for p in plants if seen.get(p) == "MISSED"]
-    if missed:
-        return mid, "KILLED", "missed by " + ", ".join(missed)
     if absent:
         return mid, "BROKEN", f"the selftest did not report {', '.join(absent)} ({tail})"
-    return mid, "SURVIVED", "flagged as on the unchanged runner: " + ", ".join(plants)
+    if len(missed) == len(plants):
+        return mid, "KILLED", "missed by " + ", ".join(missed)
+    return mid, "SURVIVED", "flagged as on the unchanged runner: " + ", ".join(p for p in plants if p not in missed)
 
 
 def main(argv=None) -> int:

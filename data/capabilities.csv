@@ -1213,6 +1213,7 @@ centralization:degree,sna,checked-agrees,,74,0,
 centralization:degree,ucinet,reported-in-docs,,0,0,published documentation
 centralization_eigenvector,graphtool,not-judged,,0,0,
 centralization_eigenvector,igraph,checked-convention,centr_eigen,0,1,
+centralization_eigenvector,sna,not-judged,,0,0,
 centralization_eigenvector,ucinet,reported-in-docs,,0,0,published documentation
 centralization_tmax,igraph,reported-in-docs,centr_betw_tmax; centr_clo_tmax; centr_degree_tmax; centr_eigen_tmax,0,0,API listing
 check_matching,igraph,reported-in-docs,is_matching; is_max_matching,0,0,API listing
@@ -1288,6 +1289,7 @@ cocitation,igraph,checked-agrees,bibcoupling; cocitation,65,0,
 cocitation,networkx,checked-agrees,,65,0,
 cocitation,pyigraph,reported-in-docs,bibcoupling; cocitation,0,0,API listing
 cohesive_blocking,igraph,reported-in-docs,,0,0,documentation
+compactness,bctpy,not-judged,,0,0,
 compactness,igraph,not-judged,,0,0,
 compactness,networkx,not-judged,,0,0,
 compactness,ucinet,reported-in-docs,,0,0,published documentation
@@ -1428,7 +1430,7 @@ degree,sna,checked-convention,degree,90,16,
 degree,tnet,reported-in-docs,degree_tm; degree_w,0,0,API listing
 degree,ucinet,reported-in-docs,"Degree (Freeman), in/out, normalized, centralization; degree; indeg; outdeg",0,0,published documentation
 degree_distribution,igraph,not-judged,,0,0,
-degree_distribution,networkit,reported-in-docs,clusteringPerDegree; gini,0,0,API listing
+degree_distribution,networkit,not-judged,clusteringPerDegree; gini,0,0,API listing
 degree_distribution,networkx,not-judged,,0,0,
 degree_simple,sna,checked-agrees,,37,0,
 density,bct,not-judged,density_dir; density_und,37,0,
@@ -1616,6 +1618,7 @@ fluid_communities,igraph,reported-in-docs,cluster_fluid_communities,0,0,
 fluid_communities,networkx,checked-agrees,asyn_fluidc,20,0,
 fluid_communities,pyigraph,checked-agrees,community_fluid_communities,16,0,
 fragmentation,igraph,not-judged,,0,0,
+fragmentation,sna,not-judged,,0,0,
 fragmentation,ucinet,reported-in-docs,fragcent,0,0,published documentation
 frontiers,graphtool,not-judged,,0,0,
 frontiers,networkx,checked-agrees,,16,0,
@@ -1628,7 +1631,7 @@ gb_chain_count,networkx,not-judged,chain_decomposition,20,0,
 gb_cycle_count,ergm,checked-agrees,cycle; sum,37,0,
 gb_cycle_count,networkx,checked-agrees,,37,0,
 gb_d_separated,networkx,checked-agrees,is_d_separator,13,0,
-gb_dedensify,networkx,not-judged,dedensify,0,0,
+gb_dedensify,networkx,checked-defect,dedensify,0,0,
 gb_disjoint_paths,networkx,checked-agrees,,74,0,
 gb_disjoint_paths,pyigraph,checked-agrees,,74,0,
 gb_is_eulerian,networkx,checked-agrees,,37,0,
@@ -2494,6 +2497,7 @@ semiconnected,graphtool,not-judged,,0,0,
 semiconnected,networkx,checked-agrees,is_semiconnected,16,0,
 signed_balance,signnet,reported-in-docs,,0,0,documentation
 simmelian,ergm,reported-in-docs,simmelian,0,0,API listing
+simmelian,manynet,not-judged,,0,0,
 simmelian,networkx,not-judged,,0,0,
 simmelian,sna,reported-in-docs,simmelian,0,0,API listing
 simmelian,ucinet,reported-in-docs,bowtie,0,0,API listing
@@ -2605,7 +2609,7 @@ temporal_average_distance,tsna,not-judged,tPath,0,0,
 temporal_burstiness,tsna,not-judged,tDegree; as.data.frame.networkDynamic,0,0,
 temporal_closeness,tsna,not-judged,tPath,0,0,
 temporal_inter_event,tsna,not-judged,tDegree,0,0,
-temporal_paths,tsna,checked-agrees,tPath,222,0,
+temporal_paths,tsna,checked-defect,tPath,222,0,
 temporal_reach,tsna,checked-agrees,forward.reachable; tReach,148,0,
 temporal_reachability_ratio,tsna,not-judged,tPath,0,0,
 temporal_windows,tsna,not-judged,is.active,0,0,
@@ -2648,7 +2652,7 @@ trav_bfs_layers,rustworkx,reported-in-docs,bfs_layers; digraph_bfs_layers; graph
 trav_dfs_events,graphtool,not-judged,,0,0,
 trav_dfs_events,jgrapht,reported-in-docs,DepthFirstIterator,0,0,API listing
 trav_dfs_events,networkx,not-judged,dfs_labeled_edges,0,0,
-trav_edge_bfs,networkx,not-judged,,0,0,
+trav_edge_bfs,networkx,checked-defect,,0,0,
 trav_edge_dfs,boost,reported-in-docs,depth_first_search; undirected_dfs,0,0,API listing
 trav_edge_dfs,graphtool,not-judged,dfs_search,0,0,API listing
 trav_edge_dfs,igraph,reported-in-docs,dfs,0,0,API listing

@@ -265,7 +265,6 @@ pyigraph_oracle.py	out.append(2 * ek / (nk * (nk - 1)))	formula	-	rich-club coef
 pyigraph_oracle.py	pairs = n * (n - 1) if e.get("endpoints") else (n - 1) * (n - 2)	input	-	count in the divisor of the line that divides
 pyigraph_oracle.py	r = sum(vals) / len(vals)	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	return (len(members) + sum(1 / x for x in near if x != math.inf)) / n	formula	-	key player measure, from distances
-pyigraph_oracle.py	return 1 - total / (len(rest) * (len(rest) - 1))	formula	-	key player measure, from distances
 pyigraph_oracle.py	return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]	scale	cx_ebc_subset_nx	split equally among its parallel edges	the value of a pair of nodes divided equally among its parallel edges	one value for the pair of nodes: it was given the network without parallel edges
 pyigraph_oracle.py	return [a / b for a, b in zip(rc, mean)]	formula	-	rich-club coefficient over its mean on rewired copies
 pyigraph_oracle.py	return [at.get(p, loop) / ends.count(p) for p in ends] # split among parallel edges	scale	cx_ebc_sampled,cx_ebc_subset_nx	split equally among its parallel edges	the value of a pair of nodes divided equally among its parallel edges	one value for the pair of nodes: it was given the network without parallel edges
@@ -274,7 +273,6 @@ pyigraph_oracle.py	return [x * n / k / pairs if pairs > 0 else math.nan for x in
 pyigraph_oracle.py	return [x / twice * n / k for x in total]	scale	cx_bc_sampled_raw	times n / k	multiplied by n / k, with k the number of sampled sources	the sum over the pairs with a sampled source, not rescaled
 pyigraph_oracle.py	return max(abs(np.linalg.eigvals(a))) if n else 0.0	input	-	the spectral radius of the input, for the damping
 pyigraph_oracle.py	total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]	input	-	an undirected sum over ordered pairs; the line that divides halves it again
-pyigraph_oracle.py	total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)	formula	-	key player measure, from distances
 pyigraph_oracle.py	vals = [x for x in vals if not math.isnan(x)]	formula	-	the best score over the sets that have one
 pyigraph_oracle.py	vals.append(math.nan if cr == 0 else (c / cr) / (ell / lr))	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	x = y = [(7 * v) % 5 for v in range(fx.n)]	input	-	attribute or weight given to the tool
@@ -361,7 +359,6 @@ r_groups.R	if (length(c) != n || !all(is.finite(c))) stop(sprintf("psych::fa on 
 r_groups.R	if (least > SIGN_MARGIN * d) next	input	-	tolerance or guard
 r_groups.R	if (ru$value >= fu(pu) - 1e-13) break	input	-	tolerance or guard
 r_groups.R	list(r = r, grad = 2 * t * dc, dc = dc)	input	-	step of the search for the best core, on the ties
-r_groups.R	mean((1 / d)[row(d) != col(d)])	formula	-	mean reciprocal distance
 r_groups.R	s <- s0 / k	input	-	ties given to the tool
 r_groups.R	s0 <- (a + t(a)) / 2	input	-	ties given to the tool
 r_groups.R	ss <- sum(yc * yc)	input	-	step of the search for the best core, on the ties
@@ -385,6 +382,7 @@ r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn =
 r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")	input	-	size, count or bound
 r_lib/pair.R	if (is.na(limit)) limit <- 0	input	-	input, numbering or bound: no answer is changed
 r_lib/pair.R	secs <- proc.time()[["elapsed"]] - t0	input	-	run time
+r_manynet.R	ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L	input	-	numbering of nodes, edges or pairs
 r_motifs_directed4.R	values <- counts_by_class[!is.na(counts_by_class)]	input	-	the classes that are not weakly connected, which igraph marks NaN, are left out (the call says so)
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2	halved	the sum over ordered pairs: twice the reference value
 r_netrankr.R	identical(e$normalized, FALSE)) agg(rel("depend_curflow"), "sum") / 2,	scale	cx_cfb_raw	/ 2	halved	the sum over ordered pairs: twice the reference value
@@ -401,7 +399,6 @@ r_rem.R	log(2) / spec$param * 2^(-1 / spec$param)	input	-	input, numbering or bo
 r_rem.R	none <- as.list(rep(UNDEFINED, 2 * p))	input	-	count of undefined cells
 r_rem.R	row <- tp[k] - skipped	input	-	input, numbering or bound: no answer is changed
 r_rem.R	skipped <- length(times) - dim(arr)[1]	input	-	size, count or bound
-r_resilience.R	1 - sum(r) / (n * (n - 1))	formula	-	fragmentation, from the reachability matrix
 r_resilience.R	each(function(v) 1 - (1 - keyplayer::fragment(ml, v, binary = FALSE)) / smallest_tie(ml)),	scale	kpp_distance_fragmentation_single_weighted@keyplayer	/ w for each node	one minus the score divided by the smallest edge value, and that subtracted from 1	a score in which every 1/d is multiplied by the smallest edge value
 r_resilience.R	if (is.finite(best) || is.null(first)) best else first	formula	-	the best score over the sets that have one
 r_resilience.R	if (is.finite(s) && s > best) best <- s	formula	-	the best score over the sets that have one
@@ -410,7 +407,6 @@ r_resilience.R	if (meta$directed) sum(f) else sum(f) / 2	formula	-	total maximum
 r_resilience.R	keyplayer::mreach.closeness(ml, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(ml), 1, n)),	scale	kpp_distance_reach_single_weighted@keyplayer	divided by the smallest edge value	divided by the smallest edge value	a score in which every 1/d is multiplied by the smallest edge value
 r_resilience.R	raw / max(raw) # NaN (0 / 0) when every value is 0	scale	flow_betweenness_max@sna	/ its largest value	divided by its largest value	the raw flow, not divided
 r_resilience.R	raw / total # NaN (0 / 0) when no pair has a flow	scale	flow_betweenness_all_pairs@sna	/ the sum of sna::maxflow(m)	divided by the sum of the maximum flows over all pairs	the raw flow, not divided
-r_resilience.R	reach_fragmentation(pmax(m, t(m))[-v, -v, drop = FALSE]), numeric(1)),	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_resilience.R	reach_from_keyplayer <- function(score, size, n) (size + (n - size) * score) / n	scale	kpp_distance_reach_single@keyplayer,kpp_distance_reach_single_in@keyplayer,kpp_distance_reach_single_weighted@keyplayer,kpp_distance_reach_optimum_k2@keyplayer	(1 + (n - 1) * | as kpp_distance_reach_single | (|S| + (n - |S|)	the group's own nodes added and the sum divided by n	the mean of 1/d over the nodes outside the group, without the group itself
 r_roles.R	b <- -0.5 * centre %*% d^2 %*% centre	formula	-	the matrix B of classical scaling, for the check of the configuration
 r_roles.R	centre <- diag(n) - 1 / n	formula	-	the centring matrix, for the check of the configuration
@@ -426,8 +422,7 @@ r_roles.R	list(x = 100 * u, y = 100 * w)	input	-	input, numbering or bound: no a
 r_roles.R	list(x = 360 * u - 180, y = asin(2 * w - 1) * 180 / pi)	input	-	input, numbering or bound: no answer is changed
 r_roles.R	match(keys, unique(keys)) - 1L	input	-	input, numbering or bound: no answer is changed
 r_roles.R	rbind(c(half + gap, half - gap), c(as.numeric(worst <= 1e-9 * (half + gap) * max(abs(pts))), 0))	formula	-	eigenvalues of the 2 by 2 matrix Y'Y of the configuration, and whether B Y = Y (Y'Y)
-r_roles.R	size <- if (n < 2) rep(NA_real_, n) else size / (n - 1)	scale	reach_2_normalized@igraph	/ (n - 1)	divided by n - 1	the number of nodes within reach, not their share
-r_roles.R	size <- igraph::ego_size(g, order = order, mode = mode) - 1	scale	reach_2@igraph,reach_2_in@igraph,reach_2_all@igraph,reach_inf@igraph,reach_2_normalized@igraph	- 1	1 subtracted	the number of nodes within reach with the node itself counted
+r_roles.R	igraph::ego_size(g, order = order, mode = mode) - 1	scale	reach_2@igraph,reach_2_in@igraph,reach_2_all@igraph,reach_inf@igraph	- 1	1 subtracted	the number of nodes within reach with the node itself counted
 r_roles.R	worst <- max(abs(b %*% pts - pts %*% m))	formula	-	the residual of the configuration, for its check
 r_siena.R	acc / length(mats)	formula	-	mean over the simulated networks
 r_siena.R	acc[length(acc)] <- acc[length(acc)] + sum(abs(x - a0))	formula	-	statistics of simulated networks, averaged
@@ -450,7 +445,6 @@ r_temporal.R	if (!any(is.finite(f))) next	formula	-	arrival, latency and reach f
 r_temporal.R	if (identical(params$direction, "in")) return(colSums(is.finite(res$arrival)) - 1)	scale	temporal_reach_in@tsna,temporal_reach_in_instantaneous@tsna	number of other origins	the origins that reach the node counted, the node itself left out	the arrival times from every origin, not their number
 r_temporal.R	if (sigma + mu > 0) b <- (sigma - mu) / (sigma + mu)	formula	-	burstiness, from the gaps
 r_temporal.R	key <- if (meta$directed) paste(a, b) else paste(pmin(a, b), pmax(a, b))	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
-r_temporal.R	latest[v, ok] <- pmax(latest[v, ok], s)	formula	-	arrival, latency and reach from the times of tsna's paths
 r_temporal.R	lo <- if (m) min(t0) - 1 else 0	input	-	input, numbering or bound: no answer is changed
 r_temporal.R	off <- row(a) != col(a) & is.finite(a)	formula	-	arrival, latency and reach from the times of tsna's paths
 r_temporal.R	ok <- is.finite(ds)	formula	-	arrival, latency and reach from the times of tsna's paths
@@ -465,12 +459,9 @@ r_temporal.R	tau[i, j] <- total / span	formula	-	temporal distance, integrated o
 r_temporal.R	total <- total + (y - x) * (arrive - (x + y) / 2)	formula	-	temporal distance, integrated over the departure times
 r_tnet.R	full[is.na(full)] <- Inf	input	-	an unreached pair, which tnet leaves out; no entry prints it
 r_tnet.R	lapply(seq_len(nrow(pr)), function(k) c(pr$i[k] - 1, pr$j[k] - 1, pr$w[k]))	input	-	size, count or bound
-r_topography.R	(n - 1) / rowSums(d)	formula	-	closeness, from the distances
 r_topography.R	1 - sum(size * (size - 1)) / (n * (n - 1))	formula	-	fragmentation, from the component sizes
 r_topography.R	closeness_weighted_strength = igraph::closeness(g, mode = "out", weights = 1 / w,	input	-	edge lengths given to the tool: reciprocal weights
-r_topography.R	d[!is.finite(d)] <- longest + 1	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
 r_topography.R	if (sum(v) < 0) v <- -v	scale	eigenvector_sna@sna,eigenvector_ucinet@sna	the sign chosen | signed to a positive sum	turned to a positive sum	a vector of either sign: the definition leaves the sign free
-r_topography.R	longest <- max(c(0, d[is.finite(d)]))	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
 r_topography.R	s <- pmax(m, t(m))	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_topography.R	v / sqrt(sum(v^2))	scale	eigenvector_sna@sna,eigenvector_ucinet@sna	at unit length | scaled to unit norm	scaled to unit length	a vector whose length is not always 1: the definition leaves the length free
 r_twomode.R	hi <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
@@ -491,7 +482,6 @@ roles_networkx_oracle.py	coef = [math.nan if u.degree(v) == 0 else	formula	-	bri
 roles_networkx_oracle.py	count = len(lengths) - 1	scale	reach_2,reach_2_in,reach_2_all,reach_inf	- 1	1 subtracted	the number of nodes within reach with the node itself counted
 roles_networkx_oracle.py	g.add_edge(a, b, weight=(1.0 / w if strength else w))	input	-	edge lengths given to the tool: reciprocal weights
 roles_networkx_oracle.py	out.append(math.nan if fx.n < 2 else count / (fx.n - 1))	formula	-	share of the other nodes (no entry of NetworkX asks for it)
-roles_networkx_oracle.py	out.append(sum(x * nn / total * math.log(x * nn / total) for x in c) / (nn * math.log(nn)))	formula	-	hierarchy, from NetworkX's local constraints
 roles_networkx_oracle.py	return [c * b[v] for v, c in enumerate(coef)]	formula	-	bridging coefficient times betweenness
 roles_networkx_oracle.py	return [c[v] * fx.n for v in range(fx.n)]	scale	information_centrality,information_centrality_weighted	n * nx	multiplied by n	the reference value divided by n
 roles_networkx_oracle.py	seen[pair] = key + 1	input	-	count, numbering or bound: no answer is changed
@@ -504,6 +494,7 @@ rustworkx_oracle.py	x /= x.max()	input	-	largest eigenvalue of the ties, for the
 rustworkx_oracle.py	x = y + 0.1 * high * x	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
 rustworkx_oracle.py	y = np.bincount(a, weights=c * x[b], minlength=len(nodes))	input	-	size, count or bound
 similarity_networkx_oracle.py	r = nx.panther_similarity(g, src, k=len(kept) - 1, eps=float(e["eps"]),	input	-	tolerance or guard
+similarity_networkx_oracle.py	others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges]), kind),	input	-	numbering of nodes, edges or pairs
 sknetwork_oracle.py	a = a.maximum(a.T)	input	-	input, numbering or bound: no answer is changed
 sknetwork_oracle.py	a = sparse.csr_matrix(a.maximum(a.T))	input	-	input, numbering or bound: no answer is changed
 sknetwork_oracle.py	dense = np.eye(n) - h[:, None] * a.toarray() * h[None, :]	input	-	input, numbering or bound: no answer is changed
@@ -520,7 +511,6 @@ sknetwork_oracle.py	tol = 1e-8 * max(1.0, float(np.abs(dense).sum(axis=1).max())
 sknetwork_oracle.py	v = emb[:, j] * np.sqrt(d)	scale	eig_normalized_embedding	* sqrt(degree)	multiplied by the square root of the degree	the eigenvector of the random-walk matrix, not of the symmetric one
 sknetwork_oracle.py	v = v / np.linalg.norm(v)	scale	eig_normalized_embedding	unit length	scaled to unit length	a vector of another length: the definition leaves the length free
 sknetwork_oracle.py	values = [float(1 - x) for x in s.eigenvalues_]	scale	eig_normalized_embedding	1 - eigenvalues_	the eigenvalues subtracted from 1	the eigenvalues of the transition matrix, one minus those of the Laplacian
-spatial_scipy_oracle.py	+ [float(d.mean()), float(math.sqrt((d * d).mean()))]))	formula	-	distance or its mean, from coordinates and SciPy neighbours
 spatial_scipy_oracle.py	c = len(rows) - 1	formula	-	distance or its mean, from coordinates and SciPy neighbours
 spatial_scipy_oracle.py	coords = (R + h)[:, None] * unit_vectors(rows)	formula	-	distance or its mean, from coordinates and SciPy neighbours
 spatial_scipy_oracle.py	gc[i] = R * np.arctan2(cross, dot)	formula	-	distance or its mean, from coordinates and SciPy neighbours
@@ -570,7 +560,6 @@ temporal_reticula_oracle.py	return 1 + max(tails_at(arcs).values(), default=0)	i
 temporal_reticula_oracle.py	row[v] = hops + 1	input	-	count, numbering or bound: no answer is changed
 temporal_reticula_oracle.py	span = hi - lo	formula	-	temporal closeness: length of the period
 temporal_reticula_oracle.py	total += span / area	formula	-	temporal distance, integrated over the departure times
-temporal_reticula_oracle.py	val = {"earliest_arrival": arr, "fastest": arr - dep,	formula	-	duration: arrival less departure
 topography_networkx_oracle.py	values = [v / top for v in values]	formula	-	scaled to largest 1 (no entry of NetworkX asks for it)
 traversal_b_networkx_oracle.py	return answered(lambda: [float(max(len(nx.dag_longest_path(M, weight=None)) - 1, 0))])	scale	gb_longest_path_len	- 1	1 subtracted, and nothing below 0	the nodes of a longest path, one more than its edges
 traversal_b_pyigraph_oracle.py	last = n - 1	input	-	numbering of nodes, edges or pairs
@@ -591,3 +580,18 @@ worlds_networkx_oracle.py	out.append([float(xs.mean()), float(xs.std(ddof=1)) if
 worlds_networkx_oracle.py	return [float(len(nx.node_connected_component(g, v)) - 1) for v in range(n)]	scale	worlds_reach	minus 1	1 subtracted	the size of the node's component, the node itself included
 r_backbone.R	if (model == "mlf" && any(fx$weight != round(fx$weight))) {	input	-	a guard on the weights
 r_inference.R	return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else	input	-	a draw or fit without a value is left out of the tail count, or a guard
+networkit_oracle.py	sides = [True] if not fx.directed or mode == "out" else [False] if mode == "in" else [True, False]	input	-	which degrees are asked for: no answer is changed
+pyigraph_oracle.py	return 1 - math.fsum(each) / len(rest)	scale	kpp_distance_fragmentation_single@pyigraph,kpp_distance_fragmentation_single_weighted@pyigraph	1 - the mean	the mean over the nodes left, subtracted from 1	the harmonic centrality of each node left
+r_resilience.R	1 - sna::gden(sna::reachability(m), diag = FALSE)	scale	kpp_fragmentation_single@sna	1 - sna::gden	subtracted from 1	the share of the pairs left that are connected
+r_resilience.R	if (meta$n < 3) NA_real_ else 1 - sna::connectedness(m[-v, -v, drop = FALSE]), numeric(1)),	scale	kpp_fragmentation_single_all@sna	1 - sna::connectedness	subtracted from 1	the share of the pairs left that are connected
+r_roles.R	varies <- length(unique(tie)) > 1 && length(unique(round(tapply(tie, block, mean), 12))) > 1	input	-	whether the ties and the block means vary at all, before the fit: no answer is changed
+r_roles.R	x / max(x)	scale	centralization_eigenvector@sna	over its largest	each score divided by the largest	the eigenvector with length 1
+r_temporal.R	t0 <- min(t0) + max(t0) - t0	input	-	the times of the contacts read backwards, given to the tool
+r_topography.R	fragmentation = if (meta$n < 2) NA_real_ else 1 - sna::connectedness(m),	scale	fragmentation@sna	1 - sna::connectedness	subtracted from 1	the share of the pairs that are connected
+r_topography.R	fragmentation_strong = 1 - sna::gden(sna::symmetrize(sna::reachability(m), rule = "strong"), diag = FALSE),	scale	fragmentation_strong@sna	1 - sna::gden	subtracted from 1	the share of the pairs that reach each other
+r_topography.R	d <- sna::geodist(m, inf.replace = max(d[is.finite(d)]) + 1)	input	-	the distance sna writes for a pair that is not joined, given to it
+temporal_reticula_oracle.py	arcs = [(v, u, lo + hi - a, lo + hi - s) for u, v, s, a in arcs_of(fx, e)]	input	-	the times of the contacts read backwards, given to the tool
+temporal_reticula_oracle.py	return [[None if rows[v][u] is None else lo + hi - rows[v][u] for v in range(fx.n)] for u in range(fx.n)]	scale	temporal_latest_departure_duration_strict@reticula,temporal_latest_departure_max_wait@reticula	first + last -	subtracted from the first time plus the last	the earliest arrival with the time read backwards
+temporal_reticula_oracle.py	row[i] = lo if criterion == "earliest_arrival" else 0	input	-	the value of a node with itself, by the convention of the measure
+temporal_reticula_oracle.py	val = {"earliest_arrival": arr, "fastest": arr - dep}[criterion]	formula	-	duration: arrival less departure
+r_temporal.R	back <- (res$lo + res$hi) - res$arrival	scale	temporal_latest_departure@tsna,temporal_latest_departure_out@tsna	first + last -	subtracted from the first time plus the last	the earliest arrival with the time read backwards
