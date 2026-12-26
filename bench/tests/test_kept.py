@@ -84,6 +84,30 @@ class Kept(unittest.TestCase):
         cells = [cell("pyigraph", inner=0.0008, reps=63, mode="one", single=0.0008, unseen=asked(0.0021)), cell("b", inner=0.002, reps=25, mode="one", single=0.002, unseen=asked(0.002))]
         self.assertEqual(next(r for r in V.analyse({}, cells, MEAS)[1] if r["subject"] == "b")["verdict"], V.NOT_BORNE_OUT)  # and the reference keeps nothing either
 
+    def test_the_ratio_of_the_first_calls_stands_beside_the_other(self):
+        cells = [cell("pyigraph", inner=0.002, reps=25, mode="one", single=0.002, unseen=asked(0.004)), cell("b", inner=0.001, reps=50, mode="one", single=0.001, unseen=asked(0.001))]
+        row = next(r for r in V.analyse({}, cells, MEAS)[1] if r["subject"] == "b")
+        self.assertAlmostEqual(row["unseen_ratio"], 0.25)
+
+    def test_the_records_of_before_that_time_what_igraph_kept(self):
+        def said(name, parts, **kw):
+            c = cell(name, inner=0.0026, reps=20, **kw) | {"entry": "components", "digest": {"components": parts}}
+            return V.remembered(c), [f.split(" ")[0] for f in V.unseen_flags(c, MEAS)]
+        self.assertEqual(said("pyigraph", 1), (True, ["kept-answer"]))
+        self.assertEqual([said(*x) for x in (("pyigraph", 2), ("igraph", 1), ("networkit", 1))], [(False, [])] * 3)
+        self.assertFalse(said("pyigraph", 1, lone_node=True)[0])
+        got, _ = V.read_all([os.path.join(BENCH, "results", "hosted-cells.jsonl.gz")])[1:]
+        kept = [(c["warmup"][1], V.median(c["samples"])) for c in got if c["status"] == "ok" and V.remembered(c)]
+        self.assertEqual(len(kept), 2 * 13 * 6)  # with the control: 13 connected graphs, 3 machines, 2 modes
+        self.assertGreater(min(a / b for a, b in kept), 3)
+
+    def test_the_clock_of_a_program_is_held_to_the_same_requests(self):
+        def said(more, own):
+            c = cell("gapbs", inner=0.05, outer=0.1, unseen=[], marginal=more, marginal_own=own)
+            return [f.split(" ")[0] for f in V.timing_flags(c, None, MEAS)]
+        self.assertEqual(said(0.064, 0.063), [])           # slower than in the rounds, by both clocks
+        self.assertEqual(said(0.064, 0.05), ["clock-short"])
+
     def test_work_done_while_the_answer_is_fetched(self):
         c = cell(fetch=0.03)
         c["graph"]["n"] = 1024
@@ -121,6 +145,35 @@ class Renamed(unittest.TestCase):
                             for k in set(want) - {"rtol", "atol", "id_bits", "steps"}:
                                 for a, b in zip(*(x if isinstance(x, list) else [x] for x in (got[k], want[k]))):
                                     self.assertTrue(V.within(a, b, want["rtol"], (want.get("atol") or {}).get(k, 0)), (m, form, k, a, b))
+
+    def test_the_reference_with_a_lone_node_is_what_that_graph_says(self):
+        rng = np.random.default_rng(5)
+        for directed in (False, True):
+            edges, src = rng.integers(0, 60, (70, 2)), [0, 5, 59]
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "g.edges")
+                common.write_edges(path, 60, directed, edges[:, 0], edges[:, 1])
+                with open(path + ".sources", "w") as f:
+                    f.write("0\n5\n59\n")
+                n, way, e = common.read_edges(rounds.lone_node_file(path, os.path.join(d, "one more")))
+            self.assertEqual((n, way), (61, directed))
+            want = REF.reference("components", REF.Graph(n, way, e, src))
+            got = REF.with_lone_node(REF.reference("components", REF.Graph(60, directed, edges, src)), 60)
+            self.assertEqual(got, {f: {k: v for k, v in d.items() if k != "id_bits"} for f, d in want.items()})
+            g = REF.Graph(60, directed, edges, src)
+            new = REF.renamed({"components": got}, 5, np.append(REF.component_labels(g), 60), src)["components"]["parts"]
+            h = REF.Graph(61, directed, REF.rename(np.asarray(e, dtype=np.int64), 5, 61), [int(REF.rename(s, 5, 61)) for s in src])
+            want = REF.reference("components", h)["parts"]
+            self.assertEqual({k: new[k] for k in ("sum", "id_sum", "at_sources")}, {k: want[k] for k in ("sum", "id_sum", "at_sources")})
+
+    def test_the_definition_is_read_with_the_lone_node_too(self):
+        parts = {"components": 1, "sum": 0, "id_sum": 0, "at_sources": [0]}
+        meas = {"measures": {"components": {"work": {"default": "w", "reference": {"parts": {"keys": list(parts)}}}}}}
+        c = cell("networkit", unseen=[]) | {"entry": "components", "lone_node": True, "digest": REF.with_lone_node({"x": parts}, 4)["x"]}
+        c["graph"] = {"name": "g", "n": 4, "sha256": "s"}
+        for ref, says in ((c["digest"], "agrees"), (parts, "differs")):
+            c["reference"] = {"parts": ref | {"rtol": 0}}
+            self.assertEqual(V.reference_sources([c], meas, {"s": {"components": {"parts": parts}}})[0][3], says)
 
     def test_the_copies_are_the_same_graph_and_new_in_every_cell(self):
         with tempfile.TemporaryDirectory() as d:

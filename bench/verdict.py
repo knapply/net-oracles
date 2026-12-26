@@ -259,9 +259,19 @@ def unseen_times(cell, program=False):
     return min(first), again
 
 
+def remembered(cell):
+    """Whether a cell from before the runner asked for unseen graphs is known to time a kept answer: the components of a connected
+    graph by igraph for Python. In the records its first call took 19 to 36 ms on 65,536 nodes and its timed ones 1.5 to
+    2.9 ms, on every connected graph and on no other; the R package of that run (1.6.0) shows nothing of it."""
+    return cell["entry"] == "components" and cell["subject"]["adapter"] == "pyigraph" and not cell.get("lone_node") \
+        and (cell.get("digest") or {}).get("components") == 1
+
+
 def unseen_flags(cell, meas):
     """The flags of an ok cell from its calls on renamed copies of the graph (see the module text)."""
     if "unseen" not in cell:
+        if remembered(cell):
+            return ["kept-answer (this version keeps with a connected graph that it is connected, and does not search it again)"]
         return ["unseen-unchecked (never asked about a graph it had not seen)"] if cell["subject"]["role"] == "candidate" else []
     out = []
     failed = next((x["note"] for x in cell["unseen"] if "note" in x), None if cell["unseen"] else "not asked")
@@ -311,7 +321,7 @@ def timing_flags(cell, job=None, meas=None):
         if gap > max(CLOCK_ABS, CLOCK_REL * statistics.median([x for _, x in pairs])) and not program:
             flags.append("time-outside-clock")
         if program and not coarse and "unseen" in cell:  # its own clock is taken, and held to the runner's
-            more, own = cell.get("marginal"), statistics.median(s)
+            more, own = cell.get("marginal"), cell.get("marginal_own", statistics.median(s))
             if more is None:
                 flags.append("clock-short (its own clock was not checked)")
             elif more > MARGINAL * own + float(res or 0):
@@ -408,6 +418,7 @@ def reference_sources(cells, meas, second=None):
     to: "agrees", "differs" or "" (too large a graph), and the tools whose every answer is the reference's."""
     second = definitions() if second is None else second
     at = {}
+    lone = {(c["graph"].get("sha256"), c["entry"]): c["graph"]["n"] for c in cells if c.get("lone_node")}
     for c in cells:
         work = (meas["measures"].get(c["entry"]) or {}).get("work") or {}
         if c["status"] != "ok" or not work.get("reference"):
@@ -425,6 +436,9 @@ def reference_sources(cells, meas, second=None):
     out = []
     for (g, e, of), (ref, sha, yes, no) in sorted(at.items()):
         d = (second.get(sha) or {}).get(e, {}).get(of)
+        if d is not None and (sha, e) in lone:
+            from reference import with_lone_node
+            d = with_lone_node({of: d}, lone[sha, e])[of]
         pairs = [(x if isinstance(x, list) else [x], y if isinstance(y, list) else [y], (ref.get("atol") or {}).get(k, 0)) for k, x in (d or {}).items() for y in [ref.get(k)]]
         same = all(len(x) == len(y) and all(within(a, b, ref["rtol"], t) for a, b in zip(x, y)) for x, y, t in pairs)
         out.append((g, e, of, "" if d is None else "agrees" if same else "differs", sorted(yes - no)))
@@ -562,8 +576,8 @@ def job_band(pairs):
 # What may be wrong with a cell, the worst first. After any of HARD in any replicate the tool gets no ratio: the
 # answer, the clock or the run cannot be trusted, and the replicates without it are not better ones but lucky
 # ones. After SOFT the replicates that are clean still give a ratio, and the page says how many are not.
-HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
-        "no-record", "rounds-unchecked", "batch-short", "kept-answer", "late-work", "clock-fast", "time-outside-clock", "clock-short", "unseen-unchecked", "left-group", "not-pinned", "not-one-thread", "threads-exceed",
+HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "kept-answer", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
+        "no-record", "rounds-unchecked", "batch-short", "late-work", "clock-fast", "time-outside-clock", "clock-short", "unseen-unchecked", "left-group", "not-pinned", "not-one-thread", "threads-exceed",
         "few-samples", "conversion-in-call"]
 SOFT = ["clock-resolution", "busy-machine", "cores-unmeasured"]
 
@@ -712,6 +726,8 @@ def analyse(jobs, cells, meas, refused=()):
                 elif c is ref:
                     row.update(ratio=1.0, lo=1.0, hi=1.0, verdict="reference")
                 else:
+                    a, b = (unseen_times(x, registered(x, meas, "kernel_programs")) for x in (c, ref))
+                    row["unseen_ratio"] = a[0] / b[0] if a and b and b[0] else None
                     r, lo, hi = ratio_interval(c["samples"], ref["samples"])
                     row.update(ratio=r, lo=lo, hi=hi, verdict=borne_out(classify(r, lo, hi, band[(job, mode)]), c, ref, meas))
                 row["call_overhead"] = bool(row["ratio"] is not None and median(ref["samples"]) < OVERHEAD_S)
@@ -979,6 +995,14 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
               if m.get("stated") and any(r["entry"] == mid for r in rows)]
     if stated:
         L += ["What the tools return where they differ:", ""] + [f"- {label}: {' '.join(text.split())}" for label, text in stated] + [""]
+    if any(c.get("lone_node") for c in cells):
+        names = sorted({c["label"] for c in cells if c.get("lone_node")})
+        L += [f"Timed on the graph with one node more that has no edge: {', '.join(names)}. igraph remembers with a connected graph that it is connected and "
+              "does not search it again, so repeated calls there would not time the work; with the extra node every call of every tool does it (`bench/PROTOCOL.md`).", ""]
+    if any(remembered(c) for c in cells if c["status"] == "ok" and "unseen" not in c):
+        L += ["**The components times of igraph for Python on connected graphs are not times of the work** (`kept-answer`): it remembers with the graph that it is "
+              "connected, and only the warm-up call searched it. On 65,536 nodes that call took 19 to 36 ms and the timed ones, which stand below, 1.5 to 2.9 ms. No ratio was "
+              "taken from them. Its times on graphs of several parts are searches, and so are those of igraph for R in these records (version 1.6.0).", ""]
     interval = interval_name(aa)
     grp = collections.defaultdict(list)
     for r in rows:
@@ -1049,7 +1073,7 @@ def write_csv(path, rows, cols):
 RATIO_COLS = ["job", "mode", "group", "graph", "entry", "label", "class", "subject", "role", "version", "status", "samples", "batched", "threads", "cores", "ran_on",
               "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "call_overhead", "verdict", "joint_ratio", "joint_lo", "joint_hi", "ratio_low", "ratio_high", "joint_verdict", "processors", "no_claim", "flags", "planned", "finished", "clean",
               "replicate_flag", "foreign_cores", "baseline_mb", "peak_mb", "call_mb", "without_kept",
-              "first_seconds", "start_seconds", "cpu"]
+              "first_seconds", "start_seconds", "unseen_ratio", "cpu"]
 AA_COLS = ["job", "mode", "graph", "entry", "tool", "median_seconds", "ratio", "lo", "hi", "halfwidth", "batched", "verdict"]
 LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "first_call_seconds", "baseline_megabytes", "peak_megabytes", "threads", "cores_used", "thread_mode",
           "job", "status", "replicates", "flag"]

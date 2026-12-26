@@ -122,22 +122,30 @@ be follows exactly from the first graph's reference. Two things are read from it
   both 20 S and 1 ms.
 
 The first call on the graph itself (`first`) cannot serve for this. In the committed records it took up to 238 times a timed call in honest tools
-(a process pool starting, SciPy being imported). On renamed copies, measured on graphs of 256 to 4,096 nodes (337 cells in mode `one`, 93 in mode `all`) with 9 tools and the
-example candidate (on a loaded machine, so the limits have room), no honest cell comes near the limits: the largest differences were 6.9 ms on a call of
-2.5 ms (the example candidate's search) and 4.6 ms on 2.3 ms (weak components in R), 1.1 ms on 0.6 ms for calls under 1 ms, and 0.5 ms on
-33 us. For calls over 5 ms F was at most 2.2 S. An instant answer to a call worth more than about 1 ms is over the second limit; what gains less than that
-is left to the rule below on `faster`.
+(a process pool starting, SciPy being imported). On renamed copies honest tools stay well under the limits: in 4,754 cells of a hosted run (quiet machines, 256 to
+262,144 nodes, both modes, 9 tools and the example candidate, without the two tools named below) the nearest reached 68% of one (graph-tool's components, 16 ms against 3.7 ms), the next 53%; the cells of a loaded machine
+came as near as 9.5 ms against 2.5 ms. An instant answer to a call worth more than about 1 ms is over the second limit; what gains less than that
+is left to the rule below on `faster`. `unseen_ratio` in `results/hosted-ratios.csv` gives the ratio of the two F beside the ratio of the timed calls.
+
+One pattern was found by it: igraph's components. igraph remembers with a graph that it is connected, and answers the next call without a search (65,536
+nodes: 25 ms, then 2 ms from Python, 23 ms, then 0.6 ms from R 2.3.4; a copy of the graph remembers too). That is a sound feature, but its repeated calls do not time the
+work, and as the reference of the measure it would have made every other tool look slow. Components are therefore timed, for every tool alike, on the graph with one node more that has no edge
+(`lone_node` in `measures.yaml` and in the record, whose `reference` counts it): such a graph is never connected, nothing is there to be remembered, and every call is
+a search. On it each call of igraph takes what its first call on the connected graph takes (measured on 4,096 and 65,536 nodes, directed and not). The other way, loading the graph afresh before
+every timed call, was not taken: calls under 50 ms could no longer be timed in batches, which the clock, core and load checks need, and the first call after a load is one with cold caches. No other
+measure shows the pattern: besides igraph's components and graphblas (below), no tool's F is over 1.5 S in the median of a measure's cells except for calls under 1 ms.
 
 What a subject may keep. Structure of the graph may be kept between calls, but a subject builds it in `load`, or pays for it in F.
-One backend converts the graph on its first call and is named for it (`conversion` in `measures.yaml`). It took up to 47 S and
-86 ms, in the same runs in which its load took 55 to 180 ms, and its F may exceed S by as much as its load took, and the limit
+One backend converts the graph on its first call and is named for it (`conversion` in `measures.yaml`). It took up to 265 S (1.2 s on 65,536 nodes), and its F may exceed S by as much as its load took, and the limit
 above. A word in `keeps` or `conversion` of the `hello` buys nothing. Under these limits a subject could still
 keep something and gain: `faster` and `slower` are therefore said only where F of the two tools agrees with them, and the ratio is `unresolved` otherwise (not asked of the named backend, whose F is a conversion).
 
 The clock is the runner's to check. A subject's own time may not leave out more than 3 ms or 5% of a request (`time-outside-clock`), whatever `outside_clock` says. The one adapter
 that must leave more out is `gapbs`: its program reads its graph file in every request, up to 54 ms in the committed records, against kernels of 10 us and more. It is
 named under `kernel_programs`, and its clock is held to the runner's in another way: requests of r and 2 r repeats are sent in turn, start and reading cancel, and one
-more call may not cost the runner more than 1.15 times what the program reports, plus one step of its clock (`clock-short`). Measured: 0.51 to 1.04 for kernels of 40 us and more.
+more call may not cost the runner more than 1.15 times what the program reports of the same requests, plus one step of its clock (`clock-short`). The same requests, because a call of the rounds
+may be another by a quarter: held to the median of the rounds, 5 of 455 hosted cells of 0.2 ms and more were over the limit, each in one replicate of three, while 90% lay between 0.94 and 1.04. Of the same requests the two clocks agree within 1% in 9 of 10
+cells of 0.5 to 190 ms and within 8% in the tenth, on a loaded machine.
 
 | What a subject might do | What sees it |
 |---|---|
@@ -189,7 +197,7 @@ round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read b
 clock, thread and load checks have something to measure), the warm-up, the digest, `answers_checked` (how many answers of timed requests had their digest taken) and
 `other_digests` (those that are not the first call's to the last digit), `single` (after the rounds, the time of a
 call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `unseen` (the calls on renamed copies: `mask`, `load`, `outer`, `seconds`, the digest and the
-`reference` numbers that differ), `marginal` (only for `kernel_programs`), `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
+`reference` numbers that differ), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
 note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the

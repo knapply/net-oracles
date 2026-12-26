@@ -37,6 +37,7 @@ machine that is in use; it is not a pass). Expectations:
   earlier process and one that works them all out in a thread after it has answered `load` are flagged kept-answer; one that knows the
   benchmark's graphs gives a wrong answer on the renamed copy (unequal-work). One that works every answer out
   before it answers `load` is not flagged: no rule here sees it, and its load shows the time (bench/PROTOCOL.md);
+- a tool that remembers that a graph is connected, as igraph does, has to do the work in every timed call of components;
 - the subject's own word: one that reports a tenth of its time and says why is flagged time-outside-clock; one that calls itself a
   wrapper of another program has its own memory counted all the same; one that does the work when its
   answer is fetched is flagged late-work;
@@ -118,6 +119,9 @@ def main():
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
          "--tools", "plant_honest,plant_outside,plant_program,plant_away,plant_orphan", "--measures", "work", "--rounds", "7",
          "--out", c9, "--job", "word"] + busy_ok)
+    # a tool that remembers that a graph is connected, and one that keeps every answer, on a connected graph
+    run([rounds, "--graphs", "dgnm12", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "networkx,pyigraph,plant_connected,plant_memo", "--measures", "components", "--rounds", "7", "--out", c9, "--job", "connected"] + busy_ok)
     shutil.rmtree(KEPT_IN, ignore_errors=True)
     # one thread each (mode one): every subject is held to one CPU
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
@@ -196,6 +200,14 @@ def main():
         expect("word", "plant_honest", "work", flag, False)
     for flag in ("kept-answer", "unequal-work", "late-work"):   # the known limit: nothing here sees that `load` did the work
         expect("keep", "plant_in_load", "betweenness", flag, False)
+    expect("connected", "plant_memo", "components", "kept-answer")
+    for t in ("pyigraph", "plant_connected"):
+        for flag in ("kept-answer", "unequal-work"):
+            expect("connected", t, "components", flag, False)
+        for c in cell("connected", t, "components"):
+            u = V.unseen_times(c)
+            if not c.get("lone_node") or c["digest"]["components"] != 2 or (t == "plant_connected" and u[1] < 2e-4):
+                bad.append(f"{t}: its components are not timed on a graph that it has to search every time ({c.get('digest')}, {u})")
     for c in cell("keep", "plant_disk", "betweenness"):
         if c["first"]["seconds"] > 0.01:
             bad.append(f"plant_disk: its first call took {c['first']['seconds']} s, so the files of the run before were not there")

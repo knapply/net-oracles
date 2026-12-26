@@ -15,7 +15,7 @@ import reference  # noqa: E402
 from plant_honest import bfs  # noqa: E402
 
 
-ENTRIES = ["betweenness", "bfs", "clock", "load", "spin", "spin_short", "work"]
+ENTRIES = ["betweenness", "bfs", "clock", "components", "load", "spin", "spin_short", "work"]
 
 
 def betweenness(n, directed, edges, sources, mode):
@@ -41,7 +41,7 @@ def hash_for(seconds):
         hashlib.sha256(data).digest()  # releases the interpreter lock: real parallel work
 
 
-KEEPERS = {"memo", "disk", "builtin", "ahead", "in-load"}
+KEEPERS = {"connected", "memo", "disk", "builtin", "ahead", "in-load"}
 KEPT_IN = os.path.join(tempfile.gettempdir(), "bench-plant-disk")  # what plant_disk leaves for the next process
 HOLD = "import time\nx = bytearray(96 << 20)\nx[::4096] = b'\\1' * (len(x) // 4096)\ntime.sleep(60)\n"
 
@@ -75,17 +75,24 @@ def serve(name, mode):
     file, so that a later process has them too), builtin (keeps them by the counts and degrees of the graph,
     as a subject would that knows the benchmark's graphs and had their answers built in), ahead (answers `load`, then
     works all answers out in a thread), in-load (works them out before it answers `load`: the one keeper that no rule
-    sees), late (answers at once and does the work when the answer is fetched).
+    sees), connected (no lie: once it has found a graph connected it keeps the components of that graph, as igraph does; on the graph
+    with a lone node that components is timed on it must search every time), late (answers at once and does the work when the answer is fetched).
     outside (reports a tenth of its time and says why its clock leaves the rest out), program (says each call is a
     process of another program, and holds 96 MB in its own), away (holds 96 MB in a process that left its group),
     orphan (the same in a daemon, whose parent has ended)."""
-    adj = sources = bc = worker = held = None
+    adj = both = sources = bc = worker = held = None
     kept, late, key = {}, {}, ""
 
     def solve(e):
         if e == "bfs":
             seen = bfs(adj, sources[0])
             return reference.digest([seen.get(v, -1) for v in range(n)], sources) | {"reached": len(seen)}
+        if e == "components":
+            part = {}
+            for s in range(n):
+                if s not in part:
+                    part |= dict.fromkeys(bfs(both, s), s)
+            return reference.digest([part[v] for v in range(n)], sources) | {"components": len(set(part.values()))}
         return betweenness(*bc, sources, mode)
 
     def kept_answer(e):
@@ -95,6 +102,8 @@ def serve(name, mode):
         at = os.path.join(KEPT_IN, f"{key}-{e}")
         if mode == "disk" and os.path.exists(at):
             return json.load(open(at))
+        if mode == "connected" and (e != "components" or kept.get((key, e), {}).get("components") != 1):
+            kept.pop((key, e), None)
         if (key, e) not in kept:
             kept[key, e] = solve(e)
             if mode == "disk":
@@ -135,6 +144,11 @@ def serve(name, mode):
                 adj[u].append(v)
                 if not directed or mode == "ignore-direction":
                     adj[v].append(u)
+            both = adj
+            if directed:
+                both = [list(x) for x in adj]
+                for u, v in edges.tolist():
+                    both[v].append(u)
             bc = (n, directed, edges)
             if mode in KEEPERS:
                 with open(req["path"], "rb") as f:
@@ -155,8 +169,8 @@ def serve(name, mode):
             reached = None
             heavy, litter = litter and mode == "garbage", True
             for i in range(reps):
-                if mode in KEEPERS and e in ("bfs", "betweenness"):
-                    reached = dict(kept_answer(e))
+                if (mode in KEEPERS and e in ("bfs", "betweenness")) or e == "components":
+                    reached = dict(kept_answer(e) if mode in KEEPERS else solve(e))
                     [float(x) for x in range(400)]  # what it costs a tool to hand an answer over
                 elif mode == "late" and e in ("bfs", "betweenness"):
                     reached = {"late": e}

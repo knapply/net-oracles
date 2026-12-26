@@ -75,6 +75,10 @@ measures:
     stated: >-
       NetworkX and nx-parallel return the number of components, the other tools the component of every node:
       two work classes.
+    # igraph remembers with the graph that it is connected, and answers the next call without a search: on 65,536 nodes, 25 to 34 ms
+    # the first time and 2 ms every other (0.6 ms in R). A graph with a node of its own is never connected, so every call of
+    # every tool does the work: with it each call of igraph takes what a first call takes.
+    lone_node: true
     work:
       default: "weak components of the whole graph"
       tools:

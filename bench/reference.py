@@ -109,6 +109,19 @@ def renamed_id_sum(d, mask):
     return d["id_sum"] + sum((low - 2 * x) * (1 << b) for b, x in enumerate(bits) if mask >> b & 1)
 
 
+def with_lone_node(reference, n):
+    """The reference of the components of a graph of n nodes, for the graph with node n added and no edge at it: one part
+    more, whose node carries its own id."""
+    out = {}
+    for form, d in (reference or {}).items():
+        d = d | {"components": d["components"] + 1}
+        if "id_sum" in d:
+            d |= {"sum": d["sum"] + n, "id_sum": d["id_sum"] + n * n}
+            d.pop("id_bits", None)
+        out[form] = d
+    return out or reference
+
+
 def renamed(references, mask, labels=None, sources=()):
     """{measure: {form: what is another number on the renamed graph}}: `sum`, the values at the (renamed) sources, counts
     and a census stay. `labels`: component_labels of the graph with these `sources`; the smallest id of a part is another
