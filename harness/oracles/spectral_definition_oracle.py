@@ -163,6 +163,24 @@ def walks_summed(m, beta):
     raise ArithmeticError("the sum over the walks has not converged")
 
 
+def refined(a, beta, inverse, y, b):
+    """The solution y of (I - beta A) y = b, corrected by the residual in fractions until the correction no longer
+    shrinks: right to the last digits of a double, where the solver alone loses what the condition of the matrix takes, by
+    the processor's kernels (2.5 times the entry's tolerance on a drawn network of 98 nodes)."""
+    n, beta = len(b), Fraction(float(beta))
+    ties = [[(int(j), beta * Fraction(float(a[i, j]))) for j in np.flatnonzero(a[i])] for i in range(n)]
+    last = math.inf
+    for _ in range(20):
+        z = [Fraction(float(x)) for x in y]
+        left = np.array([float(Fraction(float(b[i])) - z[i] + sum((w * z[j] for j, w in ties[i]), Fraction(0))) for i in range(n)])
+        step = inverse @ left
+        size = float(np.abs(step).max())
+        if not size < last:
+            break
+        y, last = y + step, size
+    return y
+
+
 def bonacich(fx, e):
     n = fx.n
     mode = e.get("mode", "out")
@@ -184,6 +202,7 @@ def bonacich(fx, e):
     slack = 1.0 - float(np.abs(np.eye(n) - inverse @ system).sum(axis=1).max())
     if not (slack > 0.5 and np.abs(inverse @ (b - system @ y)).max() <= 1e-9 * slack * np.abs(y).max()):
         return None
+    y = refined(a, beta, inverse, y, b)
     if e.get("rescale", False):
         return list(y / y.sum())
     return list(y * math.sqrt(n / float(y @ y)))
