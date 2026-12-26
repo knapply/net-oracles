@@ -148,8 +148,8 @@ proximity_prestige:
       call: >-
         (|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); 0 for
         an empty domain: its share of the others is 0. The mean distance is 0 / 0 there, and on one
-        node the share is too; 0 is the convention NetworkX, NetworKit and rustworkx share, and the
-        cited work was not read for this case
+        node the share is too; 0 is the convention NetworkX, NetworKit and rustworkx share, and it is
+        not attributed to the paper
     networkx:
       call: "nx.closeness_centrality(G) (paths to the node, wf_improved = True)"
     networkit:

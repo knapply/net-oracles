@@ -248,16 +248,6 @@ why = "under three nodes there is no sequence: the scripts write the empty list 
 
 [[marker]]
 kind = "limit"
-entries = ["gb_cycle_count"]
-why = "more than 12 nodes: both scripts write NA and list no cycle"
-
-[[marker]]
-kind = "limit"
-entries = ["gb_walks"]
-why = "more than 40 nodes: both scripts write NA and count no walk"
-
-[[marker]]
-kind = "limit"
 entries = ["nxs_recursive_cycles_set"]
 why = "more than 12 nodes: both scripts write the empty list, though cycles and orders exist there"
 
@@ -273,5 +263,5 @@ why = "a disconnected network has no spanning tree: the definition writes the em
 
 [[marker]]
 kind = "undefined"
-entries = ["fast_greedy", "fast_greedy_resolution", "fast_greedy_weighted", "girvan_newman"]
+entries = ["fast_greedy", "fast_greedy_resolution", "girvan_newman"]
 why = "a network without edges has no modularity, 0 / 0: the scripts write the nan themselves and do not ask the tools"

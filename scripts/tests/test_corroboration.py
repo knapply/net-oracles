@@ -814,6 +814,42 @@ class Restated(unittest.TestCase):
         self.assertTrue(any("m_read computes a tool's reading and is in no [[restated]] table" in p
                             for p in self.review()))
 
+    def test_a_rule_fitted_to_an_output_in_no_table_fails(self):
+        """The plant: an entry that says its rule was fitted to a tool's output, beside that tool and in no table."""
+        path = self.h.harness / "manifest" / "readings.yaml"
+        for words, bad in (("the rule, fitted to its output", True), ("Found from its output: 1 at lag 0", True),
+                           ("a line fitted to the degrees", False)):
+            path.write_text("m_fit:\n  params: {fn: m}\n  applies_to: any\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n"
+                            f"    definition: {{call: '{words}'}}\n    networkx: {{call: n}}\n")
+            self.assertEqual(any("the rule of m_fit is fitted to a tool's output" in p for p in self.review()), bad, words)
+
+    def test_equality_with_a_fitted_rule_is_neither_agreement_nor_source(self):
+        """Every entry of the repository whose rule was fitted to a tool's output stands in a table of readings, and that
+        tool's equality with it comes out as one source. Planted: without the table, it would be an agreement."""
+        import agreement as ag
+        import common
+        import entries
+        by = common.load_manifest_by_area()
+        area = {e: a for a, es in by.items() for e in es}
+        manifest = {e: s for es in by.values() for e, s in es.items()}
+        raw = co.load_lineage()
+        lin = co.readings_tables(raw, manifest, area)
+        reads = {e: r["lineage"] for r in lin["restated"] if r.get("reading") for e in r["entries"]}
+        fitted = [e for e, s in manifest.items() if entries.fitted(s)]
+        self.assertGreater(len(fitted), 40)
+        beside = 0
+        for e in fitted:
+            self.assertIn(e, reads)
+            self.assertEqual(co.lineage_of(lin, "definition", e, area[e], "karate", manifest[e]["oracles"]["definition"]), reads[e])
+            for tool in set(manifest[e]["oracles"]) - {"definition"}:
+                beside += 1
+                pairs = [{"outcome": "agree", "fixture": "karate", "entry": e, "a": tool, "b": "definition"}]
+                for tables, want in ((raw, "one_source"), ({**raw, "restated": []}, "agree")):
+                    unit = {"fixture": "karate", "entry": e, "oracle": tool, "tool": tool, "outcome": "agree"}
+                    ag.one_source([unit], pairs, manifest, area, tables)
+                    self.assertEqual(unit["outcome"], want, (e, tool))
+        self.assertGreaterEqual(beside, 1)          # network_autocorrelation_correlation_sna
+
     def test_the_repository_tables_hold(self):
         lin = self.real()
         self.assertGreater(len(lin["restated"]), 0)

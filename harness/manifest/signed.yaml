@@ -172,14 +172,16 @@ balanced_triads:
     ergm/ergm_terms_stats_undirected:
       call: "summary(nw ~ balance): line 41 of the golden files of ergm_terms_stats_undirected (ergm)"
       lines: [40]
-      only_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_und, path10, real_weights_und, southern_women, star8,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      only_on: [complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
+        kite, les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random,
+        twomode_split, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: 'catalog check of the undirected fixtures; the directed ones are read from ergm_terms_stats_directed'
     ergm/ergm_terms_stats_directed:
       call: "summary(nw ~ balance): line 48 of the golden files of ergm_terms_stats_directed (ergm)"
       lines: [47]
       only_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
-        pair, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: 'catalog check of the directed fixtures, the real small networks the definition counts included; the undirected ones are read from ergm_terms_stats_undirected'
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir]
+      undefined_reason: 'catalog check of the directed fixtures (pair has two nodes, and several terms of the list have no statistic there), the real small networks the definition counts included; the undirected ones are read from ergm_terms_stats_undirected'

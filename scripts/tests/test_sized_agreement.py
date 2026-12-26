@@ -41,6 +41,13 @@ class Summaries(unittest.TestCase):
         self.assertFalse(sa.summaries_agree(base, sized.summarize([float("nan"), *v[1:]]), TOL)[0])
         self.assertFalse(sa.summaries_agree(base, sized.summarize([2 * x for x in v]), TOL)[0])
 
+    def test_two_sides_without_a_number_agree_on_no_value(self):
+        nan = float("nan")
+        for v, oc in (([nan] * 3, "no_value"), ([nan, 1.0, 2.0], "agree_full")):
+            self.assertEqual(sa.compare({}, ("full", v), ("full", v), TOL)[0], oc)
+        for v, oc in (([nan] * 2000, "no_value"), ([nan] * 1999 + [1.0], "agree_summary")):
+            self.assertEqual(sa.compare({}, ("summary", sized.summarize(v)), ("summary", sized.summarize(v)), TOL)[0], oc)
+
     def test_whole_numbers_are_exact(self):
         v = [float(i % 7) for i in range(N)]
         base = sized.summarize(v)
@@ -63,7 +70,9 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.judge([1.0, 2.0])["outcome"], "agree_full")
         self.assertEqual(self.judge([1.0, 2.1])["outcome"], "differs")
         self.assertEqual(self.judge([1.0, 2.1], klass="documented")["outcome"], "documented")
-        self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "bound")
+        self.assertEqual(self.judge([1.0, 2.0], compare="ge")["outcome"], "bound")
+        self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "differs")       # two statements of one limit
+        self.assertEqual(self.judge([1.0, float("nan")], compare="ge")["outcome"], "differs")
 
     def test_an_explanation_covers_its_own_network_only(self):
         ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w",

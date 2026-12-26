@@ -274,6 +274,10 @@ class Planted(unittest.TestCase):
         self.assertEqual(run("greedy_color_valid", self.karate, many, p), [0.0, 0.0])
         with self.assertRaises(objects.ObjectError):
             run("greedy_color_valid", self.karate, [1.0, 1.0], p)          # the constant: not a colouring
+        for k in (1.0196, 1 + 1e-6):                                         # the right classes under names that are no colours
+            with self.assertRaises(objects.ObjectError):
+                run("greedy_color_valid", self.karate, [k * v for v in good], p)
+        self.assertEqual(run("greedy_color_valid", self.karate, [2 * v for v in good], p), [1.0, 1.0])
 
     def test_greedy_colour_on_a_directed_graph(self):
         """The planted mistake of F220: colours chosen against a node's successors only. On the
@@ -290,6 +294,8 @@ class Planted(unittest.TestCase):
     def test_st_colouring(self):
         good = self.case("st_coloring_valid")
         self.assertEqual(run("st_coloring_valid", self.karate, good), [1.0] * 5)
+        with self.assertRaises(objects.ObjectError):
+            run("st_coloring_valid", self.karate, [1.0196 * v for v in good])
         n = self.karate.n
         bad = list(good)
         bad[0] = bad[min(self.karate.simple_adj()[0])]

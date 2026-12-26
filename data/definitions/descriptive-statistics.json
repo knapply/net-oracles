@@ -403,8 +403,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -444,8 +444,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: clustering; single_node: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -496,8 +496,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -537,8 +537,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: clustering; single_node: clustering; two_triangles_isolate: clustering; gnp_und_sparse: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -578,8 +578,8 @@
        "source": "conventions.json clustering / clustering_barrat"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: clustering; multi_loops_dir: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -626,8 +626,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: clustering; multi_loops_dir: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -674,7 +674,7 @@
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_dense). It differs as the manifest declares on others (karate: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
@@ -721,7 +721,7 @@
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_dir, real_weights_und, real_weights_dir). It differs as the manifest declares on others (weighted_und: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -802,8 +802,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (star8: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
@@ -844,7 +844,7 @@
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women). It differs as the manifest declares on others (twomode_random: clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {

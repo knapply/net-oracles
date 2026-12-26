@@ -3,12 +3,16 @@
 #
 #   source      the source the entry cites fixes the value
 #   convention  a convention that is written down or that independent tools share; `why` says whose
+#   unwritten   an entry without a value where independent tools share a number that none of them documents, so no
+#               convention is written down; `words` stand in its text, `why` says who gives what
 #   site        a branch of a definition script that hands out a constant beside a quotient and is no
 #               zero divisor: `what` is script.function, `words` the test and the constant
 #
-# For source and convention `what` is the entry and `words` stand in its text (or in that of an entry
+# For source, convention and unwritten `what` is the entry and `words` stand in its text (or in that of an entry
 # it names). An entry that gives no value there needs no row: its text says so, and the check reads it.
 rule	what	words	why
+unwritten	conn_average_node	no value below two nodes	NetworkX and graph-tool write 0 on one node; NetworkX's help gives the mean over all pairs and says nothing of a network without one, and no written statement of the 0 is known
+unwritten	square_clustering	no value where the denominator is 0	NetworkX and its GraphBLAS backend write 0 at a node without a possible square; NetworkX's help gives the quotient and says nothing of 0 / 0, and no written statement of the 0 is known
 convention	closeness_wf	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness_summary	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0

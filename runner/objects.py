@@ -382,6 +382,15 @@ def _largest_first_bound(adj):
     return max((min(i + 1, d + 1) for i, d in enumerate(sorted(map(len, adj.values()), reverse=True))), default=1)
 
 
+def _colours(g, values):
+    """The colour of each node of simple_adj, or None where a colour per node is not given. A colour is a
+    name written as a whole number: 1.0196 is no colour, and a scaled or averaged colouring is an
+    answer to another question, though it keeps the classes apart."""
+    if any(math.isfinite(v) and v != int(v) for v in values):
+        raise ObjectError("colours are whole numbers")
+    return labels(g, values)
+
+
 def _two_colourable(adj):
     side = {}
     for s in adj:
@@ -423,9 +432,9 @@ def _greedy_colour(g, params, lines):
     strategy's own: the degeneracy + 1 for `smallest_last`, max over i of min(i, d_i + 1) over the falling
     degrees for `largest_first` (Welsh and Powell 1967), 2 on a bipartite graph for
     `saturation_largest_first` (Brelaz 1979), and otherwise the largest degree + 1.
-    Object: one line per node, its colour (any numbers)."""
+    Object: one line per node, its colour (any whole numbers)."""
     adj = g.simple_adj()
-    col = labels(g, [x for ln in lines for x in group(ln)])
+    col = _colours(g, [x for ln in lines for x in group(ln)])
     if col is None:
         raise ObjectError(f"a colour per node is due ({g.n} finite numbers)")
     strategy = params.get("strategy")
@@ -446,7 +455,7 @@ def _st_colouring(g, params, lines):
     proper; the first and the third colourings that their own order gives, within their bounds, as
     greedy_color_valid; the second within the bound of largest first, which an interchange can only
     lower; the equitable ones of at most k colours, the k class sizes (empty classes included) differing
-    by at most one. Colours are any numbers. Object: the five colourings one after another, n values
+    by at most one. Colours are any whole numbers. Object: the five colourings one after another, n values
     each (st_coloring's answer)."""
     adj = g.simple_adj()
     vals = [x for ln in lines for x in group(ln)]
@@ -455,7 +464,7 @@ def _st_colouring(g, params, lines):
     big = max((len(adj[v]) for v in adj), default=0)
     out = []
     for i in range(5):
-        col = labels(g, vals[i * g.n:(i + 1) * g.n])
+        col = _colours(g, vals[i * g.n:(i + 1) * g.n])
         ok = proper(adj, col)
         if ok and i < 3:
             order = "saturation_largest_first" if i == 2 else "largest_first"
@@ -2101,8 +2110,8 @@ def _maximal_matching(g, params, lines):
 @check("two_colouring")
 def _two_colouring(g, params, lines):
     """[proper, at most two colours] of the candidate's colouring of the nodes; a loop joins a node to
-    itself, so no colouring of a graph with one is proper. Object: one line per node, its colour."""
-    col = labels(g, [x for ln in lines for x in group(ln)])
+    itself, so no colouring of a graph with one is proper. Object: one line per node, its colour (any whole numbers)."""
+    col = _colours(g, [x for ln in lines for x in group(ln)])
     if col is None:
         raise ObjectError(f"a colour per node is due ({g.n} finite numbers)")
     return [b(all(col[a] != col[c] for a, c, _w in g.edges)), b(len(set(col)) <= 2)]

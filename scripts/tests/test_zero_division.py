@@ -125,6 +125,45 @@ class Beside(unittest.TestCase):
                          {e: {h for h in hits if h == ("nan",)} for e, hits in zd.met(manifest, areas)[0].items()})
 
 
+class Votes(unittest.TestCase):
+    """What the tools write where a definition has no value, or takes a convention."""
+    TEXT = {"e": entry("the mean over the pairs; no value without a pair")}
+
+    def said(self, ours, **theirs):
+        cell = {}
+        for tool, x in theirs.items():
+            cell.setdefault(x, set()).add(tool)
+        return [("e", "pair", ours, cell)]
+
+    def bad(self, cells, *listed):
+        ruled = {r["what"] for r in listed if r["rule"] == "convention"}
+        return zd.voted(*zd.votes(cells, ruled), list(listed), self.TEXT)
+
+    def test_a_shared_number_is_listed_and_a_split_is_none(self):
+        self.assertIn("no tool anything else", self.bad(self.said(None, a=0.0, b=0.0))[0])
+        self.assertEqual(self.bad(self.said(None, a=0.0, b=0.0), row("unwritten", "e", "no value without a pair")), [])
+        self.assertIn("does not hold", self.bad(self.said(None, a=0.0, b=0.0), row("unwritten", "e", "nan"))[0])
+        for split in (dict(a=0.0, b=0.0, c=None), dict(a=0.0, b=0.0, c=None, d=None), dict(a=0.0, b=0.0, c=0.0, d=1.0), dict(a=0.0)):
+            self.assertEqual(self.bad(self.said(None, **split)), [], split)
+            self.assertIn("remove the row", self.bad(self.said(None, **split), row("unwritten", "e", "no value"))[0])
+
+    def test_a_convention_that_a_tool_does_not_share_is_refused(self):
+        shared = row("convention", "e", "0")
+        self.assertEqual(self.bad(self.said(0.0, a=0.0, b=0.0), shared), [])
+        self.assertIn("the tools split", self.bad(self.said(0.0, a=0.0, b=0.0, c=None), shared)[0])
+
+    def test_the_committed_outputs_of_normalized_betweenness(self):
+        """Four tools write 0 below three nodes and four no value: no convention, so nan stands; taken as one, it is refused."""
+        e = "betweenness_normalized"
+        manifest = {e: zd.common.load_manifest()[e]}
+        cells = list(zd.sides(manifest, lambda o, _e: {"pyigraph": "igraph"}.get(o, o)))
+        there = next(said for _e, network, ours, said in cells if network == "pair" and ours is None)
+        self.assertEqual({x: len(who) for x, who in there.items()}, {0.0: 4, None: 4})
+        self.assertEqual(zd.votes(cells, set()), ({}, {}))
+        taken = [(k, n, 0.0 if ours is None else ours, said) for k, n, ours, said in cells]
+        self.assertIn(e, zd.votes(taken, {e})[1])
+
+
 class Tagged(unittest.TestCase):
     def test_a_number_against_no_value_is_declared_by_the_tag_of_the_case(self):
         def tool(**block):

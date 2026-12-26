@@ -59,7 +59,7 @@
    {
     "entry": "ap_densest",
     "one_source": 29,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -74,7 +74,7 @@
    {
     "entry": "ap_dominating_set",
     "one_source": 29,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -105,7 +105,7 @@
    {
     "entry": "ap_local_connectivity",
     "one_source": 30,
-    "of": 35
+    "of": 39
    }
   ],
   "unsettled": []
@@ -120,17 +120,17 @@
    {
     "entry": "ap_node_connectivity",
     "one_source": 29,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "ap_node_connectivity_any",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "ap_node_connectivity_any_networkx",
     "one_source": 31,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -138,9 +138,16 @@
  {
   "measure": "ap_nx_anneal",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "the value is one random run of a single tool, which no other run repeats",
+    "entries": [
+     "ap_nx_anneal"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -179,7 +186,7 @@
    {
     "entry": "ap_treewidth",
     "one_source": 29,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -190,13 +197,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "ap_tw_min_degree",
-    "one_source": 6,
-    "of": 10
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -209,7 +210,7 @@
    {
     "entry": "ap_vertex_cover",
     "one_source": 28,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -220,7 +221,23 @@
   "established_entries": 12,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "assort_attribute",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "assort_attribute_subset",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "assort_degree_weighted",
+    "one_source": 1,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {
@@ -229,7 +246,13 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "assortativity_degree_weighted",
+    "one_source": 1,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {
@@ -277,8 +300,8 @@
   "partial": [
    {
     "entry": "automorphic_equivalence",
-    "one_source": 4,
-    "of": 37
+    "one_source": 5,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -325,7 +348,33 @@
   "established_entries": 5,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "avg_deg_conn",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "avg_deg_conn_in_in",
+    "one_source": 1,
+    "of": 17
+   },
+   {
+    "entry": "avg_deg_conn_out_out",
+    "one_source": 1,
+    "of": 17
+   },
+   {
+    "entry": "avg_deg_conn_subset",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "avg_deg_conn_weighted",
+    "one_source": 7,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {
@@ -334,7 +383,38 @@
   "established_entries": 6,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "avg_nbr_deg",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "avg_nbr_deg_in_in",
+    "one_source": 1,
+    "of": 17
+   },
+   {
+    "entry": "avg_nbr_deg_out_in",
+    "one_source": 1,
+    "of": 17
+   },
+   {
+    "entry": "avg_nbr_deg_subset",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "avg_nbr_deg_total",
+    "one_source": 1,
+    "of": 17
+   },
+   {
+    "entry": "avg_nbr_deg_weighted",
+    "one_source": 6,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {
@@ -346,8 +426,8 @@
   "partial": [
    {
     "entry": "cyc_basis_check",
-    "one_source": 1,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -381,7 +461,13 @@
     ]
    }
   ],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "bcapprox_all_weighted",
+    "one_source": 1,
+    "of": 12
+   }
+  ],
   "unsettled": []
  },
  {
@@ -417,7 +503,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "bipartite_modularity",
+    "one_source": 1,
+    "of": 24
+   }
+  ],
   "unsettled": []
  },
  {
@@ -439,17 +531,17 @@
    {
     "entry": "block_density",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "block_density_loops",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "block_density_mod2",
     "one_source": 1,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -499,12 +591,12 @@
    {
     "entry": "bonacich_sna",
     "one_source": 2,
-    "of": 32
+    "of": 35
    },
    {
     "entry": "bonacich_unit",
     "one_source": 2,
-    "of": 32
+    "of": 35
    }
   ],
   "unsettled": []
@@ -586,8 +678,8 @@
   "partial": [
    {
     "entry": "balanced_triads",
-    "one_source": 4,
-    "of": 37
+    "one_source": 9,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -616,23 +708,7 @@
   "established_entries": 3,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "blockmodel_criterion_generalized",
-    "one_source": 1,
-    "of": 37
-   },
-   {
-    "entry": "blockmodel_criterion_regular",
-    "one_source": 2,
-    "of": 37
-   },
-   {
-    "entry": "blockmodel_criterion_structural",
-    "one_source": 3,
-    "of": 37
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -652,7 +728,7 @@
    {
     "entry": "gt_voronoi_distance",
     "one_source": 1,
-    "of": 36
+    "of": 40
    }
   ],
   "unsettled": []
@@ -692,9 +768,19 @@
   "open": [],
   "partial": [
    {
+    "entry": "bb_disparity",
+    "one_source": 2,
+    "of": 8
+   },
+   {
     "entry": "bb_disparity_directed",
+    "one_source": 2,
+    "of": 5
+   },
+   {
+    "entry": "bb_disparity_kept",
     "one_source": 1,
-    "of": 4
+    "of": 8
    }
   ],
   "unsettled": []
@@ -708,8 +794,13 @@
   "partial": [
    {
     "entry": "gt_diversity",
-    "one_source": 1,
-    "of": 21
+    "one_source": 16,
+    "of": 24
+   },
+   {
+    "entry": "gt_diversity_weighted",
+    "one_source": 5,
+    "of": 8
    }
   ],
   "unsettled": []
@@ -741,8 +832,8 @@
   "partial": [
    {
     "entry": "factions_correlation_k2",
-    "one_source": 10,
-    "of": 11
+    "one_source": 14,
+    "of": 15
    }
   ],
   "unsettled": []
@@ -791,9 +882,14 @@
   "open": [],
   "partial": [
    {
+    "entry": "bb_lans",
+    "one_source": 2,
+    "of": 8
+   },
+   {
     "entry": "bb_lans_directed",
-    "one_source": 1,
-    "of": 4
+    "one_source": 2,
+    "of": 5
    }
   ],
   "unsettled": []
@@ -832,13 +928,13 @@
   "partial": [
    {
     "entry": "bb_mlf",
-    "one_source": 1,
-    "of": 4
+    "one_source": 3,
+    "of": 6
    },
    {
     "entry": "bb_mlf_directed",
-    "one_source": 1,
-    "of": 3
+    "one_source": 2,
+    "of": 4
    }
   ],
   "unsettled": []
@@ -916,21 +1012,19 @@
  {
   "measure": "centralization:closeness",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "centralization_closeness_sna"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "centralization_closeness",
-    "one_source": 35,
-    "of": 37
+    "one_source": 4,
+    "of": 41
+   },
+   {
+    "entry": "centralization_closeness_sna",
+    "one_source": 7,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -994,8 +1088,8 @@
   "partial": [
    {
     "entry": "classical_mds_stress",
-    "one_source": 29,
-    "of": 30
+    "one_source": 30,
+    "of": 31
    }
   ],
   "unsettled": []
@@ -1025,8 +1119,8 @@
   "partial": [
    {
     "entry": "closeness_ucinet",
-    "one_source": 36,
-    "of": 37
+    "one_source": 40,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -1044,7 +1138,13 @@
     ]
    }
   ],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "clapprox_all",
+    "one_source": 13,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -1098,18 +1198,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_greedy_modularity",
-    "one_source": 11,
-    "of": 16
-   },
-   {
-    "entry": "nx_greedy_modularity_res",
-    "one_source": 20,
-    "of": 25
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1124,14 +1213,19 @@
  {
   "measure": "cnx_kernighan_lin",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
   "open": [],
   "partial": [
    {
     "entry": "nx_kernighan_lin",
-    "one_source": 8,
-    "of": 12
+    "one_source": 2,
+    "of": 13
+   },
+   {
+    "entry": "nx_kernighan_lin_valid",
+    "one_source": 1,
+    "of": 23
    }
   ],
   "unsettled": []
@@ -1142,13 +1236,7 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_label_propagation",
-    "one_source": 9,
-    "of": 14
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1157,13 +1245,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_leiden_seeded",
-    "one_source": 5,
-    "of": 9
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1172,13 +1254,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_louvain_seeded",
-    "one_source": 4,
-    "of": 8
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1196,7 +1272,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "nx_modularity_nx",
+    "one_source": 2,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -1205,13 +1287,7 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_naive_greedy_exact",
-    "one_source": 9,
-    "of": 15
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1220,7 +1296,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "nx_overlapping_modularity",
+    "one_source": 2,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -1238,13 +1320,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_seeded_labels",
-    "one_source": 1,
-    "of": 4
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1283,7 +1359,12 @@
    {
     "entry": "compare_adjusted_rand",
     "one_source": 1,
-    "of": 37
+    "of": 41
+   },
+   {
+    "entry": "compare_ami",
+    "one_source": 2,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -1306,13 +1387,13 @@
   "partial": [
    {
     "entry": "concor",
-    "one_source": 8,
-    "of": 37
+    "one_source": 11,
+    "of": 40
    },
    {
     "entry": "concor_depth2",
-    "one_source": 9,
-    "of": 35
+    "one_source": 13,
+    "of": 39
    }
   ],
   "unsettled": []
@@ -1345,7 +1426,7 @@
    {
     "entry": "constraint_weighted",
     "one_source": 1,
-    "of": 10
+    "of": 13
    }
   ],
   "unsettled": []
@@ -1375,18 +1456,18 @@
   "partial": [
    {
     "entry": "core_periphery",
-    "one_source": 11,
-    "of": 12
+    "one_source": 15,
+    "of": 16
    },
    {
     "entry": "core_periphery_ones",
-    "one_source": 11,
-    "of": 12
+    "one_source": 15,
+    "of": 16
    },
    {
     "entry": "core_periphery_zeros",
-    "one_source": 11,
-    "of": 12
+    "one_source": 15,
+    "of": 16
    }
   ],
   "unsettled": []
@@ -1407,13 +1488,18 @@
   "partial": [
    {
     "entry": "core_periphery_correlation",
-    "one_source": 31,
-    "of": 34
+    "one_source": 35,
+    "of": 38
    },
    {
     "entry": "core_periphery_minres",
-    "one_source": 2,
-    "of": 34
+    "one_source": 7,
+    "of": 38
+   },
+   {
+    "entry": "core_periphery_minres_coreness",
+    "one_source": 5,
+    "of": 33
    }
   ],
   "unsettled": []
@@ -1480,32 +1566,32 @@
    {
     "entry": "css_consensus_central",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "css_consensus_las_intersection",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "css_consensus_las_union",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "css_consensus_or_col",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "css_consensus_or_row",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "css_consensus_romney_batchelder",
     "one_source": 7,
-    "of": 35
+    "of": 39
    }
   ],
   "unsettled": []
@@ -1519,13 +1605,13 @@
   "partial": [
    {
     "entry": "cut_measures_overlap",
-    "one_source": 13,
-    "of": 37
+    "one_source": 14,
+    "of": 41
    },
    {
     "entry": "mixing_expansion_weighted",
-    "one_source": 10,
-    "of": 12
+    "one_source": 13,
+    "of": 15
    }
   ],
   "unsettled": []
@@ -1542,33 +1628,59 @@
  {
   "measure": "cx_betweenness_subset",
   "state": "established",
-  "established_entries": 10,
+  "established_entries": 13,
   "waits": false,
-  "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "cx_bc_sampled_endpoints",
-     "cx_ebc_subset_nx",
-     "cx_ebc_subset_nx_weighted"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "cx_bc_all_distinct",
+    "one_source": 4,
+    "of": 41
+   },
+   {
+    "entry": "cx_bc_all_distinct_weighted",
+    "one_source": 1,
+    "of": 12
+   },
+   {
+    "entry": "cx_bc_sampled",
+    "one_source": 32,
+    "of": 41
+   },
+   {
+    "entry": "cx_bc_sampled_endpoints",
+    "one_source": 1,
+    "of": 41
+   },
+   {
+    "entry": "cx_bc_sampled_raw",
+    "one_source": 30,
+    "of": 41
+   },
+   {
+    "entry": "cx_bc_sampled_weighted",
+    "one_source": 10,
+    "of": 12
+   },
+   {
+    "entry": "cx_bc_subset_nx_normalized",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "cx_ebc_all_distinct",
-    "one_source": 2,
-    "of": 37
+    "one_source": 4,
+    "of": 41
    },
    {
-    "entry": "cx_ebc_sampled",
-    "one_source": 2,
-    "of": 37
+    "entry": "cx_ebc_subset_nx",
+    "one_source": 11,
+    "of": 41
+   },
+   {
+    "entry": "cx_ebc_subset_nx_weighted",
+    "one_source": 8,
+    "of": 12
    }
   ],
   "unsettled": []
@@ -1579,13 +1691,7 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "cx_communicability",
-    "one_source": 1,
-    "of": 21
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1597,8 +1703,8 @@
   "partial": [
    {
     "entry": "cx_cbc",
-    "one_source": 4,
-    "of": 21
+    "one_source": 2,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -1612,23 +1718,28 @@
   "partial": [
    {
     "entry": "cx_cfb",
-    "one_source": 1,
-    "of": 21
+    "one_source": 2,
+    "of": 24
    },
    {
     "entry": "cx_cfb_raw",
     "one_source": 1,
-    "of": 21
+    "of": 24
+   },
+   {
+    "entry": "cx_cfb_weighted",
+    "one_source": 1,
+    "of": 8
    },
    {
     "entry": "cx_ecfb",
-    "one_source": 17,
-    "of": 21
+    "one_source": 1,
+    "of": 24
    },
    {
     "entry": "cx_ecfb_raw",
-    "one_source": 17,
-    "of": 21
+    "one_source": 1,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -1658,8 +1769,13 @@
   "partial": [
    {
     "entry": "cx_cfc",
+    "one_source": 2,
+    "of": 24
+   },
+   {
+    "entry": "cx_cfc_weighted",
     "one_source": 1,
-    "of": 21
+    "of": 8
    }
   ],
   "unsettled": []
@@ -1669,19 +1785,17 @@
   "state": "established",
   "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "the reading or the scale is NetworkX's own, which the reference restates",
-    "entries": [
-     "cx_cfb_subset_nx"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "cx_cfb_subset",
+    "one_source": 2,
+    "of": 24
+   },
+   {
+    "entry": "cx_ecfb_subset",
     "one_source": 1,
-    "of": 21
+    "of": 24
    }
   ],
   "unsettled": []
@@ -1704,13 +1818,13 @@
   "partial": [
    {
     "entry": "cx_edge_load",
-    "one_source": 30,
-    "of": 37
+    "one_source": 32,
+    "of": 41
    },
    {
     "entry": "cx_edge_load_cutoff",
-    "one_source": 33,
-    "of": 37
+    "one_source": 35,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -1730,7 +1844,18 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "cx_kemeny",
+    "one_source": 1,
+    "of": 24
+   },
+   {
+    "entry": "cx_kemeny_weighted",
+    "one_source": 1,
+    "of": 8
+   }
+  ],
   "unsettled": []
  },
  {
@@ -1750,14 +1875,24 @@
   "open": [],
   "partial": [
    {
+    "entry": "cx_load",
+    "one_source": 7,
+    "of": 41
+   },
+   {
+    "entry": "cx_load_normalized",
+    "one_source": 9,
+    "of": 41
+   },
+   {
     "entry": "cx_load_weighted",
-    "one_source": 4,
-    "of": 9
+    "one_source": 7,
+    "of": 12
    },
    {
     "entry": "cx_load_weighted_definition",
-    "one_source": 4,
-    "of": 9
+    "one_source": 7,
+    "of": 12
    }
   ],
   "unsettled": []
@@ -1772,7 +1907,7 @@
    {
     "entry": "cx_percolation",
     "one_source": 2,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -1787,7 +1922,7 @@
    {
     "entry": "cx_reaching_global",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "cx_reaching_global_weighted",
@@ -1797,7 +1932,7 @@
    {
     "entry": "cx_reaching_local",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "cx_reaching_local_weighted",
@@ -1813,33 +1948,25 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "cx_resistance",
-    "one_source": 3,
-    "of": 21
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
   "measure": "cx_second_order",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "the reading or the scale is NetworkX's own, which the reference restates",
-    "entries": [
-     "cx_second_order_weighted"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "cx_second_order",
-    "one_source": 13,
-    "of": 20
+    "one_source": 1,
+    "of": 23
+   },
+   {
+    "entry": "cx_second_order_weighted",
+    "one_source": 1,
+    "of": 8
    }
   ],
   "unsettled": []
@@ -1853,35 +1980,28 @@
   "partial": [
    {
     "entry": "cx_trophic_differences",
-    "one_source": 5,
-    "of": 16
+    "one_source": 6,
+    "of": 17
    },
    {
     "entry": "cx_trophic_incoherence",
-    "one_source": 2,
-    "of": 16
+    "one_source": 3,
+    "of": 17
    },
    {
     "entry": "cx_trophic_incoherence_cannibalism",
-    "one_source": 2,
-    "of": 16
+    "one_source": 3,
+    "of": 17
    }
   ],
   "unsettled": []
  },
  {
   "measure": "cx_voterank",
-  "state": "one_source",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
-  "open": [
-   {
-    "why": "the reading or the scale is NetworkX's own, which the reference restates",
-    "entries": [
-     "cx_voterank"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -1977,12 +2097,12 @@
    {
     "entry": "diameter_weighted",
     "one_source": 1,
-    "of": 11
+    "of": 14
    },
    {
     "entry": "diameter_weighted_strength",
     "one_source": 1,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2014,13 +2134,13 @@
   "partial": [
    {
     "entry": "dm_barycenter",
-    "one_source": 13,
-    "of": 37
+    "one_source": 15,
+    "of": 41
    },
    {
     "entry": "dm_barycenter_weighted",
-    "one_source": 2,
-    "of": 11
+    "one_source": 4,
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2034,13 +2154,13 @@
   "partial": [
    {
     "entry": "dm_center",
-    "one_source": 13,
-    "of": 37
+    "one_source": 15,
+    "of": 41
    },
    {
     "entry": "dm_center_weighted",
-    "one_source": 2,
-    "of": 11
+    "one_source": 4,
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2055,12 +2175,12 @@
    {
     "entry": "dm_closeness_vitality",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "dm_closeness_vitality_weighted",
     "one_source": 2,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2078,13 +2198,7 @@
     ]
    }
   ],
-  "partial": [
-   {
-    "entry": "dm_wiener_strength",
-    "one_source": 1,
-    "of": 11
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -2105,13 +2219,13 @@
   "partial": [
    {
     "entry": "dm_periphery",
-    "one_source": 13,
-    "of": 37
+    "one_source": 15,
+    "of": 41
    },
    {
     "entry": "dm_periphery_weighted",
-    "one_source": 2,
-    "of": 11
+    "one_source": 4,
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2135,12 +2249,12 @@
    {
     "entry": "eccentricity_weighted",
     "one_source": 1,
-    "of": 11
+    "of": 14
    },
    {
     "entry": "eccentricity_weighted_strength",
     "one_source": 1,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2190,13 +2304,13 @@
   "partial": [
    {
     "entry": "effective_size",
-    "one_source": 3,
-    "of": 37
+    "one_source": 4,
+    "of": 41
    },
    {
     "entry": "effective_size_weighted",
-    "one_source": 1,
-    "of": 10
+    "one_source": 2,
+    "of": 13
    }
   ],
   "unsettled": []
@@ -2210,8 +2324,8 @@
   "partial": [
    {
     "entry": "efficiency",
-    "one_source": 4,
-    "of": 37
+    "one_source": 19,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -2297,28 +2411,23 @@
   "partial": [
    {
     "entry": "ei_index_group",
-    "one_source": 35,
-    "of": 37
+    "one_source": 39,
+    "of": 41
    },
    {
     "entry": "ei_index_group_homophily",
-    "one_source": 35,
-    "of": 37
+    "one_source": 39,
+    "of": 41
    },
    {
     "entry": "ei_index_group_out",
-    "one_source": 15,
-    "of": 16
-   },
-   {
-    "entry": "ei_index_node",
-    "one_source": 11,
-    "of": 37
+    "one_source": 16,
+    "of": 17
    },
    {
     "entry": "ei_index_node_homophily",
-    "one_source": 35,
-    "of": 37
+    "one_source": 39,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -2331,19 +2440,9 @@
   "open": [],
   "partial": [
    {
-    "entry": "eigenvector",
-    "one_source": 1,
-    "of": 36
-   },
-   {
-    "entry": "eigenvector_networkx",
-    "one_source": 2,
-    "of": 34
-   },
-   {
     "entry": "eigenvector_sna",
     "one_source": 1,
-    "of": 31
+    "of": 35
    }
   ],
   "unsettled": []
@@ -2365,48 +2464,53 @@
   "partial": [
    {
     "entry": "eig_adjacency_largest",
-    "one_source": 1,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    },
    {
     "entry": "eig_adjacency_largest_lanczos",
-    "one_source": 1,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    },
    {
     "entry": "eig_adjacency_smallest",
-    "one_source": 1,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    },
    {
     "entry": "eig_laplacian_smallest",
-    "one_source": 2,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    },
    {
     "entry": "eig_laplacian_smallest_lanczos",
-    "one_source": 2,
-    "of": 21
+    "one_source": 3,
+    "of": 24
+   },
+   {
+    "entry": "eig_laplacian_weighted",
+    "one_source": 1,
+    "of": 9
    },
    {
     "entry": "eig_modularity_largest",
-    "one_source": 1,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    },
    {
     "entry": "eig_modularity_largest_lanczos",
-    "one_source": 1,
-    "of": 21
+    "one_source": 3,
+    "of": 24
    },
    {
     "entry": "eig_normalized_embedding",
     "one_source": 3,
-    "of": 20
+    "of": 23
    },
    {
     "entry": "eig_signless_largest",
-    "one_source": 19,
-    "of": 21
+    "one_source": 22,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -2543,8 +2647,8 @@
   "partial": [
    {
     "entry": "ergm_terms_stats_directed_contested",
-    "one_source": 12,
-    "of": 16
+    "one_source": 13,
+    "of": 17
    }
   ],
   "unsettled": []
@@ -2558,13 +2662,13 @@
   "partial": [
    {
     "entry": "factions_errors_k2",
-    "one_source": 9,
-    "of": 11
+    "one_source": 13,
+    "of": 15
    },
    {
     "entry": "factions_errors_k3",
-    "one_source": 6,
-    "of": 8
+    "one_source": 10,
+    "of": 12
    }
   ],
   "unsettled": []
@@ -2575,7 +2679,13 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "fast_greedy_membership",
+    "one_source": 1,
+    "of": 12
+   }
+  ],
   "unsettled": []
  },
  {
@@ -2584,7 +2694,13 @@
   "established_entries": 6,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "gt_fvs_size",
+    "one_source": 5,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -2627,23 +2743,23 @@
   "partial": [
    {
     "entry": "flow_betweenness",
-    "one_source": 6,
-    "of": 37
+    "one_source": 4,
+    "of": 41
    },
    {
     "entry": "flow_betweenness_capacity",
-    "one_source": 3,
-    "of": 12
+    "one_source": 1,
+    "of": 13
    },
    {
     "entry": "flow_betweenness_fractional",
-    "one_source": 6,
-    "of": 37
+    "one_source": 4,
+    "of": 41
    },
    {
     "entry": "flow_betweenness_normalized",
-    "one_source": 9,
-    "of": 37
+    "one_source": 6,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -2795,7 +2911,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "gb_k_edge_subgraphs",
+    "one_source": 2,
+    "of": 23
+   }
+  ],
   "unsettled": []
  },
  {
@@ -2844,7 +2966,7 @@
    {
     "entry": "gb_mincost",
     "one_source": 1,
-    "of": 16
+    "of": 17
    }
   ],
   "unsettled": []
@@ -2948,18 +3070,18 @@
   "partial": [
    {
     "entry": "ged",
-    "one_source": 3,
-    "of": 10
+    "one_source": 5,
+    "of": 14
    },
    {
     "entry": "ged_labels",
-    "one_source": 3,
-    "of": 10
+    "one_source": 6,
+    "of": 14
    },
    {
     "entry": "ged_node_labels",
-    "one_source": 3,
-    "of": 10
+    "one_source": 5,
+    "of": 14
    }
   ],
   "unsettled": []
@@ -2975,18 +3097,10 @@
  },
  {
   "measure": "gen_degree_realization",
-  "state": "no_reference",
-  "established_entries": 0,
-  "waits": true,
-  "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "gen_havel_hakimi",
-     "gen_kleitman_wang"
-    ]
-   }
-  ],
+  "state": "established",
+  "established_entries": 2,
+  "waits": false,
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -3088,7 +3202,7 @@
    {
     "entry": "girvan_newman_membership",
     "one_source": 1,
-    "of": 16
+    "of": 19
    }
   ],
   "unsettled": []
@@ -3108,7 +3222,18 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "gm_adjacency",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "gm_adjacency_weighted",
+    "one_source": 1,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {
@@ -3123,21 +3248,19 @@
  {
   "measure": "gm_bethe_hessian",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "the reading or the scale is NetworkX's own, which the reference restates",
-    "entries": [
-     "gm_bethe_hessian_weighted"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "gm_bethe_hessian",
+    "one_source": 2,
+    "of": 23
+   },
+   {
+    "entry": "gm_bethe_hessian_weighted",
     "one_source": 1,
-    "of": 20
+    "of": 9
    }
   ],
   "unsettled": []
@@ -3161,12 +3284,12 @@
    {
     "entry": "gm_fiedler_vector",
     "one_source": 1,
-    "of": 25
+    "of": 28
    },
    {
     "entry": "gm_fiedler_vector_normalized",
     "one_source": 1,
-    "of": 25
+    "of": 28
    }
   ],
   "unsettled": []
@@ -3180,8 +3303,8 @@
   "partial": [
    {
     "entry": "gm_incidence",
-    "one_source": 4,
-    "of": 37
+    "one_source": 5,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -3238,8 +3361,8 @@
   "partial": [
    {
     "entry": "gsp_modularity",
-    "one_source": 1,
-    "of": 20
+    "one_source": 3,
+    "of": 23
    }
   ],
   "unsettled": []
@@ -3278,17 +3401,17 @@
    {
     "entry": "group_betweenness",
     "one_source": 3,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "group_betweenness_raw",
-    "one_source": 3,
-    "of": 37
+    "one_source": 2,
+    "of": 41
    },
    {
     "entry": "group_betweenness_weighted",
     "one_source": 3,
-    "of": 9
+    "of": 12
    }
   ],
   "unsettled": []
@@ -3302,8 +3425,8 @@
   "partial": [
    {
     "entry": "grpcl_greedy",
-    "one_source": 16,
-    "of": 30
+    "one_source": 19,
+    "of": 33
    }
   ],
   "unsettled": []
@@ -3396,22 +3519,22 @@
    {
     "entry": "hits_authorities",
     "one_source": 2,
-    "of": 27
+    "of": 30
    },
    {
     "entry": "hits_authorities_networkx",
     "one_source": 2,
-    "of": 27
+    "of": 30
    },
    {
     "entry": "hits_hubs",
     "one_source": 2,
-    "of": 27
+    "of": 30
    },
    {
     "entry": "hits_hubs_networkx",
     "one_source": 2,
-    "of": 27
+    "of": 30
    }
   ],
   "unsettled": []
@@ -3478,8 +3601,13 @@
   "partial": [
    {
     "entry": "map_equation",
-    "one_source": 2,
-    "of": 37
+    "one_source": 3,
+    "of": 41
+   },
+   {
+    "entry": "map_equation_weighted",
+    "one_source": 1,
+    "of": 13
    }
   ],
   "unsettled": []
@@ -3493,8 +3621,13 @@
   "partial": [
    {
     "entry": "information_centrality",
-    "one_source": 5,
-    "of": 37
+    "one_source": 6,
+    "of": 41
+   },
+   {
+    "entry": "information_centrality_weighted",
+    "one_source": 1,
+    "of": 13
    }
   ],
   "unsettled": []
@@ -3704,12 +3837,12 @@
    {
     "entry": "k_plexes_2",
     "one_source": 24,
-    "of": 33
+    "of": 37
    },
    {
     "entry": "k_plexes_3_min5",
     "one_source": 21,
-    "of": 30
+    "of": 34
    }
   ],
   "unsettled": []
@@ -3729,13 +3862,7 @@
   "established_entries": 6,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "katz_weighted",
-    "one_source": 1,
-    "of": 11
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -3811,13 +3938,13 @@
   "partial": [
    {
     "entry": "kpp_distance_fragmentation_single",
-    "one_source": 18,
-    "of": 37
+    "one_source": 19,
+    "of": 41
    },
    {
     "entry": "kpp_distance_fragmentation_single_weighted",
-    "one_source": 3,
-    "of": 9
+    "one_source": 4,
+    "of": 12
    }
   ],
   "unsettled": []
@@ -3832,17 +3959,12 @@
    {
     "entry": "kpp_distance_reach_single",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "kpp_distance_reach_single_in",
     "one_source": 1,
-    "of": 16
-   },
-   {
-    "entry": "kpp_distance_reach_single_weighted",
-    "one_source": 1,
-    "of": 10
+    "of": 17
    }
   ],
   "unsettled": []
@@ -3898,8 +4020,8 @@
   "partial": [
    {
     "entry": "label_prop_semisync",
-    "one_source": 3,
-    "of": 7
+    "one_source": 4,
+    "of": 8
    }
   ],
   "unsettled": []
@@ -3935,7 +4057,23 @@
   "established_entries": 3,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "latapy_clustering_dot",
+    "one_source": 2,
+    "of": 9
+   },
+   {
+    "entry": "latapy_clustering_max",
+    "one_source": 2,
+    "of": 9
+   },
+   {
+    "entry": "latapy_clustering_min",
+    "one_source": 2,
+    "of": 9
+   }
+  ],
   "unsettled": []
  },
  {
@@ -3947,23 +4085,23 @@
   "partial": [
    {
     "entry": "latent_loglik_case_control_all",
-    "one_source": 5,
-    "of": 37
+    "one_source": 3,
+    "of": 41
    },
    {
     "entry": "latent_loglik_d1",
-    "one_source": 4,
-    "of": 37
+    "one_source": 2,
+    "of": 41
    },
    {
     "entry": "latent_loglik_d2",
-    "one_source": 6,
-    "of": 37
+    "one_source": 4,
+    "of": 41
    },
    {
     "entry": "latent_loglik_d3",
-    "one_source": 8,
-    "of": 37
+    "one_source": 5,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -3977,8 +4115,8 @@
   "partial": [
    {
     "entry": "latent_move_delta_d2",
-    "one_source": 5,
-    "of": 37
+    "one_source": 3,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -4043,13 +4181,13 @@
   "partial": [
    {
     "entry": "leading_eigen",
-    "one_source": 3,
-    "of": 21
+    "one_source": 1,
+    "of": 24
    },
    {
     "entry": "leading_eigen_weighted",
     "one_source": 3,
-    "of": 7
+    "of": 9
    }
   ],
   "unsettled": []
@@ -4070,8 +4208,18 @@
   "partial": [
    {
     "entry": "leiden_cpm",
-    "one_source": 1,
-    "of": 7
+    "one_source": 4,
+    "of": 10
+   },
+   {
+    "entry": "leiden_modularity",
+    "one_source": 3,
+    "of": 11
+   },
+   {
+    "entry": "leiden_modularity_weighted",
+    "one_source": 2,
+    "of": 3
    }
   ],
   "unsettled": []
@@ -4100,7 +4248,18 @@
   "established_entries": 22,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "lp_jaccard_all",
+    "one_source": 3,
+    "of": 41
+   },
+   {
+    "entry": "lp_jaccard_non_edges",
+    "one_source": 3,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -4139,13 +4298,13 @@
   "partial": [
    {
     "entry": "dag_longest_path",
-    "one_source": 23,
-    "of": 37
+    "one_source": 26,
+    "of": 41
    },
    {
     "entry": "dag_longest_path_weighted",
-    "one_source": 2,
-    "of": 12
+    "one_source": 3,
+    "of": 15
    }
   ],
   "unsettled": []
@@ -4160,12 +4319,12 @@
    {
     "entry": "louvain_modularity",
     "one_source": 1,
-    "of": 5
+    "of": 7
    },
    {
     "entry": "louvain_modularity_resolution",
     "one_source": 1,
-    "of": 8
+    "of": 11
    }
   ],
   "unsettled": []
@@ -4197,12 +4356,12 @@
    {
     "entry": "lr_qap",
     "one_source": 1,
-    "of": 31
+    "of": 35
    },
    {
     "entry": "lr_qap_p",
     "one_source": 1,
-    "of": 31
+    "of": 35
    }
   ],
   "unsettled": []
@@ -4233,16 +4392,9 @@
  {
   "measure": "matrix_operators",
   "state": "established",
-  "established_entries": 13,
+  "established_entries": 15,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "gmx_non_backtracking",
-     "gmx_non_backtracking_ones"
-    ]
-   },
    {
     "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
     "entries": [
@@ -4252,19 +4404,29 @@
   ],
   "partial": [
    {
+    "entry": "gmx_adjacency",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "gmx_adjacency_weighted",
+    "one_source": 1,
+    "of": 15
+   },
+   {
     "entry": "gmx_incidence",
-    "one_source": 4,
-    "of": 37
+    "one_source": 5,
+    "of": 41
    },
    {
     "entry": "gmx_signless",
-    "one_source": 4,
-    "of": 37
+    "one_source": 5,
+    "of": 41
    },
    {
     "entry": "gmx_signless_weighted",
-    "one_source": 2,
-    "of": 12
+    "one_source": 3,
+    "of": 15
    }
   ],
   "unsettled": []
@@ -4297,7 +4459,7 @@
    {
     "entry": "flow_max_flow_min_cost",
     "one_source": 1,
-    "of": 15
+    "of": 16
    }
   ],
   "unsettled": []
@@ -4320,8 +4482,8 @@
   "partial": [
    {
     "entry": "max_weight_clique_nodes",
-    "one_source": 13,
-    "of": 15
+    "one_source": 16,
+    "of": 18
    }
   ],
   "unsettled": []
@@ -4345,7 +4507,7 @@
    {
     "entry": "maximal_extendability",
     "one_source": 1,
-    "of": 7
+    "of": 9
    }
   ],
   "unsettled": []
@@ -4369,12 +4531,12 @@
    {
     "entry": "mean_distance_weighted",
     "one_source": 1,
-    "of": 11
+    "of": 14
    },
    {
     "entry": "mean_distance_weighted_strength",
     "one_source": 1,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -4388,8 +4550,8 @@
   "partial": [
    {
     "entry": "cyc_min_basis_check",
-    "one_source": 2,
-    "of": 21
+    "one_source": 4,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -4403,8 +4565,13 @@
   "partial": [
    {
     "entry": "cyc_min_basis_weights",
-    "one_source": 1,
-    "of": 20
+    "one_source": 3,
+    "of": 23
+   },
+   {
+    "entry": "cyc_min_basis_weights_weighted",
+    "one_source": 2,
+    "of": 8
    }
   ],
   "unsettled": []
@@ -4529,9 +4696,29 @@
   "open": [],
   "partial": [
    {
+    "entry": "network_autocorrelation_covariance",
+    "one_source": 13,
+    "of": 41
+   },
+   {
+    "entry": "network_autocorrelation_geary",
+    "one_source": 13,
+    "of": 41
+   },
+   {
     "entry": "network_autocorrelation_geary_exact",
     "one_source": 1,
     "of": 8
+   },
+   {
+    "entry": "network_autocorrelation_geary_total",
+    "one_source": 7,
+    "of": 17
+   },
+   {
+    "entry": "network_autocorrelation_moran",
+    "one_source": 13,
+    "of": 41
    },
    {
     "entry": "network_autocorrelation_moran_exact",
@@ -4539,14 +4726,19 @@
     "of": 8
    },
    {
+    "entry": "network_autocorrelation_moran_in",
+    "one_source": 8,
+    "of": 17
+   },
+   {
     "entry": "network_error_model",
-    "one_source": 5,
-    "of": 34
+    "one_source": 8,
+    "of": 38
    },
    {
     "entry": "network_lag_model",
     "one_source": 4,
-    "of": 34
+    "of": 38
    }
   ],
   "unsettled": []
@@ -4593,13 +4785,7 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nx_eppstein",
-    "one_source": 1,
-    "of": 2
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -4686,12 +4872,12 @@
    {
     "entry": "nxo_harmonic_function",
     "one_source": 3,
-    "of": 21
+    "of": 24
    },
    {
     "entry": "nxo_local_global_weighted",
     "one_source": 4,
-    "of": 6
+    "of": 8
    }
   ],
   "unsettled": []
@@ -4727,14 +4913,19 @@
   ],
   "partial": [
    {
+    "entry": "nxo_prominent_group_members",
+    "one_source": 7,
+    "of": 25
+   },
+   {
     "entry": "nxo_prominent_value",
-    "one_source": 2,
-    "of": 26
+    "one_source": 10,
+    "of": 39
    },
    {
     "entry": "nxo_prominent_value_options",
-    "one_source": 4,
-    "of": 8
+    "one_source": 5,
+    "of": 9
    }
   ],
   "unsettled": []
@@ -4774,12 +4965,12 @@
    {
     "entry": "nxp_eigenvector",
     "one_source": 8,
-    "of": 34
+    "of": 35
    },
    {
     "entry": "nxp_eigenvector_weighted_capped",
-    "one_source": 7,
-    "of": 10
+    "one_source": 10,
+    "of": 13
    }
   ],
   "unsettled": []
@@ -4802,13 +4993,13 @@
   "partial": [
    {
     "entry": "nxp_hits",
-    "one_source": 12,
-    "of": 35
+    "one_source": 2,
+    "of": 28
    },
    {
     "entry": "nxp_hits_raw_weighted",
     "one_source": 3,
-    "of": 9
+    "of": 11
    }
   ],
   "unsettled": []
@@ -4822,8 +5013,13 @@
   "partial": [
    {
     "entry": "nxp_katz",
+    "one_source": 6,
+    "of": 38
+   },
+   {
+    "entry": "nxp_katz_weighted_raw",
     "one_source": 3,
-    "of": 34
+    "of": 10
    }
   ],
   "unsettled": []
@@ -4846,8 +5042,8 @@
   "partial": [
    {
     "entry": "nxs_cd_index_delta3_weighted",
-    "one_source": 15,
-    "of": 16
+    "one_source": 16,
+    "of": 17
    }
   ],
   "unsettled": []
@@ -4887,12 +5083,12 @@
    {
     "entry": "nxs_contracted_loops_input",
     "one_source": 28,
-    "of": 36
+    "of": 40
    },
    {
     "entry": "nxs_contracted_noloops_input",
     "one_source": 28,
-    "of": 36
+    "of": 40
    }
   ],
   "unsettled": []
@@ -4979,13 +5175,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "nxs_from_prufer",
-    "one_source": 1,
-    "of": 35
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -5002,13 +5192,7 @@
     ]
    }
   ],
-  "partial": [
-   {
-    "entry": "nxs_fw_tree_dist",
-    "one_source": 1,
-    "of": 36
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -5209,8 +5393,8 @@
   "partial": [
    {
     "entry": "ord_astar",
-    "one_source": 15,
-    "of": 32
+    "one_source": 16,
+    "of": 34
    }
   ],
   "unsettled": []
@@ -5224,8 +5408,8 @@
   "partial": [
    {
     "entry": "ord_bellman_ford",
-    "one_source": 10,
-    "of": 36
+    "one_source": 13,
+    "of": 40
    }
   ],
   "unsettled": []
@@ -5240,7 +5424,7 @@
    {
     "entry": "ord_bidir_bfs",
     "one_source": 18,
-    "of": 33
+    "of": 35
    }
   ],
   "unsettled": []
@@ -5254,8 +5438,8 @@
   "partial": [
    {
     "entry": "ord_bidir_dijkstra",
-    "one_source": 18,
-    "of": 36
+    "one_source": 16,
+    "of": 40
    }
   ],
   "unsettled": []
@@ -5263,22 +5447,19 @@
  {
   "measure": "ord_dijkstra",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 4,
   "waits": false,
-  "open": [
-   {
-    "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-    "entries": [
-     "ord_dijkstra_unit",
-     "ord_dijkstra_weighted"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "ord_dijkstra_preds",
-    "one_source": 7,
-    "of": 36
+    "one_source": 8,
+    "of": 40
+   },
+   {
+    "entry": "ord_dijkstra_weighted",
+    "one_source": 8,
+    "of": 40
    }
   ],
   "unsettled": []
@@ -5294,17 +5475,10 @@
  },
  {
   "measure": "panther",
-  "state": "one_source",
-  "established_entries": 0,
-  "waits": true,
-  "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "panther"
-    ]
-   }
-  ],
+  "state": "established",
+  "established_entries": 1,
+  "waits": false,
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -5327,7 +5501,7 @@
    {
     "entry": "paths_all_shortest_weighted",
     "one_source": 1,
-    "of": 10
+    "of": 13
    }
   ],
   "unsettled": []
@@ -5342,7 +5516,7 @@
    {
     "entry": "paths_count_weighted",
     "one_source": 1,
-    "of": 10
+    "of": 13
    }
   ],
   "unsettled": []
@@ -5418,7 +5592,7 @@
    {
     "entry": "paths_predecessors_weighted",
     "one_source": 2,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -5442,7 +5616,7 @@
    {
     "entry": "paths_sssp_cutoff_weighted",
     "one_source": 1,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -5474,18 +5648,18 @@
   "partial": [
    {
     "entry": "pn_centrality",
-    "one_source": 13,
-    "of": 36
+    "one_source": 14,
+    "of": 40
    },
    {
     "entry": "pn_centrality_signed",
-    "one_source": 13,
-    "of": 36
+    "one_source": 14,
+    "of": 40
    },
    {
     "entry": "pn_centrality_signed_in",
-    "one_source": 13,
-    "of": 16
+    "one_source": 14,
+    "of": 17
    }
   ],
   "unsettled": [
@@ -5514,8 +5688,8 @@
   "partial": [
    {
     "entry": "gt_plfit_xmin",
-    "one_source": 4,
-    "of": 29
+    "one_source": 5,
+    "of": 33
    }
   ],
   "unsettled": []
@@ -5594,16 +5768,9 @@
  {
   "measure": "random_spanning_tree",
   "state": "established",
-  "established_entries": 6,
+  "established_entries": 8,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "rst_pair_freq_nx",
-     "rst_pair_freq_nx_weighted"
-    ]
-   },
    {
     "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
     "entries": [
@@ -5621,23 +5788,33 @@
   "partial": [
    {
     "entry": "rst_edge_freq",
-    "one_source": 17,
-    "of": 18
+    "one_source": 19,
+    "of": 20
    },
    {
     "entry": "rst_edge_freq_nx",
-    "one_source": 14,
-    "of": 18
+    "one_source": 16,
+    "of": 20
    },
    {
     "entry": "rst_edge_freq_nx_weighted",
-    "one_source": 5,
-    "of": 6
+    "one_source": 6,
+    "of": 7
    },
    {
     "entry": "rst_pair_freq",
-    "one_source": 17,
-    "of": 18
+    "one_source": 19,
+    "of": 20
+   },
+   {
+    "entry": "rst_pair_freq_nx",
+    "one_source": 18,
+    "of": 20
+   },
+   {
+    "entry": "rst_pair_freq_nx_weighted",
+    "one_source": 6,
+    "of": 7
    }
   ],
   "unsettled": []
@@ -5666,7 +5843,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
     "entries": [
      "rws_nodes_weighted"
     ]
@@ -5676,7 +5853,7 @@
    {
     "entry": "rws_nodes",
     "one_source": 23,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -5684,19 +5861,26 @@
  {
   "measure": "reach",
   "state": "established",
-  "established_entries": 7,
+  "established_entries": 6,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "entries": [
+     "reach_2_normalized"
+    ]
+   }
+  ],
   "partial": [
    {
     "entry": "reach_weighted",
     "one_source": 1,
-    "of": 11
+    "of": 14
    },
    {
     "entry": "reach_weighted_strength",
     "one_source": 1,
-    "of": 11
+    "of": 14
    }
   ],
   "unsettled": []
@@ -5720,7 +5904,7 @@
    {
     "entry": "reciprocity_correlation",
     "one_source": 3,
-    "of": 16
+    "of": 17
    }
   ],
   "unsettled": []
@@ -5743,8 +5927,8 @@
   "partial": [
    {
     "entry": "regular_equivalence_weighted",
-    "one_source": 11,
-    "of": 12
+    "one_source": 14,
+    "of": 15
    }
   ],
   "unsettled": []
@@ -5759,32 +5943,32 @@
    {
     "entry": "rem_fit_activity",
     "one_source": 4,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_fit_basic",
     "one_source": 4,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_fit_closure",
     "one_source": 4,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_fit_decay",
     "one_source": 2,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_fit_ties",
     "one_source": 4,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_fit_window",
     "one_source": 3,
-    "of": 35
+    "of": 39
    }
   ],
   "unsettled": []
@@ -5798,48 +5982,48 @@
   "partial": [
    {
     "entry": "rem_cyclic_product",
-    "one_source": 33,
-    "of": 35
+    "one_source": 37,
+    "of": 39
    },
    {
     "entry": "rem_inertia_type1",
     "one_source": 1,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_recency_dyad_ties",
-    "one_source": 34,
-    "of": 35
+    "one_source": 38,
+    "of": 39
    },
    {
     "entry": "rem_shared_in_binary_decay",
     "one_source": 2,
-    "of": 35
+    "of": 39
    },
    {
     "entry": "rem_shared_in_product",
-    "one_source": 33,
-    "of": 35
+    "one_source": 37,
+    "of": 39
    },
    {
     "entry": "rem_shared_out_product",
-    "one_source": 33,
-    "of": 35
+    "one_source": 37,
+    "of": 39
    },
    {
     "entry": "rem_transitive_product",
-    "one_source": 33,
-    "of": 35
+    "one_source": 37,
+    "of": 39
    },
    {
     "entry": "rem_transitive_product_decay",
-    "one_source": 33,
-    "of": 35
+    "one_source": 37,
+    "of": 39
    },
    {
     "entry": "rem_transitive_type1",
     "one_source": 1,
-    "of": 35
+    "of": 39
    }
   ],
   "unsettled": []
@@ -5853,8 +6037,8 @@
   "partial": [
    {
     "entry": "rich_club_normalized",
-    "one_source": 2,
-    "of": 8
+    "one_source": 3,
+    "of": 11
    }
   ],
   "unsettled": []
@@ -5865,7 +6049,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "robins_alexander",
+    "one_source": 3,
+    "of": 24
+   }
+  ],
   "unsettled": []
  },
  {
@@ -5877,13 +6067,13 @@
   "partial": [
    {
     "entry": "rst_edge_freq_nx",
-    "one_source": 14,
-    "of": 18
+    "one_source": 16,
+    "of": 20
    },
    {
     "entry": "rst_edge_freq_nx_weighted",
-    "one_source": 5,
-    "of": 6
+    "one_source": 6,
+    "of": 7
    }
   ],
   "unsettled": []
@@ -5898,7 +6088,7 @@
    {
     "entry": "saom_sim_reciprocity",
     "one_source": 1,
-    "of": 16
+    "of": 17
    }
   ],
   "unsettled": []
@@ -5995,13 +6185,7 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "simrank_weighted",
-    "one_source": 1,
-    "of": 11
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6013,13 +6197,13 @@
   "partial": [
    {
     "entry": "small_world_omega",
-    "one_source": 5,
-    "of": 6
+    "one_source": 7,
+    "of": 8
    },
    {
     "entry": "small_world_sigma",
     "one_source": 2,
-    "of": 7
+    "of": 9
    }
   ],
   "unsettled": []
@@ -6077,8 +6261,8 @@
   "partial": [
    {
     "entry": "spinglass_quality",
-    "one_source": 15,
-    "of": 17
+    "one_source": 17,
+    "of": 19
    }
   ],
   "unsettled": []
@@ -6089,7 +6273,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "square_clustering",
+    "one_source": 1,
+    "of": 24
+   }
+  ],
   "unsettled": []
  },
  {
@@ -6098,13 +6288,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "st_asteroidal",
-    "one_source": 1,
-    "of": 6
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6125,8 +6309,8 @@
   "partial": [
    {
     "entry": "st_cds",
-    "one_source": 15,
-    "of": 18
+    "one_source": 17,
+    "of": 20
    }
   ],
   "unsettled": []
@@ -6155,13 +6339,7 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "st_coloring",
-    "one_source": 4,
-    "of": 6
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6173,13 +6351,13 @@
   "partial": [
    {
     "entry": "pl_kuratowski_nx",
-    "one_source": 35,
-    "of": 37
+    "one_source": 39,
+    "of": 41
    },
    {
     "entry": "st_counterexample",
-    "one_source": 35,
-    "of": 37
+    "one_source": 39,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6217,18 +6395,7 @@
   "established_entries": 5,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "pl_embedding",
-    "one_source": 3,
-    "of": 31
-   },
-   {
-    "entry": "st_embedding",
-    "one_source": 3,
-    "of": 31
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6249,8 +6416,8 @@
   "partial": [
    {
     "entry": "st_fill",
-    "one_source": 19,
-    "of": 21
+    "one_source": 22,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -6258,7 +6425,7 @@
  {
   "measure": "st_hampath",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
   "open": [],
   "partial": [],
@@ -6292,7 +6459,7 @@
    {
     "entry": "st_kfactor",
     "one_source": 1,
-    "of": 36
+    "of": 40
    }
   ],
   "unsettled": []
@@ -6300,16 +6467,10 @@
  {
   "measure": "st_kfactor_edges",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "st_kfactor_edges",
-    "one_source": 5,
-    "of": 25
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6321,8 +6482,8 @@
   "partial": [
    {
     "entry": "st_kl",
-    "one_source": 26,
-    "of": 37
+    "one_source": 29,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6348,7 +6509,7 @@
  {
   "measure": "st_mwm_pairs",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
   "open": [],
   "partial": [],
@@ -6418,7 +6579,7 @@
    {
     "entry": "st_triads",
     "one_source": 2,
-    "of": 16
+    "of": 17
    }
   ],
   "unsettled": []
@@ -6426,9 +6587,16 @@
  {
   "measure": "st_tsp",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "st_tsp"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6450,19 +6618,9 @@
   ],
   "partial": [
    {
-    "entry": "steiner_kou",
-    "one_source": 8,
-    "of": 17
-   },
-   {
-    "entry": "steiner_kou_weighted",
-    "one_source": 2,
-    "of": 6
-   },
-   {
     "entry": "steiner_mehlhorn",
-    "one_source": 11,
-    "of": 17
+    "one_source": 12,
+    "of": 18
    },
    {
     "entry": "steiner_mehlhorn_weighted",
@@ -6496,13 +6654,7 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "structural_equivalence_correlation",
-    "one_source": 26,
-    "of": 37
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6523,8 +6675,13 @@
   "partial": [
    {
     "entry": "swap_directed",
+    "one_source": 4,
+    "of": 17
+   },
+   {
+    "entry": "swap_double",
     "one_source": 2,
-    "of": 16
+    "of": 24
    }
   ],
   "unsettled": []
@@ -6538,18 +6695,18 @@
   "partial": [
    {
     "entry": "dichotomize_density",
-    "one_source": 6,
-    "of": 37
+    "one_source": 8,
+    "of": 41
    },
    {
     "entry": "symmetrize_max",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "symmetrize_min",
     "one_source": 1,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6573,12 +6730,12 @@
    {
     "entry": "temporal_aggregate",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_aggregate_window",
     "one_source": 30,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6593,7 +6750,7 @@
    {
     "entry": "temporal_average_distance",
     "one_source": 32,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6608,17 +6765,17 @@
    {
     "entry": "temporal_burstiness_nodes",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_burstiness_nodes_out",
-    "one_source": 13,
-    "of": 16
+    "one_source": 14,
+    "of": 17
    },
    {
     "entry": "temporal_burstiness_pairs",
     "one_source": 30,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6633,17 +6790,17 @@
    {
     "entry": "temporal_closeness",
     "one_source": 32,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_closeness_max_wait",
     "one_source": 32,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_closeness_pan_saramaki",
     "one_source": 32,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6658,7 +6815,7 @@
    {
     "entry": "temporal_inter_event_nodes",
     "one_source": 30,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6673,72 +6830,72 @@
    {
     "entry": "temporal_earliest_arrival_duration",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_earliest_arrival_max_wait",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_fastest",
-    "one_source": 36,
-    "of": 37
+    "one_source": 40,
+    "of": 41
    },
    {
     "entry": "temporal_fastest_duration_strict",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_fastest_in",
-    "one_source": 36,
-    "of": 37
+    "one_source": 40,
+    "of": 41
    },
    {
     "entry": "temporal_fastest_max_wait",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_latest_departure",
-    "one_source": 36,
-    "of": 37
+    "one_source": 40,
+    "of": 41
    },
    {
     "entry": "temporal_latest_departure_duration_strict",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_latest_departure_max_wait",
     "one_source": 30,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_latest_departure_out",
-    "one_source": 36,
-    "of": 37
+    "one_source": 40,
+    "of": 41
    },
    {
     "entry": "temporal_shortest",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_shortest_in",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_shortest_max_wait",
     "one_source": 2,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "temporal_shortest_window",
     "one_source": 2,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6753,7 +6910,7 @@
    {
     "entry": "temporal_reach_out_max_wait",
     "one_source": 2,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6889,8 +7046,8 @@
   "partial": [
    {
     "entry": "trav_edge_dfs",
-    "one_source": 21,
-    "of": 37
+    "one_source": 24,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6951,7 +7108,13 @@
     ]
    }
   ],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "gt_tsp_christofides_tour",
+    "one_source": 1,
+    "of": 2
+   }
+  ],
   "unsettled": []
  },
  {
@@ -7018,17 +7181,17 @@
    {
     "entry": "ord_degeneracy_order",
     "one_source": 26,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "ord_mcs_order",
     "one_source": 26,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "ord_mcs_width",
     "one_source": 26,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -7043,12 +7206,12 @@
    {
     "entry": "vf2pp_iso",
     "one_source": 1,
-    "of": 37
+    "of": 41
    },
    {
     "entry": "vf2pp_iso_labels",
     "one_source": 1,
-    "of": 37
+    "of": 41
    }
   ],
   "unsettled": []
@@ -7062,23 +7225,33 @@
   "partial": [
    {
     "entry": "voronoi_all_radius1",
-    "one_source": 9,
-    "of": 13
+    "one_source": 10,
+    "of": 14
+   },
+   {
+    "entry": "voronoi_membership",
+    "one_source": 1,
+    "of": 7
    },
    {
     "entry": "voronoi_membership_all",
+    "one_source": 2,
+    "of": 3
+   },
+   {
+    "entry": "voronoi_modularity",
     "one_source": 1,
-    "of": 2
+    "of": 7
    },
    {
     "entry": "voronoi_radius1",
-    "one_source": 5,
-    "of": 24
+    "one_source": 8,
+    "of": 28
    },
    {
     "entry": "voronoi_weighted",
-    "one_source": 1,
-    "of": 2
+    "one_source": 2,
+    "of": 3
    }
   ],
   "unsettled": []
@@ -7101,28 +7274,33 @@
   "partial": [
    {
     "entry": "walktrap",
-    "one_source": 3,
-    "of": 21
+    "one_source": 4,
+    "of": 24
    },
    {
     "entry": "walktrap_cut2",
-    "one_source": 8,
-    "of": 20
+    "one_source": 9,
+    "of": 23
    },
    {
     "entry": "walktrap_membership",
-    "one_source": 4,
-    "of": 21
+    "one_source": 5,
+    "of": 24
    },
    {
     "entry": "walktrap_merges",
-    "one_source": 15,
-    "of": 21
+    "one_source": 18,
+    "of": 24
    },
    {
     "entry": "walktrap_steps2",
-    "one_source": 4,
-    "of": 21
+    "one_source": 5,
+    "of": 24
+   },
+   {
+    "entry": "walktrap_weighted",
+    "one_source": 1,
+    "of": 8
    }
   ],
   "unsettled": []

@@ -187,6 +187,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as agr  # noqa: E402
+import entries  # noqa: E402
 import golden_audit  # noqa: E402
 import refpack  # noqa: E402
 from runner import cells  # noqa: E402
@@ -467,7 +468,7 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
     of that area with a definition oracle, and is not also [[shared]]. A table marked `reading = true`
     holds no measure: its entries take no side of another lineage, and where each names its own tool
     (`alone`, set by readings_tables) no side but the definition's; an entry that evaluates a reading
-    (params.fn) outside such a table fails. every_area False (a
+    (params.fn), or whose text says that its rule was fitted to a tool's output (entries.fitted), outside such a table fails. every_area False (a
     harness other than the repository's own, as the tests build): a table of an area the
     manifest does not hold is passed over."""
     problems = []
@@ -478,6 +479,9 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
         if (s.get("params") or {}).get("fn") == "reading" and e not in marked:
             problems.append(f"agreement/lineage.toml: {e} computes a tool's reading and is in no [[restated]] table "
                             f"with reading = true: it would count as a source")
+        elif e not in marked and entries.fitted(s):
+            problems.append(f"agreement/lineage.toml: the rule of {e} is fitted to a tool's output and {e} is in no "
+                            f"[[restated]] table with reading = true: the tool would confirm itself")
     for i, r in enumerate(lin.get("restated", [])):
         where = f"agreement/lineage.toml: [[restated]] {i + 1} ({r.get('area', 'no area')})"
         if not every_area and r.get("area") not in known:

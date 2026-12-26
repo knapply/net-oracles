@@ -39,7 +39,7 @@
 #   gb_quotient_internal edges inside each block of the partition by
 #                        node mod 3 (blocks in order)
 #   gb_isolates          isolated nodes in order
-#   gb_walks             walks of length 2, row-major (n <= 40; NA beyond)
+#   gb_walks             walks of length 2, row-major
 #   gb_chain_count       number of chains of a chain decomposition
 #   gb_broadcast_time    broadcast time of a tree; NA if not a tree
 #   gb_moral_edges       edges of the moral graph (distinct pairs)

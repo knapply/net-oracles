@@ -80,7 +80,8 @@ undefined by the manifest), documented (a waived difference), waived_match (a ce
 waives that matched when pinned), bounded (a ge/le row whose other side a theorem bounds,
 runner/catalog/bounds_proven.tsv: the value lies in a proven interval; every other one-sided row is
 "not judged" on its open side), cannot_tell (a match on a row whose tolerance exceeds its
-reference's spread: a constant matches it too, judge.cannot_tell), own_tested, own_unlisted and
+reference's spread: a constant matches it too, judge.cannot_tell), cannot_fail (a match on a row whose
+waiver accepts every answer), own_tested, own_unlisted and
 own_untested (a row the candidate's own expect/documented.toml waives: with a `reading` that holds and that
 the manifest knows for the measure, listed_reading; with one that holds and that nobody else documents; or on
 its author's word alone, load_declared), and the failing outcomes (drift, unpinned, stale_waiver,
@@ -478,7 +479,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             continue
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
     golden_cache, vectors = read.setdefault("goldens", {}), read.setdefault("vectors", {})
-    sampling = load_sampling()
+    sampling, totals = load_sampling(), load_totals()
     sampled, whole = set(getattr(cand, "randomized_entries", {}) or {}), None
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
@@ -626,7 +627,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "has_golden": raw is not None, "pin_id": rid,
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
-                               "sampled_reference": sampling_of(sampling, gvar, src),
+                               "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
                                "subspace": None if decl != "subspace" else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
@@ -1571,6 +1572,8 @@ def row_raw(meta, ours, ref, tol):
     if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):
         # a match of a vector with no variation against a reference with variation is no match
         why = judgemod.flat_against_varied(ours, lo, hi, reference_noise(meta.get("sampled_reference"), ref), tol)
+        if not why and meta.get("total") and meta.get("summary") is None:
+            why = other_total(ours, ref)
         if why:
             return Outcome.mismatch_value, why
     return out
@@ -1593,6 +1596,24 @@ def load_sampling(path=SAMPLING_CATALOG):
             for src, n in block["references"].items():
                 out[(e, src)] = {"draws": int(block["draws"]), "reference": int(n), "z": float(t["z"])}
     return out
+
+
+def load_totals(path=SAMPLING_CATALOG):
+    """The entries whose shares have one sum, the same for every estimate and for the exact value."""
+    with open(path, "rb") as f:
+        return {e for block in tomllib.load(f)["total"] for e in block["entries"]}
+
+
+TOTAL_WITHIN = 1e-9
+
+
+def other_total(ours, ref):
+    """Why the shares of an entry of load_totals are no estimate, or "": their sum is not the reference's."""
+    a, b = math.fsum(ours), math.fsum(ref)
+    if abs(a - b) <= TOTAL_WITHIN * max(1.0, abs(b)):
+        return ""
+    return (f"the {len(ours)} shares sum to {a!r} and the reference's to {b!r}: each value is within the sampling "
+            "tolerance, and every estimate from draws has the sum exactly")
 
 
 def sampling_of(catalog, entry, source):
@@ -1855,13 +1876,17 @@ BOUNDED = "bounded"
 # them lie within the row's tolerance of one number (judge.cannot_tell). The mean of the reference
 # with any jitter, and the reference reversed, match such a row as well as the reference does
 CANNOT_TELL = "cannot_tell"
+# a match on a waived row where no answer at all could have failed: its tag waives any difference, and the
+# block states no form, or none that a wrong answer breaks here (cannot_fail). A value that differs there is
+# documented or not judged, so the one that agrees was not put to a test either
+CANNOT_FAIL = "cannot_fail"
 # a row the candidate's own expect/documented.toml waives: with a `reading` the value fits (tested on
 # every run), without one the row is held by its pin on its author's word alone
 OWN_TESTED = "own_tested"
 OWN_UNLISTED = "own_unlisted"              # the reading holds, and the manifest knows no such convention of the measure
 OWN_UNTESTED = "own_untested"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
-                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED)
+                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED)
 
 
 def bound_class(meta, ref=None):
@@ -1959,6 +1984,29 @@ def documented_fit(meta, ours, ref, tol):
     return None, f"{NOT_READ}: {why if not fits else 'the form reads the tool alone'} ({say})"
 
 
+def wrong_answers(ref):
+    """Vectors of the reference's length that are wrong for nearly every measure: all zero, all NaN, a different
+    number at every index, and the reference scaled and moved up and down."""
+    n = len(ref)
+    base = [v if math.isfinite(v) else 1.0 for v in ref]
+    return ([0.0] * n, [math.nan] * n, [i + 0.375 for i in range(n)], [7.25 + 1.5 * v for v in base],
+            [-7.25 - 1.5 * v for v in base])
+
+
+def cannot_fail(meta, ref, tol):
+    """Whether a waived row accepts every wrong answer (wrong_answers): none of those that differ from the
+    reference breaks what the block states (documented_fit). Asked of the rule itself, so a block that gains
+    or loses a form moves its rows without a list to keep. Where another side holds the cell's established value,
+    a wrong answer fails for that; a bound is no value, and an answer on its open side passes it."""
+    if meta.get("established") is not None and not meta.get("only_bounds"):
+        return False
+    meta = dict(meta, established=None)
+    for w in wrong_answers(ref):
+        if row_raw(meta, w, ref, tol)[0] != Outcome.match and documented_fit(meta, w, ref, tol)[0] is False:
+            return False
+    return True
+
+
 def settle(meta, ours, ref, tol, pin, reason):
     """(outcome, detail, class) of one row from the candidate's and the reference's vectors. A row
     that needs a pin (needs_pin) is held to `pin` ({relation, values} or None); `reason` is the
@@ -2018,8 +2066,13 @@ def settle(meta, ours, ref, tol, pin, reason):
                     # a differs_on / pending_on cell of the pinned net-oracles manifest that matched when
                     # it was pinned: reported for the manifest's owner, held by its pin meanwhile
                     return Outcome.match, "the manifest waives this cell, but it matches (pinned)", "waived_match"
-                return Outcome.match, "", "vacuous" if rel == "vacuous" else (
-                    bound_class(meta, ref) if special in ("ge", "le") else "partial" if special == "partial" else "match")
+                if rel == "vacuous" or special in ("ge", "le", "partial"):
+                    return Outcome.match, "", "vacuous" if rel == "vacuous" else (
+                        "partial" if special == "partial" else bound_class(meta, ref))
+                if cannot_fail(meta, ref, tol):
+                    return Outcome.match, ("matches where the manifest waives any difference: no answer within the "
+                                           "cell's bounds could have failed this row"), CANNOT_FAIL
+                return Outcome.match, "", "match"
             if meta["waiver"] == "file":
                 # the candidate's own declaration: tested where it names a reading, and otherwise
                 # its author's word, which is counted apart and never among the rows that passed
@@ -2229,6 +2282,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         if m.get("waiver"):
             m["established"] = None if m["waiver"] == "file" else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
+            m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
             if declmod.property_of(m.get("own_reading") or m.get("expect")):
                 m["graph"] = graph_of(b, m["fixture"])
         key = (m["fixture"], m["entry"], m["oracle"])
@@ -2859,8 +2913,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #   undecided    the runner's own check of the object stopped before it could tell: neither right nor wrong
 #   not_judged   no reference holds the value: declared undefined (the measure or the tool has no
 #                answer, the search was not run, the side belongs to other fixtures), within a bound
-#                with an open side, nothing to compare, size-limited, pending review, or a row that
-#                cannot tell an answer from a constant
+#                with an open side, nothing to compare, size-limited, pending review, a row that
+#                cannot tell an answer from a constant, or one that no answer could fail (cannot_fail)
 #   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
 IN_PART = (MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
@@ -2911,7 +2965,7 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, "pinned", "untested", "property", "direction", "pending", CANNOT_TELL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
+NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, "pinned", "untested", "property", "direction", "pending", CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
 
 

@@ -68,6 +68,7 @@ rw_end:
   tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "e_0 P^4 with P the transition matrix of the arcs (stuck rows absorbing), exact"
     networkx:
       call: "share of the end nodes of nx.generate_random_paths(G, 20000, path_length = 4, source = 0, weight = 'weight', seed = 1)"
@@ -93,6 +94,7 @@ rw_end_weighted:
   tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rw_end with arc weights"
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -119,8 +121,10 @@ rws_visits:
   tolerance: {rel: 0, abs: 0.02}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "personalized PageRank of node 0 with restart probability 0.2 by a dense linear solve (stuck nodes return to node 0)"
     networkx:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14)"
       note: >-
         The function takes no multigraph: the parallel edges of a pair are handed over as one
@@ -133,11 +137,13 @@ rws_visits_weighted:
   tolerance: {rel: 0, abs: 0.02}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rws_visits with arc weights"
       undefined_when: [negative_weights]
       undefined_reason: >-
         A step is drawn in proportion to the weights, and a negative weight is no probability.
     networkx:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14), the weight of a pair the sum of its parallel edges' weights"
       undefined_when: [negative_weights]
       undefined_reason: "negative weights are not transition weights"

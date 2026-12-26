@@ -5,6 +5,7 @@ by hand in the comment. The test fails on the definition as it was before the ch
     python3 -m pytest -q scripts/tests/test_definition_cases.py
 """
 import importlib
+import importlib.util
 import math
 import random
 import sys
@@ -522,6 +523,36 @@ class SampledMeans(unittest.TestCase):
         (bound,) = self.ac.closeness_mean_bound(fx)
         self.assertGreater(bound, 0.5 / 19)
         self.assertEqual(self.ac.closeness_mean_bound(graph(19, [(i, i + 1) for i in range(18)], True)), [])
+
+
+class CurrentFlowLoops(unittest.TestCase):
+    """cx_cfb_subset_nx, what NetworkX returns: the current it lets a loop carry. The networks of the corpus
+    with a loop have parallel edges too, which the function refuses, so the clause is held to it here."""
+
+    def test_a_loop_in_a_path_by_hand(self):
+        # Path 0-1-2-3, sources 0 and 2, targets 0 and 3: the pairs 0-3, 2-0 and 2-3. An end of a pair has half its
+        # current, a node between the ends all of it: 1, 2, 2, 1. Over (n - 1)(n - 2) = 6, less 1 / (n - 2) = 1/2:
+        # -1/3, -1/6, -1/6, -1/3. A loop at 1 adds what an edge from 1 to the grounded node 0 would carry: 1 for
+        # 0-3 and for 2-0, nothing for 2-3: 2/6.
+        path = [(0, 1), (1, 2), (2, 3)]
+        for edges, at_1 in ((path, -1 / 6), (path + [(1, 1)], 1 / 6)):
+            close(self, cell("centrality_extra_definition_oracle", "cx_cfb_subset_nx", graph(4, edges)),
+                  [-1 / 3, at_1, -1 / 6, -1 / 3])
+
+    @unittest.skipUnless(importlib.util.find_spec("networkx"), "networkx is not installed")
+    def test_networkx_gives_the_same_with_loops(self):
+        rng, moved = random.Random(3), 0
+        for _ in range(12):
+            n = rng.randint(4, 10)
+            tree = {(rng.randrange(v), v) for v in range(1, n)}
+            edges = sorted(tree | {tuple(sorted(rng.sample(range(n), 2))) for _ in range(n)})
+            looped = edges + [(v, v) for v in rng.sample(range(n), 2)]
+            rng.shuffle(looped)
+            ours = cell("centrality_extra_definition_oracle", "cx_cfb_subset_nx", graph(n, looped))
+            close(self, ours, cell("centrality_extra_networkx_oracle", "cx_cfb_subset_nx", graph(n, looped)), 1e-10)
+            plain = cell("centrality_extra_definition_oracle", "cx_cfb_subset_nx", graph(n, edges))
+            moved += any(abs(a - b) > 1e-6 for a, b in zip(ours, plain))
+        self.assertGreater(moved, 8)          # the loops change the value: a clause left out would fail
 
 
 class CurrentFlowTies(unittest.TestCase):

@@ -1086,14 +1086,16 @@ cx_cbc:
         graph_tool.centrality.communicability_betweenness(g), g the network without parallel edges
       differs_when: [loops]
       differs_on: [real_small_activsg200]
-      expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.0038, only_on: [real_small_activsg200]}}]
+      expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.019, only_on: [real_small_activsg200]}}]
       reason: >-
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
         says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts
         G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix
         exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409):
-        up to 0.00367 off, 0.0502 for 0.0538 at node 73. No closer form: the numerator is
-        made of that rounding error, so no rule gives the tool's digits.
+        up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another
+        processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no
+        rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the
+        count, and 324 such terms of the 19,701 that a node averages make 0.0164.
 
 cx_resistance:
   non_numbers: [inf]

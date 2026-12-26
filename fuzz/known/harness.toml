@@ -347,8 +347,8 @@ class = "harness"
 group = "H21"
 against = ["definition", "graphtool", "netrankr"]
 when = ["disconnected"]
-# the tolerance of the entry in the largest part; in the others no more than the 1 an isolated node has, and the cause holds
-# each to what a symmetric eigensolver leaves there, from the graph
+# the tolerance of the entry in the largest part; in the others the cause computes the leak from the elements between the
+# parts that the tool gives itself, and leaves the rounding of a small part beside it
 within = {rel = 1.0e-9, abs = 1.0}
 cause = "communicability_leaks"
 # the products of the parts, exactly 0, come out below 0 too, each judged against its own bound

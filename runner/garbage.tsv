@@ -22,7 +22,7 @@ css_consensus_romney_batchelder	undefined	pair, single_node
 cx_bc_all_distinct_weighted	not_computed	real_small_state_migration
 cx_bc_sampled_weighted	not_computed	real_small_state_migration
 cx_bc_subset_nx_weighted	not_computed	real_small_state_migration
-cx_cfb_subset_nx	undefined	cut_node_multi, multi_loops_und, single_node, two_triangles_isolate, twomode_split
+cx_cfb_subset_nx	undefined	cut_node_multi
 cx_dispersion	pinned	complete5_dir, cut_node_multi, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 cx_dispersion_params	pinned	complete5_dir, cut_node_multi, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 cx_dispersion_raw	pinned	complete5_dir, cut_node_multi, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
