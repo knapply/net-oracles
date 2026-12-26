@@ -1758,7 +1758,6 @@ from = "item"
 lets_pass = "more"
 why = "A vector of a repeated eigenvalue stands where the references write NA, because every vector of its space is right. It was called wrong; now it counts as that NA where the repetition is proved in exact arithmetic, the vector lies in the space and it has the entry's scale and sign. A vector off the space still fails, and where the proof does not come through the row is undecided."
 items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 41c0eb40c99e",
   "runner/not_unique.py: BESIDE: does c132da2268f9 -> bd6108eea3b5",
   "runner/verify.py: settle(): does 648da0d77ed4 -> db7ed166df9b",
 ]
@@ -2134,14 +2133,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A pair is allowed what pair_tolerance says, so a side that declares a precision counts with it once: twice the half unit of NetworkX's two decimals had let the value of another group pass, 0.06 for 0.0694; the pairs without a precision keep twice the looser tolerance."
-items = [
-  "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> ee4782f68857",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "The search from a node keeps the arc that a loop of length 0 closes at its own node, as graph-tool's predecessor map does; the filter had hidden a predecessor that the definition and NetworkX list, so the script reports more and nothing is excused."
 items = [
   "harness/oracles/graphtool_search_oracle.py: the file: does aa721b10609c -> 8f5ccb7da97a",
@@ -2216,6 +2207,20 @@ lets_pass = "more"
 why = "Three more functions may be judged by a bound computed from the network: the centralization of the leading eigenvector, global efficiency, and Borgatti's distance fragmentation, for the side that keeps 1 + d. Differences past each bound are planted and fail (fuzz/tests/test_conditioned.py, Centralization, ReciprocalMean and PathSums)."
 items = [
   "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 4c0a2dad5bb3",
+]
+
+[[loosened]]
+from = "item"
+why = "ergm's logistic regression stops at its own convergence bound, 2.03e-7 from the exact maximum on weighted_und, which the entry's wide tolerance hid as long as no side was held to its precision. Its precision states what the tool gives; the definition's stays at 1e-7, and a candidate is judged against the definition."
+items = [
+  "ergm_mcmle_dyadind/ergm: precision rel: none -> 3e-07",
+]
+
+[[loosened]]
+from = "item"
+why = "The command that judges a night is the same but for one word more in what fails it: a pair that passed without a judgement of both values and that fuzz/known/open_pairs.tsv does not name is red beside changed, cases and unknown."
+items = [
+  "fuzz.yml: commands: - python fuzz/triage.py pack --out triage-full.json --summary \"$GITHUB_S... (0c3bc01c47)",
 ]
 
 [[loosened]]
@@ -3337,14 +3342,80 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "ergm's logistic regression stops at its own convergence bound, 2.03e-7 from the exact maximum on weighted_und, which the entry's wide tolerance hid as long as no side was held to its precision. Its precision states what the tool gives; the definition's stays at 1e-7, and a candidate is judged against the definition."
+lets_pass = "fewer"
+why = "The number that NetworkX leaves of 0/0 is computed with its own formula and order and must be that number to 1e-9 of itself, where any number near 0 passed; its vector of another eigenvalue must have length 1, where any shorter one passed; and the distance of the power law is held to half a percent of itself beside 1e-5."
 items = [
-  "ergm_mcmle_dyadind/ergm: precision rel: none -> 3e-07",
+  "fuzz/causes.py: _of_another_eigenvalue(): does d2fcae9ca82a -> 668ffc05129b",
+  "fuzz/causes.py: _residue_over_nothing(): does 4f7927fdac84 -> 86f3edb46f05",
+  "fuzz/causes.py: gap_below_the_degrees(): does 84179aab9935 -> 15919f462e95",
+  "fuzz/causes.py: strength_variance_zero(): does a70429fc31cd -> 66c8be0c7dd1",
 ]
 
 [[loosened]]
 from = "item"
-why = "The command that judges a night is the same but for one word more in what fails it: a pair that passed without a judgement of both values and that fuzz/known/open_pairs.tsv does not name is red beside changed, cases and unknown."
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it."
 items = [
-  "fuzz.yml: commands: - python fuzz/triage.py pack --out triage-full.json --summary \"$GITHUB_S... (0c3bc01c47)",
+  "fuzz/rejudge.py: judge(): does 9bba0d847482 -> a42b0a8ffff7",
+  "fuzz/rejudge.py: outcome(): does 5bf9437ab600 -> 934cb0e313ef",
+  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 02a43e36d3bc",
+  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> e9f7fcb82630",
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> caf12a73e233",
+  "fuzz/triage.py: main(): does 1dd9adb11f28 -> 323de9d8b2c5",
+  "fuzz/triage.py: open_lines(): does 9b1a9e50b895 -> d0e04bfe78f0",
+  "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> c7e006bf2d57",
+  "fuzz/triage.py: pin_problems(): does a19d0fea73f6 -> 940ff9126f6b",
+  "fuzz/triage.py: subspace_pair(): does 988e4dd7f2fe -> 3fed45d11c54",
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> c1a5c18b793b",
+  "scripts/fuzzpack.py: triage_of(): does b389b6a2141a -> fd1c4f8c945d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A definition that nothing else on the graph judges is held to its formula worked out a second time where the runner has it (runner/tool_rules.py AGAIN): the pair passed as unjudged before, and now a value off the formula by more than 1e-12 differs (runner/tests/test_tool_rules.py and fuzz/tests/test_open_pairs.py plant one)."
+items = [
+  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 0d8ec6b9f8de",
+  "fuzz/triage.py: prover(): does 357d506b73dc -> 2245ec62269e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py)."
+items = [
+  "runner/candidate.py: Candidate.__init__(): does 74cad71a5006 -> ea937ebcd9d3",
+  "runner/candidate.py: Candidate.anchor(): does 0b2615fecfc0 -> 98215fa58390",
+  "runner/verify.py: GROUPS: does 911974ae31c3 -> b4fa41ec59f4",
+  "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> ed61cafef7bb",
+  "runner/verify.py: build(): does 752dadb0200e -> bff7745c0554",
+  "runner/verify.py: build_sized(): does dde2d56c430d -> 47c39b3e9c75",
+  "runner/verify.py: cell_states(): does 9dff43777b78 -> 102551526ac1",
+  "runner/verify.py: load_sampling(): does ce7fb977e8ec -> aabf57d4f5f5",
+  "runner/verify.py: row_group(): does ffee581c1e21 -> a2ed9813f23d",
+  "runner/verify.py: row_raw(): does c1d2dafcc007 -> fad2fe6318e0",
+  "runner/verify.py: settle_rows(): does 66d1aaa4d5bd -> 9a6d9125bd35",
+  "runner/verify.py: value_class(): does 2d43150607c1 -> e5d67418e85e",
+  "runner/verify.py: verdict_line(): does 782873985150 -> 6c0ab828898f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A partition stands as checked only where no move of a single node gains, where it is proved best, or where a run of the method that ends in it was found; before, it was enough that no two groups gain by joining and that it beats the idle answers. One that a node alone would improve now counts as valid and no more, and the reason says so (runner/tests/test_standing.py)."
+items = [
+  "runner/standing.py: _louvain(): does b157f153855b -> 481c94f5db86",
+  "runner/standing.py: _merged(): does f09cdca82260 -> 7dad135e42ba",
+  "runner/standing.py: _two(): does 5abcf5680f09 -> e30b39a9ed10",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check plants half, nine tenths and 99 hundredths of the value beside the small errors it had, so a key that excuses one of these must be listed; and a graph whose recorded values lack a reading that the manifest names is reported and filled by the new command `readings`, so a side can be judged by it."
+items = [
+  "scripts/key_teeth.py: SMALL: does 2063147f2141 -> caa1b237c4ec",
+  "scripts/key_teeth.py: main(): does 7f79dbd44935 -> 6b2985731e0c",
+  "scripts/key_teeth.py: small_plants(): does f4c6050baaa2 -> 29472df4e7c6",
+  "scripts/key_teeth.py: survey_of(): does 8c163611b703 -> 019f7d374d73",
 ]

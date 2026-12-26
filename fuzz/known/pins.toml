@@ -35,7 +35,10 @@ toothless_keys = 3
 # has length 1 (O20: two); the check plants 0.5, 0.9 and 0.99 of the value now, and two keys came for half a value
 # 27 to 29 (edge-cases): igraph's Walktrap cut at two groups and with weights (O60, F010) had been unknown differences; its merges
 # are held step by step, but which pair it passes over is not known, so these two ends of its run are not computed
-loose_keys = 29
+# 29 to 28: a centralization beside a repeated leading eigenvalue is judged as the number of a vector of the space, and H4 excuses
+# nothing there any more
+loose_keys = 28
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the nights of
 # seeds 20261224000 and 20261225000 (estimates-held)
-open_pairs = 428
+# 428 to 426: igraph's Girvan and Newman is judged as a run of the division
+open_pairs = 426

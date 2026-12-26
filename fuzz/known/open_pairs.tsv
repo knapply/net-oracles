@@ -241,9 +241,7 @@ gb_edge_disjoint	pyigraph	networkx	unjudged	100	the other libraries differ by a 
 ged	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
 ged_labels	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
 ged_node_labels	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
-girvan_newman	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 girvan_newman	networkx	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
-girvan_newman_membership	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 girvan_newman_membership	networkx	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
 gm_fiedler_vector	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
 gm_fiedler_vector_normalized	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
