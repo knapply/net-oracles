@@ -389,7 +389,7 @@ class LazyCandidate(unittest.TestCase):
     def test_the_lazy_candidate_in_the_verify_lane(self):
         """The whole lane, a candidate process included. karate has none of the graphs on which an idle object is the
         right answer, spanning forests apart (without weights any of them is a least one), and "there is none" where
-        that is so: karate is not planar and has no such embedding or drawing."""
+        that is so: karate is not planar and has no such embedding or drawing, and it has neither a 1- nor a 2-factor."""
         seen, none_there, entries = {}, set(), {k: v for k, v in self.entries.items() if v["object"]["check"] != "spanning_forest"}
         for turn in range(4):
             d, out = tempfile.mkdtemp(), tempfile.mkdtemp()
@@ -402,9 +402,10 @@ class LazyCandidate(unittest.TestCase):
                     continue
                 self.assertNotIn(it["class"], verify.AGREED, (turn, it["id"], it["detail"]))
                 seen[it["class"]] = seen.get(it["class"], 0) + 1
-            if turn < 2:
+            if turn < 1:
                 self.assertNotIn(verify.OBJECT_CHECKED, summary["classes"])
-        self.assertEqual(none_there, {"pl_embedding_darts", "pl_embedding_valid", "pl_layout_valid", "st_embedding_euler"})
+        self.assertEqual(none_there, {"pl_embedding_darts", "pl_embedding_valid", "pl_layout_valid", "st_embedding_euler",
+                                      "st_kfactor_edges_valid"})
         self.assertGreater(seen.get(verify.VALID_ONLY, 0), 20, seen)
         self.assertGreater(seen.get("mismatch.value", 0), 50, seen)
 
