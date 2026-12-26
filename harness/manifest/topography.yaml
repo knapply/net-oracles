@@ -1462,15 +1462,17 @@ eigenvector_sna:
         glottolog_chibchan and go_slim are directed acyclic graphs (a classification tree and an
         ontology hierarchy): the adjacency matrix is nilpotent, every eigenvalue is 0, and there is
         no leading eigenvector; sna returns missing values and the script writes nothing.
-      witness: [lr_qap--sna--5d715c1f]
-      differs_when: [disconnected, edge_case]
+      witness: [cx_voterank--networkx--f9d94650]
+      differs_when: [disconnected]
       differs_on: [real_small_osm_village]
       reason: >-
         sna's default iteration is plain power iteration on A, which does
         not converge on periodic graphs (it alternates on bipartite ones,
         hence use.eigen = TRUE for undirected networks), and returns NaN for
         a graph without cycles. When several components share the largest
-        eigenvalue the eigenvector is not unique. On osm_village the two
+        eigenvalue the eigenvector is not unique. Where one component has it alone, the scores of the
+        others are 0, and in sna's iteration they only shrink from step to step: 4.5e-9 is left at its
+        last one on a fuzz graph of 12 nodes, 7e-6 on one of 43. On osm_village the two
         largest eigenvalues in modulus are 2.798 and 2.673 (ratio 0.955), so
         the iteration stops at its convergence test up to 7.9e-10 from the
         dense eigenvector (node 81: 8.5382e-07 against 8.5462e-07), above

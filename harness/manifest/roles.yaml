@@ -258,6 +258,11 @@ edge_betweenness_normalized:
     graphtool:
       call: >-
         gt.betweenness(g, norm = True)[1], by edge index (fixture order) (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      witness: [ord_bellman_ford--networkx--a080d729]
+      differs_when: [one_node]
+      reason: >-
+        One node has no pair of ends, so the share of them is 0 / 0: no value. graph-tool writes 0 for each loop.
 
 edge_betweenness_weighted:
   params: {fn: edge_betweenness, weighted: true, normalized: false}

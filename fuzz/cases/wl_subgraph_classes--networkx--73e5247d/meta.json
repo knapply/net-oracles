@@ -1,0 +1,12 @@
+{
+  "n": 28,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "made for F452: nodes 0 and 1 have two neighbours each, of degrees 1 and 12 and of degrees 11 and 2"
+}

@@ -4390,5 +4390,88 @@
    "version": "0.6.1",
    "date": "2026-12-26"
   }
+ },
+ {
+  "id": "F450",
+  "tool": "boost",
+  "version": "1.92.0",
+  "measure": "cycle_ratio",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "minimum_ and maximum_cycle_mean return the sum of |cost| for a graph without cycles once that sum passes about 1.3e8",
+  "affected_if": "you call the cycle mean or ratio functions with costs that add up to more than 1.3e8 on a graph that may have no cycle",
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/howard_cycle_ratio.hpp>\n#include <iostream>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, directedS, no_property,\n    property<edge_weight_t, double, property<edge_index_t, int>>> G;\n\n// 0 -> 1 -> 2: no cycle\nvoid path(double cost) {\n  G g(3);\n  add_edge(0, 1, {cost, 0}, g);\n  add_edge(1, 2, {cost, 1}, g);\n  std::cout << \"two arcs of cost \" << cost << \": minimum \"\n            << minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g)) << \", maximum \"\n            << maximum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g)) << \"\\n\";\n}\n\nint main() {\n  path(1e7);\n  path(1e8);   // the bound is 2e8: 1e-8 less is the same double\n}",
+  "reproduction_env": "boost",
+  "reproduction_output": "two arcs of cost 1e+07: minimum inf, maximum -inf\ntwo arcs of cost 1e+08: minimum 2e+08, maximum -2e+08",
+  "observed": "2e8 and -2e8 for the path 0 -> 1 -> 2 with two costs of 1e8. With two costs of 1e7 the answer is right.",
+  "expected": "infinity and -infinity: the documentation returns them \"if the graph has no cycles\".",
+  "evidence": "boost/graph/howard_cycle_ratio.hpp was read (Boost Software License): the search starts from a bound, the sum of |cost| over the least time, and says that there is no cycle where the ratio it ends at is beyond the bound less 1e-8. From a bound of 2^27 = 1.34e8 on, 1e-8 is less than half the distance to the next double, so the bound less 1e-8 is the bound itself and the comparison fails. F201 is the same comparison taking a real ratio for the bound. Three arcs of weights 3, 6 and 1e16 without a cycle show the same.",
+  "references": [],
+  "last_tested": {
+   "version": "1.92.0",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F451",
+  "tool": "boost",
+  "version": "1.92.0",
+  "measure": "betweenness",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "brandes_betweenness_centrality with a length of 0 depends on which end of the edge is settled first",
+  "affected_if": "you compute betweenness with a weight map in which a length is 0",
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/betweenness_centrality.hpp>\n#include <iostream>\n#include <vector>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, undirectedS, no_property, property<edge_weight_t, double>> G;\n\nint main() {\n  G g(3);                       // a triangle: 0-1 of length 0, 0-2 and 1-2 of length 1\n  add_edge(0, 1, 0.0, g);\n  add_edge(0, 2, 1.0, g);\n  add_edge(1, 2, 1.0, g);\n  std::vector<double> c(3);\n  brandes_betweenness_centrality(g, centrality_map(make_iterator_property_map(c.begin(), get(vertex_index, g)))\n                                        .weight_map(get(edge_weight, g)));\n  for (double x : c) std::cout << x << \" \";\n  std::cout << \"\\n\";\n}",
+  "reproduction_env": "boost",
+  "reproduction_output": "0.5 0.25 0 ",
+  "observed": "0.5 for node 0 and 0.25 for node 1, which are alike: the triangle has a length of 0 between them and of 1 from each to node 2.",
+  "expected": "0.5 for both. From 0 to 2 there are two shortest paths of length 1, one through 1; from 1 to 2 two, one through 0.",
+  "evidence": "The documentation asks for weights that are \"non-negative\", so 0 is covered, and defines the value by \"the number of shortest paths\". boost/graph/betweenness_centrality.hpp and dijkstra_shortest_paths.hpp were read (Boost Software License): the search gives an edge to the count only while its far end is not settled. Of two nodes joined by an edge of length 0 the one settled first never hears of the paths that reach it by the other, and which one that is depends on the heap. The count worked out from that rule equals Boost's own to the last digit on 61 networks with lengths of 0, up to 166 nodes.",
+  "references": [],
+  "last_tested": {
+   "version": "1.92.0",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F452",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "wl_subgraph",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "The Weisfeiler-Lehman hashes join the labels of the neighbours without a mark between them, so different neighbourhoods can share a hash",
+  "reproduction": "import warnings\nimport networkx as nx\n\nwarnings.simplefilter(\"ignore\")\nG = nx.Graph([(0, 2), (0, 3), (1, 4), (1, 5), (5, 27)])\nG.add_edges_from((2, x) for x in range(6, 17))\nG.add_edges_from((4, x) for x in range(17, 27))\nh = nx.weisfeiler_lehman_subgraph_hashes(G, iterations=2, digest_size=8)\nfor v in (0, 1):\n    print(\"node\", v, \"has neighbours of degrees\", sorted(G.degree(x) for x in G[v]), \"and the hashes\", *h[v])",
+  "reproduction_env": "main",
+  "reproduction_output": "node 0 has neighbours of degrees [1, 12] and the hashes 1bf41ef6fd6f6f6c 0fe751c4fe7f3b3b\nnode 1 has neighbours of degrees [2, 11] and the hashes 1bf41ef6fd6f6f6c 0fe751c4fe7f3b3b",
+  "observed": "One hash for two nodes with two neighbours each, of degrees 1 and 12 and of degrees 2 and 11: both read \"2\" + \"1\" + \"12\" = \"2\" + \"11\" + \"2\" = \"2112\".",
+  "expected": "Two hashes: the second round of the refinement tells a node by the degrees of its neighbours, and scikit-network's colours differ.",
+  "evidence": "The documentation says two things. The rule is stated: \"all labels of nodes adjacent to u are concatenated\", and without attributes the first labels are the degrees. It also says that \"there exist strong guarantees that non-isomorphic graphs will get different hashes\", which this rule does not give where a degree has two digits; from the next round on the labels are hashes of one length and the text is read in one way. Hence a convention, with both quoted. A label attribute in which every label has the same number of characters (the degree written as 0002) avoids it. On a network of 1,266 nodes neighbours of degrees 2 and 75 met neighbours of degrees 27 and 5.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F453",
+  "tool": "leidenalg",
+  "version": "0.12.0",
+  "measure": "leiden",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The refinement considers one random neighbouring community, where the documentation says that all are considered by default",
+  "affected_if": "you rely on the documented default of Optimiser.refine_consider_comms, or compare the numbers of communities with those of another library",
+  "reproduction": "import igraph as ig, leidenalg as la\n\ng = ig.Graph.Famous(\"Zachary\")\n\ndef runs(**settings):\n    out = []\n    for seed in range(200):\n        o = la.Optimiser()\n        o.set_rng_seed(seed)\n        for name, value in settings.items():\n            setattr(o, name, value)\n        p = la.CPMVertexPartition(g, resolution_parameter=0.1)\n        o.optimise_partition(p, n_iterations=-1)\n        out.append(p.membership)\n    return out\n\nprint(\"the default is documented:\", \"The default is :attr:`leidenalg.ALL_NEIGH_COMMS`\" in la.Optimiser.refine_consider_comms.__doc__)\nprint(\"ALL_NEIGH_COMMS\", la.ALL_NEIGH_COMMS, \"RAND_NEIGH_COMM\", la.RAND_NEIGH_COMM, \"default\", la.Optimiser().refine_consider_comms)\ndefault = runs()\nprint(\"as with RAND_NEIGH_COMM:\", default == runs(refine_consider_comms=la.RAND_NEIGH_COMM))\nprint(\"as with ALL_NEIGH_COMMS:\", default == runs(refine_consider_comms=la.ALL_NEIGH_COMMS))",
+  "reproduction_env": "leidenalg",
+  "reproduction_output": "the default is documented: True\nALL_NEIGH_COMMS 2 RAND_NEIGH_COMM 4 default 4\nas with RAND_NEIGH_COMM: True\nas with ALL_NEIGH_COMMS: False",
+  "observed": "The value of Optimiser().refine_consider_comms is 4, RAND_NEIGH_COMM, and the partitions of 200 seeds are those of that setting.",
+  "expected": "\"The default is leidenalg.ALL_NEIGH_COMMS\" (the documentation of the attribute).",
+  "evidence": "Run as a black box; the documentation was read in the package. Both settings improve the quality until nothing changes; it is the value or the documentation that is wrong. The setting is why leidenalg and igraph differ in how many groups they return: on a network of 1,266 nodes (CPM, resolution 0.1) leidenalg gives 273.6 in the mean of 60 seeds, 266.2 with ALL_NEIGH_COMMS, igraph 265.5 and, with a beta of 100, 274.3.",
+  "references": [],
+  "last_tested": {
+   "version": "0.12.0",
+   "date": "2026-12-26"
+  }
  }
 ]

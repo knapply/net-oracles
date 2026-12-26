@@ -1,7 +1,6 @@
 {
  "also": [
   "cx_cfb_subset",
-  "cx_cfb_subset_nx",
   "cx_ecfb_subset"
  ],
  "class": "convention",

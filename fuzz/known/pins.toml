@@ -29,4 +29,6 @@ toothless_keys = 3
 # holds for G_pq below the error of the exponential, as for the two tools listed before it
 # 23 to 35 (judge-holes): the check plants small errors too, on both sides (one NaN, the mean, n / (n - 1), 1e-6, 1% at one
 # node, two values exchanged); the twelve keys that excuse one of the blamed tool's came to the list, with their reasons
-loose_keys = 35
+# 35 to 37 (edge-cases): igraph's Walktrap cut at two groups and with weights (O60, F010) had been unknown differences; its merges
+# are held step by step, but which pair it passes over is not known, so these two ends of its run are not computed
+loose_keys = 37

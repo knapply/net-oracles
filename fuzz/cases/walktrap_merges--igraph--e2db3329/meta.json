@@ -1,0 +1,12 @@
+{
+  "n": 8,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "found among random graphs of 8 to 13 nodes: no two nodes alike, and igraph passes over a pair with the group just made (F010)"
+}

@@ -490,6 +490,7 @@ nxs_cd_index_delta1:
         citer predates the focal paper). The tolerance is NetworkX's rounding of the index
         to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
+      precision: {rel: 0, abs: 0.0050001}
 
 nxs_cd_index_delta3_weighted:
   non_numbers: [nan]
@@ -515,6 +516,7 @@ nxs_cd_index_delta3_weighted:
         citer predates the focal paper). The tolerance is NetworkX's rounding of the index
         to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
+      precision: {rel: 0, abs: 0.0050001}
 
 nxs_cd_index_delta0:
   non_numbers: [nan]
@@ -542,6 +544,7 @@ nxs_cd_index_delta0:
         citer predates the focal paper). The tolerance is NetworkX's rounding of the index
         to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
+      precision: {rel: 0, abs: 0.0050001}
 
 nxs_triangle_list:
   params: {fn: nxs_triangle_list}

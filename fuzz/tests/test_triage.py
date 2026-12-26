@@ -450,6 +450,32 @@ class ExactSide(unittest.TestCase):
         self.assertEqual(triage.pair_tolerance(spec, exact, exact), (2e-10, 2e-12))      # an error of 1e-6 is seen
 
 
+class RoundedSide(unittest.TestCase):
+    """A side that rounds to two decimals lies within half a unit of the second, 0.005, and not within twice that."""
+
+    def test_the_pair_has_the_half_unit_once(self):
+        spec = triage.load_manifest(ROOT / "harness" / "manifest")["nxo_prominent_value"]
+        sides = [spec["oracles"][o] for o in ("definition", "networkx")]
+
+        def outcome(right, tool, tags=()):
+            return triage.pair_outcome(spec, *sides, [(right,)], [(tool,)], "g", set(tags), "definition", "networkx")[0]
+        self.assertEqual(outcome(0.725, 0.72), "agree")             # an exact half
+        self.assertEqual(outcome(25 / 360, 0.07), "agree")
+        self.assertEqual(outcome(25 / 360, 0.06), "differs")        # another group's value
+        self.assertEqual(outcome(25 / 360, 0.06, ["disconnected"]), "documented")
+        self.assertEqual(outcome(0.06, 0.07, ["disconnected"]), "differs")     # above the best
+
+
+class OnlyTheOtherSideDeclares(unittest.TestCase):
+    def test_a_row_that_says_nothing_of_the_tool(self):
+        row = {"outcome": "documented", "documented_by": ["gephi"]}
+        self.assertTrue(triage.theirs(row, "igraph"))
+        self.assertFalse(triage.theirs(row, "gephi"))
+        self.assertFalse(triage.theirs(row, "*"))
+        self.assertFalse(triage.theirs({"outcome": "differs", "status": "unknown"}, "igraph"))
+        self.assertFalse(triage.theirs({**row, "documented_by": ["gephi", "igraph"]}, "igraph"))
+
+
 class AbsentDefinition(unittest.TestCase):
     """The plant of a new bug of y on an entry whose known key blames x: the definition did not run."""
     BARE = {k: v for k, v in KEY.items() if k != "alone"}

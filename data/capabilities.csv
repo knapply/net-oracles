@@ -76,7 +76,7 @@ backbone_extraction,backbone,reported-in-docs,,0,0,documentation
 basis,networkx,checked-convention,,20,1,
 betweenness,bct,checked-convention,betweenness_bin; betweenness_wei,21,25,
 betweenness,bctpy,checked-convention,,44,2,
-betweenness,boost,checked-convention,brandes_betweenness_centrality,69,14,
+betweenness,boost,checked-defect,brandes_betweenness_centrality,69,14,
 betweenness,gephi,checked-convention,,72,2,
 betweenness,graphtool,not-judged,betweenness,0,0,API listing
 betweenness,igraph,checked-convention,betweenness,91,2,
@@ -2059,7 +2059,7 @@ leading_eigen,igraph,checked-defect,cluster_leading_eigen,37,3,
 leading_eigen,pyigraph,reported-in-docs,community_leading_eigenvector,0,0,API listing
 leading_eigen,ucinet,reported-in-docs,NCD,0,0,API listing
 leiden,igraph,checked-agrees,cluster_leiden,20,0,
-leiden,leidenalg,checked-convention,,55,7,
+leiden,leidenalg,checked-defect,,55,7,
 leiden,networkit,not-judged,ParallelLeiden,0,0,API listing
 leiden,networkx,checked-defect,leiden_communities; leiden_partitions,0,0,
 leiden,pyigraph,checked-convention,community_leiden,62,16,

@@ -1,5 +1,6 @@
 {
  "class": "convention",
  "entry": "gb_stoer_wagner",
+ "settled": "our script built NetworkX's graph with one of two parallel edges, and now gives it an edge of their summed weight",
  "tool": "networkx"
 }

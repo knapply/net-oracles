@@ -10,6 +10,7 @@ import math
 import random
 import sys
 import unittest
+import warnings
 from collections import Counter
 from pathlib import Path
 from unittest import mock
@@ -34,6 +35,167 @@ def saved(name):
 def cycle4(chord, directed=False):
     ring = [(0, 2), (2, 1), (1, 3), (3, 0)] if directed else [(0, 1), (1, 2), (2, 3), (3, 0)]
     return [(u, v, 1.0) for u, v in [*ring, chord, chord]]
+
+def column(values):
+    return [(float(x),) for x in values]
+
+
+class EdgeCases(unittest.TestCase):
+    """Values of nothing, and sums and lengths of 0 (hosted fuzz of seed 20261225000; fuzz.md, C21, C60, O7, O33)."""
+
+    def refuses(self, name, n, edges, tool, other, directed=False):
+        """The cause holds, and with a wrong value on either side, or the sides exchanged, it does not."""
+        self.assertTrue(holds(name, n, edges, tool, other, directed), name)
+        self.assertFalse(holds(name, n, edges, other, tool, directed), "exchanged")
+        for i in range(len(tool)):
+            for wrong in (tool[i][0] + 0.25 if math.isfinite(tool[i][0]) else 0.25, -1.0):
+                self.assertFalse(holds(name, n, edges, [*tool[:i], (wrong,), *tool[i + 1:]], other, directed), (i, wrong))
+            for wrong in (other[i][0] + 0.25 if math.isfinite(other[i][0]) else 0.25, -1.0):
+                self.assertFalse(holds(name, n, edges, tool, [*other[:i], (wrong,), *other[i + 1:]], directed), (i, wrong))
+
+    def test_boost_counts_an_edge_of_no_length_from_one_end(self):
+        triangle = [(0, 1, 0.0), (0, 2, 1.0), (1, 2, 1.0)]
+        self.refuses("zero_length_edges_one_way", 3, triangle, column([0.5, 0.25, 0]), column([0.5, 0.5, 0]))
+        self.assertFalse(holds("zero_length_edges_one_way", 3, [(0, 1, 1.0), (0, 2, 1.0), (1, 2, 1.0)],
+                               column([0.5, 0.25, 0]), column([0, 0, 0])))
+
+    def test_the_bound_for_a_mean_there_is_none_of(self):
+        path = [(0, 1, 1e8), (1, 2, 1e8)]
+        for name, sign in (("bound_for_no_least_mean", 1), ("bound_for_no_largest_mean", -1)):
+            nan = column([math.nan])
+            self.assertTrue(holds(name, 3, path, column([sign * 2e8]), nan, True))
+            self.assertFalse(holds(name, 3, path, column([-sign * 2e8]), nan, True))
+            self.assertFalse(holds(name, 3, path, column([sign * 1e8]), nan, True))
+            self.assertFalse(holds(name, 3, [(0, 1, 1e8), (1, 0, 1e8)], column([sign * 2e8]), nan, True))   # a cycle
+            self.assertFalse(holds(name, 3, [(0, 1, 1e7), (1, 2, 1e7)], column([sign * 2e7]), nan, True))   # no rounding
+
+    def test_a_strength_of_nothing(self):
+        edges = [(0, 1, 1.0), (0, 2, -1.0), (1, 2, 2.0)]        # node 0 has the strength 0, node 2 the strength 1
+        tool, right = column([math.inf, 0.5, 0.5]), column([math.nan, 0.5, 0.5])
+        self.assertTrue(holds("zero_strength_or_no_pair", 3, edges, tool, right))
+        for i in (1, 2):
+            self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, [*tool[:i], (math.inf,), *tool[i + 1:]], right))
+            self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, tool, [*right[:i], (0.7,), *right[i + 1:]]))
+        self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, column([0.25, 0.5, 0.5]), right))
+        # node 3 has one neighbour, node 4 none: 0 by the tool, no value by the other side, and no other number
+        more, inf, nan = [*edges, (1, 3, 1.0)], math.inf, math.nan
+        tool, right = [inf, 0.5, 0.5, 0, 0], [nan, 0.5, 0.5, nan, nan]
+        for t, o, may in ((tool, right, True), (right, tool, True), ([inf, 0.5, 0.5, 1, 0], right, False),
+                          ([inf, 0.5, 0.5, nan, 0], [nan, 0.5, 0.5, 0, nan], False),
+                          ([nan, 0.5, 0.5, 0, 0], [nan, 0.5, 0.5, 1, 1], False), ([inf, 0.5, 0, 0, 0], right, False)):
+            self.assertEqual(holds("zero_strength_or_no_pair", 5, more, column(t), column(o)), may, (t, o))
+
+    def test_nobody_away(self):
+        edges = [(0, 1, 0.0), (2, 3, 2.0)]
+        self.refuses("nobody_away", 4, edges, column([math.inf, math.inf, 0.5, 0.5]), column([0, 0, 0.5, 0.5]))
+
+
+class WalktrapPassesOver(unittest.TestCase):
+    """igraph's Walktrap where nothing ties (F010; fuzz.md, O60), on the 8 nodes of the case."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.edges = saved("walktrap_merges--igraph--e2db3329")
+        run = causes._walktrap_run(causes.Case(8, cls.edges, False, [], []), False)
+        cls.right = [tuple(map(float, m)) for m in run[0]]
+        cls.right_two = cls.labels(run[1][-2])
+        try:
+            import igraph
+        except ImportError:
+            raise unittest.SkipTest("python-igraph is not installed") from None
+        g = igraph.Graph(n=8, edges=[e[:2] for e in cls.edges])
+        w = [e[2] for e in cls.edges]
+        walk = g.community_walktrap(steps=4)
+        cls.merges = [tuple(map(float, m)) for m in walk.merges]
+        two = walk.as_clustering(2).membership
+        cls.two = cls.labels([[v for v in range(8) if two[v] == x] for x in set(two)])
+        weighted = g.community_walktrap(weights=w, steps=4)
+        cls.best = max(g.modularity(weighted.as_clustering(k), weights=w) for k in range(1, 9))
+
+    @staticmethod
+    def labels(groups):
+        at = {v: i for i, x in enumerate(sorted(groups, key=min)) for v in x}
+        return column(at[v] for v in range(8))
+
+    def test_the_merges(self):
+        name = "new_group_passed_over"
+        self.assertNotEqual(self.merges, self.right)
+        self.assertTrue(holds(name, 8, self.edges, self.merges, self.right))
+        self.assertFalse(holds(name, 8, self.edges, self.right, self.merges))
+        self.assertFalse(holds(name, 8, self.edges, self.right, self.right))
+        for k in range(len(self.right) - 1):
+            swapped = lambda m: [*m[:k], m[k + 1], m[k], *m[k + 2:]]       # noqa: B023, E731
+            self.assertFalse(holds(name, 8, self.edges, self.merges, swapped(self.right)), k)
+        self.assertFalse(holds(name, 8, self.edges, self.merges[:-1], self.right))
+        self.assertFalse(holds(name, 8, self.edges, [(6.0, 7.0), *self.merges[1:]], self.right))
+
+    def test_two_groups(self):
+        name = "two_groups_of_another_run"
+        self.assertTrue(holds(name, 8, self.edges, self.two, self.right_two))
+        self.assertFalse(holds(name, 8, self.edges, self.right_two, self.two))
+        self.assertFalse(holds(name, 8, self.edges, self.right_two, self.right_two))
+        self.assertFalse(holds(name, 8, self.edges, column([0] * 8), self.right_two))
+        self.assertFalse(holds(name, 8, self.edges, column(range(8)), self.right_two))
+        a, b = map(int, self.right[0])                       # the first merge of every run: two nodes kept apart
+        parted = [x[0] for x in self.two]
+        parted[a] = 1 - parted[b]
+        first: dict = {}
+        self.assertFalse(holds(name, 8, self.edges, column(first.setdefault(x, len(first)) for x in parted), self.right_two))
+
+    def test_the_best_level(self):
+        name, right = "best_level_of_another_run", 0.02833552261212237
+        self.assertTrue(holds(name, 8, self.edges, column([self.best]), column([right])))
+        self.assertFalse(holds(name, 8, self.edges, column([right]), column([self.best])))
+        self.assertFalse(holds(name, 8, self.edges, column([right]), column([right])))
+
+
+class DegreesReadAlike(unittest.TestCase):
+    """NetworkX's Weisfeiler-Lehman classes (F452; fuzz.md, C61)."""
+
+    def test_two_neighbourhoods_that_read_2112(self):
+        edges, name = saved("wl_subgraph_classes--networkx--73e5247d"), "degrees_joined_without_a_mark"
+        case = causes.Case(28, edges, False, [], [])
+        right, tool = causes._wl_rounds(case, False), causes._wl_rounds(case, True)
+        g = nx.Graph([e[:2] for e in edges])
+        with warnings.catch_warnings(action="ignore"):
+            hashes = nx.weisfeiler_lehman_subgraph_hashes(g, iterations=2)
+        self.assertEqual(hashes[0], hashes[1])
+        self.assertEqual(tool[0][:2], tool[1][:2])
+        self.assertNotEqual(right[0][:2], right[1][:2])
+        self.assertTrue(holds(name, 28, edges, tool, right))
+        self.assertFalse(holds(name, 28, edges, right, tool))
+        self.assertFalse(holds(name, 28, edges, right, right))
+        self.assertFalse(holds(name, 28, edges, [tool[2], *tool[1:]], right))
+        self.assertFalse(holds(name, 28, edges, tool, [right[2], *right[1:]]))
+
+
+class LeidenLaws(unittest.TestCase):
+    """Two seed samples of the CPM quality at 0.1 (fuzz.md, C34 and O42)."""
+
+    def test_one_iteration_that_ends_in_stable_divisions(self):
+        edges, name = saved("leiden_seeds_cpm--any--cba6d2ce"), "one_iteration_among_stable"
+        tool = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(15, tuple(edges), ("cpm", 0.1), 200)]
+        for best in (0, 150):                               # the other mean is the lower one, then the higher one
+            other = [(0.5675, 3.0)] * best + [(0.5475, 4.0)] * (200 - best)
+            self.assertTrue(holds(name, 15, edges, tool, other))
+            self.assertTrue(holds(name, 15, edges, other, tool))        # a key of either side
+            # one row that is not NetworkX's for its seed; and one no stable division has (the network as one group)
+            wrong = (0.5675, 3.0) if tool[0] != (0.5675, 3.0) else (0.5475, 4.0)
+            self.assertFalse(holds(name, 15, edges, [wrong, *tool[1:]], other))
+            self.assertFalse(holds(name, 15, edges, tool, [*other[:-1], (0.4375, 1.0)]))
+        self.assertFalse(holds(name, 15, edges, tool, tool))
+
+    def test_the_number_of_groups_grows_with_the_network(self):
+        # pairs of nodes, each a group of its own or halves: quality (2 e - S / 10) / 2 m
+        def sample(n, k, seeds=4):          # k groups of n nodes on n / 2 separate edges
+            m, single = n // 2, 2 * k - n
+            joined = (n - single) // 2
+            return [((2 * joined - (4 * joined + single) / 10) / (2 * m), float(k))] * seeds
+        for n, apart, may in ((100, 1, True), (100, 4, False), (1000, 13, True), (1000, 15, False)):
+            edges = [(2 * i, 2 * i + 1, 1.0) for i in range(n // 2)]
+            a, b = sample(n, n // 2 + 1), sample(n, n // 2 + 1 + apart)
+            near = abs(a[0][0] - b[0][0]) <= 0.0081
+            self.assertEqual(holds("stable_cpm_laws", n, edges, a, b), may and near, (n, apart))
 
 
 class Chords(unittest.TestCase):

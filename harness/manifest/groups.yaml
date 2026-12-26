@@ -664,7 +664,7 @@ fast_greedy_weighted:
         negative edges) are withdrawn with it.
     igraph:
       call: "modularity of igraph::cluster_fast_greedy(g, weights = E(g)$weight)"
-      witness: [cx_cfb--networkx--079b68b6]
+      witness: [bb_disparity_kept--backbone--351cf331]
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       undefined_when: [negative_weights]

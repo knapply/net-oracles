@@ -60,13 +60,14 @@ degree_all_noloops:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in +
         out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: definition/degree_all_noloops_as_bct}]
-      differs_when: [multi_edges]
+      expect: [{same_as: definition/degree_all_noloops_as_bct}, {instead: [0]}]
+      differs_when: [multi_edges, null_graph]
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
         edges: the driver keeps one arc per ordered pair and drops loops, while the definition
           counts every edge. Measured on go_slim (parallel arcs): one arc per ordered pair gives
-          BCT's values exactly.
+          BCT's values exactly. On a network without nodes degrees_und gives one 0, the column sums of the
+          empty matrix, where there is no node to have a degree.
     graphtool:
       call: "g.get_total_degrees(vs) on GraphView(g, efilt = not a loop)
         (graphtool_core_oracle.py)"

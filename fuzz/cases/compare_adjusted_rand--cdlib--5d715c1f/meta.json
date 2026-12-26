@@ -1,0 +1,17 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "edge_case",
+    "edgeless",
+    "isolates",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes"
+  ],
+  "source": "case compare_adjusted_rand--cdlib--5d715c1f"
+}

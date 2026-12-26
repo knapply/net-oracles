@@ -177,7 +177,7 @@ dm_periphery_weighted:
         Eccentricities are sums of floating-point lengths and are compared exactly: two that are
         equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
         definition, in exact arithmetic, lists both.
-      witness: [dm_periphery_weighted--definition--b5120f67]
+      witness: [dm_periphery_weighted--networkx--b5120f67]
     graphtool:
       call: >-
         gt.periphery(g, weights = w) (graphtool_more_oracle.py)

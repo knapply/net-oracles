@@ -213,9 +213,12 @@ Why the laws part: past the guarantees, the outcome depends on which merge the r
 among those that do not lower the quality, which the three libraries do differently:
 python-igraph draws at random (its `beta`, 0.01, the "parameter affecting the randomness in the
 Leiden algorithm. This affects only the refinement step of the algorithm"); leidenalg merges a
-node into one of its neighbouring communities that improves the quality
-(`Optimiser.merge_nodes_constrained`, `refine_consider_comms` ALL_NEIGH_COMMS) and documents no
-draw; NetworKit's source moves a singleton to the neighbouring subcommunity of largest gain
+node into a neighbouring community drawn at random, with a chance in proportion to the neighbours it has
+there, if that improves the quality (`Optimiser.refine_consider_comms`, whose value is
+RAND_NEIGH_COMM although its documentation gives ALL_NEIGH_COMMS as the default, F453); that is the
+whole of the difference between the two: with ALL_NEIGH_COMMS set, leidenalg has 266.2 groups in the
+mean on a network of 1,266 nodes (CPM at 0.1), python-igraph 265.5 and leidenalg as it comes 273.6, and
+python-igraph with a `beta` of 100, a draw among all of them, 274.3; NetworKit's source moves a singleton to the neighbouring subcommunity of largest gain
 (greedy), after its own well-connectedness tests. So the law is not uniquely defined beyond the
 guarantees, and where it differs the manifest declares it (differs_on, with the p-values of each
 pair); the candidate's own sample is judged against each reference on the other fixtures, and its

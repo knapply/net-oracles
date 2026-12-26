@@ -37,3 +37,5 @@ lr_qap	sna	C16	none	only sna answers on an edgeless network, so there is no pair
 nxp_hits	networkx	C39	tool:exchanged,tool:percent_one	the vector is held to the iteration's subspace, where the singular values agree to rounding, and to its stopping rule: how rounding spreads it over the nodes is not computed
 vf2pp_iso	networkx	O25	none	no graph of the packs shows the undercount without labels
 vf2pp_iso_labels	networkx	O25	tool:zero	VF2++ finds some of the isomorphisms or none, so 0 is the defect's own value; the other side is held to the count of all of them
+walktrap_cut2	igraph	O60	tool:reversed	igraph's rule for the pair it passes over is not known (F010), so its run is not computed: two groups that ties hold together and that keep the merges no choice changes are accepted, and on 8 nodes the right labels in reversed order are such groups
+walktrap_weighted	igraph	O60	tool:millionth,tool:percent_one,tool:zero	as for walktrap_cut2: the one number igraph returns is the largest modularity along a run that is not computed, held to 0.067 from the right one; that one is held to its exact value

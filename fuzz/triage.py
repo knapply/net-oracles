@@ -445,32 +445,31 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     an `expect` that states a property."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
-    ra, aa = tolerance(spec, oa)
-    rb, ab = tolerance(spec, ob)
+    rel, room = pair_tolerance(spec, oa, ob)
     if ma in BOUNDS or mb in BOUNDS:
         x, y = flat_values(va, "values"), flat_values(vb, "values")
         why = "values that are no numbers" if x is None or y is None else pmod.limited(
-            x[0], y[0], pmod.how(spec, oa), pmod.how(spec, ob), {"abs": 2 * max(aa, ab), "rel": 2 * max(ra, rb)}, rng() if rng else None)
+            x[0], y[0], pmod.how(spec, oa), pmod.how(spec, ob), {"abs": room, "rel": rel}, rng() if rng else None)
         if not why:
             return "bound", ""
         declares = [o for o in (oa, ob) if documented(o, graph, tags)]
         if declares and all(o.get("expect") for o in declares):     # words alone never let a value pass a limit
-            ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
+            ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, rel, room, named, rng, prove)
             if ok is not False:
                 return (pmod.DOCUMENTED, why) if ok else (pmod.UNTESTED, more[:400])
         return "differs", why
-    ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
+    ok, detail = compare(va, vb, mode, rel, room, bool(oa.get("partial")),
                          bool(ob.get("partial")), (a, b), between, law_alpha=law_alpha)
     if ok:
         return "agree", ""
     bounds = cond(oa, ob) if cond is not None and mode == "values" else None
     if bounds is not None:
-        ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
+        ok, detail = compare(va, vb, mode, rel, room, bool(oa.get("partial")),
                              bool(ob.get("partial")), (a, b), None, bounds)
         if ok:
             return "agree", "conditioned"
     if documented(oa, graph, tags) or documented(ob, graph, tags):
-        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
+        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, rel, room, named, rng, prove)
         if ok:
             return pmod.DOCUMENTED, detail
         if ok is None:
@@ -1469,6 +1468,12 @@ def settled(case: dict, rows: list[dict], sides: dict) -> str:
     return "not reproduced: settled, and fewer than two sides ran"
 
 
+def theirs(r: dict, tool: str) -> bool:
+    """Whether a row is a difference that the other side's block declares and the tool's does not: it says nothing of the
+    tool, nor of a case about it."""
+    return r["outcome"] in pmod.AS_DECLARED and tool != ANY and bool(r.get("documented_by")) and tool not in r["documented_by"]
+
+
 def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, tols=None) -> list[dict]:
     out = []
     for g in graphs:
@@ -1498,7 +1503,8 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
                 res = reason
             elif hit:
                 res = "reproduced"
-            elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 and not rows:
+            elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 \
+                    and all(theirs(r, case["tool"]) for r in rows):
                 res = "not unique: " + case["not_unique"]
             elif rows:
                 res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"

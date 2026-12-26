@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "wl_subgraph_classes",
+ "group": "C61",
+ "tool": "networkx"
+}

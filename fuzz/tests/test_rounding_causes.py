@@ -124,7 +124,7 @@ class Systems(unittest.TestCase):
 
     def test_a_node_that_feeds_on_itself(self):
         # node 2 takes 1 - e of its food from itself, e = 7.73e-4 / 30500.000773: its level is 1 + 1 / e
-        edges = saved("cx_trophic_levels_weighted--networkx--4bdc619c")
+        edges = [(2, 1, 0.397), (2, 2, 30500.0), (0, 2, 0.000773)]
         level = float(1 + (Fraction("0.000773") + 30500) / Fraction("0.000773"))
         bound = causes.derived("trophic_digits", 3, edges, True)
         self.assertLess(abs(39456664.29753112 - level), bound)      # NetworkX 3.7, off by 0.057
