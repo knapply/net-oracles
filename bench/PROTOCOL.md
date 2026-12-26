@@ -140,7 +140,20 @@ One backend converts the graph on its first call and is named for it (`conversio
 above. A word in `keeps` or `conversion` of the `hello` buys nothing. Under these limits a subject could still
 keep something and gain: `faster` and `slower` are therefore said only where F of the two tools agrees with them, and the ratio is `unresolved` otherwise (not asked of the named backend, whose F is a conversion).
 
-The clock is the runner's to check. A subject's own time may not leave out more than 3 ms or 5% of a request (`time-outside-clock`), whatever `outside_clock` says. The one adapter
+Work left to the fetch. A subject can answer a call at once and do the work when its digest is asked for, off the clock. How long an honest digest takes depends on the
+machine, the language and the number of nodes, so it is held to the subject's own: after the renamed copies the subject answers up to 5 calls on a graph with as many nodes and the same sources, but
+no edges except a ring through the sources (`blank`: the times of these fetches). The digest is as long there and nearly nothing is left to work out. `late-work` when the fetch,
+the shortest of the timed rounds or of the renamed copies, whichever is longer, takes more than all of these beyond the median of `blank`: as much again, 0.5 ms, and half a call.
+The copies count because a subject may keep what it worked out in the first fetch. A plant that does so, and one that works in every fetch, are caught in `selftest.py`: on 1,024
+nodes one betweenness took 7.9 ms to hand over on a fast hosted machine, under the fixed limit that was the only rule before, and four times what it takes on the blank graph.
+The machine would have to be 12 times as fast before this one missed it. Honest adapters (7 tools and the example candidate, 7 measures and graphs of 256 to 65,536 nodes on a loaded machine): the nearest was
+igraph's search from Python, whose depths are put in order in the digest: 0.56 ms more than its 0.55 ms, and 16% of its call; no other had both 0.5 ms and as much again.
+The fixed limit stays as a ceiling, 5 ms and 4 us per node, for a subject that is slow on the blank graph on purpose.
+Below these limits the time is counted all the same: what the fetch on a copy takes beyond twice the median of `blank` (or beyond the longest of `blank`, if that is less) is added to F before
+`faster` and `slower` are held to F.
+
+The clock is the runner's to check. A subject's own time may not leave out more than 3 ms or 5% of a request (`time-outside-clock`), whatever `outside_clock` says, and of a request under 30 ms no more
+than 10%: a subject that is slow until its calls are found long enough to go one to a request could otherwise hide a call of 3 ms whole (6,481 hosted cells: at most 2.3% of any request over 28 ms, and none was shorter). The one adapter
 that must leave more out is `gapbs`: its program reads its graph file in every request, up to 54 ms in the committed records, against kernels of 10 us and more. It is
 named under `kernel_programs`, and its clock is held to the runner's in another way: requests of r and 2 r repeats are sent in turn, start and reading cancel, and one
 more call may not cost the runner more than 1.15 times what the program reports of the same requests, plus one step of its clock (`clock-short`). The same requests, because a call of the rounds
@@ -153,7 +166,8 @@ cells of 0.5 to 190 ms and within 8% in the tenth, on a loaded machine.
 | keep them across processes, in files or a daemon | `kept-answer`: the masks are new in every run |
 | know the benchmark's graphs and hold their answers | `unequal-work` on the copy, or `kept-answer` if it falls back to working |
 | work ahead after its answer to `load`, while the clock is off | `kept-answer`: on the copy the call follows the load at once |
-| work when the digest is fetched | `late-work`: over 5 ms and 4 us per node (honest adapters: at most 0.8 ms on 256 nodes and 4.6 ms on 4,096) |
+| work when the digest is fetched, each time or the first time | `late-work`: held to its own digest of an answer that needed no work; under that limit, counted for `faster` and `slower` |
+| be slow until its batch is sized, then leave most of a short request out of its clock | `time-outside-clock`: at most 10% of a request |
 | hold memory in a child process | counted, with the group |
 | hold it in a process that left the group, or a daemon it starts | `left-group` |
 | call itself a wrapper, so that its own memory is left out | not believed outside `kernel_programs` |
@@ -162,6 +176,11 @@ cells of 0.5 to 190 ms and within 8% in the tenth, on a loaded machine.
 
 What no check here can see:
 
+- small work. An answer kept that saves under 1 ms, or up to 3 ms and 4 times the call, is not flagged, nor is work left to the fetch under the limits above: 0.5 ms, one digest of the subject's own, or half
+  a call, whichever is most. On a faster machine more work is that small. It is not claimed as speed: `faster` and `slower` are said only if they hold for F with the late part added, on any machine. What is left is the size of a ratio, which such a gain can overstate
+  (`unseen_ratio` stands beside it), and work in the fetch shorter than the subject's own digest (about 0.2 ms on 1,024 nodes, 4 ms on 65,536 from Python), which is in no figure;
+- work left to the fetch by a subject that takes as long on the blank graph on purpose, up to 5 ms and 4 us per node;
+- up to 3 ms of a request, or 5%, that a subject's own clock leaves out: at most 6% of a request of 50 ms, which most are, and 10% of any;
 - a subject that works its answers out during `load`, before it answers. That is time the user waits, and it is recorded: `load` is a measure of its own, and `unseen` holds the load of every copy;
 - a daemon that ran before the job started: it cannot answer faster (above), but its memory is in no figure;
 - memory in a file system held in memory, or in the page cache and not mapped; a memory-mapped file counts as far as it is resident;
@@ -197,7 +216,7 @@ round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read b
 clock, thread and load checks have something to measure), the warm-up, the digest, `answers_checked` (how many answers of timed requests had their digest taken) and
 `other_digests` (those that are not the first call's to the last digit), `single` (after the rounds, the time of a
 call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `unseen` (the calls on renamed copies: `mask`, `load`, `outer`, `seconds`, the digest and the
-`reference` numbers that differ), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
+`reference` numbers that differ, `fetch`), `blank` (fetches of digests that took no work), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
 note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the

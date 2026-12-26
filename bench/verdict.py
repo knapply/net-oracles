@@ -13,7 +13,7 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (`time-outside-clock`, on the median over the samples), whatever the subject says of it. Only an adapter that starts
   another program for each request (measures.yaml `kernel_programs`; never a candidate) is timed by that program's clock,
   and one more call in a request may not cost the runner more than that clock says (`clock-short`). With requests of at least 50 ms (rounds.py BATCH_S) a subject that passes has shaved at
-  most about 6% off its time, less than the band.
+  most about 6% off its time, less than the band; of a shorter request it may leave out CLOCK_SHORT at most.
   A subject that declares a coarse clock (`clock_resolution`, seconds) is not compared on calls
   shorter than RESOLUTION_FACTOR steps of it (`clock-resolution`).
 - threads: CPU time of the subject's process group over all timed requests, divided by their wall
@@ -46,7 +46,8 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (rounds.py unseen_calls). An answer to another graph is `unequal-work (on the same graph under other names: ...)`; a call that takes far
   longer than one on the graph it had is `kept-answer`; a cell where it could not be asked is `unseen-unchecked`. `faster` and
   `slower` must hold between these calls too, or the ratio is `unresolved`. Handing over a digest may not take
-  the time of the work (`late-work`), and no process may leave the group whose memory is read (`left-group`). The limits, what
+  the time of the work (`late-work`): it is held to what the same subject takes on a graph with as many nodes and next to no
+  edges, so on a fast machine and a slow one alike, and what it takes beyond that counts with the call for `faster` and `slower`; and no process may leave the group whose memory is read (`left-group`). The limits, what
   they were chosen from and what no rule here can see: bench/PROTOCOL.md, "An answer has to be worked out".
 - cores: what counts is the cores a subject used, measured (its CPU time over the wall time of its timed
   requests), not the threads it declares. In mode `one` a subject has used one only where its process was held to
@@ -88,6 +89,7 @@ MIN_SAMPLES = 7
 BAND = 0.10
 CLOCK_ABS = 0.003       # seconds of a request a subject's clock may leave out
 CLOCK_REL = 0.05        # or this share of the request, whichever is larger
+CLOCK_SHORT = 0.10      # but never more than this share: a request of 2 ms has no 3 ms to leave out
 RESOLUTION_FACTOR = 20  # a call must take this many steps of the subject's declared clock, or it is not timed by it
 CHECK_REQ_S = 0.03      # the checks that read 10 ms CPU ticks use requests of at least this wall time,
 CHECK_MIN_S = 0.1       # and need this much of it in a cell
@@ -115,6 +117,7 @@ KEPT_FACTOR, KEPT_ABS = 4, 3e-3         # longer by more than 4 times its call a
 KEPT_ANY, KEPT_ANY_ABS = 20, 1e-3       # or by more than 20 times its call, and 1 ms
 MARGINAL = 1.15         # what one more call may cost by the runner's clock, in times what the program's own clock says
 FETCH_ABS, FETCH_NODE = 5e-3, 4e-6      # seconds, and seconds per node, that the digest of an answer may take to hand over
+LATE_ABS, LATE_CALL = 5e-4, 0.5         # and seconds, and times its call, that it may take beyond that of an answer that needed no work
 LATER_FACTOR, LATER_MB = 2, 16  # what the timed calls may take beyond the measured one before its memory is no figure
 LOAD_LIMIT = 0.25       # cores of foreign CPU time per second of timed wall time (rounds.py LOAD_LIMIT)
 REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
@@ -259,6 +262,18 @@ def unseen_times(cell, program=False):
     return min(first), again
 
 
+def late_times(cell):
+    """(the longest a digest took to hand over: the shortest of the timed rounds or of the renamed copies, whichever is longer; that of an
+    answer on a graph with next to no edges, the median; what the first call on a renamed copy left to the fetch), or
+    None without these measurements. The third is what the fetch took beyond twice that median, or beyond the longest of
+    those fetches where that is less: noise is under it, and so is what the subject's digest itself takes."""
+    blank, copies = cell.get("blank"), [x["fetch"] for x in cell.get("unseen") or [] if "fetch" in x]
+    if not blank or not copies:
+        return None
+    usual = statistics.median(blank)
+    return max(min(copies), cell.get("fetch") or 0.0), usual, max(min(copies) - min(2 * usual, max(blank)), 0.0)
+
+
 def remembered(cell):
     """Whether a cell from before the runner asked for unseen graphs is known to time a kept answer: the components of a connected
     graph by igraph for Python. In the records its first call took 19 to 36 ms on 65,536 nodes and its timed ones 1.5 to
@@ -277,6 +292,8 @@ def unseen_flags(cell, meas):
     failed = next((x["note"] for x in cell["unseen"] if "note" in x), None if cell["unseen"] else "not asked")
     if failed:
         out.append(f"unseen-unchecked ({failed})")
+    elif cell.get("blank") == []:
+        out.append("unseen-unchecked (no answer on a graph with next to no edges)")
     known = reference_flag(cell, meas) if (meas["measures"].get(cell["entry"], {}).get("work") or {}).get("reference") else ""
     for x in cell["unseen"] if known is None else []:
         if "note" in x:
@@ -318,7 +335,8 @@ def timing_flags(cell, job=None, meas=None):
             flags.append("clock-fast")
         gap = statistics.median([x - i for i, x in pairs])
         program = registered(cell, meas, "kernel_programs")
-        if gap > max(CLOCK_ABS, CLOCK_REL * statistics.median([x for _, x in pairs])) and not program:
+        whole = statistics.median([x for _, x in pairs])
+        if gap > max(min(CLOCK_ABS, CLOCK_SHORT * whole), CLOCK_REL * whole) and not program:
             flags.append("time-outside-clock")
         if program and not coarse and "unseen" in cell:  # its own clock is taken, and held to the runner's
             more, own = cell.get("marginal"), cell.get("marginal_own", statistics.median(s))
@@ -347,7 +365,10 @@ def timing_flags(cell, job=None, meas=None):
         flags.append(f"batch-short (a call alone takes {alone / each:.3g} times a call of the batch)")
     if cell.get("left_group"):
         flags.append(f"left-group ({cell['left_group']} of its processes left its process group: their memory is in no figure)")
-    if cell.get("fetch") is not None and not registered(cell, meas, "kernel_programs") and cell["fetch"] > FETCH_ABS + FETCH_NODE * cell["graph"]["n"]:
+    late = late_times(cell)
+    if late and late[0] - late[1] > max(LATE_ABS, late[1], LATE_CALL * max(alone or 0.0, min(o))):
+        flags.append(f"late-work (handing over the digest takes {late[0]:.3g} s, outside the clock, and {late[1]:.3g} s where there was next to nothing to work out)")
+    elif cell.get("fetch") is not None and not registered(cell, meas, "kernel_programs") and cell["fetch"] > FETCH_ABS + FETCH_NODE * cell["graph"]["n"]:
         flags.append(f"late-work (handing over the digest of an answer takes {cell['fetch']:.3g} s, outside the clock)")
     busy = foreign_cores(cell)
     if busy is not None and busy > float(job.get("load_limit") or LOAD_LIMIT):
@@ -753,11 +774,13 @@ NOT_BORNE_OUT = "unresolved (not so on a graph neither had seen)"
 
 def borne_out(verdict, cell, ref, meas):
     """`faster` and `slower` must also hold between the first calls on a graph that neither had seen (unseen_times): an
-    answer kept under the limits of `kept-answer` wins nothing by it. Not asked where a side converts the graph on that call."""
+    answer kept under the limits of `kept-answer` wins nothing by it, nor does work left to the fetch of the digest under those of
+    `late-work`, which is added to the call (late_times). Not asked where a side converts the graph on that call."""
     a, b = (unseen_times(c, registered(c, meas, "kernel_programs")) for c in (cell, ref))
     if a is None or b is None or registered(cell, meas, "conversion") or registered(ref, meas, "conversion"):
         return verdict
-    wrong = (verdict.startswith("faster") and a[0] >= b[0]) or (verdict.startswith("slower") and a[0] <= b[0])
+    a, b = (x[0] + (late_times(c) or (0, 0, 0.0))[2] for x, c in ((a, cell), (b, ref)))
+    wrong = (verdict.startswith("faster") and a >= b) or (verdict.startswith("slower") and a <= b)
     return NOT_BORNE_OUT if wrong else verdict
 
 

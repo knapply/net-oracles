@@ -20,7 +20,7 @@ after the clock has stopped and before the next subject's turn: a subject cannot
 marked, so that every timed request is long enough for the clock, thread and load checks.
 
 After the rounds each subject is asked for one call on each of up to UNSEEN renamed copies of the graph, which it cannot have
-an answer for (unseen_calls); the cell's record holds these calls beside the timed ones. No rule rests on what a subject
+an answer for (unseen_calls), and for the digest of up to BLANK answers that took no work (blank_fetches); the cell's record holds these beside the timed calls. No rule rests on what a subject
 says of itself: an adapter's own clock is taken in place of the runner's only where measures.yaml `kernel_programs` names it.
 
 Thread modes. `--threads 1` is mode `one`: every subject is offered one thread and its process is
@@ -298,6 +298,7 @@ AFTER = 5  # requests of each kind after the rounds (after_rounds)
 AFTER_S = 5.0   # and no more of the long ones (`marginal`) after this many seconds
 UNSEEN = 3      # renamed copies of the graph a subject is asked about once each (unseen_calls)
 UNSEEN_S = 2.0  # and no further copy after this many seconds
+BLANK = 5       # calls on a graph with next to no edges, for what the digest itself takes (blank_fetches)
 LEFT_MB = 1.0  # more than this left resident by earlier measures, and the subject starts afresh before the next one
 PRIME_CALLS = 3  # R compiles a function on its second or third call, which takes memory of its own
 
@@ -421,7 +422,7 @@ def unseen_calls(subj, w, cell, mid, copies, proof, a):
     running session, so that the work is the same, what a tool compiles and starts is there, and no answer can be.
     The call follows the load at once: a subject that goes on working after its answer to `load` does it on the
     clock. One call per copy, up to UNSEEN of them or UNSEEN_S seconds: `mask`, `load` and `outer` (the runner's
-    wall time of the load and of the call), `seconds` (the subject's own) and the digest (its values at the sources are left
+    wall time of the load and of the call), `seconds` (the subject's own), `fetch` (the runner's, of handing the digest over) and the digest (its values at the sources are left
     out where they are those of the cell's own digest); `note` where there is none. verdict.py `kept-answer`."""
     req = {"op": "call", "cell": cell, "entry": mid, "params": {}, "threads": a.threads, "repeats": 1, "keep": True}
     if subj.entries.get(mid):
@@ -442,11 +443,44 @@ def unseen_calls(subj, w, cell, mid, copies, proof, a):
             got["note"] = str((ans or {}).get("note") or subj.s.dead or "no seconds")[-200:]
             break
         d = subj.answer(ans["handle"], a.budget) if ans.get("handle") is not None else {}
+        if ans.get("handle") is not None:
+            got["fetch"] = round(subj.fetch_s, 6)
         if d.get("at_sources") == w["digest"].get("at_sources"):
             d = {k: v for k, v in d.items() if k != "at_sources"}
         got |= {"outer": round(outer, 9), "seconds": round(sum(secs) / len(secs), 9), "digest": d}
         if time.perf_counter() - t0 > UNSEEN_S:
             break
+    return out
+
+
+def blank_file(path, folder):
+    """A graph with the nodes, the direction and the sources of `path` and next to no edges (a ring through the sources),
+    written to `folder` under the same file name: an answer on it is as long, and takes next to no work."""
+    n, directed, _ = common.read_edges(path)
+    out = os.path.join(folder, os.path.basename(path))
+    shutil.copyfile(path + ".sources", out + ".sources")
+    ring = np.array(common.pick_sources(None, n, "", graph_path=path) or [0], dtype=np.int64)
+    if len(ring) < 3:
+        ring = np.arange(min(n, 3))
+    common.write_edges(out, n, directed, ring, np.roll(ring, -1))
+    return out
+
+
+def blank_fetches(subj, cell, mid, path, a):
+    """What handing over a digest costs the subject when there was next to nothing to work out: the wall time of the
+    fetches of up to BLANK calls, or UNSEEN_S seconds, on the graph of blank_file (verdict.py `late-work`), or [] where it gave no answer."""
+    req = {"op": "call", "cell": cell, "entry": mid, "params": {}, "threads": a.threads, "repeats": 1, "keep": True}
+    if subj.entries.get(mid):
+        req["spec"] = subj.entries[mid]
+    if subj.read(path, a.threads, graph_proof(path), a.budget)[0] is None:
+        subj.failure = None
+        return []
+    out, t0 = [], time.perf_counter()
+    while len(out) < BLANK and (not out or time.perf_counter() - t0 < UNSEEN_S):
+        ans, _, _ = subj.s.request(req, a.budget)
+        if not ans or ans.get("status") != "ok" or ans.get("handle") is None or not subj.answer(ans["handle"], a.budget):
+            return []
+        out.append(round(subj.fetch_s, 6))
     return out
 
 
@@ -800,6 +834,10 @@ def main():
                 if copies and subj.s and not subj.s.dead and "fail" not in w and len(w["inner"]) == a.rounds:
                     extra["unseen"] = unseen_calls(subj, w, f"{gname}/{mid}", mid, copies, at["proof"], a)
                     others = {x["mask"]: REF.renamed({mid: references.get(mid)}, x["mask"], at["labels"], sources).get(mid) for x in extra["unseen"]}
+                    if mid in references and subj.s.kernel == "own" and not subj.s.dead:  # the digests of the graph groups grow with the nodes, not the edges
+                        if "blank" not in at:
+                            at["blank"] = blank_file(at["path"], tempfile.mkdtemp(dir=apart_in.name))
+                        extra["blank"] = blank_fetches(subj, f"{gname}/{mid}", mid, at["blank"], a)
                     extra["unseen"] = [x | ({"reference": others[x["mask"]]} if others[x["mask"]] else {}) for x in extra["unseen"]]
                 if subj.s:
                     extra["left_group"] = len(subj.s.strays()) if not subj.s.dead else len(subj.s.left)

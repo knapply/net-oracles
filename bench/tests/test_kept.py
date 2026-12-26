@@ -117,6 +117,57 @@ class Kept(unittest.TestCase):
         c["graph"]["n"] = 65536         # 0.5 us per node
         self.assertEqual(flags(c), [])
 
+    def test_work_left_to_the_fetch_on_a_fast_machine_and_a_slow_one(self):
+        """bench/plants/plant_late.py on kron10 (seconds of run 51990928035: 7.9 ms, under the 9.1 ms of the rule before; its digest on
+        a graph with next to no edges takes a quarter of that), and the plant that keeps what it worked out."""
+        def said(fetch, copies, blank, inner=2e-5, n=1024):
+            c = cell(inner=inner, reps=rounds.batch_repeats(inner), single=inner, fetch=fetch, unseen=[x | {"fetch": f} for x, f in zip(asked(inner), copies)], blank=blank)
+            c["graph"]["n"] = n
+            return flags(c)
+        for speed in (0.2, 0.5, 1, 2, 5, 10):
+            slow = [x / speed for x in (0.0079, 0.0083, 0.0081)]
+            self.assertEqual(said(slow[0], slow, [0.0019 / speed] * 5), ["late-work"], speed)
+            self.assertEqual(said(5e-5, slow, [0.002 / speed] + [4e-5] * 4), ["late-work"], speed)
+        # honest digests, measured on a loaded machine: the largest beside that of the blank graph (pyigraph and graphblas)
+        for fetch, blank, inner, n in ((0.00112, 0.00056, 0.0032, 16384), (0.0044, 0.0026, 0.026, 65536), (0.0164, 0.015, 0.075, 16384), (0.0003, 0.0001, 0.033, 1024), (0.00081, 0.00046, 0.0005, 1024)):
+            self.assertEqual(said(fetch, [fetch * 1.1, fetch, fetch * 3], [blank * 2] + [blank] * 4, inner, n), [], (fetch, blank))
+
+    def test_what_is_left_to_the_fetch_counts_with_the_call(self):
+        """Under the limits of the flag too: 0.4 ms of work on a machine so fast that nothing takes more."""
+        def said(fetch, blank):
+            cells = [cell("pyigraph", inner=0.0003, reps=170, mode="one", single=0.0003, unseen=asked(0.0003)),
+                     cell("b", inner=2e-5, reps=2500, mode="one", single=2e-5, fetch=fetch, unseen=[x | {"fetch": fetch} for x in asked(2e-5)], blank=blank)]
+            row = next(r for r in V.analyse({}, cells, MEAS)[1] if r["subject"] == "b")
+            return row["flags"], row["verdict"]
+        self.assertEqual(said(0.0005, [1.2e-4, 1e-4, 1e-4, 9e-5, 1e-4]), ("", V.NOT_BORNE_OUT))
+        self.assertEqual(said(0.00012, [1.2e-4, 1e-4, 1e-4, 9e-5, 1e-4]), ("", "faster"))
+
+    def test_no_answer_on_the_blank_graph_is_no_pass(self):
+        self.assertEqual(flags(cell(unseen=[x | {"fetch": 1e-4} for x in asked(0.1)], blank=[])), ["unseen-unchecked"])
+
+    def test_the_blank_graph(self):
+        with tempfile.TemporaryDirectory() as d:
+            for n, sources, directed in ((50, [3, 9, 20, 41], True), (50, [7], False), (2, [0, 1], False)):
+                path = os.path.join(d, "g.edges")
+                common.write_edges(path, n, directed, np.arange(n - 1), np.arange(1, n))
+                with open(path + ".sources", "w") as f:
+                    f.write("\n".join(map(str, sources)) + "\n")
+                out = rounds.blank_file(path, tempfile.mkdtemp(dir=d))
+                got_n, got_directed, edges = common.read_edges(out)
+                self.assertEqual((os.path.basename(out), got_n, bool(got_directed)), ("g.edges", n, directed))
+                self.assertLessEqual(len(edges), max(len(sources), 3))
+                self.assertFalse((edges[:, 0] == edges[:, 1]).any())
+                self.assertEqual(common.pick_sources(None, n, "", graph_path=out), sources)
+
+    def test_a_short_request_has_no_3_ms_to_leave_out(self):
+        """A subject that was slow until its batch was sized: single calls of 2.5 ms, of which its clock shows a tenth."""
+        said = lambda inner, outer, reps=1: [f for f in flags(cell(inner=inner, outer=outer, reps=reps)) if f == "time-outside-clock"]
+        self.assertEqual(said(0.00025, 0.0025), ["time-outside-clock"])
+        self.assertEqual(said(0.0024, 0.0025), [])
+        self.assertEqual(said(0.0322 / 6, 0.0329 / 6, 6), [])      # the most in 6,481 hosted cells: 2.3% of a request
+        self.assertEqual(said(0.0475, 0.05), [])
+        self.assertEqual(said(0.0465, 0.05), ["time-outside-clock"])
+
     def test_the_flags_leave_no_ratio(self):
         self.assertLessEqual({"kept-answer", "unseen-unchecked", "late-work", "left-group", "clock-short"}, set(V.HARD))
         self.assertEqual(flags(cell(left_group=1)), ["left-group"])
