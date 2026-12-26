@@ -1457,16 +1457,23 @@ def networkit_pagerank(fx, e):
 
 @rule("networkit_katz", "source")
 def networkit_katz(fx, e):
-    """NetworKit (networkit/cpp/centrality/KatzCentrality.cpp, MIT) iterates x <- alpha A^T (x + 1) + beta, so its scores solve x = alpha A^T x + beta +
-    alpha s with s the in-strengths, not x = alpha A^T x + beta (F063). Unit norm, beta 1, alpha as
-    in the entry."""
+    """NetworKit (networkit/cpp/centrality/KatzCentrality.cpp, MIT) iterates x <- alpha A^T (x + 1) + beta from all ones, so
+    its scores head for x = alpha A^T x + beta + alpha s with s the in-strengths, not for x = alpha A^T x + beta (F063).
+    It stops when the lengths of two successive iterates differ by at most tol = 1e-15: with weights of 1e5 in the network
+    a small score still on its way no longer shows in the length, and stays as it is. Unit norm, beta 1, alpha as in the entry."""
     p = base_params(e)
     if not fx.n:
         return []
     a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
     alpha = spectral_definition_oracle.relative(p, "alpha", a)
-    x = np.linalg.solve(np.eye(fx.n) - alpha * a.T, 1.0 + alpha * a.sum(axis=0))
-    return [float(v) for v in x / np.linalg.norm(x)]
+    into = [[(int(u), float(a[u, v])) for u in np.nonzero(a[:, v])[0]] for v in range(fx.n)]
+    x, length = [1.0] * fx.n, 0.0
+    for _ in range(100_000):
+        x = [sum((w * alpha * (1 + x[u]) for u, w in ends), 0.0) + 1.0 for ends in into]
+        before, length = length, math.sqrt(sum(v * v for v in x))
+        if abs(length - before) <= 1e-15:
+            break
+    return [v / length for v in x]
 
 
 @rule("networkit_eigenvector", "source")
