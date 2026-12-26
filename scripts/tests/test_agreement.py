@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -143,6 +144,23 @@ class Cells(unittest.TestCase):
         for a, b in ((5.0, 4.0), (4.0, 5.0), (math.nan, 5.0), (5.0, math.nan)):
             self.assertEqual(self.one(spec, {"definition": [a], "x": [b]}, tags=()), {("definition", "x"): "differs"}, (a, b))
 
+    def test_two_sides_without_a_number_agree_on_no_value(self):
+        spec = {"tolerance": {"rel": 1e-12, "abs": 0.0}, "oracles": {"definition": {}, "x": {}, "y": {}}}
+        none, pair_ = [math.nan] * 3, ("definition", "x")
+        self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "agree_no_value"})
+        self.assertEqual(self.one(spec, {"x": none, "y": none}), {("x", "y"): "no_value"})
+        # the definition gives numbers: two tools that decline alike establish nothing against it
+        got = self.one(spec, {"definition": [1.0, 2.0, 3.0], "x": none, "y": none})
+        self.assertEqual((got["x", "y"], got[pair_]), ("no_value", "differs"))
+        # one number makes it a value, and -1 is one
+        for v in ([math.nan, math.nan, 0.5], [-1.0] * 3, [math.nan, -1.0, math.nan]):
+            self.assertEqual(self.one(spec, {"definition": v, "x": v}), {pair_: "agree"})
+        # a script that stops at a size of its own has not said that there is no value
+        with mock.patch.object(ag, "script_limits", lambda: {"e"}):
+            self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "no_value"})
+        spec["compare"] = "le"
+        self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "agree_no_value"})
+
     def test_a_value_that_nobody_judges(self):
         spec = dict(self.READING, oracles=dict(self.READING["oracles"], x={"differs_when": ["loops"], "expect": [{"values": [0]}]}))
         for wrong in ([1.0, 2.0, 3.0], [9.0, 9.0, 9.0]):
@@ -160,6 +178,16 @@ class Units(unittest.TestCase):
         self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "untested")])[0], "untested")
         self.assertEqual(ag.settle_unit("definition", sd, [pair("x", "definition", "untested")])[0], "unconfirmed")
         self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "other_unjudged")])[0], "convention")
+
+    def test_no_value_is_no_agreeing_value(self):
+        sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}
+        for oc in ("agree_no_value", "no_value"):
+            self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", oc)])[0], oc)
+            self.assertIsNone(ag.state_of(collections.Counter({oc: 9, "constant": 2, "agree": 1})))
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "agree_no_value"), pair("x", "y", "agree")])[0], "agree_no_value")
+        self.assertTrue(ag.documented_unjudged({"outcome": "agree_no_value", "waiver": "tag"}))
+        why = ag.not_judged_reason(("m", "x"), collections.Counter(agree_no_value=2), collections.defaultdict(list, agree_no_value=["a/e", "b/e"]))
+        self.assertEqual(why["short"], "Not judged: it agrees only where neither side has a value.")
 
     def test_definition_decides(self):
         sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}

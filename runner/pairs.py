@@ -77,7 +77,7 @@ def how(spec: dict, block: dict) -> tuple:
 def says_none(v) -> bool:
     """Whether a flat vector holds no number at all and is not empty: NaN or NA in every cell. A -1 is a number:
     a correlation of -1, or the power centrality of a complete graph (harness/inband_markers.tsv)."""
-    return bool(v) and all(x != x for x in v)
+    return bool(v) and all(isinstance(x, float) and x != x for x in v)
 
 
 # ------------------------------------------------------------- the other side of a declared difference

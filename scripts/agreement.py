@@ -58,7 +58,13 @@ value. An entry compared as a distribution (a seed sample, harness/randomized.md
 compared by law instead (compare_distribution: two-sample tests per statistic, Holm at the
 entry's alpha). Outcomes:
 
-    agree       equal within the pair's tolerance
+    agree       equal within the pair's tolerance, on at least one number
+    agree_no_value  both sides say that there is no value (NaN or NA in every cell), and so does the
+                definition, or an answer worked out by hand: the measure is undefined there, and
+                the tool says so
+    no_value    both sides say so, and there is no definition and no answer by hand (or the definition's
+                script stops at a size of its own, agreement/no_value.toml): two tools decline alike,
+                which is evidence of a kind and no agreeing value
     constant    equal, on an entry whose every reference output in the pack is
                 one constant (runner.references.constant_references: a `*_valid`
                 entry answering 1 everywhere): no evidence, since two tools
@@ -105,6 +111,8 @@ other sides.
     unconfirmed differs only where the other side is documented or blamed
     differs     differs, unexplained
     untested    differs, and what would test its declared difference is missing
+    agree_no_value, no_value  nothing but pairs of that outcome: counted beside the agreeing
+                units, never among them, and no state rests on one
     vacuous, constant, bound, alone (no other side with a value), undefined,
     undefined_valued, notrun
     one_source  equal, but only to sides of the tool's own lineage: a definition
@@ -194,7 +202,8 @@ expect (differs: declared_canaries). The other outcomes have theirs, each on a
 real pair that can take it: a far value under a declaration (documented), under
 a known key (known), on a constant reference (differs: a constant hides no
 difference) and on a one-sided row (differs: no answer satisfies both), and
-the difference of a known key taken away (agree). A canary at any other
+the difference of a known key taken away (agree); two sides with a NaN in every cell
+(agree_no_value beside a definition, no_value without one). A canary at any other
 outcome fails the run.
 
 Needs PyYAML and zstandard (packs/requirements.txt).
@@ -246,13 +255,15 @@ BOUNDS = ("ge", "le")
 KNOWN_CLASSES = ("oracle_bug", "convention", "harness")
 COLUMNS = ["measure", "tool", "state", "api_names", "comparisons_agreeing", "comparisons_differing", "source"]
 NOT_JUDGED = "not-judged"
+NONE = "without a value"
 # Unit outcomes with no judged comparison: a documented difference among them is not judged.
-UNJUDGED = ("alone", "vacuous", "constant", "one_source", "bound", "notrun", "outside", "untested")
+UNJUDGED = ("alone", "vacuous", "constant", "one_source", "bound", "notrun", "outside", "untested", "no_value", "agree_no_value")
 # Unit outcomes each checked state needs one of, for `trace`.
 TRACE = {"checked-agrees": ("agree",), "checked-convention": ("convention",), "checked-no-value": ("undefined",)}
 # Unit outcomes counted per (measure, tool) in data/agreement/states.csv.
 OUTCOMES = ("agree", "convention", "differs", "documented_unjudged", "unconfirmed", "known_bug", "excluded",
-            "alone", "vacuous", "constant", "one_source", "bound", "undefined", "undefined_valued", "notrun", "outside", "untested")
+            "alone", "vacuous", "constant", "one_source", "bound", "undefined", "undefined_valued", "notrun", "outside", "untested",
+            "agree_no_value", "no_value")
 
 
 # ------------------------------------------------------------------ inputs
@@ -601,11 +612,25 @@ def by_hand(refs_dir: str, g: str, entry: str, spec: dict, sd: dict):
     return equal
 
 
-def judge_cell(spec: dict, g: str, sd: dict, mine: list[dict], refs_dir: str, rng, prove, hand=None) -> None:
+@functools.lru_cache(maxsize=1)
+def script_limits() -> frozenset:
+    """The entries whose definition writes "no value" where its script stops, not where there is none (kind `limit` of
+    agreement/no_value.toml)."""
+    import corroboration as co
+    return frozenset(e for e, kind in co.load_markers()[0].items() if kind == "limit")
+
+
+def judge_cell(spec: dict, entry: str, g: str, sd: dict, mine: list[dict], refs_dir: str, rng, prove, hand=None) -> None:
     """The pairs `mine` of one cell read together (runner/pairs.py): a pair that differs as one side declares is
-    `other_unjudged` where nothing judges the other side's value."""
+    `other_unjudged` where nothing judges the other side's value; two sides that both say that there is no value agree
+    on none, established where the definition or an answer worked out by hand says so too."""
     mode = spec.get("compare", "values")
     at = {(p["a"], p["b"]): p for p in mine}
+    for p in mine:
+        if p["outcome"] in ("agree", "bound") and pmod.says_none(p["va"]) and pmod.says_none(p["vb"]):
+            known = (DEFINITION in (p["a"], p["b"]) or DEFINITION in sd and pmod.says_none(sd[DEFINITION]["values"])) \
+                and entry not in script_limits() or hand is not None and any(set() in hand(s) for s in (p["a"], p["b"]))
+            p["outcome"] = pmod.AGREE_NO_VALUE if known else pmod.NO_VALUE
 
     def reads(tool: str, other: str):
         T, O = sd[tool], sd[other]
@@ -732,9 +757,12 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                             oc = "known"
                             p["known"] = ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))
                     p["outcome"] = oc
+                p["va"], p["vb"] = va, vb
                 pairs.append(p)
-        judge_cell(spec, g, sd, [p for p in pairs[first:] if not p.get("own")], refs_dir, rng, prove,
+        judge_cell(spec, e, g, sd, [p for p in pairs[first:] if not p.get("own")], refs_dir, rng, prove,
                    by_hand(refs_dir, g, e, spec, sd))
+        for p in pairs[first:]:
+            del p["va"], p["vb"]
         if plant is None:
             for x in sd.values():
                 x["values"] = None
@@ -771,9 +799,10 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
         if not dfn and S["waiver"] and all(sd[other(p)]["row"]["class"] == "documented" for p in agree):
             return "convention", ",".join(other(p) for p in agree)
         return "agree", ",".join(other(p) for p in agree)
-    vals = [p for p in pool if p["outcome"] not in ("vacuous", "constant", "bound")]
+    nothing = (pmod.AGREE_NO_VALUE, pmod.NO_VALUE, "constant", "vacuous")
+    vals = [p for p in pool if p["outcome"] not in (*nothing, "bound")]
     if not vals:
-        for oc in ("constant", "vacuous"):
+        for oc in nothing:
             if any(p["outcome"] == oc for p in pool):
                 return oc, ""
         return "bound", ""
@@ -872,6 +901,14 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
             break
     pick["drop"] = (pick["ulp"][0], None, "differs")
     pick["nan"] = (pick["ulp"][0], None, "differs")
+    # two sides without a number agree on no value: established beside a definition that has none, and not without one
+    defined = {(r["fixture"], r["entry"]) for r in rows if r["oracle"] == DEFINITION}
+    for p in agreeing:
+        kind = "both_none" if DEFINITION in (p["a"], p["b"]) else None if (p["fixture"], p["entry"]) in defined else "both_none_alone"
+        if kind and kind not in pick and p["entry"] not in script_limits():
+            pick[kind] = (p, None, pmod.AGREE_NO_VALUE if kind == "both_none" else pmod.NO_VALUE)
+        if {"both_none", "both_none_alone"} <= set(pick):
+            break
     # the outcomes that are neither agree nor differs, each on a real pair that can take it
     declared = {(r["fixture"], r["entry"], r["oracle"]) for r in rows if r["class"] == "documented"}
     manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
@@ -921,6 +958,9 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
             if name == "known_same":        # the two sides made equal, whatever they hold
                 state["done"] = True
                 return va, list(va)
+            if name.startswith("both_none"):
+                state["done"] = True
+                return [math.nan] * len(va), [math.nan] * len(vb)
             vb = list(vb)
             idx = next((i for i, x in enumerate(vb) if math.isfinite(x)), None)
             if idx is None:
@@ -1192,6 +1232,10 @@ def not_judged_reason(k, cnt, where) -> dict:
         bits.append(f"On {on('untested')} it is documented to differ, and the reading that would test the difference has no "
                     "value there yet.")
         short = short or "Not judged: it is documented to differ, and what would test the difference is missing."
+    if cnt[pmod.AGREE_NO_VALUE] or cnt[pmod.NO_VALUE]:
+        where[NONE] = where[pmod.AGREE_NO_VALUE] + where[pmod.NO_VALUE]
+        bits.append(f"On {on(NONE)} it gives no value, as the source it is compared with, which says nothing of the values it gives.")
+        short = short or "Not judged: it agrees only where neither side has a value."
     if cnt["constant"]:
         bits.append(f"It agrees on {on('constant')}, but the reference value is the same number on every network, so "
                     "agreeing with it says nothing.")
@@ -1397,7 +1441,7 @@ def followups(units: list[dict], caps_text: str) -> list[dict]:
     state = {(r["measure"], r["tool"]): r["state"] for r in csv.DictReader(io.StringIO(caps_text))}
     by = collections.defaultdict(list)
     for u in units:
-        if u["waiver"] == "tag" and u["outcome"] in ("agree", "one_source"):
+        if u["waiver"] == "tag" and u["outcome"] in ("agree", "one_source", pmod.AGREE_NO_VALUE, pmod.NO_VALUE):
             by[(u["entry"], u["tool"], u.get("measure", ""))].append(u["fixture"])
     return [{"entry": e, "tool": t, "measure": m, "row_state": state.get((m, t), ""), "fixtures": ";".join(sorted(gs))}
             for (e, t, m), gs in sorted(by.items())]
@@ -1431,7 +1475,7 @@ def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, ca
     problems += pprob
     files[OUT / "platforms.csv"] = csv_text(PLATFORM_COLUMNS, prow)
     stale_ok = load_stale()
-    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] in ("agree", "one_source")]
+    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] in ("agree", "one_source", pmod.AGREE_NO_VALUE, pmod.NO_VALUE)]
     for u in stale:
         if (u["fixture"], u["entry"], u["oracle"]) not in stale_ok:
             problems.append(f"stale waiver: {u['fixture']}/{u['entry']}/{u['oracle']} is listed in differs_on or "
