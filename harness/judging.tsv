@@ -916,7 +916,7 @@ harness/oracles/networkit_oracle.py	the file	a84ea9f91dbe
 harness/oracles/nx_order_definition_oracle.py	the file	3ae724a378f7
 harness/oracles/nx_order_networkx_oracle.py	the file	d9ba611fd743
 harness/oracles/nx_power_definition_oracle.py	the file	d9ebf9e51b40
-harness/oracles/nx_power_networkx_oracle.py	the file	8f6abd87e5d0
+harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
 harness/oracles/nx_shims_definition_oracle.py	the file	5b736f6d28f3
 harness/oracles/nx_shims_networkx_oracle.py	the file	d0b9eb813026

@@ -1702,7 +1702,6 @@ why = "NetworkX takes no multigraph for these matrices and centralities, and not
 items = [
   "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> f3d1c3fb86ce",
   "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 56771937f3dd",
-  "harness/oracles/nx_power_networkx_oracle.py: the file: does db8980b31ace -> 8f6abd87e5d0",
 ]
 
 [[loosened]]
@@ -1952,6 +1951,23 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "In each of these cases edges of equal betweenness leave the division a choice, and both values are those of a run of it, so the case says that the value is not unique and proves no fault of a tool any more."
+items = [
+  "fuzz/cases/girvan_newman--networkx--6af3111a: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_cut3--networkx--c59aee82: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_membership--networkx--3d50715f: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "NetworkX takes no multigraph for these centralities, and nothing was asked of it there. It is now given one edge for each pair with the summed weight, which is the same matrix, so parallel edges are compared too. Where its iteration runs out of steps, the script reports NetworkX's own error as a refusal instead of writing nothing; no value changes."
+items = [
+  "harness/oracles/nx_power_networkx_oracle.py: the file: does db8980b31ace -> 47799302ffdc",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -1965,15 +1981,6 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
-]
-
-[[loosened]]
-from = "item"
-why = "In each of these cases edges of equal betweenness leave the division a choice, and both values are those of a run of it, so the case says that the value is not unique and proves no fault of a tool any more."
-items = [
-  "fuzz/cases/girvan_newman--networkx--6af3111a: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
-  "fuzz/cases/girvan_newman_cut3--networkx--c59aee82: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
-  "fuzz/cases/girvan_newman_membership--networkx--3d50715f: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
 ]
 
 [[loosened]]
@@ -2767,9 +2774,9 @@ items = [
   "nxo_successor_transitivity/networkx: differs_when: + directed",
   "nxo_triangles_sorted/gephi: differs_when: + loops",
   "nxp_eigenvector/definition: undefined_on: + empty, pair, real_small_glottolog_chibchan, real_small_go_slim, single_node, two_triangles_isolate",
-  "nxp_eigenvector/networkx: undefined_on: + empty, pair, real_mid_fem_mesh2d, real_mid_minnesota, real_mid_us_counties, real_small_activsg200 and 6 more (1ce13f2bc2)",
+  "nxp_eigenvector/networkx: undefined_on: + empty, pair, real_mid_activsg10k, real_mid_copenhagen, real_mid_fem_mesh2d, real_mid_minnesota and 8 more (32c61db959)",
   "nxp_eigenvector_weighted_capped/definition: undefined_when: + negative_weights",
-  "nxp_eigenvector_weighted_capped/networkx: undefined_on: + cut_node_multi, mid_plc_und_real_3000, real_mid_clics3, real_small_activsg200, real_small_osm_village, real_small_state_migration and 5 more (99a2d2a9fd)",
+  "nxp_eigenvector_weighted_capped/networkx: undefined_on: + cut_node_multi, mid_plc_und_real_3000, real_mid_activsg2000, real_mid_clics3, real_mid_osm_town, real_small_activsg200 and 7 more (12e723ea6a)",
   "nxp_eigenvector_weighted_capped/networkx: undefined_when: + negative_weights",
   "nxp_hits/definition: undefined_on: + cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women and 5 more (86f43cfa0b)",
   "nxp_hits/networkx: differs_on: + cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women and 5 more (86f43cfa0b)",
@@ -2779,9 +2786,9 @@ items = [
   "nxp_hits_raw_weighted/networkx: differs_on: + real_small_osm_village, twomode_split, twomode_weighted",
   "nxp_hits_raw_weighted/networkx: undefined_on: + mid_gnm_dir_real_2500, mid_messy_dir_int_2000, real_mid_activsg2000, real_mid_clics3, real_mid_osm_town, real_small_activsg200 and 1 more (58baf93991)",
   "nxp_hits_raw_weighted/networkx: undefined_when: + negative_weights",
-  "nxp_katz/networkx: undefined_on: + mid_dense_und_1000, real_mid_hemibrain_mb, real_small_bea_use71, real_small_senate_month, real_small_state_migration",
+  "nxp_katz/networkx: undefined_on: + mid_dense_und_1000, real_mid_biogrid_pombe, real_mid_copenhagen, real_mid_hemibrain_mb, real_mid_openflights_routes, real_small_bea_use71 and 2 more (575b0879a3)",
   "nxp_katz_weighted_raw/definition: undefined_when: + negative_weights",
-  "nxp_katz_weighted_raw/networkx: undefined_on: + les_miserables, mid_gnm_und_int_2500, real_mid_clics3, real_mid_hemibrain_mb, real_small_osm_village, real_small_state_migration",
+  "nxp_katz_weighted_raw/networkx: undefined_on: + les_miserables, mid_gnm_und_int_2500, real_mid_clics3, real_mid_hemibrain_mb, real_mid_osm_town, real_small_osm_village and 1 more (62af5a3af0)",
   "nxp_katz_weighted_raw/networkx: undefined_when: + negative_weights",
   "nxp_pagerank_personalized_weighted/definition: undefined_when: + negative_weights",
   "nxp_pagerank_personalized_weighted/networkx: undefined_when: + negative_weights",

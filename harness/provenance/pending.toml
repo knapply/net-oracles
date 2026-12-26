@@ -1,0 +1,11 @@
+# The hosted updates this tree waits for (scripts/provenance.py): each says why, since when, and what it will
+# bring. waits: `values` (a run for every value that names none), `inputs` (new input records of `scripts`),
+# `sized-graphs` (sized packs that name their network), `r-packages` (the hashes of the R lock). The update
+# job removes what has arrived; an entry nothing waits for fails the check.
+
+[[update]]
+name = "the run over every group after the last merges"
+why = "Five branches with changed scripts, helpers and declarations were merged after the update of 25 December 2026: second sources, the rules of the judge, what the pages may say, the keys of the fuzz lane. The input records are of the earlier texts, and the new sides have no output yet."
+added = "2026-12-26"
+waits = ["inputs"]
+scripts = ["*"]
