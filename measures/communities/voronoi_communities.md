@@ -18,15 +18,15 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Voronoi communities. Entries grouped here: Community voronoi; Voronoi; Voronoi cells.
 
-*Definition partly written:* cat\_community\_voronoi (python-igraph) and cat\_cells\_voronoi (igraph, NetworkX) are documented only and were never run; their generator choice and tie handling are not recorded in the sources. The checked entry's radius selection is described under its variant.
+
+*Definition partly written:* cat\_community\_voronoi (python-igraph) was never run, and its choice of generators is not recorded in the sources. The checked entry's radius selection is described under its variant.
 
 <div class="formula-block"><p class="formula-name"><strong>Voronoi cells (Deritei et al. 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{cell}(g)=\{v: d(v,g)&lt;d(v,g')\ \forall g'\ne g\}\]</div><p class="formula-where">Each node belongs to the nearest generator; nodes equidistant to several generators are ties that need a rule (split among cells or assigned to one). Generators are chosen by local relative density (a strongly dependent heuristic); the radius or length parameter is chosen to maximize modularity.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_community_voronoi">Community voronoi</a></td><td><code>cat_community_voronoi</code></td><td>1</td><td>Documented for python-igraph as Voronoi communities; not recorded in detail.</td></tr><tr><td><a href="#voronoi">Voronoi</a></td><td><code>voronoi</code></td><td>1</td><td>Voronoi communities: generators chosen by local relative density, cells by nearest generator, radius chosen to maximize modularity (the reference tries every distinct distance; a tool may use a local optimizer).</td></tr><tr><td><a href="#cat_cells_voronoi">Voronoi cells</a></td><td><code>cat_cells_voronoi</code></td><td>2</td><td>Documented for igraph and NetworkX as Voronoi cells of given generators; not recorded in detail.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_community_voronoi">Community voronoi</a></td><td><code>cat_community_voronoi</code></td><td>1</td><td>Documented for python-igraph as Voronoi communities; not recorded in detail.</td></tr><tr><td><a href="#voronoi">Voronoi</a></td><td><code>voronoi</code></td><td>1</td><td>Voronoi communities: generators chosen by local relative density, cells by nearest generator, radius chosen to maximize modularity (the reference tries every distinct distance; a tool may use a local optimizer).</td></tr><tr><td><a href="#cat_cells_voronoi">Voronoi cells</a></td><td><code>cat_cells_voronoi</code></td><td>2</td><td>Voronoi cells of given nodes: the nearest of them for every node, and its distance. No radius is chosen and no modularity enters.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,15 +36,21 @@ Voronoi communities. Entries grouped here: Community voronoi; Voronoi; Voronoi c
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>igraph (R)</strong>: no value. igraph chooses the radius with Brent's method, a local search, while the reference tries every distinct distance; where they differ the reference value's modularity is the higher. igraph's result also depends on the random number generator (the seed is fixed at 1). Listed for inspection, not expected to match igraph requires a simple network, and on cycle7_dir its radius search stops with "optimizer did not converge" <em>(conventions.json voronoi / voronoi_modularity)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>igraph (R)</strong>: no value. igraph chooses the radius with Brent's method, a local search, while the reference tries every distinct distance; where they differ the reference value's modularity is the higher. igraph's result also depends on the random number generator (the seed is fixed at 1). Listed for inspection, not expected to match igraph requires a simple network, and on cycle7_dir its radius search stops with "optimizer did not converge" <em>(conventions.json voronoi / voronoi_modularity)</em></li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [deritei2014community](../../references.html#deritei2014community) Deritei, D.; Lázár, Z.I.; Papp, I.; Járai-Szabó, F.; Sumi, R.; Varga, L. et al. (2014) Community Detection by Graph Voronoi Diagrams. *New Journal of Physics*, 16(6), 063007. doi:10.1088/1367-2630/16/6/063007
+
 ## Community voronoi {#cat_community_voronoi}
 
 Measure id: `cat_community_voronoi`. Original family: Communities.
 
-**Definition.** Community voronoi.
+<p><strong>Definition.</strong> Documented for python-igraph as Voronoi communities; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_community_voronoi-pyigraph">details</a></td><td><code>community_voronoi</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_community_voronoi-pyigraph">details</a></td><td><code>community_voronoi</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +64,18 @@ Measure id: `cat_community_voronoi`. Original family: Communities.
 
 Measure id: `voronoi`. Original family: Communities.
 
-**Definition.** Voronoi.
+<p><strong>Definition.</strong> Voronoi communities: generators chosen by local relative density, cells by nearest generator, radius chosen to maximize modularity (the reference tries every distinct distance; a tool may use a local optimizer).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (the search for the radius and random choices): igraph looks for the best radius with a local search, the reference value tries every distance, and where they differ the reference value has the higher modularity. igraph also places a node at equal distance from two centres at random. <a href="#why-voronoi-igraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (several valid answers, random choices and direction): igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every... <a href="#why-voronoi-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (the search for the radius and random choices): igraph looks for the best radius with a local search, the reference value tries every distance, and where they differ the reference value has the higher modularity. igraph also places a node at equal distance from two centres at random. <a href="#why-voronoi-igraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several valid answers, random choices and direction): igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every... <a href="#why-voronoi-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>voronoi_modularity</code></li>
+<li>igraph (Python): <code>voronoi_all_radius1</code>, <code>voronoi_membership</code>, <code>voronoi_membership_all</code>, <code>voronoi_radius1</code>, <code>voronoi_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -83,17 +96,27 @@ Measure id: `voronoi`. Original family: Communities.
 
 ## Voronoi cells {#cat_cells_voronoi}
 
+**Not established for every form.** `gt_voronoi_cells`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `gt_voronoi_distance` on 1 of 36.
+
 Measure id: `cat_cells_voronoi`. Original family: Graph theory and combinatorics.
 
-**Definition.** Voronoi cells.
+<p><strong>Definition.</strong> Voronoi cells of given nodes: the nearest of them for every node, and its distance. No radius is chosen and no modularity enters.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cells_voronoi-networkx">details</a></td><td><code>voronoi_cells</code></td><td>API listing</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cells_voronoi-igraph">details</a></td><td><code>voronoi_cells</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-cat_cells_voronoi-networkx">details</a></td><td><code>voronoi_cells</code></td><td>API listing</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cells_voronoi-igraph">details</a></td><td><code>voronoi_cells</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gt_voronoi_cells</code>, <code>gt_voronoi_distance</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_cells_voronoi-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworkX 3.7 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: networkx public API (algorithms, generators, linalg, readwrite).
+- <a id="why-cat_cells_voronoi-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-cat_cells_voronoi-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)

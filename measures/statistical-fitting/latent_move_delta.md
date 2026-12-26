@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Latent space move delta. Entries grouped here: Latent move delta.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Latent distance model (Hoff, Raftery and Handcock 2002)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\operatorname{logit}\Pr(y_{ij}=1\mid z,\alpha)=\alpha-\|z_i-z_j\|,\qquad \ell(\alpha,z)=\sum_{i\ne j}\bigl[y_{ij}\eta_{ij}-\log(1+e^{\eta_{ij}})\bigr]\]</div><p class="formula-where">Ties are independent given the positions. The sum runs over ordered pairs for a directed network and over pairs \(i&lt;j\) for an undirected one. The distance is Euclidean in \(d\) dimensions; positions are identified only up to rotation, reflection and translation.</p></div>
 
@@ -36,17 +36,28 @@ Latent space move delta. Entries grouped here: Latent move delta.
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>latentnet</strong>: no value. latentnet needs at least three nodes. <em>(conventions.json latent_move_delta)</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>latentnet</strong>: no value. The maximum-likelihood fit that builds the model object stops with 'non-finite value supplied by optim' on the complete graphs, where the likelihood has no finite maximum. <em>(conventions.json latent_move_delta)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [hoff2002latent](../../references.html#hoff2002latent) Hoff, P.D.; Raftery, A.E.; Handcock, M.S. (2002) Latent Space Approaches to Social Network Analysis. *Journal of the American Statistical Association*, 97(460), 1090–1098. doi:10.1198/016214502388618906
+- [krivitsky2008fitting](../../references.html#krivitsky2008fitting) Krivitsky, P.N.; Handcock, M.S. (2008) Fitting Position Latent Cluster Models for Social Networks with latentnet. *Journal of Statistical Software*, 24(5), 1–23. doi:10.18637/jss.v024.i05
+
 ## Latent move delta {#latent_move_delta}
 
 **One source on some networks:** `latent_move_delta_d2` on 5 of 37.
 
 Measure id: `latent_move_delta`. Original family: Statistical fitting.
 
-**Definition.** Latent move delta.
+<p><strong>Definition.</strong> The difference of the log-likelihood after and before a one-node move (and the gradient after it).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/latentnet.html">latentnet</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/latentnet.html">latentnet</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>latentnet: <code>latent_move_delta_d2</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

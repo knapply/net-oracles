@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Attribute-to-matrix construction. Entries grouped here: Attribute to matrix (same, difference, sender, receiver).
+
 
 *Definition partly written:* The four forms are written from the names in the documented entry; whether 'difference' is signed or absolute, and what the diagonal holds, are not recorded in the sources, and no primary source is cited.
 
@@ -46,11 +46,11 @@ Attribute-to-matrix construction. Entries grouped here: Attribute to matrix (sam
 
 Measure id: `attribute_matrix`. Original family: Data transforms.
 
-**Definition.** Attribute to matrix (same, difference, sender, receiver).
+<p><strong>Definition.</strong> Collective entry for the four constructions; each is a different matrix from the same attribute vector.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-attribute_matrix-ucinet">details</a></td><td><code>Node attribute editor, attribute to matrix (att2mat: same, difference, etc.)</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-attribute_matrix-ucinet">details</a></td><td><code>Node attribute editor, attribute to matrix (att2mat: same, difference, etc.)</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

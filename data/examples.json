@@ -1,0 +1,162 @@
+{
+ "assortativity_coefficient": {
+  "network": "ab ac bc cd",
+  "text": "Correlation of the degrees at the two ends of an edge: -5/7 (-0.7143). In a network where every degree is equal the correlation has no value (0/0)."
+ },
+ "betweenness": {
+  "network": "ab bc cd",
+  "text": "As a count of pairs: a 0, b 2, c 2, d 0. b lies between a and c and between a and d. Divided by the 3 pairs of other nodes, b has 2/3 (0.6667). A tool that counts each pair in both directions gives 4 for b."
+ },
+ "bipartite_projection": {
+  "network": "ax bx by cy",
+  "text": "Projected on a, b and c: a and b share x, b and c share y, and a and c share nothing. The projection is ab, bc, each with weight 1."
+ },
+ "burt_constraint": {
+  "network": "ab ac bc cd",
+  "text": "c has 11/18 (0.6111); a and b, who are tied to c and to each other, have 145/144 (1.007); d has 1. The sum counts how far a node's contacts lead to the same people."
+ },
+ "closeness": {
+  "network": "ab bc de",
+  "text": "b reaches a and c at distance 1. Over the nodes it reaches: 2/2 = 1. d reaches only e and also gets 1/1 = 1. Scaled by the share of nodes reached (2 of 4, and 1 of 4), b has 1/2 (0.5) and d has 1/4 (0.25). A tool that sums infinite distances gives 0 for every node."
+ },
+ "connected_components": {
+  "network": "a>b b>c c>b",
+  "text": "Weakly, all three nodes form 1 component. Strongly there are 2: b with c, and a alone, since no path leads back to a."
+ },
+ "degree": {
+  "network": "aa ab bc",
+  "text": "b has degree 2 and c has 1. The loop at a has both its ends there, so a has degree 3; a tool that counts a loop once gives 2."
+ },
+ "density": {
+  "network": "aa ab bc",
+  "text": "Without the loop: 2 edges of 3 possible, 2/3 (0.6667). With loops allowed: 3 of 6, 1/2 (0.5)."
+ },
+ "diameter": {
+  "network": "ab bc de",
+  "text": "Within the components the longest distance is 2 (a to c). The network is not connected: read strictly the diameter is infinite, and tools return 2, infinity or an error."
+ },
+ "dyad_census": {
+  "network": "a>b b>a a>c",
+  "text": "Of the 3 pairs, ab is mutual, ac is one-way and bc is null: 1, 1, 1."
+ },
+ "eccentricity": {
+  "network": "ab bc cd",
+  "text": "a 3, b 2, c 2, d 3. The smallest, 2, is the radius and the largest, 3, the diameter."
+ },
+ "edge_betweenness": {
+  "network": "ab bc cd",
+  "text": "ab lies on the paths of 3 pairs (a with b, c and d), bc on 4, cd on 3. Divided by the 6 pairs of nodes, bc has 2/3 (0.6667)."
+ },
+ "effective_size": {
+  "network": "ab ac bc cd",
+  "text": "c has 3 neighbors with 1 tie among them: 3 - 2*1/3 = 7/3 (2.333). Divided by 3, its efficiency is 7/9 (0.7778)."
+ },
+ "eigenvector_centrality": {
+  "network": "ab ac bc cd",
+  "text": "With the largest score set to 1: a 0.8546, b 0.8546, c 1, d 0.4608. With length 1, c has 0.6116; with sum 1, 0.3154. The ratios are the same, only the scale differs."
+ },
+ "girvan_newman": {
+  "network": "ab ac bc cd de df ef",
+  "text": "cd lies on the shortest paths of 9 pairs, more than any other edge. Removing it leaves the groups abc and def."
+ },
+ "global_efficiency": {
+  "network": "ab bc de",
+  "text": "The sum of 1/distance over the pairs is 1 + 1 + 1/2 + 1 = 7/2; divided by all 10 pairs: 7/20 (0.35). A pair without a path adds 0."
+ },
+ "global_transitivity": {
+  "network": "ab ac bc cd",
+  "text": "5 connected triples (one at a, one at b, three at c), of which the triangle closes 3: 3/5 (0.6). The mean of the local coefficients is another number, 7/12 (0.5833)."
+ },
+ "harmonic_centrality": {
+  "network": "ab bc de",
+  "text": "a has 1/1 + 1/2 = 3/2 (1.5), b has 2, d has 1: a node that cannot be reached adds 0. Divided by the 4 other nodes, a has 3/8 (0.375)."
+ },
+ "hits": {
+  "network": "a>c a>d b>d",
+  "text": "Scaled to sum 1, the hubs are a 0.618, b 0.382 and the authorities c 0.382, d 0.618. d is pointed to by both hubs. Tools also scale to length 1 or to a largest score of 1."
+ },
+ "information_centrality": {
+  "network": "ab bc",
+  "text": "The resistances are 1 between neighbors and 2 between a and c. Current-flow closeness, 2 over the sum: a 2/3 (0.6667), b 1, c 2/3 (0.6667)."
+ },
+ "k_core": {
+  "network": "ab ac bc cd",
+  "text": "a 2, b 2, c 2, d 1. c has degree 3, but only the triangle keeps two ties for each of its members, so its core number is 2."
+ },
+ "k_truss": {
+  "network": "ab ac bc cd",
+  "text": "The edges of the triangle lie in one triangle each and form the 3-truss; cd is only in the 2-truss. Some authors number by triangles and call these 1 and 0."
+ },
+ "katz_centrality": {
+  "network": "ab bc",
+  "text": "With alpha 0.1 and the constant 1: a 1.122, b 1.224, c 1.122. Scaled to length 1, b has 0.6108. Without the constant's own 1, b has 0.2245."
+ },
+ "link_prediction": {
+  "network": "ab ac bc cd",
+  "text": "a and d share one neighbor, c. Common neighbors 1; Jaccard 1 of 2 = 1/2 (0.5); Adamic-Adar 1/ln 3 = 0.9102; resource allocation 1/3 (0.3333)."
+ },
+ "local_clustering": {
+  "network": "ab ac bc cd",
+  "text": "a and b have 1; c has 1/3 (0.3333), since one of its 3 pairs of neighbors is tied; d has one neighbor and no value. The mean is 7/9 (0.7778) over the three nodes that have a value, and 7/12 (0.5833) with 0 for d."
+ },
+ "local_efficiency": {
+  "network": "ab ac bc cd",
+  "text": "The neighbors of a (b and c) are tied: 1. The same holds for b. Of the 3 pairs of neighbors of c one is tied: 1/3 (0.3333). d has one neighbor: 0. The mean is 7/12 (0.5833)."
+ },
+ "max_flow": {
+  "network": "a>b a>c b>d c>d b>c",
+  "text": "With capacity 1 on every edge, 2 units go from a to d, one by b and one by c. A method that first sends a unit along a, b, c and d has to take it back from bc to reach 2."
+ },
+ "maximal_cliques": {
+  "network": "ab ac bc cd",
+  "text": "abc and cd. ab is a clique too, but not maximal: c could join."
+ },
+ "mean_distance": {
+  "network": "ab bc de",
+  "text": "4 pairs are joined by a path, with distances 1, 1, 2, 1: the mean is 5/4 (1.25). The other 6 pairs have no path; a tool that counts those as infinite has no finite mean."
+ },
+ "minimum_spanning_tree": {
+  "network": "ab ac bc",
+  "text": "With the weights ab 1, ac 2 and bc 2 the least total is 3. ab with ac and ab with bc both reach it, so tools can return different trees with the same weight."
+ },
+ "modularity_maximization": {
+  "network": "ab ac bc cd de df ef",
+  "text": "The groups abc and def have modularity 5/14 (0.3571), the largest there is. All nodes in one group have 0, and each node alone -17/98 (-0.1735)."
+ },
+ "pagerank": {
+  "network": "a>b b>c",
+  "text": "With d = 0.85: a 0.1844, b 0.3412, c 0.4744. c has no outgoing edge, so the surfer jumps from it to any node; a tool that drops such a surfer gives scores that do not sum to 1."
+ },
+ "radius": {
+  "network": "ab bc cd",
+  "text": "The eccentricities are 3, 2, 2, 3, so the radius is 2. It is not half the diameter, which is 3."
+ },
+ "reciprocity": {
+  "network": "a>b b>a a>c",
+  "text": "Of 3 edges, 2 are answered: 2/3 (0.6667). Of the 2 tied pairs, 1 is mutual: 1/2 (0.5). Both are called reciprocity."
+ },
+ "simrank": {
+  "network": "a>b a>c",
+  "text": "With the constant 0.8, b and c have the one in-neighbor a, so their similarity is 0.8*1 = 0.8. a has no in-neighbor, and its similarity to b is 0."
+ },
+ "structural_equivalence": {
+  "network": "ac bc cd",
+  "text": "a, b and d have the same neighbor, c, and are equivalent: the distance between their profiles is 0. If a and b were also tied to each other, their rows would differ in the places of a and b themselves, and tools differ on whether these places count."
+ },
+ "triad_census": {
+  "network": "a>b b>c c>a",
+  "text": "There is one set of three nodes, a cycle: type 030C has count 1 and the other 15 types 0."
+ },
+ "triangle_count": {
+  "network": "ab ac bc cd",
+  "text": "One triangle in the network, abc. Counted at each node: a 1, b 1, c 1, d 0, which sums to 3."
+ },
+ "vertex_coloring": {
+  "network": "ab bc cd",
+  "text": "2 colors are enough: a and c in one, b and d in the other. A greedy coloring that takes a, d, b, c in this order needs 3."
+ },
+ "wiener_index": {
+  "network": "ab bc cd",
+  "text": "The distances of the 6 pairs are 1, 1, 1, 2, 2, 3: the sum is 10. A tool that counts each pair in both directions gives 20."
+ }
+}

@@ -1,4 +1,5 @@
-"""A finding of kind defect marks its entry as a defect, and nothing else does (scripts/defects.py)."""
+"""A finding of kind defect marks its entry as a defect, and an entry of the manifest marks a tool as run; nothing
+else does (scripts/defects.py)."""
 import csv
 import json
 import shutil
@@ -15,7 +16,7 @@ import defects  # noqa: E402
 def planted(edit):
     """The committed data with its findings edited; (data directory, rows by (measure, tool), reasons)."""
     d = Path(tempfile.mkdtemp())
-    for p in ("tools.json", "findings.json", "capabilities.csv", "reasons.json", "imported.json", "agreement/states.csv"):
+    for p in ("tools.json", "findings.json", "capabilities.csv", "entries.csv", "reasons.json", "imported.json", "agreement/states.csv"):
         (d / p).parent.mkdir(exist_ok=True)
         shutil.copy(defects.DATA / p, d / p)
     fs = json.loads((d / "findings.json").read_text())
@@ -79,6 +80,48 @@ class OneRule(unittest.TestCase):
             fs.append(dict(f, id="F998", kind="convention", measure=row["measure"], tool=row["tool"]))
             fs.append(dict(f, id="F999", measure=row["measure"], tool="no-such-tool"))
         self.assertEqual(defects.stale(self.plant(edit)), [])
+
+    def entries(self, d, keep, more=()):
+        with (d / "entries.csv").open(newline="") as f:
+            rows = [r for r in csv.DictReader(f) if keep((r["measure"], r["tool"]))]
+        (d / "entries.csv").write_text(defects.csv_text(rows + [dict(rows[0], measure=m, tool=t, entry="planted") for m, t in more], "\n"))
+
+    def test_a_tool_with_an_entry_is_never_reported_in_docs(self):
+        ran = defects.runs()
+        self.assertEqual([k for k in ((r["measure"], r["tool"]) for r in self.rows if r["state"] == "reported-in-docs") if k in ran], [])
+        rows = {(r["measure"], r["tool"]) for r in self.rows}
+        self.assertEqual({k for k in ran if k[1] in {r["tool"] for r in self.rows}} - rows, set())
+        docs = next((r["measure"], r["tool"]) for r in self.rows if r["state"] == "reported-in-docs" and r["tool"] == "networkx")
+        absent = next((r["measure"], "networkx") for r in self.rows if (r["measure"], "networkx") not in rows)
+        d = self.plant(lambda fs: None)
+        self.entries(d, lambda k: True, [docs, absent, (absent[0], "scipy")])
+        self.assertTrue(defects.stale(d))
+        new, reasons = written(d)
+        for k in (docs, absent):
+            self.assertEqual(new[k]["state"], "not-judged")
+            self.assertIn("still to be judged", reasons[k]["short"])
+        self.assertNotIn((absent[0], "scipy"), new)                    # a second source is no surveyed tool
+        self.assertEqual(defects.stale(d), [])
+
+    def test_the_word_written_by_hand_is_refused(self):
+        k = next((r["measure"], r["tool"]) for r in self.rows if r["state"] == "not-judged")
+        d = self.plant(lambda fs: None)
+        rows = [dict(r, state="reported-in-docs") if (r["measure"], r["tool"]) == k else r for r in self.rows]
+        (d / "capabilities.csv").write_bytes(defects.csv_text(rows, "\r\n").encode())
+        self.assertIn("capabilities.csv", defects.stale(d))
+        self.assertEqual(written(d)[0][k]["state"], "not-judged")
+
+    def test_a_tool_without_an_entry_was_not_run(self):
+        judged = [r for r in self.rows if r["state"] == "checked-agrees"]
+        listed = next((r["measure"], r["tool"]) for r in judged if r["api_names"])
+        only = next((r["measure"], r["tool"]) for r in judged if not r["api_names"] and not r["source"])
+        d = self.plant(lambda fs: None)
+        self.entries(d, lambda k: k not in (listed, only))
+        self.assertIn("capabilities.csv", defects.stale(d))
+        rows, reasons = written(d)
+        self.assertEqual((rows[listed]["state"], rows[listed]["comparisons_agreeing"]), ("reported-in-docs", "0"))
+        self.assertTrue(reasons[listed]["documentation"])
+        self.assertNotIn(only, rows)
 
 
 if __name__ == "__main__":

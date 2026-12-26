@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Simple path test. Entries grouped here: Is simple path.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Simple path (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[v_i\ \text{pairwise distinct},\quad v_{i}v_{i+1}\in E\ \ (0\le i&lt;k)\]</div><p class="formula-where">A path with no repeated node; for a digraph each step follows an arc. A single node is a path of length 0, and the empty sequence is not a path.</p></div>
 
@@ -34,15 +34,25 @@ Simple path test. Entries grouped here: Is simple path.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Is simple path {#nxs_is_simple_path}
 
 Measure id: `nxs_is_simple_path`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is simple path.
+<p><strong>Definition.</strong> The test that a node sequence is a simple path.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>is_simple_path</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>is_simple_path</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_is_simple_path</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

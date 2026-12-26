@@ -38,7 +38,8 @@ Number of spanning trees (arborescences rooted at the root for a directed networ
 
 ## References {#concept-references}
 
-[kirchhoff1847ueber](../../references.html#kirchhoff1847ueber), [tutte1948dissection](../../references.html#tutte1948dissection)
+- [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber) Kirchhoff, G. (1847) Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird. *Annalen der Physik*, 148(12), 497–508. doi:10.1002/andp.18471481202
+- [tutte1948dissection](../../references.html#tutte1948dissection) Tutte, W.T. (1948) The Dissection of Equilateral Triangles into Equilateral Triangles. *Mathematical Proceedings of the Cambridge Philosophical Society*, 44(4), 463–482. doi:10.1017/S030500410002449X
 
 ## Spanning trees {#gb_spanning_trees}
 
@@ -46,9 +47,17 @@ Measure id: `gb_spanning_trees`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Number of spanning trees (arborescences rooted at the root for a directed network) by the matrix-tree theorem.
 
+<p><strong>What is computed.</strong> The count \(\tau(G)\) for undirected input, or the number of arborescences rooted at a given node for directed input, as an exact integer.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>number_of_spanning_trees</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>number_of_spanning_trees</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_spanning_trees</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

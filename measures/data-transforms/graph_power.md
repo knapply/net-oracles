@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph power. Entries grouped here: Power.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Graph power (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V(G^k)=V,\qquad uv\in E(G^k)\iff 1\le d_G(u,v)\le k\]</div><p class="formula-where">Nodes within distance \(k\) are joined; \(G^1=G\) (as a simple graph). For a digraph use the directed distance \(d(u,v)\).</p></div>
 
@@ -34,15 +34,19 @@ Graph power. Entries grouped here: Power.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Power {#cat_power}
 
 Measure id: `cat_power`. Original family: Data transforms.
 
-**Definition.** Power.
+<p><strong>Definition.</strong> The \(k\)-th power; the entry is documented only and not run.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_power-networkx">details</a></td><td><code>power</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_power-networkx">details</a></td><td><code>power</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

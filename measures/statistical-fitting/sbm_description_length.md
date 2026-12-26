@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-SBM description length. Entries grouped here: Sbm description length.
+
 
 *Definition partly written:* The decomposition and the meaning of each term are given; the closed-form expressions of \\(P(A\\mid e,b)\\), \\(P(e)\\), \\(P(b)\\) and \\(P(k\\mid e,b)\\) were not checked against the paper text and are not written.
 
@@ -26,7 +26,7 @@ SBM description length. Entries grouped here: Sbm description length.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_description_length">Sbm description length</a></td><td><code>sbm_description_length</code></td><td>1</td><td>Total description length of a given partition and its four components, without or with degree correction; parallel edges are read with multiplicity, weights are ignored.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_description_length">Description length of a block model</a></td><td><code>sbm_description_length</code></td><td>1</td><td>Total description length of a given partition and its four components, without or with degree correction; parallel edges are read with multiplicity, weights are ignored.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,15 +36,27 @@ SBM description length. Entries grouped here: Sbm description length.
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node). <em>(conventions.json sbm_description_length)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## Sbm description length {#sbm_description_length}
+## References {#concept-references}
+
+- [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric) Peixoto, T.P. (2017) Nonparametric Bayesian inference of the microcanonical stochastic block model. *Physical Review E*, 95(1), 012317. doi:10.1103/PhysRevE.95.012317
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+- [peixoto2014hierarchical](../../references.html#peixoto2014hierarchical) Peixoto, T.P. (2014) Hierarchical Block Structures and High-Resolution Model Selection in Large Networks. *Physical Review X*, 4(1), 011047. doi:10.1103/PhysRevX.4.011047
+
+## Description length of a block model {#sbm_description_length}
 
 Measure id: `sbm_description_length`. Original family: Statistical fitting.
 
-**Definition.** Sbm description length.
+<p><strong>Definition.</strong> Total description length of a given partition and its four components, without or with degree correction; parallel edges are read with multiplicity, weights are ignored.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>BlockState</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>BlockState</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>sbm_dl_b1</code>, <code>sbm_dl_b2</code>, <code>sbm_dl_b3</code>, <code>sbm_dl_b5</code>, <code>sbm_dl_dc_b1</code>, <code>sbm_dl_dc_b2</code>, <code>sbm_dl_dc_b3</code>, <code>sbm_dl_dc_b5</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

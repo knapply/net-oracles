@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Isolates. Entries grouped here: Is isolate; Isolates.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Isolated node</strong> <span class="applies">applies to: any</span></p><div class="formula">\[v\ \text{isolated}\iff d_v=0\]</div><p class="formula-where">No edge is incident to \(v\). A self-loop contributes to the degree of its node (by 1 or 2 depending on the loop convention), so a node whose only edge is a loop has \(d_v&gt;0\) and is not isolated by this formula, while the vocabulary reading 'no edge to another node' would call it isolated.</p></div>
 
@@ -34,15 +34,19 @@ Isolates. Entries grouped here: Is isolate; Isolates.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Is isolate {#cat_is_isolate}
 
 Measure id: `cat_is_isolate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is isolate.
+<p><strong>Definition.</strong> Test whether a node is isolated; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_is_isolate-networkx">details</a></td><td><code>is_isolate</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_is_isolate-networkx">details</a></td><td><code>is_isolate</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -54,11 +58,17 @@ Measure id: `cat_is_isolate`. Original family: Graph theory and combinatorics.
 
 Measure id: `gb_isolates`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Isolates.
+<p><strong>Definition.</strong> The list of isolated nodes.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>isolates; number_of_isolates</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_isolates-sna">details</a></td><td><code>isolates</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_isolates-ergm">details</a></td><td><code>isolates</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_isolates-rustworkx">details</a></td><td><code>digraph_isolates; graph_isolates; isolates</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>isolates; number_of_isolates</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_isolates-sna">details</a></td><td><code>isolates</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_isolates-ergm">details</a></td><td><code>isolates</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_isolates-rustworkx">details</a></td><td><code>digraph_isolates; graph_isolates; isolates</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_isolates</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

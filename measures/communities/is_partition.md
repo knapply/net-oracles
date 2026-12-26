@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Partition test. Entries grouped here: Is partition (community).
+
 
 *Definition partly written:* Documented only (NetworkX), never run; the condition is stated from its definition, with no primary paper.
 
@@ -40,11 +40,11 @@ Partition test. Entries grouped here: Is partition (community).
 
 Measure id: `cat_is_partition@community`. Original family: Communities.
 
-**Definition.** Is partition (community).
+<p><strong>Definition.</strong> True when the collection of node sets is a partition of the node set.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_is_partition-community-networkx">details</a></td><td><code>is_partition</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_is_partition-community-networkx">details</a></td><td><code>is_partition</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

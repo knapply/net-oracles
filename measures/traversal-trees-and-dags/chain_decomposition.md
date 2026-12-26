@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Chain decomposition. Entries grouped here: Chain count; Chain decomposition.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Chain decomposition (Schmidt 2013)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\#\text{chains}=m-n+c\]</div><p class="formula-where">Each back edge of a depth-first search starts one chain, traversed back along the tree path to an already visited node; the number of back edges is the cyclomatic number \(m-n+c\) of a simple graph. The decomposition certifies 2-edge- and 2-vertex-connectivity.</p></div>
 
@@ -34,15 +34,25 @@ Chain decomposition. Entries grouped here: Chain count; Chain decomposition.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's chain_decomposition rejects multigraphs. <em>(conventions.json gb_chain_count / gb_chain_count)</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schmidt2013simple](../../references.html#schmidt2013simple) Schmidt, J.M. (2013) A Simple Test on 2-Vertex- and 2-Edge-Connectivity. *Information Processing Letters*, 113(7), 241–244. doi:10.1016/j.ipl.2013.01.016
+
 ## Chain count {#gb_chain_count}
 
 Measure id: `gb_chain_count`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Chain count.
+<p><strong>Definition.</strong> The number of chains, equal to the cyclomatic number \(m-n+c\) for a simple graph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-gb_chain_count-networkx">details</a></td><td><code>chain_decomposition</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-gb_chain_count-networkx">details</a></td><td><code>chain_decomposition</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_chain_count</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -64,11 +74,11 @@ Measure id: `gb_chain_count`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_chain_decomposition`. Original family: Roles and positions.
 
-**Definition.** Chain decomposition.
+<p><strong>Definition.</strong> The chains themselves, in the order they are traced; documented only and not run.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_chain_decomposition-rustworkx">details</a></td><td><code>chain_decomposition</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_chain_decomposition-rustworkx">details</a></td><td><code>chain_decomposition</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

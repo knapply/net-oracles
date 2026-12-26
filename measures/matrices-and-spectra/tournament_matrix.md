@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Tournament matrix. Entries grouped here: Tournament matrix.
+
 
 *Definition partly written:* The tool function is known by name only; its input requirements and output convention are not recorded.
 
@@ -28,15 +28,19 @@ Tournament matrix. Entries grouped here: Tournament matrix.
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_matrix_tournament">Tournament matrix</a></td><td><code>cat_matrix_tournament</code></td><td>1</td><td>Tournament matrix as above; the tool entry is known by name only.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [harary1965structural](../../references.html#harary1965structural) Harary, F.; Norman, R.Z.; Cartwright, D. (1965) Structural Models: An Introduction to the Theory of Directed Graphs.
+
 ## Tournament matrix {#cat_matrix_tournament}
 
 Measure id: `cat_matrix_tournament`. Original family: Matrices and spectra.
 
-**Definition.** Tournament matrix.
+<p><strong>Definition.</strong> Tournament matrix as above; the tool entry is known by name only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_matrix_tournament-networkx">details</a></td><td><code>tournament_matrix</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_matrix_tournament-networkx">details</a></td><td><code>tournament_matrix</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

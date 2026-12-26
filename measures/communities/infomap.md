@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Infomap. Entries grouped here: Infomap.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Map equation (Rosvall and Bergstrom 2008; Rosvall, Axelsson and Bergstrom 2009)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[L(\mathsf M)=q_\curvearrowright H(\mathcal Q)+\sum_{i}p^i_\circlearrowright H(\mathcal P^i)\]</div><p class="formula-where">Expected description length per step of a random walk under a two-level code for partition \(\mathsf M\); \(H(\mathcal Q)\) is the entropy of the module-exit rates \(q_{i\curvearrowright}/q_\curvearrowright\) and \(H(\mathcal P^i)\) that of the module-exit and node rates within module \(i\) over \(p^i_\circlearrowright\). The partition minimizing \(L\) is reported; the minimization is a stochastic heuristic. The partition a search ends at is its own, so any partition is accepted as long as the codelength stated is that of the partition stated; on graphs of at most 10 nodes the least codelength over all partitions is listed. Needs a random walk, so at least one edge.</p></div>
 
@@ -34,17 +34,31 @@ Infomap. Entries grouped here: Infomap.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>Infomap</strong>: no value. Infomap leaves self-links out unless asked; the reference value's flow counts them <em>(conventions.json infomap / infomap_native)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>Infomap</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [rosvall2008maps](../../references.html#rosvall2008maps) Rosvall, M.; Bergstrom, C.T. (2008) Maps of Random Walks on Complex Networks Reveal Community Structure. *Proceedings of the National Academy of Sciences*, 105(4), 1118–1123. doi:10.1073/pnas.0706851105
+- [rosvall2009map](../../references.html#rosvall2009map) Rosvall, M.; Axelsson, D.; Bergstrom, C.T. (2009) The Map Equation. *The European Physical Journal Special Topics*, 178(1), 13–23. doi:10.1140/epjst/e2010-01179-1
+
 ## Infomap {#infomap}
 
 **Not established for every form.** `infomap_native`, `infomap_native_weighted`, `infomap_partition`, `infomap_partition_weighted`, `infomap_quality`: only a limit is compared, not a value. `infomap_codelength`: the value is one random run of a single tool, which no other run repeats.
 
+**One source on some networks:** `map_equation` on 2 of 37.
+
 Measure id: `infomap`. Original family: Communities.
 
-**Definition.** Infomap.
+<p><strong>Definition.</strong> The partition of minimum map-equation codelength (in bits), found by a stochastic search from several trials; the walk may include or exclude self-links.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-infomap-igraph">details</a></td><td><code>cluster_infomap</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-infomap-pyigraph">details</a></td><td><code>community_infomap</code></td><td>API listing</td></tr><tr><td><a href="../../tools/infomap.html">Infomap</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (self-loops): Infomap counts an undirected self-loop once in the flow of its node; the reference value counts it twice, as in the node's degree. <a href="#why-infomap-infomap">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>nothing else</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-infomap-igraph">details</a></td><td><code>cluster_infomap</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-infomap-pyigraph">details</a></td><td><code>community_infomap</code></td><td>API listing</td></tr><tr><td><a href="../../tools/infomap.html">Infomap</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition (4 of 8 entries); nothing else (4 of 8 entries)</td><td>Different convention (self-loops): Infomap counts an undirected self-loop once in the flow of its node; the reference value counts it twice, as in the node's degree. <a href="#why-infomap-infomap">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 9 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>infomap_quality</code></li>
+<li>Infomap: <code>infomap_codelength</code>, <code>infomap_codelength_of_partition</code>, <code>infomap_native</code>, <code>infomap_native_weighted</code>, <code>infomap_partition</code>, <code>infomap_partition_weighted</code>, <code>map_equation</code>, <code>map_equation_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -157,7 +157,7 @@ sbm_posterior:
     entry's tolerance and by that test.
   oracles:
     definition:
-      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
+      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; nothing is sampled (the entry's sweeps, chains and merge_split are for a candidate that samples)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
@@ -186,7 +186,7 @@ sbm_posterior_dc:
     entry's tolerance and by that test.
   oracles:
     definition:
-      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
+      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; nothing is sampled (the entry's sweeps, chains and merge_split are for a candidate that samples)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
@@ -215,7 +215,7 @@ sbm_posterior_tempered:
     entry's tolerance and by that test.
   oracles:
     definition:
-      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
+      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; nothing is sampled (the entry's sweeps, chains and merge_split are for a candidate that samples)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}

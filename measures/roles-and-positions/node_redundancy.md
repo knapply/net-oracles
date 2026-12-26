@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Node redundancy. Entries grouped here: Node redundancy.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Redundancy coefficient (Latapy, Magnien and Del Vecchio 2008)</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[RC(v)=\frac{\bigl|\{\{u,w\}\subseteq N(v):\exists\,v'\ne v,\ v'\in N(u)\cap N(w)\}\bigr|}{\binom{|N(v)|}{2}}\]</div><p class="formula-where">Fraction of pairs of neighbours of \(v\) that have another common neighbour besides \(v\) (so \(v\) could be removed without separating them locally). Defined for \(|N(v)|\ge2\); the denominator is 0 below two neighbours.</p></div>
 
@@ -34,15 +34,25 @@ Node redundancy. Entries grouped here: Node redundancy.
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair, single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [latapy2008basic](../../references.html#latapy2008basic) Latapy, M.; Magnien, C.; Del Vecchio, N. (2008) Basic Notions for the Analysis of Large Two-Mode Networks. *Social Networks*, 30(1), 31–48. doi:10.1016/j.socnet.2007.04.006
+
 ## Node redundancy {#node_redundancy}
 
 Measure id: `node_redundancy`. Original family: Two-mode and bipartite.
 
-**Definition.** Node redundancy.
+<p><strong>Definition.</strong> \(RC(v)\) for every node of a bipartite graph (defined for two-mode data; NetworkX applies it to nodes with at least two neighbours).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>node_redundancy</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>node_redundancy</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>node_redundancy</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -53,6 +63,10 @@ Measure id: `node_redundancy`. Original family: Two-mode and bipartite.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>node_redundancy</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bipartite_nx_networkx_oracle.py">bipartite_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/node_redundancy.csv">karate</a></td></tr></tbody></table></div>
+
+**Left out of the network before the tool was asked**
+
+- NetworkX, `node_redundancy`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

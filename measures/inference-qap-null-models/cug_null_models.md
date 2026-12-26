@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Conditional uniform graph tests and null models. Entries grouped here: Conditional uniform graph tests and null models.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Conditional uniform graph test (Anderson, Butts and Carley 1999)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[p_{\ge}=\Pr_{G\sim U(\cdot)}\bigl(T(G)\ge T(g)\bigr),\qquad p_{\le}=\Pr_{G\sim U(\cdot)}\bigl(T(G)\le T(g)\bigr)\]</div><p class="formula-where">The observed statistic is compared with its distribution among graphs drawn uniformly from the class fixed by the conditioning: size only, size and number of edges, or size and dyad census. For classes too large to enumerate the probabilities are estimated from \(B\) random draws, so the value depends on the random generator and seed.</p></div>
 
@@ -36,15 +36,19 @@ Conditional uniform graph tests and null models. Entries grouped here: Condition
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [anderson1999interaction](../../references.html#anderson1999interaction) Anderson, B.S.; Butts, C.; Carley, K. (1999) The Interaction of Size and Density with Graph-Level Indices. *Social Networks*, 21(3), 239–267. doi:10.1016/S0378-8733(99)00011-8
+
 ## Conditional uniform graph tests and null models {#cug_null_models}
 
 Measure id: `cug_null_models`. Original family: Inference (QAP, null models).
 
-**Definition.** Conditional uniform graph tests and null models.
+<p><strong>Definition.</strong> Choice of the conditioning class (size, edges, dyad census) and of the tail decides the null distribution; the statistic \(T\) is any graph-level index.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cug_null_models-sna">details</a></td><td><code>cug.test; cugtest</code></td><td>documentation</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cug_null_models-ucinet">details</a></td><td><code>Conditional uniform graph tests, TERGM/ERGM are not UCINET</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cug_null_models-sna">details</a></td><td><code>cug.test; cugtest</code></td><td>documentation</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cug_null_models-ucinet">details</a></td><td><code>Conditional uniform graph tests, TERGM/ERGM are not UCINET</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

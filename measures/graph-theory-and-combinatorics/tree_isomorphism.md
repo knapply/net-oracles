@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Tree isomorphism. Entries grouped here: Tree iso.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Rooted tree isomorphism (Aho, Hopcroft and Ullman 1974)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{can}(T)=\bigl(\ \mathrm{sort}\{\mathrm{can}(T_c):\ c\in\mathrm{ch}(r)\}\ \bigr),\qquad T_1\cong T_2\iff\mathrm{can}(T_1)=\mathrm{can}(T_2)\]</div><p class="formula-where">Linear-time test by comparing sorted canonical strings of the subtrees. An unrooted tree is tested by rooting at the centre (one or two centres) and comparing the strings.</p></div>
 
@@ -34,15 +34,25 @@ Tree isomorphism. Entries grouped here: Tree iso.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [aho1974design](../../references.html#aho1974design) Aho, A.V.; Hopcroft, J.E.; Ullman, J.D. (1974) The Design and Analysis of Computer Algorithms.
+
 ## Tree iso {#tree_iso}
 
 Measure id: `tree_iso`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tree iso.
+<p><strong>Definition.</strong> Isomorphism of two trees (rooted or unrooted) and a valid mapping between them.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>tree_iso</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

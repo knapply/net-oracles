@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Triad enumeration. Entries grouped here: All triads; Liststriads.
+
 
 *Definition not yet written.* Documented only (NetworkX all\_triads and UCINET Liststriads), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,11 +26,11 @@ Triad enumeration. Entries grouped here: All triads; Liststriads.
 
 Measure id: `cat_all_triads`. Original family: Cohesion and subgroups.
 
-**Definition.** All triads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_all_triads-networkx">details</a></td><td><code>all_triads</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_all_triads-networkx">details</a></td><td><code>all_triads</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -42,11 +42,11 @@ Measure id: `cat_all_triads`. Original family: Cohesion and subgroups.
 
 Measure id: `cat_liststriads`. Original family: Cohesion and subgroups.
 
-**Definition.** Liststriads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_liststriads-ucinet">details</a></td><td><code>liststriads</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_liststriads-ucinet">details</a></td><td><code>liststriads</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

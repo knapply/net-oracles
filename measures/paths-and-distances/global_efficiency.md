@@ -18,11 +18,19 @@ Family: [Paths and distances](index.html). Subfamily: Efficiency and reachabilit
 
 ## Definition {#concept-definition}
 
-Global and local efficiency. Entries grouped here: Global and local efficiency; Swan efficiency.
+
 
 *Definition partly written:* cat\_efficiency\_swan (netrankr's Swan efficiency) is documented only and was never run; its definition is not recorded in the sources.
 
 <div class="formula-block"><p class="formula-name"><strong>Global efficiency (Latora and Marchiori 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[E_{\mathrm{glob}}(G)=\frac{1}{n(n-1)}\sum_{s\ne t}\frac{1}{d(s,t)}\qquad\Bigl(\tfrac1\infty=0\Bigr)\]</div><p class="formula-where">Mean reciprocal distance over ordered pairs; defined for \(n\ge2\), 0 for an edgeless graph and 1 for a complete graph. Unreachable pairs contribute 0, so no connectivity assumption is needed.</p></div>
+
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, d with e.
+
+The sum of 1/distance over the pairs is 1 + 1 + 1/2 + 1 = 7/2; divided by all 10 pairs: 7/20 (0.35). A pair without a path adds 0.
+
+The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
@@ -36,15 +44,20 @@ Global and local efficiency. Entries grouped here: Global and local efficiency; 
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [latora2001efficient](../../references.html#latora2001efficient) Latora, V.; Marchiori, M. (2001) Efficient Behavior of Small-World Networks. *Physical Review Letters*, 87(19), 198701. doi:10.1103/PhysRevLett.87.198701
+- [marchiori2000harmony](../../references.html#marchiori2000harmony) Marchiori, M.; Latora, V. (2000) Harmony in the Small-World. *Physica A: Statistical Mechanics and its Applications*, 285(3–4), 539–546. doi:10.1016/S0378-4371(00)00311-3
+
 ## Global and local efficiency {#efficiency_global}
 
 Measure id: `efficiency_global`. Original family: Paths and distances.
 
-**Definition.** Global and local efficiency.
+<p><strong>Definition.</strong> The mean of \(1/d\) over ordered pairs of distinct nodes (the local efficiency is the mean of this quantity over neighbourhood subgraphs); with edge lengths for the weighted form.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-networkx">details</a></td><td><code>efficiency; global_efficiency; local_efficiency</code></td><td>API listing</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-igraph">details</a></td><td><code>average_local_efficiency; global_efficiency; local_efficiency</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-sna">details</a></td><td><code>efficiency</code></td><td>API listing</td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-bct">details</a></td><td><code>efficiency_bin; efficiency_wei</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-networkx">details</a></td><td><code>efficiency; global_efficiency; local_efficiency</code></td><td>API listing</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-igraph">details</a></td><td><code>average_local_efficiency; global_efficiency; local_efficiency</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-sna">details</a></td><td><code>efficiency</code></td><td>API listing</td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-efficiency_global-bct">details</a></td><td><code>efficiency_bin; efficiency_wei</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -59,11 +72,13 @@ Measure id: `efficiency_global`. Original family: Paths and distances.
 
 Measure id: `cat_efficiency_swan`. Original family: Descriptive statistics.
 
-**Definition.** Swan efficiency.
+<p><strong>Definition.</strong> Documented for netrankr as the Swan efficiency; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_efficiency_swan-netrankr">details</a></td><td><code>swan_efficiency</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_efficiency_swan-netrankr">details</a></td><td><code>swan_efficiency</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

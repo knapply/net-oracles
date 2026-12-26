@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Alpha centrality. Entries grouped here: Alpha.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Alpha centrality (Bonacich and Lloyd 2001)</strong> <span class="applies">applies to: directed, weighted</span></p><div class="formula">\[x=\alpha A^{\mathsf T}x+e\quad\Longleftrightarrow\quad x=(I-\alpha A^{\mathsf T})^{-1}e\]</div><p class="formula-where">Each node receives an exogenous amount \(e_v\) plus \(\alpha\) times the scores of its in-neighbours. The solution exists when \(I-\alpha A^{\mathsf T}\) is non-singular, and the series converges for \(\alpha&lt;1/\lambda_1\).</p></div>
 
@@ -34,15 +34,20 @@ Alpha centrality. Entries grouped here: Alpha.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector) Bonacich, P.; Lloyd, P. (2001) Eigenvector-Like Measures of Centrality for Asymmetric Relations. *Social Networks*, 23(3), 191–201. doi:10.1016/S0378-8733(01)00038-7
+- [katz1953new](../../references.html#katz1953new) Katz, L. (1953) A New Status Index Derived from Sociometric Analysis. *Psychometrika*, 18(1), 39–43. doi:10.1007/BF02289026
+
 ## Alpha {#cat_alpha}
 
 Measure id: `cat_alpha`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alpha.
+<p><strong>Definition.</strong> The formula above for the given \(\alpha\) and exogenous vector.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_alpha-pyigraph">details</a></td><td><code>alpha</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_alpha-pyigraph">details</a></td><td><code>alpha</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

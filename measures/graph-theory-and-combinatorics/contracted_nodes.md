@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Node contraction. Entries grouped here: Contracted nodes.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Node contraction (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V'=V\setminus\{v\},\qquad E'=\{(\phi(a),\phi(b)):\ (a,b)\in E\},\ \ \phi(v)=u,\ \phi(x)=x\ (x\ne v)\]</div><p class="formula-where">Identify \(v\) with \(u\): every edge at \(v\) is moved to \(u\). Edges between \(u\) and \(v\) become loops at \(u\) (or are dropped), and parallel edges can arise (kept in a multigraph, merged in a simple graph). Edge contraction is the case in which \(u,v\) are adjacent. A quotient graph contracts a whole partition.</p></div>
 
@@ -34,6 +34,10 @@ Node contraction. Entries grouped here: Contracted nodes.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Contracted nodes {#nxs_contracted_nodes}
 
 **Not established for every form.** `nxs_contracted_loops_order`, `nxs_contracted_noloops_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
@@ -42,11 +46,17 @@ Node contraction. Entries grouped here: Contracted nodes.
 
 Measure id: `nxs_contracted_nodes`. Original family: Graph theory and combinatorics.
 
-**Definition.** Contracted nodes.
+<p><strong>Definition.</strong> Contraction of two nodes, an edge, or the blocks of a partition, with or without the loops, in set order or input order of the edges.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>contracted_edge; contracted_nodes; quotient_graph</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-igraph">details</a></td><td><code>contract</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-pyigraph">details</a></td><td><code>contract_vertices</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-rustworkx">details</a></td><td><code>local_complement</code></td><td>API listing</td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-keyplayer">details</a></td><td><code>contract</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>contracted_edge; contracted_nodes; quotient_graph</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-igraph">details</a></td><td><code>contract</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-pyigraph">details</a></td><td><code>contract_vertices</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-rustworkx">details</a></td><td><code>local_complement</code></td><td>API listing</td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_contracted_nodes-keyplayer">details</a></td><td><code>contract</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_contracted_loops_order</code>, <code>nxs_contracted_loops_set</code>, <code>nxs_contracted_noloops_order</code>, <code>nxs_contracted_noloops_set</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

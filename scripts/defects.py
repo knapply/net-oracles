@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A tool's defect shows in the matrix as a defect: one rule, applied to data/.
+"""A tool that was run shows in the matrix as run, and its defect as a defect: two rules, applied to data/.
 
-    python3 scripts/defects.py write     # after a change of data/findings.json, reasons.json or tools.json
+    python3 scripts/defects.py write     # after a change of data/findings.json, entries.csv, reasons.json or tools.json
     python3 scripts/defects.py check     # nothing written; fails when a cell does not follow
 
 The rule: an entry (measure, tool) is `checked-defect` exactly when data/findings.json has a finding of kind
@@ -14,6 +14,13 @@ the finding stand in the field `beside` of its reason (no `beside`: the comparis
 (scripts/agreement.py) works out that state from the judged comparisons and then applies this rule; `write`
 applies it to the committed files, without the reference pack. A finding that is withdrawn or no longer a
 defect gives the entry its other state back.
+
+Before it: whether a tool was run for a measure follows from data/entries.csv, the manifest's entries and the measure
+each belongs to, and from no word written by hand. With an entry the state is never `reported-in-docs` and never
+absent: until the agreement lane has judged the values it is `not-judged`, and the reason says that. Without one the
+tool was not run for the measure: the state is `reported-in-docs` where its documentation has the measure (the row
+names a function or a source), and there is no row where it does not. An entry whose defect was found outside the
+manifest is covered by the rule of the findings.
 
 A defect finding whose measure and tool have no entry changes nothing here; its section on the findings page
 says that the table has no entry for it.
@@ -38,6 +45,9 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 DEFECT = "checked-defect"
 DOCS = "reported-in-docs"
 AGREES = "checked-agrees"
+WAITS = {"why": "Its values are computed here, and the comparison that judges them has not been made since the entry was "
+                "added to the measure.",
+         "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged."}
 
 
 def defects_of(findings: list[dict]) -> dict[tuple[str, str], list[dict]]:
@@ -64,6 +74,33 @@ def without_defects(caps: list[dict], reasons: list[dict]) -> tuple[list[dict], 
         if r:
             out.append(r)
     return rows, out
+
+
+def runs(data: Path = DATA) -> set[tuple[str, str]]:
+    """The (measure, tool) that have an entry of the manifest."""
+    with (data / "entries.csv").open(newline="") as f:
+        return {(r["measure"], r["tool"]) for r in csv.DictReader(f)}
+
+
+def with_runs(rows: list[dict], reasons: list[dict], ran: set, tools: dict[str, dict]) -> tuple[list[dict], list[dict]]:
+    """The rows and the reasons (apart from the defects) with run or not run as the entries have it."""
+    out, rs = {(c["measure"], c["tool"]): c for c in rows}, {(r["measure"], r["tool"]): r for r in reasons}
+    nothing = {"comparisons_agreeing": "0", "comparisons_differing": "0"}
+    for k in sorted(set(out) | {k for k in ran if k[1] in tools}):
+        c = out.get(k)
+        head = {"measure": k[0], "tool": k[1]}
+        if k in ran and (c is None or c["state"] == DOCS):
+            out[k] = dict(c or dict(head, api_names="", source=""), state=words.STATE["none"], **nothing)
+            rs[k] = dict(head, state=words.STATE["none"], reason_incomplete=False, **WAITS)
+        elif k not in ran and c["state"] != DOCS:
+            rs.pop(k, None)
+            if not (c["api_names"] or c["source"]):
+                del out[k]
+                continue
+            out[k] = dict(c, state=DOCS, **nothing)
+            listing = (tools[k[1]].get("api_listing") or {}).get("source") or "its documentation"
+            rs[k] = dict(head, state=DOCS, reason_incomplete=False, why_not_run=words.NOT_WIRED, documentation=listing)
+    return [out[k] for k in sorted(out)], [rs[k] for k in sorted(rs)]
 
 
 def defect_reason(k: tuple[str, str], fs: list[dict], row: dict, beside: dict | None, tool: dict) -> dict:
@@ -93,10 +130,11 @@ def defect_reason(k: tuple[str, str], fs: list[dict], row: dict, beside: dict | 
     return out
 
 
-def with_defects(caps: list[dict], reasons: list[dict], findings: list[dict], tools: dict[str, dict]) -> tuple[list, list]:
-    """The rule applied to rows and reasons (which may already carry it), and the text of every reason
-    (scripts/reasons.py)."""
-    rows, rs = without_defects(caps, reasons)
+def with_defects(caps: list[dict], reasons: list[dict], findings: list[dict], tools: dict[str, dict],
+                 ran: set | None = None) -> tuple[list, list]:
+    """Both rules applied to rows and reasons (which may already carry them), and the text of every reason
+    (scripts/reasons.py). `ran`: runs(), of the committed entries when it is not given."""
+    rows, rs = with_runs(*without_defects(caps, reasons), runs() if ran is None else ran, tools)
     by = {(r["measure"], r["tool"]): r for r in words.restate(rows, rs, tools)}
     bad = defects_of(findings)
     for c in rows:
@@ -143,7 +181,7 @@ def files(data: Path = DATA) -> dict[Path, str]:
             return list(csv.DictReader(f))
     tools = {t["id"]: t for t in json.loads((data / "tools.json").read_text())}
     caps, reasons = with_defects(read("capabilities.csv"), json.loads((data / "reasons.json").read_text()),
-                                 json.loads((data / "findings.json").read_text()), tools)
+                                 json.loads((data / "findings.json").read_text()), tools, runs(data))
     return {data / "capabilities.csv": csv_text(caps, "\r\n"),
             data / "reasons.json": json.dumps(reasons, indent=1, ensure_ascii=False) + "\n",
             data / "imported.json": import_record(caps),
@@ -164,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     bad = stale()
     print(f"data/{', data/'.join(bad)}: the states or the texts do not follow from the data (run: python3 "
-          "scripts/defects.py write)" if bad else "every defect shows as one")
+          "scripts/defects.py write)" if bad else "every tool that was run shows as run, and every defect as one")
     return 1 if bad else 0
 
 

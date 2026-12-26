@@ -855,7 +855,8 @@
     "brandes2008variants",
     "borgatti1997network",
     "newman2001scientific",
-    "wasserman1994social"
+    "wasserman1994social",
+    "brandes2007centrality"
    ]
   },
   "communicability_betweenness": {
@@ -1689,7 +1690,8 @@
    ],
    "references": [
     "alahakoon2011kpath",
-    "borgatti2006identifying"
+    "borgatti2006identifying",
+    "borgatti2006graph"
    ]
   },
   "load_centrality": {
@@ -3339,7 +3341,7 @@
     }
    ],
    "variants": {
-    "closeness": "The closeness formulas above; the tool's rule for unreachable nodes selects among the raw, reachable-nodes and improved forms, and the normalization selects the first or second.",
+    "closeness": "The closeness formulas above. An option says what happens to unreachable nodes (raw, reachable nodes only, or the improved form), and another whether the value is normalized.",
     "cat_closeness_incremental": "Same closeness values, maintained by updating distances as edges are added instead of recomputing.",
     "cat_closeness_latora": "Sum of inverse distances \\(\\sum_{u\\ne v}1/d(v,u)\\) (Latora and Marchiori 2001): the harmonic variant that stays defined on disconnected graphs.",
     "cat_closeness_newman_weighted": "Closeness with minimum-total-weight paths, the weighted extension of the first formula as documented for the tool.",
@@ -4641,7 +4643,8 @@
    "references": [
     "borgatti2006identifying",
     "freeman1977set",
-    "butts2008sna"
+    "butts2008sna",
+    "borgatti2006graph"
    ]
   },
   "group_prominence": {
@@ -4744,7 +4747,7 @@
     }
    ],
    "variants": {
-    "kpp_optimum:fragmentation": "Fragmentation criterion (documented in the tool; not run).",
+    "kpp_optimum:fragmentation": "Fragmentation criterion.",
     "kpp_optimum:distance_fragmentation": "Distance-weighted fragmentation criterion.",
     "kpp_optimum:m_reach": "m-reach criterion.",
     "kpp_optimum:distance_reach": "Distance-weighted reach criterion.",
@@ -4840,7 +4843,7 @@
     }
    ],
    "variants": {
-    "kpp_single:fragmentation": "Fragmentation of a given set (documented in the tool; not run).",
+    "kpp_single:fragmentation": "Fragmentation of a given set.",
     "kpp_single:distance_fragmentation": "Distance-weighted fragmentation of a given set.",
     "kpp_single:m_reach": "m-reach of a given set.",
     "kpp_single:distance_reach": "Distance-weighted reach of a given set."
@@ -5021,7 +5024,7 @@
     }
    ],
    "variants": {
-    "bridging_centrality": "The product above (documented in the tool; not run)."
+    "bridging_centrality": "The product above."
    },
    "edge_cases": [
     {
@@ -5072,7 +5075,7 @@
     }
    ],
    "variants": {
-    "bridging_coefficient": "The formula above (documented in the tool; not run)."
+    "bridging_coefficient": "The formula above."
    },
    "edge_cases": [
     {
@@ -5235,7 +5238,7 @@
       "any",
       "weighted"
      ],
-     "where": "Expected number of information receivers from \\(v\\) after \\(T\\) rounds in which each tie transmits with probability \\(q\\); the tool takes \\(P=qA\\) as input and \\(T\\) defaults to the network size."
+     "where": "Expected total number of times the nodes hear a piece of news that starts at \\(v\\), in \\(T\\) rounds in which each tie passes it on with probability \\(q\\). A node that hears it several times is counted each time, and \\(v\\) itself is counted when it comes back, so the value can exceed the number of nodes; it is not the expected number of nodes reached. The tool takes \\(P=qA\\) as input and \\(T\\) defaults to the network size."
     },
     {
      "name": "Diffusion degree (Pal et al. 2014)",
@@ -5464,7 +5467,7 @@
       "any",
       "normalized"
      ],
-     "where": "Mean inverse distance over the reachable nodes: 1 when \\(v\\) is adjacent to every node it reaches; the smallest nonzero value is \\(1/(n-1)\\). Without normalization the sum \\(\\sum_{i\\in R(v)}1/d(v,i)\\) is returned (Sinclair 2007 discusses its centralization)."
+     "where": "Mean inverse distance over the reachable nodes: 1 when \\(v\\) is adjacent to every node it reaches; the smallest nonzero value is \\(1/(n-1)\\). Without normalization the sum \\(\\sum_{i\\in R(v)}1/d(v,i)\\) is returned (Sinclair 2009 discusses its centralization)."
     }
    ],
    "variants": {
@@ -7301,7 +7304,7 @@
     }
    ],
    "variants": {
-    "eigenvector": "The principal eigenvector with a connectedness flag and the eigenvalue; scaling and direction are options.",
+    "eigenvector": "The principal eigenvector and its eigenvalue; scaling and direction are options.",
     "nxp_eigenvector": "The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.",
     "twomode:eigenvector": "The singular-vector version for the two modes."
    },
@@ -8520,6 +8523,109 @@
     "estrada2008communicability",
     "katz1953new",
     "schoch2018centrality"
+   ]
+  },
+  "centrality_worlds": {
+   "status": "partial",
+   "note": "The papers the comparison names for possible worlds (Potamias et al. 2010) and for the effect of missing ties on centrality (Frantz et al. 2009; Smith and Moody 2013) could not be read here. No paper fixes which ties a given seed draws, so the drawn networks are an input that every source shares: what is compared is the value in each of them, not the drawing.",
+   "notation": [
+    {
+     "symbol": "p",
+     "meaning": "probability that an edge exists; each edge is drawn for itself, parallel edges too"
+    },
+    {
+     "symbol": "G_1,\\dots,G_k",
+     "meaning": "the networks drawn"
+    },
+    {
+     "symbol": "d_w(u,v)",
+     "meaning": "number of edges on a shortest path from \\(u\\) to \\(v\\) in \\(G_w\\)"
+    },
+    {
+     "symbol": "r_w(v)",
+     "meaning": "number of nodes other than \\(v\\) from which \\(v\\) is reached in \\(G_w\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Probability of a world",
+     "latex": "P(G_w)=p^{\\,|E_w|}(1-p)^{\\,|E|-|E_w|}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "\\(E_w\\subseteq E\\) are the edges that exist in \\(G_w\\)."
+    },
+    {
+     "name": "Closeness in a world (Wasserman and Faust 1994)",
+     "latex": "C_w(v)=\\frac{r_w(v)}{n-1}\\cdot\\frac{r_w(v)}{\\sum_{u}d_w(u,v)}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The sum is over the nodes that reach \\(v\\). It is 0 where no node reaches \\(v\\), since the first factor is."
+    },
+    {
+     "name": "Harmonic centrality in a world",
+     "latex": "H_w(v)=\\sum_{u\\ne v,\\ d_w(u,v)<\\infty}\\frac1{d_w(u,v)}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Not normalized."
+    },
+    {
+     "name": "Summary over the worlds",
+     "latex": "\\bar C(v)=\\frac1k\\sum_{w}C_w(v),\\qquad s(v)=\\sqrt{\\tfrac1{k-1}\\sum_w\\bigl(C_w(v)-\\bar C(v)\\bigr)^2}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "With the quantiles at 0.05, 0.5 and 0.95, interpolated linearly between the ordered values (Hyndman and Fan's type 7). \\(s\\) is defined for \\(k\\ge2\\)."
+    }
+   ],
+   "variants": {
+    "centrality_worlds": "Closeness, harmonic centrality or the number of nodes \\(r_w(v)\\) that reach \\(v\\), for every node in every world; or the summary of the closeness over the worlds."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "Every value is 0: no other node exists."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Every world is the network itself; every value is 0."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "0 in every world."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Distances into \\(v\\) are used in a directed network."
+    },
+    {
+     "case": "weights",
+     "definition_gives": "Weights are ignored: distances count edges."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Two nodes joined by \\(q\\) parallel edges stay adjacent with probability \\(1-(1-p)^q\\)."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A loop is on no shortest path and changes nothing."
+    },
+    {
+     "case": "disconnected",
+     "definition_gives": "A drawn network is often disconnected even where the network is not, which is why the form of closeness must be stated."
+    },
+    {
+     "case": "parameter_domain",
+     "definition_gives": "\\(p=1\\) gives the centrality of the network itself, \\(p=0\\) gives 0 everywhere."
+    }
+   ],
+   "references": [
+    "potamias2010nearest",
+    "frantz2009robustness",
+    "smith2013structural",
+    "wasserman1994social"
    ]
   }
  }

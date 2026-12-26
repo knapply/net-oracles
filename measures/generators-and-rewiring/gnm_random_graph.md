@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-G(n, m) random graph. Entries grouped here: G(n, m) random graph; Gnm.
+
 
 <div class="formula-block"><p class="formula-name"><strong>G(n,m) (Erdos and Renyi 1959)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr(G)=\binom{N}{m}^{-1}\ \text{for every graph with }m\text{ edges},\qquad 0\le m\le N\]</div><p class="formula-where">Uniform distribution over all graphs with exactly \(m\) edges. A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -34,15 +34,19 @@ G(n, m) random graph. Entries grouped here: G(n, m) random graph; Gnm.
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [erdos1959random](../../references.html#erdos1959random) Erdős, P.; Rényi, A. (1959) On Random Graphs I. *Publicationes Mathematicae Debrecen*, 6, 290–297.
+
 ## G(n, m) random graph {#gen_gnm}
 
 Measure id: `gen_gnm`. Original family: Generators and rewiring.
 
-**Definition.** G(n, m) random graph.
+<p><strong>Definition.</strong> Uniform choice among graphs with \(m\) edges as in the formula. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-networkx">details</a></td><td><code>dense_gnm_random_graph; gnm_random_graph; gnmk_random_graph</code></td><td>documentation</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-igraph">details</a></td><td><code>sample_gnm</code></td><td>documentation</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-sna">details</a></td><td><code>rgnm</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-rustworkx">details</a></td><td><code>directed_gnm_random_graph; undirected_gnm_random_graph</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-jgrapht">details</a></td><td><code>GnmRandomGraphGenerator</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-networkx">details</a></td><td><code>dense_gnm_random_graph; gnm_random_graph; gnmk_random_graph</code></td><td>documentation</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-igraph">details</a></td><td><code>sample_gnm</code></td><td>documentation</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-sna">details</a></td><td><code>rgnm</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-rustworkx">details</a></td><td><code>directed_gnm_random_graph; undirected_gnm_random_graph</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_gnm-jgrapht">details</a></td><td><code>GnmRandomGraphGenerator</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +62,11 @@ Measure id: `gen_gnm`. Original family: Generators and rewiring.
 
 Measure id: `cat_gnm`. Original family: Generators and rewiring.
 
-**Definition.** Gnm.
+<p><strong>Definition.</strong> Uniform choice among graphs with \(m\) edges as in the formula. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gnm-igraph">details</a></td><td><code>gnm</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gnm-igraph">details</a></td><td><code>gnm</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

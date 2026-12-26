@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-A random maximal independent set containing the start nodes (or one random node), nodes in increasing order.
+A set of nodes no two of which are tied and that no further node could join. A network has many of them.
 
 <div class="formula-block"><p class="formula-name"><strong>Independent set (Haynes et al. 1998)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[I\ \text{independent}\iff \forall u,v\in I,\ u\ne v:\ uv\notin E\ (\text{and no loop at a node of }I)\]</div><p class="formula-where">No two members are adjacent. Maximal: no node can be added; maximum: of size \(\alpha(G)\) (NP-hard). \(I\) is independent iff \(V\setminus I\) is a vertex cover.</p></div>
 
@@ -38,17 +38,18 @@ A random maximal independent set containing the start nodes (or one random node)
 
 ## References {#concept-references}
 
-[brelaz1979new](../../references.html#brelaz1979new), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kosowski2004classical](../../references.html#kosowski2004classical), [luby1986simple](../../references.html#luby1986simple), [magnien2009fast](../../references.html#magnien2009fast), [matula1983smallest](../../references.html#matula1983smallest), [schank2005approximating](../../references.html#schank2005approximating), [welsh1967upper](../../references.html#welsh1967upper)
+- [haynes1998fundamentals](../../references.html#haynes1998fundamentals) Haynes, T.W.; Hedetniemi, S.T.; Slater, P.J. (1998) Fundamentals of Domination in Graphs. doi:10.1201/9781482246582
+- [luby1986simple](../../references.html#luby1986simple) Luby, M. (1986) A Simple Parallel Algorithm for the Maximal Independent Set Problem. *SIAM Journal on Computing*, 15(4), 1036–1053. doi:10.1137/0215074
 
 ## Is independent vertex set {#cat_independent_is_set}
 
 Measure id: `cat_independent_is_set`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is independent vertex set.
+<p><strong>Definition.</strong> Test that a given set is independent; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_independent_is_set-pyigraph">details</a></td><td><code>is_independent_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_independent_is_set-pyigraph">details</a></td><td><code>is_independent_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -60,11 +61,11 @@ Measure id: `cat_independent_is_set`. Original family: Graph theory and combinat
 
 Measure id: `cat_is_ivs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is ivs.
+<p><strong>Definition.</strong> Test for an independent vertex set; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_is_ivs-igraph">details</a></td><td><code>is_ivs</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_is_ivs-igraph">details</a></td><td><code>is_ivs</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -78,9 +79,17 @@ Measure id: `mis`. Original family: Graph theory and combinatorics.
 
 **Definition.** A random maximal independent set containing the start nodes (or one random node), nodes in increasing order.
 
+<p><strong>What is computed.</strong> A random maximal independent set containing the start nodes (or one random node), with its nodes in increasing order.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-mis-networkx">details</a></td><td><code>maximal_independent_set; maximum_independent_set</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-mis-igraph">details</a></td><td><code>independence_number; ivs; largest_ivs; max_ivs; maximal_ivs</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-mis-pyigraph">details</a></td><td><code>independent_vertex_sets; largest_independent_vertex_sets; maximal_independent_vertex_sets</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-mis-graphtool">details</a></td><td><code>max_independent_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-mis-networkx">details</a></td><td><code>maximal_independent_set; maximum_independent_set</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-mis-igraph">details</a></td><td><code>independence_number; ivs; largest_ivs; max_ivs; maximal_ivs</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-mis-pyigraph">details</a></td><td><code>independent_vertex_sets; largest_independent_vertex_sets; maximal_independent_vertex_sets</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-mis-graphtool">details</a></td><td><code>max_independent_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>mis_check</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -99,7 +108,7 @@ Measure id: `mis`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>mis_check</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/matching_networkx_oracle.py">matching_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/mis_check.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [brelaz1979new](../../references.html#brelaz1979new), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kosowski2004classical](../../references.html#kosowski2004classical), [luby1986simple](../../references.html#luby1986simple), [magnien2009fast](../../references.html#magnien2009fast), [matula1983smallest](../../references.html#matula1983smallest), [schank2005approximating](../../references.html#schank2005approximating), [welsh1967upper](../../references.html#welsh1967upper)
+**References:** [luby1986simple](../../references.html#luby1986simple)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-NetworkX's label spreading (harmonic function or local and global consistency): best class of every node and whether it ties.
+Classes for unlabeled nodes, spread from the nodes with a known class along the edges.
 
 <div class="formula-block"><p class="formula-name"><strong>Harmonic function (Zhu, Ghahramani and Lafferty 2003)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[f_u=(I-P_{uu})^{-1}P_{ul}f_l\]</div><p class="formula-where">Labels of the unlabelled nodes are the weighted average of their neighbours' values with the labelled values fixed; the probability that a random walk first hits each class. Needs every component to contain a labelled node.</p></div>
 
@@ -36,17 +36,30 @@ NetworkX's label spreading (harmonic function or local and global consistency): 
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (two_triangles_isolate: nxo_harmonic_function; gnp_und_sparse: nxo_harmonic_function). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: nxo_harmonic_function; gnp_und_sparse: nxo_harmonic_function; multi_loops_und: nxo_harmonic_function). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite). It differs as the manifest declares on others (les_miserables: nxo_local_global_weighted). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (real_weights_und). It differs as the manifest declares on others (weighted_und: nxo_local_global_weighted). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [zhu2003semi](../../references.html#zhu2003semi) Zhu, X.; Ghahramani, Z.; Lafferty, J. (2003) Semi-Supervised Learning Using Gaussian Fields and Harmonic Functions. *Proceedings of the Twentieth International Conference on Machine Learning*, 912–919.
+- [zhou2004learning](../../references.html#zhou2004learning) Zhou, D.; Bousquet, O.; Lal, T.N.; Weston, J.; Schölkopf, B. (2004) Learning with Local and Global Consistency. *Advances in Neural Information Processing Systems 16*, 321–328.
+
 ## Label spreading {#nxo_label_spreading}
 
 **One source on some networks:** `nxo_harmonic_function` on 3 of 21, `nxo_local_global_weighted` on 4 of 6.
 
 Measure id: `nxo_label_spreading`. Original family: Communities.
 
-**Definition.** NetworkX's label spreading (harmonic function or local and global consistency): best class of every node and whether it ties.
+**Definition.** Classes for unlabeled nodes, spread from the nodes with a known class along the edges.
+
+<p><strong>What is computed.</strong> The best class of every node and whether its top score ties: from the harmonic function (labelled nodes fixed) or from local and global consistency with \(\alpha\) and a fixed number of iterations.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>harmonic_function; local_and_global_consistency</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>harmonic_function; local_and_global_consistency</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxo_harmonic_function</code>, <code>nxo_harmonic_function_30_steps</code>, <code>nxo_local_global_weighted</code>, <code>nxo_local_global_weighted_12_steps</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).
+Load carried by every node when each node sends one unit to every other node along shortest paths and, at every branching, the unit splits equally among the next nodes (Goh, Kahng and Kim 2001). It differs from betweenness where branches rejoin.
 
 <div class="formula-block"><p class="formula-name"><strong>Load (Goh, Kahng and Kim 2001)</strong> <span class="applies">applies to: any, raw</span></p><div class="formula">\[\ell(v)=\sum_{s\ne v}\ \sum_{t\ne s,v} f_{st}(v),\qquad f_{st}(s)=1,\ \ f_{st}(w)=\sum_{u:\,w\in\mathrm{succ}_t(u)}\frac{f_{st}(u)}{|\mathrm{succ}_t(u)|}\]</div><p class="formula-where">Each node sends one unit to every other node; at every node the flow is split equally among the next nodes on shortest paths. Equal to betweenness when the shortest-path graph is a tree or has no branching that rejoins.</p></div>
 
@@ -38,7 +38,8 @@ Load centrality of every node: flow split equally among predecessors (Goh, Kahng
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+- [goh2001universal](../../references.html#goh2001universal) Goh, K.I.; Kahng, B.; Kim, D. (2001) Universal Behavior of Load Distribution in Scale-Free Networks. *Physical Review Letters*, 87(27), 278701. doi:10.1103/PhysRevLett.87.278701
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
 
 ## Load {#cx_load}
 
@@ -46,11 +47,20 @@ Load centrality of every node: flow split equally among predecessors (Goh, Kahng
 
 Measure id: `cx_load`. Original family: Centrality.
 
-**Definition.** Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).
+**Definition.** Load carried by every node when each node sends one unit to every other node along shortest paths and, at every branching, the unit splits equally among the next nodes (Goh, Kahng and Kim 2001). It differs from betweenness where branches rejoin.
+
+<p><strong>What is computed.</strong> Load centrality of the nodes, raw or normalized.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>newman_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_load-pyigraph">details</a></td><td><code>Load</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101). <a href="#why-cx_load-sna">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>newman_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_load-pyigraph">details</a></td><td><code>Load</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101). <a href="#why-cx_load-sna">details</a> Before comparing, our script takes a step (<code>cx_load_weighted_definition</code>): the credit for a node's own pairs subtracted. sna itself returns the load with the two ends of every pair counted too.</td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cx_load</code>, <code>cx_load_cutoff</code>, <code>cx_load_normalized</code>, <code>cx_load_weighted</code>, <code>cx_load_weighted_definition</code></li>
+<li>sna: <code>cx_load_weighted_definition</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -71,7 +81,7 @@ Measure id: `cx_load`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f094">F094</a></td><td>sna</td><td>defect</td><td>geodist counts shortest paths wrongly on valued networks</td></tr><tr><td><a href="../../findings.html#f101">F101</a></td><td>sna</td><td>defect</td><td>loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault</td></tr></tbody></table></div>
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+**References:** [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal)
 
 **Tools cited:** [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -79,11 +89,11 @@ Measure id: `cx_load`. Original family: Centrality.
 
 Measure id: `cat_loadcent`. Original family: Centrality.
 
-**Definition.** Loadcent.
+<p><strong>Definition.</strong> A tool's load function: the same quantity, with the option to treat paths as directed or undirected and to rescale to sum 1.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_loadcent-sna">details</a></td><td><code>loadcent</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_loadcent-sna">details</a></td><td><code>loadcent</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

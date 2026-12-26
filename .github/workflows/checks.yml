@@ -139,6 +139,15 @@ jobs:
       - name: What data/conventions.json says of a tool's side follows from its block in the manifest (plants in scripts/tests/test_conventions.py)
         if: ${{ !cancelled() }}
         run: python scripts/conventions.py check
+      - name: The step before a comparison and what it is compared with, as the pages print them, are the manifest's
+        if: ${{ !cancelled() }}
+        run: python scripts/entries.py check
+      - name: Whether the value of a measure is established follows from the last count and the links of today
+        if: ${{ !cancelled() }}
+        run: python scripts/standings.py check
+      - name: The worked examples of the pages are what the definitions give
+        if: ${{ !cancelled() }}
+        run: python scripts/examples.py check
       - name: What a page says a tool showed no difference on is what the committed outputs show
         if: ${{ !cancelled() }}
         run: python scripts/edge_agreements.py check

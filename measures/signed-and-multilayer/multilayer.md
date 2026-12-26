@@ -18,7 +18,7 @@ Family: [Signed and multilayer](index.html). Subfamily: Multilayer networks. Con
 
 ## Definition {#concept-definition}
 
-Multilayer networks. Entries grouped here: Multilayer networks (node-layers, supra-adjacency).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Multilayer network (Kivela et al. 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[M=(V_M,E_M,V,L),\qquad E_M\subseteq V_M\times V_M\]</div><p class="formula-where">Node-layers \(V_M\) joined by edges \(E_M\); edges within one layer are intra-layer, edges between layers are inter-layer. A multiplex network is the case in which the inter-layer edges join only the copies of the same node.</p></div>
 
@@ -36,15 +36,20 @@ Multilayer networks. Entries grouped here: Multilayer networks (node-layers, sup
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kivela2014multilayer](../../references.html#kivela2014multilayer) Kivelä, M.; Arenas, A.; Barthelemy, M.; Gleeson, J.P.; Moreno, Y.; Porter, M.A. (2014) Multilayer Networks. *Journal of Complex Networks*, 2(3), 203–271. doi:10.1093/comnet/cnu016
+- [dedomenico2013mathematical](../../references.html#dedomenico2013mathematical) De Domenico, M.; Solé-Ribalta, A.; Cozzo, E.; Kivelä, M.; Moreno, Y.; Porter, M.A. et al. (2013) Mathematical Formulation of Multilayer Networks. *Physical Review X*, 3(4), 041022. doi:10.1103/PhysRevX.3.041022
+
 ## Multilayer networks (node-layers, supra-adjacency) {#multilayer}
 
 Measure id: `multilayer`. Original family: Signed and multilayer.
 
-**Definition.** Multilayer networks (node-layers, supra-adjacency).
+<p><strong>Definition.</strong> The structure and its supra-adjacency matrix; the coupling weight and which inter-layer edges exist are parameters of the model, not of the definition.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pymnet.html">pymnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: pymnet was never run here; only its documentation was read. <a href="#why-multilayer-pymnet">details</a></td><td></td><td>documentation</td></tr><tr><td><a href="../../tools/multinet.html">multinet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: multinet was never run here; only its documentation was read. <a href="#why-multilayer-multinet">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pymnet.html">pymnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: pymnet was never run here; only its documentation was read. <a href="#why-multilayer-pymnet">details</a></td><td></td><td>documentation</td></tr><tr><td><a href="../../tools/multinet.html">multinet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: multinet was never run here; only its documentation was read. <a href="#why-multilayer-multinet">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

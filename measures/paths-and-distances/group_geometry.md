@@ -20,7 +20,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `gro
 
 ## Definition {#concept-definition}
 
-Group geometry. Entries grouped here: Group geometry.
+
 
 *Definition partly written:* No primary publication defines these summaries; the definitions follow the description of the compared outputs (size, centroid, mean and root-mean-square distance from the centroid per group).
 
@@ -40,15 +40,23 @@ Group geometry. Entries grouped here: Group geometry.
 
 ## Group geometry {#group_geometry}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`group_geometry_lonlat`, `group_geometry_planar`).
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`group_geometry_lonlat`, `group_geometry_planar`, `spatial_group_geometry_c1`, `spatial_group_geometry_c2_p1`, `spatial_group_geometry_c2_p1_5`, `spatial_group_geometry_c3_manhattan`, `spatial_group_geometry_c4_p3`, `spatial_group_geometry_c5_chebyshev`, `spatial_group_geometry_ll2_chord`, `spatial_group_geometry_ll3_chord`, `spatial_group_geometry_ll3_surface`, `spatial_group_geometry_pl3`).
 
 Measure id: `group_geometry`. Original family: Paths and distances.
 
-**Definition.** Group geometry.
+<p><strong>Definition.</strong> Per group: size, centroid, mean distance and root-mean-square distance of the members from the centroid.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/s2.html">s2 (sphere geometry)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-group_geometry-s2">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/sf.html">sf (planar geometry)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-group_geometry-sf">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/s2.html">s2 (sphere geometry)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-group_geometry-s2">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/sf.html">sf (planar geometry)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-group_geometry-sf">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 12 (entries of the manifest, by tool)</summary>
+<ul>
+<li>s2 (sphere geometry): <code>group_geometry_lonlat</code></li>
+<li>sf (planar geometry): <code>group_geometry_planar</code></li>
+<li>scipy (a second source, not a surveyed tool): <code>spatial_group_geometry_c1</code>, <code>spatial_group_geometry_c2_p1</code>, <code>spatial_group_geometry_c2_p1_5</code>, <code>spatial_group_geometry_c3_manhattan</code>, <code>spatial_group_geometry_c4_p3</code>, <code>spatial_group_geometry_c5_chebyshev</code>, <code>spatial_group_geometry_ll2_chord</code>, <code>spatial_group_geometry_ll3_chord</code>, <code>spatial_group_geometry_ll3_surface</code>, <code>spatial_group_geometry_pl3</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

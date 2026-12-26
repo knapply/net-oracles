@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-ClusterRank. Entries grouped here: Clusterrank.
+
 
 <div class="formula-block"><p class="formula-name"><strong>ClusterRank (Chen et al. 2013)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[s_i=f(c_i)\sum_{j\in\tau_i}\bigl(k^{\mathrm{out}}_j+1\bigr),\qquad f(c)=10^{-c}\]</div><p class="formula-where">Sum over the neighbours of their out-degree plus one (the neighbour itself), penalized by the node's own clustering: high clustering lowers the score.</p></div>
 
@@ -34,15 +34,19 @@ ClusterRank. Entries grouped here: Clusterrank.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chen2013clusterrank](../../references.html#chen2013clusterrank) Chen, D.B.; Gao, H.; Lü, L.; Zhou, T. (2013) Identifying Influential Nodes in Large-Scale Directed Networks: The Role of Clustering. *PLoS ONE*, 8(10), e77455. doi:10.1371/journal.pone.0077455
+
 ## Clusterrank {#cat_clusterrank}
 
 Measure id: `cat_clusterrank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Clusterrank.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clusterrank-centiserve">details</a></td><td><code>clusterrank</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clusterrank-centiserve">details</a></td><td><code>clusterrank</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

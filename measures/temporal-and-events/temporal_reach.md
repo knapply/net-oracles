@@ -18,7 +18,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Temporal reach. Entries grouped here: Temporal reach.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Time-respecting path and earliest arrival (Kempe et al. 2002; Holme and Saramaki 2012)</strong> <span class="applies">applies to: any, directed, undirected</span></p><div class="formula">\[A(s,v)=\min\Bigl\{t_k:\ (s{=}v_0,v_1,t_1),\dots,(v_{k-1},v_k{=}v,t_k)\text{ contacts},\ t_0\le t_1\le\dots\le t_k\le t_1^{\mathrm{end}}\Bigr\},\qquad A(s,s)=t_0\]</div><p class="formula-where">A path may wait at a node and may use several contacts with the same time (traversal time 0, non-strict ordering \(t_i\le t_{i+1}\)). \(t_1^{\mathrm{end}}\) is the end of the window. Unreachable nodes have \(A=\infty\). Strict ordering \(t_i&lt;t_{i+1}\) would give a different value on simultaneous contacts.</p></div>
 
@@ -36,21 +36,33 @@ Temporal reach. Entries grouped here: Temporal reach.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [kempe2002connectivity](../../references.html#kempe2002connectivity) Kempe, D.; Kleinberg, J.; Kumar, A. (2002) Connectivity and Inference Problems for Temporal Networks. *Journal of Computer and System Sciences*, 64(4), 820–842. doi:10.1006/jcss.2002.1829
+- [holme2012temporal](../../references.html#holme2012temporal) Holme, P.; Saramäki, J. (2012) Temporal Networks. *Physics Reports*, 519(3), 97–125. doi:10.1016/j.physrep.2012.03.001
+
 ## Temporal reach {#temporal_reach}
 
 **One source on some networks:** `temporal_reach_out_max_wait` on 2 of 37.
 
 Measure id: `temporal_reach`. Original family: Temporal and events.
 
-**Definition.** Temporal reach.
+<p><strong>Definition.</strong> Count of nodes with finite earliest arrival time from the source, excluding the source.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>forward.reachable; tReach</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>temporal_reach_in</code>, <code>temporal_reach_in_instantaneous</code>): the origins that reach the node counted, the node itself left out. tsna / networkDynamic itself returns the arrival times from every origin, not their number. Before comparing, our script takes a step (<code>temporal_reach_out</code>, <code>temporal_reach_out_instantaneous</code>): the finite arrival times counted, less 1. tsna / networkDynamic itself returns the arrival times from the node, its own included.</td><td><code>forward.reachable; tReach</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>tsna / networkDynamic: <code>temporal_reach_in</code>, <code>temporal_reach_in_instantaneous</code>, <code>temporal_reach_out</code>, <code>temporal_reach_out_instantaneous</code></li>
+<li>reticula (a second source, not a surveyed tool): <code>temporal_reach_in_duration_strict</code>, <code>temporal_reach_out_max_wait</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>temporal_reach_out_instantaneous</code></td><td>tsna / networkDynamic</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>sum(is.finite(tPath(nd, v, 'fwd', 'earliest.arrive', ...)$tdist)) - 1</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>temporal_reach_out_instantaneous</code></td><td>tsna / networkDynamic</td><td>any</td><td>agrees, after a step: the finite arrival times counted, less 1</td><td></td><td></td><td>abs 0, rel 0</td><td><code>sum(is.finite(tPath(nd, v, 'fwd', 'earliest.arrive', ...)$tdist)) - 1</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/temporal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/temporal.yaml); [harness/golden/tsna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/tsna/)
 

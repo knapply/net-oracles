@@ -22,8 +22,67 @@
    "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
   },
   "epidemic_dynamics_state": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+   "status": "complete",
+   "note": "The models are those of the review by Pastor-Satorras et al. (2015); the discrete steps are the usual synchronous ones. What is compared is the expected share of nodes in each state after each step, from one infected node: exactly from the chain over all joint states on small networks, from many runs elsewhere.",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "S,E,I,R",
+     "meaning": "the states: susceptible, exposed (infected and not yet infectious), infectious, recovered"
+    },
+    {
+     "symbol": "\\beta",
+     "meaning": "chance of infection over one edge in one step (discrete time) or rate over one edge (continuous time)"
+    },
+    {
+     "symbol": "\\gamma",
+     "meaning": "chance or rate of leaving \\(I\\)"
+    },
+    {
+     "symbol": "\\mu,\\ \\sigma,\\ r",
+     "meaning": "chances of returning from \\(R\\) to \\(S\\), of passing from \\(E\\) to \\(I\\), and of infection without a contact"
+    },
+    {
+     "symbol": "m_v",
+     "meaning": "number of edges into \\(v\\) from infectious nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "One step in discrete time",
+     "latex": "P(v\\ \\text{is infected})=1-(1-r)(1-\\beta)^{m_v}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Every node moves at the same time, given the states before the step. An infectious node leaves \\(I\\) with chance \\(\\gamma\\): to \\(S\\) in SIS, to \\(R\\) in SIR, SIRS and SEIR, never in SI. In SIRS a recovered node returns to \\(S\\) with chance \\(\\mu\\); in SEIR an infected node waits in \\(E\\) and passes to \\(I\\) with chance \\(\\sigma\\)."
+    }
+   ],
+   "variants": {
+    "cat_si_state": "SI: a node once infected stays infectious.",
+    "cat_sis_state": "SIS: an infectious node becomes susceptible again; also with infection without a contact.",
+    "cat_sir_state": "SIR: an infectious node recovers for good.",
+    "cat_sirs_state": "SIRS: a recovered node becomes susceptible again."
+   },
+   "edge_cases": [
+    {
+     "case": "multi_edges",
+     "definition_gives": "Each parallel edge is a separate chance of infection."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Infection passes along the direction of an edge."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without an incoming edge is never infected by a contact."
+    }
+   ],
+   "references": [
+    "pastorsatorras2015epidemic"
+   ]
   },
   "spin_dynamics_state": {
    "status": "name_only",
@@ -34,8 +93,47 @@
    "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
   },
   "ergm_balance": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Balanced triads",
+     "latex": "T_{\\mathrm{bal}}(G)=|\\{\\{u,v,w\\}:\\ \\text{the three nodes have 1 or 3 ties}\\}|",
+     "applies_to": [
+      "simple"
+     ],
+     "where": "For an undirected network. A tie is read as a positive relation and its absence as a negative one: a triad is balanced where the product of its three signs is positive (Cartwright and Harary 1956), that is with no negative relation or two. In a directed network the count is of the triads of types 102 and 300, whose pairs are mutual or empty."
+    }
+   ],
+   "variants": {
+    "cat_balance": "The count above, as a statistic of an exponential random graph model."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "0 with fewer than three nodes."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "Left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "A pair with parallel edges is one tie."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "A triad with a one-way tie is not counted."
+    }
+   ],
+   "references": [
+    "cartwright1956structural"
+   ]
   },
   "ergm_bipartite_terms": {
    "status": "name_only",
@@ -156,8 +254,54 @@
    ]
   },
   "ergm_open_triad": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "d_v",
+     "meaning": "degree of node \\(v\\)"
+    },
+    {
+     "symbol": "T",
+     "meaning": "number of triangles"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Open triads",
+     "latex": "\\sum_v\\binom{d_v}{2}-3T",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "The number of sets of three nodes joined by exactly two ties: paths of two ties, less the three that each triangle holds."
+    },
+    {
+     "name": "Change statistic of a tie",
+     "latex": "\\Delta_{ij}=s(y^{+ij})-s(y^{-ij})",
+     "applies_to": [
+      "undirected",
+      "pair"
+     ],
+     "where": "The statistic \\(s\\) with the tie \\(ij\\) less the statistic without it, everything else unchanged."
+    }
+   ],
+   "variants": {
+    "cat_opentriad": "The statistic of a network and its change statistics."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "0."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "0: every set of three nodes is a triangle. Taking one tie away opens \\(n-2\\) triads."
+    },
+    {
+     "case": "star",
+     "definition_gives": "\\(\\binom{n-1}{2}\\)."
+    }
+   ]
   },
   "ergm_sender_receiver_terms": {
    "status": "partial",
@@ -494,7 +638,8 @@
    "references": [
     "frank1986markov",
     "strauss1990pseudolikelihood",
-    "morris2008specification"
+    "morris2008specification",
+    "holland1981exponential"
    ]
   },
   "ergm_mcmle": {
@@ -616,7 +761,9 @@
     "geyer1992constrained",
     "hunter2006inference",
     "hummel2012improving",
-    "snijders2002markov"
+    "snijders2002markov",
+    "frank1986markov",
+    "holland1981exponential"
    ]
   },
   "ergm_mple": {
@@ -729,7 +876,8 @@
    "references": [
     "strauss1990pseudolikelihood",
     "frank1986markov",
-    "morris2008specification"
+    "morris2008specification",
+    "holland1981exponential"
    ]
   },
   "ergm_sim_mean": {
@@ -840,7 +988,9 @@
     "hastings1970monte",
     "snijders2002markov",
     "morris2008specification",
-    "hunter2008ergm"
+    "hunter2008ergm",
+    "frank1986markov",
+    "holland1981exponential"
    ]
   },
   "ergm_statistics": {
@@ -1404,7 +1554,8 @@
    ],
    "references": [
     "peixoto2017nonparametric",
-    "peixoto2014efficient"
+    "peixoto2014efficient",
+    "karrer2011stochastic"
    ]
   },
   "statistical_inference_clustering": {
@@ -1490,7 +1641,8 @@
    "references": [
     "peixoto2017nonparametric",
     "peixoto2014efficient",
-    "peixoto2020mergesplit"
+    "peixoto2020mergesplit",
+    "karrer2011stochastic"
    ]
   },
   "gergm": {
@@ -1680,6 +1832,71 @@
   "saom_unspecified_interaction": {
    "status": "name_only",
    "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+  },
+  "sbm_posterior": {
+   "status": "partial",
+   "note": "The papers by Peixoto (2017, 2020) could not be read here. The description length is that of the block model fit page, whose closed forms are not transcribed; the weight of a partition is the one the comparison enumerates and the sampler documents.",
+   "notation": [
+    {
+     "symbol": "b",
+     "meaning": "a partition of the nodes into blocks that have no names: partitions that differ only in the labels are one"
+    },
+    {
+     "symbol": "\\Sigma(b)",
+     "meaning": "description length of the network with the partition, in nats"
+    },
+    {
+     "symbol": "\\beta",
+     "meaning": "inverse temperature; 1 for the posterior"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Posterior (Peixoto 2017)",
+     "latex": "P_\\beta(b)=\\frac{e^{-\\beta\\Sigma(b)}}{\\sum_{b'}e^{-\\beta\\Sigma(b')}}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The sum runs over all partitions of the node set, so it can be worked out only for a few nodes; a Markov chain draws from \\(P_\\beta\\) without it (Peixoto 2020)."
+    },
+    {
+     "name": "What is compared",
+     "latex": "\\pi_{ij}=\\sum_{b:\\ b_i=b_j}P_\\beta(b),\\qquad P_\\beta(B=k)=\\sum_{b:\\ |b|=k}P_\\beta(b)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The chance that two nodes share a block, and that there are \\(k\\) blocks. Both can be estimated from draws."
+    }
+   ],
+   "variants": {
+    "sbm_sample_posterior": "\\(\\pi_{ij}\\) for all pairs \\(i<j\\), then \\(P_\\beta(B=k)\\) for \\(k=1,\\dots,n\\): without and with degree correction at \\(\\beta=1\\), and without it at \\(\\beta=\\tfrac12\\)."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "One partition, with probability 1."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Defined by the priors alone; not compared."
+    },
+    {
+     "case": "parameter_domain",
+     "definition_gives": "\\(\\beta=0\\) gives every partition the same probability; \\(\\beta\\to\\infty\\) leaves only those of least description length."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Partitions with the same description length have the same probability."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "The model is one of multigraphs: every parallel edge counts."
+    }
+   ],
+   "references": [
+    "peixoto2017nonparametric",
+    "peixoto2020mergesplit"
+   ]
   }
  }
 }

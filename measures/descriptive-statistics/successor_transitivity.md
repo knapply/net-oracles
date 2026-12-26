@@ -20,7 +20,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Clustering and transiti
 
 ## Definition {#concept-definition}
 
-Successor transitivity. Entries grouped here: Successor transitivity.
+
 
 *Definition partly written:* Defined by the NetworkX documentation of its directed transitivity (triangles over successor sets); no original paper is cited in the sources, so no reference is given.
 
@@ -44,11 +44,17 @@ Successor transitivity. Entries grouped here: Successor transitivity.
 
 Measure id: `nxo_successor_transitivity`. Original family: Descriptive statistics.
 
-**Definition.** Successor transitivity.
+<p><strong>Definition.</strong> The ratio above for a directed graph, taking parallel arcs once.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-nxo_successor_transitivity-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-nxo_successor_transitivity-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxo_successor_transitivity</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

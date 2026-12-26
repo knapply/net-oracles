@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-LFR benchmark generator. Entries grouped here: LFRGenerator.
+
 
 *Definition partly written:* Only the main parameters of the benchmark are written; the construction of the degree and community-size sequences is not given here.
 
@@ -28,15 +28,19 @@ LFR benchmark generator. Entries grouped here: LFRGenerator.
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_generator_lfr">LFRGenerator</a></td><td><code>cat_generator_lfr</code></td><td>1</td><td>The LFR benchmark with the parameters above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [lancichinetti2008benchmark](../../references.html#lancichinetti2008benchmark) Lancichinetti, A.; Fortunato, S.; Radicchi, F. (2008) Benchmark Graphs for Testing Community Detection Algorithms. *Physical Review E*, 78(4), 046110. doi:10.1103/PhysRevE.78.046110
+
 ## LFRGenerator {#cat_generator_lfr}
 
 Measure id: `cat_generator_lfr`. Original family: Generators and rewiring.
 
-**Definition.** LFRGenerator.
+<p><strong>Definition.</strong> The LFR benchmark with the parameters above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_generator_lfr-networkit">details</a></td><td><code>LFRGenerator</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_generator_lfr-networkit">details</a></td><td><code>LFRGenerator</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

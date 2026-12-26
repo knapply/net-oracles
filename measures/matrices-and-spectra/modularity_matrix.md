@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Modularity matrix. Entries grouped here: Gm modularity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Modularity matrix (Newman 2006)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[B_{uv}=a_{uv}-\frac{k_uk_v}{2m}\]</div><p class="formula-where">Observed minus expected tie weight under the configuration null model; needs \(m&gt;0\).</p></div>
 
@@ -26,7 +26,7 @@ Modularity matrix. Entries grouped here: Gm modularity.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gm_modularity">Gm modularity</a></td><td><code>gm_modularity</code></td><td>3</td><td>Undirected form with \(k_uk_v/2m\) or directed form with \(k^{\text{out}}_uk^{\text{in}}_v/m\); weighted input replaces degrees by strengths and \(m\) by the total weight.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gm_modularity">Modularity matrix</a></td><td><code>gm_modularity</code></td><td>3</td><td>Undirected form with \(k_uk_v/2m\) or directed form with \(k^{\text{out}}_uk^{\text{in}}_v/m\); weighted input replaces degrees by strengths and \(m\) by the total weight.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,22 +36,35 @@ Modularity matrix. Entries grouped here: Gm modularity.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX does not implement the modularity matrices for multigraphs. <em>(conventions.json gm_modularity / gm_modularity)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## Gm modularity {#gm_modularity}
+## References {#concept-references}
+
+- [newman2006modularity](../../references.html#newman2006modularity) Newman, M.E.J. (2006) Modularity and Community Structure in Networks. *Proceedings of the National Academy of Sciences*, 103(23), 8577–8582. doi:10.1073/pnas.0601602103
+- [leicht2008community](../../references.html#leicht2008community) Leicht, E.A.; Newman, M.E.J. (2008) Community Structure in Directed Networks. *Physical Review Letters*, 100(11), 118703. doi:10.1103/PhysRevLett.100.118703
+
+## Modularity matrix {#gm_modularity}
 
 Measure id: `gm_modularity`. Original family: Matrices and spectra.
 
-**Definition.** Gm modularity.
+<p><strong>Definition.</strong> Undirected form with \(k_uk_v/2m\) or directed form with \(k^{\text{out}}_uk^{\text{in}}_v/m\); weighted input replaces degrees by strengths and \(m\) by the total weight.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gm_modularity-networkx">details</a></td><td><code>directed_modularity_matrix; modularity_matrix</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gm_modularity-igraph">details</a></td><td><code>modularity_matrix</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gm_modularity-pyigraph">details</a></td><td><code>modularity_matrix</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gm_modularity-graphtool">details</a></td><td><code>modularity_matrix</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gm_modularity-networkx">details</a></td><td><code>directed_modularity_matrix; modularity_matrix</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gm_modularity-igraph">details</a></td><td><code>modularity_matrix</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-gm_modularity-pyigraph">details</a></td><td><code>modularity_matrix</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-gm_modularity-graphtool">details</a></td><td><code>modularity_matrix</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>gm_modularity</code>, <code>gm_modularity_weighted</code></li>
+<li>NetworkX: <code>gm_modularity</code>, <code>gm_modularity_weighted</code></li>
+<li>igraph (Python): <code>gm_modularity</code>, <code>gm_modularity_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-gm_modularity-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 - <a id="why-gm_modularity-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
-- <a id="why-gm_modularity-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.
-- <a id="why-gm_modularity-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-gm_modularity-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
+- <a id="why-gm_modularity-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

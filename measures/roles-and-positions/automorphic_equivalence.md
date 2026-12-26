@@ -36,7 +36,8 @@ Orbits of the automorphism group of the binary ties: nodes that map to each othe
 
 ## References {#concept-references}
 
-[mckay2014practical](../../references.html#mckay2014practical)
+- [mckay2014practical](../../references.html#mckay2014practical) McKay, B.D.; Piperno, A. (2014) Practical graph isomorphism, II. *Journal of Symbolic Computation*, 60, 94–112. doi:10.1016/j.jsc.2013.09.003
+- [everett1985role](../../references.html#everett1985role) Everett, M.G. (1985) Role similarity and complexity in social networks. *Social Networks*, 7(4), 353–359. doi:10.1016/0378-8733(85)90013-9
 
 ## Automorphic equivalence {#automorphic_equivalence}
 
@@ -46,9 +47,18 @@ Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 
 **Definition.** Orbits of the automorphism group of the binary ties: nodes that map to each other under some automorphism share a label.
 
+<p><strong>What is computed.</strong> The orbit label of each node under the automorphism group of the binary (or multiplicity-valued) ties.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-automorphic_equivalence-ucinet">details</a></td><td><code>orbits</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/nauty.html">nauty</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-automorphic_equivalence-ucinet">details</a></td><td><code>orbits</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/nauty.html">nauty</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>nauty: <code>automorphic_equivalence</code></li>
+<li>igraph (Python): <code>automorphic_equivalence</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

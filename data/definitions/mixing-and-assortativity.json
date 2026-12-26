@@ -321,7 +321,8 @@
    ],
    "references": [
     "newman2002assortative",
-    "newman2003mixing"
+    "newman2003mixing",
+    "leung2007weighted"
    ]
   },
   "average_neighbor_degree": {
@@ -432,7 +433,10 @@
   },
   "local_assortativity": {
    "status": "name_only",
-   "note": "Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) is not in the sources checked and no verified bibliography entry is available."
+   "note": "Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) was not read.",
+   "references": [
+    "piraveenan2008local"
+   ]
   },
   "mixing_matrix": {
    "status": "complete",
@@ -723,6 +727,72 @@
   "spectral_segregation_index": {
    "status": "name_only",
    "note": "Documented only (spectral segregation index (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available."
+  },
+  "group_shares": {
+   "status": "partial",
+   "note": "The comparison names no source for these shares, and none was found. The formulas are those it computes.",
+   "notation": [
+    {
+     "symbol": "n_g",
+     "meaning": "number of members of group \\(g\\); \\(n\\) nodes in all"
+    },
+    {
+     "symbol": "I_g",
+     "meaning": "ties of the members of \\(g\\) to members of \\(g\\), counted once for each member: a tie inside the group counts twice"
+    },
+    {
+     "symbol": "E_g",
+     "meaning": "ties of the members of \\(g\\) to other groups, counted once each"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Observed share",
+     "latex": "S_g=\\frac{I_g}{I_g+E_g}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Defined for a group whose members have a tie."
+    },
+    {
+     "name": "Baseline",
+     "latex": "W_g=\\frac{n_g-1}{n-1}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The share of the other nodes that are in the group. Defined for \\(n\\ge2\\)."
+    }
+   ],
+   "variants": {
+    "group_shares": "For every group \\((n_g,I_g,E_g,S_g,W_g)\\)."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "\\(W_g=0/0\\) and there is no tie: neither share is defined."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "\\(I_g+E_g=0\\): \\(S_g\\) is not defined; \\(W_g\\) is."
+    },
+    {
+     "case": "group_input",
+     "definition_gives": "A group of one node has \\(I_g=0\\) and \\(W_g=0\\); if all nodes are in one group, \\(S_g=1\\) where it has a tie, and \\(W_g=1\\)."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "Left out: a tie of a node with itself says nothing about its choice between groups. Counting them raises \\(I_g\\)."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Every parallel edge counts."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Directed: sent and received ties are counted together unless one of them is asked for; a tie inside the group then counts once."
+    }
+   ],
+   "references": []
   }
  }
 }

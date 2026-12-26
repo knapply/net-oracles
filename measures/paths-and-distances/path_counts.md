@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Definition {#concept-definition}
 
-Path counts. Entries grouped here: Paths count.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Shortest-path counts (Brandes 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\sigma_s(v)=\sum_{u\in P_s(v)}\sigma_s(u),\qquad \sigma_s(s)=1\]</div><p class="formula-where">Count of shortest paths from \(s\) by dynamic programming along the shortest-path predecessors. Parallel edges are distinct edges and give distinct paths. \(\sigma_s(v)=0\) when \(v\) is unreachable. With zero-length edges a zero-length cycle would make the number of shortest paths infinite.</p></div>
 
@@ -34,21 +34,32 @@ Path counts. Entries grouped here: Paths count.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [brandes2001faster](../../references.html#brandes2001faster) Brandes, U. (2001) A Faster Algorithm for Betweenness Centrality. *Journal of Mathematical Sociology*, 25(2), 163–177. doi:10.1080/0022250X.2001.9990249
+
 ## Paths count {#paths_count}
 
 **One source on some networks:** `paths_count_weighted` on 1 of 10.
 
 Measure id: `paths_count`. Original family: Paths and distances.
 
-**Definition.** Paths count.
+<p><strong>Definition.</strong> The number of shortest paths from a source to every node, counting paths as edge sequences (weighted lengths when given).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6); The count of shortest paths is 0 where a cycle of length 0 lies on the way (F407). <a href="#why-paths_count-graphtool">details</a></td><td><code>count_shortest_paths</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6); The count of shortest paths is 0 where a cycle of length 0 lies on the way (F407). <a href="#why-paths_count-graphtool">details</a></td><td><code>count_shortest_paths</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>paths_count_unweighted</code>, <code>paths_count_weighted</code></li>
+<li>NetworkX: <code>paths_count_unweighted</code>, <code>paths_count_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-paths_count-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6); The count of shortest paths is 0 where a cycle of length 0 lies on the way (F407). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value. Findings: [F126](../../findings.html#f126), [F407](../../findings.html#f407). **State by the comparisons alone** (reported in docs): Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-paths_count-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6); The count of shortest paths is 0 where a cycle of length 0 lies on the way (F407). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F126](../../findings.html#f126), [F407](../../findings.html#f407). **State by the comparisons alone** (not judged): graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

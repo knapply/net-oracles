@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-R-MAT. Entries grouped here: R-MAT generator.
+
 
 *Definition partly written:* The recursive quadrant rule is written; the tool options (noise, edge factor) are named only.
 
@@ -28,15 +28,19 @@ R-MAT. Entries grouped here: R-MAT generator.
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gen_rmat">R-MAT generator</a></td><td><code>gen_rmat</code></td><td>2</td><td>Recursive quadrant model above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [chakrabarti2004rmat](../../references.html#chakrabarti2004rmat) Chakrabarti, D.; Zhan, Y.; Faloutsos, C. (2004) R-MAT: A Recursive Model for Graph Mining. *Proceedings of the 2004 SIAM International Conference on Data Mining*, 442–446. doi:10.1137/1.9781611972740.43
+
 ## R-MAT generator {#gen_rmat}
 
 Measure id: `gen_rmat`. Original family: Generators and rewiring.
 
-**Definition.** R-MAT generator.
+<p><strong>Definition.</strong> Recursive quadrant model above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_rmat-networkit">details</a></td><td><code>RmatGenerator</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_rmat-boost">details</a></td><td><code>rmat_graph_generator</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_rmat-networkit">details</a></td><td><code>RmatGenerator</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_rmat-boost">details</a></td><td><code>rmat_graph_generator</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

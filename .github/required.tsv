@@ -56,6 +56,9 @@ checks.yml	checks	push,workflow_dispatch	python scripts/build.py --check
 checks.yml	checks	push,workflow_dispatch	python scripts/conventions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/declared.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/edge_agreements.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/entries.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/standings.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/examples.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/excuses.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/file_facts.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py constant

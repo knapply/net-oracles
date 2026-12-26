@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Asteroidal triple (Lekkerkerker and Boland 1962)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{a,b,c\}\ \text{pairwise non-adjacent and, for each of the three, the other two are joined by a path avoiding its closed neighbourhood}\]</div><p class="formula-where">Three pairwise non-adjacent nodes such that for each one the other two lie in the same component of \(G-N[\cdot]\) of it. A graph without such a triple is AT-free (interval graphs are the chordal AT-free graphs).</p></div>
 
@@ -26,7 +26,7 @@ Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_asteroidal">Asteroidal</a></td><td><code>st_asteroidal</code></td><td>1</td><td>A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</td></tr><tr><td><a href="#st_at_free">At free</a></td><td><code>st_at_free</code></td><td>1</td><td>The yes/no test: no asteroidal triple.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_asteroidal">Asteroidal</a></td><td><code>st_asteroidal</code></td><td>1</td><td>A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</td></tr><tr><td><a href="#st_at_free">Test for no asteroidal triple</a></td><td><code>st_at_free</code></td><td>1</td><td>The yes/no test: no asteroidal triple.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,17 +36,27 @@ Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [lekkerkerker1962representation](../../references.html#lekkerkerker1962representation) Lekkerkerker, C.G.; Boland, J.C. (1962) Representation of a Finite Graph by a Set of Intervals on the Real Line. *Fundamenta Mathematicae*, 51(1), 45–64. doi:10.4064/fm-51-1-45-64
+
 ## Asteroidal {#st_asteroidal}
 
 **One source on some networks:** `st_asteroidal` on 1 of 6.
 
 Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Asteroidal.
+<p><strong>Definition.</strong> A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_asteroidal-networkx">details</a></td><td><code>find_asteroidal_triple</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_asteroidal-networkx">details</a></td><td><code>find_asteroidal_triple</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>st_asteroidal</code>, <code>st_asteroidal_valid</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -64,15 +74,21 @@ Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## At free {#st_at_free}
+## Test for no asteroidal triple {#st_at_free}
 
 Measure id: `st_at_free`. Original family: Graph theory and combinatorics.
 
-**Definition.** At free.
+<p><strong>Definition.</strong> The yes/no test: no asteroidal triple.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>is_at_free</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>is_at_free</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>st_at_free</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-A random spanning tree of a connected undirected network by Wilson's algorithm, as input edge positions.
+A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 *Definition partly written:* cat\_forest\_maximum\_random\_spanning is known by name only; the other two measures are defined.
 
@@ -28,7 +28,7 @@ A random spanning tree of a connected undirected network by Wilson's algorithm, 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#random_spanning_tree">Random spanning tree</a></td><td><code>random_spanning_tree</code></td><td>4</td><td>One tree drawn from the distribution above (the result depends on the random seed).</td></tr><tr><td><a href="#cat_forest_maximum_random_spanning">Random Maximum Spanning Forest</a></td><td><code>cat_forest_maximum_random_spanning</code></td><td>1</td><td>A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</td></tr><tr><td><a href="#rst_edge_freq">Rst edge freq</a></td><td><code>rst_edge_freq</code></td><td>1</td><td>The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#random_spanning_tree">Random spanning tree</a></td><td><code>random_spanning_tree</code></td><td>4</td><td>One tree drawn from the distribution above (the result depends on the random seed).</td></tr><tr><td><a href="#rst_edge_freq">Edge frequencies of random spanning trees</a></td><td><code>rst_edge_freq</code></td><td>1</td><td>The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</td></tr><tr><td><a href="#cat_forest_maximum_random_spanning">Random Maximum Spanning Forest</a></td><td><code>cat_forest_maximum_random_spanning</code></td><td>1</td><td>A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,7 +40,8 @@ A random spanning tree of a connected undirected network by Wilson's algorithm, 
 
 ## References {#concept-references}
 
-[wilson1996generating](../../references.html#wilson1996generating)
+- [wilson1996generating](../../references.html#wilson1996generating) Wilson, D.B. (1996) Generating Random Spanning Trees More Quickly than the Cover Time. *Proceedings of the Twenty-Eighth Annual ACM Symposium on Theory of Computing*, 296–303. doi:10.1145/237814.237880
+- [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber) Kirchhoff, G. (1847) Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird. *Annalen der Physik*, 148(12), 497–508. doi:10.1002/andp.18471481202
 
 ## Random spanning tree {#random_spanning_tree}
 
@@ -50,11 +51,17 @@ A random spanning tree of a connected undirected network by Wilson's algorithm, 
 
 Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random spanning tree.
+<p><strong>Definition.</strong> One tree drawn from the distribution above (the result depends on the random seed).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-random_spanning_tree-networkx">details</a></td><td><code>random_spanning_tree</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-igraph">details</a></td><td><code>sample_spanning_tree</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-graphtool">details</a></td><td><code>random_spanning_tree</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-boost">details</a></td><td><code>random_spanning_tree</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-random_spanning_tree-networkx">details</a> Before comparing, our script takes a step (<code>rst_pair_freq_nx</code>, <code>rst_pair_freq_nx_weighted</code>): the share of 2000 draws that hold both edges. NetworkX itself returns one spanning tree per call, not a share.</td><td><code>random_spanning_tree</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-igraph">details</a></td><td><code>sample_spanning_tree</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-graphtool">details</a></td><td><code>random_spanning_tree</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-boost">details</a></td><td><code>random_spanning_tree</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>rst_edge_freq</code>, <code>rst_edge_freq_weighted</code>, <code>rst_pair_freq</code>, <code>rst_pair_freq_nx</code>, <code>rst_pair_freq_nx_weighted</code>, <code>rst_pair_freq_weighted</code>, <code>rst_valid</code>, <code>rst_valid_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -63,39 +70,35 @@ Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 - <a id="why-random_spanning_tree-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
 - <a id="why-random_spanning_tree-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. Boost Graph Library 1.92 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits.
 
+**Left out of the network before the tool was asked**
+
+- NetworkX, `rst_valid`, `rst_valid_weighted`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost)
 
-## Random Maximum Spanning Forest {#cat_forest_maximum_random_spanning}
-
-Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, trees and DAGs.
-
-**Definition.** Random Maximum Spanning Forest.
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_forest_maximum_random_spanning-networkit">details</a></td><td><code>RandomMaximumSpanningForest</code></td><td>API listing</td></tr></tbody></table></div>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-cat_forest_maximum_random_spanning-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
-
-**Tools cited:** [staudt2016networkit](../../references.html#staudt2016networkit)
-
-## Rst edge freq {#rst_edge_freq}
+## Edge frequencies of random spanning trees {#rst_edge_freq}
 
 **One source on some networks:** `rst_edge_freq_nx` on 14 of 18, `rst_edge_freq_nx_weighted` on 5 of 6.
 
 Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 
-**Definition.** A random spanning tree of a connected undirected network by Wilson's algorithm, as input edge positions.
+**Definition.** A random spanning tree of a connected undirected network by Wilson's algorithm.
+
+<p><strong>What is computed.</strong> The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>rst_edge_freq_nx</code>, <code>rst_edge_freq_nx_weighted</code>): the share of 2000 draws that hold the edge. NetworkX itself returns one spanning tree per call, not a share.</td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>rst_edge_freq_nx</code>, <code>rst_edge_freq_nx_weighted</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>rst_edge_freq_nx</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0.059, rel 0</td><td><code>fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge (trees_random_networkx_oracle.py)</code></td><td>NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.</td></tr><tr><td><code>rst_edge_freq_nx_weighted</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0.059, rel 0</td><td><code>fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge (trees_random_networkx_oracle.py)</code></td><td>NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>rst_edge_freq_nx</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs, after a step: the share of 2000 draws that hold the edge</td><td></td><td></td><td>abs 0.059, rel 0</td><td><code>fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge (trees_random_networkx_oracle.py)</code></td><td>NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.</td></tr><tr><td><code>rst_edge_freq_nx_weighted</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs, after a step: the share of 2000 draws that hold the edge</td><td></td><td></td><td>abs 0.059, rel 0</td><td><code>fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge (trees_random_networkx_oracle.py)</code></td><td>NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/trees_random.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/trees_random.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
@@ -106,4 +109,20 @@ Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 **References:** [wilson1996generating](../../references.html#wilson1996generating)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Random Maximum Spanning Forest {#cat_forest_maximum_random_spanning}
+
+Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, trees and DAGs.
+
+<p><strong>Definition.</strong> A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_forest_maximum_random_spanning-networkit">details</a></td><td><code>RandomMaximumSpanningForest</code></td><td>API listing</td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-cat_forest_maximum_random_spanning-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
+
+**Tools cited:** [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Walk-based and distance-based indic
 
 ## Definition {#concept-definition}
 
-Distance transformations for indices. Entries grouped here: Dist 2pow; Dist dpow; Dist inv; Dist powd; Swan combinatory.
+
 
 *Definition partly written:* Swan's combinatory transformation is described by name only.
 
@@ -36,15 +36,21 @@ Distance transformations for indices. Entries grouped here: Dist 2pow; Dist dpow
 
 <div class="edge-details"><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schoch2018centrality](../../references.html#schoch2018centrality) Schoch, D. (2018) Centrality without Indices: Partial Rankings and Rank Probabilities in Networks. *Social Networks*, 54, 50–60. doi:10.1016/j.socnet.2017.12.003
+- [boldi2014axioms](../../references.html#boldi2014axioms) Boldi, P.; Vigna, S. (2014) Axioms for Centrality. *Internet Mathematics*, 10(3–4), 222–262. doi:10.1080/15427951.2013.865686
+- [dangalchev2006residual](../../references.html#dangalchev2006residual) Dangalchev, C. (2006) Residual Closeness in Networks. *Physica A: Statistical Mechanics and its Applications*, 365(2), 556–564. doi:10.1016/j.physa.2005.12.020
+
 ## Dist 2pow {#cat_2pow_dist}
 
 Measure id: `cat_2pow_dist`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist 2pow.
+<p><strong>Definition.</strong> \(2^{-x}\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_2pow_dist-netrankr">details</a></td><td><code>dist_2pow</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_2pow_dist-netrankr">details</a></td><td><code>dist_2pow</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,11 +62,11 @@ Measure id: `cat_2pow_dist`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist_dpow`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist dpow.
+<p><strong>Definition.</strong> \(x^{-\alpha}\) (default \(\alpha=1\)).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dist_dpow-netrankr">details</a></td><td><code>dist_dpow</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dist_dpow-netrankr">details</a></td><td><code>dist_dpow</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -72,11 +78,11 @@ Measure id: `cat_dist_dpow`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist_inv`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist inv.
+<p><strong>Definition.</strong> \(1/x\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dist_inv-netrankr">details</a></td><td><code>dist_inv</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dist_inv-netrankr">details</a></td><td><code>dist_inv</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -88,11 +94,11 @@ Measure id: `cat_dist_inv`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist_powd`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist powd.
+<p><strong>Definition.</strong> \(\alpha^{x}\) (default \(\alpha=0.5\)).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dist_powd-netrankr">details</a></td><td><code>dist_powd</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dist_powd-netrankr">details</a></td><td><code>dist_powd</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -104,11 +110,11 @@ Measure id: `cat_dist_powd`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_combinatory_swan`. Original family: Graph theory and combinatorics.
 
-**Definition.** Swan combinatory.
+<p><strong>Definition.</strong> Swan's combinatory transformation: the formula is not stated in the sources read.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_combinatory_swan-netrankr">details</a></td><td><code>swan_combinatory</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_combinatory_swan-netrankr">details</a></td><td><code>swan_combinatory</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 ## Definition {#concept-definition}
 
-Hamiltonian paths and cycles. Entries grouped here: Hampath; Palmer Hamiltonian Cycle.
+
 
 *Definition partly written:* cat\_cycle\_hamiltonian\_palmer is known by name only; the Hamiltonian-cycle problem in general graphs is defined here without a cited source.
 
@@ -36,15 +36,25 @@ Hamiltonian paths and cycles. Entries grouped here: Hampath; Palmer Hamiltonian 
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [redei1934kombinatorischer](../../references.html#redei1934kombinatorischer) Rédei, L. (1934) Ein kombinatorischer Satz. *Acta Litterarum ac Scientiarum Szeged*, 7, 39–43.
+
 ## Hampath {#st_hampath}
 
 Measure id: `st_hampath`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hampath.
+<p><strong>Definition.</strong> A Hamiltonian path of a tournament, as a node sequence; there can be many, and the one returned follows the order of insertions.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_hampath-networkx">details</a></td><td><code>hamiltonian_path</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_hampath-networkx">details</a></td><td><code>hamiltonian_path</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>st_hampath</code>, <code>st_hampath_valid</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -66,11 +76,11 @@ Measure id: `st_hampath`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cycle_hamiltonian_palmer`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Palmer Hamiltonian Cycle.
+<p><strong>Definition.</strong> A Hamiltonian cycle by a documented tool's method named after Palmer; the method is not specified in the sources.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cycle_hamiltonian_palmer-jgrapht">details</a></td><td><code>PalmerHamiltonianCycle</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cycle_hamiltonian_palmer-jgrapht">details</a></td><td><code>PalmerHamiltonianCycle</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

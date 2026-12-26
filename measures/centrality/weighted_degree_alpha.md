@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Degree and strength. Concept id: `w
 
 ## Definition {#concept-definition}
 
-Alpha-tuned degree and closeness. Entries grouped here: Opsahl alpha-tuned degree and closeness.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Alpha-tuned degree (Opsahl et al. 2010)</strong> <span class="applies">applies to: weighted, undirected</span></p><div class="formula">\[C_D^{w\alpha}(i)=k_i^{\,1-\alpha}\,s_i^{\,\alpha}\]</div><p class="formula-where">\(\alpha=0\) gives the degree, \(\alpha=1\) the strength; values between mix the number of ties and their weights.</p></div>
 
@@ -36,15 +36,20 @@ Alpha-tuned degree and closeness. Entries grouped here: Opsahl alpha-tuned degre
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [opsahl2010node](../../references.html#opsahl2010node) Opsahl, T.; Agneessens, F.; Skvoretz, J. (2010) Node Centrality in Weighted Networks: Generalizing Degree and Shortest Paths. *Social Networks*, 32(3), 245–251. doi:10.1016/j.socnet.2010.03.006
+- [barrat2004architecture](../../references.html#barrat2004architecture) Barrat, A.; Barthélemy, M.; Pastor-Satorras, R.; Vespignani, A. (2004) The Architecture of Complex Weighted Networks. *Proceedings of the National Academy of Sciences*, 101(11), 3747–3752. doi:10.1073/pnas.0400087101
+
 ## Opsahl alpha-tuned degree and closeness {#opsahl_alpha}
 
 Measure id: `opsahl_alpha`. Original family: Centrality.
 
-**Definition.** Opsahl alpha-tuned degree and closeness.
+<p><strong>Definition.</strong> Both formulas above; the tuning parameter \(\alpha\) and the treatment of unreachable nodes are the tool's arguments.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-opsahl_alpha-tnet">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-opsahl_alpha-tnet">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

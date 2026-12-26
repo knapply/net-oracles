@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Sparsification and backbones. 
 
 ## Definition {#concept-definition}
 
-Iterative proportional fitting. Entries grouped here: Ipf.
+
 
 *Definition partly written:* The scaling steps are written in their standard form without a cited source; convergence conditions and stopping rules of the documented entry are not recorded.
 
@@ -40,11 +40,11 @@ Iterative proportional fitting. Entries grouped here: Ipf.
 
 Measure id: `cat_ipf`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ipf.
+<p><strong>Definition.</strong> Alternate row and column rescaling to given margins; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_ipf-ucinet">details</a></td><td><code>ipf</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_ipf-ucinet">details</a></td><td><code>ipf</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

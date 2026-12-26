@@ -18,9 +18,17 @@ Family: [Components and connectivity](index.html). Subfamily: Flows and flow tre
 
 ## Definition {#concept-definition}
 
-Maximum flow from a set of sources to a set of sinks (Dinic), with the flow on every edge.
+The largest amount that can be sent from a source to a sink when no edge carries more than its capacity.
 
 <div class="formula-block"><p class="formula-name"><strong>Maximum flow (Ford and Fulkerson 1956)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\max_f\ \sum_{e\text{ out of }S}f(e)-\sum_{e\text{ into }S}f(e)\quad\text{s.t. capacity and conservation}\]</div><p class="formula-where">The maximum value equals the minimum cut capacity (max-flow min-cut theorem). The value is unique, the flow on individual edges is not. Algorithms: augmenting paths (Edmonds and Karp 1972), blocking flows (Dinic 1970). A multi-source, multi-sink problem is reduced to one source and one sink with infinite-capacity arcs. An unbounded value results when an \(S\)-\(T\) path has infinite capacity.</p></div>
+
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, a to c, b to d, c to d, b to c.
+
+With capacity 1 on every edge, 2 units go from a to d, one by b and one by c. A method that first sends a unit along a, b, c and d has to take it back from bc to reach 2.
+
+The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
@@ -36,7 +44,10 @@ Maximum flow from a set of sources to a set of sinks (Dinic), with the flow on e
 
 ## References {#concept-references}
 
-[dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
+- [ford1962flows](../../references.html#ford1962flows) Ford, L.R.; Fulkerson, D.R. (1962) Flows in Networks.
+- [dinic1970algorithm](../../references.html#dinic1970algorithm) Dinic, E.A. (1970) Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation. *Soviet Mathematics Doklady*, 11, 1277–1280.
+- [edmonds1972theoretical](../../references.html#edmonds1972theoretical) Edmonds, J.; Karp, R.M. (1972) Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems. *Journal of the ACM*, 19(2), 248–264. doi:10.1145/321694.321699
 
 ## Max flow {#max_flow}
 
@@ -44,16 +55,26 @@ Measure id: `max_flow`. Original family: Components and connectivity.
 
 **Definition.** Maximum flow from a set of sources to a set of sinks (Dinic), with the flow on every edge.
 
+<p><strong>What is computed.</strong> The maximum flow value and one flow on every edge (the value is determined, the edge flows are not).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities (F351). <a href="#why-max_flow-networkx">details</a></td><td><code>boykov_kolmogorov; capacity_scaling; dinitz; edmonds_karp; maximum_flow; maximum_flow_value; preflow_push; shortest_augmenting_path</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-igraph">details</a></td><td><code>max_flow</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>maxflow; maxflow_value</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-sna">details</a></td><td><code>maxflow</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two (F404, fixed in 4.6). <a href="#why-max_flow-graphtool">details</a></td><td><code>boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-networkit">details</a></td><td><code>EdmondsKarp</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-boost">details</a></td><td><code>boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition (2 of 4 entries); other tools only (2 of 4 entries)</td><td>Wrong on some inputs: maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities (F351). <a href="#why-max_flow-networkx">details</a></td><td><code>boykov_kolmogorov; capacity_scaling; dinitz; edmonds_karp; maximum_flow; maximum_flow_value; preflow_push; shortest_augmenting_path</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-igraph">details</a></td><td><code>max_flow</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (2 of 4 entries); other tools only (2 of 4 entries)</td><td></td><td><code>maxflow; maxflow_value</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-sna">details</a></td><td><code>maxflow</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two (F404, fixed in 4.6). <a href="#why-max_flow-graphtool">details</a></td><td><code>boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-networkit">details</a></td><td><code>EdmondsKarp</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_flow-boost">details</a></td><td><code>boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 10 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>flow_max_value</code>, <code>flow_max_value_multi</code></li>
+<li>NetworkX: <code>flow_max_flow_valid</code>, <code>flow_max_flow_valid_multi</code>, <code>flow_max_value</code>, <code>flow_max_value_multi</code></li>
+<li>igraph (Python): <code>flow_max_flow_valid</code>, <code>flow_max_flow_valid_multi</code>, <code>flow_max_value</code>, <code>flow_max_value_multi</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-max_flow-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. maximum\_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities (F351). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 140 comparisons with the reference value 140 agree and 0 differ. The networks compared do not meet the defect. Findings: [F351](../../findings.html#f351).
 - <a id="why-max_flow-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-max_flow-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. sna 2.8 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package sna: exported functions and help titles.
-- <a id="why-max_flow-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two (F404, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value. Findings: [F404](../../findings.html#f404). **State by the comparisons alone** (reported in docs): Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-max_flow-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two (F404, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F404](../../findings.html#f404). **State by the comparisons alone** (not judged): graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-max_flow-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
 - <a id="why-max_flow-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. Boost Graph Library 1.92 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits.
 
@@ -71,7 +92,11 @@ Measure id: `max_flow`. Original family: Components and connectivity.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f351">F351</a></td><td>NetworkX</td><td>defect</td><td>maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities</td></tr><tr><td><a href="../../findings.html#f404">F404</a></td><td>graph-tool</td><td>defect</td><td>Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two</td></tr></tbody></table></div>
 
-**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**Left out of the network before the tool was asked**
+
+- NetworkX, `flow_max_flow_valid`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+
+**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows)
 
 **Tools cited:** [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
 
@@ -79,11 +104,18 @@ Measure id: `max_flow`. Original family: Components and connectivity.
 
 Measure id: `gb_maxflow`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Maxflow.
+<p><strong>Definition.</strong> The maximum flow value between two nodes with edge weights as capacities, parallel edges adding.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_maxflow</code></li>
+<li>igraph (Python): <code>gb_maxflow</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

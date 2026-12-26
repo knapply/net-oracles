@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph symmetric difference. Entries grouped here: Graph sym difference.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Symmetric difference (ring sum)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[E(G\,\triangle\,H)=(E\setminus E_H)\cup(E_H\setminus E)\]</div><p class="formula-where">Edges in exactly one of the two graphs, on a common node set; also called the ring sum.</p></div>
 
@@ -34,15 +34,19 @@ Graph symmetric difference. Entries grouped here: Graph sym difference.
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+
 ## Graph sym difference {#cat_difference_sym}
 
 Measure id: `cat_difference_sym`. Original family: Data transforms.
 
-**Definition.** Graph sym difference.
+<p><strong>Definition.</strong> Edges in exactly one graph; the tool entry is documented only and not run.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_difference_sym-graphtool">details</a></td><td><code>graph_sym_difference</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_difference_sym-graphtool">details</a></td><td><code>graph_sym_difference</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

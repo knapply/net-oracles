@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-ERGM statistics. Entries grouped here: Ergm statistics.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Exponential random graph model (Frank and Strauss 1986; Holland and Leinhardt 1981)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr_\theta(Y=y)=\frac{\exp\{\theta^{\top}g(y)\}}{\kappa(\theta)},\qquad \kappa(\theta)=\sum_{y'}\exp\{\theta^{\top}g(y')\}\]</div><p class="formula-where">An exponential family on networks with sufficient statistics \(g\). The normalizing constant sums over all networks of the node set, so it is not computable except for tiny \(n\). Defined for simple graphs; the tool networks used in the comparison hold the simple graph underlying the input (loops dropped, repeated pairs once).</p></div>
 
@@ -38,15 +38,32 @@ ERGM statistics. Entries grouped here: Ergm statistics.
 
 <div class="edge-details"><details><summary>Two nodes</summary><ul><li><strong>ergm (statnet)</strong>: no value. With two nodes mod3 takes only levels 0 and 1, so nodefactor() gives one statistic instead of two. <em>(conventions.json ergm_statistics)</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>ergm (statnet)</strong>: no value. With one node only level 0 of mod3 occurs, so nodefactor() has no statistics left after dropping the first level. <em>(conventions.json ergm_statistics)</em></li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [frank1986markov](../../references.html#frank1986markov) Frank, O.; Strauss, D. (1986) Markov Graphs. *Journal of the American Statistical Association*, 81(395), 832–842. doi:10.1080/01621459.1986.10478342
+- [holland1981exponential](../../references.html#holland1981exponential) Holland, P.W.; Leinhardt, S. (1981) An Exponential Family of Probability Distributions for Directed Graphs. *Journal of the American Statistical Association*, 76(373), 33–50. doi:10.1080/01621459.1981.10477598
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+- [hunter2007curved](../../references.html#hunter2007curved) Hunter, D.R. (2007) Curved Exponential Family Models for Social Networks. *Social Networks*, 29(2), 216–230. doi:10.1016/j.socnet.2006.08.005
+
 ## Ergm statistics {#ergm_statistics}
+
+**Not established for every form.** `ergm_terms_stats_bipartite`, `ergm_terms_stats_directed`, `ergm_terms_stats_undirected`: the reading or the scale is ergm (statnet)'s own, which the reference restates.
+
+**One source on some networks:** `ergm_terms_stats_directed_contested` on 12 of 16.
 
 Measure id: `ergm_statistics`. Original family: Statistical fitting.
 
-**Definition.** Ergm statistics.
+<p><strong>Definition.</strong> The value of \(g(y)\) for the listed statistics of an observed network (the sums in the second and third formulas); the attribute-based terms use the node index attributes of the comparison.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>gwidegree; gwodegree; istar; nodecov; nodefactor; ostar</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>gwidegree; gwodegree; istar; nodecov; nodefactor; ostar</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>ergm (statnet): <code>ergm_stats_directed</code>, <code>ergm_stats_undirected</code>, <code>ergm_terms_stats_bipartite</code>, <code>ergm_terms_stats_directed</code>, <code>ergm_terms_stats_directed_contested</code>, <code>ergm_terms_stats_undirected</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

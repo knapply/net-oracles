@@ -18,13 +18,13 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Edge cover. Entries grouped here: Edge cover; St edge cover.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Edge cover and its minimum size (Norman and Rabin 1959)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[C\subseteq E:\ \forall v\ \exists e\in C,\ v\in e;\qquad \rho(G)=n-\nu(G)\]</div><p class="formula-where">Every node is an end of some edge of \(C\); it exists iff there is no isolated node. A minimum edge cover is a maximum matching extended by one edge at each uncovered node (Gallai).</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cover">Edge cover</a></td><td><code>edge_cover</code></td><td>1</td><td>Collective entry for edge-cover tests and constructions.</td></tr><tr><td><a href="#st_edge_cover">St edge cover</a></td><td><code>st_edge_cover</code></td><td>1</td><td>The least number of edges covering every node.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cover">Edge cover</a></td><td><code>edge_cover</code></td><td>1</td><td>Collective entry for edge-cover tests and constructions.</td></tr><tr><td><a href="#st_edge_cover">Minimum edge cover</a></td><td><code>st_edge_cover</code></td><td>1</td><td>The least number of edges covering every node.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -34,15 +34,19 @@ Edge cover. Entries grouped here: Edge cover; St edge cover.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [norman1959algorithm](../../references.html#norman1959algorithm) Norman, R.Z.; Rabin, M.O. (1959) An Algorithm for a Minimum Cover of a Graph. *Proceedings of the American Mathematical Society*, 10(2), 315–319. doi:10.1090/S0002-9939-1959-0106853-5
+
 ## Edge cover {#edge_cover}
 
 Measure id: `edge_cover`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edge cover.
+<p><strong>Definition.</strong> Collective entry for edge-cover tests and constructions.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-edge_cover-networkx">details</a></td><td><code>is_cover; is_edge_cover; min_edge_cover</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-edge_cover-networkx">details</a></td><td><code>is_cover; is_edge_cover; min_edge_cover</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -50,15 +54,21 @@ Measure id: `edge_cover`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## St edge cover {#st_edge_cover}
+## Minimum edge cover {#st_edge_cover}
 
 Measure id: `st_edge_cover`. Original family: Graph theory and combinatorics.
 
-**Definition.** St edge cover.
+<p><strong>Definition.</strong> The least number of edges covering every node.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>st_edge_cover</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

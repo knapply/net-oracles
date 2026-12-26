@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Reciprocity, dyad and t
 
 ## Definition {#concept-definition}
 
-Reciprocity. Entries grouped here: Reciprocity; Node reciprocity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Arc reciprocity (ratio of reciprocated arcs)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[r=\frac{L^{\leftrightarrow}}{L}=\frac{2M}{2M+A}\]</div><p class="formula-where">Share of arcs that are reciprocated. Defined when \(L&gt;0\); 0/0 without arcs.</p></div>
 
@@ -29,6 +29,14 @@ Reciprocity. Entries grouped here: Reciprocity; Node reciprocity.
 <div class="formula-block"><p class="formula-name"><strong>Reciprocity correlation (Garlaschelli and Loffredo 2004)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[\rho=\frac{\sum_{i\ne j}(x_{ij}-\bar x)(x_{ji}-\bar x)}{\sum_{i\ne j}(x_{ij}-\bar x)^2}=\frac{r-\bar x}{1-\bar x}\]</div><p class="formula-where">Correlation between the two directions of ordered pairs; positive for more reciprocity than chance. Defined when \(0&lt;\bar x&lt;1\); 0/0 for an empty or complete graph.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Node reciprocity</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[r(v)=\frac{|\mathrm{in}(v)\cap\mathrm{out}(v)|\cdot 2}{|\mathrm{in}(v)|+|\mathrm{out}(v)|}\]</div><p class="formula-where">Share of the arcs at \(v\) that are reciprocated; defined when \(v\) has at least one arc.</p></div>
+
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, b to a, a to c.
+
+Of 3 edges, 2 are answered: 2/3 (0.6667). Of the 2 tied pairs, 1 is mutual: 1/2 (0.5). Both are called reciprocity.
+
+The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
@@ -42,22 +50,39 @@ Reciprocity. Entries grouped here: Reciprocity; Node reciprocity.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>sna</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>sna</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (pair: reciprocity_correlation). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>GraphBLAS algorithms</strong>: differs. graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; <em>(conventions.json nxo_node_reciprocity / nxo_node_reciprocity)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns) Garlaschelli, D.; Loffredo, M.I. (2004) Patterns of Link Reciprocity in Directed Networks. *Physical Review Letters*, 93(26), 268701. doi:10.1103/PhysRevLett.93.268701
+- [holland1976local](../../references.html#holland1976local) Holland, P.W.; Leinhardt, S. (1976) Local Structure in Social Networks. *Sociological Methodology*, 7, 1–45. doi:10.2307/270703
+
 ## Reciprocity {#reciprocity}
 
 **One source on some networks:** `reciprocity_correlation` on 3 of 16.
 
 Measure id: `reciprocity`. Original family: Descriptive statistics.
 
-**Definition.** Reciprocity.
+<p><strong>Definition.</strong> The graph-level reciprocity: the arc ratio \(r\) in most tools, with dyadic, ratio and correlation forms selected by an option (sna), computed on the simple directed reading.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>overall_reciprocity; reciprocity</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>reciprocity</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>reciprocity</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (undefined values): On a network of two nodes and one arc the two directions are perfectly anticorrelated, so the correlation is -1; sna reports 0. <a href="#why-reciprocity-sna">details</a></td><td><code>grecip; mutuality</code></td><td></td></tr><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>mutual</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-reciprocity-graphtool">details</a></td><td><code>edge_reciprocity</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-reciprocity-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>overall_reciprocity; reciprocity</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>reciprocity</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>reciprocity</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (undefined values): On a network of two nodes and one arc the two directions are perfectly anticorrelated, so the correlation is -1; sna reports 0. <a href="#why-reciprocity-sna">details</a></td><td><code>grecip; mutuality</code></td><td></td></tr><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>mutual</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-reciprocity-graphtool">details</a></td><td><code>edge_reciprocity</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-reciprocity-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 12 (entries of the manifest, by tool)</summary>
+<ul>
+<li>ergm (statnet): <code>reciprocity</code></li>
+<li>GraphBLAS algorithms: <code>reciprocity</code></li>
+<li>graph-tool: <code>reciprocity</code></li>
+<li>igraph (R): <code>reciprocity</code>, <code>reciprocity_ratio</code></li>
+<li>NetworkX: <code>reciprocity</code></li>
+<li>igraph (Python): <code>reciprocity</code>, <code>reciprocity_ratio</code></li>
+<li>sna: <code>reciprocity</code>, <code>reciprocity_correlation</code>, <code>reciprocity_dyadic</code>, <code>reciprocity_ratio</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-reciprocity-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> On a network of two nodes and one arc the two directions are perfectly anticorrelated, so the correlation is -1; sna reports 0. sna 2.8 was run. Of 59 comparisons with the reference value 58 agree and 1 differs, on pair. Findings: [F044](../../findings.html#f044).
-- <a id="why-reciprocity-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-reciprocity-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-reciprocity-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
@@ -80,11 +105,18 @@ Measure id: `reciprocity`. Original family: Descriptive statistics.
 
 Measure id: `nxo_node_reciprocity`. Original family: Descriptive statistics.
 
-**Definition.** Node reciprocity.
+<p><strong>Definition.</strong> The node form \(r(v)\): the share of the arcs at \(v\) that are reciprocated.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-nxo_node_reciprocity-graphblas">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-nxo_node_reciprocity-ucinet">details</a></td><td><code>Reciprocity (arc vs dyad question has its own FAQ), normalized reciprocity (6.834); indrecip</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-nxo_node_reciprocity-graphblas">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-nxo_node_reciprocity-ucinet">details</a></td><td><code>Reciprocity (arc vs dyad question has its own FAQ), normalized reciprocity (6.834); indrecip</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>GraphBLAS algorithms: <code>nxo_node_reciprocity</code></li>
+<li>NetworkX: <code>nxo_node_reciprocity</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

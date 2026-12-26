@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Sparse-matrix orderings and bandwidth. Entries grouped here: Sparse-matrix orderings and bandwidth/wavefront.
+
 
 *Definition partly written:* The wavefront measure and the particular orderings of each tool are known by name only; only the bandwidth is defined.
 
@@ -28,15 +28,19 @@ Sparse-matrix orderings and bandwidth. Entries grouped here: Sparse-matrix order
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#matrix_bandwidth">Sparse-matrix orderings and bandwidth/wavefront</a></td><td><code>matrix_bandwidth</code></td><td>1</td><td>Collective entry for sparse-matrix orderings and their bandwidth and wavefront; the bandwidth is written above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [cuthill1969reducing](../../references.html#cuthill1969reducing) Cuthill, E.; McKee, J. (1969) Reducing the bandwidth of sparse symmetric matrices. *Proceedings of the 1969 24th National Conference of the ACM*, 157–172. doi:10.1145/800195.805928
+
 ## Sparse-matrix orderings and bandwidth/wavefront {#matrix_bandwidth}
 
 Measure id: `matrix_bandwidth`. Original family: Matrices and spectra.
 
-**Definition.** Sparse-matrix orderings and bandwidth/wavefront.
+<p><strong>Definition.</strong> Collective entry for sparse-matrix orderings and their bandwidth and wavefront; the bandwidth is written above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matrix_bandwidth-boost">details</a></td><td><code>aver_wavefront; bandwidth; cuthill_mckee_ordering; ith_bandwidth; ith_wavefront; king_ordering; max_wavefront; minimum_degree_ordering; rms_wavefront; sloan_ordering</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matrix_bandwidth-boost">details</a></td><td><code>aver_wavefront; bandwidth; cuthill_mckee_ordering; ith_bandwidth; ith_wavefront; king_ordering; max_wavefront; minimum_degree_ordering; rms_wavefront; sloan_ordering</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

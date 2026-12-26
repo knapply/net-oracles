@@ -18,11 +18,19 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `m
 
 ## Definition {#concept-definition}
 
-Every maximal clique with at least min\_size members, in lexicographic order.
+Every set of nodes that are all tied to each other and that no further node could join.
 
 *Definition partly written:* cat\_clique\_detect (NetworKit) is documented only and was never run; its options (minimum size, callback) are not recorded in the sources.
 
 <div class="formula-block"><p class="formula-name"><strong>Maximal cliques (Bron and Kerbosch 1973)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathcal M(G)=\{S\subseteq V: S\text{ is a clique and no }S'\supsetneq S\text{ is a clique}\}\]</div><p class="formula-where">Cliques that cannot be extended by any node. The set is determined by the graph; the order of listing and the minimum-size filter are conventions of the tool. The number of maximal cliques can be exponential (\(3^{n/3}\) at most). Isolated nodes are maximal cliques of size 1.</p></div>
+
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+abc and cd. ab is a clique too, but not maximal: c could join.
+
+The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
@@ -38,17 +46,22 @@ Every maximal clique with at least min\_size members, in lexicographic order.
 
 ## References {#concept-references}
 
-[bron1973algorithm](../../references.html#bron1973algorithm), [eppstein2010listing](../../references.html#eppstein2010listing), [matula1983smallest](../../references.html#matula1983smallest), [tomita2006worst](../../references.html#tomita2006worst)
+- [bron1973algorithm](../../references.html#bron1973algorithm) Bron, C.; Kerbosch, J. (1973) Algorithm 457: Finding All Cliques of an Undirected Graph. *Communications of the ACM*, 16(9), 575–577. doi:10.1145/362342.362367
+- [tomita2006worst](../../references.html#tomita2006worst) Tomita, E.; Tanaka, A.; Takahashi, H. (2006) The Worst-Case Time Complexity for Generating All Maximal Cliques and Computational Experiments. *Theoretical Computer Science*, 363(1), 28–42. doi:10.1016/j.tcs.2006.06.015
+- [eppstein2010listing](../../references.html#eppstein2010listing) Eppstein, D.; Löffler, M.; Strash, D. (2010) Listing All Maximal Cliques in Sparse Graphs in Near-Optimal Time. *Algorithms and Computation (ISAAC 2010)*, 6506, 403–414. doi:10.1007/978-3-642-17517-6\_36
+- [matula1983smallest](../../references.html#matula1983smallest) Matula, D.W.; Beck, L.L. (1983) Smallest-Last Ordering and Clustering and Graph Coloring Algorithms. *Journal of the ACM*, 30(3), 417–427. doi:10.1145/2402.322385
 
 ## Clique Detect {#cat_clique_detect}
 
 Measure id: `cat_clique_detect`. Original family: Cohesion and subgroups.
 
-**Definition.** Clique Detect.
+<p><strong>Definition.</strong> Documented for NetworKit as clique detection (maximal cliques); not run, options not recorded.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_detect-networkit">details</a></td><td><code>CliqueDetect</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_detect-networkit">details</a></td><td><code>CliqueDetect</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -60,15 +73,28 @@ Measure id: `cat_clique_detect`. Original family: Cohesion and subgroups.
 
 Measure id: `max_cliques`. Original family: Cohesion and subgroups.
 
-**Definition.** Every maximal clique with at least min\_size members, in lexicographic order.
+**Definition.** Every maximal clique, optionally only those of a least size.
+
+<p><strong>What is computed.</strong> The set \(\mathcal M(G)\) listed in lexicographic order with an optional minimum size (maximal cliques of at least 3 members is the usual filter).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>enumerate_all_cliques; find_cliques; find_cliques_recursive</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>clique_size_counts; cliques; largest_cliques; max_cliques</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>cliques; largest_cliques; maximal_cliques</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_cliques-graphtool">details</a></td><td><code>max_cliques</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>MaximalCliques</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_cliques-sknetwork">details</a></td><td><code>count_cliques</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-max_cliques-jgrapht">details</a></td><td><code>BronKerboschCliqueFinder; DegeneracyBronKerboschCliqueFinder; PivotBronKerboschCliqueFinder</code></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_cliques-boost">details</a></td><td><code>bron_kerbosch_all_cliques</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-max_cliques-ucinet">details</a></td><td><code>cliqueoverlap; cliques</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>enumerate_all_cliques; find_cliques; find_cliques_recursive</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>clique_size_counts; cliques; largest_cliques; max_cliques</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>cliques; largest_cliques; maximal_cliques</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-max_cliques-graphtool">details</a></td><td><code>max_cliques</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>MaximalCliques</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_cliques-sknetwork">details</a></td><td><code>count_cliques</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-max_cliques-jgrapht">details</a></td><td><code>BronKerboschCliqueFinder; DegeneracyBronKerboschCliqueFinder; PivotBronKerboschCliqueFinder</code></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_cliques-boost">details</a></td><td><code>bron_kerbosch_all_cliques</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-max_cliques-ucinet">details</a></td><td><code>cliqueoverlap; cliques</code></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 11 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>max_cliques</code>, <code>max_cliques_min3</code></li>
+<li>igraph (R): <code>max_cliques</code>, <code>max_cliques_min3</code></li>
+<li>JGraphT: <code>max_cliques</code></li>
+<li>NetworKit: <code>max_cliques</code>, <code>max_cliques_min3</code></li>
+<li>NetworkX: <code>max_cliques</code>, <code>max_cliques_min3</code></li>
+<li>igraph (Python): <code>max_cliques</code>, <code>max_cliques_min3</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-max_cliques-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-max_cliques-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-max_cliques-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.
 - <a id="why-max_cliques-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> JGraphT 1.5.2 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, cycle7\_dir, empty, gnp\_dir\_dense, gnp\_dir\_sparse, pair and 2 more, and no other source can confirm its value there. Of 20 comparisons with the reference value 20 agree and 0 differ.
 - <a id="why-max_cliques-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. Boost Graph Library 1.92 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits.

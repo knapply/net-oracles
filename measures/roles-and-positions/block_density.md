@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Definition {#concept-definition}
 
-Block density. Entries grouped here: Block density.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Block density (White, Boorman and Breiger 1976)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[d_{rs}=\frac{\sum_{i\in B_r}\sum_{j\in B_s,\,j\ne i}x_{ij}}{n_rn_s-\mathbb 1[r=s]\,n_r}\]</div><p class="formula-where">Mean tie value from block \(r\) to block \(s\) over the possible pairs of distinct nodes (a binary \(x\) gives the proportion of present ties). Defined when the block pair has at least one possible pair: not for a block of one node on the diagonal (\(n_r^2-n_r=0\)).</p></div>
 
@@ -36,17 +36,29 @@ Block density. Entries grouped here: Block density.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [white1976social](../../references.html#white1976social) White, H.C.; Boorman, S.A.; Breiger, R.L. (1976) Social structure from multiple networks. I. Blockmodels of roles and positions. *American Journal of Sociology*, 81(4), 730–780. doi:10.1086/226141
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+
 ## Block density {#block_density}
 
 **One source on some networks:** `block_density` on 1 of 37, `block_density_loops` on 1 of 37, `block_density_mod2` on 1 of 37.
 
 Measure id: `block_density`. Original family: Roles and positions.
 
-**Definition.** Block density.
+<p><strong>Definition.</strong> The matrix \((d_{rs})\) of block densities for a given partition: ties over possible pairs per ordered pair of blocks, diagonal excluded (loop-inclusive and valued forms use the second formula or the mean tie value).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-block_density-sna">details</a></td><td><code>blockmodel</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-block_density-ucinet">details</a></td><td></td><td>published documentation</td></tr><tr><td><a href="../../tools/blockmodeling.html">blockmodeling</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-block_density-sna">details</a></td><td><code>blockmodel</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-block_density-ucinet">details</a></td><td></td><td>published documentation</td></tr><tr><td><a href="../../tools/blockmodeling.html">blockmodeling</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 7 (entries of the manifest, by tool)</summary>
+<ul>
+<li>blockmodeling: <code>block_density</code>, <code>block_density_loops</code>, <code>block_density_mod2</code>, <code>block_density_weighted</code></li>
+<li>sna: <code>block_density</code>, <code>block_density_mod2</code>, <code>block_density_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

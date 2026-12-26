@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-SALSA. Entries grouped here: Salsa.
+
 
 *Definition partly written:* The closed-form stationary distribution and the edge cases of the tool's implementation are not recorded in the sources read.
 
@@ -36,15 +36,20 @@ SALSA. Entries grouped here: Salsa.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lempel2001salsa](../../references.html#lempel2001salsa) Lempel, R.; Moran, S. (2001) SALSA: The Stochastic Approach for Link-Structure Analysis. *ACM Transactions on Information Systems*, 19(2), 131–160.
+- [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative) Kleinberg, J.M. (1999) Authoritative Sources in a Hyperlinked Environment. *Journal of the ACM*, 46(5), 604–632. doi:10.1145/324133.324140
+
 ## Salsa {#cat_salsa}
 
 Measure id: `cat_salsa`. Original family: Centrality.
 
-**Definition.** Salsa.
+<p><strong>Definition.</strong> SALSA hub or authority scores of one tool.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_salsa-centiserve">details</a></td><td><code>salsa</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_salsa-centiserve">details</a></td><td><code>salsa</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

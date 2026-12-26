@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Stress centrality. Entries grouped here: Stresscent; Subgraph centrality and stress centrality.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Stress (Shimbel 1953)</strong> <span class="applies">applies to: any, raw</span></p><div class="formula">\[C_S(v)=\sum_{\substack{s\ne v\ne t}}\sigma_{st}(v)\]</div><p class="formula-where">The number of shortest paths that pass through \(v\), summed over ordered pairs (each unordered pair once in an undirected graph). Unlike betweenness the terms are not divided by \(\sigma_{st}\).</p></div>
 
@@ -36,15 +36,21 @@ Stress centrality. Entries grouped here: Stresscent; Subgraph centrality and str
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [shimbel1953structural](../../references.html#shimbel1953structural) Shimbel, A. (1953) Structural Parameters of Communication Networks. *The Bulletin of Mathematical Biophysics*, 15(4), 501–507. doi:10.1007/BF02476438
+- [estrada2005subgraph](../../references.html#estrada2005subgraph) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Subgraph Centrality in Complex Networks. *Physical Review E*, 71(5), 056103. doi:10.1103/PhysRevE.71.056103
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+
 ## Stresscent {#cat_stresscent}
 
 Measure id: `cat_stresscent`. Original family: Layout.
 
-**Definition.** Stresscent.
+<p><strong>Definition.</strong> Stress centrality: the first formula, for directed or undirected geodesics, optionally rescaled to sum 1.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_stresscent-sna">details</a></td><td><code>stresscent</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_stresscent-sna">details</a></td><td><code>stresscent</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,11 +62,11 @@ Measure id: `cat_stresscent`. Original family: Layout.
 
 Measure id: `subgraph_stress_centrality`. Original family: Centrality.
 
-**Definition.** Subgraph centrality and stress centrality.
+<p><strong>Definition.</strong> Catalogue entry that names subgraph centrality (the second formula, closed walks weighted by \(1/k!\)) together with stress; it is not a shortest-path quantity.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-subgraph_stress_centrality-networkx">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-subgraph_stress_centrality-networkx">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

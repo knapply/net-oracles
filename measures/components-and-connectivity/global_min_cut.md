@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-Minimum cut between a set of sources and a set of sinks: its capacity, the source side and the crossing edges.
+The smallest total weight of edges whose removal splits the network in two parts.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum s-t cut (Ford and Fulkerson 1956)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\min_{S\ni s,\,t\notin S}w(S,V\setminus S)=\max\text{ flow value from }s\text{ to }t\]</div><p class="formula-where">Capacity of a smallest cut separating the source side from the sink side; equal to the maximum flow. The cut set is not unique: the source-side set of minimal and of maximal size differ.</p></div>
 
@@ -40,7 +40,12 @@ Minimum cut between a set of sources and a set of sinks: its capacity, the sourc
 
 ## References {#concept-references}
 
-[dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
+- [ford1962flows](../../references.html#ford1962flows) Ford, L.R.; Fulkerson, D.R. (1962) Flows in Networks.
+- [stoer1997simple](../../references.html#stoer1997simple) Stoer, M.; Wagner, F. (1997) A Simple Min-Cut Algorithm. *Journal of the ACM*, 44(4), 585–591. doi:10.1145/263867.263872
+- [dinic1970algorithm](../../references.html#dinic1970algorithm) Dinic, E.A. (1970) Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation. *Soviet Mathematics Doklady*, 11, 1277–1280.
+- [shi2000normalized](../../references.html#shi2000normalized) Shi, J.; Malik, J. (2000) Normalized Cuts and Image Segmentation. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 22(8), 888–905. doi:10.1109/34.868688
+- [kannan2004clusterings](../../references.html#kannan2004clusterings) Kannan, R.; Vempala, S.; Vetta, A. (2004) On Clusterings: Good, Bad and Spectral. *Journal of the ACM*, 51(3), 497–515. doi:10.1145/990308.990313
 
 ## Cut measures {#cut_measures}
 
@@ -48,11 +53,17 @@ Minimum cut between a set of sources and a set of sinks: its capacity, the sourc
 
 Measure id: `cut_measures`. Original family: Components and connectivity.
 
-**Definition.** Cut measures.
+<p><strong>Definition.</strong> Cut size, volume, normalized cut, conductance and expansions for a given pair of node sets, with unit or weighted edges.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cut_measures</code>, <code>cut_measures_overlap</code>, <code>cut_measures_weighted</code>, <code>mixing_expansion_weighted</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -76,14 +87,24 @@ Measure id: `min_cut`. Original family: Components and connectivity.
 
 **Definition.** Minimum cut between a set of sources and a set of sinks: its capacity, the source side and the crossing edges.
 
+<p><strong>What is computed.</strong> The minimum cut between a set of sources and a set of sinks: its capacity, the source side and the crossing edges (the capacity is determined, the side is not when several minimum cuts exist).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>minimum_cut; minimum_cut_value; stoer_wagner</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-igraph">details</a></td><td><code>min_cut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>mincut; mincut_value; st_mincut</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: The minimum cut read from a push-relabel flow can leave source and sink on one side (F405, fixed in 4.6). <a href="#why-min_cut-graphtool">details</a></td><td><code>min_cut; min_st_cut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-rustworkx">details</a></td><td><code>stoer_wagner_min_cut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-jgrapht">details</a></td><td><code>StoerWagnerMinimumCut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-boost">details</a></td><td><code>stoer_wagner_min_cut</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>minimum_cut; minimum_cut_value; stoer_wagner</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-igraph">details</a></td><td><code>min_cut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>mincut; mincut_value; st_mincut</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: The minimum cut read from a push-relabel flow can leave source and sink on one side (F405, fixed in 4.6). <a href="#why-min_cut-graphtool">details</a></td><td><code>min_cut; min_st_cut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-rustworkx">details</a></td><td><code>stoer_wagner_min_cut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-jgrapht">details</a></td><td><code>StoerWagnerMinimumCut</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-min_cut-boost">details</a></td><td><code>stoer_wagner_min_cut</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 9 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>flow_min_cut_largest</code>, <code>flow_min_cut_largest_multi</code>, <code>flow_min_cut_smallest</code></li>
+<li>NetworkX: <code>flow_min_cut_largest</code>, <code>flow_min_cut_largest_multi</code>, <code>flow_min_cut_smallest</code></li>
+<li>igraph (Python): <code>flow_min_cut_largest</code>, <code>flow_min_cut_largest_multi</code>, <code>flow_min_cut_smallest</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-min_cut-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
-- <a id="why-min_cut-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. The minimum cut read from a push-relabel flow can leave source and sink on one side (F405, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value. Findings: [F405](../../findings.html#f405). **State by the comparisons alone** (reported in docs): Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
+- <a id="why-min_cut-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> graph-tool gives a wrong result on some inputs. The minimum cut read from a push-relabel flow can leave source and sink on one side (F405, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F405](../../findings.html#f405). **State by the comparisons alone** (not judged): graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-min_cut-rustworkx"></a>**[rustworkx](../../tools/rustworkx.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.
 - <a id="why-min_cut-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*).
 - <a id="why-min_cut-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. Boost Graph Library 1.92 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits.
@@ -102,7 +123,7 @@ Measure id: `min_cut`. Original family: Components and connectivity.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f405">F405</a></td><td>graph-tool</td><td>defect</td><td>The minimum cut read from a push-relabel flow can leave source and sink on one side</td></tr></tbody></table></div>
 
-**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [tool_rustworkx](../../references.html#tool_rustworkx)
 
@@ -110,11 +131,18 @@ Measure id: `min_cut`. Original family: Components and connectivity.
 
 Measure id: `gb_stoer_wagner`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Stoer wagner.
+<p><strong>Definition.</strong> The global minimum cut value and a partition from the Stoer-Wagner algorithm (the partition is one of the minimum cuts).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_stoer_wagner</code></li>
+<li>igraph (Python): <code>gb_stoer_wagner</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

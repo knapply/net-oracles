@@ -20,13 +20,13 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Find a cycle. Entries grouped here: Find cycle; Nxs find cycle.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Cycle found by depth-first search (Tarjan 1972)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\text{a closed walk }v_0,e_1,v_1,\dots,e_k,v_0\ \text{with distinct edges, found when a depth-first search meets a node on its current path}\]</div><p class="formula-where">One cycle, as a list of edges, if the graph is not a forest (undirected) or not acyclic (directed); none otherwise. Which cycle depends on the start node and the order of neighbours. An undirected edge is written in the direction of travel.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#find_cycle">Find cycle</a></td><td><code>find_cycle</code></td><td>5</td><td>One cycle (edge list) from given start nodes, with an orientation option.</td></tr><tr><td><a href="#nxs_find_cycle">Nxs find cycle</a></td><td><code>nxs_find_cycle</code></td><td>1</td><td>The same procedure checked on every orientation mode (original, reverse, ignore) and start node.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#find_cycle">Find cycle</a></td><td><code>find_cycle</code></td><td>5</td><td>One cycle (edge list) from given start nodes, with an orientation option.</td></tr><tr><td><a href="#nxs_find_cycle">Find one cycle</a></td><td><code>nxs_find_cycle</code></td><td>1</td><td>The same procedure checked on every orientation mode (original, reverse, ignore) and start node.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,17 +36,27 @@ Find a cycle. Entries grouped here: Find cycle; Nxs find cycle.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [tarjan1972depth](../../references.html#tarjan1972depth) Tarjan, R. (1972) Depth-First Search and Linear Graph Algorithms. *SIAM Journal on Computing*, 1(2), 146–160. doi:10.1137/0201010
+
 ## Find cycle {#find_cycle}
 
 **Not established: one source.** The answer follows NetworkX's own order or tie rule, which the reference restates (`cyc_find_cycle`, `cyc_find_cycle_ignore`, `cyc_find_cycle_reverse`).
 
 Measure id: `find_cycle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Find cycle.
+<p><strong>Definition.</strong> One cycle (edge list) from given start nodes, with an orientation option.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-find_cycle-networkx">details</a></td><td><code>find_cycle</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-igraph">details</a></td><td><code>find_cycle</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-rustworkx">details</a></td><td><code>digraph_find_cycle</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-sknetwork">details</a></td><td><code>get_cycles</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-jgrapht">details</a></td><td><code>CycleDetector</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-find_cycle-networkx">details</a></td><td><code>find_cycle</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-igraph">details</a></td><td><code>find_cycle</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-rustworkx">details</a></td><td><code>digraph_find_cycle</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-sknetwork">details</a></td><td><code>get_cycles</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-jgrapht">details</a></td><td><code>CycleDetector</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cyc_find_cycle</code>, <code>cyc_find_cycle_ignore</code>, <code>cyc_find_cycle_reverse</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,17 +78,23 @@ Measure id: `find_cycle`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Nxs find cycle {#nxs_find_cycle}
+## Find one cycle {#nxs_find_cycle}
 
 **Not established for every form.** `nxs_find_cycle_ignore`, `nxs_find_cycle_ignore_source`, `nxs_find_cycle_none`, `nxs_find_cycle_none_source`, `nxs_find_cycle_original`, `nxs_find_cycle_reverse`, `nxs_find_cycle_reverse_source`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
 Measure id: `nxs_find_cycle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nxs find cycle.
+<p><strong>Definition.</strong> The same procedure checked on every orientation mode (original, reverse, ignore) and start node.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 14 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_find_cycle_check_ignore</code>, <code>nxs_find_cycle_check_ignore_source</code>, <code>nxs_find_cycle_check_none</code>, <code>nxs_find_cycle_check_none_source</code>, <code>nxs_find_cycle_check_original</code>, <code>nxs_find_cycle_check_reverse</code>, <code>nxs_find_cycle_check_reverse_source</code>, <code>nxs_find_cycle_ignore</code>, <code>nxs_find_cycle_ignore_source</code>, <code>nxs_find_cycle_none</code>, <code>nxs_find_cycle_none_source</code>, <code>nxs_find_cycle_original</code>, <code>nxs_find_cycle_reverse</code>, <code>nxs_find_cycle_reverse_source</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

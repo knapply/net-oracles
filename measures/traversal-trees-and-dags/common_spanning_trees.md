@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Common spanning trees of two graphs. Entries grouped here: Two graphs common spanning trees.
+
 
 *Definition partly written:* The definition is written from the name of the documented entry; its algorithm is not recorded and no primary source is cited.
 
@@ -40,11 +40,11 @@ Common spanning trees of two graphs. Entries grouped here: Two graphs common spa
 
 Measure id: `cat_common_spanning_tree_two`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Two graphs common spanning trees.
+<p><strong>Definition.</strong> A spanning tree common to both graphs; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_common_spanning_tree_two-boost">details</a></td><td><code>two_graphs_common_spanning_trees</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_common_spanning_tree_two-boost">details</a></td><td><code>two_graphs_common_spanning_trees</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Logistic MR-QAP. Entries grouped here: Logistic MR-QAP.
+
 
 *Definition partly written:* The logistic likelihood is the standard one; no primary paper for logistic MR-QAP was checked, so the permutation scheme is stated only by analogy with MR-QAP and has no citation of its own.
 
@@ -44,11 +44,18 @@ Logistic MR-QAP. Entries grouped here: Logistic MR-QAP.
 
 Measure id: `lr_qap`. Original family: Inference (QAP, null models).
 
-**Definition.** Logistic MR-QAP.
+<p><strong>Definition.</strong> Binary-dependent version of the MR-QAP regression: logistic likelihood above, permutation p-values.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (undefined values): Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. <a href="#why-lr_qap-sna">details</a></td><td><code>netlogit</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-lr_qap-ucinet">details</a></td><td><code>LR-QAP (logistic, 6.763 help file, 6.839 three times faster)</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (undefined values): Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. <a href="#why-lr_qap-sna">details</a></td><td><code>netlogit</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-lr_qap-ucinet">details</a></td><td><code>LR-QAP (logistic, 6.763 help file, 6.839 three times faster)</code></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
+<ul>
+<li>sna: <code>lr_qap</code>, <code>lr_qap_p</code>, <code>lr_qap_p_netlogit</code>, <code>lr_qap_y_p</code>, <code>lr_qap_y_p_netlogit</code></li>
+<li>stats (a second source, not a surveyed tool): <code>lr_qap_exact</code>, <code>lr_qap_null</code>, <code>lr_qap_y_exact</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Label propagation communities: every node repeatedly takes the dominant label among the nodes it reads.
+Communities found by giving every node its own label and letting it take, repeatedly, the label most frequent among its neighbors (Raghavan, Albert and Kumara 2007). The result depends on the order and on how ties are broken.
 
 <div class="formula-block"><p class="formula-name"><strong>Label propagation (Raghavan, Albert and Kumara 2007)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\ell_v\leftarrow\arg\max_{\ell}\sum_{u\in N(v):\ell_u=\ell}A_{vu}\]</div><p class="formula-where">Each node repeatedly takes the label with the largest total weight among its neighbours; started with a unique label per node and run until every node has a label that is a maximum among its neighbours (or for a fixed number of rounds); ties between labels are broken at random. Results are random and depend on the update order (synchronous, asynchronous, semi-synchronous per Cordasco and Gargano 2010; queue-based fast version per Traag and Subelj 2023). A node with no neighbour keeps its label.</p></div>
 
@@ -26,7 +26,7 @@ Label propagation communities: every node repeatedly takes the dominant label am
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#label_propagation">Label propagation</a></td><td><code>label_propagation</code></td><td>6</td><td>Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).</td></tr><tr><td><a href="#cnx_label_propagation">Cnx label propagation</a></td><td><code>cnx_label_propagation</code></td><td>1</td><td>Label propagation communities by the asynchronous procedure.</td></tr><tr><td><a href="#cnx_seeded_labels">Seeded labels</a></td><td><code>cnx_seeded_labels</code></td><td>1</td><td>Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\(k=\min(3,n)\)) with a fixed seed (random procedures run once).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#label_propagation">Label propagation</a></td><td><code>label_propagation</code></td><td>6</td><td>Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).</td></tr><tr><td><a href="#cnx_label_propagation">Label propagation in NetworkX</a></td><td><code>cnx_label_propagation</code></td><td>1</td><td>Label propagation communities by the asynchronous procedure.</td></tr><tr><td><a href="#cnx_seeded_labels">Seeded labels</a></td><td><code>cnx_seeded_labels</code></td><td>1</td><td>Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\(k=\min(3,n)\)) with a fixed seed (random procedures run once).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,7 +38,9 @@ Label propagation communities: every node repeatedly takes the dominant label am
 
 ## References {#concept-references}
 
-[cordasco2010community](../../references.html#cordasco2010community), [raghavan2007near](../../references.html#raghavan2007near), [traag2023large](../../references.html#traag2023large)
+- [raghavan2007near](../../references.html#raghavan2007near) Raghavan, U.N.; Albert, R.; Kumara, S. (2007) Near Linear Time Algorithm to Detect Community Structures in Large-Scale Networks. *Physical Review E*, 76(3), 036106. doi:10.1103/PhysRevE.76.036106
+- [cordasco2010community](../../references.html#cordasco2010community) Cordasco, G.; Gargano, L. (2010) Community Detection via Semi-Synchronous Label Propagation Algorithms. *2010 IEEE International Workshop on: Business Applications of Social Network Analysis (BASNA)*, 1–8. doi:10.1109/BASNA.2010.5730298
+- [traag2023large](../../references.html#traag2023large) Traag, V.A.; Šubelj, L. (2023) Large Network Community Detection by Fast Label Propagation. *Scientific Reports*, 13(1), 2701. doi:10.1038/s41598-023-29610-z
 
 ## Label propagation {#label_propagation}
 
@@ -48,14 +50,23 @@ Measure id: `label_propagation`. Original family: Communities.
 
 **Definition.** Label propagation communities: every node repeatedly takes the dominant label among the nodes it reads.
 
+<p><strong>What is computed.</strong> Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-label_propagation-networkx">details</a></td><td><code>asyn_lpa_communities; fast_label_propagation_communities; label_propagation_communities</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: no comparison has been set up. <a href="#why-label_propagation-igraph">details</a></td><td><code>cluster_label_prop</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (random choices): igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ. <a href="#why-label_propagation-pyigraph">details</a></td><td><code>community_label_propagation</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-networkit">details</a></td><td><code>LPDegreeOrdered; PLP</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-sknetwork">details</a></td><td><code>PropagationClustering</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-jgrapht">details</a></td><td><code>LabelPropagationClustering</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-label_propagation-ucinet">details</a></td><td><code>labelprop</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition (7 of 8 entries); nothing else (1 of 8 entries)</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-label_propagation-networkx">details</a></td><td><code>asyn_lpa_communities; fast_label_propagation_communities; label_propagation_communities</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-igraph">details</a></td><td><code>cluster_label_prop</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (random choices): igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ. <a href="#why-label_propagation-pyigraph">details</a></td><td><code>community_label_propagation</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-networkit">details</a></td><td><code>LPDegreeOrdered; PLP</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-sknetwork">details</a></td><td><code>PropagationClustering</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-label_propagation-jgrapht">details</a></td><td><code>LabelPropagationClustering</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-label_propagation-ucinet">details</a></td><td><code>labelprop</code></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 11 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>label_prop_fast_seeds</code>, <code>label_prop_fixed_point</code>, <code>label_prop_fixed_point_fast</code>, <code>label_prop_fixed_point_retention</code>, <code>label_prop_fixed_point_semisync</code>, <code>label_prop_fixed_point_weighted</code>, <code>label_prop_retention_seeds</code>, <code>label_prop_semisync</code></li>
+<li>igraph (Python): <code>label_prop_fast_seeds</code>, <code>label_prop_retention_seeds</code>, <code>label_prop_seeds</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-label_propagation-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_und, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more. It agrees on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 36 comparisons with the reference value 36 agree and 0 differ.
-- <a id="why-label_propagation-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. No comparison of its value for this measure has been set up.
+- <a id="why-label_propagation-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-label_propagation-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ. igraph (Python) 1.0.0 was run. Of 54 comparisons with the reference value 52 agree and 2 differ, on karate and les\_miserables.
 - <a id="why-label_propagation-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
 - <a id="why-label_propagation-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.
@@ -80,17 +91,23 @@ Measure id: `label_propagation`. Original family: Communities.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Cnx label propagation {#cnx_label_propagation}
+## Label propagation in NetworkX {#cnx_label_propagation}
 
 **One source on some networks:** `nx_label_propagation` on 9 of 14.
 
 Measure id: `cnx_label_propagation`. Original family: Communities.
 
-**Definition.** Cnx label propagation.
+<p><strong>Definition.</strong> Label propagation communities by the asynchronous procedure.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-cnx_label_propagation-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-cnx_label_propagation-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_label_propagation</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -114,11 +131,17 @@ Measure id: `cnx_label_propagation`. Original family: Communities.
 
 Measure id: `cnx_seeded_labels`. Original family: Communities.
 
-**Definition.** Seeded labels.
+<p><strong>Definition.</strong> Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\(k=\min(3,n)\)) with a fixed seed (random procedures run once).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-cnx_seeded_labels-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-cnx_seeded_labels-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_seeded_labels</code>, <code>nx_seeded_labels_valid</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -133,6 +156,10 @@ Measure id: `cnx_seeded_labels`. Original family: Communities.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_seeded_labels</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/community_nx_networkx_oracle.py">community_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nx_seeded_labels.csv">karate</a></td></tr><tr><td><code>nx_seeded_labels_valid</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/community_nx_networkx_oracle.py">community_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nx_seeded_labels_valid.csv">karate</a></td></tr></tbody></table></div>
+
+**Left out of the network before the tool was asked**
+
+- NetworkX, `nx_seeded_labels_valid`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

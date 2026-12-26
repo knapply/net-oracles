@@ -38,7 +38,9 @@ Square clustering of every node: the share of possible squares through it that e
 
 ## References {#concept-references}
 
-[hagberg2008exploring](../../references.html#hagberg2008exploring), [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
+- [lind2005cycles](../../references.html#lind2005cycles) Lind, P.G.; González, M.C.; Herrmann, H.J. (2005) Cycles and Clustering in Bipartite Networks. *Physical Review E*, 72(5), 056127. doi:10.1103/PhysRevE.72.056127
+- [zhang2008clustering](../../references.html#zhang2008clustering) Zhang, P.; Wang, J.; Li, X.; Li, M.; Di, Z.; Fan, Y. (2008) Clustering Coefficient and Community Structure of Bipartite Networks. *Physica A: Statistical Mechanics and its Applications*, 387(27), 6869–6875. doi:10.1016/j.physa.2008.09.006
+- [zlatic2012networks](../../references.html#zlatic2012networks) Zlatić, V.; Garlaschelli, D.; Caldarelli, G. (2012) Networks with Arbitrary Edge Multiplicities. *EPL (Europhysics Letters)*, 97(2), 28005. doi:10.1209/0295-5075/97/28005
 
 ## Square clustering {#square_clustering}
 
@@ -46,9 +48,18 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 **Definition.** Square clustering of every node: the share of possible squares through it that exist.
 
+<p><strong>What is computed.</strong> \(C_4(v)\) for every node, in the pairwise form above (successor sets are used in NetworkX's closed form for directed graphs).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-square_clustering-networkx">details</a></td><td><code>square_clustering</code></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (parallel edges and self-loops): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. <a href="#why-square_clustering-graphblas">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-square_clustering-networkx">details</a></td><td><code>square_clustering</code></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges and self-loops): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. <a href="#why-square_clustering-graphblas">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>GraphBLAS algorithms: <code>square_clustering</code></li>
+<li>NetworkX: <code>square_clustering</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -69,7 +80,7 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f118">F118</a></td><td>NetworkX</td><td>limitation</td><td>square_clustering accepts a DiGraph, for which the measure is not defined</td></tr></tbody></table></div>
 
-**References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
+**References:** [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
 
 **Tools cited:** [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -77,11 +88,13 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 Measure id: `cat_clustering_coefficient_local_square`. Original family: Generators and rewiring.
 
-**Definition.** Local Square Clustering Coefficient.
+<p><strong>Definition.</strong> Documented for NetworKit as the local square clustering coefficient; the definition is not recorded in the sources.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clustering_coefficient_local_square-networkit">details</a></td><td><code>LocalSquareClusteringCoefficient</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clustering_coefficient_local_square-networkit">details</a></td><td><code>LocalSquareClusteringCoefficient</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

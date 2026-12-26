@@ -20,13 +20,13 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Lowest common ancestor in trees. Entries grouped here: Tree lca; Nxs tree lca.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lowest common ancestor in a rooted tree (Aho, Hopcroft and Ullman 1976)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathrm{LCA}(u,v)=\arg\max_{a\in\mathrm{anc}(u)\cap\mathrm{anc}(v)}\mathrm{depth}(a)\]</div><p class="formula-where">The deepest node that is an ancestor of both; unique in a tree, and \(\mathrm{LCA}(u,u)=u\). Constant-time queries after linear preprocessing (Bender et al. 2005).</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#tree_lca">Tree lca</a></td><td><code>tree_lca</code></td><td>2</td><td>The ancestor of a requested pair.</td></tr><tr><td><a href="#nxs_tree_lca">Nxs tree lca</a></td><td><code>nxs_tree_lca</code></td><td>1</td><td>All pairs \((u,v,a)\) in the order of the traversal of the tree.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#tree_lca">Tree lca</a></td><td><code>tree_lca</code></td><td>2</td><td>The ancestor of a requested pair.</td></tr><tr><td><a href="#nxs_tree_lca">Lowest common ancestor in a tree</a></td><td><code>nxs_tree_lca</code></td><td>1</td><td>All pairs \((u,v,a)\) in the order of the traversal of the tree.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,17 +36,28 @@ Lowest common ancestor in trees. Entries grouped here: Tree lca; Nxs tree lca.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [aho1976finding](../../references.html#aho1976finding) Aho, A.V.; Hopcroft, J.E.; Ullman, J.D. (1976) On Finding Lowest Common Ancestors in Trees. *SIAM Journal on Computing*, 5(1), 115–132. doi:10.1137/0205011
+- [bender2005lowest](../../references.html#bender2005lowest) Bender, M.A.; Farach-Colton, M.; Pemmasani, G.; Skiena, S.; Sumazin, P. (2005) Lowest Common Ancestors in Trees and Directed Acyclic Graphs. *Journal of Algorithms*, 57(2), 75–94. doi:10.1016/j.jalgor.2005.08.001
+
 ## Tree lca {#tree_lca}
 
 **Not established: one source.** The answer follows NetworkX's own order or tie rule, which the reference restates (`dag_tree_lca`).
 
 Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Tree lca.
+<p><strong>Definition.</strong> The ancestor of a requested pair.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-tree_lca-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-tree_lca-jgrapht">details</a></td><td><code>BinaryLiftingLCAFinder; EulerTourRMQLCAFinder; HeavyPathLCAFinder; NaiveLCAFinder; TarjanLCAFinder</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-tree_lca-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-tree_lca-jgrapht">details</a></td><td><code>BinaryLiftingLCAFinder; EulerTourRMQLCAFinder; HeavyPathLCAFinder; NaiveLCAFinder; TarjanLCAFinder</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>dag_tree_lca</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -65,17 +76,23 @@ Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
-## Nxs tree lca {#nxs_tree_lca}
+## Lowest common ancestor in a tree {#nxs_tree_lca}
 
 **Not established for every form.** `nxs_tree_lca`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
 Measure id: `nxs_tree_lca`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nxs tree lca.
+<p><strong>Definition.</strong> All pairs \((u,v,a)\) in the order of the traversal of the tree.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_tree_lca</code>, <code>nxs_tree_lca_set</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

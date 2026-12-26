@@ -18,9 +18,9 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Definition {#concept-definition}
 
-Walk counts. Entries grouped here: Walks.
 
-<div class="formula-block"><p class="formula-name"><strong>Number of walks (Biggs 1974)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[W_k(u,v)=(A^k)_{uv},\qquad W_k(u)=\sum_vW_k(u,v)=(A^k\mathbf 1)_u\]</div><p class="formula-where">A walk may repeat nodes and edges. \(W_0=I\). For undirected input each edge can be used in both directions.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Number of walks (Biggs 1993)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[W_k(u,v)=(A^k)_{uv},\qquad W_k(u)=\sum_vW_k(u,v)=(A^k\mathbf 1)_u\]</div><p class="formula-where">A walk may repeat nodes and edges. \(W_0=I\). For undirected input each edge can be used in both directions.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -34,15 +34,25 @@ Walk counts. Entries grouped here: Walks.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [biggs1993algebraic](../../references.html#biggs1993algebraic) Biggs, N. (1993) Algebraic Graph Theory. doi:10.1017/CBO9780511608704
+
 ## Walks {#gb_walks}
 
 Measure id: `gb_walks`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Walks.
+<p><strong>Definition.</strong> The counts \(W_k(u,v)\) (for example \(k=2\), the square of the adjacency matrix in exact integers) as a table over node pairs.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>number_of_walks</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_walks-networkit">details</a></td><td><code>walk</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>number_of_walks</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gb_walks-networkit">details</a></td><td><code>walk</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_walks</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

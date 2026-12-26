@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Topological coefficient. Entries grouped here: Topocoefficient.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Topological coefficient (Assenov et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T_n=\frac{\operatorname{avg}_{m}J(n,m)}{k_n}\]</div><p class="formula-where">Mean over the nodes \(m\) that share a neighbour with \(n\) of \(J(n,m)\), divided by the degree of \(n\); nodes with one or no neighbours get 0 by definition.</p></div>
 
@@ -34,15 +34,19 @@ Topological coefficient. Entries grouped here: Topocoefficient.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [assenov2008topological](../../references.html#assenov2008topological) Assenov, Y.; Ramirez, F.; Schelhorn, S.E.; Lengauer, T.; Albrecht, M. (2008) Computing Topological Parameters of Biological Networks. *Bioinformatics*, 24(2), 282–284. doi:10.1093/bioinformatics/btm554
+
 ## Topocoefficient {#cat_topocoefficient}
 
 Measure id: `cat_topocoefficient`. Original family: Graph theory and combinatorics.
 
-**Definition.** Topocoefficient.
+<p><strong>Definition.</strong> The formula above for undirected graphs.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_topocoefficient-centiserve">details</a></td><td><code>topocoefficient</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_topocoefficient-centiserve">details</a></td><td><code>topocoefficient</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

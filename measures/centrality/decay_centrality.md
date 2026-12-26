@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `decay_
 
 ## Definition {#concept-definition}
 
-Decay centrality. Entries grouped here: Decay.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Decay centrality (Jackson 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_{\delta}(v)=\sum_{u\ne v}\delta^{\,d(v,u)}\]</div><p class="formula-where">Each other node contributes \(\delta^{d}\); unreachable nodes contribute 0. \(\delta\to 0\) approaches degree, \(\delta\to 1\) approaches the number of reachable nodes.</p></div>
 
@@ -34,15 +34,20 @@ Decay centrality. Entries grouped here: Decay.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [jackson2008social](../../references.html#jackson2008social) Jackson, M.O. (2008) Social and Economic Networks.
+- [hurajova2014decay](../../references.html#hurajova2014decay) Hurajová, J.; Gago, S.; Madaras, T. (2014) Decay Centrality. 15th Conference of Kosice Mathematicians, Herl'any, April 2–5, 2014
+
 ## Decay {#cat_decay}
 
 Measure id: `cat_decay`. Original family: Centrality.
 
-**Definition.** Decay.
+<p><strong>Definition.</strong> The formula above; the documentation of the tool uses a default \(\delta=0.5\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_decay-centiserve">details</a></td><td><code>decay</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_decay-centiserve">details</a></td><td><code>decay</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

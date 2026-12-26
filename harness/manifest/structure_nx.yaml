@@ -720,7 +720,7 @@ st_hampath_valid:
       undefined_reason: >-
         The function is documented for tournaments, and of these networks only pair is one. On the
         others it returns its insertion order, which is a path or not as it happens, and never says that
-        there is none.
+        there is none. The script asks it on tournaments only (every two nodes tied by one arc).
 
 st_chordal_order:
   params: {fn: st_chordal_order}

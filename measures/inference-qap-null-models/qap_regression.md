@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-MR-QAP regression. Entries grouped here: MR-QAP regression (Y-permutation, double semi-partialling).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Multiple regression on dyads (Krackhardt 1988)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[y=\beta_0+\sum_{k=1}^p\beta_kx_k+\varepsilon,\qquad \hat\beta=(Z^{\top}Z)^{-1}Z^{\top}y,\ \ Z=[\mathbf 1,x_1,\dots,x_p]\]</div><p class="formula-where">Ordinary least squares on the off-diagonal dyads; the usual standard errors are not valid because dyads are dependent, so inference uses permutations. Defined when \(Z^{\top}Z\) is invertible (no exact collinearity).</p></div>
 
@@ -38,15 +38,20 @@ MR-QAP regression. Entries grouped here: MR-QAP regression (Y-permutation, doubl
 
 <div class="edge-details"><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [krackhardt1988predicting](../../references.html#krackhardt1988predicting) Krackhardt, D. (1988) Predicting with Networks: Nonparametric Multiple Regression Analysis of Dyadic Data. *Social Networks*, 10(4), 359–381. doi:10.1016/0378-8733(88)90004-4
+- [dekker2007sensitivity](../../references.html#dekker2007sensitivity) Dekker, D.; Krackhardt, D.; Snijders, T.A.B. (2007) Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions. *Psychometrika*, 72(4), 563–581. doi:10.1007/s11336-007-9016-1
+
 ## MR-QAP regression (Y-permutation, double semi-partialling) {#qap_regression}
 
 Measure id: `qap_regression`. Original family: Inference (QAP, null models).
 
-**Definition.** MR-QAP regression (Y-permutation, double semi-partialling).
+<p><strong>Definition.</strong> Coefficients from the least-squares formula; the p-values come from permuting the dependent matrix (Y-permutation) or the partialled independent matrix (double semi-partialling). Monte Carlo draws depend on the random seed.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-qap_regression-sna">details</a></td><td><code>netlm</code></td><td>documentation</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-qap_regression-ucinet">details</a></td><td><code>Logistic regression with 2-tailed tests (6.751), OLS regression, univariate statistics, correlation, ANOVA/density-by-group (blocks), contingency tables with od; logistic; regress</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-qap_regression-sna">details</a></td><td><code>netlm</code></td><td>documentation</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-qap_regression-ucinet">details</a></td><td><code>Logistic regression with 2-tailed tests (6.751), OLS regression, univariate statistics, correlation, ANOVA/density-by-group (blocks), contingency tables with od; logistic; regress</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

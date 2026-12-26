@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Perfect graphs. Entries grouped here: Perfect-graph (Berge) tests; Perfect.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Perfect graph (Berge); Strong Perfect Graph Theorem (Chudnovsky et al. 2006)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\chi(H)=\omega(H)\ \ \forall\ \text{induced }H\subseteq G\iff G\ \text{has no odd hole or odd antihole of length}\ge5\]</div><p class="formula-where">An odd hole is an induced cycle of odd length\(\ge5\); an odd antihole is the complement of one. Testing it takes polynomial time (the same paper), but the definition by induced subgraphs is exponential.</p></div>
 
@@ -34,15 +34,19 @@ Perfect graphs. Entries grouped here: Perfect-graph (Berge) tests; Perfect.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [chudnovsky2006strong](../../references.html#chudnovsky2006strong) Chudnovsky, M.; Robertson, N.; Seymour, P.; Thomas, R. (2006) The Strong Perfect Graph Theorem. *Annals of Mathematics*, 164(1), 51–229. doi:10.4007/annals.2006.164.51
+
 ## Perfect-graph (Berge) tests {#perfect_graph}
 
 Measure id: `perfect_graph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Perfect-graph (Berge) tests.
+<p><strong>Definition.</strong> Collective entry for perfect-graph (Berge) tests.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-perfect_graph-jgrapht">details</a></td><td><code>BergeGraphInspector</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-perfect_graph-jgrapht">details</a></td><td><code>BergeGraphInspector</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -54,11 +58,17 @@ Measure id: `perfect_graph`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_perfect`. Original family: Graph theory and combinatorics.
 
-**Definition.** Perfect.
+<p><strong>Definition.</strong> The yes/no test.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>is_perfect_graph</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>is_perfect_graph</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>st_perfect</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

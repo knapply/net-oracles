@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Steiner tree. Entries grouped here: Steiner tree.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Steiner tree</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T^{*}=\arg\min_{T\ \text{tree},\ K\subseteq V(T)}\sum_{e\in T}w(e)\]</div><p class="formula-where">A least-weight tree that contains all terminals and may contain other nodes; NP-hard, so tools return approximations: Kou, Markowsky and Berman (1981) compute a minimum spanning tree of the metric closure on \(K\) and expand it (factor 2); Mehlhorn (1988) computes the same bound faster.</p></div>
 
@@ -34,6 +34,11 @@ Steiner tree. Entries grouped here: Steiner tree.
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kou1981fast](../../references.html#kou1981fast) Kou, L.; Markowsky, G.; Berman, L. (1981) A Fast Algorithm for Steiner Trees. *Acta Informatica*, 15(2), 141–145. doi:10.1007/BF00288961
+- [mehlhorn1988faster](../../references.html#mehlhorn1988faster) Mehlhorn, K. (1988) A Faster Approximation Algorithm for the Steiner Problem in Graphs. *Information Processing Letters*, 27(3), 125–128. doi:10.1016/0020-0190(88)90066-X
+
 ## Steiner tree {#steiner_tree}
 
 **Not established for every form.** `steiner_bounds_kou`, `steiner_bounds_kou_weighted`, `steiner_bounds_mehlhorn`, `steiner_bounds_mehlhorn_weighted`: only a limit is compared, not a value.
@@ -42,11 +47,18 @@ Steiner tree. Entries grouped here: Steiner tree.
 
 Measure id: `steiner_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Steiner tree.
+<p><strong>Definition.</strong> A Steiner tree (an approximation in general) for a terminal set.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>steiner_tree</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (several valid answers): Mehlhorn's construction of a Steiner tree leaves open which of several equally short paths and equally light trees is taken; rustworkx and NetworkX, whose rule the reference value follows, choose differently. <a href="#why-steiner_tree-rustworkx">details</a></td><td><code>steiner_tree</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-steiner_tree-jgrapht">details</a></td><td><code>KouMarkowskyBermanAlgorithm</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (2 of 4 entries); other tools only (2 of 4 entries)</td><td></td><td><code>steiner_tree</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>other tools only</td><td>Different convention (several valid answers): Mehlhorn's construction of a Steiner tree leaves open which of several equally short paths and equally light trees is taken; rustworkx and NetworkX, whose rule the reference value follows, choose differently. <a href="#why-steiner_tree-rustworkx">details</a></td><td><code>steiner_tree</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-steiner_tree-jgrapht">details</a></td><td><code>KouMarkowskyBermanAlgorithm</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>steiner_kou</code>, <code>steiner_kou_weighted</code>, <code>steiner_mehlhorn</code>, <code>steiner_mehlhorn_weighted</code></li>
+<li>rustworkx: <code>steiner_mehlhorn</code>, <code>steiner_mehlhorn_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -22,6 +22,14 @@ SimRank similarity of every pair of nodes: two nodes are similar when their in-n
 
 <div class="formula-block"><p class="formula-name"><strong>SimRank (Jeh and Widom 2002)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[s(u,u)=1,\qquad s(u,v)=\frac{C}{|I(u)|\,|I(v)|}\sum_{a\in I(u)}\sum_{b\in I(v)}s(a,b)\ \ (u\ne v),\quad s(u,v)=0\ \text{if }I(u)=\emptyset\text{ or }I(v)=\emptyset\]</div><p class="formula-where">Two nodes are similar when their in-neighbours are similar; defined by a fixed-point equation, computed by iteration (Jacobi) from \(s=I\) until the change falls below a tolerance or an iteration cap is reached, so values depend on the stopping rule.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, a to c.
+
+With the constant 0.8, b and c have the one in-neighbor a, so their similarity is 0.8\*1 = 0.8. a has no in-neighbor, and its similarity to b is 0.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#simrank">Simrank</a></td><td><code>simrank</code></td><td>1</td><td>The similarity of every pair of nodes, for a decay constant \(C\) (default 0.8 in common use) and a stopping rule.</td></tr></tbody></table></div>
@@ -36,7 +44,7 @@ SimRank similarity of every pair of nodes: two nodes are similar when their in-n
 
 ## References {#concept-references}
 
-[hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
+- [jeh2002simrank](../../references.html#jeh2002simrank) Jeh, G.; Widom, J. (2002) SimRank: A Measure of Structural-Context Similarity. *Proceedings of the Eighth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 538–543. doi:10.1145/775047.775126
 
 ## Simrank {#simrank}
 
@@ -46,9 +54,17 @@ Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 **Definition.** SimRank similarity of every pair of nodes: two nodes are similar when their in-neighbors are (Jeh and Widom 2002).
 
+<p><strong>What is computed.</strong> The similarity of every pair of nodes, for a decay constant \(C\) (default 0.8 in common use) and a stopping rule.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>simrank_similarity</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>simrank_similarity</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>simrank</code>, <code>simrank_converged</code>, <code>simrank_pairwise</code>, <code>simrank_weighted</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -64,7 +80,7 @@ Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f134">F134</a></td><td>NetworkX</td><td>limitation</td><td>simrank_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point</td></tr></tbody></table></div>
 
-**References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
+**References:** [jeh2002simrank](../../references.html#jeh2002simrank)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

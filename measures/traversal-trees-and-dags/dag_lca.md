@@ -18,13 +18,13 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor get the none mark u32::MAX.
+For two nodes of a directed network without cycles, a common ancestor none of whose descendants is also a common ancestor of both. There may be several, or none.
 
 <div class="formula-block"><p class="formula-name"><strong>Lowest common ancestors in a DAG (Aho, Hopcroft and Ullman 1976; Bender et al. 2005)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathrm{LCA}(u,v)=\{a\in\mathrm{anc}(u)\cap\mathrm{anc}(v):\ \text{no }b\in\mathrm{anc}(u)\cap\mathrm{anc}(v),\ b\neq a,\ a\leadsto b\}\]</div><p class="formula-where">The common ancestors that are not an ancestor of another common ancestor. In a DAG this set can have more than one element (unlike in a tree), so a single answer needs a choice rule.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dag_lca">Dag lca</a></td><td><code>dag_lca</code></td><td>1</td><td>One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dag_lca">Lowest common ancestor in a DAG</a></td><td><code>dag_lca</code></td><td>1</td><td>One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,17 +36,26 @@ Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor
 
 ## References {#concept-references}
 
-[aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
+- [aho1976finding](../../references.html#aho1976finding) Aho, A.V.; Hopcroft, J.E.; Ullman, J.D. (1976) On Finding Lowest Common Ancestors in Trees. *SIAM Journal on Computing*, 5(1), 115–132. doi:10.1137/0205011
+- [bender2005lowest](../../references.html#bender2005lowest) Bender, M.A.; Farach-Colton, M.; Pemmasani, G.; Skiena, S.; Sumazin, P. (2005) Lowest Common Ancestors in Trees and Directed Acyclic Graphs. *Journal of Algorithms*, 57(2), 75–94. doi:10.1016/j.jalgor.2005.08.001
 
-## Dag lca {#dag_lca}
+## Lowest common ancestor in a DAG {#dag_lca}
 
 Measure id: `dag_lca`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor get the none mark u32::MAX.
+**Definition.** One lowest common ancestor of each given pair of nodes; none where the pair has no common ancestor.
+
+<p><strong>What is computed.</strong> One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-dag_lca-networkx">details</a></td><td><code>lowest_common_ancestor; tree_all_pairs_lowest_common_ancestor</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-dag_lca-networkx">details</a></td><td><code>lowest_common_ancestor; tree_all_pairs_lowest_common_ancestor</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>dag_lca</code>, <code>dag_lca_check</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -62,7 +71,7 @@ Measure id: `dag_lca`. Original family: Traversal, trees and DAGs.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>dag_lca</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/trees_networkx_oracle.py">trees_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/dag_lca.csv">karate</a></td></tr><tr><td><code>dag_lca_check</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/trees_networkx_oracle.py">trees_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/dag_lca_check.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
+**References:** [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

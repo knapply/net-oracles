@@ -38,15 +38,36 @@ Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by 
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>ergm (statnet)</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>ergm (statnet)</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>ergm (statnet)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (weighted_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [geyer1992constrained](../../references.html#geyer1992constrained) Geyer, C.J.; Thompson, E.A. (1992) Constrained Monte Carlo Maximum Likelihood for Dependent Data. *Journal of the Royal Statistical Society: Series B (Methodological)*, 54(3), 657–683. doi:10.1111/j.2517-6161.1992.tb01443.x
+- [hunter2006inference](../../references.html#hunter2006inference) Hunter, D.R.; Handcock, M.S. (2006) Inference in Curved Exponential Family Models for Networks. *Journal of Computational and Graphical Statistics*, 15(3), 565–583. doi:10.1198/106186006X133069
+- [hummel2012improving](../../references.html#hummel2012improving) Hummel, R.M.; Hunter, D.R.; Handcock, M.S. (2012) Improving Simulation-Based Algorithms for Fitting ERGMs. *Journal of Computational and Graphical Statistics*, 21(4), 920–939. doi:10.1080/10618600.2012.679224
+- [snijders2002markov](../../references.html#snijders2002markov) Snijders, T.A.B. (2002) Markov Chain Monte Carlo Estimation of Exponential Random Graph Models. *Journal of Social Structure*, 3(2), 1–40.
+- [frank1986markov](../../references.html#frank1986markov) Frank, O.; Strauss, D. (1986) Markov Graphs. *Journal of the American Statistical Association*, 81(395), 832–842. doi:10.1080/01621459.1986.10478342
+- [holland1981exponential](../../references.html#holland1981exponential) Holland, P.W.; Leinhardt, S. (1981) An Exponential Family of Probability Distributions for Directed Graphs. *Journal of the American Statistical Association*, 76(373), 33–50. doi:10.1080/01621459.1981.10477598
+
 ## Ergm mcmle {#ergm_mcmle}
+
+**Not established for every form.** `ergm_fit_exact5_dir_gwesp`, `ergm_fit_exact5_dir_ttriple`: no tool returns this value: both sides are scripts written here.
+
+**One source on some networks:** `ergm_fit_exact5_dir_missing` on 1 of 2, `ergm_fit_exact5_dir_stars` on 1 of 2, `ergm_fit_exact6_gwesp` on 2 of 5, `ergm_fit_exact6_missing` on 2 of 4, `ergm_fit_exact6_triangle` on 1 of 5, `ergm_fit_exact7_kstar` on 2 of 4, `ergm_fit_exact7_missing` on 3 of 6, `ergm_fit_exact7_triangle` on 3 of 6.
 
 Measure id: `ergm_mcmle`. Original family: Statistical fitting.
 
 **Definition.** Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by Geyer-Thompson rounds of simulation from the current coefficients, started at the pseudo-likelihood estimate or at given coefficients; returns the coefficients, standard errors from the simulated covariance, the rounds, the convergence and the largest t-ratio. The terms are named from the ERGM vocabulary; the node attributes are the columns of the call.
 
+<p><strong>What is computed.</strong> Monte Carlo estimate of the maximum likelihood coefficients; the result is random (it depends on the seed, the sample size and the number of rounds), so it can only be compared within a Monte Carlo tolerance.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>ergm</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>ergm</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 16 (entries of the manifest, by tool)</summary>
+<ul>
+<li>ergm (statnet): <code>ergm_fit_dyadind_loglik</code>, <code>ergm_fit_dyadind_loglik_directed</code>, <code>ergm_fit_exact5_dir_gwesp</code>, <code>ergm_fit_exact5_dir_missing</code>, <code>ergm_fit_exact5_dir_stars</code>, <code>ergm_fit_exact5_dir_ttriple</code>, <code>ergm_fit_exact6_gwesp</code>, <code>ergm_fit_exact6_missing</code>, <code>ergm_fit_exact6_triangle</code>, <code>ergm_fit_exact7_kstar</code>, <code>ergm_fit_exact7_missing</code>, <code>ergm_fit_exact7_triangle</code>, <code>ergm_fit_mcmle_gwesp</code>, <code>ergm_fit_mcmle_gwesp_directed</code>, <code>ergm_mcmle_dyadind</code>, <code>ergm_mcmle_gwesp</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

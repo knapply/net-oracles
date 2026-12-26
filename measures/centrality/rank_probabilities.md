@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Rank probabilities and expected ranks. Entries grouped here: Approx rank expected; Approx rank relative; Exact rank prob; Mcmc rank prob.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Rank probability</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\Pr[r(v)=k]=\frac{|\{\ell\in\mathcal L(P):\ r_\ell(v)=k\}|}{|\mathcal L(P)|}\]</div><p class="formula-where">Probability that \(v\) has rank \(k\) when a linear extension is drawn uniformly (Schoch 2018).</p></div>
 
@@ -36,15 +36,20 @@ Rank probabilities and expected ranks. Entries grouped here: Approx rank expecte
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schoch2018centrality](../../references.html#schoch2018centrality) Schoch, D. (2018) Centrality without Indices: Partial Rankings and Rank Probabilities in Networks. *Social Networks*, 54, 50–60. doi:10.1016/j.socnet.2017.12.003
+- [schoch2016reconceptualizing](../../references.html#schoch2016reconceptualizing) Schoch, D.; Brandes, U. (2016) Re-Conceptualizing Centrality in Social Networks. *European Journal of Applied Mathematics*, 27(6), 971–985.
+
 ## Approx rank expected {#cat_approx_expected_rank}
 
 Measure id: `cat_approx_expected_rank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Approx rank expected.
+<p><strong>Definition.</strong> Approximation of the expected ranks (bounds) without enumeration.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_approx_expected_rank-netrankr">details</a></td><td><code>approx_rank_expected</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_approx_expected_rank-netrankr">details</a></td><td><code>approx_rank_expected</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,11 +61,11 @@ Measure id: `cat_approx_expected_rank`. Original family: Graph theory and combin
 
 Measure id: `cat_approx_rank_relative`. Original family: Graph theory and combinatorics.
 
-**Definition.** Approx rank relative.
+<p><strong>Definition.</strong> Approximation of the relative rank probabilities.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_approx_rank_relative-netrankr">details</a></td><td><code>approx_rank_relative</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_approx_rank_relative-netrankr">details</a></td><td><code>approx_rank_relative</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -72,11 +77,11 @@ Measure id: `cat_approx_rank_relative`. Original family: Graph theory and combin
 
 Measure id: `cat_exact_prob_rank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Exact rank prob.
+<p><strong>Definition.</strong> Exact probabilities by enumeration of the linear extensions (feasible for small orders).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_exact_prob_rank-netrankr">details</a></td><td><code>exact_rank_prob</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_exact_prob_rank-netrankr">details</a></td><td><code>exact_rank_prob</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -88,11 +93,11 @@ Measure id: `cat_exact_prob_rank`. Original family: Graph theory and combinatori
 
 Measure id: `cat_mcmc_prob_rank`. Original family: Inference (QAP, null models).
 
-**Definition.** Mcmc rank prob.
+<p><strong>Definition.</strong> Estimates by a Markov chain over linear extensions; random, compared as estimates.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_mcmc_prob_rank-netrankr">details</a></td><td><code>mcmc_rank_prob</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_mcmc_prob_rank-netrankr">details</a></td><td><code>mcmc_rank_prob</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

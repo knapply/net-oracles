@@ -1551,6 +1551,7 @@ PLAIN = {
     "undefined": "no network compared has a value",
 }
 REAL_CONSTANT = ("b", "input_independent")      # the runner tests the object; a known answer the oracles compute
+UNNAMED = "no second source is named"
 WAITS = "a value of it is still to be written by the next run of the tools"
 NOTHING = "the reference is the same on every network, so a match says nothing about the tool"
 STATES = ("established", "one_source", "no_reference", "nothing_checked")
@@ -1564,7 +1565,7 @@ def plain_reason(e: str, d: dict, reasons: dict, restated: dict, names: dict) ->
     if kind == "restated":
         r = restated[e]
         return ONE_TOOL[r["what"]].format(tool=names.get(r["lineage"], r["lineage"]))
-    return PLAIN.get(kind, WAITS if d.get("waits") else "no second source is named")
+    return PLAIN.get(kind, WAITS if d.get("waits") else UNNAMED)
 
 
 def open_entries(ent: dict, reasons: dict, lin: dict, links: dict, constants: dict) -> list[dict]:

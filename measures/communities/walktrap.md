@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Walktrap communities by merging nodes whose random-walk distributions are close; returns the best level, its modularity, the mergers and the modularity path.
+Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2006).
 
 <div class="formula-block"><p class="formula-name"><strong>Walktrap distance (Pons and Latapy 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[r_{ij}^2=\sum_{k}\frac{(P^t_{ik}-P^t_{jk})^2}{d(k)},\qquad r^2_{C_1C_2}=\sum_k\frac{(P^t_{C_1k}-P^t_{C_2k})^2}{d(k)}\]</div><p class="formula-where">Distance between the walk distributions of two nodes or communities; \(P^t_{Ck}\) is the average over members of \(C\).</p></div>
 
@@ -38,7 +38,7 @@ Walktrap communities by merging nodes whose random-walk distributions are close;
 
 ## References {#concept-references}
 
-[pons2006computing](../../references.html#pons2006computing)
+- [pons2006computing](../../references.html#pons2006computing) Pons, P.; Latapy, M. (2006) Computing Communities in Large Networks Using Random Walks. *Journal of Graph Algorithms and Applications*, 10(2), 191–218. doi:10.7155/jgaa.00124
 
 ## Walktrap {#walktrap}
 
@@ -46,11 +46,19 @@ Walktrap communities by merging nodes whose random-walk distributions are close;
 
 Measure id: `walktrap`. Original family: Communities.
 
-**Definition.** Walktrap communities by merging nodes whose random-walk distributions are close; returns the best level, its modularity, the mergers and the modularity path.
+**Definition.** Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2006).
+
+<p><strong>What is computed.</strong> Walktrap communities: merging by the smallest \(\Delta\sigma\) with walk length \(t\); returns the best level, its modularity, the mergers and the modularity path.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010). <a href="#why-walktrap-igraph">details</a> Documented to differ on mid_dense_und_1000, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, outside the networks a <a href="../../method.html#state-checked-agrees">state</a> rests on.</td><td><code>cluster_walktrap</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-walktrap-pyigraph">details</a></td><td><code>community_walktrap</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010). <a href="#why-walktrap-igraph">details</a> Documented to differ on mid_dense_und_1000, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, outside the networks a <a href="../../method.html#state-checked-agrees">state</a> rests on.</td><td><code>cluster_walktrap</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-walktrap-pyigraph">details</a></td><td><code>community_walktrap</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>walktrap</code>, <code>walktrap_cut2</code>, <code>walktrap_membership</code>, <code>walktrap_merges</code>, <code>walktrap_steps2</code>, <code>walktrap_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

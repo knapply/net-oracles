@@ -36,7 +36,8 @@ Bonacich power centrality of every node for a given attenuation exponent.
 
 ## References {#concept-references}
 
-[bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative), [langville2004deeper](../../references.html#langville2004deeper)
+- [bonacich1987power](../../references.html#bonacich1987power) Bonacich, P. (1987) Power and Centrality: A Family of Measures. *American Journal of Sociology*, 92(5), 1170–1182. doi:10.1086/228631
+- [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector) Bonacich, P.; Lloyd, P. (2001) Eigenvector-Like Measures of Centrality for Asymmetric Relations. *Social Networks*, 23(3), 191–201. doi:10.1016/S0378-8733(01)00038-7
 
 ## Bonacich {#bonacich}
 
@@ -46,9 +47,18 @@ Measure id: `bonacich`. Original family: Centrality.
 
 **Definition.** Bonacich power centrality of every node for a given attenuation exponent.
 
+<p><strong>What is computed.</strong> The formula above for a given \(\beta\), with options for scaling (unit length, original scaling, rescale to sum 1) and for negative exponents.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (weights): igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. <a href="#why-bonacich-igraph">details</a></td><td><code>bonpow; power_centrality</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>bonpow</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-bonacich-ucinet">details</a></td><td><code>Bonacich power / beta centrality; betacent; bonamat</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (weights): igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. <a href="#why-bonacich-igraph">details</a></td><td><code>bonpow; power_centrality</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>bonpow</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-bonacich-ucinet">details</a></td><td><code>Bonacich power / beta centrality; betacent; bonamat</code></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 13 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>bonacich</code>, <code>bonacich_negative</code>, <code>bonacich_rescale</code>, <code>bonacich_sna</code>, <code>bonacich_unit</code>, <code>bonacich_weighted</code>, <code>bonacich_weighted_negative</code>, <code>bonacich_weighted_rescale</code></li>
+<li>sna: <code>bonacich_sna</code>, <code>bonacich_unit</code>, <code>bonacich_weighted</code>, <code>bonacich_weighted_negative</code>, <code>bonacich_weighted_rescale</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -65,7 +75,7 @@ Measure id: `bonacich`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>bonacich</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_spectral.R">r_spectral.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/bonacich.csv">karate</a></td></tr><tr><td><code>bonacich_negative</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_spectral.R">r_spectral.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/bonacich_negative.csv">karate</a></td></tr><tr><td><code>bonacich_rescale</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_spectral.R">r_spectral.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/bonacich_rescale.csv">karate</a></td></tr><tr><td><code>bonacich_sna</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_spectral.R">r_spectral.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/bonacich_sna.csv">karate</a></td></tr><tr><td><code>bonacich_unit</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_spectral.R">r_spectral.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/bonacich_unit.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative), [langville2004deeper](../../references.html#langville2004deeper)
+**References:** [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 {% endraw %}

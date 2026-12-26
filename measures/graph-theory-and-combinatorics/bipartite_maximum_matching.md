@@ -18,13 +18,13 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-A maximum matching of a bipartite graph as each node's mate (-1 if unmatched), by Hopcroft and Karp.
+The largest set of edges of a two-mode network no two of which share a node.
 
 <div class="formula-block"><p class="formula-name"><strong>Maximum bipartite matching (Hopcroft and Karp 1973)</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[M^{*}=\arg\max_{M\ \text{matching}}|M|,\qquad |M^{*}|=\nu(G)=\tau(G)\ \ (\text{Konig})\]</div><p class="formula-where">Found in \(O(m\sqrt n)\) by alternating breadth-first search and depth-first augmentation. The size is unique; the matching is not, unless forced. The set of matched nodes also depends on the matching.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hopcroft_karp">Hopcroft karp</a></td><td><code>hopcroft_karp</code></td><td>4</td><td>The size of a maximum matching (and a check that the edges form a matching), by Hopcroft and Karp.</td></tr><tr><td><a href="#nx_eppstein">Nx eppstein</a></td><td><code>nx_eppstein</code></td><td>1</td><td>The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</td></tr><tr><td><a href="#nx_eppstein_size">Nx eppstein size</a></td><td><code>nx_eppstein_size</code></td><td>1</td><td>The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</td></tr><tr><td><a href="#nx_hk_mates">Nx hk mates</a></td><td><code>nx_hk_mates</code></td><td>1</td><td>The mate of each node (none if unmatched) in the matching found; which maximum matching is found depends on the search order.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hopcroft_karp">Hopcroft karp</a></td><td><code>hopcroft_karp</code></td><td>4</td><td>The size of a maximum matching (and a check that the edges form a matching), by Hopcroft and Karp.</td></tr><tr><td><a href="#nx_eppstein">Maximum matching by Eppstein's algorithm</a></td><td><code>nx_eppstein</code></td><td>1</td><td>The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</td></tr><tr><td><a href="#nx_hk_mates">Maximum matching by Hopcroft and Karp's algorithm</a></td><td><code>nx_hk_mates</code></td><td>1</td><td>The mate of each node (none if unmatched) in the matching found; which maximum matching is found depends on the search order.</td></tr><tr><td><a href="#nx_eppstein_size">Size of the matching by Eppstein's algorithm</a></td><td><code>nx_eppstein_size</code></td><td>1</td><td>The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,7 +36,8 @@ A maximum matching of a bipartite graph as each node's mate (-1 if unmatched), b
 
 ## References {#concept-references}
 
-[hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [hopcroft1973n52](../../references.html#hopcroft1973n52)
+- [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm) Hopcroft, J.; Tarjan, R. (1973) Algorithm 447: Efficient Algorithms for Graph Manipulation. *Communications of the ACM*, 16(6), 372–378. doi:10.1145/362248.362272
+- [hopcroft1973n52](../../references.html#hopcroft1973n52) Hopcroft, J.E.; Karp, R.M. (1973) An n^(5/2) Algorithm for Maximum Matchings in Bipartite Graphs. *SIAM Journal on Computing*, 2(4), 225–231. doi:10.1137/0202019
 
 ## Hopcroft karp {#hopcroft_karp}
 
@@ -44,9 +45,17 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 **Definition.** A maximum matching of a bipartite graph as each node's mate (-1 if unmatched), by Hopcroft and Karp.
 
+<p><strong>What is computed.</strong> The size of a maximum matching (and a check that the edges form a matching), by Hopcroft and Karp.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>eppstein_matching; hopcroft_karp_matching</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-igraph">details</a></td><td><code>max_bipartite_match</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-pyigraph">details</a></td><td><code>maximum_bipartite_matching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-jgrapht">details</a></td><td><code>HopcroftKarpMaximumCardinalityBipartiteMatching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-boost">details</a></td><td><code>edmonds_maximum_cardinality_matching</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>eppstein_matching; hopcroft_karp_matching</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-igraph">details</a></td><td><code>max_bipartite_match</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-pyigraph">details</a></td><td><code>maximum_bipartite_matching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-jgrapht">details</a></td><td><code>HopcroftKarpMaximumCardinalityBipartiteMatching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-boost">details</a></td><td><code>edmonds_maximum_cardinality_matching</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>hopcroft_karp</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -69,17 +78,23 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost)
 
-## Nx eppstein {#nx_eppstein}
+## Maximum matching by Eppstein's algorithm {#nx_eppstein}
 
 **One source on some networks:** `nx_eppstein` on 1 of 2.
 
 Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
-**Definition.** Nx eppstein.
+<p><strong>Definition.</strong> The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-nx_eppstein-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-nx_eppstein-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_eppstein</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -97,37 +112,21 @@ Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nx eppstein size {#nx_eppstein_size}
-
-Measure id: `nx_eppstein_size`. Original family: Two-mode and bipartite.
-
-**Definition.** Nx eppstein size.
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_eppstein_size</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) loops</td><td></td><td>abs 0, rel 0</td><td><code>(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)</code></td><td>The graph has an odd cycle (a loop is one): no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23 December 2026.</td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/bipartite_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/bipartite_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_eppstein_size</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bipartite_nx_networkx_oracle.py">bipartite_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/davis_twomode/nx_eppstein_size.csv">davis_twomode</a></td></tr></tbody></table></div>
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Nx hk mates {#nx_hk_mates}
+## Maximum matching by Hopcroft and Karp's algorithm {#nx_hk_mates}
 
 Measure id: `nx_hk_mates`. Original family: Two-mode and bipartite.
 
-**Definition.** Nx hk mates.
+<p><strong>Definition.</strong> The mate of each node (none if unmatched) in the matching found; which maximum matching is found depends on the search order.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-nx_hk_mates-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-nx_hk_mates-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_hk_mates</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -142,6 +141,34 @@ Measure id: `nx_hk_mates`. Original family: Two-mode and bipartite.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_hk_mates</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bipartite_nx_networkx_oracle.py">bipartite_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/davis_twomode/nx_hk_mates.csv">davis_twomode</a></td></tr></tbody></table></div>
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Size of the matching by Eppstein's algorithm {#nx_eppstein_size}
+
+Measure id: `nx_eppstein_size`. Original family: Two-mode and bipartite.
+
+<p><strong>Definition.</strong> The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>nx_eppstein_size</code>): the number of entries halved. NetworkX itself returns a matching that lists each matched pair twice, once from either end.</td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_eppstein_size</code></li>
+</ul>
+</details>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_eppstein_size</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs, after a step: the number of entries halved</td><td>(no value) loops</td><td></td><td>abs 0, rel 0</td><td><code>(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)</code></td><td>The graph has an odd cycle (a loop is one): no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23 December 2026.</td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/bipartite_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/bipartite_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_eppstein_size</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bipartite_nx_networkx_oracle.py">bipartite_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/davis_twomode/nx_eppstein_size.csv">davis_twomode</a></td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

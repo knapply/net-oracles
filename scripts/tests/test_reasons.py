@@ -22,7 +22,7 @@ class Generated(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
-        for p in ("tools.json", "findings.json", "capabilities.csv", "reasons.json", "imported.json", "agreement/states.csv"):
+        for p in ("tools.json", "findings.json", "capabilities.csv", "entries.csv", "reasons.json", "imported.json", "agreement/states.csv"):
             (self.d / p).parent.mkdir(exist_ok=True)
             shutil.copy(defects.DATA / p, self.d / p)
         self.assertEqual(defects.stale(self.d), [])

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Graphical and bigraphical degree-sequence tests. Entries grouped here: Degree sequence test; Is bigraphical; Is degseq; Is graphical.
+
 
 *Definition partly written:* The bigraphical condition (Gale-Ryser) and the digraphical condition are not among the checked sources and are not written; the meaning of the documented cat\_degseq\_is is not recorded.
 
@@ -28,7 +28,7 @@ Graphical and bigraphical degree-sequence tests. Entries grouped here: Degree se
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxs_degree_sequence_test">Degree sequence test</a></td><td><code>nxs_degree_sequence_test</code></td><td>1</td><td>Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.</td></tr><tr><td><a href="#cat_bigraphical_is">Is bigraphical</a></td><td><code>cat_bigraphical_is</code></td><td>1</td><td>Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only.</td></tr><tr><td><a href="#cat_degseq_is">Is degseq</a></td><td><code>cat_degseq_is</code></td><td>1</td><td>Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.</td></tr><tr><td><a href="#cat_graphical_is">Is graphical</a></td><td><code>cat_graphical_is</code></td><td>2</td><td>Is the sequence graphical; documented only.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxs_degree_sequence_test">Degree sequence test</a></td><td><code>nxs_degree_sequence_test</code></td><td>1</td><td>Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.</td></tr><tr><td><a href="#cat_bigraphical_is">Is bigraphical</a></td><td><code>cat_bigraphical_is</code></td><td>1</td><td>Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only.</td></tr><tr><td><a href="#cat_degseq_is">Is degseq</a></td><td><code>cat_degseq_is</code></td><td>1</td><td>Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.</td></tr><tr><td><a href="#cat_graphical_is">Is graphical</a></td><td><code>cat_graphical_is</code></td><td>2</td><td>Whether a sequence is the degree sequence of a simple graph, or a pair of sequences the in- and out-degrees of a simple digraph.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,15 +38,27 @@ Graphical and bigraphical degree-sequence tests. Entries grouped here: Degree se
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair, single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [erdos1960graphs](../../references.html#erdos1960graphs) Erdős, P.; Gallai, T. (1960) Gráfok előírt fokszámú pontokkal. *Matematikai Lapok*, 11, 264–274.
+- [havel1955remark](../../references.html#havel1955remark) Havel, V. (1955) A Remark on the Existence of Finite Graphs. *Časopis pro pěstování matematiky*, 80, 477–480.
+- [hakimi1962realizability](../../references.html#hakimi1962realizability) Hakimi, S.L. (1962) On Realizability of a Set of Integers as Degrees of the Vertices of a Linear Graph. I. *Journal of the Society for Industrial and Applied Mathematics*, 10(3), 496–506. doi:10.1137/0110037
+
 ## Degree sequence test {#nxs_degree_sequence_test}
 
 Measure id: `nxs_degree_sequence_test`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degree sequence test.
+<p><strong>Definition.</strong> Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 5 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_digraphical</code>, <code>nxs_graphical_eg</code>, <code>nxs_graphical_hh</code>, <code>nxs_multigraphical</code>, <code>nxs_pseudographical</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -64,11 +76,11 @@ Measure id: `nxs_degree_sequence_test`. Original family: Graph theory and combin
 
 Measure id: `cat_bigraphical_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is bigraphical.
+<p><strong>Definition.</strong> Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bigraphical_is-pyigraph">details</a></td><td><code>is_bigraphical</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bigraphical_is-pyigraph">details</a></td><td><code>is_bigraphical</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -80,11 +92,11 @@ Measure id: `cat_bigraphical_is`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_degseq_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is degseq.
+<p><strong>Definition.</strong> Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_degseq_is-igraph">details</a></td><td><code>is_degseq</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_degseq_is-igraph">details</a></td><td><code>is_degseq</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -96,11 +108,17 @@ Measure id: `cat_degseq_is`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_graphical_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is graphical.
+<p><strong>Definition.</strong> Whether a sequence is the degree sequence of a simple graph, or a pair of sequences the in- and out-degrees of a simple digraph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphical_is-igraph">details</a></td><td><code>is_graphical</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphical_is-pyigraph">details</a></td><td><code>is_graphical</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphical_is-igraph">details</a></td><td><code>is_graphical</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphical_is-pyigraph">details</a></td><td><code>is_graphical</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gen_digraphical</code>, <code>gen_graphical</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

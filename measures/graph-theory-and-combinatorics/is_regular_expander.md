@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Regular expander test. Entries grouped here: Is regular expander.
+
 
 *Definition partly written:* The expansion threshold is not fixed by the sources; the documented entry is known by name only.
 
@@ -36,15 +36,19 @@ Regular expander test. Entries grouped here: Is regular expander.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hoory2006expander](../../references.html#hoory2006expander) Hoory, S.; Linial, N.; Wigderson, A. (2006) Expander Graphs and Their Applications. *Bulletin of the American Mathematical Society*, 43(4), 439–561. doi:10.1090/S0273-0979-06-01126-8
+
 ## Is regular expander {#cat_expander_is_regular}
 
 Measure id: `cat_expander_is_regular`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is regular expander.
+<p><strong>Definition.</strong> Test whether a regular graph is an expander; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_expander_is_regular-networkx">details</a></td><td><code>is_regular_expander</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_expander_is_regular-networkx">details</a></td><td><code>is_regular_expander</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

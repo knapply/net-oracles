@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all\_pairs and max scales are offered as other readings.
+The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.
 
 <div class="formula-block"><p class="formula-name"><strong>Flow betweenness (Freeman, Borgatti and White 1991)</strong> <span class="applies">applies to: directed, raw</span></p><div class="formula">\[C_F(v)=\sum_{\substack{s\ne v\ne t}}\bigl(m_{st}-m_{st}^{-v}\bigr)\]</div><p class="formula-where">The part of the maximum flow between other pairs that cannot avoid \(v\). For undirected graphs each unordered pair counts once.</p></div>
 
@@ -38,7 +38,11 @@ Flow betweenness of every node: the share of maximum flow between other pairs th
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+- [freeman1991centrality](../../references.html#freeman1991centrality) Freeman, L.C.; Borgatti, S.P.; White, D.R. (1991) Centrality in Valued Graphs: A Measure of Betweenness Based on Network Flow. *Social Networks*, 13(2), 141–154. doi:10.1016/0378-8733(91)90017-N
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
+- [dinic1970algorithm](../../references.html#dinic1970algorithm) Dinic, E.A. (1970) Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation. *Soviet Mathematics Doklady*, 11, 1277–1280.
+- [koschutzki2005centrality](../../references.html#koschutzki2005centrality) Koschützki, D.; Lehmann, K.A.; Peeters, L.; Richter, S.; Tenfelde-Podehl, D.; Zlotowski, O. (2005) Centrality Indices. *Network Analysis: Methodological Foundations*, 3418, 16–61. doi:10.1007/978-3-540-31955-9\_3
 
 ## Flow betweenness {#flow_betweenness}
 
@@ -48,11 +52,20 @@ Flow betweenness of every node: the share of maximum flow between other pairs th
 
 Measure id: `flow_betweenness`. Original family: Centrality.
 
-**Definition.** Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all\_pairs and max scales are offered as other readings.
+**Definition.** The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.
+
+<p><strong>What is computed.</strong> The formulas above; capacities are 1 per edge or the edge value; the norm uses the total maximum flow between other pairs.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. <a href="#why-flow_betweenness-sna">details</a></td><td><code>flowbet</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-flow_betweenness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. <a href="#why-flow_betweenness-sna">details</a> Before comparing, our script takes a step (<code>flow_betweenness_all_pairs</code>): divided by the sum of the maximum flows over all pairs. sna itself returns the raw flow, not divided. Before comparing, our script takes a step (<code>flow_betweenness_max</code>): divided by its largest value. sna itself returns the raw flow, not divided.</td><td><code>flowbet</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-flow_betweenness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 12 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (Python): <code>flow_betweenness</code>, <code>flow_betweenness_all_pairs</code>, <code>flow_betweenness_capacity</code>, <code>flow_betweenness_fractional</code>, <code>flow_betweenness_max</code>, <code>flow_betweenness_normalized</code></li>
+<li>sna: <code>flow_betweenness</code>, <code>flow_betweenness_all_pairs</code>, <code>flow_betweenness_capacity</code>, <code>flow_betweenness_fractional</code>, <code>flow_betweenness_max</code>, <code>flow_betweenness_normalized</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -69,7 +82,7 @@ Measure id: `flow_betweenness`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>flow_betweenness</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/flow_betweenness.csv">karate</a></td></tr><tr><td><code>flow_betweenness_capacity</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/cut_node_multi/flow_betweenness_capacity.csv">cut_node_multi</a></td></tr><tr><td><code>flow_betweenness_fractional</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/flow_betweenness_fractional.csv">karate</a></td></tr><tr><td><code>flow_betweenness_normalized</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/flow_betweenness_normalized.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+**References:** [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 {% endraw %}

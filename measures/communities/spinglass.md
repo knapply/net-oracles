@@ -36,7 +36,8 @@ Spinglass communities of a connected network by simulated annealing of a Potts H
 
 ## References {#concept-references}
 
-[reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2009community](../../references.html#traag2009community)
+- [reichardt2006statistical](../../references.html#reichardt2006statistical) Reichardt, J.; Bornholdt, S. (2006) Statistical Mechanics of Community Detection. *Physical Review E*, 74(1), 016110. doi:10.1103/PhysRevE.74.016110
+- [traag2009community](../../references.html#traag2009community) Traag, V.A.; Bruggeman, J. (2009) Community Detection in Networks with Positive and Negative Links. *Physical Review E*, 80(3), 036115. doi:10.1103/PhysRevE.80.036115
 
 ## Spinglass {#spinglass}
 
@@ -48,9 +49,18 @@ Measure id: `spinglass`. Original family: Communities.
 
 **Definition.** Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
 
+<p><strong>What is computed.</strong> The communities of a connected network from simulated annealing of the Potts Hamiltonian; \(q\) bounds the number of communities.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: cluster_spinglass reports a modularity that is not that of its partition (F400). <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes. <a href="#why-spinglass-pyigraph">details</a></td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>nothing else</td><td>Wrong on some inputs: cluster_spinglass reports a modularity that is not that of its partition (F400). <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes. <a href="#why-spinglass-pyigraph">details</a> Before comparing, our script takes a step (<code>spinglass_energy_of_partition</code>): the energy computed as -(m Q + sum of k^2 / 4m). igraph (Python) itself returns the modularity Q of the partition, not its energy.</td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>spinglass_quality</code></li>
+<li>igraph (Python): <code>spinglass_energy</code>, <code>spinglass_energy_of_partition</code>, <code>spinglass_energy_simple</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

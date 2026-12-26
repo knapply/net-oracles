@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-The width of a DAG: the size of a largest antichain (Dilworth), by a maximum matching on the reachability pairs.
+Sets of nodes of a directed network without cycles none of which reaches another; the width is the size of the largest (Dilworth).
 
 *Definition partly written:* The documented entry cat\_antichains is known by name only: whether it enumerates antichains or returns their width is not recorded.
 
@@ -38,7 +38,8 @@ The width of a DAG: the size of a largest antichain (Dilworth), by a maximum mat
 
 ## References {#concept-references}
 
-[dilworth1950decomposition](../../references.html#dilworth1950decomposition), [hopcroft1973n52](../../references.html#hopcroft1973n52)
+- [dilworth1950decomposition](../../references.html#dilworth1950decomposition) Dilworth, R.P. (1950) A Decomposition Theorem for Partially Ordered Sets. *Annals of Mathematics*, 51(1), 161–166. doi:10.2307/1969503
+- [hopcroft1973n52](../../references.html#hopcroft1973n52) Hopcroft, J.E.; Karp, R.M. (1973) An n^(5/2) Algorithm for Maximum Matchings in Bipartite Graphs. *SIAM Journal on Computing*, 2(4), 225–231. doi:10.1137/0202019
 
 ## Antichain width {#gb_antichain_width}
 
@@ -46,9 +47,18 @@ Measure id: `gb_antichain_width`. Original family: Traversal, trees and DAGs.
 
 **Definition.** The width of a DAG: the size of a largest antichain (Dilworth), by a maximum matching on the reachability pairs.
 
+<p><strong>What is computed.</strong> The width: the size of a largest antichain.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gb_antichain_width</code></li>
+<li>igraph (Python): <code>gb_antichain_width</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -68,11 +78,11 @@ Measure id: `gb_antichain_width`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_antichains`. Original family: Graph theory and combinatorics.
 
-**Definition.** Antichains.
+<p><strong>Definition.</strong> Antichains of a partial order as listed by a documented tool; the object scored is not recorded.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_antichains-networkx">details</a></td><td><code>antichains</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_antichains-networkx">details</a></td><td><code>antichains</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Lobby index. Entries grouped here: Lobby.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lobby index (Korn et al. 2009)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[l(v)=\max\bigl\{k\in\mathbb N:\ |\{u\in N(v):\ k(u)\ge k\}|\ge k\bigr\}\]</div><p class="formula-where">The largest integer \(k\) such that \(v\) has at least \(k\) neighbours of degree at least \(k\) (an h-index of the neighbours' degrees).</p></div>
 
@@ -34,15 +34,19 @@ Lobby index. Entries grouped here: Lobby.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [korn2009lobby](../../references.html#korn2009lobby) Korn, A.; Schubert, A.; Telcs, A. (2009) Lobby Index in Networks. *Physica A: Statistical Mechanics and its Applications*, 388(11), 2221–2226.
+
 ## Lobby {#cat_lobby}
 
 Measure id: `cat_lobby`. Original family: Centrality.
 
-**Definition.** Lobby.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_lobby-centiserve">details</a></td><td><code>lobby</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_lobby-centiserve">details</a></td><td><code>lobby</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

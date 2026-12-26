@@ -139,7 +139,7 @@ group_betweenness	0	1	a share of the nodes or of the pairs outside the group
 group_degree	0	1	a share of the nodes or of the pairs outside the group
 group_degree_all	0	1	a share of the nodes or of the pairs outside the group
 group_degree_in	0	1	a share of the nodes or of the pairs outside the group
-group_shares	-1	2*m+2	numbers of edge ends, or shares of them; -1 is written where a share has no total
+group_shares	0	2*m+2	numbers of edge ends, or shares of them; a share without a total is nan
 grpcl_greedy	0	n	numbers of nodes
 gt_diversity	0	1	the Shannon entropy of k shares is at most ln k
 gt_diversity_weighted	0	1	the Shannon entropy of k shares is at most ln k

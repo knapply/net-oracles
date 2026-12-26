@@ -111,7 +111,7 @@
     }
    ],
    "variants": {
-    "op_compose": "Either of the two operations above, depending on the tool; the entries of documented-only tools are not specified further in the sources."
+    "op_compose": "The relational composition above: the arcs from \\(u\\) to \\(w\\) for which some \\(v\\) has an arc from \\(u\\) in the first network and one to \\(w\\) in the second."
    },
    "references": [
     "harary1969graph"
@@ -929,6 +929,9 @@
      "definition_gives": "\\(M(K_2)=C_5\\).",
      "tools": {}
     }
+   ],
+   "references": [
+    "mycielski1955coloriage"
    ]
   },
   "attribute_matrix": {
@@ -1321,8 +1324,85 @@
    ]
   },
   "statistical_backbone": {
-   "status": "name_only",
-   "note": "The sources list thirteen backbone-extraction procedures (SDSM, FDSM, BiCM, fixed row/column/fill, disparity filter, LANS, MLF, fastball) as documented-only entries by name; none of the original papers is among the checked sources, so no formula is written."
+   "status": "partial",
+   "note": "Written for the three filters of a weighted network whose values are computed here: the disparity filter, LANS and the marginal likelihood filter. The procedures for the projection of a two-mode network (SDSM, FDSM, BiCM, fixed row, column and fill, fastball) are listed by name only and none of them is computed.",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "w_{uv}",
+     "meaning": "weight of the edge between \\(u\\) and \\(v\\); a loop is left out, and parallel edges are separate edges"
+    },
+    {
+     "symbol": "k_u,\\ s_u",
+     "meaning": "number of edges at \\(u\\) and the sum of their weights (in a directed network of its out-edges, \\(s^{\\mathrm{out}}\\), or its in-edges, \\(s^{\\mathrm{in}}\\))"
+    },
+    {
+     "symbol": "T",
+     "meaning": "sum of all weights"
+    },
+    {
+     "symbol": "p_{uv}",
+     "meaning": "p-value of the edge; the backbone at level \\(\\alpha\\) is the edges with \\(p_{uv}<\\alpha\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Disparity filter (Serrano et al. 2009)",
+     "latex": "p_{uv}=\\min_{x\\in\\{u,v\\}}\\Bigl(1-\\frac{w_{uv}}{s_x}\\Bigr)^{k_x-1}",
+     "applies_to": [
+      "weighted"
+     ],
+     "where": "The chance that a node that spreads its strength at random over its edges gives one of them at least this share. The smaller of the values at the two ends; in a directed network, of the source among its out-edges and the target among its in-edges. An end with one edge gives 1."
+    },
+    {
+     "name": "LANS (Foti et al. 2011)",
+     "latex": "p_{uv}=\\min_{x\\in\\{u,v\\}}\\frac{|\\{e\\ni x:\\ w_e>w_{uv}\\}|}{k_x}",
+     "applies_to": [
+      "weighted"
+     ],
+     "where": "The share of the edges of the end that are heavier: no distribution is assumed, and the heaviest edge of a node gets 0. The ends are taken as above."
+    },
+    {
+     "name": "Marginal likelihood filter (Dianati 2016)",
+     "latex": "p_{uv}=P(X\\ge w_{uv}),\\qquad X\\sim\\mathrm{Bin}\\Bigl(T,\\ \\frac{s_us_v}{2T^2}\\Bigr)",
+     "applies_to": [
+      "weighted"
+     ],
+     "where": "The weights are whole numbers, read as counts of events that fall on pairs in proportion to the strengths. In a directed network the chance is \\(s_u^{\\mathrm{out}}s_v^{\\mathrm{in}}/T^2\\)."
+    }
+   ],
+   "variants": {
+    "cat_disparity": "The p-value of the disparity filter for every edge, or 1 for the edges below the level and 0 for the others.",
+    "cat_lans": "The p-value of LANS for every edge.",
+    "cat_mlf": "The p-value of the marginal likelihood filter for every edge.",
+    "backbone_extraction": "The filters for two-mode projections; listed by name only; no formula of it was read."
+   },
+   "edge_cases": [
+    {
+     "case": "self_loops",
+     "definition_gives": "A loop has no p-value, and it counts in no degree or strength."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Each parallel edge has a p-value of its own. A tool that sums them first has another network."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Edges of equal weight at a node have equal LANS values: only heavier edges count."
+    },
+    {
+     "case": "weights",
+     "definition_gives": "The marginal likelihood filter has no value where a weight is not a whole number."
+    }
+   ],
+   "references": [
+    "dianati2016unwinding",
+    "foti2011nonparametric",
+    "serrano2009extracting"
+   ]
   }
  }
 }

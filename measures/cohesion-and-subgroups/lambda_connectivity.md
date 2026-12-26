@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 ## Definition {#concept-definition}
 
-Edge connectivity between every pair of nodes, read off Gusfield's flow tree.
+Edge connectivity of every pair of nodes: the fewest edges whose removal separates the two.
 
 <div class="formula-block"><p class="formula-name"><strong>Lambda connectivity (Borgatti, Everett and Shirey 1990)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\lambda(u,v)=\min\{|F|:F\subseteq E,\ u,v\text{ in different components of }(V,E\setminus F)\}\]</div><p class="formula-where">Menger's theorem equates it with the maximum number of edge-disjoint paths; computed for all pairs from the \(n-1\) maximum flows of Gusfield's equivalent flow tree (Gusfield 1990), \(\lambda(u,v)\) being the minimum edge value on the tree path. Defined for \(u\ne v\); 0 for nodes in different components.</p></div>
 
@@ -36,7 +36,9 @@ Edge connectivity between every pair of nodes, read off Gusfield's flow tree.
 
 ## References {#concept-references}
 
-[borgatti1990ls](../../references.html#borgatti1990ls), [edmonds1972theoretical](../../references.html#edmonds1972theoretical), [ford1956maximal](../../references.html#ford1956maximal), [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
+- [borgatti1990ls](../../references.html#borgatti1990ls) Borgatti, S.P.; Everett, M.G.; Shirey, P.R. (1990) LS Sets, Lambda Sets and Other Cohesive Subsets. *Social Networks*, 12(4), 337–357. doi:10.1016/0378-8733(90)90014-Z
+- [gusfield1990very](../../references.html#gusfield1990very) Gusfield, D. (1990) Very Simple Methods for All Pairs Network Flow Analysis. *SIAM Journal on Computing*, 19(1), 143–155. doi:10.1137/0219009
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
 
 ## Lambda connectivity {#lambda_connectivity}
 
@@ -44,9 +46,18 @@ Measure id: `lambda_connectivity`. Original family: Cohesion and subgroups.
 
 **Definition.** Edge connectivity between every pair of nodes, read off Gusfield's flow tree.
 
+<p><strong>What is computed.</strong> The matrix \(\lambda(u,v)\) over all pairs of the simple undirected graph (read off the flow tree).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>lambda_connectivity</code></li>
+<li>NetworkX: <code>lambda_connectivity</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -58,7 +69,7 @@ Measure id: `lambda_connectivity`. Original family: Cohesion and subgroups.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>lambda_connectivity</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/groups_networkx_oracle.py">groups_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/lambda_connectivity.csv">karate</a></td></tr><tr><td><code>lambda_connectivity</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_groups.R">r_groups.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/lambda_connectivity.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti1990ls](../../references.html#borgatti1990ls), [edmonds1972theoretical](../../references.html#edmonds1972theoretical), [ford1956maximal](../../references.html#ford1956maximal), [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
+**References:** [borgatti1990ls](../../references.html#borgatti1990ls), [ford1956maximal](../../references.html#ford1956maximal), [gusfield1990very](../../references.html#gusfield1990very)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

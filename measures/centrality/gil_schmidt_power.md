@@ -18,9 +18,9 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Gil-Schmidt power index. Entries grouped here: Gilschmidt.
 
-<div class="formula-block"><p class="formula-name"><strong>Gil-Schmidt power index (Gil and Schmidt 1996)</strong> <span class="applies">applies to: any, normalized</span></p><div class="formula">\[P(v)=\frac{\sum_{i\in R(v)}1/d(v,i)}{|R(v)|}\qquad (P(v)=0\text{ if }R(v)=\emptyset)\]</div><p class="formula-where">Mean inverse distance over the reachable nodes: 1 when \(v\) is adjacent to every node it reaches; the smallest nonzero value is \(1/(n-1)\). Without normalization the sum \(\sum_{i\in R(v)}1/d(v,i)\) is returned (Sinclair 2007 discusses its centralization).</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Gil-Schmidt power index (Gil and Schmidt 1996)</strong> <span class="applies">applies to: any, normalized</span></p><div class="formula">\[P(v)=\frac{\sum_{i\in R(v)}1/d(v,i)}{|R(v)|}\qquad (P(v)=0\text{ if }R(v)=\emptyset)\]</div><p class="formula-where">Mean inverse distance over the reachable nodes: 1 when \(v\) is adjacent to every node it reaches; the smallest nonzero value is \(1/(n-1)\). Without normalization the sum \(\sum_{i\in R(v)}1/d(v,i)\) is returned (Sinclair 2009 discusses its centralization).</p></div>
 
 ## Variants {#concept-variants}
 
@@ -34,15 +34,20 @@ Gil-Schmidt power index. Entries grouped here: Gilschmidt.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [gil1996mexican](../../references.html#gil1996mexican) Gil-Mendieta, J.; Schmidt, S. (1996) The Origin of the Mexican Network of Power. Proceedings of the International Social Network Conference, Charleston, SC
+- [sinclair2007centralization](../../references.html#sinclair2007centralization) Sinclair, P.A. (2009) Network Centralization with the Gil Schmidt Power Centrality Index. *Social Networks*, 31(3), 214–219. doi:10.1016/j.socnet.2009.04.004
+
 ## Gilschmidt {#cat_gilschmidt}
 
 Measure id: `cat_gilschmidt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gilschmidt.
+<p><strong>Definition.</strong> The formula above, normalized by \(|R(v)|\) by default.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gilschmidt-sna">details</a></td><td><code>gilschmidt</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gilschmidt-sna">details</a></td><td><code>gilschmidt</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

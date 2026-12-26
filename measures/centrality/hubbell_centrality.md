@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Hubbell centrality. Entries grouped here: Hubbell.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Hubbell index (Hubbell 1965)</strong> <span class="applies">applies to: directed, weighted</span></p><div class="formula">\[C_h=E+WC_h\ \Longleftrightarrow\ C_h=(I-W)^{-1}E\]</div><p class="formula-where">Each node's status is its exogenous input plus the weighted status of the nodes it receives from; solvable when \(I-W\) is non-singular (series converges when the spectral radius of \(W\) is below 1).</p></div>
 
@@ -34,15 +34,20 @@ Hubbell centrality. Entries grouped here: Hubbell.
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hubbell1965input](../../references.html#hubbell1965input) Hubbell, C.H. (1965) An Input-Output Approach to Clique Identification. *Sociometry*, 28(4), 377–399. doi:10.2307/2785990
+- [koschutzki2005centrality](../../references.html#koschutzki2005centrality) Koschützki, D.; Lehmann, K.A.; Peeters, L.; Richter, S.; Tenfelde-Podehl, D.; Zlotowski, O. (2005) Centrality Indices. *Network Analysis: Methodological Foundations*, 3418, 16–61. doi:10.1007/978-3-540-31955-9\_3
+
 ## Hubbell {#cat_hubbell}
 
 Measure id: `cat_hubbell`. Original family: Centrality.
 
-**Definition.** Hubbell.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_hubbell-centiserve">details</a></td><td><code>hubbell</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_hubbell-centiserve">details</a></td><td><code>hubbell</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

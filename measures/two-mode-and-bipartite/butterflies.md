@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Butterflies (4-cycles) at each node, counted over wedges of the lower-ranked endpoint.
+Number of cycles of four edges in a two-mode network, in total or through each node.
 
 <div class="formula-block"><p class="formula-name"><strong>Butterfly count at a node (Sanei-Mehri et al. 2018)</strong> <span class="applies">applies to: bipartite, simple</span></p><div class="formula">\[b(u)=\sum_{w\ne u,\;w\text{ in the class of }u}\binom{c(u,w)}{2}\]</div><p class="formula-where">A butterfly is a complete bipartite subgraph \(K_{2,2}\), i.e. a 4-cycle. A node \(u\) is in a butterfly with \(w\) of its own class for each pair of common neighbours of \(u\) and \(w\).</p></div>
 
@@ -38,7 +38,7 @@ Butterflies (4-cycles) at each node, counted over wedges of the lower-ranked end
 
 ## References {#concept-references}
 
-[barber2007modularity](../../references.html#barber2007modularity), [estrada2005spectral](../../references.html#estrada2005spectral), [hagberg2008exploring](../../references.html#hagberg2008exploring), [he2017birank](../../references.html#he2017birank), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kuhn1955hungarian](../../references.html#kuhn1955hungarian), [lakhal1998polynomial](../../references.html#lakhal1998polynomial), [latapy2008basic](../../references.html#latapy2008basic)
+- [sanei2018butterfly](../../references.html#sanei2018butterfly) Sanei-Mehri, S.V.; Sariyuce, A.E.; Tirthapura, S. (2018) Butterfly Counting in Bipartite Networks. *Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 2150–2159. doi:10.1145/3219819.3220097
 
 ## Butterflies {#butterflies}
 
@@ -46,9 +46,17 @@ Measure id: `butterflies`. Original family: Two-mode and bipartite.
 
 **Definition.** Butterflies (4-cycles) at each node, counted over wedges of the lower-ranked endpoint.
 
+<p><strong>What is computed.</strong> Per-node butterfly counts \(b(x)\) for every node, as in the first formula; the total is the second formula.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>butterflies</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>butterflies</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>butterflies</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -59,8 +67,6 @@ Measure id: `butterflies`. Original family: Two-mode and bipartite.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>butterflies</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bipartite_nx_networkx_oracle.py">bipartite_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/butterflies.csv">karate</a></td></tr></tbody></table></div>
-
-**References:** [barber2007modularity](../../references.html#barber2007modularity), [estrada2005spectral](../../references.html#estrada2005spectral), [hagberg2008exploring](../../references.html#hagberg2008exploring), [he2017birank](../../references.html#he2017birank), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kuhn1955hungarian](../../references.html#kuhn1955hungarian), [lakhal1998polynomial](../../references.html#lakhal1998polynomial), [latapy2008basic](../../references.html#latapy2008basic)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

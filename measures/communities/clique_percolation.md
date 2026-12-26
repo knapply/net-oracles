@@ -26,7 +26,7 @@ Clique percolation communities: unions of maximal cliques of at least k nodes th
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_clique_community">Clique communities</a></td><td><code>cat_clique_community</code></td><td>1</td><td>Documented for BCT as clique communities; not recorded in detail.</td></tr><tr><td><a href="#cnx_k_clique">K clique</a></td><td><code>cnx_k_clique</code></td><td>1</td><td>The union of maximal cliques of at least \(k\) nodes that share \(k-1\) nodes, on the simple undirected graph.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_clique_community">Clique communities</a></td><td><code>cat_clique_community</code></td><td>1</td><td>Documented for BCT as clique communities; not recorded in detail.</td></tr><tr><td><a href="#cnx_k_clique">Clique percolation communities</a></td><td><code>cnx_k_clique</code></td><td>1</td><td>The union of maximal cliques of at least \(k\) nodes that share \(k-1\) nodes, on the simple undirected graph.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,17 +38,19 @@ Clique percolation communities: unions of maximal cliques of at least k nodes th
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [chen2014extension](../../references.html#chen2014extension), [clauset2004finding](../../references.html#clauset2004finding), [cordasco2010community](../../references.html#cordasco2010community), [fortunato2010community](../../references.html#fortunato2010community), [girvan2002community](../../references.html#girvan2002community), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kernighan1970efficient](../../references.html#kernighan1970efficient)
+- [palla2005uncovering](../../references.html#palla2005uncovering) Palla, G.; Derényi, I.; Farkas, I.; Vicsek, T. (2005) Uncovering the Overlapping Community Structure of Complex Networks in Nature and Society. *Nature*, 435(7043), 814–818. doi:10.1038/nature03607
 
 ## Clique communities {#cat_clique_community}
 
 Measure id: `cat_clique_community`. Original family: Communities.
 
-**Definition.** Clique communities.
+<p><strong>Definition.</strong> Documented for BCT as clique communities; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_community-bct">details</a></td><td><code>clique_communities</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_community-bct">details</a></td><td><code>clique_communities</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,15 +58,23 @@ Measure id: `cat_clique_community`. Original family: Communities.
 
 **Tools cited:** [rubinov2010complex](../../references.html#rubinov2010complex)
 
-## K clique {#cnx_k_clique}
+## Clique percolation communities {#cnx_k_clique}
 
 Measure id: `cnx_k_clique`. Original family: Communities.
 
 **Definition.** Clique percolation communities: unions of maximal cliques of at least k nodes that share k - 1 nodes.
 
+<p><strong>What is computed.</strong> The union of maximal cliques of at least \(k\) nodes that share \(k-1\) nodes, on the simple undirected graph.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>k_clique_communities</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>k_clique_communities</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_k_clique_communities</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -75,8 +85,6 @@ Measure id: `cnx_k_clique`. Original family: Communities.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_k_clique_communities</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/community_nx_networkx_oracle.py">community_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nx_k_clique_communities.csv">karate</a></td></tr></tbody></table></div>
-
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [chen2014extension](../../references.html#chen2014extension), [clauset2004finding](../../references.html#clauset2004finding), [cordasco2010community](../../references.html#cordasco2010community), [fortunato2010community](../../references.html#fortunato2010community), [girvan2002community](../../references.html#girvan2002community), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kernighan1970efficient](../../references.html#kernighan1970efficient)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

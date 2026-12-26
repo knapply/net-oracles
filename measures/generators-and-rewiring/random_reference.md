@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Random reference graph. Entries grouped here: Random reference.
+
 
 *Definition partly written:* Only the degree-preserving rewiring is written (Maslov and Sneppen 2002, as used by Sporns and Zwi 2004); the number of rewiring rounds and the lattice-reference variant are not written.
 
@@ -28,15 +28,20 @@ Random reference graph. Entries grouped here: Random reference.
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_random_reference">Random reference</a></td><td><code>cat_random_reference</code></td><td>1</td><td>Rewiring above, in rounds proportional to the number of edges; the round count is a parameter.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [maslov2002specificity](../../references.html#maslov2002specificity) Maslov, S.; Sneppen, K. (2002) Specificity and Stability in Topology of Protein Networks. *Science*, 296(5569), 910–913. doi:10.1126/science.1065103
+- [sporns2004small](../../references.html#sporns2004small) Sporns, O.; Zwi, J.D. (2004) The Small World of the Cerebral Cortex. *Neuroinformatics*, 2(2), 145–162. doi:10.1385/NI:2:2:145
+
 ## Random reference {#cat_random_reference}
 
 Measure id: `cat_random_reference`. Original family: Graph theory and combinatorics.
 
-**Definition.** Random reference.
+<p><strong>Definition.</strong> Rewiring above, in rounds proportional to the number of edges; the round count is a parameter.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_random_reference-networkx">details</a></td><td><code>random_reference</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_random_reference-networkx">details</a></td><td><code>random_reference</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

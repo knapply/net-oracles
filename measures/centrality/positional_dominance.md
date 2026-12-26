@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Positional dominance. Entries grouped here: Positional dominance.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Positional dominance (Brandes 2016)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[u\preceq v\ \Longleftrightarrow\ A_{ut}\le A_{vt}\ \ \forall t\ \ (\text{benefit}),\qquad A_{ut}\ge A_{vt}\ \ \forall t\ \ (\text{cost})\]</div><p class="formula-where">Total heterogeneity: rows are compared position by position. Generalizes neighbourhood inclusion (where \(A\) is the adjacency relation).</p></div>
 
@@ -36,15 +36,20 @@ Positional dominance. Entries grouped here: Positional dominance.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [brandes2016network](../../references.html#brandes2016network) Brandes, U. (2016) Network Positions. *Methodological Innovations*, 9, 2059799116630650.
+- [schoch2016reconceptualizing](../../references.html#schoch2016reconceptualizing) Schoch, D.; Brandes, U. (2016) Re-Conceptualizing Centrality in Social Networks. *European Journal of Applied Mathematics*, 27(6), 971–985.
+
 ## Positional dominance {#cat_dominance_positional}
 
 Measure id: `cat_dominance_positional`. Original family: Roles and positions.
 
-**Definition.** Positional dominance.
+<p><strong>Definition.</strong> Both forms above on a given relation matrix (map = FALSE and TRUE).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dominance_positional-netrankr">details</a></td><td><code>positional_dominance</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dominance_positional-netrankr">details</a></td><td><code>positional_dominance</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

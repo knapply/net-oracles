@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Actor-oriented event models (DyNAM). Entries grouped here: Actor-oriented event models (DyNAM).
+
 
 *Definition partly written:* The rate and choice structure is written from the DyNAM paper; the tool's options (effects, estimation) were not recorded.
 
@@ -28,15 +28,19 @@ Actor-oriented event models (DyNAM). Entries grouped here: Actor-oriented event 
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dynam">Actor-oriented event models (DyNAM)</a></td><td><code>dynam</code></td><td>1</td><td>Rate and choice sub-models of the formula; estimation by maximum likelihood.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [stadtfeld2017interactions](../../references.html#stadtfeld2017interactions) Stadtfeld, C.; Block, P. (2017) Interactions, Actors, and Time: Dynamic Network Actor Models for Relational Events. *Sociological Science*, 4, 318–352. doi:10.15195/v4.a14
+
 ## Actor-oriented event models (DyNAM) {#dynam}
 
 Measure id: `dynam`. Original family: Statistical fitting.
 
-**Definition.** Actor-oriented event models (DyNAM).
+<p><strong>Definition.</strong> Rate and choice sub-models of the formula; estimation by maximum likelihood.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/goldfish.html">goldfish</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: goldfish was never run here; only its documentation was read. <a href="#why-dynam-goldfish">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/goldfish.html">goldfish</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: goldfish was never run here; only its documentation was read. <a href="#why-dynam-goldfish">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

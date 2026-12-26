@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Recursive cycles. Entries grouped here: Recursive cycles.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Elementary cycles of a digraph (Johnson 1975)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathcal C=\{(v_1,\dots,v_k):\ v_i\text{ distinct},\ (v_i,v_{i+1})\in E,\ (v_k,v_1)\in E\}/\!\sim\]</div><p class="formula-where">All simple directed cycles, each once up to rotation; the order of the listing and the rotation of each cycle depend on the algorithm.</p></div>
 
@@ -34,17 +34,27 @@ Recursive cycles. Entries grouped here: Recursive cycles.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [johnson1975finding](../../references.html#johnson1975finding) Johnson, D.B. (1975) Finding All the Elementary Circuits of a Directed Graph. *SIAM Journal on Computing*, 4(1), 77–84. doi:10.1137/0204007
+
 ## Recursive cycles {#nxs_recursive_cycles}
 
 **Not established for every form.** `nxs_recursive_cycles`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
 Measure id: `nxs_recursive_cycles`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recursive cycles.
+<p><strong>Definition.</strong> The cycles of a simple digraph with loops, from a recursive search, in its listing order and rotation.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_recursive_cycles</code>, <code>nxs_recursive_cycles_set</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

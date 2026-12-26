@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.
+Load carried by every edge when each node sends one unit to every other node along shortest paths and the units split equally at every branching.
 
 <div class="formula-block"><p class="formula-name"><strong>Flow reaching a node (Goh et al. 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[f_{st}(s)=1,\qquad f_{st}(w)=\sum_{u:\,w\in\mathrm{succ}_t(u)}\frac{f_{st}(u)}{|\mathrm{succ}_t(u)|}\]</div><p class="formula-where">A unit of flow is sent from \(s\) to \(t\); at every node it is split equally among the next nodes on shortest paths to \(t\).</p></div>
 
@@ -38,7 +38,9 @@ Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjac
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+- [goh2001universal](../../references.html#goh2001universal) Goh, K.I.; Kahng, B.; Kim, D. (2001) Universal Behavior of Load Distribution in Scale-Free Networks. *Physical Review Letters*, 87(27), 278701. doi:10.1103/PhysRevLett.87.278701
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+- [newman2001scientific](../../references.html#newman2001scientific) Newman, M.E.J. (2001) Scientific Collaboration Networks. II. Shortest Paths, Weighted Networks, and Centrality. *Physical Review E*, 64(1), 016132. doi:10.1103/PhysRevE.64.016132
 
 ## Edge load {#cx_edge_load}
 
@@ -46,11 +48,19 @@ Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjac
 
 Measure id: `cx_edge_load`. Original family: Centrality.
 
-**Definition.** Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.
+**Definition.** Load carried by every edge when each node sends one unit to every other node along shortest paths and the units split equally at every branching.
+
+<p><strong>What is computed.</strong> The edge load above for every edge, optionally with the paths limited to a cutoff length: \(\ell(u,w)\) and \(\ell(w,u)\) of a digraph, their sum for an undirected edge. NetworkX's edge load is another quantity and is held as its reading.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-cx_edge_load-networkx">details</a></td><td><code>edge_load_centrality</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-cx_edge_load-networkx">details</a></td><td><code>edge_load_centrality</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cx_edge_load</code>, <code>cx_edge_load_cutoff</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -66,7 +76,7 @@ Measure id: `cx_edge_load`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_edge_load</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_edge_load.csv">karate</a></td></tr><tr><td><code>cx_edge_load_cutoff</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_edge_load_cutoff.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+**References:** [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

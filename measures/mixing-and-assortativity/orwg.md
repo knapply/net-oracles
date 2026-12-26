@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-Odds ratio of within-group ties. Entries grouped here: Odds ratio of within-group ties (ORWG).
+
 
 *Definition not yet written.* Documented only (odds ratio of within-group ties (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available.
 
@@ -22,11 +22,11 @@ Odds ratio of within-group ties. Entries grouped here: Odds ratio of within-grou
 
 Measure id: `seg_orwg`. Original family: Mixing and assortativity.
 
-**Definition.** Odds ratio of within-group ties (ORWG).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netseg.html">netseg</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: netseg was never run here; only its documentation was read. <a href="#why-seg_orwg-netseg">details</a></td><td><code>orwg</code></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netseg.html">netseg</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: netseg was never run here; only its documentation was read. <a href="#why-seg_orwg-netseg">details</a></td><td><code>orwg</code></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
