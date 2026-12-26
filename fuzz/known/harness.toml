@@ -395,3 +395,24 @@ when = ["undirected"]
 within = {abs = 1.0}
 cause = ["iterate_at_a_rounded_stop", "other_is_perron_loops_twice"]
 what = "NetworKit stops its iteration when two successive lengths differ by at most 1e-9 (F064), and with weights up to 910,836 a length is known to 1e-9 only, so the step at which it stops is one of rounding: on 9 nodes NetworKit returns the iterate of step 188,848 (0.0317302 at node 2, to 1.2e-12), the reading that of step 197,822 (0.0317463 to 0.0320135 by the order of the sum), the eigenvector has 0.0319981"
+
+# Found by a round of seed 20270118111 (m002_cycle); fuzz.md, H23.
+[[key]]
+entry = "dm_center_reachable_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H23"
+against = ["definition", "graphtool"]
+within = {labels = true}
+cause = "least_within_rounding"
+what = "Eccentricities so close that a sum of lengths in double precision cannot part them: our script for python-igraph takes two within 2 n units of rounding for one, since the same route added from its two ends can differ by that, and so lists a node beside the right one. On a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the two largest are 5192148.886156339 (node 87) and 1.2e-8 less (node 34), 2.2e-15 of it, in fractions: the definition gives node 87, python-igraph's side both"
+
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H23"
+against = ["definition", "graphtool"]
+within = {labels = true}
+cause = "largest_within_rounding"
+what = "Eccentricities so close that a sum of lengths in double precision cannot part them: our script for python-igraph takes two within 2 n units of rounding for one, since the same route added from its two ends can differ by that, and so lists a node beside the right one. On a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the two largest are 5192148.886156339 (node 87) and 1.2e-8 less (node 34), 2.2e-15 of it, in fractions: the definition gives node 87, python-igraph's side both"

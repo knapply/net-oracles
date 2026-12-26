@@ -3609,6 +3609,37 @@ def largest_within_epsilon(c) -> bool:
     return _extreme_within_epsilon(c, False)
 
 
+def _extreme_within_rounding(c, least) -> bool:
+    """The nodes of least or largest eccentricity from igraph's distances, in double precision, two of them one
+    where the rounding of their sums can part them: 2 n u of the larger, as the manifest says of python-igraph's side. The other side gives the nodes of the exact extreme, in fractions. The tool gives those and at least one
+    more, and each is within what the two roundings and the allowance come to, (n - 1) u + (n - 1) u + 2 n u < 4 n u of
+    the larger; a node nearer than the allowance less the roundings, 2 u, is not left out."""
+    lists = []
+    for rows in (c.t, c.o):
+        x = c.flat(rows)
+        if not x or any(v != int(v) or not 0 <= v < c.n for v in x) or any(v >= w for v, w in zip(x, x[1:])):
+            return False
+        lists.append([int(v) for v in x])
+    far, u = _far(c, True), Fraction(1, 2 ** 53)
+    end = (min if least else max)(far)
+    off = [abs(x - end) / max(x, end) / u if x != end else Fraction(0) for x in far]
+    tool, other = lists
+    return (other == [v for v, x in enumerate(far) if x == end] and set(other) < set(tool)
+            and all(off[v] <= 4 * c.n for v in tool) and all(v in tool for v, x in enumerate(off) if x <= 2))
+
+
+@cause
+def least_within_rounding(c) -> bool:
+    """_extreme_within_rounding, the center."""
+    return _extreme_within_rounding(c, True)
+
+
+@cause
+def largest_within_rounding(c) -> bool:
+    """_extreme_within_rounding, the periphery."""
+    return _extreme_within_rounding(c, False)
+
+
 def infinite_length_tally(edges):
     """How far a betweenness that takes a tie of strength 0 for an infinitely long edge may lie from the right one: the
     largest value _infinite_lengths reaches over twelve orders of settling the nodes at infinite distance (four

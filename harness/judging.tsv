@@ -62,6 +62,7 @@ fuzz/causes.py	_eigenpairs_stated()	85416df12c8d
 fuzz/causes.py	_eliminated()	9adffac4feaf
 fuzz/causes.py	_even_pairs()	2cfa8a5575b9
 fuzz/causes.py	_extreme_within_epsilon()	a1874f5851ad
+fuzz/causes.py	_extreme_within_rounding()	a657692f4926
 fuzz/causes.py	_far()	e9b5be7a2df4
 fuzz/causes.py	_fewer_mappings()	b4acf9f28d84
 fuzz/causes.py	_first_step()	8cb2610d93f3
@@ -277,6 +278,7 @@ fuzz/causes.py	katz_eliminated_080()	080a15e98437
 fuzz/causes.py	kemeny_grounded_digits()	9b3b9ef6cb06
 fuzz/causes.py	largest_mean_within_slack()	c66cf731555d
 fuzz/causes.py	largest_within_epsilon()	1e0561312694
+fuzz/causes.py	largest_within_rounding()	4539d71bb043
 fuzz/causes.py	leading_eigenvalue_near_tie()	48b20bb7f0f6
 fuzz/causes.py	leading_eigenvalue_of_parts()	80b2447958c6
 fuzz/causes.py	leading_eigenvalue_of_parts_unit()	a7965860bec3
@@ -288,6 +290,7 @@ fuzz/causes.py	leading_vector_top()	ee65071be3eb
 fuzz/causes.py	least_mean_within_slack()	e4d3a56672c9
 fuzz/causes.py	least_sum_picks()	e076f2f13103
 fuzz/causes.py	least_within_epsilon()	fbb69d73ad6d
+fuzz/causes.py	least_within_rounding()	f67923151093
 fuzz/causes.py	lengths_tied()	b41c34dbefa5
 fuzz/causes.py	lengths_tied_edges()	6be76b1c1b04
 fuzz/causes.py	lengths_tied_edges_strength()	7de1969f9b23
