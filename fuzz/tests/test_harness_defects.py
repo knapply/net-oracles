@@ -1536,7 +1536,7 @@ class NearlyTheFarthestNode(unittest.TestCase):
         self.assertEqual(ends([(0, 1), (1, 2)], [1.0, 3e-13], 3), ([0, 2], [0, 2]))
         self.assertEqual(ends([(0, 1), (1, 2)], [1e-6, 1e-13], 3), ([0, 2], [0, 2]))
         path = [(i, i + 1) for i in range(99)]
-        lengths = [0.1 * (1 + i % 7) for i in range(99)]
+        lengths = [1.0 / (1 + i) for i in range(99)]
         self.assertNotEqual(*(functools.reduce(float.__add__, x) for x in (lengths, lengths[::-1])))     # one route, two sums
         self.assertEqual(ends(path, lengths, 100), ([0, 99], [0, 99]))
 
