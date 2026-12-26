@@ -1294,6 +1294,18 @@ class Cause(unittest.TestCase):
         for d, nx in ((right, [NAN] * 3), (right, [0.0, NAN, 0.0]), ([0.5, *right[1:]], [NAN, NAN, 0.0])):
             self.assertEqual(self.case(name, {"definition": d, "networkx": nx}), "unknown", (d, nx))
 
+    def test_the_lost_edge_of_a_long_tree_is_known_without_a_third_tool(self):
+        """A star of ten and a path of nine more, the edge 0-2 of weight 0: two exponentials subtracted are 2e-9 off there."""
+        ties = [(0, i) for i in range(1, 11)] + [(i, i + 1) for i in range(10, 19)]
+        edges = [(a, b, float((a, b) != (0, 2))) for a, b in ties]
+        right = causes._communicability_betweenness(causes.Case(20, edges, False, [], []))
+        self.assertGreater(max(abs(x - y) for x, y in zip(right, causes._communicability(20, ties))), 1e-9)
+        lost = [NAN] * 2 + [causes._communicability(20, [e for e in ties if e != (0, 2)])[2]] + [NAN] * 17
+        for d, nx, want in ((right, lost, "known"), ([right[0] + 1e-8, *right[1:]], lost, "unknown"), (right, [NAN] * 20, "unknown"),
+                            (right, [0.5, *lost[1:]], "unknown")):
+            got = committed("cx_cbc", {"definition": d, "networkx": nx}, edges, 20, tags=["zero_weights", "weighted"])
+            self.assertEqual(set(got.values()), {want})
+
     def test_a_subset_with_no_number_is_known_as_an_infinity_too(self):
         edges = [(0, 2, 1.0), (4, 2, 1.0), (4, 6, 1.0)]        # out-degrees 1, 2, 2 and in-degrees 2, 2, 1
         # every arc between even nodes ends at node 0; the arc 8 -> 1 gives node 8 another out-degree

@@ -418,7 +418,7 @@ fuzz/causes.py	zero_tie_no_return()	829441e294ac
 fuzz/causes.py	zero_tie_reach_rows()	5901f20643d1
 fuzz/causes.py	zero_ties_in_constraint()	375b633d5850
 fuzz/causes.py	zero_ties_in_effective_size()	e60f7755049d
-fuzz/causes.py	zero_ties_not_communicating()	d43893425d57
+fuzz/causes.py	zero_ties_not_communicating()	75758e3c4449
 fuzz/compare.py	BETWEEN_COMPONENTS	cf47f92c4e1c
 fuzz/compare.py	BOUNDS	e6cc1a2fe5b3
 fuzz/compare.py	CONDITIONED	7b2174eab67a

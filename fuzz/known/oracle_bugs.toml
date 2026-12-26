@@ -81,7 +81,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O6"
 when = ["zero_weights"]
-alone = ["centiserve", "graphtool"]
 within = {abs = 0.67, nonfinite = "tool"}
 cause = "zero_ties_not_communicating"
 what = "The script passes the weighted graph; NetworkX builds the matrix from the weights and keeps the nonzero entries, so a zero-weight edge disappears, and where that parts two nodes it returns nan, 0/0, for every other node"

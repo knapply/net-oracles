@@ -2354,6 +2354,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The cause holds the definition to the walks counted term by term, not to a difference of two exponentials that is itself 2e-9 off on a tree of 20 nodes, and so accepts the right definition there; a definition 1e-8 off is still refused, and no third tool is needed to bear the key out (test_the_lost_edge_of_a_long_tree_is_known_without_a_third_tool)."
+items = [
+  "fuzz/causes.py: zero_ties_not_communicating(): does d43893425d57 -> 75758e3c4449",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

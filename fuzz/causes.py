@@ -3148,20 +3148,22 @@ def _communicability(n, edges):
     return out
 
 
-@cause
+@both
 def zero_ties_not_communicating(c) -> bool:
     """Communicability betweenness: the tool's is that of the network without its edges (loops too) of weight 0,
-    the other side's that of all of them. Where the lost edges part two nodes, the tool divides 0 by
+    the other side's that of all of them, worked out without subtracting two exponentials where the walks can be counted
+    (_communicability_betweenness): on a tree of 99 nodes the subtraction is 1.6e-9 off. Where the lost edges part two nodes, the tool divides 0 by
     0 for them: nan at every node but the two themselves."""
     left = [e[:2] for e in c.edges if e[2] != 0]
     if len(left) == len(c.edges) or len(c.t) != c.n or len(c.o) != c.n:
         return False
     apart = [set(range(c.n)) - {v} - set(r) for v, r in enumerate(Case(c.n, [(*e, 1) for e in left], False, [], []).reach(left))]
+    right = _communicability_betweenness(c) or _communicability(c.n, [e[:2] for e in c.edges])
     # nan at r: two nodes other than r that no walk joins
     lost = [any(p != r and apart[p] - {r} for p in range(c.n)) for r in range(c.n)]
     return all(x != x if gone else abs(x - y) <= 1e-9
                for x, y, gone in zip(c.flat(c.t), _communicability(c.n, left), lost)) and \
-        all(abs(x - y) <= 1e-9 for x, y in zip(c.flat(c.o), _communicability(c.n, [e[:2] for e in c.edges])))
+        all(abs(x - y) <= 1e-9 for x, y in zip(c.flat(c.o), right))
 
 
 @per_graph

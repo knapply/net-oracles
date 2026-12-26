@@ -12,7 +12,8 @@ not_runnable_cases = 3
 # definition is there to be asked
 # 18 to 17: H4 of centralization_eigenvector went for a bound computed from the network
 # 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
-alone_keys = 12
+# 12 to 11: O6 of cx_cbc works out the right value of the other side
+alone_keys = 11
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
