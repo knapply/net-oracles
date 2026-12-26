@@ -110,7 +110,7 @@ MUTATIONS = [
      '        if False:\n            return False, f"index {i}: {a!r}, pinned {p!r}"', ("VPU", "VD2"),
      "a pinned value that moved"),
     ("no-variation-rule", "verify.py",
-     "        if why:\n            return Outcome.mismatch_value, why\n    return out", "    return out", ("JCV", "JCE"),
+     "        if why:\n            return Outcome.mismatch_value, why\n    room = ", "    room = ", ("JCV", "JCE"),
      "the verify lane applies the rule to every matched row"),
     # ---- a waived row, and what a gate may lean on (runner/declared.py, runner/verify.py)
     ("whole-factor", "declared.py",
