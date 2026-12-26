@@ -101,12 +101,12 @@ def check(eq: Equals, values) -> tuple[bool, str]:
 _CACHE: dict = {}
 
 
-def read(fixture_dir) -> tuple[int, list, bool]:
-    """(nodes, edges, directed) of a fixture directory (meta.json, edges.csv)."""
+def read(fixture_dir, weights: bool = False) -> tuple[int, list, bool]:
+    """(nodes, edges, directed) of a fixture directory (meta.json, edges.csv); with `weights` those in place of the edges."""
     from runner import hits_spectrum
     with open(os.path.join(fixture_dir, "meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
-    return int(meta["n"]), hits_spectrum.read_edges_csv(os.path.join(fixture_dir, "edges.csv"))[0], bool(meta["directed"])
+    return int(meta["n"]), hits_spectrum.read_edges_csv(os.path.join(fixture_dir, "edges.csv"))[int(weights)], bool(meta["directed"])
 
 
 def not_unique(params: dict, fixture_dir) -> Equals | None:

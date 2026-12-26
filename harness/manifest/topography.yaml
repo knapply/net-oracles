@@ -951,6 +951,7 @@ harmonic_weighted:
 
 eigenvector:
   params: {fn: eigenvector, mode: in, scale: max, loops: twice}
+  uniqueness: eigenvector
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenvector
@@ -1066,6 +1067,7 @@ eigenvector:
 
 eigenvector_networkx:
   params: {fn: eigenvector, mode: in, scale: unit, loops: once}
+  uniqueness: eigenvector
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenvector
@@ -1156,6 +1158,7 @@ eigenvector_networkx:
       undefined_reason: The vector is not unique (see the definition and the note).
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
+  uniqueness: eigenvector
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenvector
@@ -1261,7 +1264,7 @@ eigenvector_weighted:
 
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
-  uniqueness: eigenvector      # a leading eigenvalue that is repeated (negative weights, or tied components): any vector of its space
+  uniqueness: eigenvector
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenvector
@@ -1371,6 +1374,7 @@ eigenvector_weighted_networkx:
 
 eigenvector_undirected:
   params: {fn: eigenvector, mode: all, scale: max, loops: twice}
+  uniqueness: eigenvector
   # as for eigenvector: the matrix is symmetric here too (A + A')
   conditioned: eigenvector
   applies_to: directed
@@ -1424,6 +1428,7 @@ eigenvector_undirected:
         network, but for the undirected reading taken here an arbitrary unit vector (Defect F406).
 eigenvector_sna:
   params: {fn: eigenvector, mode: out, scale: unit, loops: ignore, simple: true}
+  uniqueness: eigenvector
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
@@ -1471,6 +1476,7 @@ eigenvector_sna:
 
 eigenvector_ucinet:
   params: {fn: eigenvector, mode: all, scale: unit, loops: ignore, symmetrize: true}
+  uniqueness: eigenvector
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:

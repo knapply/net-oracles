@@ -1213,9 +1213,11 @@ def compare_bytes(old: bytes, new: bytes, path: str, read=None) -> str:
         if _same(a, b, tol, exact_int=not sampled(path)):
             return "within tolerance"
     if subspace_rule(path) is not None:
-        if not subspace_holds(new, path, read and (lambda p: read("new", p))):
-            return "differs"
-        return "subspace" if subspace_holds(old, path, read and (lambda p: read("old", p))) else MENDED
+        before = subspace_holds(old, path, read and (lambda p: read("old", p)))
+        if subspace_holds(new, path, read and (lambda p: read("new", p))):
+            return "subspace" if before else MENDED
+        if before or entries()[parse_path(path)[2]]["uniqueness"] != "eigenvector":
+            return "differs"                 # a tool's own vector off the space, declared, may be another in each run
     return "documented input" if documented_input(path) else "differs"
 
 
@@ -1229,7 +1231,7 @@ def subspace_rule(path: str):
         return None
     oracle, fixture, key = where
     e = entries().get(key) or {}
-    if not e.get("uniqueness"):
+    if e.get("uniqueness") in (None, "eigenpairs"):      # the references write NA for a vector that is not unique
         return None
     d = next((HARNESS / sub / fixture for sub in ("fixtures", "fixtures-extra")
               if (HARNESS / sub / fixture / "meta.json").exists()), None)

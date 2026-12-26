@@ -47,6 +47,7 @@
 eig_laplacian_smallest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
@@ -68,6 +69,7 @@ eig_laplacian_smallest:
 eig_laplacian_smallest_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
@@ -89,6 +91,7 @@ eig_laplacian_smallest_lanczos:
 eig_laplacian_weighted:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, weighted: true, count: 3, end: smallest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -111,6 +114,7 @@ eig_laplacian_weighted:
 eig_adjacency_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
@@ -128,6 +132,7 @@ eig_adjacency_largest:
 eig_adjacency_largest_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
@@ -146,6 +151,7 @@ eig_adjacency_largest_lanczos:
 eig_adjacency_smallest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 2, end: smallest, method: auto}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
@@ -163,6 +169,7 @@ eig_adjacency_smallest:
 eig_normalized_laplacian:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
@@ -174,6 +181,7 @@ eig_normalized_laplacian:
 eig_normalized_laplacian_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
@@ -185,6 +193,7 @@ eig_normalized_laplacian_lanczos:
 eig_normalized_embedding:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense, skip: 1}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
@@ -204,6 +213,7 @@ eig_normalized_embedding:
 eig_signless_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: signless_laplacian, count: 2, end: largest, method: auto}
+  uniqueness: eigenpairs
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenpairs
@@ -218,6 +228,7 @@ eig_signless_largest:
 eig_modularity_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
@@ -231,6 +242,7 @@ eig_modularity_largest:
 eig_modularity_largest_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:

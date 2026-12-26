@@ -166,7 +166,8 @@ with a partition (or the modularity of one) that those nodes allow, and with no
 other. On one with `uniqueness: girvan_newman` (runner/equal_divisions.py) a side
 passes with any partition of the run that has exactly the highest modularity.
 On one with `uniqueness: eigenvector` (runner/eigen_space.py) a side passes with any
-vector of the eigenspace of a leading eigenvalue that is repeated.
+vector of the space of the leading eigenvalue; with `uniqueness: eigenpairs` a vector
+of a repeated eigenvalue's space counts as the NA that the references write for it.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -196,7 +197,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
 import causes as cmod  # noqa: E402
 from harness.common import all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import declared as dmod, hits_spectrum, not_unique  # noqa: E402
+from runner import declared as dmod, eigen_space, hits_spectrum, not_unique  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -904,6 +905,8 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         sub = None
         if spec.get("uniqueness"):
             sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
+            if sub is not None and spec["uniqueness"] == "eigenpairs":
+                st, sub = pairs_written(spec, st, sub), None
         other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
         if (g, entry) in asked:
             out.states[(g, entry)] = dict(st)
@@ -1086,12 +1089,12 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
     declares `uniqueness`. The divisions of `leading_eigen` cost an eigensolve each and those of
     `girvan_newman` a run: they are asked for only where two sides differ as the entry compares them."""
     prm = spec.get("params") or {}
-    if spec["uniqueness"] in ("leading_eigen", "eigenvector", "girvan_newman"):
+    if spec["uniqueness"] in ("leading_eigen", "eigenvector", "eigenpairs", "girvan_newman"):
         have = sorted(o for o, s in st.items() if isinstance(s, list))
         if all(pair_outcome(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, st[a], st[b], graph, tags,
                             a, b)[0] == "agree" for i, a in enumerate(have) for b in have[i + 1:]):
             return None
-        kind = ("uniqueness", spec["uniqueness"], bool(prm.get("weighted")), prm.get("output"))
+        kind = ("uniqueness", spec["uniqueness"], json.dumps(prm, sort_keys=True))
     else:
         kind = ("uniqueness", spec["uniqueness"], prm.get("loops", "twice"))
     if kind not in cache:
@@ -1099,6 +1102,19 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
         cache[kind] = timed(f"uniqueness {spec['uniqueness']}", subspace_of, spec, meta["n"], [(a, b) for a, b, _w in rows], meta["directed"],
                                   weights=[w for _a, _b, w in rows])
     return cache[kind]
+
+
+def pairs_written(spec, st: dict, slots) -> dict:
+    """The sides' values with NA, as the definition writes it, for each vector that lies in the space of an eigenvalue
+    proved to be repeated (runner/eigen_space.py `written`); the pairs are then compared as any others."""
+    out = {}
+    for o, v in st.items():
+        out[o] = v
+        if isinstance(v, list):
+            got, proved, _why = eigen_space.written(slots, v, *tolerance(spec, spec["oracles"][o] or {}))
+            if proved:
+                out[o] = got
+    return out
 
 
 def own_free(gpath: Path, meta: dict, spec: dict, cache: dict, sub):

@@ -572,6 +572,7 @@ hierarchy_weighted:
 centralization_eigenvector:
   non_numbers: [nan]
   params: {fn: centralization_eigenvector, normalized: true}
+  uniqueness: eigenvector
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:

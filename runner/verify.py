@@ -135,6 +135,7 @@ from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import not_unique as numod  # noqa: E402
 from runner import equal_divisions as eqmod  # noqa: E402
 from runner import estimates as estmod  # noqa: E402
+from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
@@ -2088,8 +2089,8 @@ def settle(meta, ours, ref, tol, pin, reason):
     if decl == "subspace":
         return subspace_outcome(meta, ours)
     raw, detail = row_raw(meta, ours, ref, tol)
-    if decl is None and raw == Outcome.mismatch_value and meta.get("subspace"):
-        return beside(meta, ours, ref, raw, detail)
+    if decl is None and raw in (Outcome.mismatch_value, Outcome.mismatch_shape) and meta.get("subspace"):
+        return beside(meta, ours, ref, tol, raw, detail)
     if decl is None and raw != Outcome.match:
         return raw, detail, str(raw)
     if needs_pin(meta, ours, ref):
@@ -2220,16 +2221,37 @@ def subspace_outcome(meta, ours):
     return Outcome.mismatch_value, why + f" (not uniquely defined: {sp.summary()})", str(Outcome.mismatch_value)
 
 
-def beside(meta, ours, ref, raw, detail):
+def beside(meta, ours, ref, tol, raw, detail):
     """(outcome, detail, class) of a value that differs from a reference which is one of several valid answers
     (runner/not_unique.py BESIDE): right when it is another of them, undecided where they cannot be followed."""
     s = meta["subspace"]
-    if numod.find({"uniqueness": s["uniqueness"], "params": meta["params"]}, s["dir"]) is not None:
+    sp = numod.find({"uniqueness": s["uniqueness"], "params": meta["params"]}, s["dir"])
+    if s["uniqueness"] == espace.PAIRS:
+        return raw_or_vector(meta, ours, ref, tol, sp, raw, detail)
+    if raw != Outcome.mismatch_value:
+        return raw, detail, str(raw)
+    if sp is not None:
         return subspace_outcome(meta, ours)
     if eqmod.undecided(s["dir"], ours, ref):
         return Outcome.undecided, ("another partition of exactly the reference's modularity; the run is too long "
                                    "to follow here"), UNDECIDED
     return raw, detail, str(raw)
+
+
+def raw_or_vector(meta, ours, ref, tol, sp, raw, detail):
+    """beside, where the reference writes NA for the vector of a repeated eigenvalue (runner/eigen_space.py `written`):
+    the candidate's vectors that lie in the space of theirs count as that NA, and the rest is compared as ever."""
+    if sp is None:
+        return raw, detail, str(raw)
+    s = meta["subspace"]
+    got, proved, why = espace.written(sp, ours, s["rel"], s["abs"])
+    now, left = row_raw(meta, got, ref, tol) if got != ours else (raw, detail)
+    if now != Outcome.match:
+        return now, "; ".join(x for x in (left, why) if x), str(now)
+    if not proved:
+        return Outcome.undecided, ("a vector where the reference has none: its eigenvalue is computed as repeated, and "
+                                   "whether it is could not be proved here"), UNDECIDED
+    return Outcome.match, "not uniquely defined: " + numod.PASSED[s["uniqueness"]], SUBSPACE_CHECKED
 
 
 def value_class(meta, cls, ref=()):
