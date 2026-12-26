@@ -21119,14 +21119,15 @@
   "measure": "eigenvector",
   "tool": "igraph",
   "state": "checked-defect",
-  "reason": "igraph (R) gives a wrong result on some inputs. eigen_centrality gives 0 at every node of a weighted directed cycle (F104). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 65 comparisons with the reference value 63 agree and 2 differ.",
-  "short": "Wrong on some inputs: eigen_centrality gives 0 at every node of a weighted directed cycle (F104).",
+  "reason": "igraph (R) gives a wrong result on some inputs. eigen_centrality gives 0 at every node of a weighted directed cycle (F104); eigen_centrality of a directed network returns 0 at every node, or another vector from call to call, where the leading eigenvector is unique (F470). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 65 comparisons with the reference value 63 agree and 2 differ.",
+  "short": "Wrong on some inputs: eigen_centrality gives 0 at every node of a weighted directed cycle (F104); eigen_centrality of a directed network returns 0 at every node, or another vector from call to call, where the leading eigenvector is unique (F470).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
-  "observed": "F104: 0 at all seven nodes, without a warning.",
-  "expected": "F104: The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999. The weighted adjacency matrix of a directed cycle is irreducible, so this vector is unique; python-igraph 1.0.0 and a dense eigendecomposition give it.",
+  "observed": "F104: 0 at all seven nodes, without a warning. F470: On five nodes and seven arcs, strongly connected, 0 at every node in every call. On eight nodes and ten arcs the right vector in 10 of 400 calls, and in the others a vector with 0 at five nodes and 1 at a node whose score is 0.307, beside the value 0.5856, the real part of a complex eigenvalue. The error is as large as it can be: on the scale from 0 to 1, up to 1 at a node. No call gives a warning or an error, and the ARPACK information returned says that it converged (info 0, nconv 1).",
+  "expected": "F104: The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999. The weighted adjacency matrix of a directed cycle is irreducible, so this vector is unique; python-igraph 1.0.0 and a dense eigendecomposition give it. F470: The documentation: the scores \"correspond to the values of the principal eigenvector of the graph's adjacency matrix\", and the measure \"is meaningful only for (strongly) connected graphs\", which both are. Their largest eigenvalue, 1.3626 and 1.2521, is simple and the next in size is 11% and 6% below it, so the vector is unique and positive at every node: (0.6287, 1, 0.7339, 0.5386, 0.8567) on the five nodes, by a dense eigendecomposition.",
   "findings": [
-   "F104"
+   "F104",
+   "F470"
   ],
   "comparisons": {
    "agreeing": 63,
@@ -37459,14 +37460,15 @@
   "measure": "walktrap",
   "tool": "igraph",
   "state": "checked-defect",
-  "reason": "igraph (R) gives a wrong result on some inputs. Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 98 comparisons with the reference value 72 agree and 26 differ.",
-  "short": "Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010).",
+  "reason": "igraph (R) gives a wrong result on some inputs. Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010); Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees (F471). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 98 comparisons with the reference value 72 agree and 26 differ.",
+  "short": "Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010); Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees (F471).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
-  "observed": "F010: On the 6-node graph of the program it merges {1, 3} and then {4, 6}, with delta sigma 0.000362, although joining 6 to {1, 3} costs 0.000126. On Zachary's karate club the best level has modularity 0.353222, where the published rule gives 0.419790.",
-  "expected": "F010: merge the pair with the minimum delta sigma = |C1||C2|/(|C1|+|C2|) r^2 / n (Pons and Latapy 2006)",
+  "observed": "F010: On the 6-node graph of the program it merges {1, 3} and then {4, 6}, with delta sigma 0.000362, although joining 6 to {1, 3} costs 0.000126. On Zachary's karate club the best level has modularity 0.353222, where the published rule gives 0.419790. F471: On two nodes joined by an edge, each with a loop, cluster_walktrap writes the modularity -0.056 for the two nodes apart and 0.222 for both in one group, and returns the one group.",
+  "expected": "F010: merge the pair with the minimum delta sigma = |C1||C2|/(|C1|+|C2|) r^2 / n (Pons and Latapy 2006) F471: 0.1667 apart and 0 together, which is what igraph's own modularity() gives for the same groups: one group of all nodes has modularity 0 whatever the network is. The documentation calls `modularity` \"the vector of the modularity scores\" and the membership that of \"the split corresponding to the highest modularity value\", which here is the two nodes apart.",
   "findings": [
-   "F010"
+   "F010",
+   "F471"
   ],
   "comparisons": {
    "agreeing": 72,
