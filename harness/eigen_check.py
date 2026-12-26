@@ -185,3 +185,46 @@ def certify_position(m: np.ndarray, value: float, rank: int) -> None:
         raise RuntimeError(f"{above} eigenvalues above {value!r}: it is not number {rank} from the top")
     if below < rank:
         raise RuntimeError(f"{below} eigenvalues above {value!r} less {width:.3g}: it is not number {rank} from the top")
+
+
+# The leading eigenvector beyond double precision, for a definition that asks whether an element of it is zero.
+#
+# An eigensolver leaves about 1e-16 / gap in an element that is zero, and how much depends on the processor its kernels
+# are written for: 3e-13 or 1.2e-12 in the middle of a path of 427 nodes, on either side of a threshold of 1e-12.
+# `sharp_leading` corrects the vector until its residual, formed in whole numbers from the exact matrix, proves it: for
+# the vector y, a number t and r = M y - t y, the sine of the angle between y and the leading eigenvector is at most
+# |r| / (t - c) when every other eigenvalue lies below c < t (Davis and Kahan 1970).
+SHARP_BITS = 200                # after the binary point, some 60 decimal digits
+SHARP = 1e-20                   # the largest bound accepted
+
+
+def sharp_leading(exact, vals: np.ndarray, vecs: np.ndarray) -> np.ndarray:
+    """The eigenvector of the largest eigenvalue of the symmetric matrix `exact` (rows of fractions), its largest
+    element 1, each element right to 1e-19: from the eigenpairs `vals`, `vecs` of an eigensolver on the same matrix.
+    RuntimeError where that is not proved."""
+    from fractions import Fraction
+    n, one = len(exact), 1 << SHARP_BITS
+    m = np.empty((n, n), dtype=object)
+    for i, row in enumerate(exact):
+        m[i] = [x.numerator * one // x.denominator for x in row]                   # each off by less than one unit
+    floats = np.array([[float(x) for x in row] for row in exact])
+    # from the certified places of both; the last term is for the rounding of the elements to doubles
+    apart = float(vals[-1] - vals[-2]) - 2 * eigen_bound(floats, vals, vecs) - 2 * n * U * float(np.abs(floats).max())
+    if not apart > 0:
+        raise RuntimeError("the leading eigenvalue is not told from the next")
+    top = int(np.argmax(np.abs(vecs[:, -1])))
+    y = np.array([int(Fraction(float(x)) * one) for x in vecs[:, -1] / vecs[top, -1]], dtype=object)
+    for _ in range(12):
+        my = np.array([int(x) >> SHARP_BITS for x in m @ y], dtype=object)
+        t = int(my @ y) * one // int(y @ y)                                        # Rayleigh's quotient
+        r = np.array([int(a) - (t * int(b) >> SHARP_BITS) for a, b in zip(my, y)], dtype=object)
+        # rounding: of the elements of M and of the two products, less than 2 n + 2 units an element (|y| <= 1 or a little more)
+        length = (float(Fraction(int(r @ r), one * one)) ** 0.5 + n ** 0.5 * (2 * n + 2) / one) / float(Fraction(int(y @ y), one * one)) ** 0.5
+        # t lies above every other eigenvalue by `apart` less its own distance from the leading one, which `length` bounds
+        if length < apart / 4 and 2 * length / apart * n ** 0.5 <= SHARP:
+            return np.array([float(Fraction(int(x), int(y[top]))) for x in y])
+        size = max(abs(int(x)) for x in r) or 1
+        step = vecs[:, :-1].T @ np.array([float(Fraction(int(x), size)) for x in r])
+        step = vecs[:, :-1] @ (step / (vals[-1] - vals[:-1]))
+        y += np.array([int(Fraction(float(x)) * size) for x in step], dtype=object)
+    raise RuntimeError(f"the leading eigenvector of a {n} x {n} matrix is not proved to {SHARP:g}")
