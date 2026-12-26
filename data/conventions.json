@@ -15889,16 +15889,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "max(modularity(cluster_edge_betweenness(simplify(g), weights = NULL)))",
-  "outcome": "differs",
-  "differs_when": [
-   "symmetric_nodes"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "ties"
   ],
-  "note": "Edges of exactly equal betweenness (symmetric positions) are removed in a different order, igraph by its own rule, the reference by edge index, so the dendrograms and their best levels can differ.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -15912,21 +15910,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "max of nx.community.modularity over nx.community.girvan_newman(simple graph)",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX removes the first tied edge in its own order, one of the choices the definition's reason describes, within the same distance. On activsg200, which the definition does not reach, igraph's division ends at modularity 0.7817 or 0.7821 as its nodes are numbered. No closer form: see the definition's reason.",
+  "note": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "path10",
-   "twomode_weighted",
-   "real_small_activsg200"
-  ],
   "no_value_on_inputs": [
    "real_small_senate_month"
   ]
@@ -23193,6 +23186,8 @@
    "real_small_go_slim",
    "real_small_osm_village",
    "real_small_senate_month",
+   "real_mid_activsg10k",
+   "real_mid_copenhagen",
    "real_mid_fem_mesh2d",
    "real_mid_minnesota",
    "real_mid_us_counties"
@@ -23229,7 +23224,9 @@
    "uniform_weights",
    "weighted_und",
    "mid_plc_und_real_3000",
-   "real_mid_clics3"
+   "real_mid_activsg2000",
+   "real_mid_clics3",
+   "real_mid_osm_town"
   ]
  },
  {
@@ -23354,7 +23351,10 @@
    "real_small_senate_month",
    "real_small_state_migration",
    "mid_dense_und_1000",
-   "real_mid_hemibrain_mb"
+   "real_mid_biogrid_pombe",
+   "real_mid_copenhagen",
+   "real_mid_hemibrain_mb",
+   "real_mid_openflights_routes"
   ]
  },
  {
@@ -23383,7 +23383,8 @@
    "real_small_state_migration",
    "mid_gnm_und_int_2500",
    "real_mid_clics3",
-   "real_mid_hemibrain_mb"
+   "real_mid_hemibrain_mb",
+   "real_mid_osm_town"
   ]
  },
  {

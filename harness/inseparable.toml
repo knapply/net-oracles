@@ -36,6 +36,10 @@ open_pairs = 67
 # ------------------------------------------------------------------ one matrix, distance or path
 
 [[equal]]
+entries = ["cx_cfb", "cx_cfb_approx_exact"]
+reason = "One quantity: the second is the exact measure that a sampled approximation is held to within its epsilon; only the bound its tool is judged by differs."
+
+[[equal]]
 entries = ["distances", "paths_sssp_unweighted"]
 reason = "The shortest distance between every two nodes, from two searches."
 
