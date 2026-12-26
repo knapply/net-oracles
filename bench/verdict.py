@@ -10,8 +10,9 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
 `repeats` calls; the checks are made on requests, so a batch of short calls is held to them too.
 - clock: the subject's own time of a request may not exceed the runner's wall time of it
   (`clock-fast`), and may not leave out more than CLOCK_ABS seconds and more than CLOCK_REL of it
-  (`time-outside-clock`, on the median over the samples), unless the subject declares what its clock
-  leaves out. With requests of at least 50 ms (rounds.py BATCH_S) a subject that passes has shaved at
+  (`time-outside-clock`, on the median over the samples), whatever the subject says of it. Only an adapter that starts
+  another program for each request (measures.yaml `kernel_programs`; never a candidate) is timed by that program's clock,
+  and one more call in a request may not cost the runner more than that clock says (`clock-short`). With requests of at least 50 ms (rounds.py BATCH_S) a subject that passes has shaved at
   most about 6% off its time, less than the band.
   A subject that declares a coarse clock (`clock_resolution`, seconds) is not compared on calls
   shorter than RESOLUTION_FACTOR steps of it (`clock-resolution`).
@@ -41,6 +42,12 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   are missing). The requests are alike, so a subject cannot tell a call that counts from one that is checked.
   Of a batch only the last answer is seen: a call alone, timed after the rounds, may not take much longer than a
   call of the batch (`batch-short`).
+- kept answers: after the rounds every subject loads the same graph under other node names and is timed on one call at once
+  (rounds.py unseen_calls). An answer to another graph is `unequal-work (on the same graph under other names: ...)`; a call that takes far
+  longer than one on the graph it had is `kept-answer`; a cell where it could not be asked is `unseen-unchecked`. `faster` and
+  `slower` must hold between these calls too, or the ratio is `unresolved`. Handing over a digest may not take
+  the time of the work (`late-work`), and no process may leave the group whose memory is read (`left-group`). The limits, what
+  they were chosen from and what no rule here can see: bench/PROTOCOL.md, "An answer has to be worked out".
 - cores: what counts is the cores a subject used, measured (its CPU time over the wall time of its timed
   requests), not the threads it declares. In mode `one` a subject has used one only where its process was held to
   one CPU (`not-pinned` otherwise). In mode `all` a ratio is given only between tools that each used more than one
@@ -102,6 +109,13 @@ MEMORY_RESOLVES = 1.0   # MB: what earlier measures may leave resident (rounds.p
 SINGLE_ANY = 10
 SINGLE_FACTOR = 3.5
 SINGLE_ABS = 5e-4
+# The first call on a graph the subject had not seen against a call alone on the one it had (`kept-answer`): see
+# bench/PROTOCOL.md, "An answer has to be worked out", for the measurements behind these.
+KEPT_FACTOR, KEPT_ABS = 4, 3e-3         # longer by more than 4 times its call and 3 ms
+KEPT_ANY, KEPT_ANY_ABS = 20, 1e-3       # or by more than 20 times its call, and 1 ms
+MARGINAL = 1.15         # what one more call may cost by the runner's clock, in times what the program's own clock says
+FETCH_ABS, FETCH_NODE = 5e-3, 4e-6      # seconds, and seconds per node, that the digest of an answer may take to hand over
+LATER_FACTOR, LATER_MB = 2, 16  # what the timed calls may take beyond the measured one before its memory is no figure
 LOAD_LIMIT = 0.25       # cores of foreign CPU time per second of timed wall time (rounds.py LOAD_LIMIT)
 REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
 MODE_LABEL = {"one": "one thread", "all": "all cores"}
@@ -204,10 +218,19 @@ def ran_on(cell):
     return None if used is None else "several" if used > MORE_THAN_ONE else "one"
 
 
+def memory_hidden(cell):
+    """Whether the timed calls took much more memory than the one call it was measured on (`rounds_mb`, `call_mb`)."""
+    m = cell.get("memory") or {}
+    return m.get("rounds_mb") is not None and m.get("call_mb") is not None and m["rounds_mb"] > LATER_FACTOR * m["call_mb"] + LATER_MB
+
+
 def memory_of(cell):
     """The memory part of an ok cell, or {} where it is no figure for the tool: the memory before the graph
     was read after every call had been made on a small graph (`primed`: imports, compiled code and thread pools are then in
-    no figure, for every tool alike), and the process that ran the kernel seen by the sampler (`kernel_seen`)."""
+    no figure, for every tool alike), the process that ran the kernel seen by the sampler (`kernel_seen`), and the timed
+    calls no hungrier than the measured one (memory_hidden)."""
+    if memory_hidden(cell):
+        return {}
     m = cell.get("memory") or {}
     return m if cell["status"] == "ok" and m.get("primed") and m.get("kernel_seen") and m.get("above_preload_mb") is not None else {}
 
@@ -219,7 +242,63 @@ def first_call(cell):
     return f.get("seconds") if cell["status"] == "ok" and f.get("fresh") else None
 
 
-def timing_flags(cell, job=None):
+def registered(cell, meas, key):
+    """Whether measures.yaml names the cell's adapter under `key`. A candidate is never in a register, whatever it calls
+    itself: what a subject says of itself lifts no rule."""
+    return cell["subject"]["role"] != "candidate" and cell["subject"]["adapter"] in ((meas or {}).get(key) or ())
+
+
+def unseen_times(cell, program=False):
+    """(seconds of the first call on a graph the subject had not seen, seconds of a call alone on the one it had), or
+    None: the shortest of the renamed copies (rounds.py unseen_calls) and, beside it, the call alone after the rounds
+    where the timed ones were batches (never under a call of a batch: less the cost of an empty request it can read 0). By the runner's clock; for another program's kernel by its own, as its samples."""
+    first = [x["seconds" if program else "outer"] for x in cell.get("unseen") or [] if "outer" in x]
+    if not first or not cell.get("outer"):
+        return None
+    again = median(cell["samples"]) if program else max(cell.get("single") or 0.0, min(cell["outer"]))
+    return min(first), again
+
+
+def remembered(cell):
+    """Whether a cell from before the runner asked for unseen graphs is known to time a kept answer: the components of a connected
+    graph by igraph for Python. In the records its first call took 19 to 36 ms on 65,536 nodes and its timed ones 1.5 to
+    2.9 ms, on every connected graph and on no other; the R package of that run (1.6.0) shows nothing of it."""
+    return cell["entry"] == "components" and cell["subject"]["adapter"] == "pyigraph" and not cell.get("lone_node") \
+        and (cell.get("digest") or {}).get("components") == 1
+
+
+def unseen_flags(cell, meas):
+    """The flags of an ok cell from its calls on renamed copies of the graph (see the module text)."""
+    if "unseen" not in cell:
+        if remembered(cell):
+            return ["kept-answer (this version keeps with a connected graph that it is connected, and does not search it again)"]
+        return ["unseen-unchecked (never asked about a graph it had not seen)"] if cell["subject"]["role"] == "candidate" else []
+    out = []
+    failed = next((x["note"] for x in cell["unseen"] if "note" in x), None if cell["unseen"] else "not asked")
+    if failed:
+        out.append(f"unseen-unchecked ({failed})")
+    known = reference_flag(cell, meas) if (meas["measures"].get(cell["entry"], {}).get("work") or {}).get("reference") else ""
+    for x in cell["unseen"] if known is None else []:
+        if "note" in x:
+            continue
+        ref = {f: d | (x.get("reference") or {}).get(f, {}) for f, d in (cell.get("reference") or {}).items() if d}
+        at = {k: v for k, v in cell["digest"].items() if k == "at_sources"}
+        f = reference_flag(cell | {"digest": at | x["digest"], "reference": ref}, meas)
+        if f and not f.startswith("work-unproven (the right answer is 0"):
+            kind, _, why = f.partition(" (")
+            out.append(f"{kind} (on the same graph under other names: {why}")
+            break
+    got = unseen_times(cell, registered(cell, meas, "kernel_programs"))
+    if got:
+        first, again = got
+        # a registered backend converts the graph on its first call: no longer than the tool took to load it
+        more = first - again - (min(x["load"] for x in cell["unseen"] if "outer" in x) if registered(cell, meas, "conversion") else 0)
+        if more > KEPT_ABS + KEPT_FACTOR * again or (more > KEPT_ANY_ABS and more > KEPT_ANY * again):
+            out.append(f"kept-answer (the first call on a graph it had not seen takes {first:.3g} s, a call on the one it had {again:.3g} s)")
+    return out
+
+
+def timing_flags(cell, job=None, meas=None):
     """The timing-truth and load flags of one ok cell (see the module text)."""
     if cell["entry"] == "load":
         return []  # one load per session start: its wall time includes reading the file, by design
@@ -238,8 +317,15 @@ def timing_flags(cell, job=None):
         if any(i > x * 1.02 + 0.002 + step for i, x in pairs):
             flags.append("clock-fast")
         gap = statistics.median([x - i for i, x in pairs])
-        if gap > max(CLOCK_ABS, CLOCK_REL * statistics.median([x for _, x in pairs])) and not cell["subject"].get("outside_clock"):
+        program = registered(cell, meas, "kernel_programs")
+        if gap > max(CLOCK_ABS, CLOCK_REL * statistics.median([x for _, x in pairs])) and not program:
             flags.append("time-outside-clock")
+        if program and not coarse and "unseen" in cell:  # its own clock is taken, and held to the runner's
+            more, own = cell.get("marginal"), cell.get("marginal_own", statistics.median(s))
+            if more is None:
+                flags.append("clock-short (its own clock was not checked)")
+            elif more > MARGINAL * own + float(res or 0):
+                flags.append(f"clock-short (one more call takes {more:.3g} s of the runner's time and {own:.3g} s of its own)")
     if coarse:
         flags.append(f"clock-resolution (its clock counts in steps of {float(res):.3g} s)")
     th = cell.get("threads") or 1
@@ -259,6 +345,10 @@ def timing_flags(cell, job=None):
     alone, each = cell.get("single"), median(o) if o else None
     if alone is not None and (alone > SINGLE_ANY * each or (alone > SINGLE_FACTOR * each and alone - each > SINGLE_ABS)):
         flags.append(f"batch-short (a call alone takes {alone / each:.3g} times a call of the batch)")
+    if cell.get("left_group"):
+        flags.append(f"left-group ({cell['left_group']} of its processes left its process group: their memory is in no figure)")
+    if cell.get("fetch") is not None and not registered(cell, meas, "kernel_programs") and cell["fetch"] > FETCH_ABS + FETCH_NODE * cell["graph"]["n"]:
+        flags.append(f"late-work (handing over the digest of an answer takes {cell['fetch']:.3g} s, outside the clock)")
     busy = foreign_cores(cell)
     if busy is not None and busy > float(job.get("load_limit") or LOAD_LIMIT):
         flags.append(f"busy-machine ({busy:.2f} cores of other work)")
@@ -328,6 +418,7 @@ def reference_sources(cells, meas, second=None):
     to: "agrees", "differs" or "" (too large a graph), and the tools whose every answer is the reference's."""
     second = definitions() if second is None else second
     at = {}
+    lone = {(c["graph"].get("sha256"), c["entry"]): c["graph"]["n"] for c in cells if c.get("lone_node")}
     for c in cells:
         work = (meas["measures"].get(c["entry"]) or {}).get("work") or {}
         if c["status"] != "ok" or not work.get("reference"):
@@ -345,6 +436,9 @@ def reference_sources(cells, meas, second=None):
     out = []
     for (g, e, of), (ref, sha, yes, no) in sorted(at.items()):
         d = (second.get(sha) or {}).get(e, {}).get(of)
+        if d is not None and (sha, e) in lone:
+            from reference import with_lone_node
+            d = with_lone_node({of: d}, lone[sha, e])[of]
         pairs = [(x if isinstance(x, list) else [x], y if isinstance(y, list) else [y], (ref.get("atol") or {}).get(k, 0)) for k, x in (d or {}).items() for y in [ref.get(k)]]
         same = all(len(x) == len(y) and all(within(a, b, ref["rtol"], t) for a, b in zip(x, y)) for x, y, t in pairs)
         out.append((g, e, of, "" if d is None else "agrees" if same else "differs", sorted(yes - no)))
@@ -482,8 +576,8 @@ def job_band(pairs):
 # What may be wrong with a cell, the worst first. After any of HARD in any replicate the tool gets no ratio: the
 # answer, the clock or the run cannot be trusted, and the replicates without it are not better ones but lucky
 # ones. After SOFT the replicates that are clean still give a ratio, and the page says how many are not.
-HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
-        "no-record", "rounds-unchecked", "batch-short", "clock-fast", "time-outside-clock", "not-pinned", "not-one-thread", "threads-exceed",
+HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "kept-answer", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
+        "no-record", "rounds-unchecked", "batch-short", "late-work", "clock-fast", "time-outside-clock", "clock-short", "unseen-unchecked", "left-group", "not-pinned", "not-one-thread", "threads-exceed",
         "few-samples", "conversion-in-call"]
 SOFT = ["clock-resolution", "busy-machine", "cores-unmeasured"]
 
@@ -532,7 +626,7 @@ def join_replicates(jobs, cells, refused=()):
 def flag_cells(jobs, cells, meas):
     """Give every cell its `flags`."""
     for c in cells:
-        c["flags"] = timing_flags(c, jobs.get((c["job"], mode_of(c)))) if c["status"] == "ok" else []
+        c["flags"] = timing_flags(c, jobs.get((c["job"], mode_of(c))), meas) if c["status"] == "ok" else []
     by_cell = collections.defaultdict(list)
     for c in cells:
         by_cell[(c["job"], mode_of(c), c["graph"]["name"], c["entry"])].append(c)
@@ -540,6 +634,8 @@ def flag_cells(jobs, cells, meas):
         wf = work_flags(cs, meas)
         for c in cs:
             c["flags"] += wf.get(id(c), [])
+            if c["status"] == "ok" and c["entry"] != "load":
+                c["flags"] += unseen_flags(c, meas)
             if c["status"] == "ok" and c["entry"] != "load" and c["subject"]["adapter"] in meas.get("conversion", []) \
                     and c["subject"].get("conversion") != "cached":
                 c["flags"].append("conversion-in-call (its adapter made it convert the graph again in every call)")
@@ -630,8 +726,10 @@ def analyse(jobs, cells, meas, refused=()):
                 elif c is ref:
                     row.update(ratio=1.0, lo=1.0, hi=1.0, verdict="reference")
                 else:
+                    a, b = (unseen_times(x, registered(x, meas, "kernel_programs")) for x in (c, ref))
+                    row["unseen_ratio"] = a[0] / b[0] if a and b and b[0] else None
                     r, lo, hi = ratio_interval(c["samples"], ref["samples"])
-                    row.update(ratio=r, lo=lo, hi=hi, verdict=classify(r, lo, hi, band[(job, mode)]))
+                    row.update(ratio=r, lo=lo, hi=hi, verdict=borne_out(classify(r, lo, hi, band[(job, mode)]), c, ref, meas))
                 row["call_overhead"] = bool(row["ratio"] is not None and median(ref["samples"]) < OVERHEAD_S)
                 rows.append(row)
     together = collections.defaultdict(list)
@@ -648,6 +746,19 @@ def analyse(jobs, cells, meas, refused=()):
     for c in cells:
         c["no_claim"] = out.get(key_of(c), "")
     return aa, rows, band
+
+
+NOT_BORNE_OUT = "unresolved (not so on a graph neither had seen)"
+
+
+def borne_out(verdict, cell, ref, meas):
+    """`faster` and `slower` must also hold between the first calls on a graph that neither had seen (unseen_times): an
+    answer kept under the limits of `kept-answer` wins nothing by it. Not asked where a side converts the graph on that call."""
+    a, b = (unseen_times(c, registered(c, meas, "kernel_programs")) for c in (cell, ref))
+    if a is None or b is None or registered(cell, meas, "conversion") or registered(ref, meas, "conversion"):
+        return verdict
+    wrong = (verdict.startswith("faster") and a[0] >= b[0]) or (verdict.startswith("slower") and a[0] <= b[0])
+    return NOT_BORNE_OUT if wrong else verdict
 
 
 def classify(r, lo, hi, band):
@@ -749,6 +860,8 @@ def join_ratios(rs):
     v = classify(median(xs), lo, hi, max(r["band"] for r in ok))
     if said & {"faster", "slower"} and len(said) > 1:
         v = "unresolved (the replicates disagree)"
+    if v.startswith(("faster", "slower")) and NOT_BORNE_OUT in {r["verdict"] for r in ok}:
+        v = NOT_BORNE_OUT
     if ok[0]["no_claim"]:
         v = f"no speed claim ({ok[0]['no_claim']})"
     return out | {"joint_verdict": v + (" (processors differ)" if len(models) > 1 else "")}
@@ -834,6 +947,9 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
               "adapters made later, so the figures were largely those imports (`bench/results/hosted-changes.json`).", ""]
     if not any(r.get("first_seconds") is not None for r in rows):
         L += ["**The first call is not in these records** in a form that can be shown: what an earlier measure had kept was not dropped before it.", ""]
+    if not any("unseen" in c for c in cells):
+        L += ["**These records do not show that every timed answer was worked out**: they were made before the runner asked each tool for a first call on a graph "
+              "it had not seen (`bench/PROTOCOL.md`, *An answer has to be worked out*).", ""]
     commits = sorted({j.get("commit") or "" for j in jobs.values()})
     L += ["The commit of the adapters and the runner that made the records: " + ("" + ", ".join(f"`{c}`" if c else "not recorded" for c in commits)
                                                                    if any(commits) else UNRECORDED_COMMIT) + ".", ""]
@@ -879,6 +995,14 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
               if m.get("stated") and any(r["entry"] == mid for r in rows)]
     if stated:
         L += ["What the tools return where they differ:", ""] + [f"- {label}: {' '.join(text.split())}" for label, text in stated] + [""]
+    if any(c.get("lone_node") for c in cells):
+        names = sorted({c["label"] for c in cells if c.get("lone_node")})
+        L += [f"Timed on the graph with one node more that has no edge: {', '.join(names)}. igraph remembers with a connected graph that it is connected and "
+              "does not search it again, so repeated calls there would not time the work; with the extra node every call of every tool does it (`bench/PROTOCOL.md`).", ""]
+    if any(remembered(c) for c in cells if c["status"] == "ok" and "unseen" not in c):
+        L += ["**The components times of igraph for Python on connected graphs are not times of the work** (`kept-answer`): it remembers with the graph that it is "
+              "connected, and only the warm-up call searched it. On 65,536 nodes that call took 19 to 36 ms and the timed ones, which stand below, 1.5 to 2.9 ms. No ratio was "
+              "taken from them. Its times on graphs of several parts are searches, and so are those of igraph for R in these records (version 1.6.0).", ""]
     interval = interval_name(aa)
     grp = collections.defaultdict(list)
     for r in rows:
@@ -949,7 +1073,7 @@ def write_csv(path, rows, cols):
 RATIO_COLS = ["job", "mode", "group", "graph", "entry", "label", "class", "subject", "role", "version", "status", "samples", "batched", "threads", "cores", "ran_on",
               "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "call_overhead", "verdict", "joint_ratio", "joint_lo", "joint_hi", "ratio_low", "ratio_high", "joint_verdict", "processors", "no_claim", "flags", "planned", "finished", "clean",
               "replicate_flag", "foreign_cores", "baseline_mb", "peak_mb", "call_mb", "without_kept",
-              "first_seconds", "start_seconds", "cpu"]
+              "first_seconds", "start_seconds", "unseen_ratio", "cpu"]
 AA_COLS = ["job", "mode", "graph", "entry", "tool", "median_seconds", "ratio", "lo", "hi", "halfwidth", "batched", "verdict"]
 LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "first_call_seconds", "baseline_megabytes", "peak_megabytes", "threads", "cores_used", "thread_mode",
           "job", "status", "replicates", "flag"]

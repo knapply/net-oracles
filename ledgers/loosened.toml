@@ -2459,6 +2459,20 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The test held that a subject which names in words what its clock leaves out is not flagged: that let any subject take time off its clock by its own word. It is replaced by two that ask for more: test_a_declared_gap_is_flagged_all_the_same, and test_only_a_registered_program_is_timed_by_its_own_clock_and_that_is_checked."
+items = [
+  "tests of bench/tests: - Clock.test_a_declared_gap_is_not_flagged",
+]
+
+[[loosened]]
+from = "item"
+why = "Nothing is held less strictly: components are timed on the graph with one node more that has no edge, for every tool, because igraph remembers that a graph is connected and does not search it a second time, so its repeated calls were not times of the work. The answers are held to the reference of the graph with that node (bench/reference.py with_lone_node), and the definition is read with it too."
+items = [
+  "bench/measures.yaml: measures.components.lone_node: none -> true",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

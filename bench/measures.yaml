@@ -29,6 +29,11 @@ timing_exclude: [network, ergm, latentnet, tergm, rsiena]
 # their times hold a conversion in every call, which no other tool's do (flag `conversion-in-call`).
 # nx-parallel's conversion is a wrapper around the same graph and takes no time either way.
 conversion: [graphblas]
+# Adapters whose every request starts a program that is not theirs, and why its own clock is taken. Only these may leave
+# more than a few ms out of their time, or have the memory of a process of their own counted apart (bench/PROTOCOL.md): the
+# word of any other subject for it changes nothing. The runner checks that clock with its own (`marginal`).
+kernel_programs:
+  gapbs: "the suite's binary reads its serialized graph in every request, before the clock it prints starts; every other tool keeps its graph in memory"
 measures:
   load:
     label: "load (build the graph from arrays in memory; memory = resident graph)"
@@ -70,6 +75,10 @@ measures:
     stated: >-
       NetworkX and nx-parallel return the number of components, the other tools the component of every node:
       two work classes.
+    # igraph remembers with the graph that it is connected, and answers the next call without a search: on 65,536 nodes, 25 to 34 ms
+    # the first time and 2 ms every other (0.6 ms in R). A graph with a node of its own is never connected, so every call of
+    # every tool does the work: with it each call of igraph takes what a first call takes.
+    lone_node: true
     work:
       default: "weak components of the whole graph"
       tools:

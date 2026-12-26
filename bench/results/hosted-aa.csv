@@ -2,14 +2,12 @@ job,mode,graph,entry,tool,median_seconds,ratio,lo,hi,halfwidth,batched,verdict
 d8/r1,one,dgnm10,betweenness,pyigraph,0.00102506,0.979397,0.962569,1.00876,0.0235828,True,within band
 d8/r1,one,dgnm10,bfs,pyigraph,4.6314e-05,0.999762,0.993008,1.00069,0.0038432,True,within band
 d8/r1,one,dgnm10,closeness,pyigraph,0.0248139,0.996543,0.993631,1.00239,0.00439282,True,within band
-d8/r1,one,dgnm10,components,pyigraph,2.4072e-05,0.953888,0.94218,0.968066,0.0135686,True,within band
 d8/r1,one,dgnm10,pagerank,pyigraph,0.000784468,0.996287,0.994256,0.999439,0.00260141,True,within band
 d8/r1,one,dgnm10,triad_census,pyigraph,0.00764881,1.00135,0.997859,1.00651,0.00432012,True,within band
 d8/r1,one,dgnm10,triangles,pyigraph,0.000288531,0.998808,0.9932,1.01215,0.00948615,True,within band
 d8/r1,one,dgnm8,betweenness,pyigraph,0.000193557,1.00523,0.989688,1.01289,0.0115416,True,within band
 d8/r1,one,dgnm8,bfs,pyigraph,7.747e-06,1.00503,1.00413,1.00815,0.00199993,True,within band
 d8/r1,one,dgnm8,closeness,pyigraph,0.00142038,0.999559,0.996801,1.00329,0.00324562,True,within band
-d8/r1,one,dgnm8,components,pyigraph,6.81e-06,0.972247,0.967732,0.977941,0.00525006,True,within band
 d8/r1,one,dgnm8,pagerank,pyigraph,0.000186493,1.00055,0.995413,1.00103,0.00280954,True,within band
 d8/r1,one,dgnm8,triad_census,pyigraph,0.00184236,0.999348,0.994101,1.01244,0.00917716,True,within band
 d8/r1,one,dgnm8,triangles,pyigraph,2.7522e-05,1.00102,0.992102,1.0114,0.00963998,True,within band
@@ -30,14 +28,12 @@ d8/r1,one,dkron8,triangles,pyigraph,5.2603e-05,1.01983,1.01304,1.03004,0.0083349
 d8/r1,all,dgnm10,betweenness,pyigraph,0.00103189,0.988584,0.969807,0.998862,0.0146951,True,within band
 d8/r1,all,dgnm10,bfs,pyigraph,5.0133e-05,0.95472,0.951336,0.994622,0.0226695,True,within band
 d8/r1,all,dgnm10,closeness,pyigraph,0.0245306,1.01056,0.994804,1.02008,0.0125052,True,within band
-d8/r1,all,dgnm10,components,pyigraph,2.3427e-05,0.98284,0.967545,0.997012,0.0149907,True,within band
 d8/r1,all,dgnm10,pagerank,pyigraph,0.000788169,0.996107,0.965872,1.00257,0.0184195,True,within band
 d8/r1,all,dgnm10,triad_census,pyigraph,0.0077612,0.993319,0.990333,0.998217,0.00396866,True,within band
 d8/r1,all,dgnm10,triangles,pyigraph,0.000288055,0.996751,0.993317,1.02005,0.0134103,True,within band
 d8/r1,all,dgnm8,betweenness,pyigraph,0.000201243,1.00894,0.998852,1.03114,0.0160017,True,within band
 d8/r1,all,dgnm8,bfs,pyigraph,7.879e-06,0.993654,0.972391,0.994666,0.0112084,True,within band
 d8/r1,all,dgnm8,closeness,pyigraph,0.00143053,0.992645,0.992645,0.996227,0.00180385,True,within band
-d8/r1,all,dgnm8,components,pyigraph,6.86e-06,1.00394,1.00394,1.01033,0.00318542,True,within band
 d8/r1,all,dgnm8,pagerank,pyigraph,0.000186724,0.998522,0.993554,1.0009,0.00367864,True,within band
 d8/r1,all,dgnm8,triad_census,pyigraph,0.00184357,1.00106,0.998188,1.00483,0.00331589,True,within band
 d8/r1,all,dgnm8,triangles,pyigraph,2.9628e-05,1.01461,0.994526,1.03645,0.0206617,True,within band
@@ -58,14 +54,12 @@ d8/r1,all,dkron8,triangles,pyigraph,5.4794e-05,0.995784,0.989856,1.00154,0.00586
 d8/r2,one,dgnm10,betweenness,pyigraph,0.00130834,0.996044,0.994153,0.998116,0.00198929,True,within band
 d8/r2,one,dgnm10,bfs,pyigraph,5.9546e-05,0.996994,0.985832,1.00734,0.0107857,True,within band
 d8/r2,one,dgnm10,closeness,pyigraph,0.0282695,0.999645,0.996826,1.0017,0.00243674,True,within band
-d8/r2,one,dgnm10,components,pyigraph,3.9166e-05,0.998238,0.986058,1.0055,0.00973928,True,within band
 d8/r2,one,dgnm10,pagerank,pyigraph,0.00112108,1.0014,0.999506,1.00496,0.0027231,True,within band
 d8/r2,one,dgnm10,triad_census,pyigraph,0.00920203,1.00048,0.994823,1.00401,0.00458989,True,within band
 d8/r2,one,dgnm10,triangles,pyigraph,0.000269176,0.973969,0.929897,0.998762,0.0353532,True,within band
 d8/r2,one,dgnm8,betweenness,pyigraph,0.000156879,0.965515,0.959552,0.970586,0.00571414,True,within band
 d8/r2,one,dgnm8,bfs,pyigraph,1.102e-05,1.00454,1.00073,1.00709,0.00316862,True,within band
 d8/r2,one,dgnm8,closeness,pyigraph,0.00162853,0.994529,0.990846,0.997451,0.0033208,True,within band
-d8/r2,one,dgnm8,components,pyigraph,1.0794e-05,1.00222,0.992042,1.02304,0.0154648,True,within band
 d8/r2,one,dgnm8,pagerank,pyigraph,0.000262139,0.998882,0.996407,1.00089,0.00224636,True,within band
 d8/r2,one,dgnm8,triad_census,pyigraph,0.0021787,1.00085,0.998464,1.00293,0.00223018,True,within band
 d8/r2,one,dgnm8,triangles,pyigraph,4.4284e-05,0.997132,0.995761,1.00686,0.0055681,True,within band
@@ -86,14 +80,12 @@ d8/r2,one,dkron8,triangles,pyigraph,7.3099e-05,0.99357,0.984676,0.998367,0.00688
 d8/r2,all,dgnm10,betweenness,pyigraph,0.00133414,0.989996,0.986481,0.992423,0.00300126,True,within band
 d8/r2,all,dgnm10,bfs,pyigraph,6.0554e-05,0.989084,0.987662,0.994768,0.00359215,True,within band
 d8/r2,all,dgnm10,closeness,pyigraph,0.0281914,1.00132,1.00052,1.00269,0.00108136,True,within band
-d8/r2,all,dgnm10,components,pyigraph,3.9238e-05,0.977089,0.960071,1.04106,0.041443,True,within band
 d8/r2,all,dgnm10,pagerank,pyigraph,0.00112325,0.997007,0.993559,0.998939,0.002698,True,within band
 d8/r2,all,dgnm10,triad_census,pyigraph,0.00921095,0.998058,0.995668,1.00262,0.00348472,True,within band
 d8/r2,all,dgnm10,triangles,pyigraph,0.000274611,0.964335,0.950103,1.01543,0.033871,True,within band
 d8/r2,all,dgnm8,betweenness,pyigraph,0.000157416,0.978363,0.973967,0.982954,0.00459281,True,within band
 d8/r2,all,dgnm8,bfs,pyigraph,1.105e-05,1.00281,0.997477,1.00535,0.00392671,True,within band
 d8/r2,all,dgnm8,closeness,pyigraph,0.00162726,1.00157,0.997999,1.00263,0.00231148,True,within band
-d8/r2,all,dgnm8,components,pyigraph,1.0867e-05,0.984816,0.970985,0.999441,0.0144473,True,within band
 d8/r2,all,dgnm8,pagerank,pyigraph,0.000262188,1.00094,0.997774,1.00379,0.00300405,True,within band
 d8/r2,all,dgnm8,triad_census,pyigraph,0.0021861,0.997631,0.997189,1.00212,0.00247129,True,within band
 d8/r2,all,dgnm8,triangles,pyigraph,4.4802e-05,0.998505,0.994645,1.00112,0.00324058,True,within band
@@ -114,14 +106,12 @@ d8/r2,all,dkron8,triangles,pyigraph,7.3662e-05,0.997081,0.992861,1.00291,0.00503
 d8/r3,one,dgnm10,betweenness,pyigraph,0.00120544,0.997565,0.994599,1.00076,0.00308933,True,within band
 d8/r3,one,dgnm10,bfs,pyigraph,5.827e-05,1.01567,1.00967,1.02183,0.00598792,True,within band
 d8/r3,one,dgnm10,closeness,pyigraph,0.0288704,0.99735,0.996049,0.999548,0.00175387,True,within band
-d8/r3,one,dgnm10,components,pyigraph,2.8325e-05,1.00205,0.999366,1.01205,0.0063269,True,within band
 d8/r3,one,dgnm10,pagerank,pyigraph,0.000880476,1.00034,0.999254,1.00057,0.000655536,True,within band
 d8/r3,one,dgnm10,triad_census,pyigraph,0.00958766,0.997388,0.996438,1.002,0.00278831,True,within band
 d8/r3,one,dgnm10,triangles,pyigraph,0.000383625,0.999825,0.996991,1.00298,0.00299528,True,within band
 d8/r3,one,dgnm8,betweenness,pyigraph,0.000279822,0.999253,0.994743,1.00357,0.00441435,True,within band
 d8/r3,one,dgnm8,bfs,pyigraph,8.744e-06,1.01658,1.01188,1.01958,0.0037853,True,within band
 d8/r3,one,dgnm8,closeness,pyigraph,0.00163086,1.00304,1.00116,1.00549,0.00215495,True,within band
-d8/r3,one,dgnm8,components,pyigraph,8.178e-06,0.996698,0.994506,1.0027,0.00410852,True,within band
 d8/r3,one,dgnm8,pagerank,pyigraph,0.000203894,1.00079,0.999083,1.00274,0.00182846,True,within band
 d8/r3,one,dgnm8,triad_census,pyigraph,0.00228192,1.00121,0.992084,1.00247,0.00518755,True,within band
 d8/r3,one,dgnm8,triangles,pyigraph,7.1403e-05,0.99951,0.996626,1.00531,0.00434481,True,within band
@@ -142,14 +132,12 @@ d8/r3,one,dkron8,triangles,pyigraph,0.000150804,1.00064,0.996048,1.00434,0.00414
 d8/r3,all,dgnm10,betweenness,pyigraph,0.00122847,0.999902,0.992891,1.00185,0.00447953,True,within band
 d8/r3,all,dgnm10,bfs,pyigraph,5.8807e-05,1.00012,0.993532,1.00347,0.00496915,True,within band
 d8/r3,all,dgnm10,closeness,pyigraph,0.0288279,0.99944,0.996539,1.00118,0.00232308,True,within band
-d8/r3,all,dgnm10,components,pyigraph,2.8527e-05,0.990009,0.985911,0.992801,0.00347959,True,within band
 d8/r3,all,dgnm10,pagerank,pyigraph,0.000881524,0.999022,0.997958,0.999882,0.00096296,True,within band
 d8/r3,all,dgnm10,triad_census,pyigraph,0.00956372,1.00071,0.998223,1.00137,0.00157355,True,within band
 d8/r3,all,dgnm10,triangles,pyigraph,0.000391721,0.998821,0.996836,0.999806,0.00148671,True,within band
 d8/r3,all,dgnm8,betweenness,pyigraph,0.000287743,1.00029,0.994168,1.01062,0.00822483,True,within band
 d8/r3,all,dgnm8,bfs,pyigraph,8.659e-06,1.00012,0.996089,1.00347,0.00368885,True,within band
 d8/r3,all,dgnm8,closeness,pyigraph,0.00163093,1.00253,0.99888,1.00492,0.00301474,True,within band
-d8/r3,all,dgnm8,components,pyigraph,8.256e-06,0.999273,0.996609,1.0023,0.00284974,True,within band
 d8/r3,all,dgnm8,pagerank,pyigraph,0.000204588,0.99958,0.998188,1.0012,0.00150609,True,within band
 d8/r3,all,dgnm8,triad_census,pyigraph,0.00228284,1.00077,0.998529,1.00208,0.00177209,True,within band
 d8/r3,all,dgnm8,triangles,pyigraph,7.2939e-05,1.00503,0.979744,1.01161,0.0158533,True,within band
@@ -170,7 +158,6 @@ d8/r3,all,dkron8,triangles,pyigraph,0.000153348,1.00869,0.991983,1.03008,0.01888
 g12/r1,one,dgnm12,betweenness,pyigraph,0.00643063,1.00257,0.995432,1.00666,0.00559896,True,within band
 g12/r1,one,dgnm12,bfs,pyigraph,0.000364955,0.993892,0.986463,0.998612,0.00611174,True,within band
 g12/r1,one,dgnm12,closeness,pyigraph,0.577396,1.00478,1.0018,1.01735,0.00773595,False,within band
-g12/r1,one,dgnm12,components,pyigraph,0.000149929,0.996058,0.995126,0.999133,0.00201148,True,within band
 g12/r1,one,dgnm12,pagerank,pyigraph,0.0055205,1.00329,0.999732,1.00707,0.00365695,True,within band
 g12/r1,one,dgnm12,triad_census,pyigraph,0.0458968,1.00154,1.0001,1.00253,0.00121263,True,within band
 g12/r1,one,dgnm12,triangles,pyigraph,0.0019593,0.998991,0.986931,1.00649,0.00979124,True,within band
@@ -190,25 +177,21 @@ g12/r1,one,kron12,triangles,pyigraph,0.00780872,0.997523,0.991114,1.00326,0.0060
 g12/r1,one,lfr12,betweenness,pyigraph,0.0110804,1.00721,1.00036,1.01033,0.00494837,True,within band
 g12/r1,one,lfr12,bfs,pyigraph,0.000582297,1.0017,0.994905,1.00582,0.00544648,True,within band
 g12/r1,one,lfr12,closeness,pyigraph,0.717287,1.00422,1.0039,1.00578,0.000937943,False,within band
-g12/r1,one,lfr12,components,pyigraph,0.000149935,1.00669,0.993649,1.01215,0.00918644,True,within band
 g12/r1,one,lfr12,pagerank,pyigraph,0.0102006,1.00498,0.998649,1.01152,0.00640608,True,within band
 g12/r1,one,lfr12,triangles,pyigraph,0.0024074,1.00097,0.99017,1.01732,0.0135594,True,within band
 g12/r1,one,road12,betweenness,pyigraph,0.00433316,0.999768,0.995193,1.00436,0.00458492,True,within band
 g12/r1,one,road12,bfs,pyigraph,0.000327445,0.996097,0.994387,1.01602,0.0108608,True,within band
 g12/r1,one,road12,closeness,pyigraph,0.506533,0.999081,0.998502,1.00098,0.00124164,False,within band
-g12/r1,one,road12,components,pyigraph,0.000154694,0.981615,0.972584,0.992027,0.00990365,True,within band
 g12/r1,one,road12,pagerank,pyigraph,0.00405325,0.996895,0.994219,1.00095,0.0033769,True,within band
 g12/r1,one,road12,triangles,pyigraph,0.000568809,1.00354,0.995569,1.00844,0.00641174,True,within band
 g12/r1,one,urand12,betweenness,pyigraph,0.0103905,1.00164,1.00037,1.00513,0.00237659,True,within band
 g12/r1,one,urand12,bfs,pyigraph,0.00051018,0.993841,0.992234,0.996158,0.0019742,True,within band
 g12/r1,one,urand12,closeness,pyigraph,0.662357,0.996542,0.994088,0.997599,0.00176138,False,within band
-g12/r1,one,urand12,components,pyigraph,0.000150685,1.01641,1.01203,1.01944,0.00364554,True,within band
 g12/r1,one,urand12,pagerank,pyigraph,0.00828881,1.00061,0.993795,1.00255,0.00437593,True,within band
 g12/r1,one,urand12,triangles,pyigraph,0.00152812,0.990487,0.981541,1.00144,0.0100452,True,within band
 g12/r1,all,dgnm12,betweenness,pyigraph,0.00656571,1.00163,0.996428,1.02883,0.0161728,True,within band
 g12/r1,all,dgnm12,bfs,pyigraph,0.00036732,0.99339,0.987648,0.998376,0.00539962,True,within band
 g12/r1,all,dgnm12,closeness,pyigraph,0.579633,0.999208,0.994657,1.00092,0.00313139,False,within band
-g12/r1,all,dgnm12,components,pyigraph,0.000171504,0.897011,0.871952,0.934164,0.0346776,True,unresolved
 g12/r1,all,dgnm12,pagerank,pyigraph,0.0055317,1.02445,1.01908,1.03377,0.00716768,True,within band
 g12/r1,all,dgnm12,triad_census,pyigraph,0.0460153,1.00041,0.995807,1.01222,0.0082045,True,within band
 g12/r1,all,dgnm12,triangles,pyigraph,0.00199196,0.998069,0.993316,1.01071,0.0087118,True,within band
@@ -228,25 +211,21 @@ g12/r1,all,kron12,triangles,pyigraph,0.00784149,1.00089,0.998047,1.01869,0.01031
 g12/r1,all,lfr12,betweenness,pyigraph,0.0112138,0.999735,0.969842,1.01033,0.0202469,True,within band
 g12/r1,all,lfr12,bfs,pyigraph,0.000570022,1.00246,0.997019,1.0284,0.0156527,True,within band
 g12/r1,all,lfr12,closeness,pyigraph,0.718175,1.00086,0.999108,1.00253,0.00171109,False,within band
-g12/r1,all,lfr12,components,pyigraph,0.000154414,1.00181,0.970415,1.02406,0.0267729,True,within band
 g12/r1,all,lfr12,pagerank,pyigraph,0.0104598,0.972566,0.967631,0.997914,0.0155686,True,within band
 g12/r1,all,lfr12,triangles,pyigraph,0.00242668,1.01043,0.991551,1.01789,0.0130362,True,within band
 g12/r1,all,road12,betweenness,pyigraph,0.00443863,1.01745,0.995477,1.0308,0.0173564,True,within band
 g12/r1,all,road12,bfs,pyigraph,0.000329542,1.02661,1.01243,1.03706,0.0119976,True,within band
 g12/r1,all,road12,closeness,pyigraph,0.506532,0.998657,0.995444,1.00502,0.00479708,False,within band
-g12/r1,all,road12,components,pyigraph,0.000150854,1.01455,0.987661,1.01898,0.0154336,True,within band
 g12/r1,all,road12,pagerank,pyigraph,0.00417419,0.977553,0.969213,0.985223,0.00818878,True,within band
 g12/r1,all,road12,triangles,pyigraph,0.000603887,1.02535,0.999427,1.03313,0.0164329,True,within band
 g12/r1,all,urand12,betweenness,pyigraph,0.0105381,0.999042,0.973196,1.01373,0.020288,True,within band
 g12/r1,all,urand12,bfs,pyigraph,0.000508256,1.01554,0.998414,1.13028,0.0649217,True,unresolved
 g12/r1,all,urand12,closeness,pyigraph,0.66397,0.995432,0.992787,0.999733,0.00348896,False,within band
-g12/r1,all,urand12,components,pyigraph,0.00015296,0.997738,0.978601,1.01537,0.0184257,True,within band
 g12/r1,all,urand12,pagerank,pyigraph,0.00829488,1.02016,0.990447,1.02663,0.0177325,True,within band
 g12/r1,all,urand12,triangles,pyigraph,0.00155488,1.00989,0.988686,1.02572,0.0183367,True,within band
 g12/r2,one,dgnm12,betweenness,pyigraph,0.00760604,0.995753,0.993078,1.00107,0.00401083,True,within band
 g12/r2,one,dgnm12,bfs,pyigraph,0.000417886,0.999282,0.993799,1.00605,0.0061309,True,within band
 g12/r2,one,dgnm12,closeness,pyigraph,0.558461,0.991089,0.986448,0.99349,0.00355274,False,within band
-g12/r2,one,dgnm12,components,pyigraph,0.000178852,0.978401,0.952351,0.998965,0.0238215,True,within band
 g12/r2,one,dgnm12,pagerank,pyigraph,0.00546782,0.981655,0.980907,0.982731,0.000929142,True,within band
 g12/r2,one,dgnm12,triad_census,pyigraph,0.0445779,1.00011,0.998062,1.00308,0.00250747,True,within band
 g12/r2,one,dgnm12,triangles,pyigraph,0.00189293,1.0035,0.999047,1.01062,0.00576779,True,within band
@@ -266,25 +245,21 @@ g12/r2,one,kron12,triangles,pyigraph,0.00771477,0.99961,0.982097,1.00489,0.01140
 g12/r2,one,lfr12,betweenness,pyigraph,0.0124351,1.01024,1.00484,1.0175,0.00626914,True,within band
 g12/r2,one,lfr12,bfs,pyigraph,0.000623464,0.990593,0.979448,1.00675,0.0137806,True,within band
 g12/r2,one,lfr12,closeness,pyigraph,0.822924,1.00451,1.00385,1.00801,0.00206803,False,within band
-g12/r2,one,lfr12,components,pyigraph,0.000175763,0.989492,0.968401,0.999645,0.0157882,True,within band
 g12/r2,one,lfr12,pagerank,pyigraph,0.00950242,0.997299,0.98156,1.00913,0.0138233,True,within band
 g12/r2,one,lfr12,triangles,pyigraph,0.00243392,1.01032,1.00675,1.01349,0.00333565,True,within band
 g12/r2,one,road12,betweenness,pyigraph,0.00523849,1.00142,0.995889,1.00401,0.00405256,True,within band
 g12/r2,one,road12,bfs,pyigraph,0.000382929,1.00467,0.998616,1.00603,0.00369076,True,within band
 g12/r2,one,road12,closeness,pyigraph,0.475036,1.00299,0.998346,1.009,0.00530892,False,within band
-g12/r2,one,road12,components,pyigraph,0.000175588,1.00116,0.999083,1.01798,0.0094352,True,within band
 g12/r2,one,road12,pagerank,pyigraph,0.00421151,1.00138,0.996463,1.00243,0.00298154,True,within band
 g12/r2,one,road12,triangles,pyigraph,0.000577119,1.00076,0.995521,1.0052,0.00483591,True,within band
 g12/r2,one,urand12,betweenness,pyigraph,0.0117627,1.00647,1.00142,1.02163,0.0100387,True,within band
 g12/r2,one,urand12,bfs,pyigraph,0.000566057,0.99755,0.992694,1.00303,0.00518134,True,within band
 g12/r2,one,urand12,closeness,pyigraph,0.736509,0.999193,0.986468,1.00299,0.00826735,False,within band
-g12/r2,one,urand12,components,pyigraph,0.000176738,0.984254,0.981828,0.995678,0.00703572,True,within band
 g12/r2,one,urand12,pagerank,pyigraph,0.00798807,0.997679,0.99426,1.00154,0.00364927,True,within band
 g12/r2,one,urand12,triangles,pyigraph,0.00146349,0.995859,0.990617,1.00117,0.00529873,True,within band
 g12/r2,all,dgnm12,betweenness,pyigraph,0.00764139,1.02687,1.01723,1.04799,0.0149778,True,within band
 g12/r2,all,dgnm12,bfs,pyigraph,0.000422038,1.00736,1.00365,1.01399,0.00513331,True,within band
 g12/r2,all,dgnm12,closeness,pyigraph,0.558916,1.04021,1.0389,1.04444,0.0026661,False,within band
-g12/r2,all,dgnm12,components,pyigraph,0.000175387,0.995547,0.983846,1.04311,0.0297655,True,within band
 g12/r2,all,dgnm12,pagerank,pyigraph,0.00535713,1.01797,1.01704,1.02087,0.00188375,True,within band
 g12/r2,all,dgnm12,triad_census,pyigraph,0.0446184,1.00681,1.00338,1.01011,0.00334171,True,within band
 g12/r2,all,dgnm12,triangles,pyigraph,0.00191425,1.02764,1.02469,1.03105,0.00309413,True,within band
@@ -304,25 +279,21 @@ g12/r2,all,kron12,triangles,pyigraph,0.00770942,0.99663,0.994915,1.0021,0.003606
 g12/r2,all,lfr12,betweenness,pyigraph,0.0125454,1.00541,1.00286,1.00769,0.00240096,True,within band
 g12/r2,all,lfr12,bfs,pyigraph,0.000621241,0.996518,0.97669,1.02088,0.0221727,True,within band
 g12/r2,all,lfr12,closeness,pyigraph,0.829688,1.00244,0.994709,1.00572,0.00549051,False,within band
-g12/r2,all,lfr12,components,pyigraph,0.000176397,0.995453,0.941164,1.01972,0.0394589,True,within band
 g12/r2,all,lfr12,pagerank,pyigraph,0.00948054,1.00392,0.996099,1.03436,0.0190556,True,within band
 g12/r2,all,lfr12,triangles,pyigraph,0.00248185,0.997837,0.985098,1.01888,0.0169279,True,within band
 g12/r2,all,road12,betweenness,pyigraph,0.0051889,0.998547,0.986753,0.99954,0.00640235,True,within band
 g12/r2,all,road12,bfs,pyigraph,0.00038674,1.00062,0.99679,1.00247,0.00283968,True,within band
 g12/r2,all,road12,closeness,pyigraph,0.469018,1.00431,0.998336,1.00897,0.0052951,False,within band
-g12/r2,all,road12,components,pyigraph,0.000176668,0.985623,0.982923,1.00087,0.00910275,True,within band
 g12/r2,all,road12,pagerank,pyigraph,0.00421944,1.00089,0.998668,1.00525,0.00328555,True,within band
 g12/r2,all,road12,triangles,pyigraph,0.00059144,1.0071,1.00237,1.01197,0.00476699,True,within band
 g12/r2,all,urand12,betweenness,pyigraph,0.0118382,1.00738,0.999969,1.01017,0.0050634,True,within band
 g12/r2,all,urand12,bfs,pyigraph,0.000562827,0.995235,0.984529,1.00378,0.00967106,True,within band
 g12/r2,all,urand12,closeness,pyigraph,0.732161,1.01287,1.00998,1.02685,0.00832421,False,within band
-g12/r2,all,urand12,components,pyigraph,0.000174777,1.00368,0.990384,1.01521,0.0123691,True,within band
 g12/r2,all,urand12,pagerank,pyigraph,0.00796777,0.999395,0.998703,1.00259,0.0019455,True,within band
 g12/r2,all,urand12,triangles,pyigraph,0.00147281,1.0004,0.9989,1.00612,0.00360834,True,within band
 g12/r3,one,dgnm12,betweenness,pyigraph,0.00512904,0.998829,0.997065,1.00115,0.00204448,True,within band
 g12/r3,one,dgnm12,bfs,pyigraph,0.000281312,0.999808,0.998069,1.00055,0.00124325,True,within band
 g12/r3,one,dgnm12,closeness,pyigraph,0.484829,1.00041,0.99974,1.00085,0.000556154,False,within band
-g12/r3,one,dgnm12,components,pyigraph,0.000108958,1.00338,1.00039,1.01096,0.00526616,True,within band
 g12/r3,one,dgnm12,pagerank,pyigraph,0.00383051,0.999804,0.99936,1.00204,0.00134093,True,within band
 g12/r3,one,dgnm12,triad_census,pyigraph,0.03958,1.00073,0.998597,1.00251,0.00195456,True,within band
 g12/r3,one,dgnm12,triangles,pyigraph,0.00168854,0.999815,0.998968,1.00218,0.00160647,True,within band
@@ -342,25 +313,21 @@ g12/r3,one,kron12,triangles,pyigraph,0.00659886,1.00012,0.999252,1.00194,0.00134
 g12/r3,one,lfr12,betweenness,pyigraph,0.00885413,0.99497,0.990271,1.00246,0.0061239,True,within band
 g12/r3,one,lfr12,bfs,pyigraph,0.000445134,1.00083,0.998936,1.00346,0.00225786,True,within band
 g12/r3,one,lfr12,closeness,pyigraph,0.593074,1.00048,0.997754,1.00052,0.00138188,False,within band
-g12/r3,one,lfr12,components,pyigraph,0.000108997,1.00121,0.993572,1.00468,0.00554788,True,within band
 g12/r3,one,lfr12,pagerank,pyigraph,0.00666584,0.985473,0.977618,0.99978,0.0112443,True,within band
 g12/r3,one,lfr12,triangles,pyigraph,0.00209232,0.998528,0.993014,0.999689,0.0033427,True,within band
 g12/r3,one,road12,betweenness,pyigraph,0.00341711,0.999647,0.99571,1.00916,0.00672603,True,within band
 g12/r3,one,road12,bfs,pyigraph,0.00026122,1.00256,0.999828,1.00701,0.00357958,True,within band
 g12/r3,one,road12,closeness,pyigraph,0.421568,1.00142,0.998262,1.00377,0.00275194,False,within band
-g12/r3,one,road12,components,pyigraph,0.000108898,1.00688,1.00128,1.00852,0.00359448,True,within band
 g12/r3,one,road12,pagerank,pyigraph,0.00277977,1.00088,0.998871,1.00322,0.00217441,True,within band
 g12/r3,one,road12,triangles,pyigraph,0.000456586,0.998138,0.997177,0.99993,0.00137898,True,within band
 g12/r3,one,urand12,betweenness,pyigraph,0.00818339,0.999102,0.997558,1.00052,0.0014816,True,within band
 g12/r3,one,urand12,bfs,pyigraph,0.000371198,1.00266,1.00219,1.0054,0.00160306,True,within band
 g12/r3,one,urand12,closeness,pyigraph,0.533219,1.00087,0.998022,1.00206,0.00201692,False,within band
-g12/r3,one,urand12,components,pyigraph,0.000108796,0.999458,0.993885,1.00316,0.00464178,True,within band
 g12/r3,one,urand12,pagerank,pyigraph,0.00552733,0.99676,0.995172,0.998001,0.00141886,True,within band
 g12/r3,one,urand12,triangles,pyigraph,0.00129929,1.00061,0.996296,1.00755,0.00562605,True,within band
 g12/r3,all,dgnm12,betweenness,pyigraph,0.00525011,0.996894,0.994646,0.999279,0.0023238,True,within band
 g12/r3,all,dgnm12,bfs,pyigraph,0.000282387,1.00113,0.998423,1.0124,0.00698073,True,within band
 g12/r3,all,dgnm12,closeness,pyigraph,0.484704,1.00025,0.997908,1.00168,0.00188602,False,within band
-g12/r3,all,dgnm12,components,pyigraph,0.000109981,0.995163,0.990826,1.00007,0.00464568,True,within band
 g12/r3,all,dgnm12,pagerank,pyigraph,0.00384299,1.00035,0.998836,1.00637,0.00376534,True,within band
 g12/r3,all,dgnm12,triad_census,pyigraph,0.0396947,0.999519,0.995888,1.00366,0.00388578,True,within band
 g12/r3,all,dgnm12,triangles,pyigraph,0.00171073,1.00173,0.998011,1.00639,0.0041819,True,within band
@@ -380,25 +347,21 @@ g12/r3,all,kron12,triangles,pyigraph,0.00661258,1.00129,0.996583,1.00358,0.00349
 g12/r3,all,lfr12,betweenness,pyigraph,0.00903648,0.978622,0.974778,0.98459,0.00501335,True,within band
 g12/r3,all,lfr12,bfs,pyigraph,0.000447517,0.996798,0.98429,1.00442,0.0100995,True,within band
 g12/r3,all,lfr12,closeness,pyigraph,0.592847,0.997413,0.99438,1.00167,0.00365569,False,within band
-g12/r3,all,lfr12,components,pyigraph,0.000109086,0.99912,0.995885,1.00495,0.00453662,True,within band
 g12/r3,all,lfr12,pagerank,pyigraph,0.00658518,0.99248,0.984107,1.00116,0.00859069,True,within band
 g12/r3,all,lfr12,triangles,pyigraph,0.0021257,0.996276,0.993708,0.999602,0.00295763,True,within band
 g12/r3,all,road12,betweenness,pyigraph,0.00351565,0.998413,0.996988,0.999594,0.00130511,True,within band
 g12/r3,all,road12,bfs,pyigraph,0.00026301,0.994772,0.991141,0.999246,0.00407368,True,within band
 g12/r3,all,road12,closeness,pyigraph,0.420438,1.00522,0.999823,1.00739,0.00376141,False,within band
-g12/r3,all,road12,components,pyigraph,0.00010879,1.00619,1.00185,1.01459,0.00633189,True,within band
 g12/r3,all,road12,pagerank,pyigraph,0.00278942,0.997938,0.996059,1.00038,0.00216464,True,within band
 g12/r3,all,road12,triangles,pyigraph,0.000489639,0.99661,0.994613,1.00067,0.00303816,True,within band
 g12/r3,all,urand12,betweenness,pyigraph,0.00833116,1.00314,1.00064,1.01006,0.00469323,True,within band
 g12/r3,all,urand12,bfs,pyigraph,0.00037309,1.00351,1.00107,1.0085,0.00370483,True,within band
 g12/r3,all,urand12,closeness,pyigraph,0.535591,0.997747,0.992675,0.999891,0.00361601,False,within band
-g12/r3,all,urand12,components,pyigraph,0.000109474,0.994894,0.989543,1.00031,0.0054118,True,within band
 g12/r3,all,urand12,pagerank,pyigraph,0.00552716,0.999665,0.998011,1.00267,0.00233036,True,within band
 g12/r3,all,urand12,triangles,pyigraph,0.00133777,1.00249,0.994952,1.00351,0.00426957,True,within band
 g14/r1,one,dgnm14,betweenness,pyigraph,0.0282672,1.00004,0.999853,1.00208,0.00111147,True,within band
 g14/r1,one,dgnm14,bfs,pyigraph,0.00154631,0.990102,0.980107,0.999905,0.0099981,True,within band
 g14/r1,one,dgnm14,closeness,pyigraph,8.57647,1.00032,0.999332,1.00107,0.000867388,False,within band
-g14/r1,one,dgnm14,components,pyigraph,0.000435344,0.99661,0.991597,0.999832,0.0041312,True,within band
 g14/r1,one,dgnm14,pagerank,pyigraph,0.0176478,1.00047,0.996529,1.00416,0.00381315,True,within band
 g14/r1,one,dgnm14,triad_census,pyigraph,0.178335,0.99515,0.989059,1.00202,0.0065124,False,within band
 g14/r1,one,dgnm14,triangles,pyigraph,0.00787017,1.00203,0.998484,1.00574,0.00362038,True,within band
@@ -418,7 +381,6 @@ g14/r1,one,kron14,triangles,pyigraph,0.0442444,0.999251,0.995985,1.00315,0.00358
 g14/r1,one,lfr14,betweenness,pyigraph,0.0525593,0.99769,0.987481,0.998965,0.00575562,False,within band
 g14/r1,one,lfr14,bfs,pyigraph,0.00247199,1.00025,0.996264,1.00659,0.00515924,True,within band
 g14/r1,one,lfr14,closeness,pyigraph,13.1514,0.999792,0.997629,1.00233,0.00234829,False,within band
-g14/r1,one,lfr14,components,pyigraph,0.000432102,0.999597,0.997785,1.00209,0.00215083,True,within band
 g14/r1,one,lfr14,pagerank,pyigraph,0.0305688,0.998923,0.992128,1.00823,0.00805809,True,within band
 g14/r1,one,lfr14,triangles,pyigraph,0.00967559,1,0.981229,1.0076,0.0131832,True,within band
 g14/r1,one,road14,betweenness,pyigraph,0.0180699,0.998451,0.997217,1.00122,0.0020039,True,within band
@@ -430,13 +392,11 @@ g14/r1,one,road14,triangles,pyigraph,0.00199361,0.998346,0.993979,1.00401,0.0050
 g14/r1,one,urand14,betweenness,pyigraph,0.0390881,0.997615,0.99487,1.00009,0.0026147,True,within band
 g14/r1,one,urand14,bfs,pyigraph,0.00237578,0.994367,0.989236,1.00796,0.00941405,True,within band
 g14/r1,one,urand14,closeness,pyigraph,11.2755,1.00196,1.00121,1.00231,0.000548991,False,within band
-g14/r1,one,urand14,components,pyigraph,0.000431731,1.00221,0.997588,1.00313,0.00276619,True,within band
 g14/r1,one,urand14,pagerank,pyigraph,0.025127,0.993779,0.987719,1.00643,0.00941469,True,within band
 g14/r1,one,urand14,triangles,pyigraph,0.00598902,1.00785,1.00096,1.01188,0.0054182,True,within band
 g14/r1,all,dgnm14,betweenness,pyigraph,0.0286063,0.997646,0.994332,1.00263,0.00416055,True,within band
 g14/r1,all,dgnm14,bfs,pyigraph,0.00158003,0.970914,0.963042,0.975623,0.00647867,True,within band
 g14/r1,all,dgnm14,closeness,pyigraph,8.55249,0.998902,0.995831,1.0039,0.00403819,False,within band
-g14/r1,all,dgnm14,components,pyigraph,0.00043404,0.99457,0.989386,0.998891,0.00477842,True,within band
 g14/r1,all,dgnm14,pagerank,pyigraph,0.0175338,0.998569,0.992975,1.00314,0.0050891,True,within band
 g14/r1,all,dgnm14,triad_census,pyigraph,0.176264,1.00507,1.0003,1.01096,0.00530529,False,within band
 g14/r1,all,dgnm14,triangles,pyigraph,0.00797244,0.995563,0.987217,1.00391,0.00838405,True,within band
@@ -456,7 +416,6 @@ g14/r1,all,kron14,triangles,pyigraph,0.045083,1.00773,1.00383,1.0142,0.00514382,
 g14/r1,all,lfr14,betweenness,pyigraph,0.0533984,1.00446,0.99474,1.01184,0.00851392,False,within band
 g14/r1,all,lfr14,bfs,pyigraph,0.00252524,0.991659,0.982347,0.994603,0.00617943,True,within band
 g14/r1,all,lfr14,closeness,pyigraph,13.1364,0.999597,0.99787,1.00376,0.00294592,False,within band
-g14/r1,all,lfr14,components,pyigraph,0.000432555,1.00361,0.999362,1.00704,0.00382566,True,within band
 g14/r1,all,lfr14,pagerank,pyigraph,0.0318933,1.00091,0.987188,1.01623,0.0145101,True,within band
 g14/r1,all,lfr14,triangles,pyigraph,0.0100826,1.01804,0.999213,1.0298,0.0150211,True,within band
 g14/r1,all,road14,betweenness,pyigraph,0.0184977,1.00342,1.00015,1.00929,0.00455236,True,within band
@@ -468,13 +427,11 @@ g14/r1,all,road14,triangles,pyigraph,0.00212643,1.00193,0.999889,1.0078,0.003950
 g14/r1,all,urand14,betweenness,pyigraph,0.0394826,0.998769,0.993298,1.00969,0.00820626,True,within band
 g14/r1,all,urand14,bfs,pyigraph,0.00237497,1.00217,0.993395,1.0148,0.0106771,True,within band
 g14/r1,all,urand14,closeness,pyigraph,11.3045,0.999864,0.994578,1.00374,0.00458027,False,within band
-g14/r1,all,urand14,components,pyigraph,0.000431268,0.998363,0.967035,1.00026,0.0166386,True,within band
 g14/r1,all,urand14,pagerank,pyigraph,0.0251084,0.992822,0.991136,0.996806,0.00285558,True,within band
 g14/r1,all,urand14,triangles,pyigraph,0.00618354,0.996289,0.99175,1.0113,0.0098121,True,within band
 g14/r2,one,dgnm14,betweenness,pyigraph,0.0221822,0.992512,0.976989,1.00425,0.0137335,True,within band
 g14/r2,one,dgnm14,bfs,pyigraph,0.00128173,1.00359,0.998653,1.01208,0.00668996,True,within band
 g14/r2,one,dgnm14,closeness,pyigraph,8.44252,0.989346,0.97915,1.00663,0.0138879,False,within band
-g14/r2,one,dgnm14,components,pyigraph,0.000376939,1.00885,0.994345,1.01768,0.0115655,True,within band
 g14/r2,one,dgnm14,pagerank,pyigraph,0.0153148,1.01026,1.00006,1.02289,0.0112958,True,within band
 g14/r2,one,dgnm14,triad_census,pyigraph,0.146907,1.00862,0.987929,1.12238,0.0666484,False,unresolved
 g14/r2,one,dgnm14,triangles,pyigraph,0.00656743,0.990419,0.977318,1.00833,0.0156556,True,within band
@@ -494,7 +451,6 @@ g14/r2,one,kron14,triangles,pyigraph,0.039238,0.99476,0.990322,1.00569,0.0077223
 g14/r2,one,lfr14,betweenness,pyigraph,0.0390062,0.999983,0.992206,1.00722,0.00750833,True,within band
 g14/r2,one,lfr14,bfs,pyigraph,0.00181658,0.986978,0.966552,1.00032,0.0171055,True,within band
 g14/r2,one,lfr14,closeness,pyigraph,10.8622,1.00354,0.988375,1.00704,0.00930151,False,within band
-g14/r2,one,lfr14,components,pyigraph,0.000377109,0.975683,0.958613,0.995869,0.019092,True,within band
 g14/r2,one,lfr14,pagerank,pyigraph,0.0267058,1.02581,0.982428,1.02682,0.0216355,True,within band
 g14/r2,one,lfr14,triangles,pyigraph,0.00821144,0.977823,0.922306,1.05129,0.0659534,True,within band
 g14/r2,one,road14,betweenness,pyigraph,0.0156073,0.999903,0.997115,1.00739,0.00513924,True,within band
@@ -506,13 +462,11 @@ g14/r2,one,road14,triangles,pyigraph,0.00164132,1.00442,0.993565,1.01357,0.00995
 g14/r2,one,urand14,betweenness,pyigraph,0.0292861,1.01507,1.00991,1.02723,0.0085329,True,within band
 g14/r2,one,urand14,bfs,pyigraph,0.00170044,0.98774,0.976899,1.00372,0.0135756,True,within band
 g14/r2,one,urand14,closeness,pyigraph,9.93443,0.995471,0.994061,1.00658,0.0062863,False,within band
-g14/r2,one,urand14,components,pyigraph,0.000394418,0.95789,0.921566,1.18087,0.135354,True,unresolved
 g14/r2,one,urand14,pagerank,pyigraph,0.0223279,0.994701,0.985957,1.03971,0.0270195,True,within band
 g14/r2,one,urand14,triangles,pyigraph,0.00499333,0.992429,0.984699,0.996445,0.00591771,True,within band
 g14/r2,all,dgnm14,betweenness,pyigraph,0.0222901,1.00411,0.994916,1.01302,0.00901436,True,within band
 g14/r2,all,dgnm14,bfs,pyigraph,0.00124496,0.988251,0.969714,0.996535,0.0135697,True,within band
 g14/r2,all,dgnm14,closeness,pyigraph,8.24728,1.00779,0.982194,1.03855,0.0279607,False,within band
-g14/r2,all,dgnm14,components,pyigraph,0.000373235,0.990352,0.969011,1.00611,0.0187323,True,within band
 g14/r2,all,dgnm14,pagerank,pyigraph,0.0152514,1.00615,1.00116,1.02192,0.0103167,True,within band
 g14/r2,all,dgnm14,triad_census,pyigraph,0.147527,1.00085,0.994828,1.00446,0.00481039,False,within band
 g14/r2,all,dgnm14,triangles,pyigraph,0.00646379,1.00601,0.991558,1.01481,0.011557,True,within band
@@ -532,7 +486,6 @@ g14/r2,all,kron14,triangles,pyigraph,0.0385568,1.00966,0.977449,1.01377,0.017986
 g14/r2,all,lfr14,betweenness,pyigraph,0.0372777,1.00942,0.995998,1.01727,0.0105383,True,within band
 g14/r2,all,lfr14,bfs,pyigraph,0.00168,1.00227,0.978046,1.02557,0.0237081,True,within band
 g14/r2,all,lfr14,closeness,pyigraph,10.7171,1.00526,0.998367,1.02181,0.0116621,False,within band
-g14/r2,all,lfr14,components,pyigraph,0.000363124,1.01264,0.990562,1.06562,0.0370617,True,within band
 g14/r2,all,lfr14,pagerank,pyigraph,0.0263227,0.989943,0.985911,1.00353,0.00890135,True,within band
 g14/r2,all,lfr14,triangles,pyigraph,0.00767511,1.01244,0.984029,1.03907,0.0271816,True,within band
 g14/r2,all,road14,betweenness,pyigraph,0.015679,0.997453,0.980324,1.00422,0.0119775,True,within band
@@ -544,13 +497,11 @@ g14/r2,all,road14,triangles,pyigraph,0.00167915,1.00692,0.994264,1.01176,0.00868
 g14/r2,all,urand14,betweenness,pyigraph,0.0288898,1.01339,0.992495,1.04851,0.0276358,True,within band
 g14/r2,all,urand14,bfs,pyigraph,0.00161436,1.01363,0.99714,1.04782,0.0250009,True,within band
 g14/r2,all,urand14,closeness,pyigraph,9.74149,0.997291,0.984024,1.01425,0.0151532,False,within band
-g14/r2,all,urand14,components,pyigraph,0.000370597,1.01588,0.979984,1.03382,0.0264967,True,within band
 g14/r2,all,urand14,pagerank,pyigraph,0.0216288,0.988558,0.961548,1.00691,0.0229432,True,within band
 g14/r2,all,urand14,triangles,pyigraph,0.00480908,1.00581,1.00137,1.01226,0.00541256,True,within band
 g14/r3,one,dgnm14,betweenness,pyigraph,0.0326907,0.999035,0.996609,1.00167,0.00253487,True,within band
 g14/r3,one,dgnm14,bfs,pyigraph,0.00182181,0.99681,0.991692,1.00002,0.00417603,True,within band
 g14/r3,one,dgnm14,closeness,pyigraph,10.9072,0.997906,0.996622,0.999007,0.00119494,False,within band
-g14/r3,one,dgnm14,components,pyigraph,0.000640717,0.991344,0.986621,0.996361,0.0049126,True,within band
 g14/r3,one,dgnm14,pagerank,pyigraph,0.0226225,0.997488,0.99369,1.00597,0.00615735,True,within band
 g14/r3,one,dgnm14,triad_census,pyigraph,0.217813,0.999794,0.996722,1.00062,0.00194748,False,within band
 g14/r3,one,dgnm14,triangles,pyigraph,0.00957255,1.00089,0.99384,1.01321,0.00967657,True,within band
@@ -569,7 +520,6 @@ g14/r3,one,kron14,triangles,pyigraph,0.0552558,0.997041,0.989745,1.00357,0.00693
 g14/r3,one,lfr14,betweenness,pyigraph,0.0607101,1.00773,1.00387,1.01118,0.00362734,False,within band
 g14/r3,one,lfr14,bfs,pyigraph,0.00289519,1.00102,0.99949,1.00721,0.00385416,True,within band
 g14/r3,one,lfr14,closeness,pyigraph,15.5918,0.999612,0.998565,1.00152,0.00147735,False,within band
-g14/r3,one,lfr14,components,pyigraph,0.000636042,0.997824,0.987994,1.00165,0.00684239,True,within band
 g14/r3,one,lfr14,pagerank,pyigraph,0.0387754,1.00147,0.998987,1.00803,0.00451667,True,within band
 g14/r3,one,lfr14,triangles,pyigraph,0.0116583,1.00919,1.00045,1.01647,0.00793813,True,within band
 g14/r3,one,road14,betweenness,pyigraph,0.0217442,0.998401,0.995172,1.00477,0.00480741,True,within band
@@ -581,13 +531,11 @@ g14/r3,one,road14,triangles,pyigraph,0.00252036,0.99752,0.990349,0.999781,0.0047
 g14/r3,one,urand14,betweenness,pyigraph,0.0453655,0.999705,0.997795,1.00293,0.00257016,True,within band
 g14/r3,one,urand14,bfs,pyigraph,0.00273402,1.00017,0.994513,1.00426,0.00487025,True,within band
 g14/r3,one,urand14,closeness,pyigraph,13.5851,0.999934,0.997439,1.00247,0.00251597,False,within band
-g14/r3,one,urand14,components,pyigraph,0.000636653,0.997977,0.994914,1.0059,0.00550312,True,within band
 g14/r3,one,urand14,pagerank,pyigraph,0.0321392,1.00202,0.996909,1.00943,0.00624679,True,within band
 g14/r3,one,urand14,triangles,pyigraph,0.00740054,0.997465,0.995268,1.00246,0.00360447,True,within band
 g14/r3,all,dgnm14,betweenness,pyigraph,0.0338178,1.00119,0.993724,1.14582,0.0759597,True,unresolved
 g14/r3,all,dgnm14,bfs,pyigraph,0.00182683,1.00131,0.994075,1.02319,0.0145388,True,within band
 g14/r3,all,dgnm14,closeness,pyigraph,10.8984,0.997797,0.994401,1.00069,0.00315135,False,within band
-g14/r3,all,dgnm14,components,pyigraph,0.000639464,0.994858,0.982654,1.0023,0.00987367,True,within band
 g14/r3,all,dgnm14,pagerank,pyigraph,0.022806,1.00226,0.999054,1.00506,0.00299368,True,within band
 g14/r3,all,dgnm14,triad_census,pyigraph,0.219956,0.997056,0.993887,1.00008,0.0031066,False,within band
 g14/r3,all,dgnm14,triangles,pyigraph,0.00979609,0.997367,0.991313,1.0048,0.00676264,True,within band
@@ -606,7 +554,6 @@ g14/r3,all,kron14,triangles,pyigraph,0.0557022,1.00092,0.99401,1.00387,0.0049274
 g14/r3,all,lfr14,betweenness,pyigraph,0.0621924,1.00333,0.997856,1.00691,0.00451358,False,within band
 g14/r3,all,lfr14,bfs,pyigraph,0.00297838,1.00525,0.998135,1.0167,0.00923553,True,within band
 g14/r3,all,lfr14,closeness,pyigraph,15.741,0.994582,0.991663,1.00232,0.00535744,False,within band
-g14/r3,all,lfr14,components,pyigraph,0.000640458,0.997519,0.994994,1.00527,0.00514909,True,within band
 g14/r3,all,lfr14,pagerank,pyigraph,0.0389339,1.0059,0.99553,1.01221,0.00829011,True,within band
 g14/r3,all,lfr14,triangles,pyigraph,0.0120989,0.997962,0.988534,1.01037,0.0109426,True,within band
 g14/r3,all,road14,betweenness,pyigraph,0.0224804,0.999696,0.997638,1.00496,0.00366089,True,within band
@@ -618,12 +565,10 @@ g14/r3,all,road14,triangles,pyigraph,0.00272054,0.994017,0.989933,1.00137,0.0057
 g14/r3,all,urand14,betweenness,pyigraph,0.0466801,1.00668,0.998964,1.00725,0.0041165,True,within band
 g14/r3,all,urand14,bfs,pyigraph,0.00287047,0.982505,0.973659,0.989776,0.00820181,True,within band
 g14/r3,all,urand14,closeness,pyigraph,13.5981,1.00228,0.997673,1.00653,0.00441712,False,within band
-g14/r3,all,urand14,components,pyigraph,0.000639136,1.00222,0.99414,1.00341,0.00462678,True,within band
 g14/r3,all,urand14,pagerank,pyigraph,0.032598,1.00149,0.999275,1.00831,0.00451199,True,within band
 g14/r3,all,urand14,triangles,pyigraph,0.00783414,1.00212,0.980125,1.01314,0.0164725,True,within band
 g16/r1,one,dgnm16,betweenness,pyigraph,0.163504,1.05803,0.875233,1.25948,0.181585,False,unresolved
 g16/r1,one,dgnm16,bfs,pyigraph,0.0114128,0.977765,0.931062,1.19263,0.133756,True,unresolved
-g16/r1,one,dgnm16,components,pyigraph,0.00288563,1.00655,0.979467,1.03292,0.0265513,True,within band
 g16/r1,one,dgnm16,pagerank,pyigraph,0.103727,1.00288,0.991689,1.00814,0.00819978,False,within band
 g16/r1,one,dgnm16,triad_census,pyigraph,0.933688,1.00708,0.98345,1.0523,0.0341847,False,within band
 g16/r1,one,dgnm16,triangles,pyigraph,0.0416401,0.993963,0.965424,1.01549,0.0251865,True,within band
@@ -639,7 +584,6 @@ g16/r1,one,kron16,pagerank,pyigraph,0.219655,0.985749,0.97615,1.02002,0.0222539,
 g16/r1,one,kron16,triangles,pyigraph,0.335798,0.998289,0.950064,1.03057,0.0403205,False,within band
 g16/r1,one,lfr16,betweenness,pyigraph,0.335551,0.980233,0.95039,1.04366,0.0475747,False,within band
 g16/r1,one,lfr16,bfs,pyigraph,0.0194411,1.08729,0.913172,1.08729,0.0800689,True,within band
-g16/r1,one,lfr16,components,pyigraph,0.00289027,1.00005,0.964659,1.02682,0.0310806,True,within band
 g16/r1,one,lfr16,pagerank,pyigraph,0.193531,0.967215,0.946423,0.982647,0.0187257,False,within band
 g16/r1,one,lfr16,triangles,pyigraph,0.0552005,0.988664,0.937923,1.04202,0.0526465,False,within band
 g16/r1,one,road16,betweenness,pyigraph,0.137142,0.996913,0.980609,1.02448,0.0220042,False,within band
@@ -649,12 +593,10 @@ g16/r1,one,road16,pagerank,pyigraph,0.075402,0.997594,0.988165,1.00226,0.0070633
 g16/r1,one,road16,triangles,pyigraph,0.0127519,1.00289,0.99114,1.02577,0.0172653,True,within band
 g16/r1,one,urand16,betweenness,pyigraph,0.331477,1.0336,0.91726,1.12376,0.0998924,False,unresolved
 g16/r1,one,urand16,bfs,pyigraph,0.0175487,0.952981,0.899063,1.05405,0.0813157,True,unresolved
-g16/r1,one,urand16,components,pyigraph,0.00284596,0.987191,0.951841,1.02789,0.0385181,True,within band
 g16/r1,one,urand16,pagerank,pyigraph,0.15244,1.00579,0.994277,1.0363,0.0208898,False,within band
 g16/r1,one,urand16,triangles,pyigraph,0.0345928,0.986063,0.972727,0.993299,0.0104315,True,within band
 g16/r1,all,dgnm16,betweenness,pyigraph,0.170887,1.07179,0.934328,1.20678,0.127104,False,unresolved
 g16/r1,all,dgnm16,bfs,pyigraph,0.0106775,1.04467,0.939995,1.16597,0.108156,True,unresolved
-g16/r1,all,dgnm16,components,pyigraph,0.00281005,1.03763,0.981524,1.06229,0.0389196,True,within band
 g16/r1,all,dgnm16,pagerank,pyigraph,0.103504,1.00606,0.993926,1.02998,0.0179201,False,within band
 g16/r1,all,dgnm16,triad_census,pyigraph,1.06328,0.943956,0.943956,1.00751,0.0336642,False,within band
 g16/r1,all,dgnm16,triangles,pyigraph,0.0407402,1.01385,0.938094,1.02683,0.0437639,True,within band
@@ -670,7 +612,6 @@ g16/r1,all,kron16,pagerank,pyigraph,0.216792,0.991478,0.975013,1.00938,0.0173308
 g16/r1,all,kron16,triangles,pyigraph,0.326465,0.990713,0.927496,1.01618,0.044756,False,within band
 g16/r1,all,lfr16,betweenness,pyigraph,0.326557,0.930946,0.874883,1.10213,0.122053,False,unresolved
 g16/r1,all,lfr16,bfs,pyigraph,0.0202588,1.07656,0.964152,1.07656,0.052208,True,within band
-g16/r1,all,lfr16,components,pyigraph,0.00279565,1.00034,0.968185,1.02581,0.0288039,True,within band
 g16/r1,all,lfr16,pagerank,pyigraph,0.190453,0.991789,0.97265,1.03275,0.0303013,False,within band
 g16/r1,all,lfr16,triangles,pyigraph,0.0515391,1.00266,0.989496,1.00988,0.0101655,False,within band
 g16/r1,all,road16,betweenness,pyigraph,0.137544,0.991378,0.938509,1.11517,0.0890975,False,unresolved
@@ -680,12 +621,10 @@ g16/r1,all,road16,pagerank,pyigraph,0.0753581,0.998894,0.987165,1.00379,0.008319
 g16/r1,all,road16,triangles,pyigraph,0.0139779,0.988835,0.927375,1.01344,0.0435176,True,within band
 g16/r1,all,urand16,betweenness,pyigraph,0.364361,0.848192,0.818191,1.06984,0.148344,False,unresolved
 g16/r1,all,urand16,bfs,pyigraph,0.0167154,1.0145,0.912917,1.09818,0.0913072,True,within band
-g16/r1,all,urand16,components,pyigraph,0.00281225,1.00216,0.971636,1.03173,0.0299817,True,within band
 g16/r1,all,urand16,pagerank,pyigraph,0.153146,0.986345,0.980336,0.997329,0.00861398,False,within band
 g16/r1,all,urand16,triangles,pyigraph,0.0362592,1.0044,0.938021,1.05424,0.0578571,True,within band
 g16/r2,one,dgnm16,betweenness,pyigraph,0.21176,1.02005,0.991817,1.05592,0.031423,False,within band
 g16/r2,one,dgnm16,bfs,pyigraph,0.0121338,0.992355,0.911909,1.00251,0.0456483,True,within band
-g16/r2,one,dgnm16,components,pyigraph,0.00261932,0.99551,0.989253,1.00119,0.00599782,True,within band
 g16/r2,one,dgnm16,pagerank,pyigraph,0.103788,0.993755,0.991898,1.00074,0.00445052,False,within band
 g16/r2,one,dgnm16,triad_census,pyigraph,1.26654,0.988925,0.976966,1.00213,0.0127215,False,within band
 g16/r2,one,dgnm16,triangles,pyigraph,0.0522703,0.981037,0.968633,0.992181,0.0120013,False,within band
@@ -701,7 +640,6 @@ g16/r2,one,kron16,pagerank,pyigraph,0.215281,0.981375,0.959303,0.998068,0.019750
 g16/r2,one,kron16,triangles,pyigraph,0.395245,1.00222,0.982936,1.00365,0.0103333,False,within band
 g16/r2,one,lfr16,betweenness,pyigraph,0.360707,1.00092,0.939931,1.01593,0.0379636,False,within band
 g16/r2,one,lfr16,bfs,pyigraph,0.0250861,1.02386,1.00155,1.10773,0.0518562,True,unresolved
-g16/r2,one,lfr16,components,pyigraph,0.0026167,1.00491,1.00207,1.02007,0.00895623,True,within band
 g16/r2,one,lfr16,pagerank,pyigraph,0.185634,0.997057,0.983991,1.00597,0.0110233,False,within band
 g16/r2,one,lfr16,triangles,pyigraph,0.0706727,0.990429,0.969886,1.02424,0.0274385,False,within band
 g16/r2,one,road16,betweenness,pyigraph,0.121585,0.993623,0.973697,1.00098,0.0137266,False,within band
@@ -711,12 +649,10 @@ g16/r2,one,road16,pagerank,pyigraph,0.0718569,0.997444,0.99055,1.00278,0.0061315
 g16/r2,one,road16,triangles,pyigraph,0.0139761,1.01017,0.972905,1.0295,0.0280123,True,within band
 g16/r2,one,urand16,betweenness,pyigraph,0.373645,0.961606,0.939383,0.994725,0.0287761,False,within band
 g16/r2,one,urand16,bfs,pyigraph,0.0230178,1.05937,0.986762,1.10007,0.0534793,True,unresolved
-g16/r2,one,urand16,components,pyigraph,0.0026148,0.998031,0.984381,1.00898,0.0123243,True,within band
 g16/r2,one,urand16,pagerank,pyigraph,0.146408,1.00369,0.997391,1.01167,0.00711201,False,within band
 g16/r2,one,urand16,triangles,pyigraph,0.0447344,1.02397,0.973843,1.03379,0.0292713,True,within band
 g16/r2,all,dgnm16,betweenness,pyigraph,0.205354,1.01484,0.972924,1.04148,0.0337791,False,within band
 g16/r2,all,dgnm16,bfs,pyigraph,0.013668,1.02278,0.934056,1.04266,0.0530937,True,within band
-g16/r2,all,dgnm16,components,pyigraph,0.00259716,1.00588,0.99223,1.016,0.0118177,True,within band
 g16/r2,all,dgnm16,pagerank,pyigraph,0.104867,0.994367,0.978161,1.0071,0.0145516,False,within band
 g16/r2,all,dgnm16,triad_census,pyigraph,1.24527,1.00263,0.981202,1.0214,0.0200463,False,within band
 g16/r2,all,dgnm16,triangles,pyigraph,0.054998,0.985234,0.977686,1.0054,0.0140645,False,within band
@@ -732,7 +668,6 @@ g16/r2,all,kron16,pagerank,pyigraph,0.207695,0.994054,0.984092,1.02011,0.0181181
 g16/r2,all,kron16,triangles,pyigraph,0.378862,1.00743,0.99975,1.00862,0.00440281,False,within band
 g16/r2,all,lfr16,betweenness,pyigraph,0.405543,0.971553,0.963735,0.992447,0.0147764,False,within band
 g16/r2,all,lfr16,bfs,pyigraph,0.025448,0.991325,0.936372,1.04507,0.0548239,True,within band
-g16/r2,all,lfr16,components,pyigraph,0.00261757,0.997258,0.943495,1.00564,0.0311562,True,within band
 g16/r2,all,lfr16,pagerank,pyigraph,0.185747,1.00484,0.99481,1.02512,0.0150816,False,within band
 g16/r2,all,lfr16,triangles,pyigraph,0.0760623,0.983068,0.971514,1.01231,0.0207498,False,within band
 g16/r2,all,road16,betweenness,pyigraph,0.121782,0.998838,0.989781,1.00149,0.00586258,False,within band
@@ -742,12 +677,10 @@ g16/r2,all,road16,pagerank,pyigraph,0.0714312,0.99898,0.996302,1.00092,0.0023125
 g16/r2,all,road16,triangles,pyigraph,0.014877,0.998578,0.975947,1.02469,0.0244062,True,within band
 g16/r2,all,urand16,betweenness,pyigraph,0.339918,1.04911,0.973191,1.13871,0.0788852,False,unresolved
 g16/r2,all,urand16,bfs,pyigraph,0.022798,0.963121,0.927631,1.04612,0.0615141,True,within band
-g16/r2,all,urand16,components,pyigraph,0.00261002,0.999148,0.992901,1.00903,0.00807005,True,within band
 g16/r2,all,urand16,pagerank,pyigraph,0.14627,0.997802,0.992668,1.00372,0.00553973,False,within band
 g16/r2,all,urand16,triangles,pyigraph,0.0460072,1.01368,0.988436,1.01545,0.0133254,True,within band
 g16/r3,one,dgnm16,betweenness,pyigraph,0.104733,1.0119,0.65204,1.25926,0.30004,False,unresolved
 g16/r3,one,dgnm16,bfs,pyigraph,0.00713421,0.954995,0.953312,1.08159,0.0671598,True,within band
-g16/r3,one,dgnm16,components,pyigraph,0.00147321,1.02939,1.02521,1.03549,0.0049921,True,within band
 g16/r3,one,dgnm16,pagerank,pyigraph,0.0681514,1.0017,0.984575,1.00602,0.0107027,False,within band
 g16/r3,one,dgnm16,triad_census,pyigraph,0.755989,1.00295,0.986807,1.04601,0.0295164,False,within band
 g16/r3,one,dgnm16,triangles,pyigraph,0.0308716,0.991298,0.971913,1.13928,0.0844164,True,unresolved
@@ -763,7 +696,6 @@ g16/r3,one,kron16,pagerank,pyigraph,0.203878,0.919229,0.913855,1.03414,0.0654288
 g16/r3,one,kron16,triangles,pyigraph,0.267277,1.00543,0.921053,1.00867,0.0435738,False,within band
 g16/r3,one,lfr16,betweenness,pyigraph,0.315177,0.951128,0.811081,1.04258,0.121699,False,unresolved
 g16/r3,one,lfr16,bfs,pyigraph,0.0272096,0.987569,0.968843,1.04931,0.0407401,True,within band
-g16/r3,one,lfr16,components,pyigraph,0.00154095,0.983718,0.969177,0.990154,0.0106624,True,within band
 g16/r3,one,lfr16,pagerank,pyigraph,0.145378,1.04639,0.97747,1.05922,0.0390615,False,within band
 g16/r3,one,lfr16,triangles,pyigraph,0.0448638,1.01003,0.948487,1.03678,0.0437066,True,within band
 g16/r3,one,road16,betweenness,pyigraph,0.0748373,1.02459,0.938325,1.08785,0.0729694,False,within band
@@ -773,12 +705,10 @@ g16/r3,one,road16,pagerank,pyigraph,0.051409,0.983751,0.981474,0.990252,0.004461
 g16/r3,one,road16,triangles,pyigraph,0.0086986,1.02043,0.986774,1.09892,0.0549508,True,within band
 g16/r3,one,urand16,betweenness,pyigraph,0.291009,1.19039,0.838172,1.61734,0.327275,False,unresolved
 g16/r3,one,urand16,bfs,pyigraph,0.0327815,0.997172,0.971105,1.05605,0.0425912,True,within band
-g16/r3,one,urand16,components,pyigraph,0.00153816,0.99838,0.989348,1.0065,0.00858901,True,within band
 g16/r3,one,urand16,pagerank,pyigraph,0.111259,0.992946,0.877457,1.01663,0.0700783,False,unresolved
 g16/r3,one,urand16,triangles,pyigraph,0.0366722,0.946998,0.931169,1.11088,0.0948835,True,unresolved
 g16/r3,all,dgnm16,betweenness,pyigraph,0.16229,1.00771,0.707207,1.72079,0.502912,False,unresolved
 g16/r3,all,dgnm16,bfs,pyigraph,0.00775578,1.00083,0.909479,1.12641,0.108376,True,unresolved
-g16/r3,all,dgnm16,components,pyigraph,0.00151814,0.982879,0.963119,1.00689,0.0222666,True,within band
 g16/r3,all,dgnm16,pagerank,pyigraph,0.0722429,0.987908,0.981997,1.01298,0.0156796,False,within band
 g16/r3,all,dgnm16,triad_census,pyigraph,0.78365,0.9748,0.865717,1.09443,0.117311,False,unresolved
 g16/r3,all,dgnm16,triangles,pyigraph,0.0335486,0.934302,0.902008,1.00068,0.052805,True,unresolved
@@ -794,7 +724,6 @@ g16/r3,all,kron16,pagerank,pyigraph,0.186923,1.04457,1.0007,1.08601,0.0408335,Fa
 g16/r3,all,kron16,triangles,pyigraph,0.284127,0.988315,0.904182,1.03028,0.0637945,False,unresolved
 g16/r3,all,lfr16,betweenness,pyigraph,0.324563,0.949624,0.884047,1.05552,0.090285,False,unresolved
 g16/r3,all,lfr16,bfs,pyigraph,0.0203551,1.03218,0.915712,1.08678,0.0828667,True,within band
-g16/r3,all,lfr16,components,pyigraph,0.00149777,1.02863,0.998027,1.0903,0.044852,True,within band
 g16/r3,all,lfr16,pagerank,pyigraph,0.131989,1.01922,0.98196,1.06874,0.0425699,False,within band
 g16/r3,all,lfr16,triangles,pyigraph,0.0438716,1.01536,0.953839,1.05579,0.0502042,True,within band
 g16/r3,all,road16,betweenness,pyigraph,0.0782879,1.04145,0.933713,1.25527,0.154377,False,unresolved
@@ -804,12 +733,10 @@ g16/r3,all,road16,pagerank,pyigraph,0.0509234,1.00661,0.984952,1.01089,0.0128827
 g16/r3,all,road16,triangles,pyigraph,0.0100816,0.98285,0.962588,1.09925,0.0695257,True,within band
 g16/r3,all,urand16,betweenness,pyigraph,0.353505,1.06146,0.849265,1.16062,0.146663,False,unresolved
 g16/r3,all,urand16,bfs,pyigraph,0.0283257,0.957696,0.941159,1.00124,0.0313684,True,within band
-g16/r3,all,urand16,components,pyigraph,0.00151049,0.991374,0.982602,1.00636,0.0119841,True,within band
 g16/r3,all,urand16,pagerank,pyigraph,0.117256,0.949176,0.925612,1.03764,0.0590126,False,within band
 g16/r3,all,urand16,triangles,pyigraph,0.0296951,1.00591,0.87532,1.05509,0.0893545,True,unresolved
 g18/r1,one,dgnm18,betweenness,pyigraph,1.1184,1.00511,0.966998,1.0431,0.0378559,False,within band
 g18/r1,one,dgnm18,bfs,pyigraph,0.0624484,0.981625,0.921422,0.997546,0.0387747,False,within band
-g18/r1,one,dgnm18,components,pyigraph,0.00704972,1.00463,0.997835,1.00746,0.00479233,True,within band
 g18/r1,one,dgnm18,pagerank,pyigraph,0.42835,0.994089,0.980666,1.01593,0.0177379,False,within band
 g18/r1,one,dgnm18,triad_census,pyigraph,5.54715,0.967895,0.958316,1.00068,0.0218823,False,within band
 g18/r1,one,dgnm18,triangles,pyigraph,0.244645,0.994817,0.97141,1.00127,0.0150083,False,within band
@@ -835,7 +762,6 @@ g18/r1,one,urand18,pagerank,pyigraph,0.70461,0.987467,0.892993,1.11267,0.11123,F
 g18/r1,one,urand18,triangles,pyigraph,0.21183,1.01096,0.975761,1.02067,0.0222119,False,within band
 g18/r1,all,dgnm18,betweenness,pyigraph,1.12588,0.955964,0.90822,1.00812,0.0522528,False,within band
 g18/r1,all,dgnm18,bfs,pyigraph,0.0534974,1.1039,1.06316,1.16933,0.0480925,True,unresolved
-g18/r1,all,dgnm18,components,pyigraph,0.00708222,1.00378,1.00178,1.01537,0.00677355,True,within band
 g18/r1,all,dgnm18,pagerank,pyigraph,0.418162,0.983995,0.968247,0.997226,0.014725,False,within band
 g18/r1,all,dgnm18,triad_census,pyigraph,5.00951,1.02058,0.990921,1.05097,0.0294214,False,within band
 g18/r1,all,dgnm18,triangles,pyigraph,0.250133,1.0283,0.983456,1.0394,0.0272024,False,within band
@@ -861,7 +787,6 @@ g18/r1,all,urand18,pagerank,pyigraph,0.726679,1.11996,1.05555,1.14697,0.0408135,
 g18/r1,all,urand18,triangles,pyigraph,0.214651,0.996844,0.978263,1.03312,0.0275179,False,within band
 g18/r2,one,dgnm18,betweenness,pyigraph,1.22476,1.07222,0.976676,1.10448,0.0595981,False,unresolved
 g18/r2,one,dgnm18,bfs,pyigraph,0.06462,1.02357,1.00399,1.0621,0.0283844,False,within band
-g18/r2,one,dgnm18,components,pyigraph,0.0101201,0.995397,0.986753,1.00061,0.00695961,True,within band
 g18/r2,one,dgnm18,pagerank,pyigraph,0.510972,0.991507,0.981865,1.00509,0.0117115,False,within band
 g18/r2,one,dgnm18,triad_census,pyigraph,5.81646,1.00941,0.98599,1.02135,0.017515,False,within band
 g18/r2,one,dgnm18,triangles,pyigraph,0.265944,1.0016,0.963697,1.03298,0.0345846,False,within band
@@ -887,7 +812,6 @@ g18/r2,one,urand18,pagerank,pyigraph,0.88127,1.03143,0.993308,1.05247,0.0286779,
 g18/r2,one,urand18,triangles,pyigraph,0.242693,1.00447,1.00138,1.02143,0.00998023,False,within band
 g18/r2,all,dgnm18,betweenness,pyigraph,1.20635,1.00272,0.976546,1.02246,0.0228974,False,within band
 g18/r2,all,dgnm18,bfs,pyigraph,0.072593,1.01103,0.9238,1.08291,0.0786872,False,within band
-g18/r2,all,dgnm18,components,pyigraph,0.0106228,0.977651,0.956396,0.98513,0.0146959,True,within band
 g18/r2,all,dgnm18,pagerank,pyigraph,0.5244,0.985187,0.982217,1.04615,0.032445,False,within band
 g18/r2,all,dgnm18,triad_census,pyigraph,5.95463,1.0231,1.00507,1.06624,0.0298923,False,within band
 g18/r2,all,dgnm18,triangles,pyigraph,0.276541,1.00288,0.964266,1.01909,0.0273358,False,within band
@@ -913,7 +837,6 @@ g18/r2,all,urand18,pagerank,pyigraph,1.11509,0.98943,0.958233,1.02229,0.0323726,
 g18/r2,all,urand18,triangles,pyigraph,0.28236,0.972245,0.952487,1.03519,0.0425337,False,within band
 g18/r3,one,dgnm18,betweenness,pyigraph,2.16491,0.988735,0.971853,1.01721,0.0229357,False,within band
 g18/r3,one,dgnm18,bfs,pyigraph,0.106425,0.991071,0.970562,1.03871,0.0343817,False,within band
-g18/r3,one,dgnm18,components,pyigraph,0.0091613,0.984078,0.933183,1.04084,0.0546995,True,within band
 g18/r3,one,dgnm18,pagerank,pyigraph,0.523593,0.999024,0.984845,1.00111,0.00814005,False,within band
 g18/r3,one,dgnm18,triad_census,pyigraph,8.87978,1.0241,1.00634,1.04456,0.0186614,False,within band
 g18/r3,one,dgnm18,triangles,pyigraph,0.381087,0.990206,0.95534,1.0173,0.0312883,False,within band
@@ -939,7 +862,6 @@ g18/r3,one,urand18,pagerank,pyigraph,0.796636,0.996712,0.967104,1.00714,0.020082
 g18/r3,one,urand18,triangles,pyigraph,0.378709,0.988874,0.974957,1.01228,0.0188717,False,within band
 g18/r3,all,dgnm18,betweenness,pyigraph,2.14578,1.00443,0.97372,1.02863,0.0273328,False,within band
 g18/r3,all,dgnm18,bfs,pyigraph,0.0933307,1.01451,0.986709,1.02934,0.0210117,False,within band
-g18/r3,all,dgnm18,components,pyigraph,0.00904537,0.984891,0.965113,1.04215,0.0391114,True,within band
 g18/r3,all,dgnm18,pagerank,pyigraph,0.489408,0.996052,0.957656,1.0106,0.0265766,False,within band
 g18/r3,all,dgnm18,triad_census,pyigraph,9.26082,1.02153,0.990255,1.03066,0.0197746,False,within band
 g18/r3,all,dgnm18,triangles,pyigraph,0.333478,1.02101,0.998337,1.03806,0.0194534,False,within band

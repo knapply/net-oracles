@@ -197,11 +197,24 @@ def proc_status_mb(pid, key):
     return None
 
 
+def adopt_orphans():
+    """Make this process the parent of every descendant whose own parent ends (Linux: PR_SET_CHILD_SUBREAPER), so that a
+    subject's process that leaves its group, and its parent, can still be found (Session.strays)."""
+    try:
+        import ctypes
+        return ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) == 0
+    except (OSError, AttributeError):
+        return False
+
+
 class Session:
     """One adapter process speaking protocol 1. `request` returns (answer or None, outer s, cpu s)."""
 
+    ours = set()  # the main process of every session, and what an earlier session left behind
+
     def __init__(self, cmd, env=None, cwd=None, cpus=None):
         self.cmd = cmd
+        self.left = set()  # processes seen outside the subject's group
         self.err = tempfile.TemporaryFile()
         self.cpus = set(cpus) if cpus else None
         pin = None
@@ -212,6 +225,7 @@ class Session:
                 os.sched_setaffinity(0, want)
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err,
                                   start_new_session=True, env=env, cwd=cwd, preexec_fn=pin)
+        Session.ours.add(self.p.pid)
         self.foreign = 0.0   # foreign CPU seconds over the last request (None: not measurable)
         self.watch_peak = 0.0  # largest group resident size sampled during the last watched request, MB
         self.watch_procs = 0   # most processes seen in the group during it
@@ -385,16 +399,46 @@ class Session:
                     pass
         return cpus or None
 
+    def strays(self):
+        """The processes of the subject that left its process group (a session of their own, a daemon), whose memory no
+        reading here would hold: its descendants in another group, and those adopted by the runner (adopt_orphans)
+        since the last look. Only one subject works at a time, so what is new is this one's."""
+        for pid in tree_pids(self.p.pid)[1:]:
+            try:
+                if int(_stat(pid)[2]) != self.p.pid:
+                    self.left.add(pid)
+            except (OSError, IndexError):
+                continue
+        for t in os.listdir("/proc/self/task") if HAS_CHILDREN else ():
+            try:
+                with open(f"/proc/self/task/{t}/children") as f:
+                    new = {int(x) for x in f.read().split()} - Session.ours
+                for p in new:
+                    state = _stat(p)
+                    if state[0] != "Z" and int(state[2]) != self.p.pid:
+                        self.left.add(p)
+                Session.ours |= new
+            except (OSError, ValueError, IndexError):
+                continue
+        return self.left
+
     def kill(self, why="killed"):
+        self.strays()
         if self.p.poll() is None:
             try:
                 os.killpg(self.p.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
             self.p.wait()
+        for pid in self.left:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
         self.dead = self.dead or why
 
     def close(self, timeout=10):
+        self.strays()
         if not self.dead and self.p.poll() is None:
             self.request({"op": "quit"}, timeout)
         self.kill("closed")

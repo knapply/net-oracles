@@ -414,8 +414,9 @@ class Memory(unittest.TestCase):
         m = rounds.cell_memory(38.0, 60.0, 74.5, 2, "sampled", True, True, True, None)
         self.assertEqual((m["kernel_seen"], "above_preload_mb" in m), (False, False))
 
-    def cells_of(self, program, measures):
-        """The cells of a candidate whose session is `program`, by measure."""
+    def cells_of(self, program, measures, believed=True):
+        """The cells of a subject whose session is `program`, by measure: a candidate or, where it starts a program for each
+        call, an outside adapter whose overlay says so (a candidate's word for it is not taken)."""
         import json
         import subprocess
         import tempfile
@@ -424,17 +425,23 @@ class Memory(unittest.TestCase):
                 f.write(program)
             with open(os.path.join(d, "candidate.toml"), "w") as f:
                 f.write('name = "leaver"\nprotocol = 1\ncmd = ["python3", "s.py"]\n')
+            adapters = os.path.join(d, "adapters")
+            os.mkdir(adapters)
+            os.replace(os.path.join(d, "s.py"), os.path.join(adapters, "leaver.py")) if believed else None
+            with open(os.path.join(adapters, "measures.overlay.yaml"), "w") as f:
+                f.write("kernel_programs: {leaver: a stand-in}\n")
             out = os.path.join(d, "c.jsonl")
-            p = subprocess.run([sys.executable, os.path.join(BENCH, "rounds.py"), "--graphs", "dgnm8", "--cache", d, "--threads", "1", "--tools", "networkx",
-                                "--aa", "", "--rounds", "7", "--measures", measures, "--allow-busy", "--out", out, "--job", "t", "--candidate", d],
-                               capture_output=True, text=True)
+            p = subprocess.run([sys.executable, os.path.join(BENCH, "rounds.py"), "--graphs", "dgnm8", "--cache", d, "--threads", "1", "--tools", "networkx" + (",leaver" if believed else ""),
+                                "--aa", "", "--rounds", "7", "--measures", measures, "--allow-busy", "--out", out, "--job", "t",
+                                *(["--adapters-dir", adapters] if believed else ["--candidate", d])],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
             self.assertEqual(p.returncode, 0, p.stderr[-500:])
             with open(out) as f:
                 return {c["entry"]: c for c in map(json.loads, f) if c["kind"] == "cell" and c["subject"]["name"] == "leaver"}
 
     def test_what_an_earlier_measure_left_is_in_no_figure(self):
         """R igraph's BFS left 11.7 MB in its process on 256 nodes, and its components were given them."""
-        cells = self.cells_of(LEAVER, "bfs,components")
+        cells = self.cells_of(LEAVER, "bfs,components", believed=False)
         self.assertEqual({e: c["status"] for e, c in cells.items()}, {"bfs": "ok", "components": "ok"}, cells)
         self.assertLess(cells["components"]["memory"]["above_preload_mb"], 6)
 
@@ -442,6 +449,11 @@ class Memory(unittest.TestCase):
         m = self.cells_of(LEAVER.replace("KERNEL = None", "KERNEL = 'child'"), "bfs")["bfs"]["memory"]
         self.assertGreater(m["image_mb"], 0.5)
         self.assertLess(m["above_preload_mb"], 0.5, m)
+
+    def test_a_candidates_word_that_it_wraps_a_program_is_not_taken(self):
+        c = self.cells_of(LEAVER.replace("KERNEL = None", "KERNEL = 'child'"), "bfs", believed=False)["bfs"]
+        self.assertNotIn("image_mb", c["memory"])
+        self.assertNotIn("marginal", c)
 
     def test_a_short_kernel_process_is_measured_over_a_batch(self):
         """GAP's components on 256 nodes were seen once, 0.2 MB into a start that takes 4.2 MB. The stand-in holds

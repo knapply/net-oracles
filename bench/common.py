@@ -66,6 +66,17 @@ def write_edges(path, n, directed, u, v):
     os.replace(tmp, path)
 
 
+def lone_node_file(path, folder):
+    """The graph of `path` and one node more, with no edge, written to `folder` under the same file name: what a measure
+    with `lone_node` (measures.yaml, where the reason stands) is timed on, for every tool alike (rounds.py and run.py)."""
+    import shutil
+    n, directed, edges = read_edges(path)
+    out = os.path.join(folder, os.path.basename(path))
+    write_edges(out, n + 1, directed, edges[:, 0], edges[:, 1])
+    shutil.copyfile(path + ".sources", out + ".sources")
+    return out
+
+
 def pick_sources(edges, n, seed, k=16, graph_path=None, directed=False):
     """k search sources among nodes with at least one edge (on a directed graph, at least one
     out-arc, so that no search starts at a sink), drawn once per graph (seeded by the graph name,

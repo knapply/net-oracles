@@ -90,6 +90,14 @@ CHANGES = [
                "under 0.1 ms the ratio is mostly the cost of the call. They are in no summary, and hosted.csv says so in their flag. From the "
                "same date faster and slower are said only where the interval of every replicate and the joint one agree."},
 ]
+CHANGES += [
+    {"date": "2026-12-26", "flag": "kept-answer",
+     "change": "These times are not those of the work. igraph for Python remembers with a graph that it is connected: its first components call on a connected "
+               "graph searches it, every later one does not (65,536 nodes: 19 to 36 ms, then 1.5 to 2.9 ms), and the timed calls were later ones. The times stay in the "
+               "records and carry this flag; no ratio was ever taken from them, as their digests prove nothing either. Its times on "
+               "graphs of several parts, and those of igraph for R 1.6.0, are searches. New records time components on the graph with a node more that has no "
+               "edge, which every tool has to search in every call."},
+]
 # Published files that no page builds on any more, and why.
 WITHDRAWN = [
     {"date": "2026-12-24", "file": "data/benchmarks/results.csv",
