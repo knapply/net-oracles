@@ -344,7 +344,8 @@ def _bonacich_bound(n, edges, directed, params):
 
 
 def _reciprocal_mean_bound(n, edges, directed, params):
-    """Compactness (fn compactness, unweighted): the mean of 1 / d(i, j) over the N = n (n - 1)
+    """Compactness (fn compactness, unweighted) and global efficiency (fn dm_index, index
+    global_efficiency), one number: the mean of 1 / d(i, j) over the N = n (n - 1)
     ordered pairs, d the hop distance (mode out; 1 / d = 0 for a pair not reached). Every term is
     positive and at most 1, so no cancellation: a side that rounds each 1 / d (u), adds the terms
     one after another in double precision in any order (recursive summation, relative error at
@@ -355,7 +356,7 @@ def _reciprocal_mean_bound(n, edges, directed, params):
     the bound is that mean times the factor. A side in exact arithmetic (the definition oracle)
     is within u, which the factor covers. Weighted compactness gets no bound: its distances are
     sums of weights, rounded before the reciprocal."""
-    if params.get("weighted") or n < 2:
+    if params.get("weighted") or n < 2 or params.get("index", "global_efficiency") != "global_efficiency":
         return None
     mode = params.get("mode", "out")
     adj = [set() for _ in range(n)]

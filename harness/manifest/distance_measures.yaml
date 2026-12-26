@@ -680,6 +680,7 @@ dm_global_efficiency:
   params: {fn: dm_index, index: global_efficiency}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  conditioned: reciprocal_mean  # as compactness: a sum of n (n - 1) positive terms in double precision
   oracles:
     definition:
       call: "mean of 1/d over ordered pairs of distinct nodes; nan on one node"

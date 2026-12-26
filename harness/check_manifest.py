@@ -124,7 +124,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",),
                "eigenvector_centralization": ("centralization_eigenvector",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
-               "reciprocal_mean": ("compactness",),
+               "reciprocal_mean": ("compactness", "dm_index"),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
                "path_sums": ("harmonic", "closeness", "diameter", "mean_distance"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),

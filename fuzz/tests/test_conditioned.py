@@ -1341,6 +1341,17 @@ class ReciprocalMean(unittest.TestCase):
         self.assertEqual(outcome("compactness", [exact], [exact + 1.05 * k[0]], graph, b="networkx")[0], "differs")
         self.assertEqual(outcome("compactness", [exact], [exact - 0.95 * k[0]], graph, b="networkx")[0], "agree")
 
+    def test_global_efficiency_is_the_same_number(self):
+        """A star of 500 nodes: 2 (n - 1) pairs at distance 1 and (n - 1) (n - 2) at distance 2."""
+        n, spec = 500, manifest()["dm_global_efficiency"]
+        edges = [(0, v, 1.0) for v in range(1, n)]
+        exact = float(Fraction(2 * (n - 1) + (n - 1) * (n - 2) // 2, n * (n - 1)))
+        k, graph = compare.conditioned_of(spec, n, edges_text(edges), False), (n, edges, False)
+        for off, want in ((0.95, "agree"), (-0.95, "agree"), (1.05, "differs"), (-1.05, "differs")):
+            for x, y in ((exact, exact + off * k[0]), (exact + off * k[0], exact)):
+                self.assertEqual(outcome("dm_global_efficiency", [x], [y], graph, b="networkx")[0], want, off)
+        self.assertIsNone(compare.conditioned_bound("reciprocal_mean", n, edges, False, {"fn": "dm_index", "index": "size"}))
+
     def test_no_bound_for_weighted_compactness(self):
         self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
                                                     {"fn": "compactness", "weighted": True}))
