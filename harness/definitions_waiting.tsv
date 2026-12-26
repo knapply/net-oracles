@@ -1,1 +1,2 @@
 script	entry	network	since	why
+groups_definition_oracle.py	girvan_newman_membership	kite	2026-12-26	the answer of one run where edges tie: any other run is judged beside it, so the entry has a reference there again; the hosted run on 6151e6e80 or the next writes it

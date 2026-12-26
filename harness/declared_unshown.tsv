@@ -42,10 +42,6 @@ fast_greedy_weighted	networkx	nowhere	no
 gb_edge_disjoint	networkx	agrees	yes
 ged	networkx	agrees	yes
 ged_node_labels	networkx	agrees	yes
-girvan_newman	definition	agrees	no
-girvan_newman	igraph	agrees	yes
-girvan_newman	networkx	agrees	no
-girvan_newman_membership	igraph	agrees	yes
 infomap_codelength	infomap	nowhere	no
 leiden_cpm	leidenalg	nowhere	no
 leiden_cpm	pyigraph	nowhere	no

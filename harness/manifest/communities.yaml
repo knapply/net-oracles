@@ -197,6 +197,7 @@ walktrap_cut2:
 
 girvan_newman_cut3:
   params: {fn: girvan_newman_cut, groups: 3}
+  uniqueness: girvan_newman    # any run of the division, whichever of the tied edges goes first, gives an answer
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}

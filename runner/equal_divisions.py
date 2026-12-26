@@ -1,18 +1,22 @@
-"""Girvan and Newman's division (2002, 2004) where several partitions of the run have the highest modularity.
+"""Girvan and Newman's division (2002, 2004) where its answer is a choice.
 
 The division removes the edge of largest betweenness, computes it again and goes on until no edge is left; the
-answer is the partition into components, along the way, of highest modularity. No paper says which to take
-where two of them have exactly the same one. The entry states a choice of its own, the first along the removals,
-so its reference is one of several right answers there, and a candidate that returns another of them is not wrong.
+answer is the partition into components, along the way, of highest modularity. Two choices are left open:
 
-A partition is therefore an answer exactly when it is one of the run's partitions with the highest modularity
-(`of_graph`). Nothing else passes: not one of the run with a lower modularity, however little, nor one of that
-modularity that the run does not reach. The run is the entry's: of edges of exactly equal betweenness, another
-choice the papers leave open, the first in order is removed.
+- which edge goes where several have exactly the largest betweenness. Girvan and Newman (cond-mat/0210146) remove one
+  of them at random, so every order is a run of the method, and two runs can end at other partitions and at another
+  modularity. NetworkX takes the first in its own order, igraph one by its own rule, the definition the first by node.
+- which partition is taken where several of one run have exactly the highest modularity. No paper says.
 
-Betweenness and modularity are fractions, so equal means equal. The network is read as simple and without weights,
-as the entry reads it. Beyond MAX_WORK the run is not followed: a partition of exactly the reference's modularity is
-neither right nor wrong there (`undecided`), and any other is compared as elsewhere.
+An answer is therefore right exactly when some run has it: a partition that is one of highest modularity of the run
+(output membership), the highest modularity of a run (no output named), or the first partition of k groups of a run
+(fn girvan_newman_cut). Nothing else passes: not a partition of a run that has a higher one before or after, nor one that
+no run passes, whatever its modularity.
+
+`Runs.settle` looks for such a run and removes one tied edge after the other, leaving out every step that no run to
+this answer has: a removal that divides a group of the partition asked for, a modularity above its own. Betweenness and
+modularity are fractions, so equal means equal. The network is read as simple and without weights, as the entries read
+it. The search ends undecided after MAX_STATES networks or MAX_WORK; the answer is then neither right nor wrong.
 """
 from __future__ import annotations
 
@@ -21,17 +25,10 @@ import os
 from fractions import Fraction
 
 KIND = "girvan_newman"
-MAX_WORK = 10_000_000             # edges^2 times nodes: a few seconds
-
-
-class Equals:
-    """The partitions of highest modularity of one run, each as labels by first member, in the order of the run."""
-
-    def __init__(self, n: int, partitions: list[tuple[int, ...]]):
-        self.n, self.partitions = n, partitions
-
-    def summary(self) -> str:
-        return f"{len(self.partitions)} partitions of the run have exactly the highest modularity"
+FUNCTIONS = ("girvan_newman", "girvan_newman_cut")
+MAX_STATES = 20_000               # networks looked at in one search
+MAX_WORK = 3_000_000              # edges times nodes, summed over the components whose betweenness is computed: seconds
+CLOSE = 1e-9                      # a modularity in double precision against the fraction
 
 
 def labels(values) -> tuple[int, ...]:
@@ -53,49 +50,175 @@ def modularity(n: int, edges, of) -> Fraction:
     return Fraction(sum(of[u] == of[v] for u, v in edges), m) - sum(Fraction(x, 2 * m) ** 2 for x in tied.values())
 
 
-def run(n: int, edges) -> list[tuple[Fraction, tuple[int, ...]]]:
-    """(modularity, partition) before the first removal and after each one that parts a component."""
-    from runner.objects import edge_betweenness, pieces
-    left = simple(edges)
-    adj: dict = {v: set() for v in range(n)}
-    for u, v in left:
-        adj[u].add(v)
-        adj[v].add(u)
-    whole, out, parts = list(left), [], None
-    while True:
-        now = pieces(adj)
-        if now != parts:
-            parts, of = now, {v: i for i, c in enumerate(now) for v in c}
-            out.append((modularity(n, whole, of), labels(of[v] for v in range(n))))
-        if not left:
-            return out
-        eb = edge_betweenness(adj)
-        most = max(eb.values())
-        u, v = next(e for e in left if eb[e] == most)
-        left.remove((u, v))
-        adj[u].discard(v)
-        adj[v].discard(u)
+def _split(edges) -> list[frozenset]:
+    """The components of a set of edges, each the set of its edges."""
+    adj: dict = {}
+    for u, v in edges:
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+    seen, out = set(), []
+    for s in sorted(adj):
+        if s not in seen:
+            part, todo = {s}, [s]
+            while todo:
+                for v in adj[todo.pop()]:
+                    if v not in part:
+                        part.add(v)
+                        todo.append(v)
+            seen |= part
+            out.append(frozenset(e for e in edges if e[0] in part))
+    return out
 
 
-def of_graph(params: dict, n: int, edges, directed: bool, work: int = MAX_WORK) -> Equals | None:
-    """The run's partitions of highest modularity where there are several, else None (one, or not decided)."""
-    m = len(simple(edges))
-    if directed or params.get("output") != "membership" or not m or m * m * n > work:
+class TooLong(Exception):
+    """The search reached its limit."""
+
+
+class Runs:
+    """The runs of the division on one network. A network along the way is the set of its components with an edge, each
+    the set of its edges: betweenness is a component's own, so it is computed once for each."""
+
+    def __init__(self, params: dict, n: int, edges, states: int = MAX_STATES, work: int = MAX_WORK):
+        self.params, self.n, self.edges = params, n, simple(edges)
+        self.max_states, self.max_work, self.work = states, work, 0
+        self.degree = [0] * n
+        for e in self.edges:
+            for v in e:
+                self.degree[v] += 1
+        self.start = frozenset(_split(self.edges))
+        self.looked: dict = {}
+        self.worth: dict = {}
+        self.cut = params["groups"] if params["fn"] == "girvan_newman_cut" else None
+
+    def summary(self) -> str:
+        return "edges of equal betweenness, or partitions of equal modularity, leave the division a choice"
+
+    def look(self, part):
+        """(largest betweenness, [the edges that have it]) of a component."""
+        from runner.objects import edge_betweenness
+        if part not in self.looked:
+            adj: dict = {}
+            for u, v in part:
+                adj.setdefault(u, set()).add(v)
+                adj.setdefault(v, set()).add(u)
+            self.work += len(part) * len(adj)
+            if self.work > self.max_work:
+                raise TooLong
+            eb = edge_betweenness(adj)
+            most = max(eb.values())
+            self.looked[part] = most, sorted(e for e in eb if eb[e] == most)
+        return self.looked[part]
+
+    def ties(self, state) -> list:
+        """[(component, edge)]: the edges one of which goes next."""
+        most = max(self.look(c)[0] for c in state)
+        return sorted(((c, e) for c in state if self.look(c)[0] == most for e in self.look(c)[1]), key=lambda x: x[1])
+
+    def of(self, state) -> tuple[int, ...]:
+        """The partition into components."""
+        name = list(range(self.n))
+        for c in state:
+            nodes = {v for e in c for v in e}
+            for v in nodes:
+                name[v] = min(nodes)
+        return labels(name)
+
+    def quality(self, state) -> int:
+        """4 m^2 times the modularity of the partition into components (Newman and Girvan 2004)."""
+        m, total, inside = len(self.edges), 0, set()
+        for c in state:
+            if c not in self.worth:
+                nodes = {v for e in c for v in e}
+                own = sum(u in nodes and v in nodes for u, v in self.edges)
+                self.worth[c] = 4 * m * own - sum(self.degree[v] for v in nodes) ** 2, nodes
+            total += self.worth[c][0]
+            inside |= self.worth[c][1]
+        return total - sum(d * d for v, d in enumerate(self.degree) if v not in inside)
+
+    def one(self) -> list[tuple[int, tuple[int, ...], bool]]:
+        """(quality, partition, whether several edges tied) of each network of the entry's run: the first edge goes."""
+        state, out = self.start, []
+        while True:
+            now = self.quality(state), self.of(state)
+            if not state:
+                return [*out, (*now, False)]
+            due = self.ties(state)
+            out.append((*now, len(due) > 1))
+            c, e = due[0]
+            state = (state - {c}) | frozenset(_split(c - {e}))
+
+    def unique(self) -> bool:
+        """Whether no choice is met: no tie and one partition of highest modularity."""
+        run = self.one()
+        top = max(q for q, _p, _t in run)
+        return not any(t for _q, _p, t in run) and (self.cut is not None or len({p for q, p, _t in run if q == top}) == 1)
+
+    def settle(self, values) -> tuple[bool | None, str]:
+        """(True, "") where some run gives the answer, (False, why), or (None, why) where the search is too long."""
+        self.work = 0                    # each answer has the whole limit, whichever came before
+        flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
+        scalar = self.cut is None and self.params.get("output") != "membership"
+        if len(flat) != (1 if scalar else self.n) or any(isinstance(v, tuple) or v != v or abs(v) == float("inf") for v in flat):
+            return False, "not one modularity" if scalar else "not one label a node"
+        whole = 4 * len(self.edges) ** 2
+        want = low = high = None
+        if scalar:
+            low, high = ((Fraction(flat[0]) + x * Fraction(CLOSE)) * whole for x in (-1, 1))
+        else:
+            want = labels(flat)
+            if self.cut is None:
+                low = high = modularity(self.n, self.edges, want) * whole
+        groups = self.cut and max(self.cut, len(set(self.of(self.start))))
+        if self.cut and len(set(want)) != groups:
+            return False, f"{len(set(want))} groups, not {groups}"
+
+        def whole_groups(state) -> bool:
+            """Whether each group of the partition asked for lies in one component."""
+            return want is None or len(set(zip(want, self.of(state)))) == len(set(want))
+
+        def there(state) -> bool:
+            return low <= self.quality(state) <= high if want is None else self.of(state) == want
+        if not whole_groups(self.start) or (self.cut is None and self.quality(self.start) > high):
+            return False, "no run of the division gives it"
+        first = self.start, there(self.start)
+        seen, todo = {first}, [first]
+        try:
+            while todo:
+                state, met = todo.pop()
+                if met and (self.cut or not state):
+                    return True, ""
+                if not state:
+                    continue
+                for c, e in reversed(self.ties(state)):
+                    left = (state - {c}) | frozenset(_split(c - {e}))
+                    if (not met and not whole_groups(left)) or (self.cut is None and self.quality(left) > high):
+                        continue
+                    now = left, met or there(left)
+                    if now not in seen:
+                        seen.add(now)
+                        todo.append(now)
+                if len(seen) > self.max_states:
+                    raise TooLong
+        except TooLong:
+            return None, "the runs of the division are too many to follow all of them here"
+        return False, "no run of the division gives it, whichever of the tied edges goes first"
+
+
+def of_graph(params: dict, n: int, edges, directed: bool, states: int = MAX_STATES, work: int = MAX_WORK) -> Runs | None:
+    """The runs where the division meets a choice, or is too long to say, else None: then its answer is one."""
+    if directed or params.get("fn") not in FUNCTIONS or not simple(edges):
         return None
-    got = run(n, edges)
-    top = max(q for q, _p in got)
-    best = [p for q, p in got if q == top]
-    return Equals(n, best) if len(best) > 1 else None
+    runs = Runs(params, n, edges, states, work)
+    try:
+        return None if runs.unique() else runs
+    except TooLong:
+        return runs
 
 
-def check(eq: Equals, values) -> tuple[bool, str]:
-    """(True, "") when `values`, one label a node, is one of the partitions."""
-    flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
-    if len(flat) != eq.n or any(isinstance(v, tuple) or v != v for v in flat):
-        return False, "not one label a node"
-    if labels(flat) in eq.partitions:
-        return True, ""
-    return False, f"none of the {len(eq.partitions)} partitions of highest modularity of the run"
+def check(runs: Runs, values) -> tuple[bool, str]:
+    """(True, "") when `values` is the answer of some run. Undecided is no pass: `Runs.settle` tells it apart."""
+    ok, why = runs.settle(values)
+    return bool(ok), why
 
 
 _CACHE: dict = {}
@@ -116,11 +239,3 @@ def not_unique(params: dict, fixture_dir) -> Equals | None:
         n, edges, directed = read(fixture_dir)
         _CACHE[key] = of_graph(params, n, edges, directed)
     return _CACHE[key]
-
-
-def undecided(fixture_dir, ours, ref, work: int = MAX_WORK) -> bool:
-    """Whether the run is too long to follow and the two partitions have exactly the same modularity."""
-    n, edges, _directed = read(fixture_dir)
-    edges = simple(edges)
-    return (len(edges) ** 2 * n > work and len(ours) == len(ref) == n
-            and modularity(n, edges, labels(ours)) == modularity(n, edges, labels(ref)))

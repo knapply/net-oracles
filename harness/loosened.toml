@@ -1686,9 +1686,6 @@ items = [
   "gb_mcb_weight/definition: undefined_when: + multi_edges",
   "gb_mincost/networkx: undefined_when: + fractional_weights",
   "ged_labels/networkx: differs_when: + loops",
-  "girvan_newman/definition: differs_on: + path10, twomode_weighted",
-  "girvan_newman/networkx: differs_on: + path10, real_small_activsg200, twomode_weighted",
-  "girvan_newman_membership/definition: undefined_on: + kite, path10, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_on: + kite, path10, real_small_activsg200, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_when: + edgeless",
   "gm_bethe_hessian/networkx: undefined_when: + edgeless",
@@ -2481,8 +2478,10 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "One run of the division can pass several partitions of exactly the highest modularity, and no paper says which to take: the entry's first is its own choice, so another of them is not wrong. Only those pass, compared in fractions: of the 33 partitions with that modularity on the network of seed 20270110222 the two of the run, and none of the run with a lower one (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py)."
+why = "Girvan and Newman (cond-mat/0210146) remove one of several equally central edges at random, and no paper says which of two partitions of exactly the highest modularity to take, so the answer of another run is not wrong. An answer passes only where a run that has it is found, betweenness and modularity in fractions; held to the search over all runs on every partition of 60 small networks, and wrong answers are planted on both sides (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py). In return the declared differences of girvan_newman (a band of 0.02, and igraph on any network with symmetric nodes) and three networks without a reference are gone."
 items = [
+  "girvan_newman: uniqueness: none -> girvan_newman",
+  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
   "girvan_newman_membership: uniqueness: none -> girvan_newman",
 ]
 
