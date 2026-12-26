@@ -1455,25 +1455,35 @@ def networkit_pagerank(fx, e):
     return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, np.full(n, (1 - d) / n))]
 
 
+KATZ_STEPS, KATZ_CYCLE = 10_000, 8     # steps followed; iterates remembered, to see a cycle of up to so many
+
+
 @rule("networkit_katz", "source")
 def networkit_katz(fx, e):
     """NetworKit (networkit/cpp/centrality/KatzCentrality.cpp, MIT) iterates x <- alpha A^T (x + 1) + beta from all ones, so
     its scores head for x = alpha A^T x + beta + alpha s with s the in-strengths, not for x = alpha A^T x + beta (F063).
     It stops when the lengths of two successive iterates differ by at most tol = 1e-15: with weights of 1e5 in the network
-    a small score still on its way no longer shows in the length, and stays as it is. Unit norm, beta 1, alpha as in the entry."""
+    a small score still on its way no longer shows in the length, and stays as it is. Unit norm, beta 1, alpha as in the entry.
+
+    Above a length of 8 two doubles lie further apart than tol, and only equal lengths stop it. With no weight below 0
+    they come: the first step lowers no score, and sums and products of such numbers, rounded, keep their order, so no score
+    ever falls; they are bounded, and stand still after finitely many steps (some fifty, as alpha halves the error each time).
+    An iterate that comes back otherwise repeats for ever, in its last digits: the reading ends there."""
     p = base_params(e)
     if not fx.n:
         return []
     a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
     alpha = spectral_definition_oracle.relative(p, "alpha", a)
-    into = [[(int(u), float(a[u, v])) for u in np.nonzero(a[:, v])[0]] for v in range(fx.n)]
-    x, length = [1.0] * fx.n, 0.0
-    for _ in range(100_000):
-        x = [sum((w * alpha * (1 + x[u]) for u, w in ends), 0.0) + 1.0 for ends in into]
-        before, length = length, math.sqrt(sum(v * v for v in x))
-        if abs(length - before) <= 1e-15:
-            break
-    return [v / length for v in x]
+    to, start = np.nonzero(a.T)
+    w = a[start, to] * alpha
+    x, length, last = np.ones(fx.n), 0.0, []
+    for _ in range(KATZ_STEPS):
+        x = np.bincount(to, w * (1 + x[start]), fx.n) + 1.0
+        before, length = length, math.sqrt(sum((x * x).tolist()))
+        if abs(length - before) <= 1e-15 or any(np.array_equal(x, y) for y in last):
+            return [float(v) for v in x / length]
+        last = [*last[1 - KATZ_CYCLE:], x]
+    raise unit.Declined(f"NetworKit's iteration has not come to rest in {KATZ_STEPS} steps")
 
 
 @rule("networkit_eigenvector", "source")

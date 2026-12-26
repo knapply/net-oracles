@@ -2037,14 +2037,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and it matches NetworKit 11.3 on 602 networks."
-items = [
-  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 3d8471e32c36",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "An entry listed among the names whose reference outputs hold a number that is not whole is refused: the bidirectional search gives a length beside its nodes, and under the tolerance of names the last digit of that length was an error."
 items = [
@@ -2079,6 +2071,14 @@ from = "item"
 why = "Global efficiency is a sum of n (n - 1) positive terms, so what rounding leaves grows with the network: 3e-11 of the value on 2782 nodes, where the flat tolerance is 1e-12. The bound is that of compactness, the same number under another name; NetworkX uses 0.034 of it there (fuzz/tests/test_conditioned.py, ReciprocalMean)."
 items = [
   "dm_global_efficiency: conditioned: none -> reciprocal_mean",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it."
+items = [
+  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 527e12c9fdba",
 ]
 
 [[loosened]]

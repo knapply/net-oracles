@@ -7,6 +7,8 @@ import unittest.mock
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 for p in (ROOT / "harness" / "oracles", ROOT / "harness"):
     sys.path.insert(0, str(p))
@@ -283,6 +285,40 @@ class ToolsAsCalled(unittest.TestCase):
         for a, b in zip(even, x):
             self.assertAlmostEqual(a, b / math.sqrt(sum(y * y for y in x)), 14)
         self.assertEqual(r.networkit_katz(net([(0, 0, 1)], n=0, directed=True), {"of": "katz_weighted"}), [])
+
+    def test_networkit_katz_ends_where_doubles_lie_further_apart_than_its_tolerance(self):
+        """Above a length of 8 only equal lengths stop the iteration: 1,000 nodes, a length of about 50. NetworKit 11.3 ends in
+        a millisecond there, after as many steps by its rule as the reading, and gives the same scores to 2e-16."""
+        import random
+        import time
+        rng = random.Random(1)
+        edges = [(rng.randrange(1000), rng.randrange(1000), 10 ** rng.uniform(-3, 3)) for _ in range(3000)]
+        for directed in (False, True):
+            fx, begun = net(edges, n=1000, directed=directed), time.process_time()
+            got = np.array(r.networkit_katz(fx, {"of": "katz_weighted"}))
+            self.assertLess(time.process_time() - begun, 30)
+            a = r.spectral_definition_oracle.adjacency(fx, True, "once")
+            alpha = 0.5 / abs(np.linalg.eigvals(a)).max()
+            x = np.linalg.solve(np.eye(1000) - alpha * a.T, 1 + alpha * a.sum(axis=0))
+            self.assertGreater(np.linalg.norm(x), 8)
+            self.assertGreater(np.spacing(np.linalg.norm(x)), 1e-15)
+            self.assertLess(abs(got - x / np.linalg.norm(x)).max(), 1e-14)
+
+    def test_networkit_katz_beyond_its_steps_and_in_a_cycle(self):
+        fx, e = net([(0, 1, 9), (1, 2, 7), (2, 3, 8)], directed=False), {"of": "katz_weighted"}
+        whole = r.networkit_katz(fx, e)
+        with unittest.mock.patch.object(r, "KATZ_STEPS", 5), self.assertRaisesRegex(r.unit.Declined, "not come to rest in 5 steps"):
+            r.networkit_katz(fx, e)
+        # alpha -1 and weights 2, -0.5 and 1: the iterates (-3, 2, -1), (-5, 0, 3), (-1, -1, 5), (1, 1, 1) come round for
+        # ever, no two successive lengths alike
+        turning = net([(1, 0, 2), (0, 1, -0.5), (0, 2, 1)], n=3, directed=True)
+        with unittest.mock.patch.object(r.spectral_definition_oracle, "relative", lambda *_: -1.0):
+            for steps in (5, 10_000):
+                with unittest.mock.patch.object(r, "KATZ_STEPS", steps):
+                    self.assertEqual([v / math.sqrt(14) for v in (-3, 2, -1)], r.networkit_katz(turning, e))
+            with unittest.mock.patch.object(r, "KATZ_STEPS", 4), self.assertRaises(r.unit.Declined):
+                r.networkit_katz(turning, e)
+        self.assertEqual(whole, r.networkit_katz(fx, e))
 
     def test_no_value_where_the_tool_raises(self):
         """graphblas-algorithms raises GrB_EMPTY_OBJECT on a weighted digraph without an arc between two
