@@ -53,6 +53,7 @@ on:
       - "runner/layers.py"
       - "runner/objects.py"
       - "runner/optima.py"
+      - "runner/tool_rules.py"
       - "runner/ranges.py"
       - "runner/references.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
@@ -393,11 +394,12 @@ jobs:
         run: |
           mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack
           st=0
-          python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
+          python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown,open > triage.txt || st=$?
           cat triage.txt
           # made on another machine, by other processes: a judge whose answer varies is seen here
           python scripts/fuzzpack.py same pack triage-full.json | tee -a "$GITHUB_STEP_SUMMARY" || st=1
           awk '/^UNKNOWN / && n++ < 50 {sub(/^UNKNOWN /, ""); print "::warning title=untriaged key::" $0}' triage.txt
+          awk '/^NEWOPEN / && n++ < 50 {sub(/^NEWOPEN /, ""); print "::warning title=passed unjudged::" $0}' triage.txt
           awk '/^(STOPPED|SILENT) / && n++ < 50 {print "::warning title=untriaged silence::" $0}' triage.txt
           exit $st
 

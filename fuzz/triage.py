@@ -4,7 +4,7 @@ for the same (graph, entry) is compared, and each disagreement is classified
 by the known keys of fuzz/known/.
 
     python3 fuzz/triage.py DIR [--manifest DIR] [--known DIR] [--out FILE] [--summary FILE]
-        [--fail-on unknown,changed,cases]
+        [--fail-on unknown,changed,cases,open]
 
 DIR is an extracted fuzz pack or a staged run: graphs/<graph>/ (edges.csv,
 meta.json), values/<oracle>/<graph>/<entry>.csv and, in a pack, manifest/
@@ -36,8 +36,13 @@ it is listed in differs_on or pending_on, the values differ as that side declare
 two is judged); `other_unjudged` (as documented, but the declared form reads that side's value alone, a reading or a
 constant, and nothing on the graph judges the other value); `untested` (a difference is declared, and the reading or
 the property that would test it is not at hand: the detail names it); `differs`.
-The last two before `differs` are counted and listed in the summary, and are neither agreement nor documented: a
+The last two before `differs` are neither agreement nor documented: a
 reading that is missing is a silence of the oracle that writes it, which has its own row there (Silence).
+
+Open pairs. `untested`, `other_unjudged` and a `documented` pair whose side declares its difference in words alone
+(harness/declared_unchecked.tsv) let a value pass that nothing judged. The summary counts them by entry, and
+fuzz/known/open_pairs.tsv lists the sides where each may happen, from how many nodes on, and why (`open_pairs` of
+pins.toml counts its lines, which may only fall). One that the list does not name is new, and fails the night.
 
 Keys. A disagreement key is (entry, side, side), the two oracles in name
 order. A known key (fuzz/known/*.toml) names an entry, the `tool` whose
@@ -170,7 +175,7 @@ vector of the space of the leading eigenvalue; with `uniqueness: eigenpairs` a v
 of a repeated eigenvalue's space counts as the NA that the references write for it.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
-keys and failed cases; `unknown` adds new keys).
+keys and failed cases; `unknown` adds new keys, `open` pairs that passed unjudged and are not listed).
 """
 from __future__ import annotations
 
@@ -185,6 +190,7 @@ import tomllib
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
+from itertools import product
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -197,7 +203,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
 import causes as cmod  # noqa: E402
 from harness.common import all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import declared as dmod, eigen_space, hits_spectrum, not_unique  # noqa: E402
+from runner import declared as dmod, eigen_space, hits_spectrum, judge as judgemod, not_unique, tool_rules  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -457,7 +463,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
         if declares and all(o.get("expect") for o in declares):     # words alone never let a value pass a limit
             ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
             if ok is not False:
-                return (pmod.DOCUMENTED, why) if ok else (pmod.UNTESTED, more[:400])
+                return (pmod.DOCUMENTED, f"{more}; {why}" if more else why) if ok else (pmod.UNTESTED, more[:400])
         return "differs", why
     ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
                          bool(ob.get("partial")), (a, b), between, law_alpha=law_alpha)
@@ -472,7 +478,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     if documented(oa, graph, tags) or documented(ob, graph, tags):
         ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
         if ok:
-            return pmod.DOCUMENTED, detail
+            return pmod.DOCUMENTED, f"{why}; {detail}" if why else detail
         if ok is None:
             return pmod.UNTESTED, why[:400]
         return "differs", (detail + "; not the declared difference: " + why)[:400]
@@ -502,27 +508,51 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str):
     hold, so that the pair is reported."""
     done: dict = {}
 
+    def network():
+        if "objects graph" not in cache:
+            cache["objects graph"] = objmod.Graph.from_csv(str(gpath / "edges.csv"), meta["n"], meta["directed"], meta["weighted"])
+        return cache["objects graph"]
+
     def prove(name: str):
         def ask(check: str):
             if (name, check) not in done:
-                if "objects graph" not in cache:
-                    cache["objects graph"] = objmod.Graph.from_csv(str(gpath / "edges.csv"), meta["n"], meta["directed"],
-                                                                   meta["weighted"])
                 try:
-                    done[name, check] = timed(f"property {check}", dmod.has_property, check, cache["objects graph"], params,
+                    done[name, check] = timed(f"property {check}", dmod.has_property, check, network(), params,
                                               refs.mode_values(st[name], mode))
                 except (dmod.CheckFailed, TypeError, ValueError) as e:
                     done[name, check] = False, str(e)[:200]
             return done[name, check]
         return ask
+
+    def again(entry: str, v) -> str | None:
+        """What is wrong with the definition's value beside the formula worked out a second time (runner/tool_rules.py
+        AGAIN); empty: nothing; None: it is not worked out here."""
+        rule = tool_rules.AGAIN.get(entry)
+        due = rule(network()) if rule else None
+        got = flat(v) if isinstance(v, list) else None
+        if due is None or got is None:
+            return None
+        tol = {"rel": tool_rules.AGAIN_TOL, "abs": tool_rules.AGAIN_TOL}
+        if judgemod._same(got, due, tol):
+            return ""
+        i = next((i for i, (x, y) in enumerate(zip(got, due)) if not judgemod._eq(x, y, tol)), 0)
+        return f"worked out a second time from the formula: index {i}: {due[i]!r}" if len(got) == len(due) else \
+            f"worked out a second time from the formula: {len(due)} values"
+    prove.again = again
     return prove
+
+
+# How a documented pair's detail begins where no form was held to the values, so that any value would have passed.
+WORDS = "declared in words alone"
+UNREAD = "its form is not compared (an answer in part, or no numbers)"
 
 
 def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=None, prove=None) -> tuple[bool | None, str]:
     """Whether a pair that differs, with a side whose block documents a difference on the graph,
     differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
-    documenting side without an `expect` is taken at its word, as before (the blocks without one
-    are listed in harness/declared_unchecked.tsv). Where every documenting side has one, the pair
+    documenting side without an `expect` is taken at its word (the blocks without one
+    are listed in harness/declared_unchecked.tsv), and `why` says so: WORDS, or UNREAD where the form cannot be laid
+    beside the answer. Where every documenting side has one, the pair
     is documented only when the values fit: the other side's value in a declared form, or the
     output of the oracle `same_as` names (`named(name)`: its values on the graph). (ok, why not); ok is None
     where a named output is not at hand, or a property is not decided, and no other form holds: the pair
@@ -532,10 +562,10 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     docs = {n: dict(o, expect=dmod.forms_on(o["expect"], graph)) if "expect" in o else o
             for n, o, _v in (side_a, side_b) if documented(o, graph, tags)}
     if any("expect" not in o or graph in o.get("pending_on", []) for o in docs.values()):
-        return True, ""
+        return True, WORDS
     flats = {n: flat_values(v, base_mode) for n, _o, v in (side_a, side_b)}
     if any(f is None for f in flats.values()) or side_a[1].get("partial") or side_b[1].get("partial"):
-        return True, ""
+        return True, UNREAD
     (na, oa, _va), (nb, ob, _vb) = side_a, side_b
     (fa, sa), (fb, sb) = flats[na], flats[nb]
     if any(dmod.stands_in(o["expect"], flats[n][0]) for n, o in docs.items()):
@@ -574,10 +604,11 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
 UNDOCUMENTED = ("differs_when", "differs_on", "pending_on")
 
 
-def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None, prove=None) -> dict:
+def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None, prove=None, entry="") -> dict:
     """The outcomes of all pairs of one entry on one graph, read together (runner/pairs.py): a pair that differs as
     one side declares is `other_unjudged` where nothing judges the other side's value, and two sides that both say
-    there is no value are `no_value`, or `agree_no_value` where the definition says so."""
+    there is no value are `no_value`, or `agree_no_value` where the definition says so. A definition that nothing else
+    judges is held to its formula worked out a second time, where the runner has it (runner/tool_rules.py AGAIN)."""
     mode = spec.get("compare", "values")
     none = {n: pmod.says_none(flat(v)) for n, v in st.items() if isinstance(v, list)}
     out = {}
@@ -599,7 +630,11 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
         return True, pmod.unread(dmod.forms_on(ot["expect"], graph), fa[0], fb[0], {"rel": rel, "abs": abs_}, mode,
                                  rng() if rng is not None else None)
     for (a, b), s in pmod.judge_others({k: v[0] for k, v in out.items()}, reads, one_library).items():
-        out[a, b] = pmod.OTHER_UNJUDGED, f"nothing here judges the value of {s}; {out[a, b][1]}"[:400]
+        wrong = prove.again(entry, st[s]) if s == DEFINITION and hasattr(prove, "again") else None
+        if wrong is None:
+            out[a, b] = pmod.OTHER_UNJUDGED, f"{UNJUDGED}{s}; {out[a, b][1]}"[:400]
+        elif wrong:
+            out[a, b] = "differs", f"{s} {wrong}; {out[a, b][1]}"[:400]
     return out
 
 
@@ -619,8 +654,10 @@ def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=N
     if not bad:
         return "subspace", ""
     detail = ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
-    if known or documented(oa, graph, tags) or documented(ob, graph, tags):
+    if known:
         return "documented", detail
+    if documented(oa, graph, tags) or documented(ob, graph, tags):
+        return "documented", f"{WORDS}; {detail}"
     return "differs", detail
 
 
@@ -933,7 +970,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                                     cond_of(gdir / g, meta, spec, blocks), named,
                                                     LAW_ALPHA if (g, entry) in named_laws else law_alpha, rng, prove)
         if sub is None:
-            outcomes = judge_cell(spec, st, outcomes, g, tags, named, rng, prove)
+            outcomes = judge_cell(spec, st, outcomes, g, tags, named, rng, prove, entry)
         for (a, b), (oc, detail) in outcomes.items():
             out.counts[oc] += 1
             if oc == "subspace":
@@ -947,6 +984,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
             if oc in (*pmod.AS_DECLARED, pmod.UNTESTED):
                 row["documented_by"] = [o for o in (a, b)
                                         if documented(spec["oracles"][o] or {}, g, tags)]
+                row["open"] = open_of(spec, row, g)
             if oc == "differs":
                 def size(x, y):
                     ox, oy = spec["oracles"][x] or {}, spec["oracles"][y] or {}
@@ -1000,10 +1038,12 @@ def _judge_shared(g: str) -> Judged:
 
 
 def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | None = None,
-           too_large=(), areas: dict | None = None, jobs: int = 1, spent: dict | None = None) -> dict:
+           too_large=(), areas: dict | None = None, jobs: int = 1, spent: dict | None = None,
+           may_open: list | None = None) -> dict:
     """`ran` ({script: its errors and timeouts}, scripts.json of the pack), `too_large` and `areas` ({entry: its
     manifest file}) are what the silence of a tool is judged by; without `ran` it is not judged. `jobs`: the number of processes, which changes no result.
-    `spent`: a dict that receives the seconds taken by each graph, cause and bound."""
+    `spent`: a dict that receives the seconds taken by each graph, cause and bound. `may_open`: the pairs that may pass
+    unjudged (load_open)."""
     gdir, vdir = root / "graphs", root / "values"
     graphs = sorted(p.name for p in gdir.iterdir() if (p / "meta.json").exists())
     # The laws of a run are one family: each pair is tested at LAW_ALPHA over the number of
@@ -1055,7 +1095,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         k.update(k.pop("_seen")[k["key_status"]])
     return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
-            "rows": rows, "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
+            "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
                                                 {e: tolerance(s, {}) for e, s in manifest.items()})
             + check_witnesses(graphs, per_graph, manifest, states),
             **silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large),
@@ -1408,6 +1448,8 @@ def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
         found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
     if "loose_keys" in pins:            # keys listed as excusing another error where their defect is at work
         found["loose_keys"] = len(table(kdir / "loose.tsv", ("entry", "tool", "group", "plants", "reason")))
+    if "open_pairs" in pins:            # pairs whose values may pass without a judgement of both
+        found["open_pairs"] = len(load_open(kdir))
     return check_pins(found, pins)
 
 
@@ -1623,24 +1665,81 @@ def summary(res: dict) -> str:
     return "\n".join(lines)
 
 
-def open_lines(res: dict, most: int = 40) -> list[str]:
-    """What the pairs that nothing could settle wait for: each missing reading or undecided property, and each value
-    that no other source judges, with its entry, the number of pairs and a graph."""
-    by: dict = defaultdict(list)
-    for r in res["rows"]:
-        if r["outcome"] == pmod.UNTESTED:
-            by[f"UNTESTED {r['entry']} | {r['a']} | {r['b']}: {r['detail'][:140]}"].append(r["graph"])
-        elif r["outcome"] == pmod.OTHER_UNJUDGED:
-            by[f"UNJUDGED {r['entry']} | {r['a']} | {r['b']}: {r['detail'].split(';')[0]}"].append(r["graph"])
-    lines = [f"{k} x{len(gs)} (e.g. {gs[0]})" for k, gs in sorted(by.items(), key=lambda x: (x[0].split()[0] != "UNTESTED", -len(x[1]), x[0]))]
-    return lines[:most] + ([f"... and {len(lines) - most} more lines of pairs untested or unjudged (triage.json)"] if len(lines) > most else [])
+OPEN_COLS = ("entry", "side", "against", "kind", "min_n", "reason")
+OPEN_KINDS = ("words", "untested", "unjudged")
+UNJUDGED = "nothing here judges the value of "
+
+
+def open_of(spec: dict, row: dict, graph: str) -> list[tuple[str, list[str]]]:
+    """[(kind, sides)] of a pair that was let pass without a judgement of both values, [] of one that was not. `words`:
+    those sides declare their difference in words alone; `untested`: what would test the difference those sides declare
+    is not at hand; `unjudged`: nothing judges the value of that side."""
+    by, oc, detail, out = row.get("documented_by", []), row["outcome"], row["detail"], []
+    blocks = {o: spec["oracles"][o] or {} for o in by}
+    if oc in pmod.AS_DECLARED and (WORDS in detail or UNREAD in detail):
+        out.append(("words", [o for o, b in blocks.items() if "expect" not in b or graph in b.get("pending_on", [])] or by))
+    if oc == pmod.UNTESTED:
+        waits = [o for o, b in blocks.items() if any(n and n in detail for n in (*dmod.same_as(b.get("expect")),
+                                                                                 dmod.property_of(b.get("expect"))))]
+        out.append(("untested", waits or by))
+    if oc == pmod.OTHER_UNJUDGED:
+        out.append(("unjudged", [detail.removeprefix(UNJUDGED).split(";")[0]]))
+    return out
+
+
+def load_open(kdir: Path = KNOWN) -> list[dict]:
+    """The lines of fuzz/known/open_pairs.tsv, where a value may pass unjudged: side `side` of `entry` (`*`: of any)
+    beside `against` (`*`: any side), on graphs of at least `min_n` nodes."""
+    rows, seen = table(kdir / "open_pairs.tsv", OPEN_COLS), set()
+    for r in rows:
+        k = tuple(r[c] for c in OPEN_COLS[:4])
+        if k in seen or r["kind"] not in OPEN_KINDS or not r["min_n"].isdigit():
+            raise ValueError(f"open_pairs.tsv: {k}: one line for each, a kind of {OPEN_KINDS} and a number of nodes")
+        seen.add(k)
+    return rows
+
+
+def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int]) -> list[dict]:
+    """The pairs that passed without a judgement of both values, one record per entry, side at fault, other side and
+    kind: how often, some graphs, and how often fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes
+    of each graph."""
+    least = {tuple(r[c] for c in OPEN_COLS[:4]): int(r["min_n"]) for r in listed}
+    by: dict = {}
+    for r in rows:
+        for kind, side in ((k, x) for k, sides in r.get("open", ()) for x in sides):
+            other, n = r["b"] if side == r["a"] else r["a"], sizes[r["graph"]]
+            x = by.setdefault((r["entry"], side, other, kind), {"entry": r["entry"], "side": side, "against": other, "kind": kind,
+                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "detail": r["detail"][:200]})
+            x["count"] += 1
+            if len(x["graphs"]) < 5:
+                x["graphs"].append(r["graph"])
+            if not any(n >= least.get(k, n + 1) for k in product((r["entry"], "*"), (side, "*"), (other, "*"), (kind,))):
+                x["new"] += 1
+                if len(x["new_graphs"]) < 5:
+                    x["new_graphs"].append(r["graph"])
+    return [by[k] for k in sorted(by)]
+
+
+def open_lines(res: dict) -> list[str]:
+    """The pairs that passed without a judgement of both values, by entry with their counts, and each one that is new."""
+    by: dict = defaultdict(Counter)
+    for x in res["open"]:
+        by[x["entry"]][x["kind"]] += x["count"]
+    total = sum(by.values(), Counter())
+    said = lambda c: ", ".join(f"{k} {c[k]}" for k in OPEN_KINDS if c[k])  # noqa: E731
+    lines = [f"passed without a judgement of both values, in {len(by)} entries: {said(total) or 'none'}"]
+    lines += [f"  {e}: {said(c)}" for e, c in sorted(by.items())]
+    lines += [f"NEWOPEN {x['entry']} | {x['side']} | {x['against']} x{x['new']} ({x['kind']}; e.g. {x['new_graphs'][0]}): "
+              f"{x['detail'][:140]}: not in fuzz/known/open_pairs.tsv" for x in res["open"] if x["new"]]
+    return lines
 
 
 def failing(res: dict, on: set) -> bool:
-    """Whether the triage holds something of the kinds `on` (unknown, changed, cases)."""
+    """Whether the triage holds something of the kinds `on` (unknown, changed, cases, open)."""
     return (("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
             or ("changed" in on and any(k["key_status"] == "changed" for k in res["keys"]))
             or ("unknown" in on and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
+            or ("open" in on and any(x["new"] for x in res["open"]))
             or ("cases" in on and not all(passed(c) for c in res["cases"])))
 
 
@@ -1674,7 +1773,7 @@ def main(argv=None) -> int:
     ran, large = run_info(root)
     kdir = Path(a.known)
     res = triage(root, load_manifest(mdir), load_known(kdir), load_silences(kdir), ran, large, areas_of(mdir),
-                 a.jobs, spent := {})
+                 a.jobs, spent := {}, load_open(kdir))
     print(slowest(spent), file=sys.stderr)
     text = summary(res)
     print(text)

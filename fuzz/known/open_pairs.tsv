@@ -1,0 +1,429 @@
+entry	side	against	kind	min_n	reason
+*	*	*	untested	150	a reading that the script of the definition works out has a time limit, and its silence is judged by itself (silences.tsv)
+ap_clique_removal	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ap_clique_removal	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+ap_large_clique_size	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ap_large_clique_size	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+ap_node_connectivity_any	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ap_nx_anneal	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ap_nx_ramsey	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ap_nx_random	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ap_tw_min_degree	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+assort_attribute	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+assort_attribute_subset	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+assort_degree	definition	bctpy	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+assort_degree	networkx	bctpy	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+assort_degree_subset	definition	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+assort_degree_subset	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+assort_degree_weighted	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+assortativity_degree_networkx	definition	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+assortativity_degree_networkx	networkx	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+assortativity_degree_weighted	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+assortativity_nominal_networkx	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+assortativity_nominal_networkx	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+average_clustering_onnela	definition	bctpy	unjudged	0	every other library documents a difference of its own on some networks
+average_clustering_onnela	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+average_clustering_onnela	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+avg_deg_conn	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_deg_conn_in_in	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_deg_conn_out_out	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_deg_conn_subset	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_deg_conn_weighted	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+avg_deg_conn_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+avg_nbr_deg	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_nbr_deg_in_in	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_nbr_deg_out_in	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_nbr_deg_subset	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_nbr_deg_total	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+avg_nbr_deg_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+bb_disparity	backbone	networkit	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+bb_disparity	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bb_disparity	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+bb_disparity_directed	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bb_disparity_kept	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bb_lans	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bb_lans_directed	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bb_mlf	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bb_mlf_directed	definition	backbone	unjudged	0	every other library documents a difference of its own on some networks
+bcapprox_all_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+bcapprox_all_weighted	pyigraph	networkx	unjudged	0	every other library documents a difference of its own on some networks
+betweenness_normalized	igraph	rustworkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	boost	bct	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	boost	bctpy	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	boost	networkit	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	boost	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	definition	bct	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	definition	bctpy	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	definition	networkit	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	igraph	bct	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	igraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	networkit	*	words	0	the block has no form: the manifest gives the reason in words
+betweenness_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+betweenness_weighted	pyigraph	bct	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted_strength	igraph	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted_strength	igraph	tnet	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted_strength	networkx	tnet	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+betweenness_weighted_strength	tnet	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+bipartite_modularity	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+bridging_centrality	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+centralization_eigenvector	definition	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+centralization_eigenvector	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+clapprox_all	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+closeness	igraph	boost	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+closeness	igraph	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+closeness	igraph	jgrapht	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+closeness	igraph	netrankr	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+clustering	igraph	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+clustering	igraph	networkit	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+clustering	pyigraph	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+clustering	pyigraph	networkit	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+clustering_barrat	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+clustering_barrat	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+clustering_barrat	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+clustering_barrat	definition	tnet	unjudged	0	every other library documents a difference of its own on some networks
+clustering_barrat	igraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+clustering_barrat	pyigraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+clustering_barrat	tnet	*	words	0	the block has no form: the manifest gives the reason in words
+clustering_barrat	tnet	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+clustering_onnela	definition	bctpy	unjudged	0	every other library documents a difference of its own on some networks
+clustering_onnela	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+clustering_onnela	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+color_connected_sequential_bfs	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+color_connected_sequential_dfs	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+color_largest_first	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+color_saturation_largest_first	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+compare_adjusted_rand	definition	cdlib	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+compare_adjusted_rand	igraph	cdlib	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+compare_ami	definition	cdlib	unjudged	0	every other library documents a difference of its own on some networks
+conn_average_node	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+conn_average_node	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+conn_node_cut	networkx	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+conn_node_cut	networkx	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+conn_node_cut_networkx	networkx	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+conn_node_cut_networkx	networkx	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+constraint	networkx	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+constraint	networkx	manynet	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+constraint	networkx	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+construct_hypercube	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cut_measures_overlap	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_all_distinct	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_all_distinct_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_all_distinct_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cx_bc_sampled_weighted	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_bc_sampled_weighted	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cx_bc_subset_nx	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_subset_nx	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_subset_nx_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_bc_subset_nx_weighted	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+cx_cbc	definition	centiserve	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_cbc	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_cbc	graphtool	centiserve	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cx_cbc	networkx	centiserve	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_cbc	networkx	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_cfb_approx	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_cfc	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_cfc_weighted	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+cx_cfc_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_communicability	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+cx_communicability	netrankr	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cx_dispersion	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_dispersion	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cx_dispersion_params	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_dispersion_params	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cx_dispersion_raw	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_dispersion_raw	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cx_ebc_all_distinct	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_ebc_subset_nx	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_ebc_subset_nx	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+cx_ebc_subset_nx_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_edge_load	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_edge_load_cutoff	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_kemeny	networkx	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cx_laplacian	networkx	networkit	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cx_laplacian_raw	networkx	networkit	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cx_load	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_load_normalized	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_percolation_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cx_percolation_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cx_reaching_global_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cx_reaching_local_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+cyc_basis_check	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cyc_girth	graphtool	pyigraph	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+cyc_min_basis_check	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cyc_min_basis_weights	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+cyc_min_basis_weights_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+diameter	bctpy	boost	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+dm_barycenter_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+dm_center	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+dm_center_weighted	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+dm_closeness_vitality	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+dm_closeness_vitality_weighted	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+dm_periphery	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+dm_periphery_weighted	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+dm_periphery_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+dm_periphery_weighted	graphtool	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+edge_betweenness_weighted	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+edge_betweenness_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+edge_betweenness_weighted_strength	definition	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+edge_betweenness_weighted_strength	igraph	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+effective_size	definition	manynet	unjudged	0	every other library documents a difference of its own on some networks
+effective_size	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+effective_size_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+effective_size_weighted	networkx	definition	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+efficiency	definition	manynet	unjudged	0	every other library documents a difference of its own on some networks
+efficiency	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ei_index_node_homophily	definition	homophily	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+ei_index_node_homophily	homophily	*	words	0	the block has no form: the manifest gives the reason in words
+eig_adjacency_largest	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eig_adjacency_largest_lanczos	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eig_adjacency_smallest	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eig_laplacian_smallest	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eig_laplacian_smallest	networkit	*	words	0	the block has no form: the manifest gives the reason in words
+eig_laplacian_smallest_lanczos	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eig_laplacian_smallest_lanczos	networkit	*	words	0	the block has no form: the manifest gives the reason in words
+eig_laplacian_weighted	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eig_laplacian_weighted	networkit	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading has no value, the reason is in words
+eigenvector	graphtool	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector	igraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector	igraph	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector	networkit	graphtool	words	0	the vector is not unique there: the reading has no value, the reason is in words
+eigenvector	pyigraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector	pyigraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector	pyigraph	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_networkx	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_networkx	graphtool	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector_networkx	networkx	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_networkx	rustworkx	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+eigenvector_sna	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+eigenvector_sna	sna	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector_undirected	gephi	graphtool	words	0	the vector is not unique there: the reading has no value, the reason is in words
+eigenvector_weighted	definition	gephi	unjudged	0	every other library documents a difference of its own on some networks
+eigenvector_weighted	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+eigenvector_weighted	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+eigenvector_weighted	definition	networkit	unjudged	0	every other library documents a difference of its own on some networks
+eigenvector_weighted	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+eigenvector_weighted	graphtool	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector_weighted	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector_weighted	igraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted	igraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted	networkit	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted	networkit	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted	networkit	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
+eigenvector_weighted	pyigraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted	pyigraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+eigenvector_weighted_networkx	graphtool	*	words	0	the block has no form: the manifest gives the reason in words
+epi_sir_continuous	definition	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+epi_sir_continuous	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+ergm_terms_change_sums_bipartite	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_change_sums_directed	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_change_sums_directed_contested	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_change_sums_directed_contested	ergm	*	words	0	the block has no form: the manifest gives the reason in words
+ergm_terms_change_sums_undirected	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_change_sums_undirected_contested	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_change_sums_undirected_contested	ergm	*	words	0	the block has no form: the manifest gives the reason in words
+ergm_terms_stats_bipartite	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_stats_directed	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_stats_directed_contested	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+ergm_terms_stats_directed_contested	ergm	*	words	0	the block has no form: the manifest gives the reason in words
+ergm_terms_stats_undirected	definition	ergm	unjudged	0	every other library documents a difference of its own on some networks
+fast_greedy	definition	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+fast_greedy	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+fast_greedy_membership	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+fast_greedy_membership	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+fast_greedy_weighted	definition	igraph	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+fast_greedy_weighted	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+gb_edge_disjoint	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+ged	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ged_labels	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+ged_node_labels	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+girvan_newman	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+girvan_newman	networkx	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+girvan_newman_membership	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+girvan_newman_membership	networkx	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_fiedler_vector	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_fiedler_vector_normalized	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_modularity	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_modularity	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_modularity_weighted	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_modularity_weighted	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gm_modularity_weighted	pyigraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gmx_modularity	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gmx_modularity	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gmx_modularity_weighted	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gmx_modularity_weighted	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+gmx_modularity_weighted	pyigraph	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+group_betweenness	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+group_betweenness_raw	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+group_betweenness_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+group_betweenness_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+group_shares	definition	homophily	unjudged	0	every other library documents a difference of its own on some networks
+gt_diversity	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+gt_diversity_weighted	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+harmonic_normalized	sna	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+harmonic_normalized	sna	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hierarchy_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+hierarchy_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+hits_authorities	definition	gephi	unjudged	0	every other library documents a difference of its own on some networks
+hits_authorities	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+hits_authorities	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+hits_authorities	gephi	definition	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_authorities	gephi	igraph	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_authorities	gephi	igraph	words	0	the vector is not unique there: the reading has no value, the reason is in words
+hits_authorities	gephi	pyigraph	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_authorities	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, the reason is in words
+hits_authorities	igraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hits_authorities	pyigraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hits_authorities_networkx	definition	graphblas	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hits_authorities_networkx	graphblas	definition	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_authorities_networkx	graphblas	networkx	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_authorities_networkx	graphblas	rustworkx	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_authorities_networkx	graphblas	sknetwork	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs	definition	gephi	unjudged	0	every other library documents a difference of its own on some networks
+hits_hubs	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+hits_hubs	definition	pyigraph	unjudged	0	every other library documents a difference of its own on some networks
+hits_hubs	gephi	definition	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs	gephi	igraph	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs	gephi	igraph	words	0	the vector is not unique there: the reading has no value, the reason is in words
+hits_hubs	gephi	pyigraph	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, the reason is in words
+hits_hubs	igraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hits_hubs	pyigraph	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hits_hubs_networkx	definition	graphblas	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+hits_hubs_networkx	graphblas	definition	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs_networkx	graphblas	networkx	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs_networkx	graphblas	rustworkx	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+hits_hubs_networkx	graphblas	sknetwork	untested	0	the script of the definition has no value of the reading there: the vector is not unique, or its time is up
+infomap_quality	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+information_centrality	definition	sna	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+information_centrality	sna	*	words	0	the block has no form: the manifest gives the reason in words
+information_centrality_weighted	definition	sna	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+information_centrality_weighted	networkx	sna	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+katz_weighted	networkit	graphblas	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+katz_weighted	networkx	graphblas	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+krackhardt_dimensions	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+krackhardt_dimensions	sna	*	words	0	the block has no form: the manifest gives the reason in words
+krackhardt_lubness	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+label_prop_fast_seeds	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
+latapy_clustering_dot	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+latapy_clustering_max	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+latapy_clustering_min	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+louvain_modularity	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+louvain_modularity_resolution	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+louvain_quality	gephi	*	words	0	the block has no form: the manifest gives the reason in words
+louvain_quality	igraph	gephi	unjudged	0	every other library documents a difference of its own on some networks
+louvain_quality	igraph	networkx	unjudged	0	every other library documents a difference of its own on some networks
+louvain_quality_weighted	igraph	gephi	unjudged	0	every other library documents a difference of its own on some networks
+louvain_quality_weighted	igraph	networkx	unjudged	0	every other library documents a difference of its own on some networks
+lp_jaccard_all	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+lp_jaccard_non_edges	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+map_equation	definition	infomap	unjudged	0	every other library documents a difference of its own on some networks
+map_equation_weighted	definition	infomap	unjudged	0	every other library documents a difference of its own on some networks
+max_cliques	jgrapht	*	words	0	the block has no form: the manifest gives the reason in words
+mean_distance_in	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+mean_distance_weighted_strength	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+mixing_expansion_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+mixing_matrix_nodes	definition	homophily	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+mixing_matrix_nodes	homophily	*	words	0	the block has no form: the manifest gives the reason in words
+modularity_weighted	definition	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+network_autocorrelation_covariance	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+network_autocorrelation_geary	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+network_autocorrelation_geary_total	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+network_autocorrelation_moran	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+network_autocorrelation_moran_in	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+nx_eppstein	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_greedy_modularity	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_greedy_modularity_res	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_hk_mates	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_kernighan_lin	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_kernighan_lin_valid	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_label_propagation	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_leiden_seeded	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_louvain_seeded	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_modularity_nx	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_naive_greedy_exact	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_overlapping_modularity	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nx_seeded_labels	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_directed_clustering_weighted	definition	bctpy	unjudged	0	every other library documents a difference of its own on some networks
+nxo_directed_clustering_weighted	definition	graphblas	unjudged	0	every other library documents a difference of its own on some networks
+nxo_directed_clustering_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_harmonic_function	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_local_global_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_prominent_greedy	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_prominent_greedy	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+nxo_prominent_group_members	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_prominent_group_members	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+nxo_prominent_value	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_prominent_value_options	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxo_prominent_value_options	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+nxo_successor_transitivity	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+nxs_cd_index_delta3_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+pagerank	gephi	networkit	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+pagerank	gephi	sknetwork	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+pagerank_networkx	jgrapht	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_networkx	jgrapht	networkit	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_networkx	jgrapht	sknetwork	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_weighted	jgrapht	gephi	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_weighted	jgrapht	graphblas	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_weighted	jgrapht	networkit	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_weighted	jgrapht	rustworkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+pagerank_weighted	jgrapht	sknetwork	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+paths_goldberg_radzik_shift	definition	networkx	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+paths_goldberg_radzik_shift	networkx	*	words	0	the block has no form: the manifest gives the reason in words
+paths_predecessors_weighted	definition	graphtool	unjudged	0	every other library documents a difference of its own on some networks
+paths_predecessors_weighted	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+pl_embedding	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+pl_embedding_smallest	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+pn_centrality	definition	signnet	unjudged	0	every other library documents a difference of its own on some networks
+pn_centrality_signed	definition	signnet	unjudged	0	every other library documents a difference of its own on some networks
+pn_centrality_signed_in	definition	signnet	unjudged	0	every other library documents a difference of its own on some networks
+reciprocity_correlation	definition	sna	unjudged	0	every other library documents a difference of its own on some networks
+rem_recency_dyad_ties	definition	remstats	unjudged	0	every other library documents a difference of its own on some networks
+robins_alexander	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+rw_end	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+rw_end_weighted	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+square_clustering	definition	graphblas	unjudged	0	every other library documents a difference of its own on some networks
+square_clustering	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_asteroidal	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_chordal_order	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_coloring	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_embedding	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_hampath	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_intersection	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_junction	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_kfactor_edges	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_mwm_pairs	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_triads	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+st_tsp	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+swap_directed	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+swap_double	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+symmetrize_max	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+symmetrize_min	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+tree_minimal_branching	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+triad_census	definition	igraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+triad_census	definition	pyigraph	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+triad_census	graphtool	igraph	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+triad_census	graphtool	pyigraph	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+triad_census	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+triad_census	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
+twomode_closeness_ignore	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+twomode_density	definition	networkx	unjudged	0	every other library documents a difference of its own on some networks
+vf2pp_iso	networkx	graphtool	unjudged	0	the other libraries differ by a declaration of their own there or have no value
+vf2pp_iso_labels	networkx	graphtool	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+walks_ppr_exact	graphtool	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+walks_ppr_push	graphtool	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
+walktrap	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+walktrap	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+walktrap_cut2	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+walktrap_cut2	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+walktrap_membership	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+walktrap_membership	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+walktrap_merges	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+walktrap_steps2	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+walktrap_steps2	igraph	*	words	0	the block has no form: the manifest gives the reason in words
+walktrap_weighted	definition	igraph	unjudged	0	every other library documents a difference of its own on some networks
+walktrap_weighted	igraph	*	words	0	the block has no form: the manifest gives the reason in words

@@ -249,11 +249,13 @@ class Judge(unittest.TestCase):
 
 class Outcome(unittest.TestCase):
     def test_nothing_refused_is_the_only_green(self):
-        clean = {"keys": [], "silences": [], "stops": [], "cases": [], "refused": {}, "graphs_left_out": [], "scripts_changed": {}}
+        clean = {"keys": [], "silences": [], "stops": [], "cases": [], "refused": {}, "graphs_left_out": [], "scripts_changed": {},
+                 "open": []}
         self.assertEqual(rejudge.outcome(clean), 0)
         self.assertEqual(rejudge.outcome(dict(clean, refused={"x": "y"})), 3)
         self.assertEqual(rejudge.outcome(dict(clean, scripts_changed={"x": ["y"]})), 3)
         self.assertEqual(rejudge.outcome(dict(clean, refused={"x": "y"}, keys=[{"key_status": "changed"}])), 1)
+        self.assertEqual([rejudge.outcome(dict(clean, open=[{"new": n}])) for n in (0, 1)], [0, 1])
 
 
 if __name__ == "__main__":

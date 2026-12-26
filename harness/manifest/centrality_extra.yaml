@@ -1065,9 +1065,11 @@ cx_cbc:
     centiserve:
       call: "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)"
       differs_when: [multi_edges, loops, disconnected]
+      expect: [{property: communicability_centiserve}]
       reason: >-
-        communibet() builds e^A from igraph's adjacency matrix, where parallel edges and
-        self-loops enter differently from the definition oracle's reading; networks without them
+        communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel
+        edges, where the definition joins a pair once (runner/tool_rules.py
+        communicability_centiserve, fitted to its output); networks without them
         agree. On a disconnected network communibet() returns NaN for every node that has a
         neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a
         pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term.

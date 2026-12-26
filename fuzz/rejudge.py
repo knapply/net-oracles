@@ -22,7 +22,7 @@ names pairs of versions of one file between which no value can change (a change 
 that moved from the one to the other is taken as the same.
 
 The result says first which commit made the values and which judges them. Exit status: 0 everything was judged and
-nothing is wrong; 1 a finding, as fuzz/triage.py --fail-on changed,cases,unknown; 3 no finding, and something was
+nothing is wrong; 1 a finding, as fuzz/triage.py --fail-on changed,cases,unknown,open; 3 no finding, and something was
 refused: not a green run of the judging commit.
 """
 from __future__ import annotations
@@ -371,7 +371,7 @@ def judge(pack: Path, tree: str, values_commit: str | None = None, cases: Path |
         # a script that changed may no longer stop: its stops are not findings about this tree
         ran = {s: r for s, r in ran.items() if s not in moved}
         res = triage.triage(root, kept, triage.load_known(triage.KNOWN), triage.load_silences(triage.KNOWN), ran, large,
-                            areas, triage.default_jobs())
+                            areas, triage.default_jobs(), may_open=triage.load_open())
     held = [c for c in res["cases"] if c["entry"] in refused]
     res["cases"] = [c for c in res["cases"] if c["entry"] not in refused]
     res.update(made_by=meta["harness_commit"], judged_by=tree, pack=meta["name"], refused=refused,
@@ -395,7 +395,7 @@ def told(res: dict) -> str:
 
 def outcome(res: dict) -> int:
     import triage
-    if triage.failing(res, {"changed", "cases", "unknown"}):
+    if triage.failing(res, {"changed", "cases", "unknown", "open"}):
         return 1
     return 3 if res["refused"] or res["graphs_left_out"] or res["scripts_changed"] else 0
 

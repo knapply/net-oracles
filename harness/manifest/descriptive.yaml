@@ -433,12 +433,14 @@ clustering_barrat:
     igraph:
       call: "igraph::transitivity(g, type = 'barrat', weights = E(g)$weight, isolates = 'NaN')"
       differs_when: [loops]
+      expect: [{property: barrat_igraph}]
       reason: >-
         Self-loops: a node whose only tie is a loop has no pair of distinct neighbours, so its
           coefficient is undefined; igraph counts the loop in the strength and degree and reports
           a number (2 for one loop of weight 1). At a node with neighbours a loop changes igraph's
-          value too, in either direction (its strength, degree and triangles; fuzz graphs of seed
-          20261223000), where the definition leaves loops out.
+          value too, in either direction, where the definition leaves loops out: the node is its own
+          neighbour, twice (runner/tool_rules.py barrat_igraph, fitted to its output; it gives the
+          values of all 106 networks of the fuzz run of seed 20261225000 that show a difference).
       undefined_when: [multi_edges]
       undefined_reason: >-
         igraph refuses parallel edges: "Barrat's weighted transitivity measure works only if the
@@ -452,11 +454,14 @@ clustering_barrat:
         igraph refuses parallel edges: "Barrat's weighted transitivity measure works only if the
         graph has no multi-edges" (sized run 51437316063).
       differs_when: [loops]
+      expect: [{property: barrat_pyigraph}]
       reason: >-
         Self-loops: a node whose only tie is a loop has no pair of distinct neighbours, so its
           coefficient is undefined; python-igraph reports 0. At a node with neighbours a loop
-          changes python-igraph's value too, in either direction (its strength, degree and
-          triangles; fuzz graphs of seed 20261223000), where the definition leaves loops out.
+          changes python-igraph's value too, in either direction, where the definition leaves loops
+          out: it counts twice in the strength and the degree, and an edge to a node with a loop can
+          pass for triangles (runner/tool_rules.py barrat_pyigraph, fitted to its output: equal on
+          4,000 random networks and on the 106 of the fuzz run of seed 20261225000).
     tnet:
       call: "tnet::clustering_local_w(net, measure = 'am')"
       differs_when: [zero_weights]

@@ -55,10 +55,12 @@ bb_disparity:
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
       differs_when: [multi_edges, loops]
+      expect: [{property: disparity_networkit}]
       reason: >-
-        NetworKit's graph keeps loops in a node's degree and strength and indexes parallel
-        edges by node pair; the definition leaves loops out and scores each parallel edge on
-        its own.
+        NetworKit's graph keeps loops in a node's degree and strength and finds parallel
+        edges by node pair, which gives the first of them the last weight and the others 0; the
+        definition leaves loops out and scores each parallel edge on its own. The rule
+        (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values at each edge's node pair"
       expect: [{same_as: definition/bb_disparity_as_backbone}]

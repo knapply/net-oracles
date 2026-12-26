@@ -32,3 +32,6 @@ toothless_keys = 3
 # 35 to 27 (estimates-held): NetworkX's residue of 0/0 is computed (O1, O11: eight keys) and its vector of another eigenvalue
 # has length 1 (O20: two); the check plants 0.5, 0.9 and 0.99 of the value now, and two keys came for half a value
 loose_keys = 27
+# pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the nights of
+# seeds 20261224000 and 20261225000 (estimates-held)
+open_pairs = 428

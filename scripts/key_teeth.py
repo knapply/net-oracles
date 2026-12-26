@@ -80,6 +80,7 @@ import json
 import math
 import multiprocessing
 import os
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -606,7 +607,7 @@ def survey_of(rs: list[dict], manifest: dict, teeth: dict, graphs: dict, part: s
         for name, x, o in teeth.get(part, {}).get(key_id(r), []):
             st = {k: decode(v) for k, v in teeth["values"][name][r["entry"]].items()}
             g = graphs[name]
-            g.named = {k: v for k, v in st.items() if "/" in k}
+            g.named = {k: v for k, v in st.items() if "/" in k and v}       # none: the reading has no value there
             sides = {k: v for k, v in st.items() if k in spec.get("oracles", {})
                      and not triage.undefined(spec["oracles"][k] or {}, name, g.tags)}
             if x not in sides or o not in sides:
@@ -769,10 +770,45 @@ def manifest_of() -> dict:
     return {e: dict(s, entry=e) for e, s in triage.load_manifest(ROOT / "harness" / "manifest").items()}
 
 
+def readings_lacking(manifest: dict, teeth: dict) -> dict[tuple[str, str], set[str]]:
+    """{(graph, entry): the readings that would judge a tool's declared difference there and have no value recorded}: a
+    wrong value beside that tool would come out untested."""
+    out: dict = collections.defaultdict(set)
+    for g, entries in teeth["values"].items():
+        tags = triage.tags_of(teeth["graphs"][g]["meta"])
+        for e, sides in entries.items():
+            for o, b in manifest.get(e, {}).get("oracles", {}).items():
+                if o in sides and triage.documented(b or {}, g, tags):
+                    out[g, e] |= {x for x in dmod.same_as((b or {}).get("expect")) if x.startswith("definition/") and x not in sides}
+    return {k: v for k, v in out.items() if v}
+
+
+def with_readings(manifest: dict, teeth: dict) -> dict:
+    """The teeth with those values, worked out by the script of the readings; [] where it has none."""
+    lacking = readings_lacking(manifest, teeth)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for g in {g for g, _e in lacking}:
+            (root / "in" / g).mkdir(parents=True)
+            (root / "in" / g / "edges.csv").write_text("\n".join(teeth["graphs"][g]["edges"]) + "\n")
+            (root / "in" / g / "meta.json").write_text(json.dumps(dict(teeth["graphs"][g]["meta"], name=g)))
+        names = sorted({x.split("/")[1] for v in lacking.values() for x in v})
+        env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(root / "in"), NETORACLES_GOLDEN_DIR=str(root / "out"),
+                   NETORACLES_MANIFEST_ONLY=",".join(names))
+        if lacking:
+            subprocess.run([sys.executable, str(ROOT / "harness/oracles/readings_definition_oracle.py")], env=env, check=True)
+        for (g, e), v in lacking.items():
+            for x in v:
+                got = triage.read_values(root / "out" / "definition" / g / f"{x.split('/')[1]}.csv")
+                teeth["values"][g][e][x] = encode(got if got is not None else [])
+    return teeth
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
+    sub.add_parser("readings")
     s = sub.add_parser("survey")
     s.add_argument("--known", type=Path, default=KNOWN)
     b = sub.add_parser("build")
@@ -801,6 +837,9 @@ def main(argv=None) -> int:
         TEETH.write_text(text_of(teeth))
         return 0
     teeth = json.loads(TEETH.read_text())
+    if a.cmd == "readings":
+        TEETH.write_text(text_of(with_readings(manifest, teeth)))
+        return 0
     rows = survey(known, manifest, teeth)
     if a.cmd == "survey":
         for r in sorted(rows, key=lambda r: (not said(r), r["key"])):
@@ -826,6 +865,8 @@ def main(argv=None) -> int:
         if r["stale"] or more:
             bad.append(f"{r['key']}: with the right value given to {', '.join(tools[r['key']])}: " + "; ".join(
                 [f"not known on {g}" for g in r["stale"]] + [f"excuses {m}" for m in sorted(more)]))
+    bad += [f"{g}: {e} without {', '.join(sorted(v))}, by which a tool's difference there is judged: python3 "
+            f"scripts/key_teeth.py readings" for (g, e), v in sorted(readings_lacking(manifest, teeth).items())]
     named = {c for rs in known.values() for r in rs for c in triage.cause_names(r)}
     bad += [f"fuzz/causes.py: no key names the cause {c}" for c in sorted(set(causes.CAUSES) - named)]
     flagged = [r["key"] for r in survey(loosened(known), manifest, teeth) if r["explained"]]
