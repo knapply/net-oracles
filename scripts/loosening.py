@@ -191,7 +191,8 @@ KEYS = {
         ("when", "every network"), ("cause", "no rule is asked"), ("against", "every other side"),
         ("gives", "whatever the tool gives"), ("other", "whatever the other side gives"),
         ("same_as", "no other value of the tool is asked"), ("reading", "the difference is measured from the other side"))},
-    **{("known", k): Key("prose", "-", "") for k in ("entry", "tool", "group", "what")},      # the first three name it
+    **{("known", k): Key("prose", "-", "names the key: another one is a new key") for k in ("entry", "tool", "group")},
+    ("known", "what"): Key("prose", "-", ""),
 }
 PROSE = tuple(k for (at, k), v in KEYS.items() if at == "oracle" and v.looser == "prose")
 JUDGED = ("more", "fewer", "the same")          # what a change of judging code lets pass, compared with before
