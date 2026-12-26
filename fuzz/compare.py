@@ -1598,14 +1598,18 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
     is not unique there, else None: a runner.hits_spectrum Spectrum (its leading singular value is
     repeated, or tied within double precision), or runner.leading_eigen Divisions (a node of component
     zero; `weights` are the edges', read by a weighted entry), or runner.equal_divisions Equals (several
-    partitions of highest modularity in one run), or a runner.eigen_space Space (a repeated leading eigenvalue). `params` overrides the entry's (an
+    partitions of highest modularity in one run), or a runner.eigen_space Space (a leading eigenvalue with
+    several eigenvectors) or Slots (repeated eigenvalues among the pairs asked for). `params` overrides the entry's (an
     oracle's own `convention`)."""
     kind = spec.get("uniqueness")
     if kind is None:
         return None
     from runner import eigen_space, equal_divisions, hits_spectrum, leading_eigen
-    if kind == eigen_space.KIND:
-        return eigen_space.of_graph(spec.get("params") or {}, n, list(edges), weights, directed)
+    if kind in (eigen_space.KIND, eigen_space.PAIRS):
+        find = eigen_space.of_graph if kind == eigen_space.KIND else eigen_space.slots_of
+        return find(spec["params"], n, list(edges), weights, directed)
+    if kind == "hits_pair":
+        return None                     # one tool beside the definition, which gives nothing where they are not unique
     if kind == equal_divisions.KIND:
         return equal_divisions.of_graph(spec.get("params") or {}, n, list(edges), directed)
     if kind == leading_eigen.KIND:

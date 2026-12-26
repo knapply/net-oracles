@@ -45,6 +45,7 @@ on:
       - "runner/guarded.py"
       - "runner/eigen_space.py"
       - "runner/equal_divisions.py"
+      - "runner/exact_roots.py"
       - "runner/hits_spectrum.py"
       - "runner/leading_eigen.py"
       - "runner/not_unique.py"

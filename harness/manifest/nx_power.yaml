@@ -27,6 +27,7 @@
 nxp_eigenvector:
   non_numbers: [NA]
   params: {fn: nxp_eigenvector}
+  uniqueness: eigenvector
   conditioned: nx_power
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -61,6 +62,7 @@ nxp_eigenvector:
 nxp_eigenvector_weighted_capped:
   non_numbers: [NA]
   params: {fn: nxp_eigenvector, weighted: true, max_iter: 21}
+  uniqueness: eigenvector
   conditioned: nx_power
   applies_to: any
   requires_weights: true
@@ -191,6 +193,7 @@ nxp_pagerank_personalized_weighted:
 nxp_hits:
   non_numbers: [NA]
   params: {fn: nxp_hits}
+  uniqueness: hits_pair
   conditioned: nx_power
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
@@ -234,6 +237,7 @@ nxp_hits:
 nxp_hits_raw_weighted:
   non_numbers: [NA]
   params: {fn: nxp_hits, weighted: true, normalized: false}
+  uniqueness: hits_pair
   conditioned: nx_power
   applies_to: any
   requires_weights: true
