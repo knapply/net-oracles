@@ -1,5 +1,5 @@
 {
- "inputs": "7f45793d314e02a7c000e095f25dc5088913af7a2b67480f72bd96a354e6e9c9",
+ "inputs": "a7e36f422930ca2c5463fb8fb444ec70f4de652b6fffd26e60cbef20c713092a",
  "oracles": [
   "netrankr"
  ],
@@ -7,7 +7,7 @@
   "script": "53d91c8ca2f31a0db040e1791c2ac23ec617da7d7eecc504ff327ebea7d56642",
   "helpers": "b49581bf7665a76b8be3df14fa9c8703cfb2e1603c25435cb5dc2a7a61d541e9",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "601f556388d611245585248f3d9699b0916e4b470d399e8e54038aea748e4573"
  },
  "tools": [

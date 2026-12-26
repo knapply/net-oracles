@@ -1,13 +1,13 @@
 {
- "inputs": "1401a194710a7e909440ec01538bb692d816f210c0a8da3cc178fec7e912e2f8",
+ "inputs": "b0bfb5f9f1917fe4799e8dc51a6e238f18a0fb4bc94480ff402d21b8d6ec55f8",
  "oracles": [
   "sknetwork"
  ],
  "parts": {
   "script": "823e75bfdf924caa1ef9141a324f0cd1eefbfa2b5a220f760ce9de7bf2231325",
-  "helpers": "9165f82f25d7e831e4897b96b0bbb3a3f9ee55e5d8779f550aeeebdfa8917990",
+  "helpers": "4def0acdc5c06dc5e8d15f5412e7feff0985e24c56b76faed031d3697fe9c505",
   "lock": "2d5a08a4b2f4480c586f06751c93309390299f926d8e64ae3a947b0812abc476",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "1440dd510c9ed9d391dcf864646b89bd87246e0874f232e02c553b85e81307bf"
  },
  "tools": [

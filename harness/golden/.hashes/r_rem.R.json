@@ -1,5 +1,5 @@
 {
- "inputs": "3f09062c28d5f77a007c477e933ee729b31a96256f8bd75830cb0112c5bb215a",
+ "inputs": "886a92a4d72c192942415393a5891ac746487d116afe1ae587e745ae6ca2da68",
  "oracles": [
   "remstats",
   "survival"
@@ -8,7 +8,7 @@
   "script": "21ccf7066b0a3aa7ddae3ae15c5db7a97313d2e72ce859dc501fc9c809219c2b",
   "helpers": "52615633d029942c959143af5dd4a18ce2b714bdd5461344592169a4c612a3ea",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "f64094df9cd0eb69efb453f8a211ab4a0611b0b9609cd533e2545ed3ebd0a021"
  },
  "tools": [

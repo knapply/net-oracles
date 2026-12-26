@@ -1,5 +1,5 @@
 {
- "inputs": "a92be70e6a1bd5a1ca54b6aa18f2bd327c1aa6ee2a97b7c65a62a003687abb7b",
+ "inputs": "94f997c43f6c1323f07862a0dd8c7ed6af5254fb47cc64de085f42440494dcaf",
  "oracles": [
   "igraph"
  ],
@@ -7,8 +7,8 @@
   "script": "cb08eecc34294bc396a2516d928c39bc80ce4d137756368f59373738a343f1d9",
   "helpers": "ba3ed0e2d54db1f01bea32431c16ada14671fb184da2dfa5bd16783055c799d0",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
-  "manifest": "a33ec01ab6c230183e136de960a0f898dbfda22bd2db6ca826cda9da4a8965a5"
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "26c12d9f94ba304058be17d0369649f7d9453f28ab98b84a4ba1ce30c9a51003"
  },
  "tools": [
   "--args==missing",

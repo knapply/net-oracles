@@ -4,8 +4,8 @@
 # job removes what has arrived; an entry nothing waits for fails the check.
 
 [[update]]
-name = "the run over every group after the last merges"
-why = "Five branches with changed scripts, helpers and declarations were merged after the update of 25 December 2026: second sources, the rules of the judge, what the pages may say, the keys of the fuzz lane. The input records are of the earlier texts, and the new sides have no output yet."
+name = "the run over the scripts that are stale after the second update of 26 December 2026"
+why = "Declarations of several areas, and a few scripts, changed after the two updates of that day were started: NetworkX's power iterations that run out of steps, the edge cases of the fuzz lane, the rules of the comparison. The input records are of the earlier texts."
 added = "2026-12-26"
 waits = ["inputs"]
 scripts = ["*"]

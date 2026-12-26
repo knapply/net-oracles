@@ -1,13 +1,13 @@
 {
- "inputs": "ca0c57a9b652cad931984d96f54b0fa34dc3be3597bfc904c413d9a96c733b42",
+ "inputs": "47e34e59790866997d3bbe65af9d231deaae98f29b41a6ffb59b24e09e643579",
  "oracles": [
   "networkit"
  ],
  "parts": {
   "script": "f47f2f659783bb5011a97cf5e76d9aa53d97fbf314034fc41f3d49ad66b17eee",
-  "helpers": "2884e775adddd8e29602649cf47fa45a862aa917cf8feca33197a8c57e4405ad",
+  "helpers": "8e2925e36edcf14bb04a77898044b790423209a753a6b7e0652b4e28ba6bcdcd",
   "lock": "d3ddbe65191ebe06095ae8b61f74dbd0e826f568ff0bd019f8e3451f5cc61f5a",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "fa45ab1ffb9ce4223c4c195bd951f356faa227aa38c45ff66c87921b322c53e2"
  },
  "tools": [

@@ -1,5 +1,5 @@
 {
- "inputs": "f28bb61288b158c62894190e952d5b3fdcc4e7f8f392170859d981b5d5166b3d",
+ "inputs": "f2c594ca113dbd6204c0d16f338c075eae6a4f0d79c4e6b8663850a87e13bbb4",
  "oracles": [
   "signnet"
  ],
@@ -7,7 +7,7 @@
   "script": "8e448ef97b120b2a1b70057b484f755fb790ae8ef51179f9e1ac0ca5fad37f33",
   "helpers": "b49581bf7665a76b8be3df14fa9c8703cfb2e1603c25435cb5dc2a7a61d541e9",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "8d27554961a4b1d5df69c3fa2a8c011c3c2ffc55e183e5443a527cfc4763d0a9"
  },
  "tools": [
