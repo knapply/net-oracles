@@ -174,7 +174,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
-               "path_sums", "modularity_matrix", "classical_scaling", "eigenvector_centralization")
+               "path_sums", "modularity_matrix", "classical_scaling", "eigenvector_centralization", "spectrum")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -259,6 +259,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _hits_bound(n, edges, directed, params, step)
         if kind == "eigenvector_centralization":
             return _centralization_bound(n, edges, directed, power_tol)
+        if kind == "spectrum":
+            return _spectrum_bound(n, edges, directed, params)
         if kind in SIDED:
             return _eigen_bound(kind, n, edges, directed, params, power_tol)
         if kind == "bonacich":
@@ -280,6 +282,24 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
         return _laplacian_bound(kind, n, edges, directed, params, cap)
     except (ArithmeticError, ValueError):
         return None
+
+
+def _spectrum_bound(n, edges, directed, params):
+    """All eigenvalues of the weighted Laplacian L = D - A of an undirected network (graph_spectrum, kind laplacian), in order.
+
+    Derivation. A dense symmetric eigensolver returns the exact eigenvalues of L + E, ||E||_2 <= t ||L||_2 (t = TAU), and
+    each eigenvalue of L + E lies within ||E||_2 of the one of L at the same place (Weyl). Each sum that forms L, of the ties at
+    a node or of one pair, rounds by at most t times the sum of its terms' sizes, so what it moves has 2-norm at most t
+    times the largest row sum of |D| + |A|, s, which is also no less than ||L||_2. So a side lies within 2 t s of every
+    eigenvalue, whatever its size: on weights up to 1e6 the eigenvalue 0 comes back as 1e-8, and the rest keep their digits."""
+    if directed or params.get("fn") != "graph_spectrum" or params.get("kind") != "laplacian" or not params.get("weighted") or n < 1:
+        return None
+    ties = [0.0] * n                # a loop of weight w is on the diagonal of A once, and in the degree once
+    for a, b, w in edges:
+        ties[int(a)] += abs(float(w))
+        if a != b:
+            ties[int(b)] += abs(float(w))
+    return [2 * tau(n) * 2 * max(ties)] * n
 
 
 def _bonacich_bound(n, edges, directed, params):

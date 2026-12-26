@@ -2018,10 +2018,8 @@ from = "item"
 lets_pass = "more"
 why = "Two entries are judged by a bound from the network where a flat tolerance stood: the centralization of the leading eigenvector by the gap of its eigenvalue, global efficiency by the number of its terms, as compactness, the same quantity, was already. Each side is held to its own bound of a correct method in double precision; differences just past it are planted and fail (fuzz/tests/test_conditioned.py, Centralization and ReciprocalMean)."
 items = [
-  "fuzz/compare.py: CONDITIONED: does a2209bc7d328 -> 7c340c1dffdf",
   "fuzz/compare.py: SIDED: does 356f898a9705 -> 89ac1d27db5f",
   "fuzz/compare.py: _reciprocal_mean_bound(): does a893b4106dcc -> 34d2c7879ae0",
-  "fuzz/compare.py: conditioned_bound(): does 6e02c6e06faf -> 0e850c3aee61",
 ]
 
 [[loosened]]
@@ -2166,7 +2164,6 @@ lets_pass = "more"
 why = "The bound for a side that keeps 1 + d for a distance d reaches Borgatti's distance fragmentation, the mean of harmonic centralities; it is computed for each node taken out, and twice the bound, or the same error under another tool's name, still differs. For the four functions that had the bound it is what it was."
 items = [
   "fuzz/compare.py: _path_sums_bound(): does a9fd84ffd1df -> 6069cd8e60fd",
-  "harness/check_manifest.py: check(): does d209cbfd27bd -> 6e426ce6c80f",
 ]
 
 [[loosened]]
@@ -2183,14 +2180,6 @@ lets_pass = "more"
 why = "Beyond 206 nodes the mean numbers of groups may lie 0.015 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0075 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement in leidenalg, F453). The key names these two alone: a gap of 0.01 a node between python-igraph and NetworkX is planted and fails (fuzz/tests/test_triage.py, SidesOfAKeyThatNamesNone). The rows of the sorted samples, which the key held to 0.052 and 16, are held by the cause to the same or 0.037 a node."
 items = [
   "fuzz/causes.py: stable_cpm_laws(): does d1f8a8561e91 -> 626d4fe82d84",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Three more functions may be judged by a bound computed from the network: the centralization of the leading eigenvector, global efficiency, and Borgatti's distance fragmentation, for the side that keeps 1 + d. Differences past each bound are planted and fail (fuzz/tests/test_conditioned.py, Centralization, ReciprocalMean and PathSums)."
-items = [
-  "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 4c0a2dad5bb3",
 ]
 
 [[loosened]]
@@ -2330,6 +2319,38 @@ lets_pass = "fewer"
 why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail. Two entries more pass so, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing or being called known; the definition's value is still held to 60 digits (DigitsOfASpanningTree). Where a tool's vectors are the output that its declared difference names, they are compared as the tool gave them, and no longer with NA for one whose eigenvalue is repeated on the network but not on the one the tool reads: NetworKit's right answer had failed on a complete network with loops and parallel edges; a value off its reading still fails (test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it)."
 items = [
   "fuzz/triage.py: judge_graph(): does 93567f7c280f -> fa45727215ce",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The bound for a side that keeps 1 + d for a distance d reaches Borgatti's distance fragmentation, the mean of harmonic centralities; it is computed for each node taken out, and twice the bound, or the same error under another tool's name, still differs. For the four functions that had the bound it is what it was. The spectrum of the weighted Laplacian may name its bound; on another matrix, unweighted or directed the check refuses it."
+items = [
+  "harness/check_manifest.py: check(): does d209cbfd27bd -> 0f9b3ee52eeb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Three more functions may be judged by a bound computed from the network: the centralization of the leading eigenvector, global efficiency, and Borgatti's distance fragmentation, for the side that keeps 1 + d. Differences past each bound are planted and fail (fuzz/tests/test_conditioned.py, Centralization, ReciprocalMean and PathSums). The spectrum of the weighted Laplacian is a fourth: every eigenvalue within what a symmetric solver leaves of the largest."
+items = [
+  "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> dc255f9cc2ff",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two entries are judged by a bound from the network where a flat tolerance stood: the centralization of the leading eigenvector by the gap of its eigenvalue, global efficiency by the number of its terms, as compactness, the same quantity, was already. Each side is held to its own bound of a correct method in double precision; differences just past it are planted and fail (fuzz/tests/test_conditioned.py, Centralization and ReciprocalMean). The eigenvalues of the weighted Laplacian are the third such entry: each side within 2 n u times the size of the matrix, so that an eigenvalue 0 may come back as rounding of the largest; 2.1 bounds more, or a tenth of the weight, still differ (test_an_eigenvalue_of_0_beside_one_of_1e7)."
+items = [
+  "fuzz/compare.py: CONDITIONED: does a2209bc7d328 -> 7b2174eab67a",
+  "fuzz/compare.py: conditioned_bound(): does 6e02c6e06faf -> faf3ffb351ed",
+]
+
+[[loosened]]
+from = "item"
+why = "On weights up to 1e6 the eigenvalue 0 of the Laplacian comes back as 1e-8 from the definition's solver and from NetworkX's, past the flat tolerance: a symmetric solver leaves n u times the largest eigenvalue on each. The bound is computed from the network, is 5e-14 of the largest eigenvalue on the graph that showed it, and an error of 2.1 bounds is planted and fails."
+items = [
+  "gsp_laplacian_weighted: conditioned: none -> spectrum",
 ]
 
 [[loosened]]

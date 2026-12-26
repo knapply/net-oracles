@@ -348,6 +348,24 @@ class WalksOnALaplacian(NeedsNumpy):
                 self.assertEqual(self.judge(entry, exact, [x + 2.1 * k * (i == j) for j, x in enumerate(exact)], graph),
                                  "differs")
 
+    def test_an_eigenvalue_of_0_beside_one_of_1e7(self):
+        """All n nodes joined by ties of weight w: 0 once and n w n - 1 times. m004_clique of seed 20270116888 (137 nodes, largest
+        eigenvalue 1.17e7) had -6.8e-9 from the definition's solver and -3.5e-9 from NetworkX's for the 0."""
+        n, w = 40, 2.0 ** 18
+        graph = (n, [(a, b, w) for a in range(n) for b in range(a)], False)
+        exact, params = [0.0] + [n * w] * (n - 1), manifest()["gsp_laplacian_weighted"]["params"]
+        k = compare.conditioned_bound("spectrum", *graph, params)[0]
+        self.assertLess(8e-9, k)
+        self.assertLess(k, 1e-13 * n * w)
+        for i in (0, 1, n - 1):
+            for off, want in ((8e-9, "agree"), (-1.9 * k, "agree"), (0.1 * w, "differs"), (-0.1 * w, "differs")):
+                tool = [x + off * (i == j) for j, x in enumerate(exact)]
+                self.assertEqual(self.judge("gsp_laplacian_weighted", exact, tool, graph), want, (i, off))
+        self.assertEqual(self.judge("gsp_laplacian_weighted", exact, [2.1 * k, *exact[1:]], graph), "differs")
+        small = (n, [(a, b, 1.0) for a, b, _w in graph[1]], False)      # weights of 1: the tolerance decides
+        self.assertEqual(self.judge("gsp_laplacian_weighted", [0.0] + [n] * (n - 1), [3e-9] + [n] * (n - 1), small), "differs")
+        self.assertIsNone(compare.conditioned_bound("spectrum", *graph, {**params, "kind": "normalized_laplacian"}))
+
     def test_past_the_cap_there_is_a_bound_for_a_key_alone(self):
         n, edges, directed = saved(self.HARD)
         for entry, kind in (("cx_cfb_weighted", "current_flow"), ("cx_second_order_weighted", "second_order"),

@@ -421,7 +421,7 @@ fuzz/causes.py	zero_ties_in_effective_size()	e60f7755049d
 fuzz/causes.py	zero_ties_not_communicating()	d43893425d57
 fuzz/compare.py	BETWEEN_COMPONENTS	cf47f92c4e1c
 fuzz/compare.py	BOUNDS	e6cc1a2fe5b3
-fuzz/compare.py	CONDITIONED	7c340c1dffdf
+fuzz/compare.py	CONDITIONED	7b2174eab67a
 fuzz/compare.py	PATH_SUMS	0ee4e9d26744
 fuzz/compare.py	SIDED	89ac1d27db5f
 fuzz/compare.py	U	a6c9b4afd2c1
@@ -449,6 +449,7 @@ fuzz/compare.py	_pagerank_bound()	ff32fbd87e5d
 fuzz/compare.py	_path_sums_bound()	6069cd8e60fd
 fuzz/compare.py	_peak()	96c5ddfe6e24
 fuzz/compare.py	_reciprocal_mean_bound()	34d2c7879ae0
+fuzz/compare.py	_spectrum_bound()	51a226d9902f
 fuzz/compare.py	_stress_bound()	d199cb2f31ae
 fuzz/compare.py	_unit_vector_bound()	368685cfc0d9
 fuzz/compare.py	_walk_bound()	d9082e48848c
@@ -459,7 +460,7 @@ fuzz/compare.py	class _Known	6dc72b97770d
 fuzz/compare.py	close()	4c9c71e436eb
 fuzz/compare.py	compare()	c1b7a48e0cbd
 fuzz/compare.py	components_and_scale()	d00ae5d8c73c
-fuzz/compare.py	conditioned_bound()	0e850c3aee61
+fuzz/compare.py	conditioned_bound()	faf3ffb351ed
 fuzz/compare.py	conditioned_of()	c60e738b9a0d
 fuzz/compare.py	difference()	2083a623894e
 fuzz/compare.py	documented()	504b0a28180f
@@ -782,7 +783,7 @@ harness/check_manifest.py	APPLIES	14588cd59104
 harness/check_manifest.py	BETWEEN_COMPONENTS	8e6b4259d539
 harness/check_manifest.py	CANDIDATE_REQUIREMENT	38b1cef16dc2
 harness/check_manifest.py	CANDIDATE_TEXTS	6ea7972df449
-harness/check_manifest.py	CONDITIONED	4c0a2dad5bb3
+harness/check_manifest.py	CONDITIONED	dc255f9cc2ff
 harness/check_manifest.py	DOC_PATH	50cb5f5b8df4
 harness/check_manifest.py	ENTRY_KEYS	8f2df530aefa
 harness/check_manifest.py	FITTED	ada1700ff83d
@@ -807,7 +808,7 @@ harness/check_manifest.py	bound_problem()	bc5e7e179fc4
 harness/check_manifest.py	candidate_mentions()	de316f20e5fd
 harness/check_manifest.py	candidate_problems()	07fa1e934feb
 harness/check_manifest.py	catalog_problems()	1c72b6aa89d7
-harness/check_manifest.py	check()	6e426ce6c80f
+harness/check_manifest.py	check()	0f9b3ee52eeb
 harness/check_manifest.py	check_sizes()	48a1c63292cd
 harness/check_manifest.py	duplicate_keys()	793cfb860f3e
 harness/check_manifest.py	fixture_tags()	a7e09c4a54e4
