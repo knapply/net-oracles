@@ -66,7 +66,7 @@ fuzz/causes.py	_even_pairs()	2cfa8a5575b9
 fuzz/causes.py	_extreme_within_epsilon()	a1874f5851ad
 fuzz/causes.py	_extreme_within_rounding()	a657692f4926
 fuzz/causes.py	_far()	e9b5be7a2df4
-fuzz/causes.py	_fewer_mappings()	b4acf9f28d84
+fuzz/causes.py	_fewer_mappings()	31044160356d
 fuzz/causes.py	_first_step()	8cb2610d93f3
 fuzz/causes.py	_flow_in_doubles()	792c5ff1a637
 fuzz/causes.py	_from_one()	4dd476e6ab97
@@ -159,7 +159,7 @@ fuzz/causes.py	_resistances()	13fa42ef4dc3
 fuzz/causes.py	_resistances_by_part()	38c7adcba541
 fuzz/causes.py	_restarted_walk()	284c435c951c
 fuzz/causes.py	_return_in_doubles()	a3591f2a2a03
-fuzz/causes.py	_reversals()	77d0af90ddf2
+fuzz/causes.py	_reversals()	3ca8113713f2
 fuzz/causes.py	_rounding_of_nothing()	31dfc3e453f5
 fuzz/causes.py	_same_group_counts()	ebaab1b11dd0
 fuzz/causes.py	_samples()	6d585f7391c6
@@ -210,7 +210,7 @@ fuzz/causes.py	adjacency_eigenvalue_repeated()	c5d728129b8c
 fuzz/causes.py	adjacency_eigenvalue_zero_missed()	18e724157e06
 fuzz/causes.py	arcs_both_ways()	0a170818a32a
 fuzz/causes.py	arcs_both_ways_modularity()	7f2a0f327197
-fuzz/causes.py	arcs_both_ways_searched()	5207d5416e91
+fuzz/causes.py	arcs_both_ways_searched()	9e617ff19f73
 fuzz/causes.py	authorities_of_node_0()	e8d32af74663
 fuzz/causes.py	authority_of_node_0()	9ecc38255a4b
 fuzz/causes.py	best_division_missed()	b03d1b656421
@@ -355,6 +355,7 @@ fuzz/causes.py	num7_residue_over_variance_zero()	d1b4100df16a
 fuzz/causes.py	nx_eigenvector_stops_early()	76dca34f8810
 fuzz/causes.py	one_best_quality()	d5a465d128fb
 fuzz/causes.py	one_iteration_among_stable()	c73ab87d969b
+fuzz/causes.py	one_iteration_beside_stable()	f06e25b25e67
 fuzz/causes.py	one_iteration_of_leiden()	10c05c09ced3
 fuzz/causes.py	one_iteration_of_leiden_modularity()	e130a88a5e7f
 fuzz/causes.py	one_loop_all_cost()	ae612459c836
@@ -727,6 +728,7 @@ fuzz/triage.py	CASES	1850a64da30c
 fuzz/triage.py	CLASSES	0361dd34c491
 fuzz/triage.py	DEFINITION	6603820a4ce5
 fuzz/triage.py	HERE	bf4a0309f6d5
+fuzz/triage.py	IN_NO_PACK	5f30be26155e
 fuzz/triage.py	Judged.__init__()	421ec568307b
 fuzz/triage.py	KNOWN	297cf138b504
 fuzz/triage.py	LABELS	4c562fcf4319
@@ -780,7 +782,7 @@ fuzz/triage.py	entries_of()	df40289274af
 fuzz/triage.py	equals_fn()	20ed95d1aefa
 fuzz/triage.py	excused()	10ee2cf62c57
 fuzz/triage.py	excuses()	340c0cf2076b
-fuzz/triage.py	failing()	34ea6fd593d2
+fuzz/triage.py	failing()	1f9001635047
 fuzz/triage.py	flat()	7816a49e2029
 fuzz/triage.py	flat_values()	e1df0ff437e2
 fuzz/triage.py	free_of()	4cfeebd9d95d
@@ -789,6 +791,7 @@ fuzz/triage.py	graph_of()	fcf6cd01e111
 fuzz/triage.py	judge_cell()	9fb8cd4c3223
 fuzz/triage.py	judge_graph()	e466721a7921
 fuzz/triage.py	judge_graphs()	f56724febbf7
+fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
 fuzz/triage.py	law_pairs()	0206e6d0047b
 fuzz/triage.py	left_out()	21e245d77b49
@@ -798,15 +801,16 @@ fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
 fuzz/triage.py	load_open()	251dea7d2ffb
 fuzz/triage.py	load_silences()	60a465f891c3
-fuzz/triage.py	main()	323de9d8b2c5
+fuzz/triage.py	main()	4be0e8163b0a
 fuzz/triage.py	meets()	3596fa420c17
 fuzz/triage.py	named_fn()	cd266de276ac
+fuzz/triage.py	not_in()	3837d778d4a3
 fuzz/triage.py	not_judgeable()	671add3644c0
 fuzz/triage.py	one_library()	66095638a181
 fuzz/triage.py	one_sided()	1e239fa32054
-fuzz/triage.py	open_lines()	d0e04bfe78f0
+fuzz/triage.py	open_lines()	291027e3000e
 fuzz/triage.py	open_of()	a1a42c521cc4
-fuzz/triage.py	open_pairs()	28cd1a139f99
+fuzz/triage.py	open_pairs()	9eb3d74ee1f6
 fuzz/triage.py	other_room()	09c69d95d4bb
 fuzz/triage.py	other_vector()	cb5fe166283c
 fuzz/triage.py	own_free()	ff66975847a8
@@ -838,7 +842,7 @@ fuzz/triage.py	theirs()	cd96b34666be
 fuzz/triage.py	timed()	0feb9d8d0702
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
-fuzz/triage.py	triage()	fd633a69a543
+fuzz/triage.py	triage()	054755837261
 fuzz/triage.py	unbroken()	b747b6d64f90
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	versions_moved()	58eaf88f1fc1
@@ -1093,7 +1097,7 @@ harness/oracles/r_topography.R	the file	875d252e9c24
 harness/oracles/r_twomode.R	the file	1ca8794fdb48
 harness/oracles/random_walks_definition_oracle.py	the file	16b0c4cc9d39
 harness/oracles/random_walks_networkx_oracle.py	the file	7011addc248d
-harness/oracles/readings_definition_oracle.py	the file	527e12c9fdba
+harness/oracles/readings_definition_oracle.py	the file	962ef0d916ec
 harness/oracles/relations_pyigraph_oracle.py	the file	14d50a4658ac
 harness/oracles/rem_definition_oracle.py	the file	5efb1e8c116f
 harness/oracles/resilience_definition_oracle.py	the file	ed09c0ce06e2
@@ -1220,7 +1224,7 @@ runner/adapters/networkx.py	the file	decf776c9a97
 runner/adapters/replay.py	the file	03d0fcdd48a8
 runner/adapters/stub_fault.py	the file	cc5ad19b8598
 runner/adapters/stub_random.py	the file	407470cdba92
-runner/again.py	AGAIN	fc3d75e804e1
+runner/again.py	AGAIN	40ac3138b81d
 runner/again.py	Merges.__init__()	5e86aad20a10
 runner/again.py	Merges.best()	f5258a95bc68
 runner/again.py	Merges.merged()	233d38c8308a
@@ -1293,7 +1297,7 @@ runner/again.py	laplacian_pairs()	3f7490d6344b
 runner/again.py	last_steps()	4cd73b1a30dd
 runner/again.py	latapy()	3e9e24bb9d21
 runner/again.py	leading_vector()	c403173f0e85
-runner/again.py	least_basis()	98636e2e213d
+runner/again.py	least_basis()	f00d60eb1c9f
 runner/again.py	least_connectivity()	d0c912d353fa
 runner/again.py	least_cut()	56248a0bec1e
 runner/again.py	lengths_of()	b2a09ab141c6
@@ -1329,12 +1333,13 @@ runner/again.py	same_groups()	b71fbd23835e
 runner/again.py	second_order()	8584797c8642
 runner/again.py	shifted_distances()	834ad3a7e5c8
 runner/again.py	signed_centrality()	abb191c7ac99
-runner/again.py	spread()	b79bfa95f157
+runner/again.py	spread()	0ca7c41bad3e
 runner/again.py	square_clustering()	531f4f3ae241
 runner/again.py	squares_closed()	5dafafd712c8
 runner/again.py	stationary()	39208750bd21
 runner/again.py	subset_betweenness()	b0c3ec49128c
 runner/again.py	successor_transitivity()	49d1b012affd
+runner/again.py	swapped()	b1a8e450cfc8
 runner/again.py	symmetrized()	245096aa4eff
 runner/again.py	thirds()	f5c7ad48f06f
 runner/again.py	ties_by_group()	5cc206a47d96

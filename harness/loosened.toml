@@ -2155,14 +2155,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it."
-items = [
-  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 527e12c9fdba",
-]
-
-[[loosened]]
-from = "item"
 why = "ergm's logistic regression stops at its own convergence bound, 2.03e-7 from the exact maximum on weighted_und, which the entry's wide tolerance hid as long as no side was held to its precision. Its precision states what the tool gives; the definition's stays at 1e-7, and a candidate is judged against the definition."
 items = [
   "ergm_mcmle_dyadind/ergm: precision rel: none -> 3e-07",
@@ -2192,8 +2184,6 @@ why = "A pair that passes without a judgement of both values is counted by entry
 items = [
   "fuzz/rejudge.py: judge(): does 9bba0d847482 -> a42b0a8ffff7",
   "fuzz/rejudge.py: outcome(): does 5bf9437ab600 -> 934cb0e313ef",
-  "fuzz/triage.py: main(): does 1dd9adb11f28 -> 323de9d8b2c5",
-  "fuzz/triage.py: open_lines(): does 9b1a9e50b895 -> d0e04bfe78f0",
   "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> c7e006bf2d57",
   "fuzz/triage.py: pin_problems(): does a19d0fea73f6 -> 940ff9126f6b",
   "scripts/fuzzpack.py: triage_of(): does b389b6a2141a -> fd1c4f8c945d",
@@ -2407,15 +2397,6 @@ why = "A rule of the triage that breaks is kept with its graph, entry and side, 
 items = [
   "fuzz/triage.py: Judged.__init__(): does 28b4df9e0db6 -> 421ec568307b",
   "fuzz/triage.py: summary(): does aee4e4dbdced -> 4645af756908",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
-items = [
-  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> 34ea6fd593d2",
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> fd633a69a543",
 ]
 
 [[loosened]]
@@ -2682,6 +2663,63 @@ why = "The key's size is worked out from the network now, the condition number o
 items = [
   "known key information_centrality/sna/H12: within abs: 1e-14 -> none",
   "known key information_centrality/sna/H12: within rel: 5e-11 -> none",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The maps onto the reversed copy are counted by search and not by every permutation, so a network of more than 8 nodes can be explained; the other side must still have the full count and the tool fewer (nine nodes, counted over all 9! permutations: fuzz/tests/test_computed_causes.py). Where the search is too long nothing is explained."
+items = [
+  "fuzz/causes.py: _fewer_mappings(): does b4acf9f28d84 -> 31044160356d",
+  "fuzz/causes.py: _reversals(): does 77d0af90ddf2 -> 3ca8113713f2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where a node is as near to two generators python-igraph draws one, anew each time: the partition may be any draw at a radius of which some draw has the modularity that ends the search. In 2,000 calls it gave three partitions on the 6 nodes of the case, one of which the rule had refused; a partition that no draw gives at such a radius is refused as before (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/causes.py: arcs_both_ways_searched(): does 5207d5416e91 -> 9e617ff19f73",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both)."
+items = [
+  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> 1f9001635047",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both)."
+items = [
+  "fuzz/triage.py: open_lines(): does 9b1a9e50b895 -> 291027e3000e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before."
+items = [
+  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 962ef0d916ec",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too."
+items = [
+  "fuzz/triage.py: main(): does 1dd9adb11f28 -> 4be0e8163b0a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too."
+items = [
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 054755837261",
 ]
 
 [[loosened]]
@@ -3356,6 +3394,7 @@ items = [
   "known key leiden_seeds_cpm/*/C34 (2): + known",
   "known key leiden_seeds_cpm/*/C34 (3): + known",
   "known key leiden_seeds_cpm/*/C34: + known",
+  "known key leiden_seeds_cpm/networkx/O42 (2): + known",
   "known key leiden_seeds_cpm/networkx/O42: + known",
   "known key leiden_seeds_weighted/*/C34: + known",
   "known key louvain_quality_weighted/networkx/C33: + known",
@@ -3775,6 +3814,7 @@ items = [
   "steiner_mehlhorn_weighted/networkx: undefined_when: + disconnected, multi_edges, negative_weights",
   "steiner_mehlhorn_weighted/rustworkx: undefined_when: + disconnected, multi_edges, negative_weights",
   "structural_equivalence_correlation/sna: differs_when: + directed, undirected",
+  "swap_connected/networkx: differs_when: + loops",
   "swap_directed/networkx: differs_when: + three_nodes",
   "swap_double/networkx: differs_when: + loops",
   "transitivity/bct: differs_when: + directed",

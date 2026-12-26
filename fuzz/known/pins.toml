@@ -53,4 +53,6 @@ loose_keys = 35
 # 277 to 361: the hosted fuzz of seed 20261226000 drew networks of 1,082, 1,701 and 2,517 nodes, on which the definition's scripts are
 # out of time (78 pairs, each from its least number of nodes on); on smaller ones six pairs whose definition or reading nothing
 # else gives, one of them on the network without nodes alone
-open_pairs = 361
+# 361 to 364: the rounds of seeds 20270121444 to 20270123666: NetworkX's edge betweenness on 195 nodes with 19,779 edges, and
+# NetworKit beside python-igraph where the leading eigenvector is not unique
+open_pairs = 364

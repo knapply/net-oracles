@@ -4640,5 +4640,26 @@
    "version": "0.33.5",
    "date": "2026-12-26"
   }
+ },
+ {
+  "id": "F461",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": null,
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "connected_double_edge_swap makes one edge of two self-loops, so the graph loses an edge and two nodes their degree",
+  "affected_if": "you use connected_double_edge_swap on a graph with two self-loops or more",
+  "reproduction": "import networkx as nx\n# a path of 4 nodes with a loop at each end\nG = nx.Graph([(0, 1), (1, 2), (2, 3), (0, 0), (3, 3)])\nbefore = dict(G.degree())\nnx.connected_double_edge_swap(G, nswap=20, seed=7)\nprint(dict(G.degree()) == before, sorted(G.edges()))",
+  "reproduction_env": "main",
+  "reproduction_output": "False [(0, 1), (0, 3), (1, 2), (2, 3)]",
+  "observed": "The loops at 0 and 3 become one edge 0 - 3: both nodes go from degree 3 to 2, and the graph has four edges in place of five. In 4,000 random multigraphs of 2 to 15 nodes, read as simple graphs with their loops, half of them given more loops, 20 tries lost an edge or more in 255 of the 2,834 that are connected and have four nodes. On random trees of 4 to 13 nodes with a loop at most nodes, 67 of 6,000 calls stopped with the error that an edge is not in the graph.",
+  "expected": "The graph with its five edges and every node its degree: the documentation describes a swap of two edges for two others, says that no swap is performed where one of the new edges exists already, and mentions no restriction on self-loops. The two new edges u - x and v - y are here one edge, which a simple graph holds once.",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/swap.py connected_double_edge_swap leaves out u = x, v = y, an edge u - x and an edge v - y, but not u - x and v - y being the same pair, which happens where u = v and x = y. add_edge then adds one edge twice. Where the swap is taken back later, remove_edge is called twice for that edge and raises. The same slip as F363 in double_edge_swap, in code of its own. Our own run of the documented steps with the same draws gives the same graph contract on all 10,000 graphs, the errors included.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-26"
+  }
  }
 ]
