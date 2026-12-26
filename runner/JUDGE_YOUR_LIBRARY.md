@@ -232,7 +232,10 @@ These need no other tool: paths, cycles, stars, grids and the like, and directed
 in strong components, each with its answer worked out by hand (`runner/catalog/known.toml`, whose `entry` and
 `settings` are the names to answer to; components are answered as their sizes, largest first). This lane is always
 strict, so it asks for more: a build id that your adapter reports and `candidate.toml` repeats, and two files under
-`mylib/expect/` that say how many rows there are and how many may be waived (none).
+`mylib/expect/` that say how many rows there are and how many may be waived (none). Whatever they allow, no run passes
+that declares more than half of its rows unsupported or holds more than a tenth to a value of its own, nor one whose
+planted wrong answers could ride only on rows it declares away. The last line begins with the number of rows that
+agree with a known answer.
 
 ```python
 # add to: adapter.py

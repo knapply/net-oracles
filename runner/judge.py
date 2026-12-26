@@ -20,6 +20,11 @@ STALE_WAIVER = "stale_waiver"  # a waived cell now matches, or a cell declared u
 UNPINNED = "unpinned"          # a waived cell with no value to hold it to
 
 
+# The outcome of a canary that rides on a row whose own answer is wrong: it shows that answer, not the planted fault
+# (known_run.undecided_canaries).
+NOT_DECIDED = "not_decided"
+
+
 @dataclasses.dataclass
 class Row:
     id: str
@@ -61,8 +66,10 @@ class Verdict:
                 out.append(f"{r.klass} {r.id}: {r.outcome}" + (f" ({r.detail})" if r.detail else ""))
         canaries = [r for r in self.rows if r.canary]
         if canaries:
-            exact = sum(1 for r in canaries if r.klass == "pass")
-            out.append(f"canaries at their planted outcome {exact} of {len(canaries)}")
+            exact = sum(1 for r in canaries if r.klass == "pass" and r.outcome != NOT_DECIDED)
+            nothing = sum(r.outcome == NOT_DECIDED for r in canaries)
+            out.append(f"canaries at their planted outcome {exact} of {len(canaries)}"
+                       + (f", {nothing} on a row whose own answer is wrong" if nothing else ""))
         out.append(f"required {self.required}, judged {self.judged}")
         out.append("gate " + ("passes" if self.passed else "fails"))
         return out

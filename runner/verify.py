@@ -3223,7 +3223,7 @@ EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, 3
 # What a run may not lean on, stated here and not in any file of the candidate. A pass needs answers
 # that agree with the established ones; the candidate's own conventions, tested and known to the manifest,
 # may be a tenth of the rows that were held to a value, and its refusals half of all rows.
-OWN_SHARE, DECLINED_SHARE = 0.10, 0.50
+OWN_SHARE, DECLINED_SHARE = candmod.OWN_SHARE, candmod.DECLINED_SHARE
 
 
 def not_a_pass(groups):
