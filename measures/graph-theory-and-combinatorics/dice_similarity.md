@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 ## Definition {#concept-definition}
 
-Dice similarity. Entries grouped here: Dice pairwise.
+
 
 *Definition partly written:* The formula is the standard Dice coefficient on neighbour sets, written without a cited source; the documented entry's loop and self-pair options are not recorded.
 
@@ -40,11 +40,11 @@ Dice similarity. Entries grouped here: Dice pairwise.
 
 Measure id: `cat_dice_pairwise`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dice pairwise.
+<p><strong>Definition.</strong> Dice similarity for every pair of nodes; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dice_pairwise-bct">details</a></td><td><code>dice_pairwise_und</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dice_pairwise-bct">details</a></td><td><code>dice_pairwise_und</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

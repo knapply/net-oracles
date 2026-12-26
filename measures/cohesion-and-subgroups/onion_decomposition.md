@@ -36,7 +36,7 @@ Onion layer of every node, from 1: the round of the core peeling in which it is 
 
 ## References {#concept-references}
 
-[batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+- [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi) Hébert-Dufresne, L.; Grochow, J.A.; Allard, A. (2016) Multi-Scale Structure and Topological Anomaly Detection via a New Network Statistic: The Onion Decomposition. *Scientific Reports*, 6(1). doi:10.1038/srep31708
 
 ## Onion {#onion}
 
@@ -44,9 +44,11 @@ Measure id: `onion`. Original family: Cohesion and subgroups.
 
 **Definition.** Onion layer of every node, from 1: the round of the core peeling in which it is removed.
 
+<p><strong>What is computed.</strong> The onion layer \(\ell(v)\) of every node of the simple undirected graph (loops dropped).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -58,7 +60,7 @@ Measure id: `onion`. Original family: Cohesion and subgroups.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>onion_layers</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cores_networkx_oracle.py">cores_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/onion_layers.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+**References:** [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

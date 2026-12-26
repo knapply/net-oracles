@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-Negative cycle detection. Entries grouped here: Paths negative cycle.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Negative cycle</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\exists\ \text{cycle }(v_0,\dots,v_m=v_0):\ \sum_{i=1}^{m}\ell(v_{i-1},v_i)&lt;0\]</div><p class="formula-where">A closed walk of negative total length. Shortest paths are undefined (unbounded below) for nodes reachable from and reaching it. Detected by an extra Bellman-Ford round (Cherkassky and Goldberg 1999 compare algorithms).</p></div>
 
@@ -34,17 +34,22 @@ Negative cycle detection. Entries grouped here: Paths negative cycle.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bellman1958routing](../../references.html#bellman1958routing) Bellman, R. (1958) On a Routing Problem. *Quarterly of Applied Mathematics*, 16(1), 87–90. doi:10.1090/qam/102435
+- [cherkassky1999negative](../../references.html#cherkassky1999negative) Cherkassky, B.V.; Goldberg, A.V. (1999) Negative-Cycle Detection Algorithms. *Mathematical Programming*, 85(2), 277–311. doi:10.1007/s101070050058
+
 ## Paths negative cycle {#paths_negative_cycle}
 
 **Not established for every form.** `paths_negative_cycle_potential`: the reference is the same on every network, so a match says nothing about the tool.
 
 Measure id: `paths_negative_cycle`. Original family: Paths and distances.
 
-**Definition.** Paths negative cycle.
+<p><strong>Definition.</strong> Whether (and where) a cycle of negative total length exists, reachable from the source or anywhere in the graph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>find_negative_cycle; negative_edge_cycle</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-paths_negative_cycle-rustworkx">details</a></td><td><code>find_negative_cycle; negative_edge_cycle</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>find_negative_cycle; negative_edge_cycle</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-paths_negative_cycle-rustworkx">details</a></td><td><code>find_negative_cycle; negative_edge_cycle</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

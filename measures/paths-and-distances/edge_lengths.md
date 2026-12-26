@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `edg
 
 ## Definition {#concept-definition}
 
-Edge lengths (geometry). Entries grouped here: Edge lengths.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Great-circle length (haversine form, Sinnott 1984)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\ell_{ij}=2R\arcsin\sqrt{\sin^2\frac{\varphi_j-\varphi_i}{2}+\cos\varphi_i\cos\varphi_j\sin^2\frac{\lambda_j-\lambda_i}{2}}\]</div><p class="formula-where">Length of the arc on a sphere between the endpoints; equal to the other great-circle formulas (Vincenty's atan2 form on a sphere) up to rounding.</p></div>
 
@@ -36,15 +36,19 @@ Edge lengths (geometry). Entries grouped here: Edge lengths.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>s2 (sphere geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>sf (planar geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>s2 (sphere geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>sf (planar geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>s2 (sphere geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>sf (planar geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>s2 (sphere geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>sf (planar geometry)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [sinnott1984virtues](../../references.html#sinnott1984virtues) Sinnott, R.W. (1984) Virtues of the haversine. *Sky and Telescope*, 68(2), 159.
+
 ## Edge lengths {#edge_lengths}
 
 Measure id: `edge_lengths`. Original family: Paths and distances.
 
-**Definition.** Edge lengths.
+<p><strong>Definition.</strong> The length of each edge from its endpoints' coordinates: great-circle on a sphere for longitude and latitude, Euclidean for planar coordinates.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/s2.html">s2 (sphere geometry)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/sf.html">sf (planar geometry)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/s2.html">s2 (sphere geometry)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/sf.html">sf (planar geometry)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

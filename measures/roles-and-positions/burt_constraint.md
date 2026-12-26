@@ -18,11 +18,19 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Burt constraint. Entries grouped here: Constraint.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Dyadic constraint (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[c_{ij}=\Bigl(p_{ij}+\sum_{q\ne i,j}p_{iq}p_{qj}\Bigr)^2\]</div><p class="formula-where">Constraint exerted on \(i\) by contact \(j\) directly and through shared contacts.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Aggregate constraint (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_i=\sum_{j\in N(i)}c_{ij}\]</div><p class="formula-where">Sum over the contacts of \(i\). Defined for nodes with at least one contact; for a node without contacts the sum is empty and \(p_{ij}\) has a 0 denominator, so it is not defined. For a binary graph, with one contact the value is 1.</p></div>
+
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+c has 11/18 (0.6111); a and b, who are tied to c and to each other, have 145/144 (1.007); d has 1. The sum counts how far a node's contacts lead to the same people.
+
+The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
@@ -36,17 +44,21 @@ Burt constraint. Entries grouped here: Constraint.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li><strong>manynet</strong>: differs. A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference value; manynet reports 0. <em>(conventions.json constraint / constraint)</em></li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. the reference value and igraph ignore loops. <em>(conventions.json constraint / constraint)</em></li><li><strong>igraph (R)</strong>: differs. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; <em>(conventions.json constraint / constraint)</em></li><li><strong>igraph (Python)</strong>: differs. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; <em>(conventions.json constraint / constraint)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [burt1992structural](../../references.html#burt1992structural) Burt, R.S. (1992) Structural Holes: The Social Structure of Competition. doi:10.4159/9780674029095
+
 ## Constraint {#constraint}
 
 **One source on some networks:** `constraint_weighted` on 1 of 10.
 
 Measure id: `constraint`. Original family: Roles and positions.
 
-**Definition.** Constraint.
+<p><strong>Definition.</strong> The aggregate constraint \(C_i\) per node, from binary ties or from valued ties (strengths), with loops excluded as ties to others.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours (F171). <a href="#why-constraint-networkx">details</a></td><td><code>constraint; local_constraint</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (self-loops and edges of weight 0): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. <a href="#why-constraint-igraph">details</a></td><td><code>constraint</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (self-loops and edges of weight 0): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. <a href="#why-constraint-pyigraph">details</a></td><td><code>constraint</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-constraint-ucinet">details</a></td><td><code>constraint</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/manynet.html">manynet</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-constraint-manynet">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours (F171). <a href="#why-constraint-networkx">details</a></td><td><code>constraint; local_constraint</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops and edges of weight 0): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. <a href="#why-constraint-igraph">details</a></td><td><code>constraint</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops and edges of weight 0): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. <a href="#why-constraint-pyigraph">details</a></td><td><code>constraint</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-constraint-ucinet">details</a></td><td><code>constraint</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/manynet.html">manynet</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-constraint-manynet">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

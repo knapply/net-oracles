@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Greedy dominating set of least node weight (weight per newly covered node), as node ids in the order chosen.
+A set of nodes such that every other node has a neighbor in it.
 
 <div class="formula-block"><p class="formula-name"><strong>Dominating set (Haynes, Hedetniemi and Slater 1998)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[D\ \text{dominates}\iff\forall v\in V:\ v\in D\ \text{or}\ N(v)\cap D\ne\emptyset\qquad(\text{digraph: some }u\in D\text{ with }(u,v)\in E)\]</div><p class="formula-where">Every node is in \(D\) or next to a member (for a digraph, a successor of a member). \(\gamma(G)=\min|D|\), NP-hard.</p></div>
 
@@ -26,7 +26,7 @@ Greedy dominating set of least node weight (weight per newly covered node), as n
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dominating_set">Dominating sets</a></td><td><code>dominating_set</code></td><td>1</td><td>Collective entry for dominating-set tests and constructions.</td></tr><tr><td><a href="#ap_dominating_set">Ap dominating set</a></td><td><code>ap_dominating_set</code></td><td>1</td><td>The set chosen by the greedy least-weight-per-newly-dominated rule, as node ids in the order chosen.</td></tr><tr><td><a href="#st_dominating">Dominating</a></td><td><code>st_dominating</code></td><td>1</td><td>The test that a given set dominates every node.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dominating_set">Dominating sets</a></td><td><code>dominating_set</code></td><td>1</td><td>Collective entry for dominating-set tests and constructions.</td></tr><tr><td><a href="#st_dominating">Dominating</a></td><td><code>st_dominating</code></td><td>1</td><td>The test that a given set dominates every node.</td></tr><tr><td><a href="#ap_dominating_set">Dominating set (approximate)</a></td><td><code>ap_dominating_set</code></td><td>1</td><td>The set chosen by the greedy least-weight-per-newly-dominated rule, as node ids in the order chosen.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,17 +38,18 @@ Greedy dominating set of least node weight (weight per newly covered node), as n
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+- [haynes1998fundamentals](../../references.html#haynes1998fundamentals) Haynes, T.W.; Hedetniemi, S.T.; Slater, P.J. (1998) Fundamentals of Domination in Graphs. doi:10.1201/9781482246582
+- [vazirani2001approximation](../../references.html#vazirani2001approximation) Vazirani, V.V. (2001) Approximation Algorithms. doi:10.1007/978-3-662-04565-7
 
 ## Dominating sets {#dominating_set}
 
 Measure id: `dominating_set`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dominating sets.
+<p><strong>Definition.</strong> Collective entry for dominating-set tests and constructions.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-dominating_set-networkx">details</a></td><td><code>connected_dominating_set; dominating_set; is_connected_dominating_set; is_dominating_set; min_edge_dominating_set; min_weighted_dominating_set</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-dominating_set-networkx">details</a></td><td><code>connected_dominating_set; dominating_set; is_connected_dominating_set; is_dominating_set; min_edge_dominating_set; min_weighted_dominating_set</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,7 +57,29 @@ Measure id: `dominating_set`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Ap dominating set {#ap_dominating_set}
+## Dominating {#st_dominating}
+
+Measure id: `st_dominating`. Original family: Graph theory and combinatorics.
+
+<p><strong>Definition.</strong> The test that a given set dominates every node.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_dominating</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[nx.is_dominating_set(G, even nodes), nx.is_dominating_set(G, [0])]</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>st_dominating</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/structure_nx_networkx_oracle.py">structure_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/st_dominating.csv">karate</a></td></tr></tbody></table></div>
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Dominating set (approximate) {#ap_dominating_set}
 
 **One source on some networks:** `ap_dominating_set` on 29 of 37.
 
@@ -64,9 +87,11 @@ Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics
 
 **Definition.** Greedy dominating set of least node weight (weight per newly covered node), as node ids in the order chosen.
 
+<p><strong>What is computed.</strong> The set chosen by the greedy least-weight-per-newly-dominated rule, as node ids in the order chosen.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ap_dominating_set-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ap_dominating_set-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -82,29 +107,7 @@ Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ap_dominating_set</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_dominating_set.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Dominating {#st_dominating}
-
-Measure id: `st_dominating`. Original family: Graph theory and combinatorics.
-
-**Definition.** Dominating.
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_dominating</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[nx.is_dominating_set(G, even nodes), nx.is_dominating_set(G, [0])]</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>st_dominating</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/structure_nx_networkx_oracle.py">structure_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/st_dominating.csv">karate</a></td></tr></tbody></table></div>
+**References:** [vazirani2001approximation](../../references.html#vazirani2001approximation)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

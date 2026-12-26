@@ -38,7 +38,8 @@ Maximal k-plexes: node sets in which each member has at most k - 1 non-neighbour
 
 ## References {#concept-references}
 
-[bron1973algorithm](../../references.html#bron1973algorithm), [seidman1978graph](../../references.html#seidman1978graph), [seidman1983network](../../references.html#seidman1983network)
+- [seidman1978graph](../../references.html#seidman1978graph) Seidman, S.B.; Foster, B.L. (1978) A Graph-Theoretic Generalization of the Clique Concept. *Journal of Mathematical Sociology*, 6(1), 139–154. doi:10.1080/0022250X.1978.9989883
+- [bron1973algorithm](../../references.html#bron1973algorithm) Bron, C.; Kerbosch, J. (1973) Algorithm 457: Finding All Cliques of an Undirected Graph. *Communications of the ACM*, 16(9), 575–577. doi:10.1145/362342.362367
 
 ## K plexes {#k_plexes}
 
@@ -48,15 +49,17 @@ Measure id: `k_plexes`. Original family: Cohesion and subgroups.
 
 **Definition.** Maximal k-plexes: node sets in which each member has at most k - 1 non-neighbours among the others.
 
+<p><strong>What is computed.</strong> All maximal \(k\)-plexes of at least a given size.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-k_plexes-ucinet">details</a></td><td><code>kplex</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-k_plexes-ucinet">details</a></td><td><code>kplex</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-k_plexes-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
-**References:** [bron1973algorithm](../../references.html#bron1973algorithm), [seidman1978graph](../../references.html#seidman1978graph), [seidman1983network](../../references.html#seidman1983network)
+**References:** [bron1973algorithm](../../references.html#bron1973algorithm), [seidman1978graph](../../references.html#seidman1978graph)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet)
 {% endraw %}

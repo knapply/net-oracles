@@ -36,7 +36,7 @@ BiRank scores of both node sets of a bipartite graph: the fixed point of damped,
 
 ## References {#concept-references}
 
-[he2017birank](../../references.html#he2017birank)
+- [he2017birank](../../references.html#he2017birank) He, X.; Gao, M.; Kan, M.Y.; Wang, D. (2017) BiRank: Towards Ranking on Bipartite Graphs. *IEEE Transactions on Knowledge and Data Engineering*, 29(1), 57–71. doi:10.1109/TKDE.2016.2611584
 
 ## Birank {#birank}
 
@@ -44,9 +44,11 @@ Measure id: `birank`. Original family: Two-mode and bipartite.
 
 **Definition.** BiRank scores of both node sets of a bipartite graph: the fixed point of damped, normalized propagation between the sets.
 
+<p><strong>What is computed.</strong> One formula; the choice of \(\alpha\), \(\beta\), the priors and the stopping rule decide the output. The fixed point is unique, so iteration count and tolerance only matter for how closely it is approached.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>birank</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>birank</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

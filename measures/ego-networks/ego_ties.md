@@ -18,13 +18,13 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_ti
 
 ## Definition {#concept-definition}
 
-Ego network ties. Entries grouped here: Ego\_summary / ties.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Ties among alters</strong> <span class="applies">applies to: any</span></p><div class="formula">\[t_k(v)=\sum_{\{i,j\}\subseteq N_k(v)}a_{ij}\;\text{(undirected)},\qquad t_k(v)=\sum_{i\ne j\in N_k(v)}a_{ij}\;\text{(directed)}\]</div><p class="formula-where">Number of distinct ties in the ego network without the ego, counted on the simple graph: each pair once (undirected) or each ordered pair once (directed). Ties from the ego to alters are excluded.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-ties">Ego_summary / ties</a></td><td><code>ego_summary:ties</code></td><td>3</td><td>Counts the distinct ties among the alters (ego excluded) for k=1 with direction ignored (ego_ties), among successors only (ego_ties_out) and among the nodes within two steps (ego_ties_order2).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-ties">Ties in the ego network</a></td><td><code>ego_summary:ties</code></td><td>3</td><td>Counts the distinct ties among the alters (ego excluded) for k=1 with direction ignored (ego_ties), among successors only (ego_ties_out) and among the nodes within two steps (ego_ties_order2).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -34,15 +34,20 @@ Ego network ties. Entries grouped here: Ego\_summary / ties.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>igraph (R)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>igraph (R)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>igraph (R)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>igraph (R)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>igraph (R)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
-## Ego\_summary / ties {#ego_summary-ties}
+## References {#concept-references}
+
+- [everett2005ego](../../references.html#everett2005ego) Everett, M.; Borgatti, S.P. (2005) Ego Network Betweenness. *Social Networks*, 27(1), 31–38. doi:10.1016/j.socnet.2004.11.007
+- [perry2018egocentric](../../references.html#perry2018egocentric) Perry, B.L.; Pescosolido, B.A.; Borgatti, S.P. (2018) Egocentric Network Analysis: Foundations, Methods, and Models. doi:10.1017/9781316443255
+
+## Ties in the ego network {#ego_summary-ties}
 
 Measure id: `ego_summary:ties`. Original family: Two-mode and bipartite.
 
-**Definition.** Ego\_summary / ties.
+<p><strong>Definition.</strong> Counts the distinct ties among the alters (ego excluded) for k=1 with direction ignored (ego_ties), among successors only (ego_ties_out) and among the nodes within two steps (ego_ties_order2).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-ego_summary-ties-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-ego_summary-ties-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

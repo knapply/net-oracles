@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Tournament tests. Entries grouped here: Tournament.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Tournament (Harary, Norman and Cartwright 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\forall u\neq v:\ \text{exactly one of }(u,v),(v,u)\in E;\quad (u,u)\notin E\]</div><p class="formula-where">A complete oriented graph: exactly one arc between every pair, no loops, no parallel arcs.</p></div>
 
@@ -36,15 +36,20 @@ Tournament tests. Entries grouped here: Tournament.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1965structural](../../references.html#harary1965structural) Harary, F.; Norman, R.Z.; Cartwright, D. (1965) Structural Models: An Introduction to the Theory of Directed Graphs.
+- [redei1934kombinatorischer](../../references.html#redei1934kombinatorischer) Rédei, L. (1934) Ein kombinatorischer Satz. *Acta Litterarum ac Scientiarum Szeged*, 7, 39–43.
+
 ## Tournament {#st_tournament}
 
 Measure id: `st_tournament`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tournament.
+<p><strong>Definition.</strong> The pair: is a tournament, is strongly connected.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>is_tournament</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>is_tournament</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

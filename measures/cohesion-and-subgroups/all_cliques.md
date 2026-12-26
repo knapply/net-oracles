@@ -18,13 +18,13 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `a
 
 ## Definition {#concept-definition}
 
-All cliques (not only maximal). Entries grouped here: All cliques; Nx cliques order.
+
 
 <div class="formula-block"><p class="formula-name"><strong>All cliques</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathcal C(G)=\{S\ne\emptyset: \text{every two distinct nodes of }S\text{ are adjacent}\}\]</div><p class="formula-where">Every clique, not only the maximal ones: every non-empty subset of a maximal clique. A maximal clique of size \(s\) contributes \(2^s-1\) cliques, so the set can be exponentially large. Enumeration order (by size) is a tool convention.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#all_cliques">All cliques</a></td><td><code>all_cliques</code></td><td>1</td><td>The set \(\mathcal C(G)\) of all non-empty cliques, each listed once.</td></tr><tr><td><a href="#nx_cliques_order">Nx cliques order</a></td><td><code>nx_cliques_order</code></td><td>1</td><td>The order in which the maximal cliques are listed by two enumeration procedures; the definition fixes the set, not the order.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#all_cliques">All cliques</a></td><td><code>all_cliques</code></td><td>1</td><td>The set \(\mathcal C(G)\) of all non-empty cliques, each listed once.</td></tr><tr><td><a href="#nx_cliques_order">All cliques in NetworkX's order</a></td><td><code>nx_cliques_order</code></td><td>1</td><td>The order in which the maximal cliques are listed by two enumeration procedures; the definition fixes the set, not the order.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -34,15 +34,19 @@ All cliques (not only maximal). Entries grouped here: All cliques; Nx cliques or
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bron1973algorithm](../../references.html#bron1973algorithm) Bron, C.; Kerbosch, J. (1973) Algorithm 457: Finding All Cliques of an Undirected Graph. *Communications of the ACM*, 16(9), 575–577. doi:10.1145/362342.362367
+
 ## All cliques {#all_cliques}
 
 Measure id: `all_cliques`. Original family: Cohesion and subgroups.
 
-**Definition.** All cliques.
+<p><strong>Definition.</strong> The set \(\mathcal C(G)\) of all non-empty cliques, each listed once.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -56,15 +60,15 @@ Measure id: `all_cliques`. Original family: Cohesion and subgroups.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nx cliques order {#nx_cliques_order}
+## All cliques in NetworkX's order {#nx_cliques_order}
 
 Measure id: `nx_cliques_order`. Original family: Cohesion and subgroups.
 
-**Definition.** Nx cliques order.
+<p><strong>Definition.</strong> The order in which the maximal cliques are listed by two enumeration procedures; the definition fixes the set, not the order.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-nx_cliques_order-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-nx_cliques_order-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Static fitness and static power-law models. Entries grouped here: Static fitness and static power-law generators.
+
 
 *Definition partly written:* The static model is written from the paper; the static power-law form of the tool (fitness \\(i^{-\\alpha}\\)) is named only.
 
@@ -28,15 +28,19 @@ Static fitness and static power-law models. Entries grouped here: Static fitness
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gen_static_fitness">Static fitness and static power-law generators</a></td><td><code>gen_static_fitness</code></td><td>1</td><td>Fitness-weighted edge placement; with fitness \(i^{-\mu}\) it is the static power-law model.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [goh2001universal](../../references.html#goh2001universal) Goh, K.I.; Kahng, B.; Kim, D. (2001) Universal Behavior of Load Distribution in Scale-Free Networks. *Physical Review Letters*, 87(27), 278701. doi:10.1103/PhysRevLett.87.278701
+
 ## Static fitness and static power-law generators {#gen_static_fitness}
 
 Measure id: `gen_static_fitness`. Original family: Generators and rewiring.
 
-**Definition.** Static fitness and static power-law generators.
+<p><strong>Definition.</strong> Fitness-weighted edge placement; with fitness \(i^{-\mu}\) it is the static power-law model.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_static_fitness-igraph">details</a></td><td><code>sample_fitness; sample_fitness_pl</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_static_fitness-pyigraph">details</a></td><td><code>Static_Fitness; Static_Power_Law</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_static_fitness-igraph">details</a></td><td><code>sample_fitness; sample_fitness_pl</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_static_fitness-pyigraph">details</a></td><td><code>Static_Fitness; Static_Power_Law</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

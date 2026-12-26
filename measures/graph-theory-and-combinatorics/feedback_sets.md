@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Feedback arc and vertex sets. Entries grouped here: Feedback arc and vertex sets; Break cycles.
+
 
 *Definition partly written:* Defined from the textbook problem without a cited primary source; the three documented entries are not specified further (exact or approximate, arcs or nodes).
 
@@ -40,11 +40,11 @@ Feedback arc and vertex sets. Entries grouped here: Feedback arc and vertex sets
 
 Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
-**Definition.** Feedback arc and vertex sets.
+<p><strong>Definition.</strong> Feedback arc and vertex sets; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-feedback_sets-igraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). <a href="#why-feedback_sets-pyigraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-feedback_sets-igraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td></td><td>Wrong on some inputs: feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). <a href="#why-feedback_sets-pyigraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -61,11 +61,11 @@ Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_break_cycle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Break cycles.
+<p><strong>Definition.</strong> Cycle breaking by removing arcs; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_break_cycle-sknetwork">details</a></td><td><code>break_cycles</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_break_cycle-sknetwork">details</a></td><td><code>break_cycles</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

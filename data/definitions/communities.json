@@ -911,8 +911,60 @@
    "note": "Documented only (NetworKit partition fragmentation), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "overlapping_communities": {
-   "status": "name_only",
-   "note": "Checked against NetworkX (overlapping_modularity of a cover on the simple undirected graph), but the sources record no formula for it; the modularity-density extension of Chen, Kuzmin and Szymanski 2014 is a related but different quantity, so no definition is written."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "m",
+     "meaning": "number of edges of the simple undirected graph"
+    },
+    {
+     "symbol": "k_v",
+     "meaning": "degree of node \\(v\\)"
+    },
+    {
+     "symbol": "O_v",
+     "meaning": "number of communities that hold node \\(v\\), at least 1"
+    },
+    {
+     "symbol": "\\mathcal C",
+     "meaning": "the cover: a list of communities that may share nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Extended modularity (Shen, Cheng, Cai and Hu 2009)",
+     "latex": "EQ=\\frac{1}{2m}\\sum_{C\\in\\mathcal C}\\ \\sum_{v,w\\in C}\\frac{1}{O_vO_w}\\Bigl(a_{vw}-\\frac{k_vk_w}{2m}\\Bigr)",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "Over ordered pairs \\(v,w\\) of one community, \\(v=w\\) included. A node in several communities counts in each with weight \\(1/O_v\\). For communities that share no node it is the modularity."
+    }
+   ],
+   "variants": {
+    "cnx_overlapping": "The value of a given cover; no communities are searched for."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "\\(m=0\\): 0/0, not defined; the reference value is written 0."
+    },
+    {
+     "case": "group_input",
+     "definition_gives": "Every node must be in a community, or \\(1/O_v\\) is not defined."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The graph is read as simple: loops are left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "The graph is read as simple: parallel edges count once."
+    }
+   ],
+   "references": [
+    "shen2009detect"
+   ]
   },
   "fluid_communities": {
    "status": "complete",
@@ -1911,7 +1963,7 @@
   },
   "partition_quality": {
    "status": "partial",
-   "note": "Documented only (NetworKit, NetworkX), never run. The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.",
+   "note": "The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.",
    "notation": [
     {
      "symbol": "G=(V,E)",

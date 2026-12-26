@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `bottle
 
 ## Definition {#concept-definition}
 
-Bottleneck centrality. Entries grouped here: Bottleneck.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bottleneck centrality (Przulj et al. 2004)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[BN(v)=\sum_{s\in V}P_s(v),\qquad P_s(v)=\begin{cases}1&amp;\text{if more than }|V(T_s)|/4\text{ paths of }T_s\text{ pass through }v\\0&amp;\text{otherwise}\end{cases}\]</div><p class="formula-where">Number of source nodes whose shortest-path tree routes more than a quarter of its paths through \(v\). The tree is not unique when shortest paths tie; the count depends on which tree is built.</p></div>
 
@@ -34,15 +34,20 @@ Bottleneck centrality. Entries grouped here: Bottleneck.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [przulj2004functional](../../references.html#przulj2004functional) Pržulj, N.; Wigle, D.A.; Jurisica, I. (2004) Functional Topology in a Network of Protein Interactions. *Bioinformatics*, 20(3), 340–348. doi:10.1093/bioinformatics/btg415
+- [jalili2015centiserver](../../references.html#jalili2015centiserver) Jalili, M.; Salehzadeh-Yazdi, A.; Asgari, Y.; Arab, S.S.; Yaghmaie, M.; Ghavami, B. et al. (2015) CentiServer: A Comprehensive Resource, Web-Based Application and R Package for Centrality Analysis. *PLOS ONE*, 10(11), e0143111. doi:10.1371/journal.pone.0143111
+
 ## Bottleneck {#cat_bottleneck}
 
 Measure id: `cat_bottleneck`. Original family: Graph theory and combinatorics.
 
-**Definition.** Bottleneck.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bottleneck-centiserve">details</a></td><td><code>bottleneck</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bottleneck-centiserve">details</a></td><td><code>bottleneck</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

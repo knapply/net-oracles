@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-K-factor. Entries grouped here: Kfactor; Kfactor edges.
+
 
 <div class="formula-block"><p class="formula-name"><strong>\(k\)-factor (Meijer et al. 2009)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[F\subseteq E:\ (V,F)\ \text{is }k\text{-regular},\quad |F|=\frac{kn}2\]</div><p class="formula-where">A spanning subgraph in which every node has degree \(k\); a 1-factor is a perfect matching. It exists only if \(kn\) is even and the graph is dense enough; Meijer et al. give an algorithm for simple \(k\)-factors.</p></div>
 
@@ -34,17 +34,21 @@ K-factor. Entries grouped here: Kfactor; Kfactor edges.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [meijer2009algorithm](../../references.html#meijer2009algorithm) Meijer, H.; Núñez-Rodríguez, Y.; Rappaport, D. (2009) An Algorithm for Computing Simple k-Factors. *Information Processing Letters*, 109(12), 620–625. doi:10.1016/j.ipl.2009.02.013
+
 ## Kfactor {#st_kfactor}
 
 **One source on some networks:** `st_kfactor` on 1 of 36.
 
 Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kfactor.
+<p><strong>Definition.</strong> The number of edges \(kn/2\) of a \(k\)-factor for \(k=1,2,3\), or -1 if none exists.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>k_factor</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>k_factor</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -64,11 +68,11 @@ Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_kfactor_edges`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kfactor edges.
+<p><strong>Definition.</strong> The edges of a \(k\)-factor; when several exist the choice follows the algorithm.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-st_kfactor_edges-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-st_kfactor_edges-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

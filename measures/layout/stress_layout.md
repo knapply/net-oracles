@@ -22,7 +22,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `stress_
 
 ## Definition {#concept-definition}
 
-Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+Positions for drawing in which the distance between two nodes is as close as possible to their shortest-path distance.
 
 *Definition partly written:* The stress and Kamada-Kawai objectives and the optimal scaling are written. The constrained, three-dimensional and maximum-entropy variants and the sparse stress model are named in the sources only: their objectives and constraints are not written here, so their variants have no entry. The comparison builds the distances on the undirected skeleton of the input (loops dropped, parallel edges keep the smallest weight).
 
@@ -46,17 +46,19 @@ Stress-majorization layout: two coordinates per node whose distances approximate
 
 ## References {#concept-references}
 
-[brandes2007eigensolver](../../references.html#brandes2007eigensolver), [brandes2009experimental](../../references.html#brandes2009experimental), [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [mises1929praktische](../../references.html#mises1929praktische), [ortmann2017sparse](../../references.html#ortmann2017sparse)
+- [kamada1989algorithm](../../references.html#kamada1989algorithm) Kamada, T.; Kawai, S. (1989) An Algorithm for Drawing General Undirected Graphs. *Information Processing Letters*, 31(1), 7–15. doi:10.1016/0020-0190(89)90102-6
+- [gansner2005graph](../../references.html#gansner2005graph) Gansner, E.R.; Koren, Y.; North, S. (2005) Graph Drawing by Stress Majorization. *Graph Drawing (GD 2004)*, 3383, 239–250. doi:10.1007/978-3-540-31843-9\_25
+- [ortmann2017sparse](../../references.html#ortmann2017sparse) Ortmann, M.; Klimenta, M.; Brandes, U. (2017) A Sparse Stress Model. *Journal of Graph Algorithms and Applications*, 21(5), 791–821. doi:10.7155/jgaa.00440
 
 ## Layout constrained stress {#cat_constrained_layout_stress}
 
 Measure id: `cat_constrained_layout_stress`. Original family: Layout.
 
-**Definition.** Layout constrained stress.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_constrained_layout_stress-graphlayouts">details</a></td><td><code>layout_constrained_stress</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_constrained_layout_stress-graphlayouts">details</a></td><td><code>layout_constrained_stress</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,11 +70,11 @@ Measure id: `cat_constrained_layout_stress`. Original family: Layout.
 
 Measure id: `cat_constrained_d_layout_stress3`. Original family: Layout.
 
-**Definition.** Layout constrained stress3 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_constrained_d_layout_stress3-graphlayouts">details</a></td><td><code>layout_constrained_stress3D</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_constrained_d_layout_stress3-graphlayouts">details</a></td><td><code>layout_constrained_stress3D</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -86,11 +88,13 @@ Measure id: `cat_constrained_d_layout_stress3`. Original family: Layout.
 
 Measure id: `layout_stress_quality`. Original family: Layout.
 
-**Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+**Definition.** How well a drawing keeps the shortest-path distances: its stress after the best rescaling.
+
+<p><strong>What is computed.</strong> The optimally scaled stress \(\sigma^\ast(X)\) of a layout, hop or weighted distances; set to 0 when the layout has fewer than three nodes.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-layout_stress_quality-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>nothing else</td><td>Not judged: there is no independent value to compare it with. <a href="#why-layout_stress_quality-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -106,7 +110,7 @@ Measure id: `layout_stress_quality`. Original family: Layout.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>layout_stress_vs_kamada_kawai</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_networkx_oracle.py">layout_networkx_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_random_networkx_oracle.py">layout_random_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/layout_stress_vs_kamada_kawai.csv">karate</a></td></tr><tr><td><code>layout_stress_vs_kamada_kawai_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_networkx_oracle.py">layout_networkx_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_random_networkx_oracle.py">layout_random_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/layout_stress_vs_kamada_kawai_weighted.csv">cut_node_multi</a></td></tr></tbody></table></div>
 
-**References:** [brandes2007eigensolver](../../references.html#brandes2007eigensolver), [brandes2009experimental](../../references.html#brandes2009experimental), [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [mises1929praktische](../../references.html#mises1929praktische), [ortmann2017sparse](../../references.html#ortmann2017sparse)
+**References:** [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [ortmann2017sparse](../../references.html#ortmann2017sparse)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -116,11 +120,13 @@ Measure id: `layout_stress_quality`. Original family: Layout.
 
 Measure id: `layout_stress_value`. Original family: Layout.
 
-**Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+**Definition.** The stress of a given drawing: the squared differences between drawn and shortest-path distances, summed with weights.
+
+<p><strong>What is computed.</strong> The number \(\sigma(X)\) of a given layout, with \(w_{ij}=d_{ij}^{-2}\) and distances in hops or by edge weights, over pairs inside one component.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-layout_stress_value-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-layout_stress_value-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -136,7 +142,7 @@ Measure id: `layout_stress_value`. Original family: Layout.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>layout_stress_value</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_networkx_oracle.py">layout_networkx_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_random_networkx_oracle.py">layout_random_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/layout_stress_value.csv">karate</a></td></tr><tr><td><code>layout_stress_value_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_networkx_oracle.py">layout_networkx_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/layout_random_networkx_oracle.py">layout_random_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/layout_stress_value_weighted.csv">cut_node_multi</a></td></tr></tbody></table></div>
 
-**References:** [brandes2007eigensolver](../../references.html#brandes2007eigensolver), [brandes2009experimental](../../references.html#brandes2009experimental), [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [mises1929praktische](../../references.html#mises1929praktische), [ortmann2017sparse](../../references.html#ortmann2017sparse)
+**References:** [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [ortmann2017sparse](../../references.html#ortmann2017sparse)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -144,11 +150,11 @@ Measure id: `layout_stress_value`. Original family: Layout.
 
 Measure id: `cat_d_layout_stress3`. Original family: Layout.
 
-**Definition.** Layout stress3 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_d_layout_stress3-graphlayouts">details</a></td><td><code>layout_stress3D</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_d_layout_stress3-graphlayouts">details</a></td><td><code>layout_stress3D</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -160,11 +166,11 @@ Measure id: `cat_d_layout_stress3`. Original family: Layout.
 
 Measure id: `cat_maxent_stress`. Original family: Layout.
 
-**Definition.** Maxent Stress.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_maxent_stress-networkit">details</a></td><td><code>MaxentStress</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_maxent_stress-networkit">details</a></td><td><code>MaxentStress</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -176,11 +182,11 @@ Measure id: `cat_maxent_stress`. Original family: Layout.
 
 Measure id: `layout_sparse_stress`. Original family: Layout.
 
-**Definition.** Sparse stress / pivot MDS layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-layout_sparse_stress-graphlayouts">details</a></td><td><code>layout_sparse_stress</code></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-layout_sparse_stress-graphlayouts">details</a></td><td><code>layout_sparse_stress</code></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -192,11 +198,11 @@ Measure id: `layout_sparse_stress`. Original family: Layout.
 
 Measure id: `layout_stress`. Original family: Layout.
 
-**Definition.** Stress-majorization layout (Kamada-Kawai energy).
+<p><strong>Definition.</strong> Minimizes the stress \(\sigma\) (Kamada-Kawai energy) over all pairs by majorization or by direct minimization; the starting layout decides which local minimum is returned.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: no comparison has been set up. <a href="#why-layout_stress-networkx">details</a></td><td></td><td>documentation</td></tr><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-layout_stress-graphlayouts">details</a></td><td><code>layout_stress</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td></td><td>Not judged: no comparison has been set up. <a href="#why-layout_stress-networkx">details</a></td><td></td><td>documentation</td></tr><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-layout_stress-graphlayouts">details</a></td><td><code>layout_stress</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

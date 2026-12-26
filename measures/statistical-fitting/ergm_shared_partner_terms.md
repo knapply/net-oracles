@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Shared-partner terms. Entries grouped here: Ddsp; Ddsp L; Desp; Desp L; Dgwdsp; Dgwdsp L; and 6 more.
+
 
 *Definition partly written:* The geometrically weighted forms are written. The edgewise, dyadwise and non-edgewise shared-partner counts (esp, dsp, nsp) and the directed (d-prefixed) and L-suffixed forms are named in the sources only; variants are not given.
 
@@ -28,15 +28,19 @@ Shared-partner terms. Entries grouped here: Ddsp; Ddsp L; Desp; Desp L; Dgwdsp; 
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_ddsp">Ddsp</a></td><td><code>cat_ddsp</code></td><td>1</td></tr><tr><td><a href="#cat_ddsp_l">Ddsp L</a></td><td><code>cat_ddsp_l</code></td><td>1</td></tr><tr><td><a href="#cat_desp">Desp</a></td><td><code>cat_desp</code></td><td>1</td></tr><tr><td><a href="#cat_desp_l">Desp L</a></td><td><code>cat_desp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dgwdsp">Dgwdsp</a></td><td><code>cat_dgwdsp</code></td><td>1</td></tr><tr><td><a href="#cat_dgwdsp_l">Dgwdsp L</a></td><td><code>cat_dgwdsp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dgwesp">Dgwesp</a></td><td><code>cat_dgwesp</code></td><td>1</td></tr><tr><td><a href="#cat_dgwesp_l">Dgwesp L</a></td><td><code>cat_dgwesp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dgwnsp">Dgwnsp</a></td><td><code>cat_dgwnsp</code></td><td>1</td></tr><tr><td><a href="#cat_dgwnsp_l">Dgwnsp L</a></td><td><code>cat_dgwnsp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dnsp">Dnsp</a></td><td><code>cat_dnsp</code></td><td>1</td></tr><tr><td><a href="#cat_dnsp_l">Dnsp L</a></td><td><code>cat_dnsp_l</code></td><td>1</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [hunter2007curved](../../references.html#hunter2007curved) Hunter, D.R. (2007) Curved Exponential Family Models for Social Networks. *Social Networks*, 29(2), 216–230. doi:10.1016/j.socnet.2006.08.005
+
 ## Ddsp {#cat_ddsp}
 
 Measure id: `cat_ddsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ddsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_ddsp-ergm">details</a></td><td><code>ddsp</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_ddsp-ergm">details</a></td><td><code>ddsp</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -48,11 +52,11 @@ Measure id: `cat_ddsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ddsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ddsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_ddsp_l-ergm">details</a></td><td><code>ddspL</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_ddsp_l-ergm">details</a></td><td><code>ddspL</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -64,11 +68,11 @@ Measure id: `cat_ddsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_desp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Desp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_desp-ergm">details</a></td><td><code>desp</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_desp-ergm">details</a></td><td><code>desp</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -80,11 +84,11 @@ Measure id: `cat_desp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_desp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Desp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_desp_l-ergm">details</a></td><td><code>despL</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_desp_l-ergm">details</a></td><td><code>despL</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -96,11 +100,11 @@ Measure id: `cat_desp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwdsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwdsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwdsp-ergm">details</a></td><td><code>dgwdsp</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwdsp-ergm">details</a></td><td><code>dgwdsp</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -112,11 +116,11 @@ Measure id: `cat_dgwdsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwdsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwdsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwdsp_l-ergm">details</a></td><td><code>dgwdspL</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwdsp_l-ergm">details</a></td><td><code>dgwdspL</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -128,11 +132,11 @@ Measure id: `cat_dgwdsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwesp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwesp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwesp-ergm">details</a></td><td><code>dgwesp</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwesp-ergm">details</a></td><td><code>dgwesp</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -144,11 +148,11 @@ Measure id: `cat_dgwesp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwesp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwesp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwesp_l-ergm">details</a></td><td><code>dgwespL</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwesp_l-ergm">details</a></td><td><code>dgwespL</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -160,11 +164,11 @@ Measure id: `cat_dgwesp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwnsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwnsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwnsp-ergm">details</a></td><td><code>dgwnsp</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwnsp-ergm">details</a></td><td><code>dgwnsp</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -176,11 +180,11 @@ Measure id: `cat_dgwnsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwnsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwnsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwnsp_l-ergm">details</a></td><td><code>dgwnspL</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dgwnsp_l-ergm">details</a></td><td><code>dgwnspL</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -192,11 +196,11 @@ Measure id: `cat_dgwnsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dnsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dnsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dnsp-ergm">details</a></td><td><code>dnsp</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dnsp-ergm">details</a></td><td><code>dnsp</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -208,11 +212,11 @@ Measure id: `cat_dnsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dnsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dnsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dnsp_l-ergm">details</a></td><td><code>dnspL</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dnsp_l-ergm">details</a></td><td><code>dnspL</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

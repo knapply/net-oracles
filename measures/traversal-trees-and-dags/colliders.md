@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Colliders. Entries grouped here: Colliders.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Collider (Pearl 1988)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[u\to v\leftarrow w,\quad u\neq w\]</div><p class="formula-where">\(v\) is a collider on the path \(u,v,w\) when both arcs point into \(v\).</p></div>
 
@@ -36,17 +36,21 @@ Colliders. Entries grouped here: Colliders.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [pearl1988probabilistic](../../references.html#pearl1988probabilistic) Pearl, J. (1988) Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference. doi:10.1016/C2009-0-27609-4
+
 ## Colliders {#nxs_colliders}
 
 **Not established for every form.** `nxs_colliders_order`, `nxs_v_structures_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
 Measure id: `nxs_colliders`. Original family: Graph theory and combinatorics.
 
-**Definition.** Colliders.
+<p><strong>Definition.</strong> All colliders, or only the v-structures (unshielded), as a list of triples; the order is that of the node and neighbour iteration.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

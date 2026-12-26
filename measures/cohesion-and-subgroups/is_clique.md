@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `i
 
 ## Definition {#concept-definition}
 
-Clique test. Entries grouped here: Is clique.
+
 
 *Definition partly written:* Documented only (igraph, python-igraph), never run: the tools' handling of directed graphs, loops and the empty set is not recorded.
 
@@ -36,15 +36,19 @@ Clique test. Entries grouped here: Is clique.
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+
 ## Is clique {#cat_clique_is}
 
 Measure id: `cat_clique_is`. Original family: Cohesion and subgroups.
 
-**Definition.** Is clique.
+<p><strong>Definition.</strong> Tests whether a given node set satisfies the clique condition above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_is-igraph">details</a></td><td><code>is_clique</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_is-pyigraph">details</a></td><td><code>is_clique</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_is-igraph">details</a></td><td><code>is_clique</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_clique_is-pyigraph">details</a></td><td><code>is_clique</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

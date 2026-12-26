@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Graph edit distance. Entries grouped here: Ged Walk; Graph edit distance.
+
 
 *Definition partly written:* cat\_ged\_walk is known by name only.
 
@@ -36,15 +36,20 @@ Graph edit distance. Entries grouped here: Ged Walk; Graph edit distance.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the reference and the definition count deleting the loop and inserting the edge (2). <em>(conventions.json ged / ged)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [sanfeliu1983distance](../../references.html#sanfeliu1983distance) Sanfeliu, A.; Fu, K.S. (1983) A Distance Measure between Attributed Relational Graphs for Pattern Recognition. *IEEE Transactions on Systems, Man, and Cybernetics*, SMC-13(3), 353–362. doi:10.1109/TSMC.1983.6313167
+- [abuaisheh2015exact](../../references.html#abuaisheh2015exact) Abu-Aisheh, Z.; Raveaux, R.; Ramel, J.Y.; Martineau, P. (2015) An Exact Graph Edit Distance Algorithm for Solving Pattern Recognition Problems. *Proceedings of the International Conference on Pattern Recognition Applications and Methods*, 271–278. doi:10.5220/0005209202710278
+
 ## Ged Walk {#cat_ged_walk}
 
 Measure id: `cat_ged_walk`. Original family: Paths and distances.
 
-**Definition.** Ged Walk.
+<p><strong>Definition.</strong> Graph edit distance by a walk-based method as listed by a documented tool; not specified in the sources.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_ged_walk-networkit">details</a></td><td><code>GedWalk</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_ged_walk-networkit">details</a></td><td><code>GedWalk</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +63,11 @@ Measure id: `cat_ged_walk`. Original family: Paths and distances.
 
 Measure id: `ged`. Original family: Graph theory and combinatorics.
 
-**Definition.** Graph edit distance.
+<p><strong>Definition.</strong> The exact edit distance with unit costs, optionally with node and edge labels that must match for a free substitution.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: graph_edit_distance substitutes a self-loop for an ordinary edge at no cost (F003). <a href="#why-ged-networkx">details</a></td><td><code>graph_edit_distance; optimal_edit_paths; optimize_edit_paths; optimize_graph_edit_distance</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-ged-jgrapht">details</a></td><td><code>ZhangShashaTreeEditDistance</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: graph_edit_distance substitutes a self-loop for an ordinary edge at no cost (F003). <a href="#why-ged-networkx">details</a></td><td><code>graph_edit_distance; optimal_edit_paths; optimize_edit_paths; optimize_graph_edit_distance</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-ged-jgrapht">details</a></td><td><code>ZhangShashaTreeEditDistance</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Ramsey-based clique removal: a large independent set and the disjoint cliques removed.
+Heuristics for a large clique or a large independent set, both hard to find exactly (Boppana and Halldorsson 1992).
 
 <div class="formula-block"><p class="formula-name"><strong>Ramsey procedure (Boppana and Halldorsson 1992)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{Ram}(G)=\bigl(\text{larger clique of }C_1\cup\{v\},C_2;\ \text{larger independent set of }I_1,\ I_2\cup\{v\}\bigr),\ (C_1,I_1)=\mathrm{Ram}(G[N(v)]),\ (C_2,I_2)=\mathrm{Ram}(G[V\setminus N[v]])\]</div><p class="formula-where">Pick a node \(v\), recurse on its neighbours and on its non-neighbours, and combine; Ramsey's theorem guarantees a clique or an independent set of size \(\Omega(\log n)\); and \(\mathrm{Ram}(\emptyset)=(\emptyset,\emptyset)\). The choice of \(v\) is arbitrary and changes the output.</p></div>
 
@@ -30,7 +30,7 @@ Ramsey-based clique removal: a large independent set and the disjoint cliques re
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_clique_removal">Clique removal</a></td><td><code>ap_clique_removal</code></td><td>1</td><td>The size of the independent set and the number of cliques removed by clique removal.</td></tr><tr><td><a href="#ap_large_clique_size">Large clique size</a></td><td><code>ap_large_clique_size</code></td><td>1</td><td>The size of the clique found by the greedy bound.</td></tr><tr><td><a href="#ap_nx_ramsey">Nx ramsey</a></td><td><code>ap_nx_ramsey</code></td><td>1</td><td>The Ramsey procedure's clique and independent set, each set sorted with its size first.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_clique_removal">Clique removal</a></td><td><code>ap_clique_removal</code></td><td>1</td><td>The size of the independent set and the number of cliques removed by clique removal.</td></tr><tr><td><a href="#ap_large_clique_size">Large clique size</a></td><td><code>ap_large_clique_size</code></td><td>1</td><td>The size of the clique found by the greedy bound.</td></tr><tr><td><a href="#ap_nx_ramsey">Ramsey clique and independent set</a></td><td><code>ap_nx_ramsey</code></td><td>1</td><td>The Ramsey procedure's clique and independent set, each set sorted with its size first.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -42,7 +42,7 @@ Ramsey-based clique removal: a large independent set and the disjoint cliques re
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [haynes1998fundamentals](../../references.html#haynes1998fundamentals), [lekkerkerker1962representation](../../references.html#lekkerkerker1962representation), [moon1968topics](../../references.html#moon1968topics)
+- [boppana1992approximating](../../references.html#boppana1992approximating) Boppana, R.; Halldórsson, M.M. (1992) Approximating Maximum Independent Sets by Excluding Subgraphs. *BIT Numerical Mathematics*, 32(2), 180–196. doi:10.1007/BF01994876
 
 ## Clique removal {#ap_clique_removal}
 
@@ -52,9 +52,11 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 **Definition.** Ramsey-based clique removal: a large independent set and the disjoint cliques removed.
 
+<p><strong>What is computed.</strong> The size of the independent set and the number of cliques removed by clique removal.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_clique_removal-networkx">details</a></td><td><code>clique_removal</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_clique_removal-networkx">details</a></td><td><code>clique_removal</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -70,7 +72,7 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ap_clique_removal</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_clique_removal.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [haynes1998fundamentals](../../references.html#haynes1998fundamentals), [lekkerkerker1962representation](../../references.html#lekkerkerker1962representation), [moon1968topics](../../references.html#moon1968topics)
+**References:** [boppana1992approximating](../../references.html#boppana1992approximating)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -80,11 +82,11 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 Measure id: `ap_large_clique_size`. Original family: Graph theory and combinatorics.
 
-**Definition.** Large clique size.
+<p><strong>Definition.</strong> The size of the clique found by the greedy bound.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_large_clique_size-networkx">details</a></td><td><code>large_clique_size</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_large_clique_size-networkx">details</a></td><td><code>large_clique_size</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -106,15 +108,15 @@ Measure id: `ap_large_clique_size`. Original family: Graph theory and combinator
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nx ramsey {#ap_nx_ramsey}
+## Ramsey clique and independent set {#ap_nx_ramsey}
 
 Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nx ramsey.
+<p><strong>Definition.</strong> The Ramsey procedure's clique and independent set, each set sorted with its size first.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_nx_ramsey-networkx">details</a></td><td><code>ramsey_R2</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_nx_ramsey-networkx">details</a></td><td><code>ramsey_R2</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

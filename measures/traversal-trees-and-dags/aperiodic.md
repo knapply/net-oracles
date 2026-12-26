@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Aperiodicity. Entries grouped here: Gb aperiodic; Gm aperiodic.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Period and aperiodicity (Kemeny and Snell 1960)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[p(G)=\gcd\{\ell:\ \text{there is a closed walk of length }\ell\},\qquad G\ \text{aperiodic}\iff p(G)=1\]</div><p class="formula-where">For a strongly connected graph; equivalently some power \(A^k\) is entrywise positive (Wielandt's bound gives \(k\le(n-1)^2+1\)). A graph with a self-loop has period 1.</p></div>
 
@@ -34,15 +34,19 @@ Aperiodicity. Entries grouped here: Gb aperiodic; Gm aperiodic.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [kemeny1960finite](../../references.html#kemeny1960finite) Kemeny, J.G.; Snell, J.L. (1960) Finite Markov Chains.
+
 ## Gb aperiodic {#gb_aperiodic}
 
 Measure id: `gb_aperiodic`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Gb aperiodic.
+<p><strong>Definition.</strong> Aperiodicity as the gcd of the cycle lengths (the graph reading); the two agree on strongly connected graphs.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>is_aperiodic</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>is_aperiodic</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -60,11 +64,11 @@ Measure id: `gb_aperiodic`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gm_aperiodic`. Original family: Matrices and spectra.
 
-**Definition.** Gm aperiodic.
+<p><strong>Definition.</strong> Aperiodicity as positivity of some power of the adjacency matrix (the matrix reading).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

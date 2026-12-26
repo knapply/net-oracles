@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Approximation heuristics (annealing, random). Entries grouped here: Nx anneal; Nx random.
+
 
 *Definition partly written:* Both entries are procedures whose result is defined by their random draws or move rules; the objectives are stated here, but the draws themselves are not published formulas.
 
@@ -28,7 +28,7 @@ Approximation heuristics (annealing, random). Entries grouped here: Nx anneal; N
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_nx_anneal">Nx anneal</a></td><td><code>ap_nx_anneal</code></td><td>1</td><td>Tours of the travelling salesman problem found by simulated annealing and by threshold accepting from a greedy tour, with two kinds of move; the result depends on the random seed.</td></tr><tr><td><a href="#ap_nx_random">Nx random</a></td><td><code>ap_nx_random</code></td><td>2</td><td>Procedures driven by a random generator: a random maximal independent set (Luby 1986), a sampled average clustering coefficient (Schank and Wagner 2005), a two-sweep diameter bound (Magnien et al. 2009), and randomized cut heuristics.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_nx_random">Random procedures of NetworkX</a></td><td><code>ap_nx_random</code></td><td>2</td><td>Procedures driven by a random generator: a random maximal independent set (Luby 1986), a sampled average clustering coefficient (Schank and Wagner 2005), a two-sweep diameter bound (Magnien et al. 2009), and randomized cut heuristics.</td></tr><tr><td><a href="#ap_nx_anneal">Traveling salesman by simulated annealing</a></td><td><code>ap_nx_anneal</code></td><td>1</td><td>Tours of the travelling salesman problem found by simulated annealing and by threshold accepting from a greedy tour, with two kinds of move; the result depends on the random seed.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,39 +38,25 @@ Approximation heuristics (annealing, random). Entries grouped here: Nx anneal; N
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
-## Nx anneal {#ap_nx_anneal}
+## References {#concept-references}
 
-Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
+- [kirkpatrick1983optimization](../../references.html#kirkpatrick1983optimization) Kirkpatrick, S.; Gelatt, C.D., Jr.; Vecchi, M.P. (1983) Optimization by Simulated Annealing. *Science*, 220(4598), 671–680. doi:10.1126/science.220.4598.671
+- [dueck1990threshold](../../references.html#dueck1990threshold) Dueck, G.; Scheuer, T. (1990) Threshold Accepting: A General Purpose Optimization Algorithm Appearing Superior to Simulated Annealing. *Journal of Computational Physics*, 90(1), 161–175. doi:10.1016/0021-9991(90)90201-B
+- [luby1986simple](../../references.html#luby1986simple) Luby, M. (1986) A Simple Parallel Algorithm for the Maximal Independent Set Problem. *SIAM Journal on Computing*, 15(4), 1036–1053. doi:10.1137/0215074
+- [schank2005approximating](../../references.html#schank2005approximating) Schank, T.; Wagner, D. (2005) Approximating Clustering Coefficient and Transitivity. *Journal of Graph Algorithms and Applications*, 9(2), 265–275. doi:10.7155/jgaa.00108
+- [magnien2009fast](../../references.html#magnien2009fast) Magnien, C.; Latapy, M.; Habib, M. (2009) Fast Computation of Empirically Tight Bounds for the Diameter of Massive Graphs. *ACM Journal of Experimental Algorithmics*, 13. doi:10.1145/1412228.1455266
 
-**Definition.** Nx anneal.
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_nx_anneal</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.</td></tr><tr><td><code>ap_nx_anneal_valid</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)</code></td><td>The checks show a valid answer with this property, not that the method named here made it.</td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ap_nx_anneal</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_nx_anneal.csv">karate</a></td></tr><tr><td><code>ap_nx_anneal_valid</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_nx_anneal_valid.csv">karate</a></td></tr></tbody></table></div>
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Nx random {#ap_nx_random}
+## Random procedures of NetworkX {#ap_nx_random}
 
 **Not established for every form.** `ap_nx_random`: the value is one random run of a single tool, which no other run repeats.
 
 Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nx random.
+<p><strong>Definition.</strong> Procedures driven by a random generator: a random maximal independent set (Luby 1986), a sampled average clustering coefficient (Schank and Wagner 2005), a two-sweep diameter bound (Magnien et al. 2009), and randomized cut heuristics.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-ap_nx_random-networkx">details</a></td><td><code>random_graph</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-ap_nx_random-graphtool">details</a></td><td><code>random_graph</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-ap_nx_random-networkx">details</a></td><td><code>random_graph</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-ap_nx_random-graphtool">details</a></td><td><code>random_graph</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -92,4 +78,26 @@ Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 - NetworkX, `ap_nx_random`, `ap_nx_random_valid`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
+
+## Traveling salesman by simulated annealing {#ap_nx_anneal}
+
+Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
+
+<p><strong>Definition.</strong> Tours of the travelling salesman problem found by simulated annealing and by threshold accepting from a greedy tour, with two kinds of move; the result depends on the random seed.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_nx_anneal</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.</td></tr><tr><td><code>ap_nx_anneal_valid</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)</code></td><td>The checks show a valid answer with this property, not that the method named here made it.</td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ap_nx_anneal</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_nx_anneal.csv">karate</a></td></tr><tr><td><code>ap_nx_anneal_valid</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_nx_anneal_valid.csv">karate</a></td></tr></tbody></table></div>
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

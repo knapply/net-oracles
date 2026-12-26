@@ -1617,7 +1617,7 @@
      "applies_to": [
       "directed"
      ],
-     "where": "A branching is an acyclic arc set with in-degree at most 1; the maximum-weight one is found by contracting cycles (Edmonds, Camerini et al. 1979, Gabow et al. 1986). Arcs of non-positive weight can be left out of a maximum branching (but not out of a spanning arborescence)."
+     "where": "A branching is an acyclic arc set with in-degree at most 1; the maximum-weight one is found by contracting cycles (Edmonds 1967; Camerini et al. 1979; Gabow et al. 1986). Arcs of non-positive weight can be left out of a maximum branching (but not out of a spanning arborescence)."
     },
     {
      "name": "Greedy branching",
@@ -2755,7 +2755,7 @@
    ],
    "formulas": [
     {
-     "name": "Number of walks (Biggs 1974)",
+     "name": "Number of walks (Biggs 1993)",
      "latex": "W_k(u,v)=(A^k)_{uv},\\qquad W_k(u)=\\sum_vW_k(u,v)=(A^k\\mathbf 1)_u",
      "applies_to": [
       "any"
@@ -3127,7 +3127,7 @@
     },
     {
      "symbol": "P=(p_1,\\dots,p_{n-2})",
-     "meaning": "Pruefer sequence, \\(p_i\\in V\\)"
+     "meaning": "Prüfer sequence, \\(p_i\\in V\\)"
     },
     {
      "symbol": "\\ell_i",
@@ -3136,7 +3136,7 @@
    ],
    "formulas": [
     {
-     "name": "Pruefer encoding (Pruefer 1918)",
+     "name": "Prüfer encoding (Prüfer 1918)",
      "latex": "\\ell_i=\\min\\{\\text{leaves of }T_i\\},\\quad p_i=\\text{neighbour of }\\ell_i,\\quad T_{i+1}=T_i-\\ell_i,\\qquad i=1,\\dots,n-2",
      "applies_to": [
       "undirected"
@@ -3349,7 +3349,7 @@
    ],
    "formulas": [
     {
-     "name": "Centroid of a tree (Jordan 1869; Smart and Slack 1999)",
+     "name": "Centroid of a tree (Jordan 1869; Smart and Slater 1999)",
      "latex": "\\mathrm{centroid}(T)=\\arg\\min_{v\\in V}\\mathrm{mc}(v)",
      "applies_to": [
       "undirected"
@@ -3418,7 +3418,8 @@
     }
    ],
    "references": [
-    "smart1999center"
+    "smart1999center",
+    "jordan1869assemblages"
    ]
   },
   "tree_sampling_divergence": {

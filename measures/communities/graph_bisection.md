@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Graph bisection. Entries grouped here: Greedy node swap bipartition (community); Kernighan lin; Spectral Partitioner.
+
 
 *Definition partly written:* cat\_partitioner\_spectral (NetworKit) and cat\_bipartition\_greedy\_swap@community (NetworkX) are documented only and were never run; their objectives and options are not recorded in the sources.
 
@@ -36,15 +36,21 @@ Graph bisection. Entries grouped here: Greedy node swap bipartition (community);
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kernighan1970efficient](../../references.html#kernighan1970efficient) Kernighan, B.W.; Lin, S. (1970) An Efficient Heuristic Procedure for Partitioning Graphs. *The Bell System Technical Journal*, 49(2), 291–307. doi:10.1002/j.1538-7305.1970.tb01770.x
+
 ## Greedy node swap bipartition (community) {#cat_bipartition_greedy_swap-community}
 
 Measure id: `cat_bipartition_greedy_swap@community`. Original family: Generators and rewiring.
 
-**Definition.** Greedy node swap bipartition (community).
+<p><strong>Definition.</strong> Documented for NetworkX as a greedy node-swap bipartition; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartition_greedy_swap-community-networkx">details</a></td><td><code>greedy_node_swap_bipartition</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartition_greedy_swap-community-networkx">details</a></td><td><code>greedy_node_swap_bipartition</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +64,11 @@ Measure id: `cat_bipartition_greedy_swap@community`. Original family: Generators
 
 Measure id: `cnx_kernighan_lin`. Original family: Communities.
 
-**Definition.** Kernighan lin.
+<p><strong>Definition.</strong> A bisection improved by the Kernighan-Lin procedure from a given starting partition, with a pass limit and optional weights.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-cnx_kernighan_lin-networkx">details</a></td><td><code>kernighan_lin_bisection</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-cnx_kernighan_lin-networkx">details</a></td><td><code>kernighan_lin_bisection</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -84,11 +90,13 @@ Measure id: `cnx_kernighan_lin`. Original family: Communities.
 
 Measure id: `cat_partitioner_spectral`. Original family: Communities.
 
-**Definition.** Spectral Partitioner.
+<p><strong>Definition.</strong> Documented for NetworKit as a spectral partitioner; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_partitioner_spectral-networkit">details</a></td><td><code>SpectralPartitioner</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_partitioner_spectral-networkit">details</a></td><td><code>SpectralPartitioner</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

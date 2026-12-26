@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Class matrix. Entries grouped here: Class matrix.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Class matrix (blockmodel count matrix; Wasserman and Faust 1994)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[M_{ab}=\sum_{e:\ c(s(e))=a,\ c(t(e))=b}w(e)\]</div><p class="formula-where">Total edge weight (count) from class \(a\) to class \(b\). For an undirected edge between different classes both \(M_{ab}\) and \(M_{ba}\) receive it; an undirected edge inside one class is counted once in \(M_{aa}\).</p></div>
 
@@ -34,15 +34,19 @@ Class matrix. Entries grouped here: Class matrix.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+
 ## Class matrix {#gm_class_matrix}
 
 Measure id: `gm_class_matrix`. Original family: Matrices and spectra.
 
-**Definition.** Class matrix.
+<p><strong>Definition.</strong> Edge counts (or weights) between classes defined by a node attribute, with the classes in a given row and column order.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gm_class_matrix-networkx">details</a></td><td><code>attr_matrix</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gm_class_matrix-networkx">details</a></td><td><code>attr_matrix</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

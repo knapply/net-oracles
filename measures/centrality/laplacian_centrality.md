@@ -18,13 +18,13 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Laplacian centrality. Entries grouped here: Cx laplacian.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Laplacian centrality (Qi et al. 2012)</strong> <span class="applies">applies to: undirected, weighted</span></p><div class="formula">\[C_L(v)=\frac{E_L(G)-E_L(G-v)}{E_L(G)}\]</div><p class="formula-where">Relative drop of the Laplacian energy when \(v\) is removed. The implementation notes of one tool say it simplifies the original algorithm; the raw (unnormalized) form is the numerator.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_laplacian">Cx laplacian</a></td><td><code>cx_laplacian</code></td><td>2</td><td>The formula above, raw or normalized by the energy of the whole graph.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_laplacian">Laplacian centrality</a></td><td><code>cx_laplacian</code></td><td>2</td><td>The formula above, raw or normalized by the energy of the whole graph.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -34,15 +34,19 @@ Laplacian centrality. Entries grouped here: Cx laplacian.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## Cx laplacian {#cx_laplacian}
+## References {#concept-references}
+
+- [qi2012laplacian](../../references.html#qi2012laplacian) Qi, X.; Fuller, E.; Wu, Q.; Wu, Y.; Zhang, C.Q. (2012) Laplacian Centrality: A New Centrality Measure for Weighted Networks. *Information Sciences*, 194, 240–253. doi:10.1016/j.ins.2011.12.027
+
+## Laplacian centrality {#cx_laplacian}
 
 Measure id: `cx_laplacian`. Original family: Centrality.
 
-**Definition.** Cx laplacian.
+<p><strong>Definition.</strong> The formula above, raw or normalized by the energy of the whole graph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>laplacian_centrality</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: Normalized Laplacian centrality exceeds 1 on a graph with self-loops (F231). <a href="#why-cx_laplacian-networkit">details</a></td><td><code>LaplacianCentrality</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>laplacian_centrality</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Normalized Laplacian centrality exceeds 1 on a graph with self-loops (F231). <a href="#why-cx_laplacian-networkit">details</a></td><td><code>LaplacianCentrality</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -38,7 +38,7 @@ VoteRank: up to a given number of influential spreaders, chosen one at a time by
 
 ## References {#concept-references}
 
-[qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
+- [zhang2016identifying](../../references.html#zhang2016identifying) Zhang, J.X.; Chen, D.B.; Dong, Q.; Zhao, Z.D. (2016) Identifying a Set of Influential Spreaders in Complex Networks. *Scientific Reports*, 6, 27823. doi:10.1038/srep27823
 
 ## Voterank {#cx_voterank}
 
@@ -48,9 +48,11 @@ Measure id: `cx_voterank`. Original family: Centrality.
 
 **Definition.** VoteRank: up to a given number of influential spreaders, chosen one at a time by voting, in the order chosen.
 
+<p><strong>What is computed.</strong> The sequence of up to \(r\) nodes chosen by the voting rounds above.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). <a href="#why-cx_voterank-networkx">details</a></td><td><code>voterank</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). <a href="#why-cx_voterank-networkx">details</a></td><td><code>voterank</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -70,7 +72,7 @@ Measure id: `cx_voterank`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f261">F261</a></td><td>NetworkX</td><td>defect</td><td>voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0</td></tr></tbody></table></div>
 
-**References:** [qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
+**References:** [zhang2016identifying](../../references.html#zhang2016identifying)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Leverage centrality. Entries grouped here: Leverage.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Leverage centrality (Joyce et al. 2010)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[l(v)=\frac{1}{k(v)}\sum_{u\in N(v)}\frac{k(v)-k(u)}{k(v)+k(u)}\]</div><p class="formula-where">Mean relative degree difference to the neighbours: positive when \(v\) has far more connections than its neighbours (it influences them), negative when it is dominated by them.</p></div>
 
@@ -34,15 +34,19 @@ Leverage centrality. Entries grouped here: Leverage.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [joyce2010leverage](../../references.html#joyce2010leverage) Joyce, K.E.; Laurienti, P.J.; Burdette, J.H.; Hayasaka, S. (2010) A New Measure of Centrality for Brain Networks. *PLoS ONE*, 5(8), e12200. doi:10.1371/journal.pone.0012200
+
 ## Leverage {#cat_leverage}
 
 Measure id: `cat_leverage`. Original family: Centrality.
 
-**Definition.** Leverage.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_leverage-centiserve">details</a></td><td><code>leverage</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_leverage-centiserve">details</a></td><td><code>leverage</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

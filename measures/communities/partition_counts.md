@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Partition counts. Entries grouped here: Partition counts.
+
 
 *Definition partly written:* Defined by the NetworkX documentation (intra-community edges, inter-community edges, inter-community non-edges); no original paper is cited in the sources.
 
@@ -40,11 +40,11 @@ Partition counts. Entries grouped here: Partition counts.
 
 Measure id: `cnx_partition_counts`. Original family: Communities.
 
-**Definition.** Partition counts.
+<p><strong>Definition.</strong> The triple \((I,X,Z)\) of a partition.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

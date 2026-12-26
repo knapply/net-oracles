@@ -18,9 +18,9 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-K-components. Entries grouped here: K components.
 
-*Definition partly written:* The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; neither original paper is in the bibliography, so the formula cites only Whitney 1932 for node connectivity.
+
+*Definition partly written:* The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; the original papers were not read.
 
 <div class="formula-block"><p class="formula-name"><strong>k-component</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[H\text{ is a }k\text{-component}\iff H\text{ is a maximal subgraph with }\kappa(H)\ge k\]</div><p class="formula-where">Components are nested: every \((k+1)\)-component lies in a \(k\)-component, and two \(k\)-components share at most \(k-1\) nodes. \(k=1\) gives the connected components and \(k=2\) the biconnected components.</p></div>
 
@@ -36,15 +36,21 @@ K-components. Entries grouped here: K components.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [whitney1932congruent](../../references.html#whitney1932congruent) Whitney, H. (1932) Congruent Graphs and the Connectivity of Graphs. *American Journal of Mathematics*, 54(1), 150–168. doi:10.2307/2371086
+- [moody2003structural](../../references.html#moody2003structural) Moody, J.; White, D.R. (2003) Structural Cohesion and Embeddedness: A Hierarchical Concept of Social Groups. *American Sociological Review*, 68(1), 103–127. doi:10.2307/3088904
+- [white2001cohesiveness](../../references.html#white2001cohesiveness) White, D.R.; Harary, F. (2001) The Cohesiveness of Blocks in Social Networks: Node Connectivity and Conditional Density. *Sociological Methodology*, 31(1), 305–359. doi:10.1111/0081-1750.00098
+
 ## K components {#k_components}
 
 Measure id: `k_components`. Original family: Components and connectivity.
 
-**Definition.** K components.
+<p><strong>Definition.</strong> For each \(k\), the \(k\)-components as node sets of the simple undirected graph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>k_components</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: cohesive_blocks returns blocks that are not maximal k-cohesive sets (F096). <a href="#why-k_components-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>k_components</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: cohesive_blocks returns blocks that are not maximal k-cohesive sets (F096). <a href="#why-k_components-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

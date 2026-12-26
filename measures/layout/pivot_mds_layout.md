@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `pivot_m
 
 ## Definition {#concept-definition}
 
-Pivot MDS layout. Entries grouped here: Layout pmds; Pivot MDS.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool functions (pivot MDS) but the pivot-based formulas were not checked against the original paper.
 
@@ -26,11 +26,11 @@ Pivot MDS layout. Entries grouped here: Layout pmds; Pivot MDS.
 
 Measure id: `cat_layout_pmds`. Original family: Layout.
 
-**Definition.** Layout pmds.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_layout_pmds-graphlayouts">details</a></td><td><code>layout_pmds</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_layout_pmds-graphlayouts">details</a></td><td><code>layout_pmds</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -42,11 +42,11 @@ Measure id: `cat_layout_pmds`. Original family: Layout.
 
 Measure id: `cat_mds_pivot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pivot MDS.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_mds_pivot-networkit">details</a></td><td><code>PivotMDS</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_mds_pivot-networkit">details</a></td><td><code>PivotMDS</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

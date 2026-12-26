@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Constant Potts model. Entries grouped here: Constant potts model (community).
+
 
 *Note:* Documented only (NetworkX), never run; the formula is that of Traag, Van Dooren and Nesterov 2011.
 
@@ -36,15 +36,19 @@ Constant Potts model. Entries grouped here: Constant potts model (community).
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [traag2011narrow](../../references.html#traag2011narrow) Traag, V.A.; Van Dooren, P.; Nesterov, Y. (2011) Narrow Scope for Resolution-Limit-Free Community Detection. *Physical Review E*, 84(1), 016114. doi:10.1103/PhysRevE.84.016114
+
 ## Constant potts model (community) {#cat_constant_model_potts-community}
 
 Measure id: `cat_constant_model_potts@community`. Original family: Statistical fitting.
 
-**Definition.** Constant potts model (community).
+<p><strong>Definition.</strong> The constant Potts model value of a partition.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_constant_model_potts-community-networkx">details</a></td><td><code>constant_potts_model</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_constant_model_potts-community-networkx">details</a></td><td><code>constant_potts_model</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Lin centrality. Entries grouped here: Lincent.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lin's index (Lin 1976; Boldi and Vigna 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_{\mathrm{Lin}}(v)=\frac{r_v^{\,2}}{\sum_{u\in R(v)}d(v,u)}\qquad (C_{\mathrm{Lin}}(v)=1\text{ if }r_v=0)\]</div><p class="formula-where">Squared number of reachable nodes divided by their summed distance: the inverse mean distance times the number reached. By definition a node reaching nobody scores 1. In the direction convention of the tool this is on coreachable nodes (those that reach \(v\)).</p></div>
 
@@ -34,15 +34,20 @@ Lin centrality. Entries grouped here: Lincent.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lin1976foundations](../../references.html#lin1976foundations) Lin, N. (1976) Foundations of Social Research.
+- [boldi2014axioms](../../references.html#boldi2014axioms) Boldi, P.; Vigna, S. (2014) Axioms for Centrality. *Internet Mathematics*, 10(3–4), 222–262. doi:10.1080/15427951.2013.865686
+
 ## Lincent {#cat_lincent}
 
 Measure id: `cat_lincent`. Original family: Centrality.
 
-**Definition.** Lincent.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_lincent-centiserve">details</a></td><td><code>lincent</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_lincent-centiserve">details</a></td><td><code>lincent</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

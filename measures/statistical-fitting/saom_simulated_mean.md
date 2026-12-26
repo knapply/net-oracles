@@ -36,6 +36,12 @@ Simulates periods of network change under a stochastic actor-oriented model (Sni
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>RSiena</strong>: no value. RSiena needs at least three actors (no value on empty, pair and single_node fixtures). <em>(reasons.json saom_sim_mean)</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>RSiena</strong>: differs. When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29. <em>(reasons.json saom_sim_mean)</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [snijders2001statistical](../../references.html#snijders2001statistical) Snijders, T.A.B. (2001) The Statistical Evaluation of Social Network Dynamics. *Sociological Methodology*, 31(1), 361–395. doi:10.1111/0081-1750.00099
+- [snijders1996stochastic](../../references.html#snijders1996stochastic) Snijders, T.A.B. (1996) Stochastic Actor-Oriented Models for Network Change. *The Journal of Mathematical Sociology*, 21(1-2), 149–172. doi:10.1080/0022250X.1996.9990178
+- [snijders2010introduction](../../references.html#snijders2010introduction) Snijders, T.A.B.; van de Bunt, G.G.; Steglich, C.E.G. (2010) Introduction to Stochastic Actor-Based Models for Network Dynamics. *Social Networks*, 32(1), 44–60. doi:10.1016/j.socnet.2009.02.004
+
 ## Saom sim mean {#saom_sim_mean}
 
 **One source on some networks:** `saom_sim_reciprocity` on 1 of 16.
@@ -44,9 +50,11 @@ Measure id: `saom_sim_mean`. Original family: Statistical fitting.
 
 **Definition.** Simulates periods of network change under a stochastic actor-oriented model (Snijders): actors take ministeps at a common rate and toggle one tie by a multinomial logit of the objective function; returns, per run, the target statistics followed by the changed ties, the ministeps taken and no networks. The effects are named from the SAOM vocabulary; the covariates are the columns of the call.
 
+<p><strong>What is computed.</strong> Mean statistics of simulated end networks with fixed rate and effect parameters (density, reciprocity); no estimation.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rsiena.html">RSiena</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (direction): When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. <a href="#why-saom_sim_mean-rsiena">details</a></td><td><code>siena07</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rsiena.html">RSiena</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction): When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. <a href="#why-saom_sim_mean-rsiena">details</a></td><td><code>siena07</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

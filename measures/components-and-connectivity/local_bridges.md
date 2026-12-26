@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Articulation point
 
 ## Definition {#concept-definition}
 
-Local bridges. Entries grouped here: Local bridges.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Local bridge (Granovetter 1973)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\{u,v\}\text{ is a local bridge}\iff N(u)\cap N(v)=\emptyset\ (\mathrm{span}(u,v)&gt;2)\]</div><p class="formula-where">An edge whose ends have no common neighbour; deleting it increases the distance between its ends to more than 2 (infinite for a bridge, which is the extreme case). The span is the distance after deletion.</p></div>
 
@@ -34,15 +34,19 @@ Local bridges. Entries grouped here: Local bridges.
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [granovetter1973strength](../../references.html#granovetter1973strength) Granovetter, M.S. (1973) The Strength of Weak Ties. *American Journal of Sociology*, 78(6), 1360–1380. doi:10.1086/225469
+
 ## Local bridges {#local_bridges}
 
 Measure id: `local_bridges`. Original family: Components and connectivity.
 
-**Definition.** Local bridges.
+<p><strong>Definition.</strong> The edges whose ends share no neighbour, with their span (the distance between the ends after removing the edge, infinite for a bridge).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

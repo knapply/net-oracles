@@ -36,7 +36,8 @@ Communicability betweenness of every node: the loss of communicability when the 
 
 ## References {#concept-references}
 
-[estrada2009communicability](../../references.html#estrada2009communicability)
+- [estrada2009communicability](../../references.html#estrada2009communicability) Estrada, E.; Higham, D.J.; Hatano, N. (2009) Communicability Betweenness in Complex Networks. *Physica A: Statistical Mechanics and its Applications*, 388(5), 764–774. doi:10.1016/j.physa.2008.11.011
+- [estrada2008communicability](../../references.html#estrada2008communicability) Estrada, E.; Hatano, N. (2008) Communicability in Complex Networks. *Physical Review E*, 77(3), 036111. doi:10.1103/PhysRevE.77.036111
 
 ## Communicability betweenness {#cx_communicability_betweenness}
 
@@ -46,9 +47,11 @@ Measure id: `cx_communicability_betweenness`. Original family: Centrality.
 
 **Definition.** Communicability betweenness of every node: the loss of communicability when the node's edges are removed (Estrada, Higham and Hatano 2009).
 
+<p><strong>What is computed.</strong> The formula above for every node.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (rounding): NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). <a href="#why-cx_communicability_betweenness-networkx">details</a></td><td><code>communicability_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: communibet() says that an installed expm is missing (F013). <a href="#why-cx_communicability_betweenness-centiserve">details</a></td><td><code>communibet</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (rounding): NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). <a href="#why-cx_communicability_betweenness-networkx">details</a></td><td><code>communicability_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: communibet() says that an installed expm is missing (F013). <a href="#why-cx_communicability_betweenness-centiserve">details</a></td><td><code>communibet</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

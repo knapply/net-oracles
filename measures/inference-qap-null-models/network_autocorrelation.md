@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Network autocorrelation. Entries grouped here: Network autocorrelation: lag/error model, Moran, Geary.
+
 
 *Definition partly written:* The lag and error models are written (Anselin 1988). The Moran and Geary indices that the sources also list are named only; their formulas are not written here.
 
@@ -38,17 +38,21 @@ Network autocorrelation. Entries grouped here: Network autocorrelation: lag/erro
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [anselin1988spatial](../../references.html#anselin1988spatial) Anselin, L. (1988) Spatial Econometrics: Methods and Models. doi:10.1007/978-94-015-7799-1
+
 ## Network autocorrelation: lag/error model, Moran, Geary {#network_autocorrelation}
 
 **One source on some networks:** `network_autocorrelation_geary_exact` on 1 of 8, `network_autocorrelation_moran_exact` on 1 of 8.
 
 Measure id: `network_autocorrelation`. Original family: Inference (QAP, null models).
 
-**Definition.** Network autocorrelation: lag/error model, Moran, Geary.
+<p><strong>Definition.</strong> Lag or error model estimated by maximum likelihood. The function nacf of sna is run as well: its covariance, Moran and Geary types are compared with their formulas, the undefined value written by our script at a lag without pairs, where nacf reports 0. Its type correlation is recorded as it returns it: 1 at lag 0 and otherwise the covariance over the variance with divisor n - 1, which is (n - 1) / n times Moran's I and not the covariance over the one at lag 0 that its help page describes.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>lnam; nacf</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-network_autocorrelation-ucinet">details</a></td><td><code>Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>lnam; nacf</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-network_autocorrelation-ucinet">details</a></td><td><code>Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

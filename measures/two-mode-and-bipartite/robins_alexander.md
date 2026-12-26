@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Robins-Alexander clustering. Entries grouped here: Robins alexander.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Robins-Alexander clustering coefficient (Robins and Alexander 2004)</strong> <span class="applies">applies to: bipartite, simple</span></p><div class="formula">\[CC_{RA}=\frac{4\,C_4}{L_3}\]</div><p class="formula-where">Each 4-cycle contains four 3-paths, so the ratio is the fraction of 3-paths that are closed into a 4-cycle. Defined when \(L_3&gt;0\).</p></div>
 
@@ -34,15 +34,19 @@ Robins-Alexander clustering. Entries grouped here: Robins alexander.
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [robins2004small](../../references.html#robins2004small) Robins, G.; Alexander, M. (2004) Small Worlds Among Interlocking Directors: Network Structure and Distance in Bipartite Graphs. *Computational and Mathematical Organization Theory*, 10(1), 69–94. doi:10.1023/B:CMOT.0000032580.12184.c0
+
 ## Robins alexander {#robins_alexander}
 
 Measure id: `robins_alexander`. Original family: Two-mode and bipartite.
 
-**Definition.** Robins alexander.
+<p><strong>Definition.</strong> A single graph-level coefficient; no node version and no parameter.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>robins_alexander_clustering</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>robins_alexander_clustering</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

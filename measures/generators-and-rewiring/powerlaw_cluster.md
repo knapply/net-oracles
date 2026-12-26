@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Power-law cluster graph. Entries grouped here: Powerlaw cluster graph.
+
 
 *Definition partly written:* The model is written from the paper; the tool function was recorded by name only.
 
@@ -28,15 +28,19 @@ Power-law cluster graph. Entries grouped here: Powerlaw cluster graph.
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_cluster_powerlaw">Powerlaw cluster graph</a></td><td><code>cat_cluster_powerlaw</code></td><td>1</td><td>The Holme-Kim model above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [holme2002growing](../../references.html#holme2002growing) Holme, P.; Kim, B.J. (2002) Growing Scale-Free Networks with Tunable Clustering. *Physical Review E*, 65(2), 026107. doi:10.1103/PhysRevE.65.026107
+
 ## Powerlaw cluster graph {#cat_cluster_powerlaw}
 
 Measure id: `cat_cluster_powerlaw`. Original family: Generators and rewiring.
 
-**Definition.** Powerlaw cluster graph.
+<p><strong>Definition.</strong> The Holme-Kim model above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cluster_powerlaw-networkx">details</a></td><td><code>powerlaw_cluster_graph</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_cluster_powerlaw-networkx">details</a></td><td><code>powerlaw_cluster_graph</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,11 +18,19 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Effective size. Entries grouped here: Effective size.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Effective size (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{ES}_i=\sum_{j\in N(i)}\Bigl(1-\sum_{q\in N(i)\setminus\{j\}}p_{iq}\,m_{jq}\Bigr)\]</div><p class="formula-where">Contacts minus the redundancy among them, in the weighted form; defined for nodes with at least one contact.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Effective size of a binary undirected graph (Borgatti 1997)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathrm{ES}_i=d_i-\frac{2t_i}{d_i}\]</div><p class="formula-where">The special case of the formula above: the number of contacts minus the average degree of the contacts within the ego network (counting only their ties to other contacts).</p></div>
+
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+c has 3 neighbors with 1 tie among them: 3 - 2\*1/3 = 7/3 (2.333). Divided by 3, its efficiency is 7/9 (0.7778).
+
+The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
@@ -36,17 +44,22 @@ Effective size. Entries grouped here: Effective size.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The reference value ignores loops. <em>(conventions.json effective_size / effective_size)</em></li><li><strong>manynet</strong>: differs. manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree. <em>(conventions.json effective_size / effective_size)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>manynet</strong>: differs. manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree. <em>(conventions.json effective_size / effective_size)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>manynet</strong>: differs. manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree. <em>(conventions.json effective_size / effective_size)</em></li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [burt1992structural](../../references.html#burt1992structural) Burt, R.S. (1992) Structural Holes: The Social Structure of Competition. doi:10.4159/9780674029095
+- [borgatti1997structural](../../references.html#borgatti1997structural) Borgatti, S.P. (1997) Structural Holes: Unpacking Burt's Redundancy Measures. *Connections*, 20(1), 35–38. http://www.analytictech.com/connections/v20(1)/holes.htm
+
 ## Effective size {#effective_size}
 
 **One source on some networks:** `effective_size` on 3 of 37, `effective_size_weighted` on 1 of 10.
 
 Measure id: `effective_size`. Original family: Roles and positions.
 
-**Definition.** Effective size.
+<p><strong>Definition.</strong> \(\mathrm{ES}_i\) per node, binary (the closed form) or with valued ties (the weighted form, with loops excluded as ties to others).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: effective_size gives two values for one weighted graph, depending on whether nodes are named (F025). <a href="#why-effective_size-networkx">details</a></td><td><code>effective_size</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-effective_size-ucinet">details</a></td><td><code>structuralholes</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/manynet.html">manynet</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. <a href="#why-effective_size-manynet">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: effective_size gives two values for one weighted graph, depending on whether nodes are named (F025). <a href="#why-effective_size-networkx">details</a></td><td><code>effective_size</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-effective_size-ucinet">details</a></td><td><code>structuralholes</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/manynet.html">manynet</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. <a href="#why-effective_size-manynet">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

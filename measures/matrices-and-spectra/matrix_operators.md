@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Graph matrix operators. Entries grouped here: Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence).
+
 
 *Definition partly written:* One entry of a documented-only tool lists four operators together; which of them each tool exposes, and with which conventions, is not recorded.
 
@@ -28,6 +28,10 @@ Graph matrix operators. Entries grouped here: Graph matrix operators (adjacency,
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#matrix_operators">Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence)</a></td><td><code>matrix_operators</code></td><td>3</td><td>Collective entry of a documented tool for the adjacency, Laplacian, Hashimoto and incidence operators; the adjacency, Laplacian and incidence forms are written on their own concept pages (adjacency_matrix, laplacian_matrix, incidence_matrix) and the Hashimoto form above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [hashimoto1989zeta](../../references.html#hashimoto1989zeta) Hashimoto, K.i. (1989) Zeta Functions of Finite Graphs and Representations of p-Adic Groups. *Automorphic Forms and Geometry of Arithmetic Varieties*, 15, 211–280. doi:10.2969/aspm/01510211
+
 ## Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence) {#matrix_operators}
 
 **Not established for every form.** `gmx_ihara_bass`, `gmx_non_backtracking`, `gmx_non_backtracking_ones`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
@@ -36,11 +40,11 @@ Graph matrix operators. Entries grouped here: Graph matrix operators (adjacency,
 
 Measure id: `matrix_operators`. Original family: Matrices and spectra.
 
-**Definition.** Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence).
+<p><strong>Definition.</strong> Collective entry of a documented tool for the adjacency, Laplacian, Hashimoto and incidence operators; the adjacency, Laplacian and incidence forms are written on their own concept pages (adjacency_matrix, laplacian_matrix, incidence_matrix) and the Hashimoto form above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matrix_operators-graphtool">details</a></td><td><code>AdjacencyOperator; CompactHashimotoOperator; HashimotoOperator; IncidenceOperator; LaplacianOperator; TransitionOperator; hashimoto; transition</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-matrix_operators-ucinet">details</a></td><td><code>transition</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matrix_operators-graphtool">details</a></td><td><code>AdjacencyOperator; CompactHashimotoOperator; HashimotoOperator; IncidenceOperator; LaplacianOperator; TransitionOperator; hashimoto; transition</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-matrix_operators-ucinet">details</a></td><td><code>transition</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

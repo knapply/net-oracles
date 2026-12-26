@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Neighborhood inclusion. Entries grouped here: Neighborhood inclusion; Neighborhood inclusion, positional dominance, rank intervals.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Neighbourhood inclusion (Schoch and Brandes 2016)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[u\preceq v\ \Longleftrightarrow\ N(u)\subseteq N[v]\]</div><p class="formula-where">A preorder: \(u\) is dominated by \(v\) when every neighbour of \(u\) is a neighbour of \(v\) or \(v\) itself. If \(u\preceq v\) then \(c(u)\le c(v)\) for every centrality index defined by a path algebra (closeness, betweenness, eigenvector, subgraph, and others).</p></div>
 
@@ -34,15 +34,21 @@ Neighborhood inclusion. Entries grouped here: Neighborhood inclusion; Neighborho
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schoch2016reconceptualizing](../../references.html#schoch2016reconceptualizing) Schoch, D.; Brandes, U. (2016) Re-Conceptualizing Centrality in Social Networks. *European Journal of Applied Mathematics*, 27(6), 971–985.
+- [brandes2017positional](../../references.html#brandes2017positional) Brandes, U.; Heine, M.; Müller, J.; Ortmann, M. (2017) Positional Dominance: Concepts and Algorithms. *Algorithms and Discrete Applied Mathematics (CALDAM 2017)*, 60–71.
+- [schoch2018centrality](../../references.html#schoch2018centrality) Schoch, D. (2018) Centrality without Indices: Partial Rankings and Rank Probabilities in Networks. *Social Networks*, 54, 50–60. doi:10.1016/j.socnet.2017.12.003
+
 ## Neighborhood inclusion {#cat_inclusion_neighborhood}
 
 Measure id: `cat_inclusion_neighborhood`. Original family: Graph theory and combinatorics.
 
-**Definition.** Neighborhood inclusion.
+<p><strong>Definition.</strong> The relation above as a matrix \(P_{uv}=1\) when \(u\preceq v\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_inclusion_neighborhood-netrankr">details</a></td><td><code>neighborhood_inclusion</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_inclusion_neighborhood-netrankr">details</a></td><td><code>neighborhood_inclusion</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -54,11 +60,11 @@ Measure id: `cat_inclusion_neighborhood`. Original family: Graph theory and comb
 
 Measure id: `partial_ranking`. Original family: Centrality.
 
-**Definition.** Neighborhood inclusion, positional dominance, rank intervals.
+<p><strong>Definition.</strong> Procedure bundling neighbourhood inclusion, positional dominance and rank intervals of one tool.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-partial_ranking-netrankr">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-partial_ranking-netrankr">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

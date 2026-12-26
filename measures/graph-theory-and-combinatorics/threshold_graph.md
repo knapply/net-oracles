@@ -18,9 +18,9 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Threshold graphs. Entries grouped here: Threshold graphs.
 
-*Definition partly written:* Defined by the standard construction without a cited primary source (Chvatal and Hammer 1977 is not among the checked bibliography); the two documented entries are not specified further.
+
+*Definition partly written:* Defined by the standard construction from general knowledge (Chvatal and Hammer 1977, not read); the two documented entries are not specified further.
 
 <div class="formula-block"><p class="formula-name"><strong>Threshold graph</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{is built from }K_1\ \text{by repeatedly adding an isolated node or a node joined to all existing nodes}\]</div><p class="formula-where">Equivalent: there are node weights \(x_v\) and a threshold \(t\) with \(uv\in E\iff x_u+x_v&gt;t\). Threshold graphs are exactly the graphs without induced \(2K_2\), \(C_4\) or \(P_4\).</p></div>
 
@@ -36,15 +36,19 @@ Threshold graphs. Entries grouped here: Threshold graphs.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chvatal1977aggregation](../../references.html#chvatal1977aggregation) Chvátal, V.; Hammer, P.L. (1977) Aggregation of Inequalities in Integer Programming. *Studies in Integer Programming, Annals of Discrete Mathematics 1*, 145–162.
+
 ## Threshold graphs {#threshold_graph}
 
 Measure id: `threshold_graph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threshold graphs.
+<p><strong>Definition.</strong> Tests for, or constructions of, threshold graphs; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-threshold_graph-networkx">details</a></td><td><code>find_threshold_graph; is_threshold_graph</code></td><td>API listing</td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-threshold_graph-netrankr">details</a></td><td><code>threshold_graph</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-threshold_graph-networkx">details</a></td><td><code>find_threshold_graph; is_threshold_graph</code></td><td>API listing</td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-threshold_graph-netrankr">details</a></td><td><code>threshold_graph</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

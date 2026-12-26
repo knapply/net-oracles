@@ -18,7 +18,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `layered
 
 ## Definition {#concept-definition}
 
-Layered and tree layouts. Entries grouped here: Barycenter Greedy Two Layered Bipartite Layout2 D; Layout tree unrooted; Median Greedy Two Layered Bipartite Layout2 D; Sugiyama layered layout; Two Layered Bipartite Layout2 D.
+
 
 *Definition partly written:* Only the Sugiyama barycenter ordering rule is written. Reingold-Tilford tree drawing and the two-layer bipartite greedy (barycenter, median) functions are named by the sources only; the layer assignment and crossing-reduction steps of the full method are not written.
 
@@ -28,15 +28,19 @@ Layered and tree layouts. Entries grouped here: Barycenter Greedy Two Layered Bi
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#layout_sugiyama">Sugiyama layered layout</a></td><td><code>layout_sugiyama</code></td><td>1</td><td>The layered drawing whose crossing-reduction step uses the barycenter rule above (after layer assignment); ordering ties are broken by an unspecified rule.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [sugiyama1981methods](../../references.html#sugiyama1981methods) Sugiyama, K.; Tagawa, S.; Toda, M. (1981) Methods for Visual Understanding of Hierarchical System Structures. *IEEE Transactions on Systems, Man, and Cybernetics*, 11(2), 109–125. doi:10.1109/TSMC.1981.4308636
+
 ## Barycenter Greedy Two Layered Bipartite Layout2 D {#cat_barycenter_bipartite_d_greedy_layered_layout2_two}
 
 Measure id: `cat_barycenter_bipartite_d_greedy_layered_layout2_two`. Original family: Layout.
 
-**Definition.** Barycenter Greedy Two Layered Bipartite Layout2 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_barycenter_bipartite_d_greedy_layered_layout2_two-jgrapht">details</a></td><td><code>BarycenterGreedyTwoLayeredBipartiteLayout2D</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_barycenter_bipartite_d_greedy_layered_layout2_two-jgrapht">details</a></td><td><code>BarycenterGreedyTwoLayeredBipartiteLayout2D</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -48,11 +52,11 @@ Measure id: `cat_barycenter_bipartite_d_greedy_layered_layout2_two`. Original fa
 
 Measure id: `cat_layout_tree_unrooted`. Original family: Layout.
 
-**Definition.** Layout tree unrooted.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_layout_tree_unrooted-graphlayouts">details</a></td><td><code>layout_tree_unrooted</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphlayouts.html">graphlayouts</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: graphlayouts was never run here; only its documentation was read. <a href="#why-cat_layout_tree_unrooted-graphlayouts">details</a></td><td><code>layout_tree_unrooted</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -64,11 +68,11 @@ Measure id: `cat_layout_tree_unrooted`. Original family: Layout.
 
 Measure id: `cat_bipartite_d_greedy_layered_layout2_median_two`. Original family: Layout.
 
-**Definition.** Median Greedy Two Layered Bipartite Layout2 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartite_d_greedy_layered_layout2_median_two-jgrapht">details</a></td><td><code>MedianGreedyTwoLayeredBipartiteLayout2D</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartite_d_greedy_layered_layout2_median_two-jgrapht">details</a></td><td><code>MedianGreedyTwoLayeredBipartiteLayout2D</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -80,11 +84,11 @@ Measure id: `cat_bipartite_d_greedy_layered_layout2_median_two`. Original family
 
 Measure id: `layout_sugiyama`. Original family: Layout.
 
-**Definition.** Sugiyama layered layout.
+<p><strong>Definition.</strong> The layered drawing whose crossing-reduction step uses the barycenter rule above (after layer assignment); ordering ties are broken by an unspecified rule.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-layout_sugiyama-igraph">details</a></td><td><code>layout_with_sugiyama</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-layout_sugiyama-pyigraph">details</a></td><td><code>layout_sugiyama</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-layout_sugiyama-igraph">details</a></td><td><code>layout_with_sugiyama</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-layout_sugiyama-pyigraph">details</a></td><td><code>layout_sugiyama</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -97,11 +101,11 @@ Measure id: `layout_sugiyama`. Original family: Layout.
 
 Measure id: `cat_bipartite_d_layered_layout2_two`. Original family: Layout.
 
-**Definition.** Two Layered Bipartite Layout2 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartite_d_layered_layout2_two-jgrapht">details</a></td><td><code>TwoLayeredBipartiteLayout2D</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartite_d_layered_layout2_two-jgrapht">details</a></td><td><code>TwoLayeredBipartiteLayout2D</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

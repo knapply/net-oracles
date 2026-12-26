@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 ## Definition {#concept-definition}
 
-Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS with stress-1.
+
 
 *Note:* Both measures are documented only (UCINET) and were never run; the formulas are those of the original papers, not a record of UCINET's options.
 
@@ -38,17 +38,22 @@ Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS wi
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [torgerson1952multidimensional](../../references.html#torgerson1952multidimensional) Torgerson, W.S. (1952) Multidimensional scaling: I. Theory and method. *Psychometrika*, 17(4), 401–419. doi:10.1007/BF02288916
+- [kruskal1964multidimensional](../../references.html#kruskal1964multidimensional) Kruskal, J.B. (1964) Multidimensional scaling by optimizing goodness of fit to a nonmetric hypothesis. *Psychometrika*, 29(1), 1–27. doi:10.1007/BF02289565
+
 ## Classical mds {#classical_mds}
 
 **One source on some networks:** `classical_mds_stress` on 29 of 30.
 
 Measure id: `classical_mds`. Original family: Roles and positions.
 
-**Definition.** Classical mds.
+<p><strong>Definition.</strong> Classical (Torgerson) scaling: eigendecomposition of the double-centred squared distance matrix.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-classical_mds-ucinet">details</a></td><td><code>MDS (metric, classic, non-metric), Guttman scaling (6.831), correspondence analysis, factor analysis; classicmds</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-classical_mds-ucinet">details</a></td><td><code>MDS (metric, classic, non-metric), Guttman scaling (6.831), correspondence analysis, factor analysis; classicmds</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -64,11 +69,11 @@ Measure id: `classical_mds`. Original family: Roles and positions.
 
 Measure id: `mds_nonmetric`. Original family: Roles and positions.
 
-**Definition.** Non-metric MDS with stress-1.
+<p><strong>Definition.</strong> Non-metric scaling that minimizes Kruskal's stress-1 over configurations and monotone transformations.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-mds_nonmetric-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-mds_nonmetric-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -36,7 +36,9 @@ Second-order centrality of every node: the standard deviation of its return time
 
 ## References {#concept-references}
 
-[brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+- [kermarrec2009centralite](../../references.html#kermarrec2009centralite) Kermarrec, A.M.; Le Merrer, E.; Sericola, B.; Trédan, G. (2009) Centralité du second ordre : calcul distribué de l'importance de nœuds. *AlgoTel*. https://hal.inria.fr/inria-00384426
+- [kermarrec2011second](../../references.html#kermarrec2011second) Kermarrec, A.M.; Le Merrer, E.; Sericola, B.; Trédan, G. (2011) Second Order Centrality: Distributed Assessment of Nodes Criticity in Complex Networks. *Computer Communications*, 34(5), 619–628. doi:10.1016/j.comcom.2010.06.007
+- [levene2002kemeny](../../references.html#levene2002kemeny) Levene, M.; Loizou, G. (2002) Kemeny's Constant and the Random Surfer. *The American Mathematical Monthly*, 109(8), 741–745. doi:10.1080/00029890.2002.11919905
 
 ## Second order {#cx_second_order}
 
@@ -48,9 +50,11 @@ Measure id: `cx_second_order`. Original family: Centrality.
 
 **Definition.** Second-order centrality of every node: the standard deviation of its return times in a random walk (Kermarrec et al. 2011).
 
+<p><strong>What is computed.</strong> The formula above. NetworkX's walk goes along each edge with probability \(1/d_{\max}\), and its extension to weights with \(w/s_{\max}\): other return times unless every edge has an end of the largest degree.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>second_order_centrality</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>second_order_centrality</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -62,7 +66,7 @@ Measure id: `cx_second_order`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_second_order</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_second_order.csv">karate</a></td></tr><tr><td><code>cx_second_order_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/cx_second_order_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [kermarrec2011second](../../references.html#kermarrec2011second), [levene2002kemeny](../../references.html#levene2002kemeny)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

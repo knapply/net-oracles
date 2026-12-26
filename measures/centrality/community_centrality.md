@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Community-based centrality. Entries grouped here: Communitycent.
+
 
 *Definition partly written:* The documentation describes the two scores in words; the exact formulas, the community-detection step they depend on and the normalization are not stated in the sources read.
 
@@ -36,15 +36,19 @@ Community-based centrality. Entries grouped here: Communitycent.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kalinka2011linkcomm](../../references.html#kalinka2011linkcomm) Kalinka, A.T.; Tomancak, P. (2011) linkcomm: An R Package for the Generation, Visualization, and Analysis of Link Communities in Networks of Arbitrary Size and Type. *Bioinformatics*, 27(14).
+
 ## Communitycent {#cat_communitycent}
 
 Measure id: `cat_communitycent`. Original family: Centrality.
 
-**Definition.** Communitycent.
+<p><strong>Definition.</strong> Two scores selected by a type argument: community-membership weighting by Jaccard similarity, and community connectivity weighting by edges leaving versus inside communities (the inverse of modularity).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_communitycent-centiserve">details</a></td><td><code>communitycent</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_communitycent-centiserve">details</a></td><td><code>communitycent</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

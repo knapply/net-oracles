@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Local-ratio vertex cover of least node cost (2-approximation), as node ids.
+A set of nodes that contains at least one end of every edge.
 
 <div class="formula-block"><p class="formula-name"><strong>Vertex cover</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[C\subseteq V:\ \forall uv\in E:\ u\in C\ \text{or}\ v\in C;\qquad \tau(G)=\min|C|\]</div><p class="formula-where">Every edge has an end in \(C\); NP-hard in general.</p></div>
 
@@ -28,7 +28,7 @@ Local-ratio vertex cover of least node cost (2-approximation), as node ids.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#vertex_cover">Vertex cover</a></td><td><code>vertex_cover</code></td><td>1</td><td>Collective entry: the minimum vertex cover of a bipartite graph via a maximum matching, and the approximation.</td></tr><tr><td><a href="#ap_vertex_cover">Ap vertex cover</a></td><td><code>ap_vertex_cover</code></td><td>2</td><td>A local-ratio vertex cover of least node cost (2-approximation), as node ids.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#vertex_cover">Vertex cover</a></td><td><code>vertex_cover</code></td><td>1</td><td>Collective entry: the minimum vertex cover of a bipartite graph via a maximum matching, and the approximation.</td></tr><tr><td><a href="#ap_vertex_cover">Vertex cover (approximate)</a></td><td><code>ap_vertex_cover</code></td><td>2</td><td>A local-ratio vertex cover of least node cost (2-approximation), as node ids.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,17 +40,18 @@ Local-ratio vertex cover of least node cost (2-approximation), as node ids.
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+- [baryehuda1985local](../../references.html#baryehuda1985local) Bar-Yehuda, R.; Even, S. (1985) A Local-Ratio Theorem for Approximating the Weighted Vertex Cover Problem. *Annals of Discrete Mathematics*, 25, 27–46. doi:10.1016/S0304-0208(08)73101-3
+- [vazirani2001approximation](../../references.html#vazirani2001approximation) Vazirani, V.V. (2001) Approximation Algorithms. doi:10.1007/978-3-662-04565-7
 
 ## Vertex cover {#vertex_cover}
 
 Measure id: `vertex_cover`. Original family: Two-mode and bipartite.
 
-**Definition.** Vertex cover.
+<p><strong>Definition.</strong> Collective entry: the minimum vertex cover of a bipartite graph via a maximum matching, and the approximation.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>min_weighted_vertex_cover; to_vertex_cover</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>min_weighted_vertex_cover; to_vertex_cover</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -64,7 +65,7 @@ Measure id: `vertex_cover`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Ap vertex cover {#ap_vertex_cover}
+## Vertex cover (approximate) {#ap_vertex_cover}
 
 **One source on some networks:** `ap_vertex_cover` on 28 of 37.
 
@@ -72,9 +73,11 @@ Measure id: `ap_vertex_cover`. Original family: Graph theory and combinatorics.
 
 **Definition.** Local-ratio vertex cover of least node cost (2-approximation), as node ids.
 
+<p><strong>What is computed.</strong> A local-ratio vertex cover of least node cost (2-approximation), as node ids.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ap_vertex_cover-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-ap_vertex_cover-networkit">details</a></td><td><code>Cover</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ap_vertex_cover-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-ap_vertex_cover-networkit">details</a></td><td><code>Cover</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -91,7 +94,7 @@ Measure id: `ap_vertex_cover`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ap_vertex_cover</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_vertex_cover.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [vazirani2001approximation](../../references.html#vazirani2001approximation)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

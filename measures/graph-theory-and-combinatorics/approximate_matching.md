@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-Approximate and b-matching. Entries grouped here: Approximate and b-matching.
+
 
 *Definition partly written:* Defined from the textbook notions without a cited primary source; the two documented entries are not specified further (which approximation, which \\(b\\)).
 
@@ -40,11 +40,11 @@ Approximate and b-matching. Entries grouped here: Approximate and b-matching.
 
 Measure id: `matching_approx`. Original family: Graph theory and combinatorics.
 
-**Definition.** Approximate and b-matching.
+<p><strong>Definition.</strong> Approximate matching and \(b\)-matching; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matching_approx-networkit">details</a></td><td><code>BMatcher; BSuitorMatcher; DynamicBSuitorMatcher; PathGrowingMatcher; SuitorMatcher</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matching_approx-jgrapht">details</a></td><td><code>PathGrowingWeightedMatching</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matching_approx-networkit">details</a></td><td><code>BMatcher; BSuitorMatcher; DynamicBSuitorMatcher; PathGrowingMatcher; SuitorMatcher</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-matching_approx-jgrapht">details</a></td><td><code>PathGrowingWeightedMatching</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

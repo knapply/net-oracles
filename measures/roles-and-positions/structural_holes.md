@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Structural holes (Burt). Entries grouped here: Dyconst; Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), "corrected constraint" FA.
+
 
 *Definition partly written:* Both measures are documented only (UCINET) and never run: dyadic constraint (Dyconst) and the Structural holes suite (effective size, efficiency, constraint, hierarchy, dyadic redundancy, 'corrected constraint'). Their implementation options are not recorded; the formulas of Burt's own indices are under Burt constraint, effective size and efficiency.
 
@@ -28,15 +28,19 @@ Structural holes (Burt). Entries grouped here: Dyconst; Structural holes (Burt):
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_dyconst">Dyconst</a></td><td><code>cat_dyconst</code></td><td>1</td><td>The dyadic constraint \(c_{ij}\) for each ordered pair, as in the formula above.</td></tr><tr><td><a href="#cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural">Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), "corrected constraint" FA</a></td><td><code>cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural</code></td><td>1</td><td>The UCINET structural holes suite: effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint, and a 'corrected constraint'; documented only and not recorded in detail.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [burt1992structural](../../references.html#burt1992structural) Burt, R.S. (1992) Structural Holes: The Social Structure of Competition. doi:10.4159/9780674029095
+
 ## Dyconst {#cat_dyconst}
 
 Measure id: `cat_dyconst`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dyconst.
+<p><strong>Definition.</strong> The dyadic constraint \(c_{ij}\) for each ordered pair, as in the formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_dyconst-ucinet">details</a></td><td><code>dyconst</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_dyconst-ucinet">details</a></td><td><code>dyconst</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -48,11 +52,13 @@ Measure id: `cat_dyconst`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural`. Original family: Roles and positions.
 
-**Definition.** Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), "corrected constraint" FA.
+<p><strong>Definition.</strong> The UCINET structural holes suite: effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint, and a 'corrected constraint'; documented only and not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural-ucinet">details</a></td><td><code>Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6.798), "corrected constraint" FA</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural-ucinet">details</a></td><td><code>Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6.798), "corrected constraint" FA</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

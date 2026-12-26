@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Metric closure. Entries grouped here: Metric closure (approximate).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Metric closure (Kou, Markowsky and Berman 1981)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\overline G=(V,\ \binom V2),\quad w_{\overline G}(u,v)=d_G(u,v)\]</div><p class="formula-where">The complete graph on \(V\) whose edge weights are shortest-path distances; it satisfies the triangle inequality, and its minimum spanning tree gives a 2-approximate Steiner tree.</p></div>
 
@@ -34,15 +34,19 @@ Metric closure. Entries grouped here: Metric closure (approximate).
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kou1981fast](../../references.html#kou1981fast) Kou, L.; Markowsky, G.; Berman, L. (1981) A Fast Algorithm for Steiner Trees. *Acta Informatica*, 15(2), 141–145. doi:10.1007/BF00288961
+
 ## Metric closure (approximate) {#cat_closure_metric-approximate}
 
 Measure id: `cat_closure_metric@approximate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Metric closure (approximate).
+<p><strong>Definition.</strong> The metric closure, approximately; documented only, and the approximation is not recorded.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_closure_metric-approximate-networkx">details</a></td><td><code>metric_closure</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_closure_metric-approximate-networkx">details</a></td><td><code>metric_closure</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

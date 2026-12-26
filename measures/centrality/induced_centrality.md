@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Induced centrality. Entries grouped here: Induced centrality.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Induced centrality (Everett and Borgatti 2010)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{IC}_f(v)=f(G)-f(G-v)\]</div><p class="formula-where">The change in a graph-level measure when \(v\) is removed; with \(f\) a sum of node centralities it measures the node's contribution to the others (its endogenous part).</p></div>
 
@@ -34,15 +34,19 @@ Induced centrality. Entries grouped here: Induced centrality.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [everett2010induced](../../references.html#everett2010induced) Everett, M.G.; Borgatti, S.P. (2010) Induced, Endogenous and Exogenous Centrality. *Social Networks*, 32(4), 339–344. doi:10.1016/j.socnet.2010.06.004
+
 ## Induced centrality {#induced_centrality}
 
 Measure id: `induced_centrality`. Original family: Centrality.
 
-**Definition.** Induced centrality.
+<p><strong>Definition.</strong> The difference above; which graph-level measure \(f\) is used is a parameter of the procedure (documented in the tool; not run).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-induced_centrality-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-induced_centrality-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

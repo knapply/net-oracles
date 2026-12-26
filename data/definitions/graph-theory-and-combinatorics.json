@@ -600,7 +600,7 @@
   },
   "threshold_graph": {
    "status": "partial",
-   "note": "Defined by the standard construction without a cited primary source (Chvatal and Hammer 1977 is not among the checked bibliography); the two documented entries are not specified further.",
+   "note": "Defined by the standard construction from general knowledge (Chvatal and Hammer 1977, not read); the two documented entries are not specified further.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -649,6 +649,9 @@
      "definition_gives": "Threshold.",
      "tools": {}
     }
+   ],
+   "references": [
+    "chvatal1977aggregation"
    ]
   },
   "bipartite_coloring": {
@@ -1000,6 +1003,9 @@
      "definition_gives": "\\(\\chi'(K_n)=n-1\\) for even \\(n\\), \\(n\\) for odd \\(n\\).",
      "tools": {}
     }
+   ],
+   "references": [
+    "vizing1964estimate"
    ]
   },
   "vertex_coloring": {
@@ -4601,7 +4607,7 @@
   },
   "k_center": {
    "status": "partial",
-   "note": "Defined from the textbook problem and the farthest-first heuristic without a cited primary source (Gonzalez 1985 is not among the checked bibliography).",
+   "note": "Defined from the textbook problem and the farthest-first heuristic from general knowledge (Gonzalez 1985, not read).",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -4662,6 +4668,9 @@
      "definition_gives": "Equal farthest nodes: not fixed by the definition.",
      "tools": {}
     }
+   ],
+   "references": [
+    "gonzalez1985clustering"
    ]
   },
   "independent_set": {
@@ -5273,6 +5282,9 @@
      "definition_gives": "Defined by successors; the version with predecessors is a different relation.",
      "tools": {}
     }
+   ],
+   "references": [
+    "paige1987three"
    ]
   },
   "common_subgraphs": {
@@ -5937,7 +5949,7 @@
   },
   "matching_extendability": {
    "status": "partial",
-   "note": "Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) is not among the checked bibliography.",
+   "note": "Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) was not read.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -6003,6 +6015,9 @@
       }
      }
     }
+   ],
+   "references": [
+    "plummer1980extendable"
    ]
   },
   "maximal_matching": {

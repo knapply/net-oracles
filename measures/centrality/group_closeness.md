@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `group_
 
 ## Definition {#concept-definition}
 
-Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).
 
 <div class="formula-block"><p class="formula-name"><strong>Group closeness (Everett and Borgatti 1999)</strong> <span class="applies">applies to: group, normalized</span></p><div class="formula">\[C_C(S)=\frac{n-|S|}{\sum_{v\notin S}d(S,v)}\]</div><p class="formula-where">Inverse of the mean distance from the group to the non-members; 1 when every non-member is adjacent to a member. The raw form is \(1/\sum_{v\notin S}d(S,v)\).</p></div>
 
@@ -36,17 +36,20 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+- [everett1999centrality](../../references.html#everett1999centrality) Everett, M.G.; Borgatti, S.P. (1999) The Centrality of Groups and Classes. *Journal of Mathematical Sociology*, 23(3), 181–201. doi:10.1080/0022250X.1999.9990219
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
 
 ## Group / closeness {#group-closeness}
 
 Measure id: `group:closeness`. Original family: Centrality.
 
-**Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+**Definition.** Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).
+
+<p><strong>What is computed.</strong> The formula above for a given group; in-direction uses the distance from non-members to the group.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>group_closeness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score (F170). <a href="#why-group-closeness-networkit">details</a></td><td><code>GroupCloseness</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-group-closeness-rustworkx">details</a></td><td><code>digraph_group_closeness_centrality; graph_group_closeness_centrality; group_closeness_centrality</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>group_closeness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score (F170). <a href="#why-group-closeness-networkit">details</a></td><td><code>GroupCloseness</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-group-closeness-rustworkx">details</a></td><td><code>digraph_group_closeness_centrality; graph_group_closeness_centrality; group_closeness_centrality</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -67,7 +70,7 @@ Measure id: `group:closeness`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f170">F170</a></td><td>NetworKit</td><td>defect</td><td>GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score</td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [everett1999centrality](../../references.html#everett1999centrality)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 {% endraw %}

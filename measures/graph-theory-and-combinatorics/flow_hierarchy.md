@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Flow hierarchy. Entries grouped here: Flow hierarchy.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Flow hierarchy (Luo and Magee 2011)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[h(G)=1-\frac{m_{\mathrm{cyc}}}{m}\]</div><p class="formula-where">The fraction of arcs that are not part of any cycle; 1 for a DAG, 0 when every arc lies on a cycle. Needs \(m&gt;0\).</p></div>
 
@@ -34,15 +34,19 @@ Flow hierarchy. Entries grouped here: Flow hierarchy.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [luo2011detecting](../../references.html#luo2011detecting) Luo, J.; Magee, C.L. (2011) Detecting Evolving Patterns of Self-Organizing Networks by Flow Hierarchy Measurement. *Complexity*, 16(6), 53–61. doi:10.1002/cplx.20368
+
 ## Flow hierarchy {#nxo_flow_hierarchy}
 
 Measure id: `nxo_flow_hierarchy`. Original family: Graph theory and combinatorics.
 
-**Definition.** Flow hierarchy.
+<p><strong>Definition.</strong> The fraction \(1-m_{\mathrm{cyc}}/m\) for a directed graph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>flow_hierarchy</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>flow_hierarchy</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

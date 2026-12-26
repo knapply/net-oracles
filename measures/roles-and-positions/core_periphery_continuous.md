@@ -22,7 +22,7 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 <div class="formula-block"><p class="formula-name"><strong>Continuous core-periphery fit (Borgatti and Everett 1999)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\rho(c)=\mathrm{corr}\bigl((a_{ij})_{i&lt;j},(c_ic_j)_{i&lt;j}\bigr),\qquad c^\star=\arg\max_{c}\rho(c)\]</div><p class="formula-where">Coreness is chosen to maximize the Pearson correlation between observed ties and the pattern \(c_ic_j\) over distinct pairs. The correlation is 0/0 when the ties or the pattern are constant (an empty or complete graph, or constant \(c\)).</p></div>
 
-<div class="formula-block"><p class="formula-name"><strong>MINRES coreness (Comrey 1962; Boyd, Fitzgerald and Beck 2010)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[c^\star=\arg\min_{c}\sum_{i&lt;j}\bigl(a_{ij}-c_ic_j\bigr)^2\]</div><p class="formula-where">Least-squares fit of the rank-one pattern to the off-diagonal adjacency entries; unique up to sign, with the sign fixed by non-negativity.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>MINRES coreness (Comrey 1962; Boyd et al. 2010)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[c^\star=\arg\min_{c}\sum_{i&lt;j}\bigl(a_{ij}-c_ic_j\bigr)^2\]</div><p class="formula-where">Least-squares fit of the rank-one pattern to the off-diagonal adjacency entries; unique up to sign, with the sign fixed by non-negativity.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -38,7 +38,9 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 ## References {#concept-references}
 
-[borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum), [nocedal2006numerical](../../references.html#nocedal2006numerical)
+- [borgatti1999models](../../references.html#borgatti1999models) Borgatti, S.P.; Everett, M.G. (1999) Models of Core/Periphery Structures. *Social Networks*, 21(4), 375–395. doi:10.1016/S0378-8733(99)00019-2
+- [comrey1962minimum](../../references.html#comrey1962minimum) Comrey, A.L. (1962) The Minimum Residual Method of Factor Analysis. *Psychological Reports*, 11(1), 15–18. doi:10.2466/pr0.1962.11.1.15
+- [boyd2010computing](../../references.html#boyd2010computing) Boyd, J.P.; Fitzgerald, W.J.; Mahutga, M.C.; Smith, D.A. (2010) Computing Continuous Core/Periphery Structures for Social Relations Data with MINRES/SVD. *Social Networks*, 32(2), 125–137. doi:10.1016/j.socnet.2009.09.003
 
 ## Core periphery continuous {#core_periphery_continuous}
 
@@ -50,9 +52,11 @@ Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 
 **Definition.** Continuous core-periphery fit: a coreness score per node by MINRES or by correlation with the pattern c\_i c\_j.
 
+<p><strong>What is computed.</strong> A coreness score per node, by the MINRES fit or by maximum correlation with the pattern \(c_ic_j\); the score is up to the scaling of \(c\) fixed by the solver.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-core_periphery_continuous-ucinet">details</a></td><td><code>contcp</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/cpnet.html">cpnet</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-core_periphery_continuous-cpnet">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-core_periphery_continuous-ucinet">details</a></td><td><code>contcp</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/cpnet.html">cpnet</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>nothing else</td><td>Not judged: there is no independent value to compare it with. <a href="#why-core_periphery_continuous-cpnet">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -73,7 +77,7 @@ Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 
 - cpnet, `core_periphery_minres_vs_cpnet`: cpnet gets the undirected network without its self-loops, which the script takes out before it asks; MINRES and Rossa of cpnet 0.0.21 returned another coreness with them on all of 12 random networks, Rombach on 11.
 
-**References:** [borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum), [nocedal2006numerical](../../references.html#nocedal2006numerical)
+**References:** [borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [tool_cpnet](../../references.html#tool_cpnet)
 {% endraw %}

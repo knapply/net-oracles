@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Girth. Entries grouped here: Girth.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Girth (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[g(G)=\min_{C\ \text{cycle}}\ell(C),\qquad g(G)=\infty\ \text{if }G\text{ is acyclic}\]</div><p class="formula-where">The length of a shortest cycle; \(\infty\) for a forest. In a multigraph a loop gives 1 and parallel edges 2. For a digraph the shortest directed cycle.</p></div>
 
@@ -34,15 +34,19 @@ Girth. Entries grouped here: Girth.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: differs. Parallel edges form a cycle of length 2 in the reference value's multigraph; <em>(conventions.json girth / cyc_girth)</em></li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's girth is not implemented for directed graphs. <em>(conventions.json girth / cyc_girth)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Girth {#girth}
 
 Measure id: `girth`. Original family: Graph theory and combinatorics.
 
-**Definition.** Girth.
+<p><strong>Definition.</strong> The shortest cycle length; an acyclic graph has no finite girth.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girth-networkx">details</a></td><td><code>girth</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-girth-igraph">details</a></td><td><code>girth</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (self-loops and parallel edges): igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes. <a href="#why-girth-pyigraph">details</a></td><td><code>girth</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girth-networkx">details</a> Before comparing, our script takes a step (<code>cyc_girth</code>): infinity written -2. NetworkX itself returns infinity for a network without a cycle.</td><td><code>girth</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-girth-igraph">details</a></td><td><code>girth</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops and parallel edges): igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes. <a href="#why-girth-pyigraph">details</a> Before comparing, our script takes a step (<code>cyc_girth</code>): no cycle written -2. igraph (Python) itself returns infinity for a network without a cycle.</td><td><code>girth</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -52,7 +56,7 @@ Measure id: `girth`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cyc_girth</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>multi_edges, (no value) directed</td><td>direction, multi_edges</td><td>abs 0, rel 0</td><td><code>nx.girth(G); -2 for infinity</code></td><td>Parallel edges form a cycle of length 2 in the reference value's multigraph; NetworkX's simple graph merges them. NetworkX's girth is not implemented for directed graphs.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cyc_girth</code></td><td>NetworkX</td><td>any</td><td>differs, after a step: infinity written -2</td><td>multi_edges, (no value) directed</td><td>direction, multi_edges</td><td>abs 0, rel 0</td><td><code>nx.girth(G); -2 for infinity</code></td><td>Parallel edges form a cycle of length 2 in the reference value's multigraph; NetworkX's simple graph merges them. NetworkX's girth is not implemented for directed graphs.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/cycles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/cycles.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

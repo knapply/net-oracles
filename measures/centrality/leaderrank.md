@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-LeaderRank. Entries grouped here: Leaderrank.
+
 
 <div class="formula-block"><p class="formula-name"><strong>LeaderRank (Lu et al. 2011)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[s_i(t+1)=\sum_{j=1}^{n+1}\frac{a_{ji}}{k^{\mathrm{out}}_j}\,s_j(t),\qquad s_g(0)=0,\ s_i(0)=1\ (i\ne g)\]</div><p class="formula-where">Random walk with a ground node added so the network is strongly connected (\(n+1\) nodes and \(m+2n\) links). At the steady state the ground node's score is shared equally: \(S_i=s_i(\infty)+s_g(\infty)/n\).</p></div>
 
@@ -34,15 +34,19 @@ LeaderRank. Entries grouped here: Leaderrank.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lu2011leaders](../../references.html#lu2011leaders) Lü, L.; Zhang, Y.C.; Yeung, C.H.; Zhou, T. (2011) Leaders in Social Networks, the Delicious Case. *PLoS ONE*, 6(6), e21202. doi:10.1371/journal.pone.0021202
+
 ## Leaderrank {#cat_leaderrank}
 
 Measure id: `cat_leaderrank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Leaderrank.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_leaderrank-centiserve">details</a></td><td><code>leaderrank</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_leaderrank-centiserve">details</a></td><td><code>leaderrank</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

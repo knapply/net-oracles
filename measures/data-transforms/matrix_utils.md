@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Congruence, rotation, IPF and state transitions. Entries grouped here: Tucker congruence, factor rotation, iterative proportional fitting, state transitions.
+
 
 *Definition partly written:* One entry of a documented tool bundles four utilities; only the congruence coefficient is defined here, from its standard form without a cited source. Factor rotation, iterative proportional fitting (see ipf) and state transitions are not specified in the sources.
 
@@ -32,11 +32,11 @@ Congruence, rotation, IPF and state transitions. Entries grouped here: Tucker co
 
 Measure id: `matrix_utils`. Original family: Data transforms.
 
-**Definition.** Tucker congruence, factor rotation, iterative proportional fitting, state transitions.
+<p><strong>Definition.</strong> Collective entry (congruence, factor rotation, iterative proportional fitting, state transitions); only the congruence coefficient is defined above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-matrix_utils-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-matrix_utils-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

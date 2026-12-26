@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `eig
 
 ## Definition {#concept-definition}
 
-Eigenvectors of graph matrices. Entries grouped here: Eigenvectors of graph matrices.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Eigenpairs of a symmetric matrix (Golub and Van Loan 2013)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[Mx_i=\lambda_ix_i,\qquad x_i^{\top}x_j=\delta_{ij}\]</div><p class="formula-where">A real symmetric \(M\) has real eigenvalues and an orthonormal set of eigenvectors; each \(x_i\) is determined up to sign, and up to rotation within an eigenspace when \(\lambda_i\) is repeated. A non-symmetric \(M\) (directed input) can have complex eigenpairs.</p></div>
 
@@ -34,15 +34,19 @@ Eigenvectors of graph matrices. Entries grouped here: Eigenvectors of graph matr
 
 <div class="edge-details"><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [golub2013matrix](../../references.html#golub2013matrix) Golub, G.H.; Van Loan, C.F. (2013) Matrix Computations.
+
 ## Eigenvectors of graph matrices {#eigenvectors_matrix}
 
 Measure id: `eigenvectors_matrix`. Original family: Matrices and spectra.
 
-**Definition.** Eigenvectors of graph matrices.
+<p><strong>Definition.</strong> Eigenvectors of any of the graph matrices; which matrix, how many vectors, the ordering of eigenvalues and the sign rule are properties of the tool.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-eigenvectors_matrix-networkit">details</a></td><td><code>SpectralCentrality; adjacencyEigenvector; adjacencyEigenvectors; eigenvectors; laplacianEigenvector; laplacianEigenvectors; symmetricEigenvectors</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-eigenvectors_matrix-networkit">details</a></td><td><code>SpectralCentrality; adjacencyEigenvector; adjacencyEigenvectors; eigenvectors; laplacianEigenvector; laplacianEigenvectors; symmetricEigenvectors</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

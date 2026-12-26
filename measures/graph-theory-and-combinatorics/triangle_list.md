@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Triangles and l
 
 ## Definition {#concept-definition}
 
-Triangle listing. Entries grouped here: Triangle list.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Triangle listing (Latapy 2008; Ortmann and Brandes 2014)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathcal T=\{(a,b,c):\ a&lt;b&lt;c,\ ab,bc,ac\in E\}\]</div><p class="formula-where">Each triangle once, as an ordered triple, on the simple graph underlying the input; \(|\mathcal T|\) is the number of triangles. Listing algorithms (edge iteration, node iteration, forward) all produce the same set.</p></div>
 
@@ -34,15 +34,20 @@ Triangle listing. Entries grouped here: Triangle list.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [latapy2008triangles](../../references.html#latapy2008triangles) Latapy, M. (2008) Main-Memory Triangle Computations for Very Large (Sparse (Power-Law)) Graphs. *Theoretical Computer Science*, 407(1–3), 458–473. doi:10.1016/j.tcs.2008.07.017
+- [ortmann2014triangle](../../references.html#ortmann2014triangle) Ortmann, M.; Brandes, U. (2014) Triangle Listing Algorithms: Back from the Diversion. *Proceedings of the Sixteenth Workshop on Algorithm Engineering and Experiments (ALENEX)*, 1–8. doi:10.1137/1.9781611973198.1
+
 ## Triangle list {#nxs_triangle_list}
 
 Measure id: `nxs_triangle_list`. Original family: Graph theory and combinatorics.
 
-**Definition.** Triangle list.
+<p><strong>Definition.</strong> The triples \(a&lt;b&lt;c\) of mutually adjacent nodes, sorted (the order a tool yields them depends on its set iteration).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -18,13 +18,13 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Cycle basis. Entries grouped here: Cycle basis; Basis; Nxs cycle basis.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Fundamental cycle basis (Paton 1969; Kirchhoff 1847)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{C_e:\ e\in E\setminus T\},\qquad |\text{basis}|=m-n+c\]</div><p class="formula-where">The cycle space over GF(2) has dimension \(m-n+c\) (cyclomatic number); the cycles closed by the non-tree edges of a spanning forest are a basis. The basis depends on the forest chosen, so the cycles are not unique, only their number: any set of that many independent cycles is accepted.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cycle_basis">Cycle basis</a></td><td><code>cycle_basis</code></td><td>3</td><td>The cycles themselves, in order, for one spanning forest.</td></tr><tr><td><a href="#basis">Basis</a></td><td><code>basis</code></td><td>1</td><td>Check of the size and the independence of a returned basis (count \(m-n+c\) and independence over GF(2)).</td></tr><tr><td><a href="#nxs_cycle_basis">Nxs cycle basis</a></td><td><code>nxs_cycle_basis</code></td><td>1</td><td>The cycles of a simple graph, in the order of the search.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cycle_basis">Cycle basis</a></td><td><code>cycle_basis</code></td><td>3</td><td>The cycles themselves, in order, for one spanning forest.</td></tr><tr><td><a href="#basis">Basis</a></td><td><code>basis</code></td><td>1</td><td>Check of the size and the independence of a returned basis (count \(m-n+c\) and independence over GF(2)).</td></tr><tr><td><a href="#nxs_cycle_basis">Cycle basis by NetworkX's method</a></td><td><code>nxs_cycle_basis</code></td><td>1</td><td>The cycles of a simple graph, in the order of the search.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -34,15 +34,20 @@ Cycle basis. Entries grouped here: Cycle basis; Basis; Nxs cycle basis.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (multi_loops_und: cyc_basis_check). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: cyc_basis_check). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX's simple graph merges parallel edges and repeated loops, whose cycles the reference lists after NetworkX's basis (the basis of the multigraph has m - n + c cycles). <em>(conventions.json cycle_basis / cyc_basis)</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [paton1969algorithm](../../references.html#paton1969algorithm) Paton, K. (1969) An Algorithm for Finding a Fundamental Set of Cycles of a Graph. *Communications of the ACM*, 12(9), 514–518. doi:10.1145/363219.363232
+- [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber) Kirchhoff, G. (1847) Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird. *Annalen der Physik*, 148(12), 497–508. doi:10.1002/andp.18471481202
+
 ## Cycle basis {#cycle_basis}
 
 Measure id: `cycle_basis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cycle basis.
+<p><strong>Definition.</strong> The cycles themselves, in order, for one spanning forest.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cycle_basis-networkx">details</a></td><td><code>cycle_basis</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cycle_basis-rustworkx">details</a></td><td><code>cycle_basis</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cycle_basis-jgrapht">details</a></td><td><code>PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cycle_basis-networkx">details</a></td><td><code>cycle_basis</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cycle_basis-rustworkx">details</a></td><td><code>cycle_basis</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cycle_basis-jgrapht">details</a></td><td><code>PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,11 +73,11 @@ Measure id: `cycle_basis`. Original family: Graph theory and combinatorics.
 
 Measure id: `basis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Basis.
+<p><strong>Definition.</strong> Check of the size and the independence of a returned basis (count \(m-n+c\) and independence over GF(2)).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (parallel edges): NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. <a href="#why-basis-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges): NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. <a href="#why-basis-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -90,15 +95,15 @@ Measure id: `basis`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nxs cycle basis {#nxs_cycle_basis}
+## Cycle basis by NetworkX's method {#nxs_cycle_basis}
 
 Measure id: `nxs_cycle_basis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nxs cycle basis.
+<p><strong>Definition.</strong> The cycles of a simple graph, in the order of the search.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

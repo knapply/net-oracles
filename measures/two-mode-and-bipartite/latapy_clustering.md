@@ -18,9 +18,9 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Latapy clustering. Entries grouped here: Latapy clustering.
 
-*Definition partly written:* The definition is given from memory of the sum over the nodes at distance two; whether \\(u\\) itself belongs to \\(N(N(u))\\) in the original paper was not checked against its text, so the divisor in the edge cases is stated for nodes other than \\(u\\).
+
+*Definition partly written:* The formulas are those that the documentation of NetworkX's latapy\_clustering states and attributes to Latapy, Magnien and Del Vecchio (2008), with \\(N\_2(u)=N(N(u))\\) taken without \\(u\\) itself, as it says. They were not compared with the text of the paper.
 
 <div class="formula-block"><p class="formula-name"><strong>Pairwise clustering (Latapy, Magnien and Del Vecchio 2008)</strong> <span class="applies">applies to: bipartite, simple</span></p><div class="formula">\[cc_{\mathrm{dot}}(u,v)=\frac{|N(u)\cap N(v)|}{|N(u)\cup N(v)|},\quad cc_{\min}(u,v)=\frac{|N(u)\cap N(v)|}{\min(|N(u)|,|N(v)|)},\quad cc_{\max}(u,v)=\frac{|N(u)\cap N(v)|}{\max(|N(u)|,|N(v)|)}\]</div><p class="formula-where">Three ways to normalize the overlap of the neighbourhoods of two nodes of the same class (Jaccard, overlap relative to the smaller, relative to the larger).</p></div>
 
@@ -38,15 +38,19 @@ Latapy clustering. Entries grouped here: Latapy clustering.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [latapy2008basic](../../references.html#latapy2008basic) Latapy, M.; Magnien, C.; Del Vecchio, N. (2008) Basic Notions for the Analysis of Large Two-Mode Networks. *Social Networks*, 30(1), 31–48. doi:10.1016/j.socnet.2007.04.006
+
 ## Latapy clustering {#latapy_clustering}
 
 Measure id: `latapy_clustering`. Original family: Two-mode and bipartite.
 
-**Definition.** Latapy clustering.
+<p><strong>Definition.</strong> Choice of \(\bullet\): dot (Jaccard), min or max overlap; the three modes differ only in the denominator of the pairwise term.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>latapy_clustering</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>latapy_clustering</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

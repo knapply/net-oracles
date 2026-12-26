@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Nodes of largest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+The nodes of largest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
 
 <div class="formula-block"><p class="formula-name"><strong>Periphery</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[\mathrm{Per}(G)=\{v:\varepsilon(v)=\mathrm{diam}(G)\}\]</div><p class="formula-where">Nodes of largest eccentricity. Defined for connected (strongly connected) graphs.</p></div>
 
@@ -36,7 +36,8 @@ Nodes of largest eccentricity; empty unless the network is (strongly) connected,
 
 ## References {#concept-references}
 
-[gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+- [hage1995eccentricity](../../references.html#hage1995eccentricity) Hage, P.; Harary, F. (1995) Eccentricity and Centrality in Networks. *Social Networks*, 17(1), 57–63. doi:10.1016/0378-8733(94)00248-9
 
 ## Periphery {#dm_periphery}
 
@@ -44,11 +45,13 @@ Nodes of largest eccentricity; empty unless the network is (strongly) connected,
 
 Measure id: `dm_periphery`. Original family: Paths and distances.
 
-**Definition.** Nodes of largest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+**Definition.** The nodes of largest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
+
+<p><strong>What is computed.</strong> The set of nodes whose eccentricity equals the diameter; empty unless the network is (strongly) connected, with a reached-nodes variant.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>periphery</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>periphery</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -60,7 +63,7 @@ Measure id: `dm_periphery`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>dm_periphery</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/distance_measures_networkx_oracle.py">distance_measures_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/dm_periphery.csv">karate</a></td></tr><tr><td><code>dm_periphery_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/distance_measures_networkx_oracle.py">distance_measures_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/dm_periphery_weighted.csv">cut_node_multi</a></td></tr></tbody></table></div>
 
-**References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+**References:** [hage1995eccentricity](../../references.html#hage1995eccentricity)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

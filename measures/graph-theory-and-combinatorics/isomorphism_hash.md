@@ -10,7 +10,7 @@ nav_exclude: true
 
 # Weisfeiler-Lehman graph and subgraph hash {#concept-top}
 
-**Not established: one source.** [Wl hash](#wl_hash): see the first lines there.
+**Not established: one source.** [Weisfeiler-Lehman graph hash](#wl_hash): see the first lines there.
 
 Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and subgraph matching. Concept id: `isomorphism_hash`. 2 measures.
 
@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Weisfeiler-Lehman graph and subgraph hash. Entries grouped here: Wl hash; Wl subgraph.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Weisfeiler-Lehman relabelling (Shervashidze et al. 2011)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[h_0(v)=\text{initial label (degree or attribute)},\qquad h_{t+1}(v)=H\bigl(h_t(v),\ \mathrm{sort}\{h_t(u):u\in N(v)\}\bigr)\]</div><p class="formula-where">Each round replaces a node's label by a hash of its own label and the sorted labels of its neighbours (edge labels can be included). What the method fixes is which nodes share a label after each round; on that several tools agree. The digest itself depends on the text hashed, the hash function and the digest size, so a digest is a statement about one tool.</p></div>
 
@@ -28,7 +28,7 @@ Weisfeiler-Lehman graph and subgraph hash. Entries grouped here: Wl hash; Wl sub
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Wl hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Wl subgraph</a></td><td><code>wl_subgraph</code></td><td>1</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Weisfeiler-Lehman graph hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Weisfeiler-Lehman subgraph hashes</a></td><td><code>wl_subgraph</code></td><td>1</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,17 +38,21 @@ Weisfeiler-Lehman graph and subgraph hash. Entries grouped here: Wl hash; Wl sub
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. edge labels need a network without parallel edges (a NetworkX Graph has one label per pair) <em>(conventions.json wl_hash / wl_hash_both_labels)</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
-## Wl hash {#wl_hash}
+## References {#concept-references}
+
+- [shervashidze2011weisfeiler](../../references.html#shervashidze2011weisfeiler) Shervashidze, N.; Schweitzer, P.; van Leeuwen, E.J.; Mehlhorn, K.; Borgwardt, K.M. (2011) Weisfeiler-Lehman Graph Kernels. *Journal of Machine Learning Research*, 12, 2539–2561.
+
+## Weisfeiler-Lehman graph hash {#wl_hash}
 
 **Not established: one source.** The answer is written in NetworkX's own format, which the reference restates (`wl_hash`, `wl_hash_both_labels`, `wl_hash_edge_labels`, `wl_hash_iter5_digest8`, `wl_hash_node_labels`). The reference is the same on every network, so a match says nothing about the tool (`wl_hash_iter1`).
 
 Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
-**Definition.** Wl hash.
+<p><strong>Definition.</strong> The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_hash-networkx">details</a></td><td><code>weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-sknetwork">details</a></td><td><code>color_weisfeiler_lehman; weisfeiler_lehman_coloring</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-jgrapht">details</a></td><td><code>ColorRefinementAlgorithm</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_hash-networkx">details</a></td><td><code>weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-sknetwork">details</a></td><td><code>color_weisfeiler_lehman; weisfeiler_lehman_coloring</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-jgrapht">details</a></td><td><code>ColorRefinementAlgorithm</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,17 +72,17 @@ Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Wl subgraph {#wl_subgraph}
+## Weisfeiler-Lehman subgraph hashes {#wl_subgraph}
 
 **Not established for every form.** `wl_subgraph`, `wl_subgraph_edge_labels`, `wl_subgraph_initial`, `wl_subgraph_node_labels`: the answer is written in NetworkX's own format, which the reference restates.
 
 Measure id: `wl_subgraph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Wl subgraph.
+<p><strong>Definition.</strong> Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_subgraph-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_subgraph-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

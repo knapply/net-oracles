@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Junction tree. Entries grouped here: Junction.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Junction tree (Lauritzen and Spiegelhalter 1988)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T\ \text{tree on }\mathcal C:\quad \forall v\in V,\ \{C\in\mathcal C:\ v\in C\}\ \text{induces a subtree (running intersection)}\]</div><p class="formula-where">A tree whose nodes are the maximal cliques of a triangulation of the (moralized) graph and whose edges are labelled by the separators \(C_i\cap C_j\). It is generally not unique; one is a maximum-weight spanning tree of the clique graph weighted by \(|C_i\cap C_j|\).</p></div>
 
@@ -34,15 +34,19 @@ Junction tree. Entries grouped here: Junction.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [lauritzen1988local](../../references.html#lauritzen1988local) Lauritzen, S.L.; Spiegelhalter, D.J. (1988) Local Computations with Probabilities on Graphical Structures and Their Application to Expert Systems. *Journal of the Royal Statistical Society: Series B (Methodological)*, 50(2), 157–224. doi:10.1111/j.2517-6161.1988.tb01721.x
+
 ## Junction {#st_junction}
 
 Measure id: `st_junction`. Original family: Graph theory and combinatorics.
 
-**Definition.** Junction.
+<p><strong>Definition.</strong> A junction tree of the triangulated graph, with clique nodes and separator nodes; which tree is returned follows the clique and tie order.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_junction-networkx">details</a></td><td><code>junction_tree</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-st_junction-networkx">details</a></td><td><code>junction_tree</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

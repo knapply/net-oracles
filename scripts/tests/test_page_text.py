@@ -1,0 +1,116 @@
+"""The generated pages say what stands behind an entry (scripts/page_text.py, scripts/entries.py, scripts/build.py).
+
+    python3 -m unittest discover -s scripts/tests -p 'test_page_text.py'
+"""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "harness")]
+import build  # noqa: E402
+import entries  # noqa: E402
+import page_text  # noqa: E402
+
+
+class Pages(unittest.TestCase):
+    """The pages of the data as they stand, built once; each test plants one fault in a copy."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = build.load_all()
+        cls.files = build.build(cls.d)
+
+    def planted(self, page, old, new):
+        self.assertIn(old, self.files[page])
+        return {**self.files, page: self.files[page].replace(old, new)}
+
+
+class Steps(Pages):
+    PAGE = "measures/centrality/betweenness.md"
+
+    def test_the_file_is_current(self):
+        self.assertEqual((ROOT / entries.OUT).read_text(), entries.current())
+
+    def test_what_an_entry_is_compared_with(self):
+        lib = {"igraph": "igraph", "pyigraph": "igraph", "networkx": "networkx"}
+        self.assertEqual(entries.against(["definition", "igraph"], "igraph", lib), "definition")
+        self.assertEqual(entries.against(["igraph", "networkx/other"], "igraph", lib), "tools")
+        self.assertEqual(entries.against(["igraph", "pyigraph"], "igraph", lib), "nothing")
+
+    def test_the_pages_give_every_step(self):
+        self.assertEqual(build.check_steps(self.d, self.files), [])
+        self.assertIn("halved on undirected networks", self.files[self.PAGE])
+        self.assertIn("twice the reference value on undirected networks", self.files["findings.md"].split("{#f060}")[1].split("\n## ")[0])
+
+    def test_a_page_that_drops_the_step_is_refused(self):
+        bad = build.check_steps(self.d, self.planted(self.PAGE, "halved on undirected networks", "compared"))
+        self.assertTrue(any("betweenness/networkit does not give the step" in e for e in bad), bad)
+
+    def test_a_page_that_says_only_agrees_is_refused(self):
+        for page in (self.PAGE, "tools/networkit.md"):
+            bad = build.check_steps(self.d, self.planted(page, page_text.AGREES_AFTER, "checked, agrees"))
+            self.assertTrue(any(page in e for e in bad), bad)
+
+    def test_a_matrix_that_drops_the_step_is_refused(self):
+        bad = build.check_steps(self.d, self.planted("matrix.md", "halved on undirected networks", "ok"))
+        self.assertTrue(any("matrix.md: betweenness/networkit" in e for e in bad), bad)
+
+
+class Reference(Pages):
+    def test_every_page_says_the_same_of_the_reference_value(self):
+        """Two pages said two things: "not another tool's answer", and "the other tools' otherwise"."""
+        for page in ("index.md", "method.md", "llms.txt"):
+            self.assertIn(page_text.REFERENCE, self.files[page])
+            rest = self.files[page].replace(page_text.REFERENCE, "").lower()
+            self.assertNotRegex(rest, r"reference value\W+(is|:) the (value of the )?published|not another tool's answer")
+
+
+class Neutral(Pages):
+    BAD = re.compile(r"u32::|\bpreset\b|\bchosen tool\b|connectedness flag|reproduced step for step|none mark|input edge positions|the candidate's|from memory")
+
+    def test_no_definition_describes_one_implementation(self):
+        for x in self.d["concepts"] + self.d["measures"]:
+            self.assertIsNone(self.BAD.search(x["definition"]), x["id"])
+        self.assertIsNotNone(self.BAD.search("PageRank of every node by power iteration, with a GAP-suite preset."))
+
+
+class Definitions(unittest.TestCase):
+    """No tool is judged on a page without a written definition, and no note says "never run" of what was run."""
+
+    def bad(self, status="partial", note="", ran=(("cycle_ratio", "boost"),)):
+        return page_text.untrue_notes("cycle_ratio", {"status": status, "note": note}, set(ran), {"cycle_ratio", "cat_other"}, ["UCINET"])
+
+    def test_a_judged_tool_needs_a_definition(self):
+        self.assertIn("no written definition", self.bad("name_only", "Only a name.")[0])
+        self.assertEqual(self.bad("name_only", "Documented only, never run.", ran=()), [])
+
+    def test_never_run_is_not_said_of_what_was_run(self):
+        self.assertIn("was never run, and it was", self.bad(note="cycle_ratio (Boost) was never run.")[0])
+        self.assertIn("of the whole concept", self.bad(note="Documented only (Boost), never run.")[0])
+        self.assertEqual(self.bad(note="cat_other (JGraphT) was never run. UCINET's form is documented only, never run."), [])
+
+
+class Coverage(Pages):
+    def test_the_home_page_counts_what_the_data_holds(self):
+        run = {r["measure"] for r in self.d["capabilities"] if r["state"].startswith("checked-")}
+        self.assertIn("%d (%d%%)" % (len(run), round(100 * len(run) / len(self.d["measures"]))), self.files["index.md"])
+
+    def test_the_home_page_says_what_the_timings_hold(self):
+        row = {"flag": "", "peak_megabytes": ""}
+        self.assertIn("2 timing rows, of which 1 is without a flag", page_text.benchmarks([row, {**row, "flag": "load"}]))
+        self.assertIn("No row has a memory figure", page_text.benchmarks([row]))
+        self.assertIn("1 of them hold a memory figure", page_text.benchmarks([row, {**row, "peak_megabytes": "3"}]))
+        self.assertIn(page_text.benchmarks(self.d["hosted"]), self.files["index.md"])
+
+    def test_a_name_is_not_a_definition(self):
+        m = {"id": "x", "concept": "c", "name": "Kneser graph", "variant": "Kneser graph", "definition": "Kneser graph."}
+        for entry, counts in ((None, False), ({"status": "name_only"}, False), ({"status": "partial", "variants": {"y": "Words."}}, False),
+                              ({"status": "partial", "variants": {"x": "Documented for igraph as a graph; not recorded in detail."}}, False),
+                              ({"status": "partial", "variants": {"x": "Subsets, joined when disjoint."}}, True)):
+            self.assertEqual(page_text.defined(m, entry), counts, entry)
+
+
+if __name__ == "__main__":
+    unittest.main()

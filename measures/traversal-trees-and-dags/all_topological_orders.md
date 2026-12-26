@@ -38,7 +38,7 @@ Every topological order of a DAG, in the sequence of Knuth and Szwarcfiter's alg
 
 ## References {#concept-references}
 
-[knuth1974structured](../../references.html#knuth1974structured)
+- [knuth1974structured](../../references.html#knuth1974structured) Knuth, D.E.; Szwarcfiter, J.L. (1974) A Structured Program to Generate All Topological Sorting Arrangements. *Information Processing Letters*, 2(6), 153–157. doi:10.1016/0020-0190(74)90001-5
 
 ## All topological {#all_topological}
 
@@ -48,9 +48,11 @@ Measure id: `all_topological`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Every topological order of a DAG, in the sequence of Knuth and Szwarcfiter's algorithm.
 
+<p><strong>What is computed.</strong> The full set of orders, which a tool lists in the sequence of the algorithm of Knuth and Szwarcfiter.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-all_topological-networkx">details</a></td><td><code>all_topological_sorts</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-all_topological-networkx">details</a></td><td><code>all_topological_sorts</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -76,11 +78,11 @@ Measure id: `all_topological`. Original family: Traversal, trees and DAGs.
 
 Measure id: `nxs_topological_sorts`. Original family: Graph theory and combinatorics.
 
-**Definition.** Topological sorts.
+<p><strong>Definition.</strong> The first orders of the list produced by one generator, compared in its own sequence.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_topological_sorts-jgrapht">details</a></td><td><code>TopologicalOrderIterator</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_topological_sorts-jgrapht">details</a></td><td><code>TopologicalOrderIterator</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

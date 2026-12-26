@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Prestige. Entries grouped here: Prestige.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Indegree prestige</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[P_D(v)=k^{\mathrm{in}}(v)\]</div><p class="formula-where">The simplest prestige: number of incoming ties (Wasserman and Faust 1994); row- or column-normalized versions rescale the matrix first.</p></div>
 
@@ -38,15 +38,20 @@ Prestige. Entries grouped here: Prestige.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lin1976foundations](../../references.html#lin1976foundations) Lin, N. (1976) Foundations of Social Research.
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+
 ## Prestige {#cat_prestige}
 
 Measure id: `cat_prestige`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prestige.
+<p><strong>Definition.</strong> The listed prestige types of the tool (in-degree, normalized in-degree, eigenvector, domain and proximity-weighted domain prestige), selected by an argument.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_prestige-sna">details</a></td><td><code>prestige</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_prestige-sna">details</a></td><td><code>prestige</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

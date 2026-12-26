@@ -36,19 +36,15 @@ Factions: a partition into k groups that best fits the ideal pattern of ties ins
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## References {#concept-references}
-
-[borgatti1999models](../../references.html#borgatti1999models), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [doreian2005generalized](../../references.html#doreian2005generalized), [glover1989tabu](../../references.html#glover1989tabu), [hanneman2005introduction](../../references.html#hanneman2005introduction)
-
 ## Factions {#cat_factions}
 
 Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
-**Definition.** Factions.
+<p><strong>Definition.</strong> The factions partition as documented for UCINET; the options are not recorded.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_factions-ucinet">details</a></td><td><code>factions</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_factions-ucinet">details</a></td><td><code>factions</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -64,15 +60,15 @@ Measure id: `factions_errors`. Original family: Cohesion and subgroups.
 
 **Definition.** Factions: a partition into k groups that best fits the ideal pattern of ties inside groups only, by tabu search from random starts.
 
+<p><strong>What is computed.</strong> The partition into \(k\) groups with the fewest errors \(E(p)\) against the ideal pattern of ties inside groups only, by tabu search from random starts.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-factions_errors-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-factions_errors-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-factions_errors-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
-
-**References:** [borgatti1999models](../../references.html#borgatti1999models), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [doreian2005generalized](../../references.html#doreian2005generalized), [glover1989tabu](../../references.html#glover1989tabu), [hanneman2005introduction](../../references.html#hanneman2005introduction)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet)
 {% endraw %}

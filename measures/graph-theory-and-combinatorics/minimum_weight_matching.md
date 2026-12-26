@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-A matching of least total weight among the matchings of largest size, as input edge positions.
+The set of edges of least total weight among the largest sets in which no two edges share a node.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum-weight maximum matching</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\min_{M\in\mathcal M_{\max}}\sum_{e\in M}w(e)\]</div><p class="formula-where">Least total weight among maximum-cardinality matchings (not among all matchings, since the empty set would win).</p></div>
 
@@ -26,7 +26,7 @@ A matching of least total weight among the matchings of largest size, as input e
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_weight_full_matching">Min weight full matching</a></td><td><code>min_weight_full_matching</code></td><td>1</td><td>A full matching of least total cost of a bipartite graph, as each node's mate (none if unmatched).</td></tr><tr><td><a href="#min_weight_matching">Min weight matching</a></td><td><code>min_weight_matching</code></td><td>2</td><td>The matching of least weight among maximum-cardinality matchings, as input edge positions.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_weight_full_matching">Minimum-weight full matching</a></td><td><code>min_weight_full_matching</code></td><td>1</td><td>A full matching of least total cost of a bipartite graph, as each node's mate (none if unmatched).</td></tr><tr><td><a href="#min_weight_matching">Minimum-weight matching</a></td><td><code>min_weight_matching</code></td><td>2</td><td>The matching of least weight among maximum-cardinality matchings, as input edge positions.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,17 +38,21 @@ A matching of least total weight among the matchings of largest size, as input e
 
 ## References {#concept-references}
 
-[jonker1987shortest](../../references.html#jonker1987shortest), [kuhn1955hungarian](../../references.html#kuhn1955hungarian), [edmonds1965maximum](../../references.html#edmonds1965maximum), [edmonds1965paths](../../references.html#edmonds1965paths), [galil1986efficient](../../references.html#galil1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [kuhn1955hungarian](../../references.html#kuhn1955hungarian) Kuhn, H.W. (1955) The Hungarian Method for the Assignment Problem. *Naval Research Logistics Quarterly*, 2(1–2), 83–97. doi:10.1002/nav.3800020109
+- [jonker1987shortest](../../references.html#jonker1987shortest) Jonker, R.; Volgenant, A. (1987) A Shortest Augmenting Path Algorithm for Dense and Sparse Linear Assignment Problems. *Computing*, 38(4), 325–340. doi:10.1007/BF02278710
+- [edmonds1965paths](../../references.html#edmonds1965paths) Edmonds, J. (1965) Paths, Trees, and Flowers. *Canadian Journal of Mathematics*, 17, 449–467. doi:10.4153/CJM-1965-045-4
 
-## Min weight full matching {#min_weight_full_matching}
+## Minimum-weight full matching {#min_weight_full_matching}
 
 Measure id: `min_weight_full_matching`. Original family: Two-mode and bipartite.
 
 **Definition.** A full matching of least total cost of a bipartite graph, as each node's mate (-1 if unmatched).
 
+<p><strong>What is computed.</strong> A full matching of least total cost of a bipartite graph, as each node's mate (none if unmatched).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>minimum_weight_full_matching</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>minimum_weight_full_matching</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -64,15 +68,17 @@ Measure id: `min_weight_full_matching`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Min weight matching {#min_weight_matching}
+## Minimum-weight matching {#min_weight_matching}
 
 Measure id: `min_weight_matching`. Original family: Graph theory and combinatorics.
 
-**Definition.** A matching of least total weight among the matchings of largest size, as input edge positions.
+**Definition.** A matching of least total weight among the matchings of largest size.
+
+<p><strong>What is computed.</strong> The matching of least weight among maximum-cardinality matchings, as input edge positions.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>min_weight_matching</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>min_weight_matching</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -84,7 +90,7 @@ Measure id: `min_weight_matching`. Original family: Graph theory and combinatori
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>matching_min_weight</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/matching_networkx_oracle.py">matching_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/matching_min_weight.csv">cut_node_multi</a></td></tr></tbody></table></div>
 
-**References:** [edmonds1965maximum](../../references.html#edmonds1965maximum), [edmonds1965paths](../../references.html#edmonds1965paths), [galil1986efficient](../../references.html#galil1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [edmonds1965paths](../../references.html#edmonds1965paths)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 {% endraw %}

@@ -48,17 +48,20 @@ Freeman centralization of degree, betweenness, closeness or eigenvector centrali
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+- [freeman1978centrality](../../references.html#freeman1978centrality) Freeman, L.C. (1978) Centrality in Social Networks: Conceptual Clarification. *Social Networks*, 1(3), 215–239. doi:10.1016/0378-8733(78)90021-7
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+- [csardi2006igraph](../../references.html#csardi2006igraph) Csardi, G.; Nepusz, T. (2006) The igraph Software Package for Complex Network Research. *InterJournal, Complex Systems*, 1695.
 
 ## Centralization {#cat_centralization}
 
 Measure id: `cat_centralization`. Original family: Centrality.
 
-**Definition.** Centralization.
+<p><strong>Definition.</strong> The documented table procedure (centralization of the listed measures in the tool's documentation).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_centralization-ucinet">details</a></td><td><code>centralization</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_centralization-ucinet">details</a></td><td><code>centralization</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -72,9 +75,11 @@ Measure id: `centralization:betweenness`. Original family: Descriptive statistic
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of betweenness: the formula with the betweenness maximum above.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>centr_betw</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. <a href="#why-centralization-betweenness-sna">details</a></td><td><code>centralization</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-betweenness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>centr_betw</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. <a href="#why-centralization-betweenness-sna">details</a></td><td><code>centralization</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-betweenness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -91,7 +96,7 @@ Measure id: `centralization:betweenness`. Original family: Descriptive statistic
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>centralization_betweenness</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/centralization_betweenness.csv">karate</a></td></tr><tr><td><code>centralization_betweenness</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/centralization_betweenness.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -105,9 +110,11 @@ Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of (normalized) closeness with the closeness maximum above.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>centr_clo</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-centralization-closeness-sna">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-closeness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>centr_clo</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-centralization-closeness-sna">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-closeness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -124,7 +131,7 @@ Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>centralization_closeness</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/centralization_closeness.csv">karate</a></td></tr><tr><td><code>centralization_closeness_sna</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/centralization_closeness_sna.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -134,9 +141,11 @@ Measure id: `centralization:degree`. Original family: Descriptive statistics.
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of degree (in, out or total) with the degree maximum above. Where loops are counted as possible ties the divisor is \(n(n-1)\) for undirected graphs, and a star no longer gives 1 (0.667 on six nodes): another index, stated wherever it is meant.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-centralization-degree-igraph">details</a></td><td><code>centr_degree</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-degree-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-centralization-degree-igraph">details</a></td><td><code>centr_degree</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-degree-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -153,7 +162,7 @@ Measure id: `centralization:degree`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>centralization_degree</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/centralization_degree.csv">karate</a></td></tr><tr><td><code>centralization_degree_in</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/complete5_dir/centralization_degree_in.csv">complete5_dir</a></td></tr><tr><td><code>centralization_degree_sna</code></td><td>sna</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_topography.R">r_topography.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sna/karate/centralization_degree_sna.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -165,9 +174,11 @@ Measure id: `centralization_eigenvector`. Original family: Descriptive statistic
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of eigenvector centrality with the eigenvector maximum above; the leading eigenvector must be unique.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (several valid answers): The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts. <a href="#why-centralization_eigenvector-igraph">details</a></td><td><code>centr_eigen</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization_eigenvector-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several valid answers): The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts. <a href="#why-centralization_eigenvector-igraph">details</a></td><td><code>centr_eigen</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization_eigenvector-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -184,7 +195,7 @@ Measure id: `centralization_eigenvector`. Original family: Descriptive statistic
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>centralization_eigenvector</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_roles.R">r_roles.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/centralization_eigenvector.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -192,11 +203,11 @@ Measure id: `centralization_eigenvector`. Original family: Descriptive statistic
 
 Measure id: `centralization_tmax`. Original family: Centrality.
 
-**Definition.** Theoretical maximum of centralization.
+<p><strong>Definition.</strong> The theoretical maximum \(T_{\max}\) alone, for a given measure and \(n\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-centralization_tmax-igraph">details</a></td><td><code>centr_betw_tmax; centr_clo_tmax; centr_degree_tmax; centr_eigen_tmax</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-centralization_tmax-igraph">details</a></td><td><code>centr_betw_tmax; centr_clo_tmax; centr_degree_tmax; centr_eigen_tmax</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

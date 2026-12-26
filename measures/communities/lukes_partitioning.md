@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Lukes tree partitioning. Entries grouped here: Lukes.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lukes tree partitioning (Lukes 1974)</strong> <span class="applies">applies to: tree</span></p><div class="formula">\[\max_{\mathcal P}\sum_{e\text{ inside a cluster}}c_e\quad\text{s.t. }\sum_{v\in P}w_v\le M\ \ \forall P\in\mathcal P\]</div><p class="formula-where">Partition a tree into connected clusters of weight at most \(M\) so that the total weight of the edges kept inside clusters is maximal; solved exactly by dynamic programming on the tree. Defined for trees; the optimum value is unique, the partition need not be.</p></div>
 
@@ -34,15 +34,19 @@ Lukes tree partitioning. Entries grouped here: Lukes.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lukes1974efficient](../../references.html#lukes1974efficient) Lukes, J.A. (1974) Efficient Algorithm for the Partitioning of Trees. *IBM Journal of Research and Development*, 18(3), 217–224. doi:10.1147/rd.183.0217
+
 ## Lukes {#cnx_lukes}
 
 Measure id: `cnx_lukes`. Original family: Communities.
 
-**Definition.** Lukes.
+<p><strong>Definition.</strong> The partition (edges inside clusters and whether every cluster respects the size limit) of a tree with at most \(M\) nodes per cluster, unit node weights.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>lukes_partitioning</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>lukes_partitioning</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

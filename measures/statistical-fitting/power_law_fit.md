@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Power-law fit of a degree distribution. Entries grouped here: Power-law fit of a degree distribution.
+
 
 *Definition partly written:* The maximum likelihood exponent and the minimum-\\(x\\) rule of Clauset et al. are written; the tool options (implementation of the discrete case, whether the Kolmogorov-Smirnov scan is used) were not recorded.
 
@@ -40,15 +40,19 @@ Power-law fit of a degree distribution. Entries grouped here: Power-law fit of a
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [clauset2009powerlaw](../../references.html#clauset2009powerlaw) Clauset, A.; Shalizi, C.R.; Newman, M.E.J. (2009) Power-Law Distributions in Empirical Data. *SIAM Review*, 51(4), 661–703. doi:10.1137/070710111
+
 ## Power-law fit of a degree distribution {#power_law_fit}
 
 Measure id: `power_law_fit`. Original family: Statistical fitting.
 
-**Definition.** Power-law fit of a degree distribution.
+<p><strong>Definition.</strong> Exponent and cutoff of a power law fitted to the degree distribution by the formulas above (continuous or discrete).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-power_law_fit-igraph">details</a></td><td><code>fit_power_law</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: power_law_fit's cut-off search does not return the cut-off of smallest distance (F108). <a href="#why-power_law_fit-pyigraph">details</a></td><td><code>power_law_fit</code></td><td>API listing</td></tr><tr><td><a href="../../tools/powerlaw.html">powerlaw</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: The Kolmogorov-Smirnov distance D leaves out the gap at the data points, so D can be too small and the chosen cut-off another one (F371). <a href="#why-power_law_fit-powerlaw">details</a></td><td><code>powerlaw.Fit</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-power_law_fit-igraph">details</a></td><td><code>fit_power_law</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td></td><td>Wrong on some inputs: power_law_fit's cut-off search does not return the cut-off of smallest distance (F108). <a href="#why-power_law_fit-pyigraph">details</a></td><td><code>power_law_fit</code></td><td>API listing</td></tr><tr><td><a href="../../tools/powerlaw.html">powerlaw</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td></td><td>Wrong on some inputs: The Kolmogorov-Smirnov distance D leaves out the gap at the data points, so D can be too small and the chosen cut-off another one (F371). <a href="#why-power_law_fit-powerlaw">details</a></td><td><code>powerlaw.Fit</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

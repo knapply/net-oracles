@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Semi-local centrality. Entries grouped here: Semilocal.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Semi-local centrality (Chen et al. 2012)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[Q(u)=\sum_{w\in\Gamma(u)}N(w),\qquad C_{\mathrm{SL}}(v)=\sum_{u\in\Gamma(v)}Q(u)\]</div><p class="formula-where">Sum over neighbours \(u\) of \(v\) of the neighbourhood sizes of the neighbours of \(u\); for directed graphs \(N(w)\) counts upstream nodes.</p></div>
 
@@ -34,15 +34,19 @@ Semi-local centrality. Entries grouped here: Semilocal.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chen2012identifying](../../references.html#chen2012identifying) Chen, D.; Lü, L.; Shang, M.S.; Zhang, Y.C.; Zhou, T. (2012) Identifying Influential Nodes in Complex Networks. *Physica A: Statistical Mechanics and its Applications*, 391(4), 1777–1787. doi:10.1016/j.physa.2011.09.017
+
 ## Semilocal {#cat_semilocal}
 
 Measure id: `cat_semilocal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Semilocal.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_semilocal-centiserve">details</a></td><td><code>semilocal</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_semilocal-centiserve">details</a></td><td><code>semilocal</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

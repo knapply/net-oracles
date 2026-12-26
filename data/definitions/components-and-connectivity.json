@@ -1840,7 +1840,7 @@
   },
   "k_components": {
    "status": "partial",
-   "note": "The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; neither original paper is in the bibliography, so the formula cites only Whitney 1932 for node connectivity.",
+   "note": "The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; the original papers were not read.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -1949,7 +1949,9 @@
     }
    ],
    "references": [
-    "whitney1932congruent"
+    "whitney1932congruent",
+    "moody2003structural",
+    "white2001cohesiveness"
    ]
   },
   "k_edge_components": {
@@ -3812,8 +3814,61 @@
    ]
   },
   "kl_connected_subgraph": {
-   "status": "name_only",
-   "note": "Documented only (NetworkX kl-connected subgraph), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "k",
+     "meaning": "largest length of a path that counts"
+    },
+    {
+     "symbol": "l",
+     "meaning": "number of paths asked for"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Locally (k, l)-connected graph",
+     "latex": "\\forall\\,uv\\in E:\\ \\text{there are } l \\text{ edge-disjoint paths of length at most } k \\text{ from } u \\text{ to } v",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "The edge itself is one of the paths (Chung and Lu 2004)."
+    },
+    {
+     "name": "Maximum locally (k, l)-connected subgraph",
+     "latex": "H^{*}=\\bigcup\\{H\\subseteq G:\\ H\\text{ is locally }(k,l)\\text{-connected}\\}",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "The union of two such subgraphs is again one, so the largest exists and is unique. It is found by taking away edges that fail until none does."
+    }
+   ],
+   "variants": {
+    "st_kl": "The edges of \\(H^{*}\\), for \\(k=2\\) and \\(l=2,3\\)."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "No edge to keep: the empty subgraph."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "With \\(k=2\\) every edge of a complete graph has \\(n-2\\) paths of length 2 and itself, so all edges stay when \\(n\\ge l+1\\)."
+    },
+    {
+     "case": "bipartite",
+     "definition_gives": "With \\(k=2\\) no edge has a path of length 2 beside it, so nothing stays when \\(l\\ge2\\)."
+    },
+    {
+     "case": "parameter_domain",
+     "definition_gives": "With \\(l=1\\) every edge stays."
+    }
+   ],
+   "references": [
+    "chung2004small"
+   ]
   }
  }
 }

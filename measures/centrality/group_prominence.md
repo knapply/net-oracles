@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Group centrality. Concept id: `grou
 
 ## Definition {#concept-definition}
 
-Prominent group. Entries grouped here: Prominent group.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Prominent group</strong> <span class="applies">applies to: group</span></p><div class="formula">\[S^*=\arg\max_{|S|=k}C_B(S)\]</div><p class="formula-where">The group of \(k\) nodes with the largest group betweenness. Exact search checks all \(\binom nk\) groups; greedy search adds the node with the largest gain one at a time and is not guaranteed to find the maximum.</p></div>
 
@@ -34,6 +34,11 @@ Prominent group. Entries grouped here: Prominent group.
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: differs. the reference searches the value without endpoints; the direct evaluation of the definition checks it. <em>(conventions.json nxo_prominent / nxo_prominent_group)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX takes the smallest weight of parallel edges; the reference reads the first (the backend leaves multigraphs to NetworkX). <em>(conventions.json nxo_prominent / nxo_prominent_group_options)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [everett1999centrality](../../references.html#everett1999centrality) Everett, M.G.; Borgatti, S.P. (1999) The Centrality of Groups and Classes. *Journal of Mathematical Sociology*, 23(3), 181–201. doi:10.1080/0022250X.1999.9990219
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+
 ## Prominent group {#nxo_prominent}
 
 **Not established for every form.** `nxo_prominent_greedy`: the answer follows NetworkX's own order or tie rule, which the reference restates. `nxo_prominent_group`, `nxo_prominent_group_options`: the answer follows one tool's own search order.
@@ -42,11 +47,11 @@ Prominent group. Entries grouped here: Prominent group.
 
 Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prominent group.
+<p><strong>Definition.</strong> Prominent-group search with exact or greedy strategy and optional options (endpoints, weights).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). <a href="#why-nxo_prominent-networkx">details</a></td><td><code>prominent_group</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition (3 of 5 entries); nothing else (2 of 5 entries)</td><td>Wrong on some inputs: prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). <a href="#why-nxo_prominent-networkx">details</a></td><td><code>prominent_group</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

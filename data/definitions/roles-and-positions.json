@@ -190,8 +190,81 @@
    ]
   },
   "blockmodel_search": {
-   "status": "name_only",
-   "note": "Documented only (blockmodeling, UCINET), never run. Direct blockmodel search minimizes an inconsistency criterion over partitions for ideal block types (Doreian, Batagelj and Ferligoj 2005; Ziberna 2007); the criterion functions of the individual block types are not recorded in the sources checked."
+   "status": "partial",
+   "note": "The criterion and the search are written for the binary approach with the block types used here. The other approaches (valued, sum of squares) and block types are not.",
+   "notation": [
+    {
+     "symbol": "\\mathcal P",
+     "meaning": "a partition of the nodes into \\(k\\) groups, none of them empty"
+    },
+    {
+     "symbol": "R,S",
+     "meaning": "two groups, with \\(r\\) and \\(s\\) nodes; the block \\((R,S)\\) holds the ties from \\(R\\) to \\(S\\)"
+    },
+    {
+     "symbol": "t",
+     "meaning": "number of ties in the block"
+    },
+    {
+     "symbol": "p_r,p_c",
+     "meaning": "number of rows and of columns of the block that hold a tie"
+    },
+    {
+     "symbol": "\\mathcal B",
+     "meaning": "the block types that are allowed"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Criterion of a partition",
+     "latex": "P(\\mathcal P)=\\sum_{R,S}\\ \\min_{B\\in\\mathcal B}\\delta_B(R,S)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Every block takes the allowed type with the fewest inconsistencies (Doreian, Batagelj and Ferligoj 2005)."
+    },
+    {
+     "name": "Inconsistencies of a block",
+     "latex": "\\delta_{\\text{null}}=t,\\quad\\delta_{\\text{complete}}=rs-t,\\quad\\delta_{\\text{regular}}=(s-p_c)\\,r+(r-p_r)\\,p_c",
+     "applies_to": [
+      "any"
+     ],
+     "where": "In a null or complete block on the diagonal the ties of nodes to themselves are counted apart: the smaller of the number that are there and the number that are not."
+    },
+    {
+     "name": "Search",
+     "latex": "\\mathcal P^{*}=\\arg\\min_{\\mathcal P}P(\\mathcal P)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The least value is unique; several partitions may attain it. A search that does not try them all may stop at a larger value."
+    }
+   ],
+   "variants": {
+    "blockmodel_search": "The least criterion found for 2 or 3 groups, with structural (null, complete), regular (null, regular) or generalised block types."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "Every block is null: criterion 0."
+    },
+    {
+     "case": "parameter_domain",
+     "definition_gives": "\\(k\\) must not be larger than \\(n\\)."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "The partition is not unique; the criterion is."
+    },
+    {
+     "case": "weights",
+     "definition_gives": "The binary approach needs a rule for what counts as a tie, and the definition fixes none; the reference value takes an arc of positive weight."
+    }
+   ],
+   "references": [
+    "doreian2005generalized",
+    "ziberna2007generalized"
+   ]
   },
   "blockmodel_description_length": {
    "status": "name_only",
@@ -228,7 +301,7 @@
      "where": "Coreness is chosen to maximize the Pearson correlation between observed ties and the pattern \\(c_ic_j\\) over distinct pairs. The correlation is 0/0 when the ties or the pattern are constant (an empty or complete graph, or constant \\(c\\))."
     },
     {
-     "name": "MINRES coreness (Comrey 1962; Boyd, Fitzgerald and Beck 2010)",
+     "name": "MINRES coreness (Comrey 1962; Boyd et al. 2010)",
      "latex": "c^\\star=\\arg\\min_{c}\\sum_{i<j}\\bigl(a_{ij}-c_ic_j\\bigr)^2",
      "applies_to": [
       "undirected",
@@ -464,7 +537,10 @@
   },
   "equivalence_clustering": {
    "status": "name_only",
-   "note": "Documented only (sna equiv.clust, UCINET Hiclus), never run: the sources give the names of hierarchical clustering procedures on equivalence distances, without the linkage rules and options used; hierarchical clustering itself is due to Johnson 1967, but its parameters here are not recorded."
+   "note": "Documented only (sna equiv.clust, UCINET Hiclus), never run: the sources give the names of hierarchical clustering procedures on equivalence distances, without the linkage rules and options used; hierarchical clustering itself is due to Johnson 1967, but its parameters here are not recorded.",
+   "references": [
+    "johnson1967hierarchical"
+   ]
   },
   "regular_equivalence": {
    "status": "partial",
@@ -490,7 +566,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "An equivalence relation is regular when equivalent nodes have ties to and from equivalent nodes. The relation is not unique: the coarsest (all nodes) is always regular, so a procedure fixes the one it reports (for example the maximal regular relation refining a seed partition, as the CATREGE iteration yields)."
+     "where": "An equivalence relation is regular when equivalent nodes have ties to and from equivalent nodes. The relation is not unique, and a procedure fixes the one it reports, usually the coarsest one that refines a seed partition (as the CATREGE iteration yields). One class of all nodes is regular exactly when the nodes that send a tie are all or none, and the nodes that receive one are all or none: in an undirected network, when no node is isolated or all are. A node without ties is never equivalent to one with ties."
     }
    ],
    "variants": {
@@ -528,11 +604,15 @@
     },
     {
      "case": "complete_graph",
-     "definition_gives": "All nodes equivalent."
+     "definition_gives": "All nodes in one class (the coarsest relation)."
     },
     {
      "case": "star",
-     "definition_gives": "Centre and leaves form two classes."
+     "definition_gives": "Undirected: one class of all nodes is regular, since every node has a tie, and it is the coarsest; centre and leaves in two classes is regular too. With every edge directed away from the centre the two classes are forced: the centre only sends and the leaves only receive."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "Isolates are equivalent to each other and to no node with a tie."
     }
    ],
    "references": [
@@ -663,8 +743,75 @@
    "note": "Documented only (BCT coef_participation and its sparse version), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "css_accuracy": {
-   "status": "name_only",
-   "note": "Documented only (sna and UCINET cognitive social structures accuracy), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "n",
+     "meaning": "number of people, who are both the nodes and the informants"
+    },
+    {
+     "symbol": "R_k(i,j)",
+     "meaning": "1 if informant \\(k\\) reports a tie from \\(i\\) to \\(j\\), else 0, for \\(i\\ne j\\)"
+    },
+    {
+     "symbol": "C(i,j)",
+     "meaning": "the consensus structure the reports are compared with"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Central graph",
+     "latex": "C(i,j)=1\\iff\\sum_{k}R_k(i,j)\\ge n/2",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "A tie that at least half of the informants report."
+    },
+    {
+     "name": "Locally aggregated structures",
+     "latex": "C_\\cap(i,j)=R_i(i,j)\\,R_j(i,j),\\qquad C_\\cup(i,j)=\\max\\{R_i(i,j),R_j(i,j)\\}",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "A tie that both of its own ends report, or one of them at least (Krackhardt 1987)."
+    },
+    {
+     "name": "Accuracy of an informant",
+     "latex": "\\mathrm{agreement}_k=\\frac{|\\{(i,j):R_k(i,j)=C(i,j)\\}|}{n(n-1)}",
+     "applies_to": [
+      "normalized"
+     ],
+     "where": "The share of the ordered pairs of different people on which informant \\(k\\) and the consensus say the same."
+    },
+    {
+     "name": "Hit rate and false alarm rate",
+     "latex": "H_k=\\frac{\\sum_{i\\ne j}R_k(i,j)\\,C(i,j)}{\\sum_{i\\ne j}C(i,j)},\\qquad F_k=\\frac{\\sum_{i\\ne j}R_k(i,j)\\,(1-C(i,j))}{\\sum_{i\\ne j}(1-C(i,j))}",
+     "applies_to": [
+      "normalized"
+     ],
+     "where": "The share of the consensus ties that \\(k\\) reports, and the share of the pairs without a consensus tie for which \\(k\\) reports one."
+    }
+   ],
+   "variants": {
+    "css_accuracy": "The consensus structures by five rules (central graph, the two locally aggregated ones, the sender's report alone, the receiver's report alone), and for each informant the agreement, the hit rate and the false alarm rate."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "No pair of different people: agreement is 0/0, not defined."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "A consensus without ties: the hit rate is 0/0, not defined; the false alarm rate is."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "A consensus with every tie: the false alarm rate is 0/0, not defined."
+    }
+   ],
+   "references": [
+    "krackhardt1987cognitive"
+   ]
   },
   "guttman_kmeans": {
    "status": "name_only",
@@ -1246,59 +1393,71 @@
    ]
   },
   "hierarchy_krackhardt": {
-   "status": "partial",
-   "note": "Two indices share the name. The entry compared here is Burt's; Krackhardt's is given in the form of one tool's documentation, his 1994 chapter was not read.",
+   "status": "complete",
+   "note": "The name is used for two quantities. The measure of this page is Burt's; the hierarchy among Krackhardt's graph-theoretic dimensions is on the page of those.",
    "notation": [
     {
+     "symbol": "i",
+     "meaning": "the node whose surroundings are described"
+    },
+    {
+     "symbol": "N",
+     "meaning": "the number of its contacts \\(j\\)"
+    },
+    {
+     "symbol": "p_{ij}",
+     "meaning": "share of the ties of \\(i\\) that goes to \\(j\\), both directions added"
+    },
+    {
      "symbol": "c_{ij}",
-     "meaning": "Burt's constraint of contact \\(j\\) on \\(i\\), \\((p_{ij}+\\sum_q p_{iq}p_{qj})^2\\)."
-    },
-    {
-     "symbol": "N_i",
-     "meaning": "The number of contacts of \\(i\\)."
-    },
-    {
-     "symbol": "\\bar c_i",
-     "meaning": "The mean of \\(c_{ij}\\) over the contacts of \\(i\\)."
-    },
-    {
-     "symbol": "V_{1},V_{2}",
-     "meaning": "Unordered pairs of nodes of which at least one reaches the other, and of which each reaches the other."
+     "meaning": "the constraint that contact \\(j\\) puts on \\(i\\)"
     }
    ],
    "formulas": [
     {
-     "name": "Hierarchy of constraint, Coleman-Theil index (Burt 1992)",
-     "latex": "H_i=\\frac{\\sum_j \\frac{c_{ij}}{\\bar c_i}\\ln\\frac{c_{ij}}{\\bar c_i}}{N_i\\ln N_i}",
+     "name": "Constraint of one contact (Burt 1992)",
+     "latex": "c_{ij}=\\Bigl(p_{ij}+\\sum_{q\\ne i,j}p_{iq}p_{qj}\\Bigr)^2",
      "applies_to": [
       "any"
      ],
-     "where": "0 when all contacts constrain the node equally, larger the more the constraint sits in one contact. Defined for two contacts or more: with one, the divisor is 0."
+     "where": "The share of \\(i\\)'s ties that leads to \\(j\\), directly or through a shared contact \\(q\\), squared."
     },
     {
-     "name": "Graph hierarchy (Krackhardt 1994)",
-     "latex": "H=1-\\frac{V_2}{V_1}",
+     "name": "Hierarchy",
+     "latex": "H_i=\\frac{\\sum_{j}\\dfrac{c_{ij}}{C/N}\\ln\\dfrac{c_{ij}}{C/N}}{N\\ln N},\\qquad C=\\sum_j c_{ij}",
      "applies_to": [
-      "directed"
+      "normalized"
      ],
-     "where": "The share of connected pairs that are connected one way only; not defined when no node reaches another."
+     "where": "The Coleman-Theil index of disorder of the constraints: 0 when every contact constrains \\(i\\) equally, near 1 when one contact holds nearly all of it. Needs \\(N\\ge2\\)."
     }
    ],
    "variants": {
-    "hierarchy": "Burt's index per node, on the graph without loops."
+    "hierarchy": "\\(H_i\\) for every node, with \\(p_{ij}\\) from the numbers of ties or from their weights."
    },
    "edge_cases": [
     {
      "case": "isolates",
-     "definition_gives": "No contacts: 0/0, not defined."
+     "definition_gives": "No contact: not defined."
+    },
+    {
+     "case": "small_n",
+     "definition_gives": "One contact: \\(N\\ln N=0\\), so 0/0, not defined."
     },
     {
      "case": "star",
-     "definition_gives": "The centre's contacts constrain it equally: 0. A leaf has one contact: not defined."
+     "definition_gives": "The centre has equal constraints from every contact and hierarchy 0; a leaf has one contact, not defined."
+    },
+    {
+     "case": "zero_weights",
+     "definition_gives": "The definition does not say whether a neighbour joined only by ties of weight 0 is a contact; counting it changes \\(N\\)."
     },
     {
      "case": "self_loops",
-     "definition_gives": "A node is no contact of itself: loops are left out."
+     "definition_gives": "A loop is no contact; it is left out."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "\\(p_{ij}\\) adds the two directions, so reversing every arc changes nothing."
     }
    ],
    "references": [

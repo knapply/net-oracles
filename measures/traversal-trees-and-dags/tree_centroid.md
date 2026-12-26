@@ -18,9 +18,9 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Tree centroid. Entries grouped here: Tree centroid.
 
-<div class="formula-block"><p class="formula-name"><strong>Centroid of a tree (Jordan 1869; Smart and Slack 1999)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{centroid}(T)=\arg\min_{v\in V}\mathrm{mc}(v)\]</div><p class="formula-where">The nodes whose removal leaves the smallest largest component; there are one or two, and then they are adjacent; \(\mathrm{mc}(v)\le n/2\) for a centroid.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Centroid of a tree (Jordan 1869; Smart and Slater 1999)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{centroid}(T)=\arg\min_{v\in V}\mathrm{mc}(v)\]</div><p class="formula-where">The nodes whose removal leaves the smallest largest component; there are one or two, and then they are adjacent; \(\mathrm{mc}(v)\le n/2\) for a centroid.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -34,15 +34,20 @@ Tree centroid. Entries grouped here: Tree centroid.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [smart1999center](../../references.html#smart1999center) Smart, C.; Slater, P.J. (1999) Center, Median, and Centroid Subgraphs. *Networks*, 34(4), 303–311. doi:10.1002/(SICI)1097-0037(199912)34:4&lt;303::AID-NET10&gt;3.0.CO;2-#
+- [jordan1869assemblages](../../references.html#jordan1869assemblages) Jordan, C. (1869) Sur les assemblages de lignes. *Journal für die reine und angewandte Mathematik*, 70, 185–190.
+
 ## Tree centroid {#nxs_tree_centroid}
 
 Measure id: `nxs_tree_centroid`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tree centroid.
+<p><strong>Definition.</strong> The centroid node(s), sorted.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>centroid</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>centroid</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

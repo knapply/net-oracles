@@ -24,6 +24,14 @@ The k-truss: the edges in at least k - 2 triangles of the subgraph, and the node
 
 <div class="formula-block"><p class="formula-name"><strong>Truss number of an edge</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\tau(e)=\max\{k:e\in T_k\}\]</div><p class="formula-where">The largest \(k\) whose truss contains the edge; at least 2 for every edge of a simple graph.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+The edges of the triangle lie in one triangle each and form the 3-truss; cd is only in the 2-truss. Some authors number by triangles and call these 1 and 0.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#k_truss">K truss</a></td><td><code>k_truss</code></td><td>1</td><td>The edges (and nodes touched by them) of the \(k\)-truss \(T_k\) for a given \(k\), on the simple undirected graph.</td></tr><tr><td><a href="#truss">Truss</a></td><td><code>truss</code></td><td>1</td><td>The truss number \(\tau(e)\) of every edge of the simple undirected graph.</td></tr></tbody></table></div>
@@ -38,7 +46,8 @@ The k-truss: the edges in at least k - 2 triangles of the subgraph, and the node
 
 ## References {#concept-references}
 
-[batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+- [wang2012truss](../../references.html#wang2012truss) Wang, J.; Cheng, J. (2012) Truss Decomposition in Massive Networks. *Proceedings of the VLDB Endowment*, 5(9), 812–823. doi:10.14778/2311906.2311909
+- [seidman1983network](../../references.html#seidman1983network) Seidman, S.B. (1983) Network Structure and Minimum Degree. *Social Networks*, 5(3), 269–287. doi:10.1016/0378-8733(83)90028-X
 
 ## K truss {#k_truss}
 
@@ -46,9 +55,11 @@ Measure id: `k_truss`. Original family: Cohesion and subgroups.
 
 **Definition.** The k-truss: the edges in at least k - 2 triangles of the subgraph, and the nodes they touch.
 
+<p><strong>What is computed.</strong> The edges (and nodes touched by them) of the \(k\)-truss \(T_k\) for a given \(k\), on the simple undirected graph.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>k_truss</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>k_truss</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -60,7 +71,7 @@ Measure id: `k_truss`. Original family: Cohesion and subgroups.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>k_truss_3_edges</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cores_networkx_oracle.py">cores_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/k_truss_3_edges.csv">karate</a></td></tr><tr><td><code>k_truss_3_nodes</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cores_networkx_oracle.py">cores_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/k_truss_3_nodes.csv">karate</a></td></tr><tr><td><code>k_truss_4_edges</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cores_networkx_oracle.py">cores_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/k_truss_4_edges.csv">karate</a></td></tr><tr><td><code>k_truss_4_nodes</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cores_networkx_oracle.py">cores_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/k_truss_4_nodes.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+**References:** [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -70,9 +81,11 @@ Measure id: `truss`. Original family: Cohesion and subgroups.
 
 **Definition.** Truss number of every edge: the largest k whose k-truss contains it.
 
+<p><strong>What is computed.</strong> The truss number \(\tau(e)\) of every edge of the simple undirected graph.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -84,7 +97,7 @@ Measure id: `truss`. Original family: Cohesion and subgroups.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>truss_numbers</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cores_networkx_oracle.py">cores_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/truss_numbers.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+**References:** [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

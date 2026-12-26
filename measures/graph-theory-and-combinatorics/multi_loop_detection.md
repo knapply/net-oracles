@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Loop and multi-edge detection. Entries grouped here: Loop and multi-edge detection.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Loops and parallel edges</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{has\_loop}\iff\exists e:\ s(e)=t(e);\qquad \mathrm{has\_multi}\iff\exists e\ne f:\ \{s(e),t(e)\}=\{s(f),t(f)\}\]</div><p class="formula-where">For directed edges compare ordered pairs \((s,t)\); for undirected edges compare unordered pairs. A graph with neither is simple.</p></div>
 
@@ -34,15 +34,19 @@ Loop and multi-edge detection. Entries grouped here: Loop and multi-edge detecti
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Loop and multi-edge detection {#multi_loop_detection}
 
 Measure id: `multi_loop_detection`. Original family: Graph theory and combinatorics.
 
-**Definition.** Loop and multi-edge detection.
+<p><strong>Definition.</strong> Detection of loops and of multiple edges.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-multi_loop_detection-igraph">details</a></td><td><code>any_loop; any_multiple; count_loops; count_multiple; is_simple; which_loop; which_multiple; which_mutual</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-multi_loop_detection-igraph">details</a></td><td><code>any_loop; any_multiple; count_loops; count_multiple; is_simple; which_loop; which_multiple; which_mutual</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

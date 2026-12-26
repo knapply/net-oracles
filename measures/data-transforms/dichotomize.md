@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Dichotomize. Entries grouped here: Dichotomise; Dichotomize.
+
 
 *Definition partly written:* The tool entries are documented only; the default cutoff and comparison of each tool are not recorded.
 
@@ -36,15 +36,19 @@ Dichotomize. Entries grouped here: Dichotomise; Dichotomize.
 
 <div class="edge-details"><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+
 ## Dichotomise {#cat_dichotomise}
 
 Measure id: `cat_dichotomise`. Original family: Data transforms.
 
-**Definition.** Dichotomise.
+<p><strong>Definition.</strong> Threshold rule \(b_{uv}=\mathbb 1[x_{uv}\ \mathrm{op}\ c]\) applied entry by entry; the comparison and the cutoff \(c\) are parameters. This is the British spelling of the procedure in a documented tool.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dichotomise-tnet">details</a></td><td><code>dichotomise_tm; dichotomise_w</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_dichotomise-tnet">details</a></td><td><code>dichotomise_tm; dichotomise_w</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,11 +60,11 @@ Measure id: `cat_dichotomise`. Original family: Data transforms.
 
 Measure id: `cat_dichotomize`. Original family: Data transforms.
 
-**Definition.** Dichotomize.
+<p><strong>Definition.</strong> Threshold rule \(b_{uv}=\mathbb 1[x_{uv}\ \mathrm{op}\ c]\) applied entry by entry; the comparison and the cutoff \(c\) are parameters. This is the American spelling of the procedure in a documented tool.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_dichotomize-ucinet">details</a></td><td><code>Dichotomize</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_dichotomize-ucinet">details</a></td><td><code>Dichotomize</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

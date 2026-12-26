@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Planarity. Conc
 
 ## Definition {#concept-definition}
 
-Planar embedding. Entries grouped here: Embedding; Embedding euler.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Euler's formula for planar embeddings (Euler 1741)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[n-m+F=1+c\]</div><p class="formula-where">For a planar embedding of a graph with \(c\) components, counting the outer face. An embedding is described by the clockwise order of the neighbours of each node (a rotation system); the left-right test (de Fraysseix and Rosenstiehl 1982; Brandes 2009) constructs one.</p></div>
 
@@ -34,17 +34,23 @@ Planar embedding. Entries grouped here: Embedding; Embedding euler.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [euler1741solutio](../../references.html#euler1741solutio) Euler, L. (1741) Solutio Problematis ad Geometriam Situs Pertinentis. *Commentarii Academiae Scientiarum Petropolitanae*, 8, 128–140.
+- [defraysseix1982depth](../../references.html#defraysseix1982depth) de Fraysseix, H.; Rosenstiehl, P. (1982) A Depth-First-Search Characterization of Planarity. *Graph Theory*, 13, 75–80. doi:10.1016/S0304-0208(08)73550-3
+- [brandes2009left](../../references.html#brandes2009left) Brandes, U. (2009) The Left-Right Planarity Test.
+
 ## Embedding {#st_embedding}
 
 **One source on some networks:** `st_embedding` on 3 of 31.
 
 Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
-**Definition.** Embedding.
+<p><strong>Definition.</strong> The embedding as the clockwise neighbours of every node (not unique; none if the graph is not planar).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-st_embedding-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-st_embedding-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -66,11 +72,11 @@ Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_embedding_euler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Embedding euler.
+<p><strong>Definition.</strong> The check \(n-m+F=1+c\) on the faces of the embedding found; yes for planar graphs.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

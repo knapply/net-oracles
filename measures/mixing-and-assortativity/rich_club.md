@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Rich club. Concept id
 
 ## Definition {#concept-definition}
 
-Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.
+How densely the nodes of degree above k are tied to each other, for every k; often divided by the same figure in random networks with the same degrees.
 
 *Definition partly written:* The two weighted variants are documented only (tnet), with no formula in the sources checked.
 
@@ -40,7 +40,9 @@ Rich-club coefficient of an undirected network for every degree, optionally norm
 
 ## References {#concept-references}
 
-[colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+- [zhou2004rich](../../references.html#zhou2004rich) Zhou, S.; Mondragón, R.J. (2004) The Rich-Club Phenomenon in the Internet Topology. *IEEE Communications Letters*, 8(3), 180–182. doi:10.1109/LCOMM.2004.823426
+- [colizza2006detecting](../../references.html#colizza2006detecting) Colizza, V.; Flammini, A.; Serrano, M.Á.; Vespignani, A. (2006) Detecting Rich-Club Ordering in Complex Networks. *Nature Physics*, 2(2), 110–115. doi:10.1038/nphys209
+- [maslov2002specificity](../../references.html#maslov2002specificity) Maslov, S.; Sneppen, K. (2002) Specificity and Stability in Topology of Protein Networks. *Science*, 296(5569), 910–913. doi:10.1126/science.1065103
 
 ## Rich club {#rich_club}
 
@@ -50,9 +52,11 @@ Measure id: `rich_club`. Original family: Generators and rewiring.
 
 **Definition.** Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.
 
+<p><strong>What is computed.</strong> The coefficient \(\phi(k)\) for every degree \(k\), optionally normalized to \(\rho(k)\) by averaging randomizations (the normalized form is stochastic).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>rich_club_coefficient</code></td><td></td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-rich_club-bct">details</a></td><td><code>rich_club_bd; rich_club_bu; rich_club_wd; rich_club_wu</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (1 of 2 entries); other tools only (1 of 2 entries)</td><td></td><td><code>rich_club_coefficient</code></td><td></td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-rich_club-bct">details</a></td><td><code>rich_club_bd; rich_club_bu; rich_club_wd; rich_club_wu</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,7 +72,7 @@ Measure id: `rich_club`. Original family: Generators and rewiring.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>rich_club</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/rewiring_networkx_oracle.py">rewiring_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/rich_club.csv">karate</a></td></tr><tr><td><code>rich_club_normalized</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/rewiring_networkx_oracle.py">rewiring_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/rich_club_normalized.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [maslov2002specificity](../../references.html#maslov2002specificity), [zhou2004rich](../../references.html#zhou2004rich)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex)
 
@@ -76,11 +80,13 @@ Measure id: `rich_club`. Original family: Generators and rewiring.
 
 Measure id: `cat_richclub_weighted`. Original family: Graph theory and combinatorics.
 
-**Definition.** Weighted richclub.
+<p><strong>Definition.</strong> Weighted rich-club coefficient as documented for tnet (not run); the weighted definition is not recorded in the sources.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_richclub_weighted-tnet">details</a></td><td><code>weighted_richclub_tm; weighted_richclub_w</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_richclub_weighted-tnet">details</a></td><td><code>weighted_richclub_tm; weighted_richclub_w</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -92,11 +98,13 @@ Measure id: `cat_richclub_weighted`. Original family: Graph theory and combinato
 
 Measure id: `cat_local_richclub_weighted`. Original family: Graph theory and combinatorics.
 
-**Definition.** Weighted richclub local.
+<p><strong>Definition.</strong> Weighted local rich-club coefficient as documented for the R package tnet (not run); its definition is not recorded in the sources.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_local_richclub_weighted-tnet">details</a></td><td><code>weighted_richclub_local_w</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_local_richclub_weighted-tnet">details</a></td><td><code>weighted_richclub_local_w</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -24,7 +24,7 @@ A smallest set of edges whose removal disconnects the network.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cut">Edge cut</a></td><td><code>edge_cut</code></td><td>3</td><td>A minimum edge cut of the whole graph: its size is \(\lambda(G)\), the particular set is one of the minimum cuts.</td></tr><tr><td><a href="#st_edge_cut">St edge cut</a></td><td><code>st_edge_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cut">Edge cut</a></td><td><code>edge_cut</code></td><td>3</td><td>A minimum edge cut of the whole graph: its size is \(\lambda(G)\), the particular set is one of the minimum cuts.</td></tr><tr><td><a href="#st_edge_cut">Minimum edge cut between two nodes</a></td><td><code>st_edge_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -36,7 +36,10 @@ A smallest set of edges whose removal disconnects the network.
 
 ## References {#concept-references}
 
-[esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [hagberg2008exploring](../../references.html#hagberg2008exploring), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+- [menger1927allgemeinen](../../references.html#menger1927allgemeinen) Menger, K. (1927) Zur allgemeinen Kurventheorie. *Fundamenta Mathematicae*, 10, 96–115. doi:10.4064/fm-10-1-96-115
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
+- [even1975network](../../references.html#even1975network) Even, S.; Tarjan, R.E. (1975) Network Flow and Testing Graph Connectivity. *SIAM Journal on Computing*, 4(4), 507–518. doi:10.1137/0204043
+- [esfahanian1984computing](../../references.html#esfahanian1984computing) Esfahanian, A.H.; Hakimi, S.L. (1984) On Computing the Connectivities of Graphs and Digraphs. *Networks*, 14(2), 355–366. doi:10.1002/net.3230140211
 
 ## Edge cut {#edge_cut}
 
@@ -44,9 +47,11 @@ Measure id: `edge_cut`. Original family: Components and connectivity.
 
 **Definition.** A smallest set of edges whose removal disconnects the network.
 
+<p><strong>What is computed.</strong> A minimum edge cut of the whole graph: its size is \(\lambda(G)\), the particular set is one of the minimum cuts.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-edge_cut-networkit">details</a></td><td><code>EdgeCut</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-edge_cut-networkit">details</a></td><td><code>EdgeCut</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -62,19 +67,19 @@ Measure id: `edge_cut`. Original family: Components and connectivity.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>conn_edge_cut</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/connectivity_networkx_oracle.py">connectivity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/conn_edge_cut.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [hagberg2008exploring](../../references.html#hagberg2008exploring), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [menger1927allgemeinen](../../references.html#menger1927allgemeinen)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit)
 
-## St edge cut {#st_edge_cut}
+## Minimum edge cut between two nodes {#st_edge_cut}
 
 Measure id: `st_edge_cut`. Original family: Components and connectivity.
 
-**Definition.** St edge cut.
+<p><strong>Definition.</strong> A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

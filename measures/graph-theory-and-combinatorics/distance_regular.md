@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Distance-regular test. Entries grouped here: Is distance regular.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Distance-regular graph (Brouwer, Cohen and Neumaier 1989)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{distance-regular}\iff\forall i,\ \forall u,v\ \text{with}\ d(u,v)=i:\ |N(v)\cap D_{i-1}(u)|=c_i,\ |N(v)\cap D_{i+1}(u)|=b_i\]</div><p class="formula-where">Connected graph whose intersection numbers depend only on the distance between the pair.</p></div>
 
@@ -34,15 +34,19 @@ Distance-regular test. Entries grouped here: Is distance regular.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [brouwer1989distance](../../references.html#brouwer1989distance) Brouwer, A.E.; Cohen, A.M.; Neumaier, A. (1989) Distance-Regular Graphs. doi:10.1007/978-3-642-74341-2
+
 ## Is distance regular {#cat_distance_is_regular}
 
 Measure id: `cat_distance_is_regular`. Original family: Paths and distances.
 
-**Definition.** Is distance regular.
+<p><strong>Definition.</strong> The yes/no test; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_distance_is_regular-networkx">details</a></td><td><code>is_distance_regular</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_distance_is_regular-networkx">details</a></td><td><code>is_distance_regular</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

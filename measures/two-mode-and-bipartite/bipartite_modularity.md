@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Bipartite modularity. Entries grouped here: Bipartite modularity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bipartite modularity (Barber 2007)</strong> <span class="applies">applies to: bipartite, two_mode</span></p><div class="formula">\[Q_B=\frac1m\sum_{u\in U}\sum_{v\in V}\Bigl(B_{uv}-\frac{k_u k_v}{m}\Bigr)\,\delta(g_u,h_v)\]</div><p class="formula-where">Observed minus expected edges inside communities, where the expected number of edges between \(u\) and \(v\) is \(k_uk_v/m\) under the bipartite null model that keeps degrees. Defined for \(m&gt;0\); communities contain nodes of both classes and a node class is fixed by the input.</p></div>
 
@@ -34,15 +34,19 @@ Bipartite modularity. Entries grouped here: Bipartite modularity.
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [barber2007modularity](../../references.html#barber2007modularity) Barber, M.J. (2007) Modularity and Community Detection in Bipartite Networks. *Physical Review E*, 76(6), 066102. doi:10.1103/PhysRevE.76.066102
+
 ## Bipartite modularity {#bipartite_modularity}
 
 Measure id: `bipartite_modularity`. Original family: Two-mode and bipartite.
 
-**Definition.** Bipartite modularity.
+<p><strong>Definition.</strong> The single formula above, evaluated for a given assignment of nodes to communities; nothing is optimized.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

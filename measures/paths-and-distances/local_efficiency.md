@@ -22,6 +22,14 @@ Mean over the nodes of the global efficiency of the subgraph induced by each nod
 
 <div class="formula-block"><p class="formula-name"><strong>Local efficiency (Latora and Marchiori 2001)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[E_{\mathrm{loc}}(G)=\frac1n\sum_{v\in V}E_{\mathrm{glob}}\bigl(G[N(v)]\bigr)\]</div><p class="formula-where">Mean over nodes of the global efficiency of the subgraph induced by each node's neighbours, with \(v\) itself removed. A neighbourhood of fewer than two nodes has \(n(n-1)=0\) pairs, taken as 0.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+The neighbors of a (b and c) are tied: 1. The same holds for b. Of the 3 pairs of neighbors of c one is tied: 1/3 (0.3333). d has one neighbor: 0. The mean is 7/12 (0.5833).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dm_local_efficiency">Local efficiency</a></td><td><code>dm_local_efficiency</code></td><td>2</td><td>The mean over nodes of the global efficiency of each neighbourhood subgraph; a self-loop can make a node one of its own neighbours (a convention that departs from the definition, which excludes it). A node with fewer than two neighbours counts 0: the efficiency of one node or none is 0/0, and 0 is the convention NetworkX, the Brain Connectivity Toolbox and graph-tool share and igraph's documentation states.</td></tr></tbody></table></div>
@@ -36,7 +44,7 @@ Mean over the nodes of the global efficiency of the subgraph induced by each nod
 
 ## References {#concept-references}
 
-[gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+- [latora2001efficient](../../references.html#latora2001efficient) Latora, V.; Marchiori, M. (2001) Efficient Behavior of Small-World Networks. *Physical Review Letters*, 87(19), 198701. doi:10.1103/PhysRevLett.87.198701
 
 ## Local efficiency {#dm_local_efficiency}
 
@@ -44,9 +52,11 @@ Measure id: `dm_local_efficiency`. Original family: Paths and distances.
 
 **Definition.** Mean over the nodes of the global efficiency of the subgraph induced by each node's neighbors.
 
+<p><strong>What is computed.</strong> The mean over nodes of the global efficiency of each neighbourhood subgraph; a self-loop can make a node one of its own neighbours (a convention that departs from the definition, which excludes it). A node with fewer than two neighbours counts 0: the efficiency of one node or none is 0/0, and 0 is the convention NetworkX, the Brain Connectivity Toolbox and graph-tool share and igraph's documentation states.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (parallel edges and self-loops): BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. <a href="#why-dm_local_efficiency-bct">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/bctpy.html">bctpy</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (self-loops): A self-loop makes a node its own neighbour in the reference value, as in NetworkX; BCT's matrix has no diagonal, so loops do not count. <a href="#why-dm_local_efficiency-bctpy">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges and self-loops): BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. <a href="#why-dm_local_efficiency-bct">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/bctpy.html">bctpy</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops): A self-loop makes a node its own neighbour in the reference value, as in NetworkX; BCT's matrix has no diagonal, so loops do not count. <a href="#why-dm_local_efficiency-bctpy">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -63,7 +73,7 @@ Measure id: `dm_local_efficiency`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>dm_local_efficiency</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/distance_measures_networkx_oracle.py">distance_measures_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/dm_local_efficiency.csv">karate</a></td></tr><tr><td><code>dm_local_efficiency</code></td><td>BCT (Octave)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bct_oracle.py">bct_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/bct/karate/dm_local_efficiency.csv">karate</a></td></tr><tr><td><code>dm_local_efficiency</code></td><td>bctpy</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bctpy_oracle.py">bctpy_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/bctpy/karate/dm_local_efficiency.csv">karate</a></td></tr><tr><td><code>dm_local_efficiency_definition</code></td><td>bctpy</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bctpy_oracle.py">bctpy_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/bctpy/karate/dm_local_efficiency_definition.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+**References:** [latora2001efficient](../../references.html#latora2001efficient)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex)
 {% endraw %}

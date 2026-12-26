@@ -18,9 +18,9 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-Maximal extendability. Entries grouped here: Maximal extendability.
 
-*Definition partly written:* Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) is not among the checked bibliography.
+
+*Definition partly written:* Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) was not read.
 
 <div class="formula-block"><p class="formula-name"><strong>\(k\)-extendable graph</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[G\ \text{is }k\text{-extendable}\iff\text{every matching of }k\text{ edges is contained in a perfect matching}\]</div><p class="formula-where">The extendability is the largest such \(k\). It needs a perfect matching (so \(n\) even) and a connected graph; with \(k=0\) the condition is just a perfect matching.</p></div>
 
@@ -36,17 +36,21 @@ Maximal extendability. Entries grouped here: Maximal extendability.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [plummer1980extendable](../../references.html#plummer1980extendable) Plummer, M.D. (1980) On n-Extendable Graphs. *Discrete Mathematics*, 31(2), 201–210. doi:10.1016/0012-365X(80)90037-0
+
 ## Maximal extendability {#maximal_extendability}
 
 **One source on some networks:** `maximal_extendability` on 1 of 7.
 
 Measure id: `maximal_extendability`. Original family: Two-mode and bipartite.
 
-**Definition.** Maximal extendability.
+<p><strong>Definition.</strong> The largest \(k\) for which the graph is \(k\)-extendable.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>maximal_extendability</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>maximal_extendability</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

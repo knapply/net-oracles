@@ -20,7 +20,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Bridging coefficient. Entries grouped here: Bridging coefficient.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bridging coefficient (Hwang et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[BC(v)=\frac{1/k(v)}{\sum_{u\in N(v)}1/k(u)}\]</div><p class="formula-where">Reciprocal of the degree of \(v\) relative to the reciprocal degrees of its neighbours; large when \(v\) has low degree among high-degree neighbours.</p></div>
 
@@ -36,17 +36,21 @@ Bridging coefficient. Entries grouped here: Bridging coefficient.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hwang2008bridging](../../references.html#hwang2008bridging) Hwang, W.; Kim, T.; Ramanathan, M.; Zhang, A. (2008) Bridging centrality: Graph mining from element level to group level. *Proceedings of the 14th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 336–344. doi:10.1145/1401890.1401934
+
 ## Bridging coefficient {#bridging_coefficient}
 
 **Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`bridging_coefficient`).
 
 Measure id: `bridging_coefficient`. Original family: Roles and positions.
 
-**Definition.** Bridging coefficient.
+<p><strong>Definition.</strong> The formula above (documented in the tool; not run).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-bridging_coefficient-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-bridging_coefficient-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-bridging_coefficient-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-bridging_coefficient-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

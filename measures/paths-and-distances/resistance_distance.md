@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Resistance and spectral di
 
 ## Definition {#concept-definition}
 
-Resistance distance between every pair of nodes, infinite across components (Klein and Randic 1993).
+Electrical resistance between two nodes when every edge is a resistor of one ohm (Klein and Randic 1993).
 
 *Definition partly written:* resistance\_based (NetworKit's resistance-based and spectral edge and vertex scores) is documented only and was never run; its definition is not recorded in the sources.
 
@@ -40,7 +40,8 @@ Resistance distance between every pair of nodes, infinite across components (Kle
 
 ## References {#concept-references}
 
-[brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+- [klein1993resistance](../../references.html#klein1993resistance) Klein, D.J.; Randić, M. (1993) Resistance Distance. *Journal of Mathematical Chemistry*, 12(1), 81–95. doi:10.1007/BF01164627
+- [ellens2011effective](../../references.html#ellens2011effective) Ellens, W.; Spieksma, F.M.; Van Mieghem, P.; Jamakovic, A.; Kooij, R.E. (2011) Effective Graph Resistance. *Linear Algebra and its Applications*, 435(10), 2491–2506. doi:10.1016/j.laa.2011.02.024
 
 ## Effective resistance {#cx_effective_resistance}
 
@@ -48,9 +49,11 @@ Measure id: `cx_effective_resistance`. Original family: Descriptive statistics.
 
 **Definition.** Effective graph resistance (Kirchhoff index): the sum of resistance distances over all node pairs (Ellens et al. 2011).
 
+<p><strong>What is computed.</strong> The Kirchhoff index \(R_G=\sum_{i&lt;j}\Omega_{ij}\).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>effective_graph_resistance</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>effective_graph_resistance</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -66,7 +69,7 @@ Measure id: `cx_effective_resistance`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f191">F191</a></td><td>NetworkX</td><td>limitation</td><td>Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude</td></tr></tbody></table></div>
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [ellens2011effective](../../references.html#ellens2011effective), [klein1993resistance](../../references.html#klein1993resistance)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -78,9 +81,11 @@ Measure id: `cx_resistance`. Original family: Centrality.
 
 **Definition.** Resistance distance between every pair of nodes, infinite across components (Klein and Randic 1993).
 
+<p><strong>What is computed.</strong> The matrix of resistance distances, infinite across components.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative (F102). <a href="#why-cx_resistance-networkx">details</a></td><td><code>resistance_distance</code></td><td></td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative (F102). <a href="#why-cx_resistance-networkx">details</a></td><td><code>resistance_distance</code></td><td></td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -100,7 +105,7 @@ Measure id: `cx_resistance`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f102">F102</a></td><td>NetworkX</td><td>defect</td><td>resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative</td></tr></tbody></table></div>
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [ellens2011effective](../../references.html#ellens2011effective), [klein1993resistance](../../references.html#klein1993resistance)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [schoch2018centrality](../../references.html#schoch2018centrality)
 
@@ -108,11 +113,13 @@ Measure id: `cx_resistance`. Original family: Centrality.
 
 Measure id: `resistance_based`. Original family: Centrality.
 
-**Definition.** Resistance-based and spectral edge/vertex scores.
+<p><strong>Definition.</strong> Documented for NetworKit as resistance-based and spectral edge and vertex scores; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-resistance_based-networkit">details</a></td><td><code>AlgebraicDistance; ApproxElectricalCloseness; ApproxSpanningEdge; CommuteTimeDistance; ForestCentrality; SpanningEdgeCentrality</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-resistance_based-networkit">details</a></td><td><code>AlgebraicDistance; ApproxElectricalCloseness; ApproxSpanningEdge; CommuteTimeDistance; ForestCentrality; SpanningEdgeCentrality</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

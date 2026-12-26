@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `est
 
 ## Definition {#concept-definition}
 
-Estrada index. Entries grouped here: Estrada index.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Estrada index (sum of subgraph centralities; Estrada and Rodriguez-Velazquez 2005)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[EE(G)=\sum_{i=1}^{n}e^{\lambda_i}=\operatorname{tr}\,e^{A}=\sum_{u\in V}\sum_{i=1}^{n}x_i(u)^2e^{\lambda_i}\]</div><p class="formula-where">Weighted count of closed walks of every length (\(\operatorname{tr}\,A^k/k!\) summed over \(k\)); always defined, since the series converges for every finite \(A\). Subgraph centrality of \(u\) is \((e^{A})_{uu}\).</p></div>
 
@@ -34,15 +34,19 @@ Estrada index. Entries grouped here: Estrada index.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [estrada2005subgraph](../../references.html#estrada2005subgraph) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Subgraph Centrality in Complex Networks. *Physical Review E*, 71(5), 056103. doi:10.1103/PhysRevE.71.056103
+
 ## Estrada index {#estrada_index}
 
 Measure id: `estrada_index`. Original family: Matrices and spectra.
 
-**Definition.** Estrada index.
+<p><strong>Definition.</strong> The sum \(\operatorname{tr}\,e^{A}\) of the exponentials of the adjacency eigenvalues; a variant over another matrix (Laplacian) is a different index.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-estrada_index-networkx">details</a></td><td><code>estrada_index</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-estrada_index-networkx">details</a></td><td><code>estrada_index</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

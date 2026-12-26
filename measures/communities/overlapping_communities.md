@@ -12,21 +12,41 @@ nav_exclude: true
 
 Family: [Communities](index.html). Subfamily: Other detection algorithms. Concept id: `overlapping_communities`. 1 measure.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(m\)</td><td>number of edges of the simple undirected graph</td></tr><tr><td>\(k_v\)</td><td>degree of node \(v\)</td></tr><tr><td>\(O_v\)</td><td>number of communities that hold node \(v\), at least 1</td></tr><tr><td>\(\mathcal C\)</td><td>the cover: a list of communities that may share nodes</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
-Overlapping communities. Entries grouped here: Overlapping.
 
-*Definition not yet written.* Checked against NetworkX (overlapping\_modularity of a cover on the simple undirected graph), but the sources record no formula for it; the modularity-density extension of Chen, Kuzmin and Szymanski 2014 is a related but different quantity, so no definition is written.
+
+<div class="formula-block"><p class="formula-name"><strong>Extended modularity (Shen, Cheng, Cai and Hu 2009)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[EQ=\frac{1}{2m}\sum_{C\in\mathcal C}\ \sum_{v,w\in C}\frac{1}{O_vO_w}\Bigl(a_{vw}-\frac{k_vk_w}{2m}\Bigr)\]</div><p class="formula-where">Over ordered pairs \(v,w\) of one community, \(v=w\) included. A node in several communities counts in each with weight \(1/O_v\). For communities that share no node it is the modularity.</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cnx_overlapping">Overlapping</a></td><td><code>cnx_overlapping</code></td><td>1</td><td>The value of a given cover; no communities are searched for.</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/networkx.html">NetworkX</a></th></tr></thead><tbody><tr><td title="The graph has nodes but no edges (m = 0)."><strong>Edgeless graph</strong></td><td class="def">\(m=0\): 0/0, not defined; the reference value is written 0.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="A group, source set, target set or sample that is empty, a single node, or the whole node set."><strong>Degenerate group or subset input</strong></td><td class="def">Every node must be in a community, or \(1/O_v\) is not defined.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="An edge whose source and target are the same node."><strong>Self-loops</strong></td><td class="def">The graph is read as simple: loops are left out.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="Several edges with the same source and target (same endpoints, for undirected edges)."><strong>Parallel edges</strong></td><td class="def">The graph is read as simple: parallel edges count once.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [shen2009detect](../../references.html#shen2009detect) Shen, H.; Cheng, X.; Cai, K.; Hu, M.B. (2009) Detect Overlapping and Hierarchical Community Structure in Networks. *Physica A: Statistical Mechanics and its Applications*, 388(8), 1706–1712. doi:10.1016/j.physa.2008.12.021
 
 ## Overlapping {#cnx_overlapping}
 
 Measure id: `cnx_overlapping`. Original family: Communities.
 
-**Definition.** Overlapping.
+<p><strong>Definition.</strong> The value of a given cover; no communities are searched for.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>overlapping_modularity</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>overlapping_modularity</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

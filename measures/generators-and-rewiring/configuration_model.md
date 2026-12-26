@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Configuration model. Entries grouped here: Configuration model; Degseq.
+
 
 *Definition partly written:* The stub-matching model is written. The options of the tools (rewiring to remove loops, other degseq methods) are named but not recorded, so only the model itself is defined.
 
@@ -36,15 +36,21 @@ Configuration model. Entries grouped here: Configuration model; Degseq.
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bollobas1980probabilistic](../../references.html#bollobas1980probabilistic) Bollobás, B. (1980) A Probabilistic Proof of an Asymptotic Formula for the Number of Labelled Regular Graphs. *European Journal of Combinatorics*, 1(4), 311–316. doi:10.1016/S0195-6698(80)80030-8
+- [molloy1995critical](../../references.html#molloy1995critical) Molloy, M.; Reed, B. (1995) A Critical Point for Random Graphs with a Given Degree Sequence. *Random Structures & Algorithms*, 6(2–3), 161–180. doi:10.1002/rsa.3240060204
+- [newman2001random](../../references.html#newman2001random) Newman, M.E.J.; Strogatz, S.H.; Watts, D.J. (2001) Random Graphs with Arbitrary Degree Distributions and Their Applications. *Physical Review E*, 64(2), 026118. doi:10.1103/PhysRevE.64.026118
+
 ## Configuration model {#gen_configuration}
 
 Measure id: `gen_configuration`. Original family: Generators and rewiring.
 
-**Definition.** Configuration model.
+<p><strong>Definition.</strong> The stub-matching model above, as a multigraph unless the tool states a simple-graph option (not recorded).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_configuration-networkx">details</a></td><td><code>configuration_model; directed_configuration_model; random_degree_sequence_graph</code></td><td>documentation</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_configuration-igraph">details</a></td><td><code>sample_degseq</code></td><td>documentation</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_configuration-pyigraph">details</a></td><td><code>Degree_Sequence</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_configuration-networkx">details</a></td><td><code>configuration_model; directed_configuration_model; random_degree_sequence_graph</code></td><td>documentation</td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_configuration-igraph">details</a></td><td><code>sample_degseq</code></td><td>documentation</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gen_configuration-pyigraph">details</a></td><td><code>Degree_Sequence</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +64,11 @@ Measure id: `gen_configuration`. Original family: Generators and rewiring.
 
 Measure id: `cat_degseq`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degseq.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_degseq-igraph">details</a></td><td><code>degseq</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_degseq-igraph">details</a></td><td><code>degseq</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

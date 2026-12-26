@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Predecessor tree. Entries grouped here: Predecessor tree.
+
 
 *Definition partly written:* Defined from the shortest-path-tree construction; the tool entry is documented only, and which search (BFS or Dijkstra) it records is not stated.
 
@@ -36,15 +36,19 @@ Predecessor tree. Entries grouped here: Predecessor tree.
 
 <div class="edge-details"><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [dijkstra1959note](../../references.html#dijkstra1959note) Dijkstra, E.W. (1959) A Note on Two Problems in Connexion with Graphs. *Numerische Mathematik*, 1(1), 269–271. doi:10.1007/BF01386390
+
 ## Predecessor tree {#cat_predecessor_tree}
 
 Measure id: `cat_predecessor_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Predecessor tree.
+<p><strong>Definition.</strong> The tree of predecessors of a search; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_predecessor_tree-graphtool">details</a></td><td><code>predecessor_tree</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_predecessor_tree-graphtool">details</a></td><td><code>predecessor_tree</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

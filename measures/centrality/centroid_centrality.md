@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `centro
 
 ## Definition {#concept-definition}
 
-Centroid centrality. Entries grouped here: Centroid.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Centroid value (Scardoni et al. 2009)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_{\mathrm{cen}}(v)=\min_{w\ne v}\bigl(\gamma_v(w)-\gamma_w(v)\bigr)\]</div><p class="formula-where">Worst-case advantage of \(v\) over a competitor \(w\) in the number of nodes it is strictly closer to; high values mean \(v\) is closer to many nodes than any rival.</p></div>
 
@@ -34,15 +34,20 @@ Centroid centrality. Entries grouped here: Centroid.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [scardoni2009centiscape](../../references.html#scardoni2009centiscape) Scardoni, G.; Petterlini, M.; Laudanna, C. (2009) Analyzing Biological Network Parameters with CentiScaPe. *Bioinformatics*, 25(21), 2857–2859. doi:10.1093/bioinformatics/btp517
+- [grabler2012centilib](../../references.html#grabler2012centilib) Gräbler, J.; Koschuetzki, D.; Schreiber, F. (2012) CentiLib: Comprehensive Analysis and Exploration of Network Centralities. *Bioinformatics*, 28(8), 1178–1179.
+
 ## Centroid {#cat_centroid}
 
 Measure id: `cat_centroid`. Original family: Graph theory and combinatorics.
 
-**Definition.** Centroid.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_centroid-centiserve">details</a></td><td><code>centroid</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_centroid-centiserve">details</a></td><td><code>centroid</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -28,7 +28,7 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_fit">Sbm fit</a></td><td><code>sbm_fit</code></td><td>1</td><td>Blocks, their number and the description length of the best partition found over several restarts.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_fit">Stochastic block model fit</a></td><td><code>sbm_fit</code></td><td>1</td><td>Blocks, their number and the description length of the best partition found over several restarts.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,7 +38,14 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network with fewer than two nodes or without edges. <em>(conventions.json sbm_fit)</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network with fewer than two nodes or without edges. <em>(conventions.json sbm_fit)</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## Sbm fit {#sbm_fit}
+## References {#concept-references}
+
+- [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric) Peixoto, T.P. (2017) Nonparametric Bayesian inference of the microcanonical stochastic block model. *Physical Review E*, 95(1), 012317. doi:10.1103/PhysRevE.95.012317
+- [peixoto2014efficient](../../references.html#peixoto2014efficient) Peixoto, T.P. (2014) Efficient Monte Carlo and greedy heuristic for the inference of stochastic block models. *Physical Review E*, 89(1), 012804. doi:10.1103/PhysRevE.89.012804
+- [peixoto2020mergesplit](../../references.html#peixoto2020mergesplit) Peixoto, T.P. (2020) Merge-split Markov chain Monte Carlo for community detection. *Physical Review E*, 102(1), 012305. doi:10.1103/PhysRevE.102.012305
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+
+## Stochastic block model fit {#sbm_fit}
 
 **Not established for every form.** `sbm_fit_dc_vs_graphtool`, `sbm_fit_vs_graphtool`: only a limit is compared, not a value. `sbm_fit_check`, `sbm_fit_dc_check`, `sbm_fit_merge_split_check`: the reference is the same on every network, so a match says nothing about the tool.
 
@@ -46,9 +53,11 @@ Measure id: `sbm_fit`. Original family: Statistical fitting.
 
 **Definition.** Stochastic block model fit by minimum description length: agglomerative start, annealed and Markov chain refinement, best of several restarts; returns the blocks, their number and the description length with its parts.
 
+<p><strong>What is computed.</strong> Blocks, their number and the description length of the best partition found over several restarts.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

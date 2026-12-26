@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Distance-regular intersection array. Entries grouped here: Intersection.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Intersection array (Brouwer, Cohen and Neumaier 1989)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{b_0,\dots,b_{d-1};\ c_1,\dots,c_d\},\quad b_i=|N(v)\cap D_{i+1}(u)|,\ c_i=|N(v)\cap D_{i-1}(u)|\ \ (v\in D_i(u))\]</div><p class="formula-where">Defined when \(G\) is distance-regular: for every pair \(u,v\) at distance \(i\) the numbers \(b_i,c_i\) are the same. Otherwise the array is not defined.</p></div>
 
@@ -34,15 +34,19 @@ Distance-regular intersection array. Entries grouped here: Intersection.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [brouwer1989distance](../../references.html#brouwer1989distance) Brouwer, A.E.; Cohen, A.M.; Neumaier, A. (1989) Distance-Regular Graphs. doi:10.1007/978-3-642-74341-2
+
 ## Intersection {#st_intersection}
 
 Measure id: `st_intersection`. Original family: Graph theory and combinatorics.
 
-**Definition.** Intersection.
+<p><strong>Definition.</strong> The array of a distance-regular graph; a graph that is not distance-regular has none.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: is_distance_regular is False and intersection_array raises for every cycle of 26 or more nodes (F132). <a href="#why-st_intersection-networkx">details</a></td><td><code>intersection_array</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: is_distance_regular is False and intersection_array raises for every cycle of 26 or more nodes (F132). <a href="#why-st_intersection-networkx">details</a></td><td><code>intersection_array</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

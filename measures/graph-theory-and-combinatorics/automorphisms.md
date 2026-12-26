@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Automorphism group, count and canonical form. Entries grouped here: Automorphism group, count and canonical form.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Automorphism group (McKay and Piperno 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{Aut}(G)=\{\pi\in\mathrm{Sym}(V):\ uv\in E\iff\pi(u)\pi(v)\in E\}\]</div><p class="formula-where">Permutations of the nodes that preserve adjacency (and direction, multiplicity, loops, colours). \(|\mathrm{Aut}(G)|\) is the group order; the orbits are the classes of structurally equivalent nodes.</p></div>
 
@@ -36,15 +36,19 @@ Automorphism group, count and canonical form. Entries grouped here: Automorphism
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [mckay2014practical](../../references.html#mckay2014practical) McKay, B.D.; Piperno, A. (2014) Practical graph isomorphism, II. *Journal of Symbolic Computation*, 60, 94–112. doi:10.1016/j.jsc.2013.09.003
+
 ## Automorphism group, count and canonical form {#automorphisms}
 
 Measure id: `automorphisms`. Original family: Graph theory and combinatorics.
 
-**Definition.** Automorphism group, count and canonical form.
+<p><strong>Definition.</strong> The generators of the group, its order, its orbits and a canonical form.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-automorphisms-igraph">details</a></td><td><code>automorphism_group; automorphisms; canonical_permutation; count_automorphisms</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-automorphisms-pyigraph">details</a></td><td><code>automorphism_group; canonical_permutation; count_automorphisms</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-automorphisms-igraph">details</a></td><td><code>automorphism_group; automorphisms; canonical_permutation; count_automorphisms</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-automorphisms-pyigraph">details</a></td><td><code>automorphism_group; canonical_permutation; count_automorphisms</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

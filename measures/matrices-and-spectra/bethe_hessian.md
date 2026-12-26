@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Bethe Hessian. Entries grouped here: Bethe hessian.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bethe Hessian (Saade et al. 2014)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[H(r)=(r^2-1)I-rA+D\]</div><p class="formula-where">Symmetric matrix defined for any real \(r\); the negative eigenvalues of \(H(r_c)\) count the communities in the spectral method of the paper. \(r_c\) depends on the degree sequence.</p></div>
 
@@ -34,6 +34,10 @@ Bethe Hessian. Entries grouped here: Bethe hessian.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX does not implement the Bethe Hessian for multigraphs. <em>(conventions.json gm_bethe_hessian / gm_bethe_hessian)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [saade2014spectral](../../references.html#saade2014spectral) Saade, A.; Krzakala, F.; Zdeborová, L. (2014) Spectral Clustering of Graphs with the Bethe Hessian. *Advances in Neural Information Processing Systems 27*, 406–414.
+
 ## Bethe hessian {#gm_bethe_hessian}
 
 **Not established for every form.** `gm_bethe_hessian_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
@@ -42,11 +46,11 @@ Bethe Hessian. Entries grouped here: Bethe hessian.
 
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
-**Definition.** Bethe hessian.
+<p><strong>Definition.</strong> The matrix \(H(r)\) at the default \(r\) of the tool or a chosen \(r\); weights enter through \(A\) and the strength in \(D\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>bethe_hessian_matrix</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>bethe_hessian_matrix</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

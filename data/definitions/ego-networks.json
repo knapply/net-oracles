@@ -930,7 +930,7 @@
   },
   "ego_composition": {
    "status": "partial",
-   "note": "Documented only (egor, UCINET), never run. Formulas for alter shares, the Blau index and Shannon entropy are the standard definitions; the measure's own variants (index of qualitative variation normalisation, handling of missing attribute values) are not recorded in the sources.",
+   "note": "Formulas for alter shares, the Blau index and Shannon entropy are the standard definitions; the measure's own variants (index of qualitative variation normalisation, handling of missing attribute values) are not recorded in the sources.",
    "notation": [
     {
      "symbol": "A_v",

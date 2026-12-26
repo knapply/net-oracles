@@ -36,7 +36,8 @@ Communicability of every pair of nodes: the matrix exponential of the adjacency 
 
 ## References {#concept-references}
 
-[estrada2008communicability](../../references.html#estrada2008communicability), [estrada2009communicability](../../references.html#estrada2009communicability)
+- [estrada2008communicability](../../references.html#estrada2008communicability) Estrada, E.; Hatano, N. (2008) Communicability in Complex Networks. *Physical Review E*, 77(3), 036111. doi:10.1103/PhysRevE.77.036111
+- [estrada2005subgraph](../../references.html#estrada2005subgraph) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Subgraph Centrality in Complex Networks. *Physical Review E*, 71(5), 056103. doi:10.1103/PhysRevE.71.056103
 
 ## Communicability {#cx_communicability}
 
@@ -46,9 +47,11 @@ Measure id: `cx_communicability`. Original family: Centrality.
 
 **Definition.** Communicability of every pair of nodes: the matrix exponential of the adjacency matrix, per component (Estrada and Hatano 2008).
 
+<p><strong>What is computed.</strong> The matrix exponential above, per connected component.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>communicability; communicability_exp; subgraph_centrality; subgraph_centrality_exp</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_communicability-igraph">details</a></td><td><code>subgraph_centrality</code></td><td>API listing</td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_communicability-bct">details</a></td><td><code>subgraph_centrality</code></td><td>API listing</td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (parallel edges and self-loops): netrankr reads the network as simple, with parallel edges as one tie and no self-loops; the reference value counts them. <a href="#why-cx_communicability-netrankr">details</a></td><td><code>indirect_relations</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>communicability; communicability_exp; subgraph_centrality; subgraph_centrality_exp</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_communicability-igraph">details</a></td><td><code>subgraph_centrality</code></td><td>API listing</td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_communicability-bct">details</a></td><td><code>subgraph_centrality</code></td><td>API listing</td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges and self-loops): netrankr reads the network as simple, with parallel edges as one tie and no self-loops; the reference value counts them. <a href="#why-cx_communicability-netrankr">details</a></td><td><code>indirect_relations</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -70,7 +73,7 @@ Measure id: `cx_communicability`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f116">F116</a></td><td>NetworkX</td><td>limitation</td><td>communicability leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="../../findings.html#f117">F117</a></td><td>netrankr</td><td>limitation</td><td>indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr></tbody></table></div>
 
-**References:** [estrada2008communicability](../../references.html#estrada2008communicability), [estrada2009communicability](../../references.html#estrada2009communicability)
+**References:** [estrada2008communicability](../../references.html#estrada2008communicability)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex), [schoch2018centrality](../../references.html#schoch2018centrality)
 {% endraw %}

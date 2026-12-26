@@ -2,12 +2,25 @@
  "family": "Input and output",
  "concepts": {
   "binary_io": {
-   "status": "name_only",
-   "note": "The sources name four binary and serialization formats of documented-only listings (a graph-tool binary, a NetworKit binary, Python pickle, a Thrill graph binary) and give no checkable specification of any of them."
+   "status": "partial",
+   "note": "No quantity is defined here: a format is a rule for writing a network down, and an entry is checked by whether the network read from a file is the one the file describes (nodes in order, edges, weights). Written for the graph-tool binary format only; the other three are named in documentation and not checked.",
+   "variants": {
+    "io_graphtoolbinary": "A magic string, version, byte order, comment and direction, the number of nodes, for each node its number of neighbours and their numbers in the smallest integer type that holds them, then the property maps."
+   }
   },
   "text_edge_list_io": {
-   "status": "name_only",
-   "note": "The sources list edge-list, adjacency-list, CSV, KONECT, LGL, METIS, NCOL and SNAP text readers and writers by name only (documented tools, never run); no specification of any of these formats is among the sources."
+   "status": "partial",
+   "note": "No quantity is defined here: a format is a rule for writing a network down, and an entry is checked by whether the network read from a file is the one the file describes (nodes in order, edges, weights). The rules below are those the check applies, taken from the description of each format; io_text_formats lists further formats by name only.",
+   "variants": {
+    "io_edgelist": "A line is “source target [weight]”, split on white space or commas; # starts a comment; nodes in the order in which they are first named.",
+    "io_csv": "“source,target[,weight]” on each line; or a node and its neighbours; or a square matrix whose nonzero entries are edges.",
+    "io_adjacency": "A square matrix of numbers: entry (i, j) is the weight of the edge from i to j, 0 means none; an undirected network is read from the upper triangle.",
+    "io_ncol": "“source target [weight]” on each line, names split on white space, nodes in the order in which they are first named.",
+    "io_lgl": "“# name” opens the list of a node; each line after it is “neighbour [weight]”.",
+    "io_snap": "Lines that start with # are comments, then “from to” pairs; an undirected pair is written once.",
+    "io_konect": "A first line that starts with % says symmetric or not and the kind of weights, then “i j [weight [time]]”; nodes are numbered from 1.",
+    "io_metis": "A header “n m [fmt [ncon]]”, then one line for each node with its neighbours, and weights where fmt says so."
+   }
   },
   "graph_markup_io": {
    "status": "partial",
@@ -60,8 +73,12 @@
    ]
   },
   "matrix_file_io": {
-   "status": "name_only",
-   "note": "The sources list matrix and spreadsheet readers and writers (UCINET DL and binary datasets, MATLAB, MATRIX, Matrix Market, MTX, RB, XLSX) by name only; no specification of these formats is among the sources, and the UCINET entries are documented, never run."
+   "status": "partial",
+   "note": "No quantity is defined here: a format is a rule for writing a network down, and an entry is checked by whether the network read from a file is the one the file describes (nodes in order, edges, weights). Written for Matrix Market files only; the others are named in documentation and not checked.",
+   "variants": {
+    "io_mtx": "A banner and a size line, then “row column [value]” for each entry, or every value in column order; a symmetric matrix stores one triangle.",
+    "io_matrixmarket": "The same format under its full name."
+   }
   },
   "partition_cover_io": {
    "status": "name_only",

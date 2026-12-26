@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-E-I index. Entries grouped here: Ei index.
+
 
 <div class="formula-block"><p class="formula-name"><strong>E-I index (Krackhardt and Stern 1988)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{EI}=\frac{E-I}{E+I}\]</div><p class="formula-where">Ranges from \(-1\) (all ties internal) to \(+1\) (all external); for a node, \(E,I\) count its ties, for a group or whole graph the ties of its members. Not defined when \(E+I=0\) (no ties).</p></div>
 
@@ -34,17 +34,21 @@ E-I index. Entries grouped here: Ei index.
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li><strong>egor</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>egor</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>egor</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>egor</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [krackhardt1988informal](../../references.html#krackhardt1988informal) Krackhardt, D.; Stern, R.N. (1988) Informal Networks and Organizational Crises: An Experimental Simulation. *Social Psychology Quarterly*, 51(2), 123–140. doi:10.2307/2786835
+
 ## Ei index {#ei_index}
 
 **One source on some networks:** `ei_index_group` on 35 of 37, `ei_index_group_homophily` on 35 of 37, `ei_index_group_out` on 15 of 16, `ei_index_node` on 11 of 37, `ei_index_node_homophily` on 35 of 37.
 
 Measure id: `ei_index`. Original family: Mixing and assortativity.
 
-**Definition.** Ei index.
+<p><strong>Definition.</strong> Node-level (ego) E-I index \((E_v-I_v)/(E_v+I_v)\) from the counts of ties to other and same groups, as computed by egor's comp_ei() from alters; the group and whole-network forms use the totals.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-ei_index-ucinet">details</a></td><td><code>E-I index; EI</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/egor.html">egor</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (direction, parallel edges and self-loops): egor counts the rows of its table of alters. <a href="#why-ei_index-egor">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/netseg.html">netseg</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: netseg was never run here; only its documentation was read. <a href="#why-ei_index-netseg">details</a></td><td><code>ei</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-ei_index-ucinet">details</a></td><td><code>E-I index; EI</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/egor.html">egor</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction, parallel edges and self-loops): egor counts the rows of its table of alters. <a href="#why-ei_index-egor">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/netseg.html">netseg</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: netseg was never run here; only its documentation was read. <a href="#why-ei_index-netseg">details</a></td><td><code>ei</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

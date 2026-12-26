@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+Betweenness of a set of nodes taken together: the share of the shortest paths between nodes outside the set that pass through at least one member (Everett and Borgatti 1999).
 
 <div class="formula-block"><p class="formula-name"><strong>Group betweenness (Everett and Borgatti 1999)</strong> <span class="applies">applies to: group, raw</span></p><div class="formula">\[C_B(S)=\sum_{\substack{s,t\notin S\\ s\ne t}}\frac{\sigma_{st}(S)}{\sigma_{st}}\]</div><p class="formula-where">The share of shortest paths between non-members that pass through the group. Each unordered pair counts once in an undirected graph.</p></div>
 
@@ -38,7 +38,10 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+- [everett1999centrality](../../references.html#everett1999centrality) Everett, M.G.; Borgatti, S.P. (1999) The Centrality of Groups and Classes. *Journal of Mathematical Sociology*, 23(3), 181–201. doi:10.1080/0022250X.1999.9990219
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+- [freeman1977set](../../references.html#freeman1977set) Freeman, L.C. (1977) A Set of Measures of Centrality Based on Betweenness. *Sociometry*, 40(1), 35–41. doi:10.2307/3033543
 
 ## Group / betweenness {#group-betweenness}
 
@@ -46,11 +49,13 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 Measure id: `group:betweenness`. Original family: Centrality.
 
-**Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+**Definition.** Betweenness of a set of nodes taken together: the share of the shortest paths between nodes outside the set that pass through at least one member (Everett and Borgatti 1999).
+
+<p><strong>What is computed.</strong> The group formulas above for a given set \(S\); a single-node group gives ordinary betweenness.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: group_betweenness_centrality compares float path lengths exactly (F001); group_betweenness_centrality depends on the order in which Python iterates the group (F030). <a href="#why-group-betweenness-networkx">details</a></td><td><code>group_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-group-betweenness-rustworkx">details</a></td><td><code>digraph_group_betweenness_centrality; graph_group_betweenness_centrality; group_betweenness_centrality</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: group_betweenness_centrality compares float path lengths exactly (F001); group_betweenness_centrality depends on the order in which Python iterates the group (F030). <a href="#why-group-betweenness-networkx">details</a></td><td><code>group_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-group-betweenness-rustworkx">details</a></td><td><code>digraph_group_betweenness_centrality; graph_group_betweenness_centrality; group_betweenness_centrality</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -71,7 +76,7 @@ Measure id: `group:betweenness`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f001">F001</a></td><td>NetworkX</td><td>defect</td><td>group_betweenness_centrality compares float path lengths exactly</td></tr><tr><td><a href="../../findings.html#f030">F030</a></td><td>NetworkX</td><td>defect</td><td>group_betweenness_centrality depends on the order in which Python iterates the group</td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [everett1999centrality](../../references.html#everett1999centrality)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_rustworkx](../../references.html#tool_rustworkx)
 {% endraw %}

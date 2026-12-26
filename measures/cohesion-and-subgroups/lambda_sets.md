@@ -20,7 +20,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 ## Definition {#concept-definition}
 
-Gusfield's equivalent flow tree: each node's parent and the edge connectivity to it (n - 1 maximum flows).
+Sets of nodes with more edge-disjoint paths between any two members than between any member and an outsider (Borgatti, Everett and Shirey 1990).
 
 <div class="formula-block"><p class="formula-name"><strong>Lambda set (Borgatti, Everett and Shirey 1990)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[S\ \text{is a lambda set}\iff \min_{i\ne j\in S}\lambda(i,j)&gt;\max_{i\in S,\,k\notin S}\lambda(i,k)\]</div><p class="formula-where">A set that is more connected internally than to any outside node. The nodes with \(\lambda\ge k\) to each other form an equivalence relation, so for each \(k\) the classes with at least two members are nested lambda sets; they are read off Gusfield's equivalent flow tree (\(n-1\) maximum flows) listing each node's parent and the connectivity to it.</p></div>
 
@@ -38,7 +38,8 @@ Gusfield's equivalent flow tree: each node's parent and the edge connectivity to
 
 ## References {#concept-references}
 
-[borgatti1990ls](../../references.html#borgatti1990ls), [edmonds1972theoretical](../../references.html#edmonds1972theoretical), [ford1956maximal](../../references.html#ford1956maximal), [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
+- [borgatti1990ls](../../references.html#borgatti1990ls) Borgatti, S.P.; Everett, M.G.; Shirey, P.R. (1990) LS Sets, Lambda Sets and Other Cohesive Subsets. *Social Networks*, 12(4), 337–357. doi:10.1016/0378-8733(90)90014-Z
+- [gusfield1990very](../../references.html#gusfield1990very) Gusfield, D. (1990) Very Simple Methods for All Pairs Network Flow Analysis. *SIAM Journal on Computing*, 19(1), 143–155. doi:10.1137/0219009
 
 ## Lambda sets {#lambda_sets}
 
@@ -48,9 +49,11 @@ Measure id: `lambda_sets`. Original family: Cohesion and subgroups.
 
 **Definition.** Gusfield's equivalent flow tree: each node's parent and the edge connectivity to it (n - 1 maximum flows).
 
+<p><strong>What is computed.</strong> Gusfield's equivalent flow tree (each node's parent and the edge connectivity to it), from which the lambda sets are read; or the classes of \(\{\lambda\ge k\}\) for each \(k\).</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-lambda_sets-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-lambda_sets-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-lambda_sets-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-lambda_sets-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -67,7 +70,7 @@ Measure id: `lambda_sets`. Original family: Cohesion and subgroups.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>lambda_sets</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/groups_networkx_oracle.py">groups_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/lambda_sets.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [borgatti1990ls](../../references.html#borgatti1990ls), [edmonds1972theoretical](../../references.html#edmonds1972theoretical), [ford1956maximal](../../references.html#ford1956maximal), [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
+**References:** [borgatti1990ls](../../references.html#borgatti1990ls), [gusfield1990very](../../references.html#gusfield1990very)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

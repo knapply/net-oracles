@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `graph_
 
 ## Definition {#concept-definition}
 
-Graph centrality (inverse eccentricity). Entries grouped here: Graphcent.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Graph centrality (Hage and Harary 1995)</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[C_{G}(v)=\frac{1}{\mathrm{ecc}(v)}=\frac{1}{\max_{u\ne v}d(v,u)}\]</div><p class="formula-where">Inverse of the distance to the farthest node; high for nodes in the middle of the graph. Defined when all nodes are reachable.</p></div>
 
@@ -34,15 +34,19 @@ Graph centrality (inverse eccentricity). Entries grouped here: Graphcent.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hage1995eccentricity](../../references.html#hage1995eccentricity) Hage, P.; Harary, F. (1995) Eccentricity and Centrality in Networks. *Social Networks*, 17(1), 57–63. doi:10.1016/0378-8733(94)00248-9
+
 ## Graphcent {#cat_graphcent}
 
 Measure id: `cat_graphcent`. Original family: Centrality.
 
-**Definition.** Graphcent.
+<p><strong>Definition.</strong> The formula above, for directed or undirected geodesics.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphcent-sna">details</a></td><td><code>graphcent</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphcent-sna">details</a></td><td><code>graphcent</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

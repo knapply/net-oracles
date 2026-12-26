@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-K-path centrality. Entries grouped here: Geokpath; KPath Centrality.
+
 
 *Definition partly written:* The exact weighting of the walk in the first formula follows the paper's message-passing model; edge cases of the sampling estimator are not stated.
 
@@ -38,15 +38,21 @@ K-path centrality. Entries grouped here: Geokpath; KPath Centrality.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [alahakoon2011kpath](../../references.html#alahakoon2011kpath) Alahakoon, T.; Tripathi, R.; Kourtellis, N.; Simha, R.; Iamnitchi, A. (2011) K-Path Centrality: A New Centrality Measure in Social Networks. *Proceedings of the 4th Workshop on Social Network Systems*, 1–6.
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+- [borgatti2006graph](../../references.html#borgatti2006graph) Borgatti, S.P.; Everett, M.G. (2006) A Graph-Theoretic Perspective on Centrality. *Social Networks*, 28(4), 466–484. doi:10.1016/j.socnet.2005.11.005
+
 ## Geokpath {#cat_geokpath}
 
 Measure id: `cat_geokpath`. Original family: Paths and distances.
 
-**Definition.** Geokpath.
+<p><strong>Definition.</strong> The second formula: nodes within geodesic distance \(k\) (default \(k=3\) in the documentation of the tool).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_geokpath-centiserve">details</a></td><td><code>geokpath</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_geokpath-centiserve">details</a></td><td><code>geokpath</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +64,11 @@ Measure id: `cat_geokpath`. Original family: Paths and distances.
 
 Measure id: `cat_k_path`. Original family: Centrality.
 
-**Definition.** KPath Centrality.
+<p><strong>Definition.</strong> Estimates the first quantity by sampling walks; the number of steps and the sampling precision are parameters, so values are random and compared as distributions.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_k_path-networkit">details</a></td><td><code>KPathCentrality</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_k_path-networkit">details</a></td><td><code>KPathCentrality</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

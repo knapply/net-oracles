@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Clustering and transiti
 
 ## Definition {#concept-definition}
 
-Small-world coefficient omega of a connected undirected network against random and lattice references (Telesford et al.).
+How far a network combines the clustering of a lattice with the short paths of a random network. Sigma (Humphries and Gurney 2008) compares both with random networks; omega (Telesford et al. 2011) compares clustering with a lattice and distance with a random network.
 
 <div class="formula-block"><p class="formula-name"><strong>Small-world coefficient sigma (Humphries and Gurney 2008)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[\sigma=\frac{C/C_r}{L/L_r}\]</div><p class="formula-where">Small-world when \(\sigma&gt;1\). The random reference is a stochastic ensemble average, so values depend on the randomization.</p></div>
 
@@ -40,7 +40,10 @@ Small-world coefficient omega of a connected undirected network against random a
 
 ## References {#concept-references}
 
-[colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+- [watts1998collective](../../references.html#watts1998collective) Watts, D.J.; Strogatz, S.H. (1998) Collective Dynamics of Small-World' Networks. *Nature*, 393(6684), 440–442. doi:10.1038/30918
+- [humphries2008network](../../references.html#humphries2008network) Humphries, M.D.; Gurney, K. (2008) Network Small-World-Ness': A Quantitative Method for Determining Canonical Network Equivalence. *PLoS ONE*, 3(4), e0002051. doi:10.1371/journal.pone.0002051
+- [telesford2011ubiquity](../../references.html#telesford2011ubiquity) Telesford, Q.K.; Joyce, K.E.; Hayasaka, S.; Burdette, J.H.; Laurienti, P.J. (2011) The Ubiquity of Small-World Networks. *Brain Connectivity*, 1(5), 367–375. doi:10.1089/brain.2011.0038
+- [maslov2002specificity](../../references.html#maslov2002specificity) Maslov, S.; Sneppen, K. (2002) Specificity and Stability in Topology of Protein Networks. *Science*, 296(5569), 910–913. doi:10.1126/science.1065103
 
 ## Small world {#small_world}
 
@@ -50,9 +53,11 @@ Measure id: `small_world`. Original family: Generators and rewiring.
 
 **Definition.** Small-world coefficient omega of a connected undirected network against random and lattice references (Telesford et al.).
 
+<p><strong>What is computed.</strong> The coefficient \(\omega\) of Telesford et al. computed from the observed values and random and lattice references.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>omega; sigma</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only (1 of 2 entries); nothing else (1 of 2 entries)</td><td></td><td><code>omega; sigma</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -64,7 +69,7 @@ Measure id: `small_world`. Original family: Generators and rewiring.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>small_world_omega</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/rewiring_networkx_oracle.py">rewiring_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/small_world_omega.csv">karate</a></td></tr><tr><td><code>small_world_sigma</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/rewiring_networkx_oracle.py">rewiring_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/small_world_sigma.csv">karate</a></td></tr></tbody></table></div>
 
-**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+**References:** [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [telesford2011ubiquity](../../references.html#telesford2011ubiquity)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -72,11 +77,11 @@ Measure id: `small_world`. Original family: Generators and rewiring.
 
 Measure id: `small_world_observed`. Original family: Descriptive statistics.
 
-**Definition.** Small world observed.
+<p><strong>Definition.</strong> Only the observed pair (clustering, mean distance over connected pairs) of the simple undirected reading, without a random or lattice reference.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

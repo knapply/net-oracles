@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `averag
 
 ## Definition {#concept-definition}
 
-Average distance centrality. Entries grouped here: Averagedis; Pairwisedis.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Average distance (del Rio et al. 2009)</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[C_{\mathrm{avg}}(v)=\frac{\sum_{w\in V}d(v,w)}{n-1}\]</div><p class="formula-where">Mean distance from \(v\) to the other nodes: the inverse of normalized closeness; low values mean central. Defined for strongly connected graphs.</p></div>
 
@@ -36,15 +36,21 @@ Average distance centrality. Entries grouped here: Averagedis; Pairwisedis.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [delrio2009essential](../../references.html#delrio2009essential) del Rio, G.; Koschuetzki, D.; Coello, G. (2009) How to Identify Essential Genes from Molecular Networks?. *BMC Systems Biology*, 3, 102. doi:10.1186/1752-0509-3-102
+- [potapov2008pairwise](../../references.html#potapov2008pairwise) Potapov, A.P.; Goemann, B.; Wingender, E. (2008) The Pairwise Disconnectivity Index as a New Metric for the Topological Analysis of Regulatory Networks. *BMC Bioinformatics*, 9, 227. doi:10.1186/1471-2105-9-227
+- [jalili2015centiserver](../../references.html#jalili2015centiserver) Jalili, M.; Salehzadeh-Yazdi, A.; Asgari, Y.; Arab, S.S.; Yaghmaie, M.; Ghavami, B. et al. (2015) CentiServer: A Comprehensive Resource, Web-Based Application and R Package for Centrality Analysis. *PLOS ONE*, 10(11), e0143111. doi:10.1371/journal.pone.0143111
+
 ## Averagedis {#cat_averagedis}
 
 Measure id: `cat_averagedis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Averagedis.
+<p><strong>Definition.</strong> The mean distance, first formula.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_averagedis-centiserve">details</a></td><td><code>averagedis</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_averagedis-centiserve">details</a></td><td><code>averagedis</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,11 +62,11 @@ Measure id: `cat_averagedis`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pairwisedis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pairwisedis.
+<p><strong>Definition.</strong> The pairwise disconnectivity index, second formula.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_pairwisedis-centiserve">details</a></td><td><code>pairwisedis</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_pairwisedis-centiserve">details</a></td><td><code>pairwisedis</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-K-edge subgraphs. Entries grouped here: K edge subgraphs.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Maximal k-edge-connected subgraphs (Zhou et al. 2012)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[H\text{ is a maximal subgraph with }\lambda(H)\ge k\]</div><p class="formula-where">Connectivity is measured inside the subgraph, so, unlike the k-edge-connected components, the connecting paths must stay in the subgraph; the subgraphs are node-disjoint, and every one is contained in a \(k\)-edge-connected component.</p></div>
 
@@ -34,15 +34,19 @@ K-edge subgraphs. Entries grouped here: K edge subgraphs.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's k_edge_subgraphs rejects multigraphs. <em>(conventions.json gb_k_edge_subgraphs / gb_k_edge_subgraphs)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [zhou2012finding](../../references.html#zhou2012finding) Zhou, R.; Liu, C.; Yu, J.X.; Liang, W.; Chen, B.; Li, J. (2012) Finding Maximal k-Edge-Connected Subgraphs from a Large Graph. *Proceedings of the 15th International Conference on Extending Database Technology*, 480–491. doi:10.1145/2247596.2247652
+
 ## K edge subgraphs {#gb_k_edge_subgraphs}
 
 Measure id: `gb_k_edge_subgraphs`. Original family: Traversal, trees and DAGs.
 
-**Definition.** K edge subgraphs.
+<p><strong>Definition.</strong> The maximal subgraphs (as node sets) with internal edge connectivity at least \(k\) (\(k=2\) compared).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>k_edge_subgraphs</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>k_edge_subgraphs</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

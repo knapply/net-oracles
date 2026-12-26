@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+The nodes of smallest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
 
 <div class="formula-block"><p class="formula-name"><strong>Center</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[\mathrm{Cen}(G)=\{v:\varepsilon(v)=\mathrm{rad}(G)\}\]</div><p class="formula-where">Nodes of smallest eccentricity. Defined for connected (strongly connected for directed) graphs, where all eccentricities are finite; otherwise the eccentricities are infinite or conventionally restricted, and the set is empty by convention in some tools.</p></div>
 
@@ -36,7 +36,8 @@ Nodes of smallest eccentricity; empty unless the network is (strongly) connected
 
 ## References {#concept-references}
 
-[gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+- [hage1995eccentricity](../../references.html#hage1995eccentricity) Hage, P.; Harary, F. (1995) Eccentricity and Centrality in Networks. *Social Networks*, 17(1), 57–63. doi:10.1016/0378-8733(94)00248-9
 
 ## Center {#dm_center}
 
@@ -44,11 +45,13 @@ Nodes of smallest eccentricity; empty unless the network is (strongly) connected
 
 Measure id: `dm_center`. Original family: Paths and distances.
 
-**Definition.** Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+**Definition.** The nodes of smallest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
+
+<p><strong>What is computed.</strong> The set of nodes whose eccentricity equals the radius; empty unless the network is (strongly) connected, with a reached-nodes variant that takes the smallest eccentricity over the nodes each node reaches.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>center</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-dm_center-igraph">details</a></td><td><code>graph_center</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>center</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-dm_center-igraph">details</a></td><td><code>graph_center</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,7 +71,7 @@ Measure id: `dm_center`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f372">F372</a></td><td>graph-tool</td><td>defect</td><td>Weighted center and periphery return nodes that are not the center or the periphery when the lengths differ by eight orders of magnitude</td></tr></tbody></table></div>
 
-**References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+**References:** [hage1995eccentricity](../../references.html#hage1995eccentricity)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

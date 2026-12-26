@@ -18,9 +18,9 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-K-center and Gon heuristic. Entries grouped here: Gon Heuristic; KCenters.
 
-*Definition partly written:* Defined from the textbook problem and the farthest-first heuristic without a cited primary source (Gonzalez 1985 is not among the checked bibliography).
+
+*Definition partly written:* Defined from the textbook problem and the farthest-first heuristic from general knowledge (Gonzalez 1985, not read).
 
 <div class="formula-block"><p class="formula-name"><strong>\(k\)-centre problem</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\min_{|K|=k}\ \max_{v\in V}d(v,K)\]</div><p class="formula-where">Choose \(k\) centres to minimize the largest distance of a node to its nearest centre (NP-hard).</p></div>
 
@@ -38,15 +38,19 @@ K-center and Gon heuristic. Entries grouped here: Gon Heuristic; KCenters.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [gonzalez1985clustering](../../references.html#gonzalez1985clustering) Gonzalez, T.F. (1985) Clustering to Minimize the Maximum Intercluster Distance. *Theoretical Computer Science*, 38, 293–306.
+
 ## Gon Heuristic {#cat_gon_heuristic}
 
 Measure id: `cat_gon_heuristic`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gon Heuristic.
+<p><strong>Definition.</strong> The farthest-first (Gon) heuristic; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gon_heuristic-jgrapht">details</a></td><td><code>GonHeuristic</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gon_heuristic-jgrapht">details</a></td><td><code>GonHeuristic</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -58,11 +62,11 @@ Measure id: `cat_gon_heuristic`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_centers_k`. Original family: Graph theory and combinatorics.
 
-**Definition.** KCenters.
+<p><strong>Definition.</strong> \(k\) centres; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_centers_k-sknetwork">details</a></td><td><code>KCenters</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_centers_k-sknetwork">details</a></td><td><code>KCenters</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.
+The share of the other nodes that a node can reach along directed paths (Mones, Vicsek and Vicsek 2012). The global reaching centrality of a network is the mean gap between the largest of these shares and each node's.
 
 <div class="formula-block"><p class="formula-name"><strong>Local reaching centrality (Mones et al. 2012)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[C_R(i)=\frac{|R(i)|}{n-1}\quad\text{(unweighted)},\qquad C_R^{w}(i)=\frac{1}{n-1}\sum_{j\in R(i)}\bar w_{ij}\quad\text{(weighted)}\]</div><p class="formula-where">Share of the nodes that \(i\) can reach; the weighted form averages the edge weights along shortest paths.</p></div>
 
@@ -38,7 +38,8 @@ Global reaching centrality of a network (Mones et al.): the mean gap between the
 
 ## References {#concept-references}
 
-[johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+- [mones2012hierarchy](../../references.html#mones2012hierarchy) Mones, E.; Vicsek, L.; Vicsek, T. (2012) Hierarchy Measure for Complex Networks. *PLoS ONE*, 7(3), e33799. doi:10.1371/journal.pone.0033799
+- [tarjan1972depth](../../references.html#tarjan1972depth) Tarjan, R. (1972) Depth-First Search and Linear Graph Algorithms. *SIAM Journal on Computing*, 1(2), 146–160. doi:10.1137/0201010
 
 ## Reaching {#cx_reaching}
 
@@ -46,11 +47,13 @@ Global reaching centrality of a network (Mones et al.): the mean gap between the
 
 Measure id: `cx_reaching`. Original family: Centrality.
 
-**Definition.** Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.
+**Definition.** The global reaching centrality of a network, from the local one of every node (Mones, Vicsek and Vicsek 2012).
+
+<p><strong>What is computed.</strong> Local and global reaching centrality, unweighted or weighted as above.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_reaching-networkx">details</a></td><td><code>global_reaching_centrality; local_reaching_centrality</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_reaching-networkx">details</a></td><td><code>global_reaching_centrality; local_reaching_centrality</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -66,7 +69,7 @@ Measure id: `cx_reaching`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_reaching_global</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_reaching_global.csv">karate</a></td></tr><tr><td><code>cx_reaching_global_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/cx_reaching_global_weighted.csv">cut_node_multi</a></td></tr><tr><td><code>cx_reaching_local</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_reaching_local.csv">karate</a></td></tr><tr><td><code>cx_reaching_local_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/cx_reaching_local_weighted.csv">cut_node_multi</a></td></tr></tbody></table></div>
 
-**References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+**References:** [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

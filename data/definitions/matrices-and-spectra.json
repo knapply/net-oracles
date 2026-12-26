@@ -27,7 +27,7 @@
    ],
    "formulas": [
     {
-     "name": "Adjacency matrix (Harary 1969; Biggs 1974)",
+     "name": "Adjacency matrix (Harary 1969; Biggs 1993)",
      "latex": "a_{uv}=\\sum_{e:\\,s(e)=u,\\ t(e)=v}w(e)\\qquad\\text{and, if undirected, also }a_{vu}=a_{uv}",
      "applies_to": [
       "any"
@@ -496,7 +496,7 @@
    ],
    "formulas": [
     {
-     "name": "Combinatorial Laplacian (Biggs 1974; Chung 1997)",
+     "name": "Combinatorial Laplacian (Biggs 1993; Chung 1997)",
      "latex": "L=D-A",
      "applies_to": [
       "undirected"
@@ -606,7 +606,8 @@
    ],
    "references": [
     "biggs1993algebraic",
-    "chung1997spectral"
+    "chung1997spectral",
+    "chung2005laplacians"
    ]
   },
   "modularity_matrix": {
@@ -1101,7 +1102,7 @@
    ],
    "formulas": [
     {
-     "name": "Spectrum of a graph (Biggs 1974; Chung 1997)",
+     "name": "Spectrum of a graph (Biggs 1993; Chung 1997)",
      "latex": "\\operatorname{spec}(G)=\\{\\lambda:\\ \\det(M-\\lambda I)=0\\}\\ \\text{with multiplicities},\\quad \\sum_i\\lambda_i=\\operatorname{tr}M",
      "applies_to": [
       "undirected"

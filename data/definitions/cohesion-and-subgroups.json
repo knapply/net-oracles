@@ -790,8 +790,68 @@
    "note": "Documented only (ergm, sna and UCINET Simmelian ties), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "cocitation_coupling": {
-   "status": "name_only",
-   "note": "Documented only (igraph cocitation and bibliographic coupling), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "a_{ki}",
+     "meaning": "1 if there is an arc from node \\(k\\) to node \\(i\\), else 0; an undirected edge is two arcs, parallel arcs count once, loops are left out"
+    },
+    {
+     "symbol": "i,j",
+     "meaning": "two different nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Cocitation",
+     "latex": "C_{ij}=\\sum_{k}a_{ki}\\,a_{kj}",
+     "applies_to": [
+      "directed",
+      "raw",
+      "pair"
+     ],
+     "where": "The number of nodes that point to both \\(i\\) and \\(j\\) (Small 1973). In matrix form \\(A^{\\mathsf T}A\\) without its diagonal."
+    },
+    {
+     "name": "Bibliographic coupling",
+     "latex": "B_{ij}=\\sum_{k}a_{ik}\\,a_{jk}",
+     "applies_to": [
+      "directed",
+      "raw",
+      "pair"
+     ],
+     "where": "The number of nodes that both \\(i\\) and \\(j\\) point to (Kessler 1963). In matrix form \\(AA^{\\mathsf T}\\) without its diagonal. On an undirected network the two counts are the same: the number of common neighbours."
+    }
+   ],
+   "variants": {
+    "cocitation": "Both counts, for every pair \\(i<j\\) with a count above 0."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "Every count is 0."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without arcs has count 0 with every other node."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The formula with \\(k=i\\) would count a loop at \\(i\\) as a citation of itself; the reading here leaves loops out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "With \\(a_{ki}\\) in \\(\\{0,1\\}\\) parallel arcs count once; with \\(a_{ki}\\) a number of arcs the products count pairs of arcs, which is another reading."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Reversing every arc exchanges the two counts."
+    }
+   ],
+   "references": [
+    "small1973cocitation",
+    "kessler1963bibliographic"
+   ]
   },
   "graphlets": {
    "status": "name_only",
@@ -802,8 +862,60 @@
    "note": "Documented only (RSiena mixed triad census), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "motif_census": {
-   "status": "name_only",
-   "note": "Documented only (BCT, graph-tool and igraph motif census), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G[S]",
+     "meaning": "the network formed by the nodes \\(S\\) and every edge between them"
+    },
+    {
+     "symbol": "M",
+     "meaning": "a connected pattern of 3 or 4 nodes"
+    },
+    {
+     "symbol": "\\cong",
+     "meaning": "equal up to the names of the nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Motif census",
+     "latex": "N_M=|\\{S\\subseteq V:\\ |S|=|M|,\\ G[S]\\cong M\\}|",
+     "applies_to": [
+      "simple"
+     ],
+     "where": "The number of sets of nodes whose induced network is the pattern. Every edge inside the set counts, so a triangle holds no open path."
+    }
+   ],
+   "variants": {
+    "motif_census": "Undirected, 3 nodes: open path and triangle. Undirected, 4 nodes: star, path, cycle, triangle with a tail, diamond and clique. Directed: the 13 connected patterns of 3 nodes and the 199 of 4 nodes, where connected means joined when directions are ignored."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "Fewer nodes than the pattern: every count is 0."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The patterns have no loops; loops are left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "The patterns are simple: parallel edges count once."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "Undirected: only the triangle (or the clique) is counted, \\(\\binom n3\\) (or \\(\\binom n4\\)) times."
+    },
+    {
+     "case": "star",
+     "definition_gives": "\\(\\binom{n-1}{2}\\) open paths and no triangle."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "The directed patterns tell the directions apart; reading a directed network without directions gives the undirected counts."
+    }
+   ]
   },
   "triad_enumeration": {
    "status": "name_only",
@@ -892,7 +1004,7 @@
   },
   "k_core": {
    "status": "partial",
-   "note": "cat_core_decomposition_sequence (NetworKit's core decomposition sequence) is documented only and was never run; its definition (presumably the removal order of the peeling) is not recorded in the sources.",
+   "note": "cat_core_decomposition_sequence (NetworKit's core decomposition sequence) is documented only and was never run; what the sequence contains is not recorded in the sources.",
    "notation": [
     {
      "symbol": "G=(V,E)",

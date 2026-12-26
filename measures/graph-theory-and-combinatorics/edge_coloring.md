@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Coloring. Conce
 
 ## Definition {#concept-definition}
 
-Edge coloring. Entries grouped here: Bipartite edge color; Greedy edge color; Misra gries edge color.
+
 
 *Definition partly written:* Defined from the textbook notion without a cited primary source (Vizing 1964 and the Misra-Gries paper are not among the checked bibliography); the three documented entries are described from their names and the guarantees below are known results, not tool statements.
 
@@ -36,15 +36,19 @@ Edge coloring. Entries grouped here: Bipartite edge color; Greedy edge color; Mi
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [vizing1964estimate](../../references.html#vizing1964estimate) Vizing, V.G. (1964) On an Estimate of the Chromatic Class of a p-Graph. *Diskretnyi Analiz*, 3, 25–30.
+
 ## Bipartite edge color {#cat_bipartite_color_edge}
 
 Measure id: `cat_bipartite_color_edge`. Original family: Two-mode and bipartite.
 
-**Definition.** Bipartite edge color.
+<p><strong>Definition.</strong> Edge colouring of a bipartite graph with exactly \(\Delta\) colours.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartite_color_edge-rustworkx">details</a></td><td><code>graph_bipartite_edge_color</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_bipartite_color_edge-rustworkx">details</a></td><td><code>graph_bipartite_edge_color</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -56,11 +60,11 @@ Measure id: `cat_bipartite_color_edge`. Original family: Two-mode and bipartite.
 
 Measure id: `cat_color_edge_greedy`. Original family: Graph theory and combinatorics.
 
-**Definition.** Greedy edge color.
+<p><strong>Definition.</strong> Greedy colouring: edges in a given order each get the smallest colour not used at its ends; at most \(2\Delta-1\) colours.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_color_edge_greedy-rustworkx">details</a></td><td><code>graph_greedy_edge_color</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_color_edge_greedy-rustworkx">details</a></td><td><code>graph_greedy_edge_color</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -72,11 +76,11 @@ Measure id: `cat_color_edge_greedy`. Original family: Graph theory and combinato
 
 Measure id: `cat_color_edge_gries_misra`. Original family: Graph theory and combinatorics.
 
-**Definition.** Misra gries edge color.
+<p><strong>Definition.</strong> Misra-Gries edge colouring, which uses at most \(\Delta+1\) colours.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_color_edge_gries_misra-rustworkx">details</a></td><td><code>graph_misra_gries_edge_color</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_color_edge_gries_misra-rustworkx">details</a></td><td><code>graph_misra_gries_edge_color</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

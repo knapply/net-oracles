@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Normalize ties. Entries grouped here: Normalize ties (row, column, matrix; sum, mean, max, z, Euclidean, IPF).
+
 
 *Definition partly written:* Formulas are written from the method names in the documented entry without a cited source; the standard-deviation convention of the z-score (population or sample) and the treatment of a zero normalizer are not stated in the sources. Iterative proportional fitting is on the concept ipf.
 
@@ -48,11 +48,11 @@ Normalize ties. Entries grouped here: Normalize ties (row, column, matrix; sum, 
 
 Measure id: `normalize_ties`. Original family: Data transforms.
 
-**Definition.** Normalize ties (row, column, matrix; sum, mean, max, z, Euclidean, IPF).
+<p><strong>Definition.</strong> Collective entry: the five scalings above applied by row, by column, or by matrix; iterative proportional fitting is a sixth method (concept ipf).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-normalize_ties-ucinet">details</a></td><td><code>Recode, Diagonal (set/ignore), Normalize (row, column, matrix; sum, mean, max, z, Euclidean, IPF)</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-normalize_ties-ucinet">details</a></td><td><code>Recode, Diagonal (set/ignore), Normalize (row, column, matrix; sum, mean, max, z, Euclidean, IPF)</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

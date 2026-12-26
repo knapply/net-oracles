@@ -20,11 +20,11 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Optimum branching or spanning arborescence of a directed network (Edmonds), as input edge positions and total weight.
+Optimum branching or spanning arborescence of a directed network (Edmonds).
 
 *Definition partly written:* cat\_branching\_dag\_to is known by name only (the branching it builds from a DAG is not specified in the sources).
 
-<div class="formula-block"><p class="formula-name"><strong>Optimum branching (Edmonds 1967; Chu and Liu 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[B^{*}=\arg\max_{B\ \text{branching}}\sum_{e\in B}w(e),\qquad \text{an arborescence: a branching with }n-1\text{ arcs, every node reachable from }r\]</div><p class="formula-where">A branching is an acyclic arc set with in-degree at most 1; the maximum-weight one is found by contracting cycles (Edmonds, Camerini et al. 1979, Gabow et al. 1986). Arcs of non-positive weight can be left out of a maximum branching (but not out of a spanning arborescence).</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Optimum branching (Edmonds 1967; Chu and Liu 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[B^{*}=\arg\max_{B\ \text{branching}}\sum_{e\in B}w(e),\qquad \text{an arborescence: a branching with }n-1\text{ arcs, every node reachable from }r\]</div><p class="formula-where">A branching is an acyclic arc set with in-degree at most 1; the maximum-weight one is found by contracting cycles (Edmonds 1967; Camerini et al. 1979; Gabow et al. 1986). Arcs of non-positive weight can be left out of a maximum branching (but not out of a spanning arborescence).</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Greedy branching</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\text{add arcs in decreasing weight while in-degree}\le1\text{ and no cycle arises}\]</div><p class="formula-where">A heuristic: it returns a branching but not necessarily one of maximum weight.</p></div>
 
@@ -42,17 +42,22 @@ Optimum branching or spanning arborescence of a directed network (Edmonds), as i
 
 ## References {#concept-references}
 
-[boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+- [edmonds1967optimum](../../references.html#edmonds1967optimum) Edmonds, J. (1967) Optimum Branchings. *Journal of Research of the National Bureau of Standards, Section B*, 71B(4), 233–240. doi:10.6028/jres.071B.032
+- [chu1965shortest](../../references.html#chu1965shortest) Chu, Y.J.; Liu, T.H. (1965) On the Shortest Arborescence of a Directed Graph. *Scientia Sinica*, 14, 1396–1400.
+- [camerini1979note](../../references.html#camerini1979note) Camerini, P.M.; Fratta, L.; Maffioli, F. (1979) A Note on Finding Optimum Branchings. *Networks*, 9(4), 309–312. doi:10.1002/net.3230090403
+- [gabow1986efficient](../../references.html#gabow1986efficient) Gabow, H.N.; Galil, Z.; Spencer, T.; Tarjan, R.E. (1986) Efficient Algorithms for Finding Minimum Spanning Trees in Undirected and Directed Graphs. *Combinatorica*, 6(2), 109–122. doi:10.1007/BF02579168
 
 ## Branching {#branching}
 
 Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Optimum branching or spanning arborescence of a directed network (Edmonds), as input edge positions and total weight.
+**Definition.** Optimum branching or spanning arborescence of a directed network (Edmonds).
+
+<p><strong>What is computed.</strong> An optimum branching or arborescence (by edge positions) and its total weight.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114); minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph (F270). <a href="#why-branching-networkx">details</a></td><td><code>maximum_branching; maximum_spanning_arborescence; minimal_branching; minimum_branching; minimum_spanning_arborescence</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114); minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph (F270). <a href="#why-branching-networkx">details</a></td><td><code>maximum_branching; maximum_spanning_arborescence; minimal_branching; minimum_branching; minimum_spanning_arborescence</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -72,7 +77,7 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f114">F114</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence</td></tr><tr><td><a href="../../findings.html#f270">F270</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph</td></tr></tbody></table></div>
 
-**References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+**References:** [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -80,11 +85,11 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_branching_weight`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Branching weight.
+<p><strong>Definition.</strong> The total weight of an optimum branching.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>branching_weight</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>branching_weight</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -102,11 +107,11 @@ Measure id: `gb_branching_weight`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_branching_dag_to`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dag to branching.
+<p><strong>Definition.</strong> A branching built from a DAG by a documented tool; the sources record only the name.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_branching_dag_to-networkx">details</a></td><td><code>dag_to_branching</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_branching_dag_to-networkx">details</a></td><td><code>dag_to_branching</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -120,11 +125,11 @@ Measure id: `cat_branching_dag_to`. Original family: Traversal, trees and DAGs.
 
 Measure id: `nxs_greedy_branching`. Original family: Graph theory and combinatorics.
 
-**Definition.** Greedy branching.
+<p><strong>Definition.</strong> The greedy heuristic branching, not the optimum.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-nxs_greedy_branching-networkx">details</a></td><td><code>greedy_branching</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-nxs_greedy_branching-networkx">details</a></td><td><code>greedy_branching</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

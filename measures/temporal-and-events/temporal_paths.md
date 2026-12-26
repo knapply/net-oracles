@@ -18,7 +18,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Temporal paths. Entries grouped here: Temporal paths.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Time-respecting path and earliest arrival (Kempe et al. 2002; Holme and Saramaki 2012)</strong> <span class="applies">applies to: any, directed, undirected</span></p><div class="formula">\[A(s,v)=\min\Bigl\{t_k:\ (s{=}v_0,v_1,t_1),\dots,(v_{k-1},v_k{=}v,t_k)\text{ contacts},\ t_0\le t_1\le\dots\le t_k\le t_1^{\mathrm{end}}\Bigr\},\qquad A(s,s)=t_0\]</div><p class="formula-where">A path may wait at a node and may use several contacts with the same time (traversal time 0, non-strict ordering \(t_i\le t_{i+1}\)). \(t_1^{\mathrm{end}}\) is the end of the window. Unreachable nodes have \(A=\infty\). Strict ordering \(t_i&lt;t_{i+1}\) would give a different value on simultaneous contacts.</p></div>
 
@@ -34,17 +34,22 @@ Temporal paths. Entries grouped here: Temporal paths.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>tsna / networkDynamic</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [kempe2002connectivity](../../references.html#kempe2002connectivity) Kempe, D.; Kleinberg, J.; Kumar, A. (2002) Connectivity and Inference Problems for Temporal Networks. *Journal of Computer and System Sciences*, 64(4), 820–842. doi:10.1006/jcss.2002.1829
+- [holme2012temporal](../../references.html#holme2012temporal) Holme, P.; Saramäki, J. (2012) Temporal Networks. *Physics Reports*, 519(3), 97–125. doi:10.1016/j.physrep.2012.03.001
+
 ## Temporal paths {#temporal_paths}
 
 **One source on some networks:** `temporal_earliest_arrival_duration` on 2 of 37, `temporal_earliest_arrival_max_wait` on 2 of 37, `temporal_fastest` on 36 of 37, `temporal_fastest_duration_strict` on 30 of 37, `temporal_fastest_in` on 36 of 37, `temporal_fastest_max_wait` on 30 of 37, `temporal_latest_departure` on 36 of 37, `temporal_latest_departure_duration_strict` on 30 of 37, `temporal_latest_departure_max_wait` on 30 of 37, `temporal_latest_departure_out` on 36 of 37, `temporal_shortest` on 2 of 37, `temporal_shortest_in` on 2 of 37, `temporal_shortest_max_wait` on 2 of 37, `temporal_shortest_window` on 2 of 37.
 
 Measure id: `temporal_paths`. Original family: Temporal and events.
 
-**Definition.** Temporal paths.
+<p><strong>Definition.</strong> Earliest-arrival time from a source to every node (as arrival time, i.e. the start plus the elapsed time); other criteria (latest departure, fastest, shortest) change the minimized quantity and are not covered.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>temporal_earliest_arrival_strict</code>): half a time step subtracted. tsna / networkDynamic itself returns times on a clock of half steps, with which our script makes each contact take time.</td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Brokerage. Entries grouped here: Brokerage.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Brokerage roles (Gould and Fernandez 1989)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[w_{R}(j)=\bigl|\{(i,j,k)\in T_j: \text{labels of }(g(i),g(j),g(k))\text{ match role }R\}\bigr|\]</div><p class="formula-where">The broker \(j\) mediates a tie from \(i\) to \(k\) that has no direct tie. Roles: coordinator (\(g(i)=g(j)=g(k)\)), itinerant broker (\(g(i)=g(k)\ne g(j)\)), gatekeeper (\(g(j)=g(k)\ne g(i)\)), representative (\(g(i)=g(j)\ne g(k)\)), liaison (all three different); the total is \(\sum_R w_R(j)=|T_j|\). Counts are defined for every node and are 0 when no two-path exists.</p></div>
 
@@ -34,15 +34,19 @@ Brokerage. Entries grouped here: Brokerage.
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair, single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>sna</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [gould1989structures](../../references.html#gould1989structures) Gould, R.V.; Fernandez, R.M. (1989) Structures of Mediation: A Formal Approach to Brokerage in Transaction Networks. *Sociological Methodology*, 19, 89–126. doi:10.2307/270949
+
 ## Brokerage {#brokerage}
 
 Measure id: `brokerage`. Original family: Roles and positions.
 
-**Definition.** Brokerage.
+<p><strong>Definition.</strong> The raw count of each brokerage role per node (the five role counts and their total) for a directed graph and a group labelling; undirected data read each edge both ways.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>brokerage</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-brokerage-ucinet">details</a></td><td><code>Brokerage: Gould-Fernandez roles (five or six); brokerageconcentration</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>brokerage</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-brokerage-ucinet">details</a></td><td><code>Brokerage: Gould-Fernandez roles (five or six); brokerageconcentration</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

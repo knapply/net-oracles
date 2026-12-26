@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Trophic incoherence parameter of a directed network: the standard deviation of the trophic differences (Johnson et al.).
+Position of each node of a directed network in a hierarchy of who feeds on whom: one more than the mean level of its in-neighbors. The incoherence of the network is the standard deviation of the level differences along its edges (Johnson et al. 2014).
 
 <div class="formula-block"><p class="formula-name"><strong>Trophic levels (Levine 1980)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[s_i=1+\frac{1}{k^{\mathrm{in}}(i)}\sum_{j}A_{ji}\,s_j\quad(k^{\mathrm{in}}(i)&gt;0),\qquad s_i=1\ \text{for basal nodes } (k^{\mathrm{in}}(i)=0)\]</div><p class="formula-where">Level 1 for nodes that receive no edges; otherwise one more than the mean level of the nodes pointing at \(i\). A linear system with a unique solution when every node is reachable from a basal node.</p></div>
 
@@ -38,7 +38,8 @@ Trophic incoherence parameter of a directed network: the standard deviation of t
 
 ## References {#concept-references}
 
-[johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+- [levine1980several](../../references.html#levine1980several) Levine, S. (1980) Several Measures of Trophic Structure Applicable to Complex Food Webs. *Journal of Theoretical Biology*, 83(2), 195–207. doi:10.1016/0022-5193(80)90288-X
+- [johnson2014trophic](../../references.html#johnson2014trophic) Johnson, S.; Domínguez-García, V.; Donetti, L.; Muñoz, M.A. (2014) Trophic Coherence Determines Food-Web Stability. *Proceedings of the National Academy of Sciences*, 111(50), 17923–17928. doi:10.1073/pnas.1409077111
 
 ## Trophic {#cx_trophic}
 
@@ -48,9 +49,11 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 **Definition.** Trophic incoherence parameter of a directed network: the standard deviation of the trophic differences (Johnson et al.).
 
+<p><strong>What is computed.</strong> Trophic levels, trophic differences and the incoherence parameter, as above.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). <a href="#why-cx_trophic-networkx">details</a></td><td><code>trophic_differences; trophic_incoherence_parameter; trophic_levels</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). <a href="#why-cx_trophic-networkx">details</a></td><td><code>trophic_differences; trophic_incoherence_parameter; trophic_levels</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -70,7 +73,7 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f221">F221</a></td><td>NetworkX</td><td>defect</td><td>trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16</td></tr></tbody></table></div>
 
-**References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+**References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

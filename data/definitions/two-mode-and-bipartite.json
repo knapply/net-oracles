@@ -257,7 +257,7 @@
   },
   "latapy_clustering": {
    "status": "partial",
-   "note": "The definition is given from memory of the sum over the nodes at distance two; whether \\(u\\) itself belongs to \\(N(N(u))\\) in the original paper was not checked against its text, so the divisor in the edge cases is stated for nodes other than \\(u\\).",
+   "note": "The formulas are those that the documentation of NetworkX's latapy_clustering states and attributes to Latapy, Magnien and Del Vecchio (2008), with \\(N_2(u)=N(N(u))\\) taken without \\(u\\) itself, as it says. They were not compared with the text of the paper.",
    "notation": [
     {
      "symbol": "U,V",

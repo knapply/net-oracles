@@ -81,8 +81,63 @@
    ]
   },
   "pn_centrality": {
-   "status": "name_only",
-   "note": "The sources name the procedure (positive-negative centrality of signed ties) and list it in the documentation of a documented-only tool, but record no formula and no checkable primary source for it."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "n",
+     "meaning": "number of nodes"
+    },
+    {
+     "symbol": "P,N",
+     "meaning": "the matrices of the positive and of the negative ties, 0 or 1"
+    },
+    {
+     "symbol": "I",
+     "meaning": "the identity matrix"
+    },
+    {
+     "symbol": "\\mathbf 1",
+     "meaning": "the vector of ones"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Positive-negative centrality (Everett and Borgatti 2014)",
+     "latex": "PN=\\Bigl(I-\\frac{1}{2n-2}A\\Bigr)^{-1}\\mathbf 1,\\qquad A=P-2N",
+     "applies_to": [
+      "any"
+     ],
+     "where": "A tie to a well placed node adds to a score, a negative tie takes off twice as much. The factor \\(1/(2n-2)\\) keeps the inverse defined. For ties received, \\(A\\) is replaced by \\(A^{\\mathsf T}\\)."
+    }
+   ],
+   "variants": {
+    "pn_centrality": "The scores for ties sent and for ties received, the signs taken from the weights or from a stated rule."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "\\(A=0\\): every score is 1."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without ties has score 1."
+    },
+    {
+     "case": "single_node",
+     "definition_gives": "\\(2n-2=0\\): not defined."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "\\(A\\) gives the score by ties sent and \\(A^{\\mathsf T}\\) by ties received; they are the same on an undirected network."
+    },
+    {
+     "case": "negative_weights",
+     "definition_gives": "The sign says to which matrix a tie belongs."
+    }
+   ],
+   "references": [
+    "everett2014networks"
+   ]
   },
   "structural_balance": {
    "status": "complete",

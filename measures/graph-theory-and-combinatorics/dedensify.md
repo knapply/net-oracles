@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Dedensify and compression. Entries grouped here: Dedensify; Quotient internal; Snap groups.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Dedensification (Maccioni and Abadi 2016)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\text{replace the edges between }S\text{ and }P(S)\text{ by a compressor node}\ \text{iff}\ |S|\,|P(S)|&gt;|S|+|P(S)|\]</div><p class="formula-where">Low-degree nodes that point to the same set of high-degree nodes are grouped; a compressor node replaces the \(|S||P|\) edges by \(|S|+|P|\) edges when that saves edges.</p></div>
 
@@ -40,17 +40,22 @@ Dedensify and compression. Entries grouped here: Dedensify; Quotient internal; S
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [maccioni2016scalable](../../references.html#maccioni2016scalable) Maccioni, A.; Abadi, D.J. (2016) Scalable Pattern Matching over Compressed Graphs via Dedensification. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 1755–1764. doi:10.1145/2939672.2939856
+- [tian2008efficient](../../references.html#tian2008efficient) Tian, Y.; Hankins, R.A.; Patel, J.M. (2008) Efficient Aggregation for Graph Summarization. *Proceedings of the 2008 ACM SIGMOD International Conference on Management of Data*, 567–580. doi:10.1145/1376616.1376675
+
 ## Dedensify {#gb_dedensify}
 
 **Not established: one source.** The reading or the scale is NetworkX's own, which the reference restates (`gb_dedensify`).
 
 Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dedensify.
+<p><strong>Definition.</strong> The number of compressor nodes (groups) created for a degree threshold.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gb_dedensify-networkx">details</a></td><td><code>dedensify</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-gb_dedensify-networkx">details</a></td><td><code>dedensify</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -72,11 +77,11 @@ Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_quotient_internal`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Quotient internal.
+<p><strong>Definition.</strong> The number of edges inside each block of a quotient graph.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -94,11 +99,11 @@ Measure id: `gb_quotient_internal`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_snap_groups`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Snap groups.
+<p><strong>Definition.</strong> The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>snap_aggregation</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>snap_aggregation</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

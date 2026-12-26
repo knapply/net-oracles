@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Definition {#concept-definition}
 
-Average neighbor degree and degree connectivity. Entries grouped here: Avg deg conn; Avg nbr deg; Knn.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Average nearest-neighbour degree (Pastor-Satorras, Vazquez and Vespignani 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[k_{nn,i}=\frac{1}{k_i}\sum_{j}a_{ij}k_j\]</div><p class="formula-where">Mean degree of the neighbours of \(i\), each edge counted once. Defined for \(k_i&gt;0\); for an isolate the sum is empty and the divisor is 0, so not defined.</p></div>
 
@@ -28,7 +28,7 @@ Average neighbor degree and degree connectivity. Entries grouped here: Avg deg c
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#avg_deg_conn">Avg deg conn</a></td><td><code>avg_deg_conn</code></td><td>1</td><td>The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</td></tr><tr><td><a href="#avg_nbr_deg">Avg nbr deg</a></td><td><code>avg_nbr_deg</code></td><td>1</td><td>The per-node \(k_{nn,i}\) (weighted version \(k^w_{nn,i}\) when weights are given; directed versions with source and target degree types chosen separately).</td></tr><tr><td><a href="#cat_knn">Knn</a></td><td><code>cat_knn</code></td><td>1</td><td>The degree connectivity or per-node average neighbour degree \(k_{nn,i}\) as documented for igraph and python-igraph (the source's description does not state whether the function returns the per-node or per-degree value, and the tool was not run).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#avg_deg_conn">Average degree connectivity</a></td><td><code>avg_deg_conn</code></td><td>1</td><td>The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</td></tr><tr><td><a href="#avg_nbr_deg">Average neighbor degree</a></td><td><code>avg_nbr_deg</code></td><td>1</td><td>The per-node \(k_{nn,i}\) (weighted version \(k^w_{nn,i}\) when weights are given; directed versions with source and target degree types chosen separately).</td></tr><tr><td><a href="#cat_knn">Knn</a></td><td><code>cat_knn</code></td><td>1</td><td>The degree connectivity or per-node average neighbour degree \(k_{nn,i}\) as documented for igraph and python-igraph (the source's description does not state whether the function returns the per-node or per-degree value, and the tool was not run).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,15 +38,20 @@ Average neighbor degree and degree connectivity. Entries grouped here: Avg deg c
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: differs. On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. <em>(conventions.json avg_deg_conn / avg_deg_conn)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## Avg deg conn {#avg_deg_conn}
+## References {#concept-references}
+
+- [pastorsatorras2001dynamical](../../references.html#pastorsatorras2001dynamical) Pastor-Satorras, R.; Vázquez, A.; Vespignani, A. (2001) Dynamical and Correlation Properties of the Internet. *Physical Review Letters*, 87(25), 258701. doi:10.1103/PhysRevLett.87.258701
+- [barrat2004architecture](../../references.html#barrat2004architecture) Barrat, A.; Barthélemy, M.; Pastor-Satorras, R.; Vespignani, A. (2004) The Architecture of Complex Weighted Networks. *Proceedings of the National Academy of Sciences*, 101(11), 3747–3752. doi:10.1073/pnas.0400087101
+
+## Average degree connectivity {#avg_deg_conn}
 
 Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
-**Definition.** Avg deg conn.
+<p><strong>Definition.</strong> The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: average_degree_connectivity of a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree (F139); average_degree_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes (F390). <a href="#why-avg_deg_conn-networkx">details</a></td><td><code>average_degree_connectivity</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: average_degree_connectivity of a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree (F139); average_degree_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes (F390). <a href="#why-avg_deg_conn-networkx">details</a></td><td><code>average_degree_connectivity</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -68,15 +73,15 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Avg nbr deg {#avg_nbr_deg}
+## Average neighbor degree {#avg_nbr_deg}
 
 Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 
-**Definition.** Avg nbr deg.
+<p><strong>Definition.</strong> The per-node \(k_{nn,i}\) (weighted version \(k^w_{nn,i}\) when weights are given; directed versions with source and target degree types chosen separately).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: Weighted average neighbor degree ignores the weights on a multigraph, but divides by them (F131); The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor (F211). <a href="#why-avg_nbr_deg-networkx">details</a></td><td><code>average_neighbor_degree</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Weighted average neighbor degree ignores the weights on a multigraph, but divides by them (F131); The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor (F211). <a href="#why-avg_nbr_deg-networkx">details</a></td><td><code>average_neighbor_degree</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -102,11 +107,11 @@ Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 
 Measure id: `cat_knn`. Original family: Descriptive statistics.
 
-**Definition.** Knn.
+<p><strong>Definition.</strong> The degree connectivity or per-node average neighbour degree \(k_{nn,i}\) as documented for igraph and python-igraph (the source's description does not state whether the function returns the per-node or per-degree value, and the tool was not run).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_knn-igraph">details</a></td><td><code>knn</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_knn-pyigraph">details</a></td><td><code>knn</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_knn-igraph">details</a></td><td><code>knn</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_knn-pyigraph">details</a></td><td><code>knn</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

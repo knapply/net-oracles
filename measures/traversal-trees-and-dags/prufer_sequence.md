@@ -14,13 +14,13 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Notation {#concept-notation}
 
-<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(G=(V,E)\)</td><td>graph with node set \(V\) and edge set \(E\); every edge has a source and a target (the two ends of an undirected edge are interchangeable)</td></tr><tr><td>\(n=|V|\)</td><td>number of nodes</td></tr><tr><td>\(m=|E|\)</td><td>number of edges</td></tr><tr><td>\(P=(p_1,\dots,p_{n-2})\)</td><td>Pruefer sequence, \(p_i\in V\)</td></tr><tr><td>\(\ell_i\)</td><td>smallest leaf at step \(i\)</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(G=(V,E)\)</td><td>graph with node set \(V\) and edge set \(E\); every edge has a source and a target (the two ends of an undirected edge are interchangeable)</td></tr><tr><td>\(n=|V|\)</td><td>number of nodes</td></tr><tr><td>\(m=|E|\)</td><td>number of edges</td></tr><tr><td>\(P=(p_1,\dots,p_{n-2})\)</td><td>Prüfer sequence, \(p_i\in V\)</td></tr><tr><td>\(\ell_i\)</td><td>smallest leaf at step \(i\)</td></tr></tbody></table></div>
 
 ## Definition {#concept-definition}
 
-Prufer sequences. Entries grouped here: From prufer; Prufer.
 
-<div class="formula-block"><p class="formula-name"><strong>Pruefer encoding (Pruefer 1918)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\ell_i=\min\{\text{leaves of }T_i\},\quad p_i=\text{neighbour of }\ell_i,\quad T_{i+1}=T_i-\ell_i,\qquad i=1,\dots,n-2\]</div><p class="formula-where">A bijection between labelled trees on \(n\) nodes and sequences in \(V^{n-2}\), so there are \(n^{n-2}\) trees (Cayley). It needs an ordered node set. Each node appears in \(P\) exactly \(\deg(v)-1\) times.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Prüfer encoding (Prüfer 1918)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\ell_i=\min\{\text{leaves of }T_i\},\quad p_i=\text{neighbour of }\ell_i,\quad T_{i+1}=T_i-\ell_i,\qquad i=1,\dots,n-2\]</div><p class="formula-where">A bijection between labelled trees on \(n\) nodes and sequences in \(V^{n-2}\), so there are \(n^{n-2}\) trees (Cayley). It needs an ordered node set. Each node appears in \(P\) exactly \(\deg(v)-1\) times.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Decoding</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[e_i=\{\min\{v\notin\{p_i,\dots,p_{n-2}\}\cup\{\ell_1,\dots,\ell_{i-1}\}\},\ p_i\},\qquad \text{the last edge joins the two nodes left}\]</div><p class="formula-where">Rebuild the tree by pairing each \(p_i\) with the smallest node that no longer appears later in the sequence.</p></div>
 
@@ -36,17 +36,21 @@ Prufer sequences. Entries grouped here: From prufer; Prufer.
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair, single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [prufer1918neuer](../../references.html#prufer1918neuer) Prüfer, H. (1918) Neuer Beweis eines Satzes über Permutationen. *Archiv der Mathematik und Physik*, 27, 742–744.
+
 ## From prufer {#nxs_from_prufer}
 
 **One source on some networks:** `nxs_from_prufer` on 1 of 35.
 
 Measure id: `nxs_from_prufer`. Original family: Graph theory and combinatorics.
 
-**Definition.** From prufer.
+<p><strong>Definition.</strong> The tree rebuilt from a sequence, edges added in the order of decoding.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_from_prufer-igraph">details</a></td><td><code>make_from_prufer</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_from_prufer-pyigraph">details</a></td><td><code>Prufer</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_from_prufer-jgrapht">details</a></td><td><code>PruferTreeGenerator</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_from_prufer-igraph">details</a></td><td><code>make_from_prufer</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_from_prufer-pyigraph">details</a></td><td><code>Prufer</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_from_prufer-jgrapht">details</a></td><td><code>PruferTreeGenerator</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -70,11 +74,11 @@ Measure id: `nxs_from_prufer`. Original family: Graph theory and combinatorics.
 
 Measure id: `nxs_prufer`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prufer.
+<p><strong>Definition.</strong> The encoding of a tree as its sequence.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_prufer-pyigraph">details</a></td><td><code>to_prufer</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-nxs_prufer-pyigraph">details</a></td><td><code>to_prufer</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
