@@ -1454,3 +1454,15 @@ against = ["definition"]
 within = {abs = 0.067}
 cause = "best_level_of_another_run"
 what = "As for walktrap_merges (F010), with weights: the largest modularity along another run of merges, 0.0599 for 0.0607 on a network of 108 nodes; it was at most 0.034 away on 1,776 random weighted graphs of 8 to 120 nodes and is 0.0666 away on the karate club, and may be higher or lower"
+
+# Found by a round of seed 20270118111 (m002_cycle); fuzz.md, O61.
+[[key]]
+entry = "eigenvector_weighted_networkx"
+tool = "networkx"
+class = "oracle_bug"
+group = "O61"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
+# two vectors of length 1; the causes hold both of them
+within = {abs = 2.0}
+cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
+what = "NetworkX's eigenvector_centrality_numpy asks ARPACK for the eigenvalue of largest real part, and on a digraph whose matrix is far from normal double precision does not hold it: on a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the leading eigenvalue is 1.678 (the geometric mean of the weights), and ARPACK returns vectors of 7.5 to 10.5, another from call to call, each right for a matrix within 2e-16 of the size of this one. Node 2 has 1.5914607e-6 in 100 digits, as graphblas-algorithms and rustworkx have it to 6e-12, whose iteration adds positive numbers only, and NetworkX 0.0113 to 0.0201"

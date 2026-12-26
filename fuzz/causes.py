@@ -1597,6 +1597,113 @@ def tool_of_another_eigenvalue_weighted(c) -> bool:
     return _of_another_eigenvalue(_matrix(c, True), c.t)
 
 
+def _perron_in_digits(c, start, steps=40) -> tuple[list[float], float] | None:
+    """The leading eigenvector x of the weight matrix of a strongly connected digraph without a negative weight, B x = r x, B
+    the arcs into each node, at length 1, and r: in 100 digits, for a matrix whose spectrum double precision does not know.
+    Noda's iteration (1971): with t the largest (B x)_v / x_v of a positive x, solve (t I - B) y = x and take y for x. t falls to r,
+    and r lies between the least and the largest of those ratios for every positive x (Collatz and Wielandt), so the end, where
+    they are within 1e-40 of one another, needs no trust in the way there. `start` is only where it begins, the ones
+    where it has no positive value. None on more than 200 nodes or after `steps` steps."""
+    n = c.n
+    if not c.directed or not 1 < n <= 200 or any(not 0 <= w < math.inf for *_e, w in c.edges) or len(start) != n:
+        return None
+    if any(len(r) < n for r in c.reach([e for e in c.edges if e[2] > 0], True)):
+        return None
+    into: list[dict] = [{} for _ in range(n)]
+    with localcontext() as ctx:
+        ctx.prec = 100
+        for u, v, w in c.edges:
+            if w:
+                into[v][u] = into[v].get(u, Decimal(0)) + Decimal(w)
+        good = all(math.isfinite(a) and a > 0 for a in start)
+        x = [Decimal(a) if good else Decimal(1) for a in start]
+        for _ in range(steps):
+            ratios = [sum((w * x[u] for u, w in r.items()), Decimal(0)) / x[v] for v, r in enumerate(into)]
+            top = max(ratios)
+            if top - min(ratios) <= top * Decimal("1e-40"):
+                size = sum(a * a for a in x).sqrt()
+                return [float(a / size) for a in x], float(top)
+            shift = top * (1 + Decimal("1e-60"))
+            rows = [{u: -w for u, w in r.items()} for r in into]
+            for v, r in enumerate(rows):
+                r[v] = shift + r.get(v, Decimal(0))
+            for k in range(n):                          # an M-matrix: every pivot is positive, no exchange of rows
+                for i in range(k + 1, n):
+                    f = rows[i].pop(k, None)
+                    if f:
+                        f /= rows[k][k]
+                        for j, a in rows[k].items():
+                            if j > k:
+                                rows[i][j] = rows[i].get(j, Decimal(0)) - f * a
+                        x[i] -= f * x[k]
+            for k in reversed(range(n)):
+                x[k] = (x[k] - sum((a * x[j] for j, a in rows[k].items() if j > k), Decimal(0))) / rows[k][k]
+            top = max(x)
+            x = [a / top for a in x]
+            if min(x) <= 0:
+                return None
+    return None
+
+
+@cause
+def other_is_perron_in_digits(c) -> bool:
+    """The other side's value is the leading eigenvector of the weight matrix at length 1, worked out in 100 digits
+    (_perron_in_digits), every element within 1e-7. A power iteration stops at a step of n 1e-14 while the error is as many times
+    larger as the iteration is slow: 1e-8 on a ring of 60 nodes."""
+    y = [r[0] for r in c.o]
+    if len(y) != c.n or not all(map(math.isfinite, y)):
+        return False
+    got = _perron_in_digits(c, y)
+    return got is not None and max(abs(a - b) for a, b in zip(got[0], y)) <= 1e-7
+
+
+def _backward_error(m, x) -> list[float]:
+    """e: x is the real part of an eigenvector of m + E, E of 2-norm e ||m||_2 and no less; for a real eigenvalue, and
+    for a complex one where there is one. With x + i y, z + i b and what is left over of
+    the equation, p = m x - z x + b y and q = m y - z y - b x, the least E (complex, if need be) has the 2-norm |p + i q| / |x + i y|; y, z and b are fitted by least squares (Gauss-Newton)."""
+    import numpy as np
+    n, size, one = len(x), float(np.linalg.norm(m, 2)), m @ x
+    z = float(x @ one)
+    out = [float(np.linalg.norm(one - z * x)) / size]
+    z, b = np.linalg.lstsq(np.c_[one, x], m @ one, rcond=None)[0]
+    z, b = z / 2, -b - z * z / 4
+    if not b > 0:
+        return out
+    b, eye, best = math.sqrt(b), np.eye(n), math.inf
+    y = (z * x - one) / b
+    for _ in range(12):
+        left = np.r_[one - z * x + b * y, m @ y - z * y - b * x]
+        best = min(best, float(np.linalg.norm(left)) / math.sqrt(1 + y @ y) / size)
+        move = np.linalg.lstsq(np.block([[b * eye, -x[:, None], y[:, None]], [m - z * eye, -y[:, None], -x[:, None]]]), -left, rcond=None)[0]
+        y, z, b = y + move[:n], z + move[n], b + move[n + 1]
+        if not (np.isfinite(y).all() and b > 0):
+            break
+    return [*out, best]
+
+
+@cause
+def tool_of_a_matrix_within_rounding(c) -> bool:
+    """Double precision does not determine the leading eigenvector of the weight matrix A' to the tolerance of the entries: a
+    rounding of n u ||A||_2 (what a backward-stable eigensolver may leave: the measure of the definition's own
+    `determined`) moves the leading eigenvalue r by n u ||A||_2 / (l.x), l and x its left and right vectors of length 1
+    (Wilkinson's condition number, both vectors in 100 digits), and that is more than 1e-9 r. And the tool's vector, of length 1
+    and a sum that is not negative, is right for such a matrix: the real part of an eigenvector of A' + E, ||E||_2 <= n u ||A||_2.
+    On a ring whose weights span twelve orders of magnitude such an E moves 1.68 to 10. Which E, and so which vector, is the
+    solver's: the cause does not say which vector comes out, but that it is one of those."""
+    import numpy as np
+    x = np.array([r[0] for r in c.t])
+    if len(x) != c.n or not np.isfinite(x).all() or abs(np.linalg.norm(x) - 1) > 1e-9 or x.sum() < 0:
+        return False
+    got = _perron_in_digits(c, [r[0] for r in c.o])
+    left = got and min(got[0]) > 0 and _perron_in_digits(Case(c.n, [(v, u, w) for u, v, w in c.edges], True, [], []), [1 / a for a in got[0]], 200)    # on a ring l_v = 1 / x_v
+    if not left:
+        return False
+    m, u = _matrix(c, True).T, c.n * 2.0 ** -53
+    if u * np.linalg.norm(m, 2) <= 1e-9 * got[1] * sum(a * b for a, b in zip(left[0], got[0])):
+        return False
+    return min(_backward_error(m, x)) <= u
+
+
 @cause
 def zero_eigenvalue_inverted(c) -> bool:
     """Resistance distances: the other side's are d_ii + d_jj - 2 d_ij of the inverse of L + J / n (every edge of conductance 1).

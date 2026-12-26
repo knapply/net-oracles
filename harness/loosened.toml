@@ -3069,6 +3069,7 @@ items = [
   "known key eigenvector_undirected/*/C53: + known",
   "known key eigenvector_weighted/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key eigenvector_weighted/pyigraph/O52: + known",
+  "known key eigenvector_weighted_networkx/networkx/O61: + known",
   "known key flow_min_cut_largest/graphtool/C9: + known",
   "known key flow_min_cut_largest/networkx/C9: + known",
   "known key flow_min_cut_largest_multi/graphtool/C9: + known",
