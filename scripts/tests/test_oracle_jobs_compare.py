@@ -441,9 +441,7 @@ class RepeatedEigenvalue(unittest.TestCase):
 
     def outcome(self, tool, values):
         path = f"harness/golden/{tool}/two_triangles_isolate/eigenvector.csv"
-        with open(os.path.join(ROOT, path), "rb") as f:
-            old = f.read()
-        return oracle_jobs.compare_bytes(old, ("value\n" + "".join(f"{v}\n" for v in values)).encode(), path)
+        return oracle_jobs.compare_bytes((ROOT / path).read_bytes(), ("value\n" + "".join(f"{v}\n" for v in values)).encode(), path)
 
     def test_another_vector_of_the_space_reproduces_and_a_planted_one_off_it_does_not(self):
         self.assertEqual(self.outcome("igraph", (1, 1, 1, .4, .4, .4, 0)), "subspace")
