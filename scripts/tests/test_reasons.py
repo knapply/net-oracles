@@ -61,7 +61,8 @@ class Generated(unittest.TestCase):
         tools = {t["id"]: t for t in json.loads((self.d / "tools.json").read_text())}
         rs = json.loads((self.d / "reasons.json").read_text())
         self.assertEqual(reasons.problems(rs, tools), [])
-        r = next(r for r in rs if r["state"] == "checked-convention" and r["tool"] == "networkx")
+        r = next(r for r in rs if r["state"] == "checked-convention" and r["tool"] == "networkx"
+                 and r.get("why_from") != "manifest")          # a person wrote it, not the agreement lane
         why = r["why"]
         for typed in (f"NetworkX {tools['networkx']['version_tested']} drops the loop.", "NetworkX 2.8 drops the loop.",
                       "It differs on 12 comparisons.", "12 differ and 30 agree."):
