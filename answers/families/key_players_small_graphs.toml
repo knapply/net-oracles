@@ -1,0 +1,748 @@
+# Known answers: key player sets on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "key_players_small_graphs"
+title = "Fragmentation without one node, and the best sets of two and three nodes, on small networks"
+area = "resilience"
+measure = "fragmentation of what is left without each node, by directed reach and with direction ignored; the most that taking out two nodes can give, plain and weighted by distance; the most that two nodes can reach by distance, and three nodes at one step"
+covers = ["directed reach, one way",
+          "networks in several components",
+          "sets as large as the network"]
+source = """Borgatti (2006), Identifying sets of key players in a social network: F (equation 3) and its distance-weighted
+form DF for the negative problem, distance-weighted reach and m-reach for the positive one. Definitions as in
+harness/manifest/resilience.yaml. No published worked example covers these networks; the values are worked here."""
+method = """What is left without the set is written down as its pieces; a pair counts 1 - (reached or 0), or 1 - 1/d with
+the distance d in what is left. For an optimum the derivation names a set that reaches the value and says why no
+other set does better."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "kpp_fragmentation_single"
+derivation = """Without node i the path falls into i and 9 - i nodes, with i (i - 1) + (9 - i)(8 - i) of the 72 ordered pairs
+joined: 72, 56, 44, 36, 32 for i = 0 to 4, and the same from the other end."""
+value = ["0", "2/9", "7/18", "1/2", "5/9", "5/9", "1/2", "7/18", "2/9", "0"]
+[[case.plant]]
+why = "the pairs of the node taken out counted, over 90"
+value = ["1/5", "17/45", "23/45", "3/5", "29/45", "29/45", "3/5", "23/45", "17/45", "1/5"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "kpp_fragmentation_single"
+derivation = """Without the centre no pair is joined: 1. Without a leaf all are: 0."""
+value = ["1", "0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "a leaf as the centre"
+value = ["1", "1", "1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "kpp_fragmentation_single"
+derivation = """What is left is complete: 0."""
+value = ["0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "1"
+value = ["1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "kpp_fragmentation_single"
+derivation = """What is left is complete: 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "1"
+value = ["1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "kpp_fragmentation_single_all"
+derivation = """What is left is complete: 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "1"
+value = ["1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "kpp_fragmentation_single"
+derivation = """What is left is a directed path of six nodes: the earlier reaches the later, 15 of 30 ordered pairs. 1/2."""
+value = ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+[[case.plant]]
+why = "direction ignored"
+value = ["0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "kpp_fragmentation_single_all"
+derivation = """Direction ignored, what is left is a path of six nodes, connected: 0."""
+value = ["0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "direction followed"
+value = ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "kpp_fragmentation_single"
+derivation = """Without a corner: parts of 2, 3 and 1, 2 + 6 = 8 of 30 ordered pairs joined: 11/15. Without node 6: 12 of 30:
+3/5."""
+value = ["11/15", "11/15", "11/15", "11/15", "11/15", "11/15", "3/5"]
+[[case.plant]]
+why = "over the 42 pairs of the whole network"
+value = ["17/21", "17/21", "17/21", "17/21", "17/21", "17/21", "5/7"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "kpp_fragmentation_single"
+derivation = """Without node 0: 1, 2, 3 and 4, 5: 6 + 2 = 8 of 20 ordered pairs: 3/5. No other node cuts."""
+value = ["3/5", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "nodes 1 and 3 as cuts"
+value = ["3/5", "3/5", "0", "3/5", "0", "0"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "kpp_fragmentation_single"
+derivation = """Ordered pairs joined of 56. The parts are 0, 1, 2, 5, 6 (ring 0-5-1-6 with 2 at 6) and the path 4-8-3-7. Without
+0, 1, 2 or 5 the first keeps four nodes in one piece: 12 + 12 = 24. Without 6: 0, 1, 5 and 2: 6 + 12 = 18.
+Without 3 or 8: 20 + 2 = 22. Without 4 or 7: 20 + 6 = 26."""
+value = ["4/7", "4/7", "4/7", "17/28", "15/28", "4/7", "19/28", "15/28", "17/28"]
+[[case.plant]]
+why = "the loss of joined pairs, 32 less those left, over 72"
+value = ["1/9", "1/9", "1/9", "5/36", "1/12", "1/9", "7/36", "1/12", "5/36"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "kpp_fragmentation_single"
+derivation = """Without node 2: 0, 4, 6 and 1, 3, 5, 7: 6 + 12 = 18 of 42: 4/7. No other node cuts."""
+value = ["0", "0", "4/7", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the parts counted, 1 - 1/2"
+value = ["0", "0", "1/2", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "kpp_fragmentation_single"
+derivation = """Ordered pairs reached of 12. Without 0: 3 to 1, 4, 2, 4 to 1, 2, 1 to 2: 6. Without 1: 0 to 2 and 3 to 4: 2.
+Without 2: 3 to 1, 4, 0, 4 to 1, 0, and 0 and 1 to each other: 7. Without 3: 0, 1 to each other and to 2, 4 to
+all three: 7. Without 4: 0, 1 to each other and to 2, 3 to all three: 7."""
+value = ["1/2", "5/6", "5/12", "5/12", "5/12"]
+[[case.plant]]
+why = "direction ignored"
+value = ["0", "2/3", "0", "0", "0"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "kpp_fragmentation_single_all"
+derivation = """Direction ignored: without 1 the ties 0-2 and 3-4 are left, 4 of 12 ordered pairs: 2/3. Without another node, 1
+is tied to all that are left: 0."""
+value = ["0", "2/3", "0", "0", "0"]
+[[case.plant]]
+why = "direction followed"
+value = ["1/2", "5/6", "5/12", "5/12", "5/12"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "kpp_fragmentation_single"
+derivation = """One node is left, no pair: 0/0."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "kpp_fragmentation_single_all"
+derivation = """One node is left, no pair: 0/0."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_fragmentation_single"
+derivation = """No node is left: 0/0."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_fragmentation_single"
+derivation = """Four nodes without a tie are left: 1."""
+value = ["1", "1", "1", "1", "1"]
+[[case.plant]]
+why = "0"
+value = ["0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """Eight nodes are left in at most three runs. The joined ordered pairs sum s (s - 1) are fewest for the most even
+sizes 3, 3, 2 (nodes 3 and 7 out, say): 6 + 6 + 2 = 14 of 56. 3/4."""
+value = "3/4"
+[[case.plant]]
+why = "the ends taken out"
+value = "0"
+[[case.plant]]
+why = "the two best nodes by themselves, 4 and 5: 24 of 56"
+value = "4/7"
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """The sum of 1/d over the unordered pairs of a run is 1 for two nodes, 2 + 1/2 for three, 3 + 2/2 + 1/3 = 13/3 for
+four. It grows faster than the size, so the even split 3, 3, 2 is best: 2 (5/2 + 5/2 + 1) = 12 of 56. 11/14."""
+value = "11/14"
+[[case.plant]]
+why = "distances ignored"
+value = "3/4"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """The centre and any leaf out: no tie is left: 1."""
+value = "1"
+[[case.plant]]
+why = "two leaves out"
+value = "0"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """The centre and any leaf out: no tie is left: 1."""
+value = "1"
+[[case.plant]]
+why = "two leaves out"
+value = "1/3"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """Whichever two are taken out, what is left is complete: 0."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """Whichever two are taken out, what is left is complete: 0."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """Whichever two are taken out, what is left is complete: 0."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """Whichever two are taken out, what is left is complete: 0."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """Two nodes out leave directed runs of a and 5 - a nodes, in which the earlier reaches the later: a (a - 1)/2
+pairs. 2 and 3: 1 + 3 = 4 of 20; 1 and 4: 6; 0 and 5: 10. 4/5."""
+value = "4/5"
+[[case.plant]]
+why = "direction ignored: 8 of 20"
+value = "3/5"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """Directed runs of a and 5 - a nodes. The sum of 1/d over the pairs reached: 2 and 3: 1 + 5/2 = 7/2; 1 and 4:
+13/3; 0 and 5: more. 1 - (7/2)/20 = 33/40."""
+value = "33/40"
+[[case.plant]]
+why = "direction ignored"
+value = "13/20"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """One corner of each triangle out: two ties and node 6 are left, 4 of 20 ordered pairs. Two corners of one
+triangle leave the other, 6; a corner and node 6 leave 2 + 6 = 8. 4/5."""
+value = "4/5"
+[[case.plant]]
+why = "node 6 and a corner out"
+value = "3/5"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """One corner of each triangle out: two ties are left, 4 of 20; the other choices leave a whole triangle, 6 or
+more, all at distance 1. 4/5."""
+value = "4/5"
+[[case.plant]]
+why = "node 6 and a corner out"
+value = "3/5"
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """0 and 1 out: 2-3 and 4-5 are left, 4 of 12 ordered pairs. No choice leaves less: with 4 and 5 both left, two of
+0, 1, 2, 3 are left, tied unless they are 0 and 2, and then 0, 4, 5 are joined; with one of 4 and 5 left, three
+of 0, 1, 2, 3 are, and any three of them are joined; with both out, all four are. 2/3."""
+value = "2/3"
+[[case.plant]]
+why = "the best single nodes, 0 and a node that does not cut 1, 2, 3"
+value = "1/2"
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """0 and 1 out: 2-3 and 4-5 are left, 4 of 12, at distance 1; every other choice leaves at least two ties or three
+joined nodes, as for the entry without distances. 2/3."""
+value = "2/3"
+[[case.plant]]
+why = "0 and 4 out"
+value = "1/2"
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """6 out leaves 0, 1, 5 joined and 2; 3 out leaves 4-8 and 7: 6 + 2 = 8 of 42 ordered pairs. In the first part no
+other single node leaves fewer than 12, in the second none fewer than 2; two from the first part leave the path,
+12, two from the second leave 20. 17/21."""
+value = "17/21"
+[[case.plant]]
+why = "the two best of one part, 5 and 6"
+value = "5/7"
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """6 and 3 out: 0-5-1 with 1 + 1 + 1/2 and the tie 4-8: 2 (5/2 + 1) = 7 of 42. Without 0, 1, 2 or 5 the first part
+keeps four nodes and more than 2 * 5/2; two from the first part leave the path 4-8-3-7 with 2 * 13/3; two from
+the second leave the first part with five ties. 5/6."""
+value = "5/6"
+[[case.plant]]
+why = "distances ignored"
+value = "17/21"
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """Node 2 and one of 1, 3, 5, 7 out: two triangles are left, 12 of 30 ordered pairs, all at distance 1. Node 2 and
+one of 0, 4, 6: 2 + 12 = 14. With node 2 left all are joined. 3/5."""
+value = "3/5"
+[[case.plant]]
+why = "node 2 and node 0 out"
+value = "8/15"
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """Node 2 and one of 1, 3, 5, 7 out: two triangles are left, 12 of 30 ordered pairs, all at distance 1. Node 2 and
+one of 0, 4, 6: 2 + 12 = 14. With node 2 left all are joined. 3/5."""
+value = "3/5"
+[[case.plant]]
+why = "node 2 and node 0 out"
+value = "8/15"
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """1 and 0 out: only the arc 3 to 4 is left, 1 of 6 ordered pairs. No two nodes leave none: 0-2 and 3-4 would take
+one node each, and node 1 then keeps an arc with one that is left (1-2 without 0, 0-1 without 2). 5/6."""
+value = "5/6"
+[[case.plant]]
+why = "direction ignored"
+value = "2/3"
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """1 and 0 out: only the arc 3 to 4 is left, 1 of 6 ordered pairs. No two nodes leave none: 0-2 and 3-4 would take
+one node each, and node 1 then keeps an arc with one that is left (1-2 without 0, 0-1 without 2). 5/6."""
+value = "5/6"
+[[case.plant]]
+why = "direction ignored"
+value = "2/3"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """No node is left: 0/0."""
+value = "nan"
+[[case.plant]]
+why = "0 for 0/0"
+value = "0"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """There is no set of two nodes."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_fragmentation_optimum_k2"
+derivation = """Three nodes without a tie are left: 1."""
+value = "1"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """No node is left: 0/0."""
+value = "nan"
+[[case.plant]]
+why = "0 for 0/0"
+value = "0"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """There is no set of two nodes."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_distance_fragmentation_optimum_k2"
+derivation = """Three nodes without a tie are left: 1."""
+value = "1"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """Members count 1, another node 1/d to the nearer member. Nodes 2 and 7 leave two nodes on every side: four times
+1 + 1/2, and 2 for the members: 8 of 10. The four arms always have eight nodes, and each further node of an arm
+adds less than the one before, so equal arms are best. 4/5."""
+value = "4/5"
+[[case.plant]]
+why = "the members left out"
+value = "3/5"
+[[case.plant]]
+why = "the ends, 0 and 9"
+value = "37/60"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """The centre is at distance 1 from all: 1."""
+value = "1"
+[[case.plant]]
+why = "two leaves"
+value = "11/16"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """All others are at distance 1: 1."""
+value = "1"
+[[case.plant]]
+why = "the members left out"
+value = "4/6"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """All others are at distance 1: 1."""
+value = "1"
+[[case.plant]]
+why = "the members left out"
+value = "3/5"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """From a member the arcs run on to the next member. Gaps of 2 and 3 nodes: 1 + 1/2 and 1 + 1/2 + 1/3, 10/3; 1 and
+4: 1 + 25/12 = 37/12; 0 and 5: 137/60. With the members (2 + 10/3)/7 = 16/21."""
+value = "16/21"
+[[case.plant]]
+why = "direction ignored: 1 + 1 + 1 + 1 + 1/2"
+value = "13/14"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """One corner of each triangle: four nodes at distance 1, node 6 out of reach: (2 + 4)/7. No two nodes lie in or
+next to all three components. 6/7."""
+value = "6/7"
+[[case.plant]]
+why = "a corner and node 6"
+value = "4/7"
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """0 and 2 (0 is tied to 1, 3, 4, 5): 1."""
+value = "1"
+[[case.plant]]
+why = "0 alone"
+value = "11/12"
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """One node in each part. 6 has 0, 1, 2 at 1 and 5 at 2: with itself 9/2, and no node of the part is tied to the
+other four. 8 has 3, 4 at 1 and 7 at 2: 7/2, the most for a path of four. (9/2 + 7/2)/9 = 8/9. Two nodes in one
+part give 5 at most."""
+value = "8/9"
+[[case.plant]]
+why = "both in the larger part"
+value = "5/9"
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """Node 2 is tied to all: 1."""
+value = "1"
+[[case.plant]]
+why = "two of the clique of four, 0 and 4"
+value = "3/4"
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """3 has arcs to 1 and 4, 1 has arcs to 0 and 2: 1."""
+value = "1"
+[[case.plant]]
+why = "0 and 1, which reach 2 alone"
+value = "3/5"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """The two nodes are the set: 2/2."""
+value = "1"
+[[case.plant]]
+why = "the members left out"
+value = "0"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """There is no set of two nodes."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_distance_reach_optimum_k2"
+derivation = """The members alone: 2/5."""
+value = "2/5"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """A node is tied to at most two others, three nodes to six: 1, 4 and 7 reach 0, 2, 3, 5, 6, 8."""
+value = "6"
+[[case.plant]]
+why = "the members counted"
+value = "9"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """The centre and two leaves: the other five leaves."""
+value = "5"
+[[case.plant]]
+why = "the members counted"
+value = "8"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """The other three."""
+value = "3"
+[[case.plant]]
+why = "the members counted"
+value = "6"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """The other two."""
+value = "2"
+[[case.plant]]
+why = "the members counted"
+value = "5"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """One arc out of each member: 0, 2 and 4 reach 1, 3 and 5."""
+value = "3"
+[[case.plant]]
+why = "direction ignored: 0, 2, 4 also reach 6"
+value = "4"
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """One corner of each triangle and any third node leaves 1, 2, 4, 5 with node 6: four are reached. More than four
+would need node 6 or a triangle reached from outside."""
+value = "4"
+[[case.plant]]
+why = "the members counted"
+value = "7"
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """0, 1 and 2: 3, 4 and 5 are tied to 0. Only three are left outside."""
+value = "3"
+[[case.plant]]
+why = "the members counted"
+value = "6"
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """Six nodes are outside. All six are reached only if every node of both parts is in the set or tied to it, which
+takes two nodes in the ring with its tail (none is tied to all others) and two in the path of four. 0, 6 and 8
+reach 1, 2, 5, 3 and 4: five."""
+value = "5"
+[[case.plant]]
+why = "all outside"
+value = "6"
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """Node 2 and any two others reach the other five."""
+value = "5"
+[[case.plant]]
+why = "the members counted"
+value = "8"
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """Arcs out: 1 and 3 with 0 reach 2 and 4, all that are outside."""
+value = "2"
+[[case.plant]]
+why = "the members counted"
+value = "5"
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """No tie: none."""
+value = "0"
+[[case.plant]]
+why = "the members counted"
+value = "3"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """There is no set of three nodes."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "kpp_m_reach_optimum_k3"
+derivation = """There is no set of three nodes."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"

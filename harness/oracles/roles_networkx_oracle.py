@@ -40,6 +40,7 @@ import sys
 from pathlib import Path
 
 import networkx as nx
+from scipy.stats import entropy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
@@ -172,8 +173,8 @@ def hierarchy(fx, e):
             out.append(math.nan)
             continue
         c = [nx.local_constraint(g, i, j, weight="weight") for j in contacts]
-        total = sum(c)
-        out.append(sum(x * nn / total * math.log(x * nn / total) for x in c) / (nn * math.log(nn)))
+        # the divergence of the constraints' shares from equal shares, to the base of the number of contacts
+        out.append(float(entropy(c, [1.0] * nn, base=nn)))
     return out
 
 

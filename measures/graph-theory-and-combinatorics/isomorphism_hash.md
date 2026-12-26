@@ -28,7 +28,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Weisfeiler-Lehman graph hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Weisfeiler-Lehman subgraph hashes</a></td><td><code>wl_subgraph</code></td><td>2</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Weisfeiler-Lehman graph hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels. The digits of a hash are NetworkX's own encoding, so no second tool can give them; what a hash is for is checked without them: whether the hashes of two networks are equal exactly where the refinement gives both the same colours.</td></tr><tr><td><a href="#wl_subgraph">Weisfeiler-Lehman subgraph hashes</a></td><td><code>wl_subgraph</code></td><td>2</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -48,15 +48,15 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
-<p><strong>Definition.</strong> The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</p>
+<p><strong>Definition.</strong> The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels. The digits of a hash are NetworkX's own encoding, so no second tool can give them; what a hash is for is checked without them: whether the hashes of two networks are equal exactly where the refinement gives both the same colours.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_hash-networkx">details</a></td><td><code>weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-sknetwork">details</a></td><td><code>color_weisfeiler_lehman; weisfeiler_lehman_coloring</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-jgrapht">details</a></td><td><code>ColorRefinementAlgorithm</code></td><td>API listing</td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 7 (entries of the manifest, by tool)</summary>
 <ul>
-<li>NetworkX: <code>wl_hash</code>, <code>wl_hash_both_labels</code>, <code>wl_hash_edge_labels</code>, <code>wl_hash_iter1</code>, <code>wl_hash_iter5_digest8</code>, <code>wl_hash_node_labels</code></li>
+<li>NetworkX: <code>wl_hash</code>, <code>wl_hash_both_labels</code>, <code>wl_hash_edge_labels</code>, <code>wl_hash_equal</code>, <code>wl_hash_iter1</code>, <code>wl_hash_iter5_digest8</code>, <code>wl_hash_node_labels</code></li>
 </ul>
 </details>
 

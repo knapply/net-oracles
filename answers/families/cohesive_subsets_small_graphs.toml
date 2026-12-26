@@ -1,0 +1,602 @@
+# Known answers: n-cliques, n-clans and lambda sets on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "cohesive_subsets_small_graphs"
+title = "n-cliques, n-clans and lambda sets on small networks"
+area = "groups"
+measure = "the maximal sets of nodes at pairwise distance at most n (n = 2, all sizes; n = 3, four nodes or more); those of diameter at most 2 inside the set; the sets of nodes with higher edge connectivity inside than to any node outside"
+covers = ["direction, parallel edges and self-loops ignored",
+          "nodes without a tie",
+          "sets of one node: kept as an n-clique, not as a lambda set"]
+source = """Luce (1950) for the n-clique, Mokken (1979) for the n-clan, Borgatti, Everett and Shirey (1990) for the lambda
+set. Definitions as in harness/manifest/groups.yaml. No published worked example covers these networks; the
+values are worked here."""
+method = """n-cliques: the pairs of nodes farther apart than n are written down, and the maximal sets without such a pair
+follow. n-clans: each n-clique is checked for a path of two ties inside it between every two members. Lambda
+sets: for each k the classes of nodes joined by k edge-disjoint paths, with two members or more, each set listed
+once."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "n_cliques_2"
+derivation = """Nodes i and j are at distance |i - j|. A set with all distances at most 2 lies in three consecutive nodes: the
+eight runs of three."""
+value = [["0", "1", "2"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"], ["4", "5", "6"], ["5", "6", "7"],
+         ["6", "7", "8"], ["7", "8", "9"]]
+[[case.plant]]
+why = "the last run left out"
+value = [["0", "1", "2"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"], ["4", "5", "6"], ["5", "6", "7"],
+         ["6", "7", "8"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "n_clans_2"
+derivation = """The eight 2-cliques are runs of three nodes, each a path of diameter 2 by itself: all are 2-clans."""
+value = [["0", "1", "2"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"], ["4", "5", "6"], ["5", "6", "7"],
+         ["6", "7", "8"], ["7", "8", "9"]]
+[[case.plant]]
+why = "the ties"
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"], ["7", "8"], ["8", "9"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "n_cliques_3_min4"
+derivation = """The seven runs of four consecutive nodes, distances at most 3."""
+value = [["0", "1", "2", "3"], ["1", "2", "3", "4"], ["2", "3", "4", "5"], ["3", "4", "5", "6"],
+         ["4", "5", "6", "7"], ["5", "6", "7", "8"], ["6", "7", "8", "9"]]
+[[case.plant]]
+why = "the runs of three"
+value = [["0", "1", "2"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"], ["4", "5", "6"], ["5", "6", "7"],
+         ["6", "7", "8"], ["7", "8", "9"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "n_cliques_2"
+derivation = """Every two leaves are at distance 2 through the centre, which is in the set: one set, all eight nodes."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the ties"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["0", "7"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "n_clans_2"
+derivation = """Every two leaves are at distance 2 through the centre, which is in the set: one set, all eight nodes."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the ties"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["0", "7"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "n_cliques_3_min4"
+derivation = """No distance is above 2: one set, all eight nodes."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the centre left out"
+value = [["1", "2", "3", "4", "5", "6", "7"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "n_cliques_2"
+derivation = """All nodes are tied: one set, the whole network."""
+value = [["0", "1", "2", "3", "4", "5"]]
+[[case.plant]]
+why = "one node short"
+value = [["0", "1", "2", "3", "4"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "n_clans_2"
+derivation = """All nodes are tied: one set, the whole network."""
+value = [["0", "1", "2", "3", "4", "5"]]
+[[case.plant]]
+why = "one node short"
+value = [["0", "1", "2", "3", "4"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "n_cliques_3_min4"
+derivation = """All nodes are tied: one set, the whole network."""
+value = [["0", "1", "2", "3", "4", "5"]]
+[[case.plant]]
+why = "one node short"
+value = [["0", "1", "2", "3", "4"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "n_cliques_2"
+derivation = """All nodes are tied: one set, the whole network."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "one node short"
+value = [["0", "1", "2", "3"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "n_clans_2"
+derivation = """All nodes are tied: one set, the whole network."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "one node short"
+value = [["0", "1", "2", "3"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "n_cliques_3_min4"
+derivation = """All nodes are tied: one set, the whole network."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "one node short"
+value = [["0", "1", "2", "3"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "n_cliques_2"
+derivation = """Direction ignored, a ring of seven. A set with all distances at most 2 has at most three nodes, consecutive on
+the ring: i, i + 2 and i + 4 would put i and i + 4 at distance 3. Seven runs of three."""
+value = [["0", "1", "2"], ["0", "1", "6"], ["0", "5", "6"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"],
+         ["4", "5", "6"]]
+[[case.plant]]
+why = "the run 4, 5, 6 left out, as a search that grows each set from one tie can (kCliques of RBGL 1.78.0 returns the other six)"
+value = [["0", "1", "2"], ["0", "1", "6"], ["0", "5", "6"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "n_clans_2"
+derivation = """Each of the seven runs of three is a path of diameter 2 by itself."""
+value = [["0", "1", "2"], ["0", "1", "6"], ["0", "5", "6"], ["1", "2", "3"], ["2", "3", "4"], ["3", "4", "5"],
+         ["4", "5", "6"]]
+[[case.plant]]
+why = "none: the ring has diameter 3"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "n_cliques_3_min4"
+derivation = """A ring of seven has diameter 3: one set, all nodes."""
+value = [["0", "1", "2", "3", "4", "5", "6"]]
+[[case.plant]]
+why = "runs of four"
+value = [["0", "1", "2", "3"], ["0", "1", "2", "6"], ["0", "1", "5", "6"], ["0", "4", "5", "6"],
+         ["1", "2", "3", "4"], ["2", "3", "4", "5"], ["3", "4", "5", "6"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "n_cliques_2"
+derivation = """The two triangles; nodes of different components are at no distance. Node 6 is a set by itself: a single node is
+kept."""
+value = [["0", "1", "2"], ["3", "4", "5"], ["6"]]
+[[case.plant]]
+why = "the node without a tie left out"
+value = [["0", "1", "2"], ["3", "4", "5"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "n_clans_2"
+derivation = """The two triangles; nodes of different components are at no distance. Node 6 is a set by itself: a single node is
+kept."""
+value = [["0", "1", "2"], ["3", "4", "5"], ["6"]]
+[[case.plant]]
+why = "the node without a tie left out"
+value = [["0", "1", "2"], ["3", "4", "5"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "n_cliques_3_min4"
+derivation = """No set of four nodes lies in one component."""
+value = []
+[[case.plant]]
+why = "the triangles, below the size of four"
+value = [["0", "1", "2"], ["3", "4", "5"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "n_cliques_2"
+derivation = """Distances: 0 is tied to 1, 3, 4, 5; 2 to 1 and 3; 1 to 3; 4 to 5. The only pairs farther than 2 are 2-4 and 2-5
+(3). So one set leaves out 2, the other 4 and 5."""
+value = [["0", "1", "2", "3"], ["0", "1", "3", "4", "5"]]
+[[case.plant]]
+why = "the blocks"
+value = [["0", "1", "2", "3"], ["0", "4", "5"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "n_clans_2"
+derivation = """0, 1, 2, 3: only 0-2 is not tied and has 1 and 3 between. 0, 1, 3, 4, 5: node 0 is tied to all. Both 2-cliques
+have diameter 2 inside."""
+value = [["0", "1", "2", "3"], ["0", "1", "3", "4", "5"]]
+[[case.plant]]
+why = "the blocks"
+value = [["0", "1", "2", "3"], ["0", "4", "5"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "n_cliques_3_min4"
+derivation = """The largest distance is 3 (2 to 4 and 5): one set, all six nodes."""
+value = [["0", "1", "2", "3", "4", "5"]]
+[[case.plant]]
+why = "the 2-cliques"
+value = [["0", "1", "2", "3"], ["0", "1", "3", "4", "5"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "n_cliques_2"
+derivation = """In the component 0, 1, 2, 5, 6 (ties 0-5, 0-6, 1-5, 1-6, 2-6) only 2 and 5 are farther apart than 2 (2-6-0-5).
+In the path 4-8-3-7 only 4 and 7 are."""
+value = [["0", "1", "2", "6"], ["0", "1", "5", "6"], ["3", "4", "8"], ["3", "7", "8"]]
+[[case.plant]]
+why = "the components"
+value = [["0", "1", "2", "5", "6"], ["3", "4", "7", "8"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "n_clans_2"
+derivation = """0, 1, 2, 6 is a star at 6, 0, 1, 5, 6 a ring of four, 3, 4, 8 and 3, 7, 8 are paths of three nodes: diameter 2
+each."""
+value = [["0", "1", "2", "6"], ["0", "1", "5", "6"], ["3", "4", "8"], ["3", "7", "8"]]
+[[case.plant]]
+why = "the ring alone"
+value = [["0", "1", "5", "6"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "n_cliques_3_min4"
+derivation = """The components have diameter 3 (2 to 5; 4 to 7) and five and four nodes: both are sets."""
+value = [["0", "1", "2", "5", "6"], ["3", "4", "7", "8"]]
+[[case.plant]]
+why = "the 2-cliques of four nodes"
+value = [["0", "1", "2", "6"], ["0", "1", "5", "6"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "n_cliques_2"
+derivation = """Node 2 is tied to all others: no distance is above 2, inside the network and in the set, which is the whole of
+it."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the two cliques"
+value = [["0", "2", "4", "6"], ["1", "2", "3", "5", "7"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "n_clans_2"
+derivation = """Node 2 is tied to all others: no distance is above 2, inside the network and in the set, which is the whole of
+it."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the two cliques"
+value = [["0", "2", "4", "6"], ["1", "2", "3", "5", "7"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "n_cliques_3_min4"
+derivation = """Node 2 is tied to all others: no distance is above 2, inside the network and in the set, which is the whole of
+it."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the two cliques"
+value = [["0", "2", "4", "6"], ["1", "2", "3", "5", "7"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "n_cliques_2"
+derivation = """Direction ignored: node 1 is tied to 0, 2, 3 and 4, so no distance is above 2: one set of five."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "the triangles"
+value = [["0", "1", "2"], ["1", "3", "4"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "n_clans_2"
+derivation = """Direction ignored: node 1 is tied to 0, 2, 3 and 4, so no distance is above 2: one set of five."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "the triangles"
+value = [["0", "1", "2"], ["1", "3", "4"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "n_cliques_3_min4"
+derivation = """Direction ignored: node 1 is tied to 0, 2, 3 and 4, so no distance is above 2: one set of five."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "the triangles"
+value = [["0", "1", "2"], ["1", "3", "4"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "n_cliques_2"
+derivation = """Two tied nodes."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "single nodes"
+value = [["0"], ["1"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "n_cliques_2"
+derivation = """One node, a set by itself."""
+value = [["0"]]
+[[case.plant]]
+why = "no set without a tie"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "n_cliques_2"
+derivation = """Five nodes without a tie, each a set by itself: a single node is kept."""
+value = [["0"], ["1"], ["2"], ["3"], ["4"]]
+[[case.plant]]
+why = "no set without a tie"
+value = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "n_clans_2"
+derivation = """Two tied nodes."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "single nodes"
+value = [["0"], ["1"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "n_clans_2"
+derivation = """One node, a set by itself."""
+value = [["0"]]
+[[case.plant]]
+why = "no set without a tie"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "n_clans_2"
+derivation = """Five nodes without a tie, each a set by itself: a single node is kept."""
+value = [["0"], ["1"], ["2"], ["3"], ["4"]]
+[[case.plant]]
+why = "no set without a tie"
+value = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "n_cliques_3_min4"
+derivation = """No set of four nodes at finite distances."""
+value = []
+[[case.plant]]
+why = "a set below the size of four"
+value = [["0"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "n_cliques_3_min4"
+derivation = """No set of four nodes at finite distances."""
+value = []
+[[case.plant]]
+why = "a set below the size of four"
+value = [["0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "n_cliques_3_min4"
+derivation = """No set of four nodes at finite distances."""
+value = []
+[[case.plant]]
+why = "a set below the size of four"
+value = [["0"]]
+
+[[case]]
+graph = "florentine"
+graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
+entry = "n_cliques_2"
+derivation = """Nodes within distance 2: 0: 1, 5, 6, 7, 8, 9; 1: 0, 2, 4 to 10, 12, 13; 2: 1, 3, 4, 5, 6, 11; 3: 2, 4, 5, 6, 11,
+12; 4: 1, 2, 3, 5, 6, 7, 11, 12; 5: 0 to 4, 6 to 9; 6: 0 to 5, 7, 8, 9, 11, 12; 7: 0, 1, 4, 5, 6, 8, 9, 11, 12,
+14; 8: 0, 1, 5, 6, 7, 9, 11 to 14; 9: 0, 1, 5 to 8, 10; 10: 1, 9; 11: 2, 3, 4, 6, 7, 8, 12, 14; 12: 1, 3, 4, 6,
+7, 8, 11, 13, 14; 13: 1, 8, 12; 14: 7, 8, 11, 12. The maximal sets of nodes that are all in one another's lists
+are the 13 below."""
+value = [["0", "1", "5", "6", "7", "8", "9"], ["1", "2", "4", "5", "6"], ["1", "4", "5", "6", "7"],
+         ["1", "4", "6", "7", "12"], ["1", "6", "7", "8", "12"], ["1", "8", "12", "13"], ["1", "9", "10"],
+         ["2", "3", "4", "5", "6"], ["2", "3", "4", "6", "11"], ["3", "4", "6", "11", "12"],
+         ["4", "6", "7", "11", "12"], ["6", "7", "8", "11", "12"], ["7", "8", "11", "12", "14"]]
+[[case.plant]]
+why = "the 2-clans"
+value = [["0", "1", "5", "6", "7", "8", "9"], ["1", "2", "4", "5", "6"], ["1", "6", "7", "8", "12"],
+         ["1", "8", "12", "13"], ["1", "9", "10"], ["2", "3", "4", "6", "11"], ["4", "6", "7", "11", "12"],
+         ["7", "8", "11", "12", "14"]]
+
+[[case]]
+graph = "florentine"
+graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
+entry = "n_clans_2"
+derivation = """Of the 13 2-cliques five have two members with no path of two ties inside: 1, 4, 5, 6, 7 (4 to 5 only by
+4-6-1-5); 1, 4, 6, 7, 12 (4-6-7-12); 2, 3, 4, 5, 6 (5-2-4-6); 3, 4, 6, 11, 12 (6-4-11-12); 6, 7, 8, 11, 12
+(6-7-12-8). The other eight have diameter 2: stars at 1, 12, 8, 9 and 4 with further ties, the rings 1-5-2-4-6
+and 4-6-7-12-11, and 1, 6, 7, 8, 12, where 6 reaches 8 by 1 and 12 by 7."""
+value = [["0", "1", "5", "6", "7", "8", "9"], ["1", "2", "4", "5", "6"], ["1", "6", "7", "8", "12"],
+         ["1", "8", "12", "13"], ["1", "9", "10"], ["2", "3", "4", "6", "11"], ["4", "6", "7", "11", "12"],
+         ["7", "8", "11", "12", "14"]]
+[[case.plant]]
+why = "the 2-cliques, without the condition inside"
+value = [["0", "1", "5", "6", "7", "8", "9"], ["1", "2", "4", "5", "6"], ["1", "4", "5", "6", "7"],
+         ["1", "4", "6", "7", "12"], ["1", "6", "7", "8", "12"], ["1", "8", "12", "13"], ["1", "9", "10"],
+         ["2", "3", "4", "5", "6"], ["2", "3", "4", "6", "11"], ["3", "4", "6", "11", "12"],
+         ["4", "6", "7", "11", "12"], ["6", "7", "8", "11", "12"], ["7", "8", "11", "12", "14"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "lambda_sets"
+derivation = """One path between any two nodes: every pair has edge connectivity 1. One set, for k = 1."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]]
+[[case.plant]]
+why = "the ties"
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"], ["7", "8"], ["8", "9"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "lambda_sets"
+derivation = """A leaf has one tie: every pair has edge connectivity 1."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"]]
+[[case.plant]]
+why = "the ties"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["0", "7"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "lambda_sets"
+derivation = """Every pair has edge connectivity 5: the same set for k = 1 to 5, listed once."""
+value = [["0", "1", "2", "3", "4", "5"]]
+[[case.plant]]
+why = "pairs"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["1", "2"], ["1", "3"], ["1", "4"], ["1", "5"],
+         ["2", "3"], ["2", "4"], ["2", "5"], ["3", "4"], ["3", "5"], ["4", "5"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "lambda_sets"
+derivation = """Direction ignored: every pair has edge connectivity 4."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "nothing"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "lambda_sets"
+derivation = """Direction ignored: two ways round the ring for every pair."""
+value = [["0", "1", "2", "3", "4", "5", "6"]]
+[[case.plant]]
+why = "nothing: no pair is connected both ways by two arcs"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "lambda_sets"
+derivation = """Two in each triangle, 0 between the components. Node 6 is no set: one member."""
+value = [["0", "1", "2"], ["3", "4", "5"]]
+[[case.plant]]
+why = "the single node kept"
+value = [["0", "1", "2"], ["3", "4", "5"], ["6"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "lambda_sets"
+derivation = """No tie is a bridge, so every pair has two edge-disjoint paths: all six for k = 1 and 2. Nodes 2, 4 and 5 have
+two ties and allow no third; cutting 0-1 and 0-3 parts 0 from 1 and 3. Between 1 and 3 there are three: 1-3,
+1-0-3 and 1-2-3. The set for k = 3 is 1, 3 (the edge 0-3, there twice, is one tie)."""
+value = [["0", "1", "2", "3", "4", "5"], ["1", "3"]]
+[[case.plant]]
+why = "the double edge counted twice: 0 is three-connected to 1 and 3"
+value = [["0", "1", "2", "3", "4", "5"], ["0", "1", "3"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "lambda_sets"
+derivation = """k = 1: the two components. k = 2: the ring 0-5-1-6; the tie 2-6 and the ties of the path 4-8-3-7 are bridges."""
+value = [["0", "1", "2", "5", "6"], ["0", "1", "5", "6"], ["3", "4", "7", "8"]]
+[[case.plant]]
+why = "components only"
+value = [["0", "1", "2", "5", "6"], ["3", "4", "7", "8"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "lambda_sets"
+derivation = """Two nodes of the clique of four have edge connectivity 3, their degree; two of the clique of five have 4.
+Between the cliques all paths pass node 2, three from the smaller one. So all eight nodes for k = 1 to 3, and 1,
+2, 3, 5, 7 for k = 4."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7"], ["1", "2", "3", "5", "7"]]
+[[case.plant]]
+why = "both cliques"
+value = [["0", "1", "2", "3", "4", "5", "6", "7"], ["0", "2", "4", "6"], ["1", "2", "3", "5", "7"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "lambda_sets"
+derivation = """Direction ignored: the triangles 0-1-2 and 1-3-4 share node 1. No bridge, so 2 for every pair; 0, 2, 3 and 4
+have two ties, so no more."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "the triangles"
+value = [["0", "1", "2"], ["1", "3", "4"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "lambda_sets"
+derivation = """One tie: edge connectivity 1."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "nothing: the arc has no way back"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "lambda_sets"
+derivation = """No pair."""
+value = []
+[[case.plant]]
+why = "the node"
+value = [["0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "lambda_sets"
+derivation = """No pair is connected."""
+value = []
+[[case.plant]]
+why = "the whole network, for k = 0"
+value = [["0", "1", "2", "3", "4"]]

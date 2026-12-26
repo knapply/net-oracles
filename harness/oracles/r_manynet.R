@@ -194,6 +194,15 @@ compute <- function(variant, spec, fx) {
   e <- spec$params
   if (fx$n < 1 || isTRUE(e$weighted)) return(NULL)
   g <- as_igraph(fx, weighted = FALSE)
+  if (e$fn == "simmelian_ties") {
+    s <- igraph::simplify(g)
+    f <- pick("tie_is_simmelian")
+    if (is.null(f)) stop("no function for simmelian_ties")
+    ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L
+    # both arcs of a mutual tie are marked: the pair once, the smaller node first
+    pairs <- unique(ends[ends[, 1] < ends[, 2], , drop = FALSE])
+    return(lapply(seq_len(nrow(pairs)), function(i) pairs[i, ]))
+  }
   f <- switch(e$fn,
     constraint = pick("node_constraint", "node_by_constraint"),
     effective_size = pick("node_effsize", "node_by_effsize", "node_effective_size"),

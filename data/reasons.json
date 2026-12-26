@@ -13923,6 +13923,20 @@
  },
  {
   "measure": "centralization_eigenvector",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "centralization_eigenvector",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -15351,6 +15365,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "compactness",
+  "tool": "bctpy",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.6.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "compactness",
@@ -18147,12 +18175,16 @@
  {
   "measure": "degree_distribution",
   "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "degree_distribution",
@@ -21888,6 +21920,20 @@
  },
  {
   "measure": "fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "fragmentation",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -21927,16 +21973,32 @@
  {
   "measure": "gb_dedensify",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F432: K3,3 goes from 9 edges to 12, K3,4 from 12 to 14, K4,4 stays at 16; both compressors of K3,3 are joined to all six nodes, so the two sides can no longer be told apart",
+  "expected": "F432: no compressor on K3,3, or one (3 + 3 = 6 edges for 9). The documentation says: \"Dedensification will only add a compressor node when doing so will reduce the total number of edges in the given graph.\"",
+  "findings": [
+   "F432"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "gb_isolates",
@@ -34468,6 +34530,20 @@
  },
  {
   "measure": "simmelian",
+  "tool": "manynet",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "manynet 2.5.0 (netrics 1.2.0) was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "simmelian",
   "tool": "networkx",
   "state": "not-judged",
   "reason_incomplete": false,
@@ -35786,6 +35862,24 @@
   "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
+  "measure": "temporal_paths",
+  "tool": "tsna",
+  "state": "checked-defect",
+  "reason": "tsna / networkDynamic gives a wrong result on some inputs. tPath searching backwards misses every path that makes two contacts at the same instant (F433). Each finding has a program that shows it, with what it prints and the versions it was run on. tsna / networkDynamic 0.3.6 was run for the comparisons. Of 222 comparisons with the reference value 222 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: tPath searching backwards misses every path that makes two contacts at the same instant (F433).",
+  "reason_incomplete": false,
+  "tool_version": "0.3.6",
+  "observed": "F433: With 1 -> 2 and 2 -> 3 both at time 3, the forward search from 1 reaches 3 and the backward search from 3 does not find 1.",
+  "expected": "F433: The same pairs from both ends, with latest departure 3 from node 1. The help page says that successive elements of a path have onset times \"greater than or equal than those of the previous\", and that with graph.step.time = 0, the default, \"'transmission' can cross multiple edges in a single instant\".",
+  "findings": [
+   "F433"
+  ],
+  "comparisons": {
+   "agreeing": 222,
+   "differing": 0
+  }
+ },
+ {
   "measure": "temporal_reachability_ratio",
   "tool": "tsna",
   "state": "not-judged",
@@ -36300,16 +36394,32 @@
  {
   "measure": "trav_edge_bfs",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F431: (0, 3), (1, 2), (2, 3) on the path 0 - 3 - 2 - 1: the edge 1 - 2 comes before the edge 3 - 2 that leads to it, and is walked from its far end",
+  "expected": "F431: (0, 3), (3, 2), (2, 1), as from the source 0. The documentation says: \"If None, then a source is chosen arbitrarily and repeatedly until all edges from each node in the graph are searched\", which edge_dfs does.",
+  "findings": [
+   "F431"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "trav_edge_dfs",

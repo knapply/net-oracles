@@ -29,7 +29,7 @@ kpp_fragmentation_single:
     definition:
       call: "1 - reachable ordered pairs / (n'(n' - 1)) in G - v, from breadth-first search (resilience_definition_oracle.py); no value where fewer than two nodes are left (0 / 0)"
     sna:
-      call: "1 - (sum of sna::reachability(m[-v, -v]) off the diagonal) / (n'(n' - 1)) for each node v, n' = n - 1"
+      call: "1 - sna::gden(sna::reachability(m[-v, -v])) for each node v, m the 0/1 matrix"
 
 kpp_fragmentation_single_all:
   non_numbers: [nan]
@@ -40,7 +40,7 @@ kpp_fragmentation_single_all:
     definition:
       call: "as kpp_fragmentation_single, ignoring arc directions"
     sna:
-      call: "as kpp_fragmentation_single on pmax(m, t(m))"
+      call: "1 - sna::connectedness(m[-v, -v]) for each node v, m the 0/1 matrix: sna's connectedness ignores directions"
 
 kpp_distance_fragmentation_single:
   non_numbers: [nan]
@@ -61,7 +61,7 @@ kpp_distance_fragmentation_single:
         left, which makes it Borgatti's DF), so it is undefined when removing
         a node leaves no ties (the centre of star8) or no pairs (one node).
     pyigraph:
-      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
+      call: "1 - the mean of Graph.harmonic_centrality(mode, weights, normalized = True) of the induced subgraph without the node (pyigraph_oracle.py)"
 
 kpp_distance_fragmentation_single_weighted:
   params: {fn: kpp_single, measure: distance_fragmentation, weighted: true}
@@ -92,12 +92,12 @@ kpp_distance_fragmentation_single_weighted:
         distances are not defined, and keyplayer (through igraph) stops ('Negative cycle detected
         while calculating shortest paths', senate_month).
     pyigraph:
-      call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
+      call: "1 - the mean of Graph.harmonic_centrality(mode, weights, normalized = True) of the induced subgraph without the node (pyigraph_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        On bea_use71 and state_migration: zero weights read as strengths are lengths 1/0, where the
-        script divides by zero; on senate_month igraph refuses negative lengths ('Negative edge
+        On bea_use71 and state_migration a length is 0, and igraph's harmonic centrality asks for
+        positive lengths ('Weight vector must be positive'); on senate_month igraph refuses negative lengths ('Negative edge
         weight (-1) found in undirected graph'). The tag negative_weights declares the same on every
         input with a negative weight (both small networks that have one are listed), so the real
         networks of the sized tier are covered too.
@@ -198,7 +198,7 @@ kpp_fragmentation_optimum_k2:
                      real_small_senate_month, real_small_state_migration]
       undefined_reason: Brute force over every pair is limited to networks of at most 40 nodes.
     sna:
-      call: "the largest 1 - (sum of sna::reachability(m[-S, -S]) off the diagonal) / (n'(n' - 1)) over every pair S"
+      call: "the largest 1 - sna::gden(sna::reachability(m[-S, -S])) over every pair S"
       undefined_on: [gnp_dir_sparse, gnp_und_sparse, les_miserables, real_small_activsg200,
                      real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,

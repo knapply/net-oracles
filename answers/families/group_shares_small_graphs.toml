@@ -1,0 +1,162 @@
+# Known answers: ties within and between groups on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "group_shares_small_graphs"
+title = "The share of each group's ties that stay in the group, on small networks"
+area = "spectral"
+measure = "per group: its size, the ends of internal ties, the external ties, the internal share, and the share expected by size"
+covers = ["arcs both ways and repeated edges, each counted",
+          "self-loops left out",
+          "groups without ties"]
+source = """Coleman (1958), Relational analysis: the observed share of a group's ties that stay inside, against (size -
+1)/(n - 1). Definitions as in harness/manifest/spectral.yaml. No published worked example covers these networks;
+the values are worked here."""
+method = """The group of node v is v mod 3. Every edge or arc without its loops is put down with the groups of its ends: an
+internal tie is counted from both ends (2), an external one once for either group. The line of a group is size,
+internal, external, internal/(internal + external), (size - 1)/(n - 1)."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "group_shares"
+derivation = """Groups by node number mod 3: 0, 3, 6, 9; 1, 4, 7; 2, 5, 8. Consecutive nodes are of different groups: no
+internal tie. Ties at the first group 1 + 2 + 2 + 1 = 6, at the others 2 + 2 + 2. Expected 3/9, 2/9, 2/9."""
+value = [["4", "0", "6", "0", "1/3"], ["3", "0", "6", "0", "2/9"], ["3", "0", "6", "0", "2/9"]]
+[[case.plant]]
+why = "the group's share of the nodes as expected"
+value = [["4", "0", "6", "0", "2/5"], ["3", "0", "6", "0", "3/10"], ["3", "0", "6", "0", "3/10"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "group_shares"
+derivation = """0, 3, 6: ties 0-3 and 0-6 inside, seen from both ends 4; 0 to 1, 2, 4, 5, 7 outside: 4/9, expected 2/7. 1, 4, 7:
+three ties, all outside. 2, 5: two, outside."""
+value = [["3", "4", "5", "4/9", "2/7"], ["3", "0", "3", "0", "2/7"], ["2", "0", "2", "0", "1/7"]]
+[[case.plant]]
+why = "an inside tie counted once"
+value = [["3", "2", "5", "2/7", "2/7"], ["3", "0", "3", "0", "2/7"], ["2", "0", "2", "0", "1/7"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "group_shares"
+derivation = """Each group has two nodes with one tie inside (2 from both ends) and 2 * 4 = 8 outside: 1/5, as expected 1/5."""
+value = [["2", "2", "8", "1/5", "1/5"], ["2", "2", "8", "1/5", "1/5"], ["2", "2", "8", "1/5", "1/5"]]
+[[case.plant]]
+why = "an inside tie counted once"
+value = [["2", "1", "8", "1/9", "1/5"], ["2", "1", "8", "1/9", "1/5"], ["2", "1", "8", "1/9", "1/5"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "group_shares"
+derivation = """0, 3, 6: the arc 6 to 0 inside, 2 from both ends; 0-1, 2-3, 3-4, 5-6 outside: 2/6, expected 2/6. 1, 4: four
+arcs, outside; 2, 5: four, outside; expected 1/6."""
+value = [["3", "2", "4", "1/3", "1/3"], ["2", "0", "4", "0", "1/6"], ["2", "0", "4", "0", "1/6"]]
+[[case.plant]]
+why = "arcs out only"
+value = [["3", "1", "2", "1/3", "1/3"], ["2", "0", "2", "0", "1/6"], ["2", "0", "2", "0", "1/6"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "group_shares"
+derivation = """0, 3 and 1, 4: two arcs inside, 4 from both ends; each node has 2 * 3 arcs with the others, 12: 4/16, expected
+1/4. Node 2: 8 arcs outside, expected 0."""
+value = [["2", "4", "12", "1/4", "1/4"], ["2", "4", "12", "1/4", "1/4"], ["1", "0", "8", "0", "0"]]
+[[case.plant]]
+why = "arcs both ways as one tie"
+value = [["2", "2", "6", "1/4", "1/4"], ["2", "2", "6", "1/4", "1/4"], ["1", "0", "4", "0", "0"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "group_shares"
+derivation = """0, 3, 6: 0 and 3 have two ties each, to other groups, 6 has none: 4, expected 2/6. 1, 4 and 2, 5: 4 each,
+outside, expected 1/6."""
+value = [["3", "0", "4", "0", "1/3"], ["2", "0", "4", "0", "1/6"], ["2", "0", "4", "0", "1/6"]]
+[[case.plant]]
+why = "the node without a tie left out of its group"
+value = [["2", "0", "4", "0", "1/5"], ["2", "0", "4", "0", "1/5"], ["2", "0", "4", "0", "1/5"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "group_shares"
+derivation = """The loops of node 2 are left out; the edge 0-3 counts twice. 0, 3: 0-3 twice inside, 4 from both ends; 0-1, 0-4,
+0-5, 3-1, 3-2 outside: 4/9. 1, 4: 1-0, 1-2, 1-3, 4-0, 4-5. 2, 5: 2-1, 2-3, 5-0, 5-4. Expected 1/5."""
+value = [["2", "4", "5", "4/9", "1/5"], ["2", "0", "5", "0", "1/5"], ["2", "0", "4", "0", "1/5"]]
+[[case.plant]]
+why = "the loops counted inside (homophily)"
+value = [["2", "4", "5", "4/9", "1/5"], ["2", "0", "5", "0", "1/5"], ["2", "4", "4", "1/2", "1/5"]]
+[[case.plant]]
+why = "the double edge as one"
+value = [["2", "2", "5", "2/7", "1/5"], ["2", "0", "5", "0", "1/5"], ["2", "0", "4", "0", "1/5"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "group_shares"
+derivation = """0, 3, 6: 0-6 inside, 2; 0-5 twice, 1-6, 2-6, 3-7, 3-8 outside: 2/8. 1, 4, 7: 1-5, 1-6, 4-8, 3-7 outside. 2, 5,
+8: 2-6, 0-5 twice, 1-5, 3-8, 4-8 outside. Expected 2/8."""
+value = [["3", "2", "6", "1/4", "1/4"], ["3", "0", "4", "0", "1/4"], ["3", "0", "6", "0", "1/4"]]
+[[case.plant]]
+why = "the double edge as one"
+value = [["3", "2", "5", "2/7", "1/4"], ["3", "0", "4", "0", "1/4"], ["3", "0", "5", "0", "1/4"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "group_shares"
+derivation = """0, 3, 6: 0-6 inside, 2; 0 to 2, 4, 6 to 2, 4, 3 to 1, 2, 5, 7: 8 outside: 1/5. 1, 4, 7: 1-7 inside, 2; 1 to 2,
+3, 5, 7 to 2, 3, 5, 4 to 0, 2, 6: 9: 2/11. 2, 5: 2-5 inside, 2; 2 to 0, 1, 3, 4, 6, 7, 5 to 1, 3, 7: 9: 2/11.
+Expected 2/7, 2/7, 1/7."""
+value = [["3", "2", "8", "1/5", "2/7"], ["3", "2", "9", "2/11", "2/7"], ["2", "2", "9", "2/11", "1/7"]]
+[[case.plant]]
+why = "an inside tie counted once"
+value = [["3", "1", "8", "1/9", "2/7"], ["3", "1", "9", "1/10", "2/7"], ["2", "1", "9", "1/10", "1/7"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "group_shares"
+derivation = """0, 3: no arc between them; 1-0, 0-2, 0-1, 3-1, 3-4 outside. 1, 4: 4 to 1 twice inside, 4 from both ends; 3-1,
+1-0, 3-4, 1-2, 0-1 outside: 4/9. 2: 0-2, 1-2 outside. Expected 1/4, 1/4, 0."""
+value = [["2", "0", "5", "0", "1/4"], ["2", "4", "5", "4/9", "1/4"], ["1", "0", "2", "0", "0"]]
+[[case.plant]]
+why = "the repeated arc as one"
+value = [["2", "0", "5", "0", "1/4"], ["2", "2", "5", "2/7", "1/4"], ["1", "0", "2", "0", "0"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "group_shares"
+derivation = """Two groups of one node, the arc outside for both; expected 0/1."""
+value = [["1", "0", "1", "0", "0"], ["1", "0", "1", "0", "0"]]
+[[case.plant]]
+why = "arcs out only"
+value = [["1", "0", "1", "0", "0"], ["1", "0", "0", "nan", "0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_shares"
+derivation = """Groups 0, 3; 1, 4; 2. No tie: the share is 0/0. Expected 1/4, 1/4, 0."""
+value = [["2", "0", "0", "nan", "1/4"], ["2", "0", "0", "nan", "1/4"], ["1", "0", "0", "nan", "0"]]
+[[case.plant]]
+why = "0 for 0/0"
+value = [["2", "0", "0", "0", "1/4"], ["2", "0", "0", "0", "1/4"], ["1", "0", "0", "0", "0"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_shares"
+derivation = """One group of one node; the share is 0/0 and the expected share (1 - 1)/(1 - 1) as well."""
+value = [["1", "0", "0", "nan", "nan"]]
+[[case.plant]]
+why = "0 for 0/0"
+value = [["1", "0", "0", "0", "0"]]

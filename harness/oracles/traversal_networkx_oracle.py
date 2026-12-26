@@ -63,7 +63,7 @@ def compute(spec, fx):
         o = None if o == "none" else o
         search = nx.edge_bfs if fn == "trav_edge_bfs" else nx.edge_dfs
         out = []
-        for x in search(M, None, orientation=o):
+        for x in search(M, e.get("source"), orientation=o):
             rev = 1.0 if len(x) > 3 and x[3] == "reverse" else 0.0
             out.append((float(x[0]), float(x[1]), float(x[2]), rev))
         return out

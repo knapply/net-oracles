@@ -214,6 +214,9 @@ eig_signless_largest:
       call: "numpy.linalg.eigh(D + A): the two largest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "NetworkX gives the matrices alone, nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G); our script solves the sum with scipy.linalg.eigh(driver = 'evr') and gives the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
+    networkit:
+      call: "nk.algebraic.adjacencyEigenvectors(H, cutoff = 1), reversed to decreasing order, at unit length, signed; H the weighted network whose adjacency matrix is D + A: each pair once with the number of its edges as weight, each node with a self-loop that weighs its degree (a self-loop of the network counted once in the degree and once more as its entry of A)"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
 
 eig_modularity_largest:
   non_numbers: [NA]
@@ -224,9 +227,7 @@ eig_modularity_largest:
     definition:
       call: "numpy.linalg.eigh(A - k k' / 2m): the two largest eigenpairs; nothing without edges; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.modularity_matrix(G), driver = 'evr'): the two largest eigenpairs, signed; nothing without edges (eigenvectors_networkx_oracle.py)"
-      undefined_when: [multi_edges]
-      undefined_reason: nx.modularity_matrix is not implemented for multigraphs.
+      call: "scipy.linalg.eigh(nx.modularity_matrix(G), driver = 'evr'): the two largest eigenpairs, signed; nothing without edges (eigenvectors_networkx_oracle.py); parallel edges, which the function does not take, as one edge with their number as its weight"
 
 eig_modularity_largest_lanczos:
   non_numbers: [NA]
@@ -238,5 +239,3 @@ eig_modularity_largest_lanczos:
       call: "as eig_modularity_largest, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "as eig_modularity_largest's networkx side"
-      undefined_when: [multi_edges]
-      undefined_reason: nx.modularity_matrix is not implemented for multigraphs.

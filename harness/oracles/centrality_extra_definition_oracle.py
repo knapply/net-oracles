@@ -625,7 +625,8 @@ def current_flow(fx, e):
         return [UNDEFINED] * (m if edges else n)
     pairs, x = edge_currents(c, laplacian.pinv(c))
     normalized = e.get("normalized", True)
-    fn = e["fn"]
+    # cx_cfb_approx_exact: the measure itself, over all pairs, which the tool's estimate is held to
+    fn = "cx_current_flow" if e.get("against") == "exact" else e["fn"]
     node = np.zeros(n)
     pair_cur = np.zeros((n, n))
     if fn == "cx_current_flow":

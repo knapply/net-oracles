@@ -13,7 +13,8 @@ routine numpy.linalg.eigh calls for the definition oracle:
                         D + A)
 
 Each fixture is read as a Graph, or a MultiGraph when it has parallel edges
-(they add up; an undirected loop is one diagonal entry of A, as in the
+(they add up; for the modularity matrix, which takes no multigraph, they are
+one edge with the sum of their weights; an undirected loop is one diagonal entry of A, as in the
 entry). Encoding as in the manifest: eigenvalues, a 1 or 0 per
 eigenpair for a simple eigenvalue (judged on the full spectrum of the same
 matrix), then each eigenvector, unit length and signed by its largest entry,
@@ -52,12 +53,27 @@ def build(fx, weighted):
     return g
 
 
+def summed(multi):
+    """The multigraph with one edge per pair, its weight the sum of the parallel edges' (1 each without
+    weights): the same matrix, for the functions that take no multigraph."""
+    g = nx.DiGraph() if multi.is_directed() else nx.Graph()
+    g.add_nodes_from(multi)
+    for a, b, w in multi.edges(data="weight", default=1.0):
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w
+        else:
+            g.add_edge(a, b, weight=w)
+    return g
+
+
 def matrix(fx, kind, weighted):
     g = build(fx, weighted)
     nodes = list(range(fx.n))
     if kind == "modularity":
         if g.number_of_edges() == 0:
             return None
+        if g.is_multigraph():
+            g = summed(g)
         return np.asarray(nx.modularity_matrix(g, nodelist=nodes, weight="weight"), dtype=float)
     if kind == "normalized_laplacian":
         return nx.normalized_laplacian_matrix(g, nodelist=nodes, weight="weight").toarray()

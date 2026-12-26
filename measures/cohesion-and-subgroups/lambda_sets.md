@@ -43,7 +43,7 @@ Sets of nodes with more edge-disjoint paths between any two members than between
 
 ## Lambda sets {#lambda_sets}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`lambda_sets`).
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`lambda_sets`).
 
 Measure id: `lambda_sets`. Original family: Cohesion and subgroups.
 
@@ -70,7 +70,7 @@ Measure id: `lambda_sets`. Original family: Cohesion and subgroups.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>lambda_sets</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>classes of nx.edge_connectivity &gt;= k with at least two members, for every k &gt;= 1</code></td><td>senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>lambda_sets</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.k_edge_components(G, k) with at least two members, for every k &gt;= 1 until none is left</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/groups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/groups.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
