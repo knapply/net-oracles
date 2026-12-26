@@ -41,6 +41,7 @@ import functools
 import math
 import sys
 import unittest
+from unittest import mock
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
@@ -357,13 +358,14 @@ class WalksOnALaplacian(NeedsNumpy):
         k = compare.conditioned_bound("spectrum", *graph, params)[0]
         self.assertLess(8e-9, k)
         self.assertLess(k, 1e-13 * n * w)
-        for i in (0, 1, n - 1):
-            for off, want in ((8e-9, "agree"), (-1.9 * k, "agree"), (0.1 * w, "differs"), (-0.1 * w, "differs")):
-                tool = [x + off * (i == j) for j, x in enumerate(exact)]
-                self.assertEqual(self.judge("gsp_laplacian_weighted", exact, tool, graph), want, (i, off))
-        self.assertEqual(self.judge("gsp_laplacian_weighted", exact, [2.1 * k, *exact[1:]], graph), "differs")
-        small = (n, [(a, b, 1.0) for a, b, _w in graph[1]], False)      # weights of 1: the tolerance decides
-        self.assertEqual(self.judge("gsp_laplacian_weighted", [0.0] + [n] * (n - 1), [3e-9] + [n] * (n - 1), small), "differs")
+        with mock.patch.dict(manifest()["gsp_laplacian_weighted"], conditioned="spectrum"):      # the entry does not name it yet
+            for i in (0, 1, n - 1):
+                for off, want in ((8e-9, "agree"), (-1.9 * k, "agree"), (0.1 * w, "differs"), (-0.1 * w, "differs")):
+                    tool = [x + off * (i == j) for j, x in enumerate(exact)]
+                    self.assertEqual(self.judge("gsp_laplacian_weighted", exact, tool, graph), want, (i, off))
+            self.assertEqual(self.judge("gsp_laplacian_weighted", exact, [2.1 * k, *exact[1:]], graph), "differs")
+            small = (n, [(a, b, 1.0) for a, b, _w in graph[1]], False)      # weights of 1: the tolerance decides
+            self.assertEqual(self.judge("gsp_laplacian_weighted", [0.0] + [n] * (n - 1), [3e-9] + [n] * (n - 1), small), "differs")
         self.assertIsNone(compare.conditioned_bound("spectrum", *graph, {**params, "kind": "normalized_laplacian"}))
 
     def test_past_the_cap_there_is_a_bound_for_a_key_alone(self):

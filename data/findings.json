@@ -4510,7 +4510,7 @@
   "reproduction_env": "main",
   "reproduction_output": "communicability_betweenness_centrality: 0.7157 without weights, nan with a weight of 0\ncommunicability: 1.5710 without weights, 1.5710 with a weight of 0\ncommunicability_exp: 1.5710 without weights, 0.0000 with a weight of 0\nsubgraph_centrality: 2.2273 without weights, 1.5431 with a weight of 0\nsubgraph_centrality_exp: 2.2273 without weights, 1.5431 with a weight of 0\nestrada_index: 7.6357, 6.1723",
   "observed": "On the path of 4 nodes, connected, a weight of 0 on the middle edge turns the communicability betweenness of node 1 from 0.7157 into nan and the communicability of nodes 1 and 2 by communicability_exp from 1.5710 into 0, while communicability still gives 1.5710. On a tree of 99 nodes with 26 edges of weight 0 communicability betweenness is nan at every node.",
-  "expected": "The values without weights: the documentation of these functions defines them on the adjacency matrix of a simple network and names no edge weights, and an edge with a weight other than 0 counts as 1. communicability and communicability_exp are documented as two ways to one number.",
+  "expected": "The values without weights: the documentation of these functions defines them on the adjacency matrix of a simple network, and an edge with a weight other than 0 counts as 1. communicability and communicability_exp are documented as two ways to one number.",
   "evidence": "NetworkX's source was read (BSD): the functions take the matrix of the weights (to_numpy_array reads the attribute `weight`) and set its nonzero elements to 1, so an edge of weight 0 is no edge. Where that parts two nodes, communicability betweenness divides 0 by 0.",
   "references": [],
   "last_tested": {

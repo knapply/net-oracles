@@ -428,7 +428,6 @@ gsp_laplacian:
 
 gsp_laplacian_weighted:
   params: {fn: graph_spectrum, kind: laplacian, weighted: true}
-  conditioned: spectrum  # fuzz.md, Conditioned tolerances: an eigenvalue 0 comes back as rounding of the largest
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
