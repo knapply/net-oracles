@@ -99,12 +99,13 @@ igraph_values <- function(variant, spec, g, meta) {
     reach = {
       order <- if (identical(e$k, "inf")) igraph::vcount(g) else as.integer(e$k)
       mode <- if (is.null(e$mode)) "out" else e$mode
-      size <- igraph::ego_size(g, order = order, mode = mode) - 1
       if (isTRUE(e$normalized)) {
-        n <- igraph::vcount(g)
-        size <- if (n < 2) rep(NA_real_, n) else size / (n - 1)
+        # igraph's own share: the normalized degree in its network of the nodes joined within `order` steps
+        near <- igraph::connect(igraph::simplify(g), order, mode = mode)
+        igraph::degree(near, mode = mode, normalized = TRUE)
+      } else {
+        igraph::ego_size(g, order = order, mode = mode) - 1
       }
-      size
     },
     edge_betweenness = {
       weights <- if (isTRUE(e$weighted)) {

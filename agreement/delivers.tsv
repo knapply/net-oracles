@@ -2090,7 +2090,7 @@ reach_2_all	igraph	value	-
 reach_2_all	networkx	value	-
 reach_2_in	igraph	value	-
 reach_2_in	networkx	value	-
-reach_2_normalized	igraph	steps	the number of nodes within two steps, compared as it is in reach_2; the division by n - 1 is the script's
+reach_2_normalized	igraph	value	-
 reach_inf	igraph	value	-
 reach_inf	networkx	value	-
 reach_weighted	networkx	value	-

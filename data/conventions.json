@@ -26861,7 +26861,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
-  "call": "(igraph::ego_size(g, order = 2, mode = 'out') - 1) / (n - 1); undefined for one node",
+  "call": "igraph::degree(igraph::connect(igraph::simplify(g), 2, mode = 'out'), mode = 'out', normalized = TRUE): the nodes joined within two steps, each degree over n - 1; undefined for one node",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

@@ -72,7 +72,7 @@ Scripts that get graphs up to a size only:
 - `r_rem.R`: graphs of at most 100 nodes; remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute on 81 nodes with 278 events and four minutes on 148 with 147.
 - `rem_definition_oracle.py`: graphs of at most 100 nodes; remstats, the only tool it is compared with, gets no larger graph.
 
-Entries that two tools or more give on the committed networks and fewer than two on a random graph (164 of 1457 that have two), by the reason of the sides that are missing:
+Entries that two tools or more give on the committed networks and fewer than two on a random graph (164 of 1460 that have two), by the reason of the sides that are missing:
 
 - a mean over random rewirings (1): rewiring: `rich_club_normalized`.
 - an estimate: the maximum of a likelihood need not exist on a random graph, and a fit then returns wherever it stopped (7): rem: `rem_fit_basic`, `rem_fit_closure`, `rem_fit_activity`, `rem_fit_recency`, `rem_fit_decay`, `rem_fit_window`, `rem_fit_ties`.

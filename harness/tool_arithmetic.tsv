@@ -422,8 +422,7 @@ r_roles.R	list(x = 100 * u, y = 100 * w)	input	-	input, numbering or bound: no a
 r_roles.R	list(x = 360 * u - 180, y = asin(2 * w - 1) * 180 / pi)	input	-	input, numbering or bound: no answer is changed
 r_roles.R	match(keys, unique(keys)) - 1L	input	-	input, numbering or bound: no answer is changed
 r_roles.R	rbind(c(half + gap, half - gap), c(as.numeric(worst <= 1e-9 * (half + gap) * max(abs(pts))), 0))	formula	-	eigenvalues of the 2 by 2 matrix Y'Y of the configuration, and whether B Y = Y (Y'Y)
-r_roles.R	size <- if (n < 2) rep(NA_real_, n) else size / (n - 1)	scale	reach_2_normalized@igraph	/ (n - 1)	divided by n - 1	the number of nodes within reach, not their share
-r_roles.R	size <- igraph::ego_size(g, order = order, mode = mode) - 1	scale	reach_2@igraph,reach_2_in@igraph,reach_2_all@igraph,reach_inf@igraph,reach_2_normalized@igraph	- 1	1 subtracted	the number of nodes within reach with the node itself counted
+r_roles.R	igraph::ego_size(g, order = order, mode = mode) - 1	scale	reach_2@igraph,reach_2_in@igraph,reach_2_all@igraph,reach_inf@igraph	- 1	1 subtracted	the number of nodes within reach with the node itself counted
 r_roles.R	worst <- max(abs(b %*% pts - pts %*% m))	formula	-	the residual of the configuration, for its check
 r_siena.R	acc / length(mats)	formula	-	mean over the simulated networks
 r_siena.R	acc[length(acc)] <- acc[length(acc)] + sum(abs(x - a0))	formula	-	statistics of simulated networks, averaged
