@@ -146,13 +146,14 @@ class Catalogue(unittest.TestCase):
         cls.man, cls.cat, cls.rounded = manifest(), estimates.load(), estimates.load_rounded()
 
     def test_every_entry_with_room_for_draws_is_in_it(self):
-        """Every exact side with a `precision`, and every entry of three decimals or more of tolerance."""
+        """Every exact side with a `precision` (one that a tool rounds its value to stands in the other list), and every entry of three decimals or more of tolerance."""
         for e, spec in self.man.items():
             if spec.get("compare", "values") != "values":
                 continue
             tol = spec.get("tolerance") or {}
             wide = max(float(tol.get("abs", 0)), float(tol.get("rel", 0))) >= 1e-3
-            if wide and not e.startswith("layout_") or any((x or {}).get("precision") for x in spec["oracles"].values()):
+            if wide and not e.startswith("layout_") or any((x or {}).get("precision") and (e, o) not in self.rounded
+                                                                for o, x in spec["oracles"].items()):
                 self.assertIn(e, self.cat)
         for e, rec in self.cat.items():
             for src in {**rec["references"], **rec["exact_nodes"], **rec["exact_dyads"]}:
