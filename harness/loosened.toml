@@ -2016,14 +2016,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Beyond 206 nodes the mean numbers of groups may lie 0.015 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0075 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement, F453). The rows of the sorted samples, which the key held to 0.052 and 16, are held by the cause to the same or 0.037 a node."
-items = [
-  "fuzz/causes.py: stable_cpm_laws(): does d1f8a8561e91 -> 01de0a9b3cb6",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "A case that says its answer is not unique is no longer called unreproduced for a difference that another tool's block alone declares (Gephi's HITS beside igraph's); a difference that the case's own tool shows still speaks against it."
 items = [
   "fuzz/triage.py: check_cases(): does 654bbbadf66c -> bd5d082a98c7",
@@ -2091,6 +2083,14 @@ why = "python-igraph's harmonic centrality, from which the script takes the frag
 items = [
   "kpp_distance_fragmentation_single_weighted/pyigraph: distance_offset: none -> 1",
   "kpp_distance_fragmentation_single_weighted: conditioned: none -> path_sums",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Beyond 206 nodes the mean numbers of groups may lie 0.015 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0075 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement, F453). The rows of the sorted samples, which the key held to 0.052 and 16, are held by the cause to the same or 0.037 a node."
+items = [
+  "fuzz/causes.py: stable_cpm_laws(): does d1f8a8561e91 -> 626d4fe82d84",
 ]
 
 [[loosened]]

@@ -62,6 +62,7 @@ fuzz/causes.py	_far()	e9b5be7a2df4
 fuzz/causes.py	_fewer_mappings()	b4acf9f28d84
 fuzz/causes.py	_first_step()	8cb2610d93f3
 fuzz/causes.py	_from_one()	4dd476e6ab97
+fuzz/causes.py	_from_the_first()	d8ea3cc7014b
 fuzz/causes.py	_geodesics()	e55f38f1aff8
 fuzz/causes.py	_greedy()	888ea076d153
 fuzz/causes.py	_greedy_by_networkx()	fbb637469fbb
@@ -350,7 +351,7 @@ fuzz/causes.py	seed_laws_near()	2c8b61b1b5c7
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
 fuzz/causes.py	smallest_tie_digits()	ac90de55b06a
 fuzz/causes.py	sna_load_gap()	2610559025e9
-fuzz/causes.py	stable_cpm_laws()	01de0a9b3cb6
+fuzz/causes.py	stable_cpm_laws()	626d4fe82d84
 fuzz/causes.py	stable_divisions()	0b8c8a78aecf
 fuzz/causes.py	stable_divisions_cpm()	16040347f62f
 fuzz/causes.py	strength_variance_zero()	a70429fc31cd
@@ -362,7 +363,7 @@ fuzz/causes.py	tool_of_another_eigenvalue_weighted()	5806c4d3358f
 fuzz/causes.py	total_weight_zero()	7e5b9a7568a6
 fuzz/causes.py	trophic_digits()	db4ed04ecc10
 fuzz/causes.py	two_consensus_fits()	02c8916d2bb7
-fuzz/causes.py	two_groups_of_another_run()	676a72855b6c
+fuzz/causes.py	two_groups_of_another_run()	9479a7da4411
 fuzz/causes.py	two_nodes_or_no_ties()	fa0c9f51b526
 fuzz/causes.py	two_steiner_trees()	76f98b38e265
 fuzz/causes.py	two_steiner_trees_weighted()	59ce37a33b0b
