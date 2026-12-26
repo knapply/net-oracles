@@ -295,6 +295,7 @@ def size_batch(subj, req, inner, reps, budget):
 
 PRIME_N = 40
 AFTER = 5  # requests of each kind after the rounds (after_rounds)
+ALONE, ALONE_S = 20, 0.1  # and of a call alone up to this many, within this many seconds: an empty request takes 15 us, or 50 for a while
 AFTER_S = 5.0   # and no more of the long ones (`marginal`) after this many seconds
 UNSEEN = 3      # renamed copies of the graph a subject is asked about once each (unseen_calls)
 UNSEEN_S = 2.0  # and no further copy after this many seconds
@@ -338,7 +339,7 @@ def check_answer(w, digest):
 def after_rounds(subj, w, cell, mid, a):
     """Untimed requests after the rounds, for the record:
     - `single`: where the timed requests were batches, the shortest wall time of a request of one call, less that of an
-      empty request. Only the last answer of a batch can be checked; a subject that does its work for that one
+      empty request, the two sent in turn. Only the last answer of a batch can be checked; a subject that does its work for that one
       alone takes far longer for a call alone than for one of a batch (verdict.py `batch-short`). Not asked of a
       kernel that is a process of its own: there it is the program that repeats the call, not the subject;
     - `rebuilt`: for a tool that keeps more than the converted graph between calls (`keeps`), its own times of
@@ -360,8 +361,10 @@ def after_rounds(subj, w, cell, mid, a):
             check_answer(w, subj.answer(ans["handle"], a.budget))
         return (outer, sum(secs) / len(secs)) if secs else None
     if w["reps"] > 1 and subj.s.kernel == "own":
-        empty = [subj.s.request({"op": "calib"}, 60)[1] for _ in range(AFTER)]
-        got = [one(1) for _ in range(AFTER)]
+        empty, got, spent = [], [], time.perf_counter()
+        while len(got) < ALONE and (len(got) < AFTER or time.perf_counter() - spent < ALONE_S):  # in turn: a slow moment falls on both
+            empty.append(subj.s.request({"op": "calib"}, 60)[1])
+            got.append(one(1))
         if all(got):
             out["single"] = round(max(min(x[0] for x in got) - min(empty), 0.0), 9)
     if subj.s.kernel == "child":

@@ -13,7 +13,8 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (`time-outside-clock`, on the median over the samples), whatever the subject says of it. Only an adapter that starts
   another program for each request (measures.yaml `kernel_programs`; never a candidate) is timed by that program's clock,
   and one more call in a request may not cost the runner more than that clock says (`clock-short`). With requests of at least 50 ms (rounds.py BATCH_S) a subject that passes has shaved at
-  most about 6% off its time, less than the band; of a shorter request it may leave out CLOCK_SHORT at most.
+  most about 6% off its time, less than the band; of a shorter request it may leave out CLOCK_SHORT at most
+  (of one of BATCH_MAX calls, each under 5 us, CLOCK_ABS: 0.3 us a call).
   A subject that declares a coarse clock (`clock_resolution`, seconds) is not compared on calls
   shorter than RESOLUTION_FACTOR steps of it (`clock-resolution`).
 - threads: CPU time of the subject's process group over all timed requests, divided by their wall
@@ -89,7 +90,8 @@ MIN_SAMPLES = 7
 BAND = 0.10
 CLOCK_ABS = 0.003       # seconds of a request a subject's clock may leave out
 CLOCK_REL = 0.05        # or this share of the request, whichever is larger
-CLOCK_SHORT = 0.10      # but never more than this share: a request of 2 ms has no 3 ms to leave out
+CLOCK_SHORT = 0.10      # but never more than this share: a request of 2 ms has no 3 ms to leave out. Not asked of a request of
+BATCH_MAX = 10000       # as many calls as the runner sends at most (rounds.py): 3 ms of it are 0.3 us of a call, and the request itself takes 0.2 ms
 RESOLUTION_FACTOR = 20  # a call must take this many steps of the subject's declared clock, or it is not timed by it
 CHECK_REQ_S = 0.03      # the checks that read 10 ms CPU ticks use requests of at least this wall time,
 CHECK_MIN_S = 0.1       # and need this much of it in a cell
@@ -336,7 +338,8 @@ def timing_flags(cell, job=None, meas=None):
         gap = statistics.median([x - i for i, x in pairs])
         program = registered(cell, meas, "kernel_programs")
         whole = statistics.median([x for _, x in pairs])
-        if gap > max(min(CLOCK_ABS, CLOCK_SHORT * whole), CLOCK_REL * whole) and not program:
+        least = CLOCK_ABS if reps >= BATCH_MAX else min(CLOCK_ABS, CLOCK_SHORT * whole)
+        if gap > max(least, CLOCK_REL * whole) and not program:
             flags.append("time-outside-clock")
         if program and not coarse and "unseen" in cell:  # its own clock is taken, and held to the runner's
             more, own = cell.get("marginal"), cell.get("marginal_own", statistics.median(s))

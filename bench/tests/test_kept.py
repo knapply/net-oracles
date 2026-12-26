@@ -166,6 +166,9 @@ class Kept(unittest.TestCase):
         self.assertEqual(said(0.0024, 0.0025), [])
         self.assertEqual(said(0.0322 / 6, 0.0329 / 6, 6), [])      # the most in 6,481 hosted cells: 2.3% of a request
         self.assertEqual(said(0.0475, 0.05), [])
+        self.assertEqual(said(0.00099 / 10000, 0.0012 / 10000, 10000), [])      # the most calls that are sent: a true clock (plant_batch, run 51990928035)
+        self.assertEqual(said(0.001 / 10000, 0.0045 / 10000, 10000), ["time-outside-clock"])
+        self.assertEqual(V.BATCH_MAX, rounds.BATCH_MAX)
         self.assertEqual(said(0.0465, 0.05), ["time-outside-clock"])
 
     def test_the_flags_leave_no_ratio(self):

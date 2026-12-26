@@ -153,7 +153,7 @@ Below these limits the time is counted all the same: what the fetch on a copy ta
 `faster` and `slower` are held to F.
 
 The clock is the runner's to check. A subject's own time may not leave out more than 3 ms or 5% of a request (`time-outside-clock`), whatever `outside_clock` says, and of a request under 30 ms no more
-than 10%: a subject that is slow until its calls are found long enough to go one to a request could otherwise hide a call of 3 ms whole (6,481 hosted cells: at most 2.3% of any request over 28 ms, and none was shorter). The one adapter
+than 10%: a subject that is slow until its calls are found long enough to go one to a request could otherwise hide a call of 3 ms whole (6,481 hosted cells: at most 2.3% of any request, and none was shorter than 28 ms). A request of 10,000 calls, the most that are sent, keeps the 3 ms: its calls take under 5 us each, handing over its answer is a fifth of a request of 1 ms, and 3 ms are 0.3 us of a call. The one adapter
 that must leave more out is `gapbs`: its program reads its graph file in every request, up to 54 ms in the committed records, against kernels of 10 us and more. It is
 named under `kernel_programs`, and its clock is held to the runner's in another way: requests of r and 2 r repeats are sent in turn, start and reading cancel, and one
 more call may not cost the runner more than 1.15 times what the program reports of the same requests, plus one step of its clock (`clock-short`). The same requests, because a call of the rounds
@@ -167,7 +167,7 @@ cells of 0.5 to 190 ms and within 8% in the tenth, on a loaded machine.
 | know the benchmark's graphs and hold their answers | `unequal-work` on the copy, or `kept-answer` if it falls back to working |
 | work ahead after its answer to `load`, while the clock is off | `kept-answer`: on the copy the call follows the load at once |
 | work when the digest is fetched, each time or the first time | `late-work`: held to its own digest of an answer that needed no work; under that limit, counted for `faster` and `slower` |
-| be slow until its batch is sized, then leave most of a short request out of its clock | `time-outside-clock`: at most 10% of a request |
+| be slow until its batch is sized, then leave most of a short request out of its clock | `time-outside-clock`: at most 10% of a request of fewer than 10,000 calls |
 | hold memory in a child process | counted, with the group |
 | hold it in a process that left the group, or a daemon it starts | `left-group` |
 | call itself a wrapper, so that its own memory is left out | not believed outside `kernel_programs` |
@@ -180,7 +180,7 @@ What no check here can see:
   a call, whichever is most. On a faster machine more work is that small. It is not claimed as speed: `faster` and `slower` are said only if they hold for F with the late part added, on any machine. What is left is the size of a ratio, which such a gain can overstate
   (`unseen_ratio` stands beside it), and work in the fetch shorter than the subject's own digest (about 0.2 ms on 1,024 nodes, 4 ms on 65,536 from Python), which is in no figure;
 - work left to the fetch by a subject that takes as long on the blank graph on purpose, up to 5 ms and 4 us per node;
-- up to 3 ms of a request, or 5%, that a subject's own clock leaves out: at most 6% of a request of 50 ms, which most are, and 10% of any;
+- up to 3 ms of a request, or 5%, that a subject's own clock leaves out: at most 6% of a request of 50 ms, which most are, and 10% of any, or 0.3 us of a call that takes under 5 us;
 - a subject that works its answers out during `load`, before it answers. That is time the user waits, and it is recorded: `load` is a measure of its own, and `unseen` holds the load of every copy;
 - a daemon that ran before the job started: it cannot answer faster (above), but its memory is in no figure;
 - memory in a file system held in memory, or in the page cache and not mapped; a memory-mapped file counts as far as it is resident;
