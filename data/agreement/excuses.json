@@ -11,22 +11,22 @@
  },
  "measures": {
   "cells": {
-   "value": 41799,
+   "value": 41828,
    "bound": 907,
-   "tested": 845,
+   "tested": 846,
    "untested": 188,
-   "missing": 30,
+   "missing": 0,
    "not_computed": 669,
    "outside": 177,
    "undefined": 1971,
    "elsewhere": 3594
   },
   "sides": {
-   "value": 104897,
+   "value": 105003,
    "bound": 1143,
-   "tested": 4559,
+   "tested": 4613,
    "untested": 741,
-   "missing": 160,
+   "missing": 0,
    "not_computed": 2608,
    "outside": 299,
    "undefined": 6732,
