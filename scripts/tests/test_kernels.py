@@ -30,6 +30,7 @@ def write(where: Path) -> None:
     triangles = [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5)]
     for name, g in (("long_path", generators.FuzzGraph(LONG, path, False)),
                     ("two_triangles", generators.FuzzGraph(6, triangles, False)),        # either is the core
+                    ("four_events", generators.FuzzGraph(5, [(4, 0), (2, 4), (1, 4), (3, 4)], True, [1.0, 1.0, 3.0, 1.0])),
                     ("wide_weights", generators.draw(890022, "medium"))):                  # weights from 1e-6 to 1e6
         fuzz_run.write_fixture(where, name, g, "drawn")
     for name in ("karate", "kite", "path10", "cut_node_multi", "multi_loops_und", "twomode_split", "weighted_dir"):
@@ -64,6 +65,13 @@ class Everywhere(unittest.TestCase):
         for script in ("eigenvectors", "topography", "graph_matrices"):
             self.assertGreater(len(self.decided(script)), 40)
 
+    def test_the_estimate_that_does_not_exist(self):
+        """Four events, all to one node or from it: the likelihood rises for ever. The search alone stopped at a coefficient of
+        -72 or of -73, or ran away."""
+        got = self.decided("rem", ("rem_fit_window",))
+        self.assertEqual(got["rem_fit_window four_events"], [["NA"]] * 6)
+        self.assertNotEqual(got["rem_fit_window kite"], [["NA"]] * 6)
+
     def test_the_judge(self):
         got = self.decided(kernels.JUDGE, ("leading_eigen_membership", "eigenvector", "eig_laplacian_smallest", "hits_hubs"), LONG)
         kind, signs = got["leading_eigen_membership long_path"]
@@ -77,6 +85,31 @@ class Everywhere(unittest.TestCase):
         said = {k: subprocess.run([sys.executable, "-c", SCAN.format(n=LONG)], capture_output=True, text=True, check=True, env={
             **os.environ, "OPENBLAS_CORETYPE": k, "OPENBLAS_NUM_THREADS": "1"}).stdout.strip() for k in have}
         self.assertEqual(set(said.values()), {"0", "1"}, said)
+
+
+class Rising(unittest.TestCase):
+    """Whether a relational event model has an estimate (rem_definition_oracle.py `rising`)."""
+
+    def test_the_directions_against_a_linear_programme(self):
+        import numpy as np
+        import unit
+        from scipy.optimize import linprog
+        rem = unit.load_unit(ROOT / "harness" / "oracles" / "rem_definition_oracle.py")
+        rng, seen = np.random.default_rng(20261226), {True: 0, False: 0}
+        for k in range(400):
+            p, high = int(rng.integers(1, 5)), int(rng.integers(2, 5))
+            size = int(rng.integers(2, 9)), p
+            rows = [rng.integers(0, high, size) / (7 if k % 3 == 0 else 1) for _ in range(int(rng.integers(1, 9)))]
+            obs = [int(rng.integers(size[0])) for _ in rows]
+            r = np.concatenate([x[o] - x for o, x in zip(obs, rows)])
+            up = linprog(-r.sum(0), A_ub=-r, b_ub=np.zeros(len(r)), bounds=[(-1, 1)] * p)
+            none = bool(np.linalg.matrix_rank(r) < p or -up.fun > 1e-7)
+            found = rem.rising(obs, rows, p)
+            self.assertEqual(bool(found), none, (obs, rows))
+            for q in found:
+                self.assertGreater((r @ np.array([float(x) for x in q])).min(), -1e-9)
+            seen[none] += 1
+        self.assertGreater(min(seen.values()), 100)
 
 
 class Compared(unittest.TestCase):

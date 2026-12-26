@@ -22,11 +22,11 @@ harness/oracles/nx_power_definition_oracle.py	eigvalsh, eigvals, refinement	scal
 harness/oracles/partitions_exact.py	milp	scaled	the largest gain counts as 1e6. Before, HiGHS stopped 1e-6 from the best total and took gains below 1e-7 for none: 0.2884 for 0.2905 on a network of weights times 1e-9
 harness/oracles/positions_definition_oracle.py	iterated correlations	scaled	a column is constant where its variance is 1e-12 of its sum of squares; before, of at least 1. The correlations have a size of their own
 harness/oracles/readings_definition_oracle.py	iterations, eig	tool	the stops are those the tools document or their source has (NetworKit 1e-9 and 1e-15, NetworkX 1e-8), and move with the weights as the tools do; a series of its own stops at 1e-17 of its largest element
-harness/oracles/rem_definition_oracle.py	Newton	unit	counts and recencies of events, no weights; ends at a step of 1e-11 of the largest coefficient
-harness/oracles/roles_definition_oracle.py	eigh	unit	the matrix of numbers of ties, no weights
+harness/oracles/rem_definition_oracle.py	Newton	unit	counts and recencies of events, no weights; whether the estimate exists is settled in fractions first; ends at a step of 1e-11 of the largest coefficient
+harness/oracles/roles_definition_oracle.py	eigh	unit	the matrix of numbers of ties, no weights; the vector is corrected in whole numbers (eigen_check.sharp_leading)
 harness/oracles/similarity_definition_oracle.py	iteration	unit	the weights are shares of their column sums; a step below 1e-15 is within 9e-15 of the fixed point
 harness/oracles/spatial_definition_oracle.py	series	unit	angles, in decimals; a series ends below the last digit carried
-harness/oracles/spectral_definition_oracle.py	eigvals, solve	scaled	a solution is certified to 1e-9 of its largest element by an inverse, else there is no value
+harness/oracles/spectral_definition_oracle.py	eigvals, solve	scaled	a solution is certified to 1e-9 of its largest element by an inverse, else there is no value; that of Bonacich power is then refined in fractions
 harness/oracles/spectral_matrices_definition_oracle.py	eigvalsh	scaled	each eigenvalue is certified within the bound of harness/eigen_check.py, which is in proportion to the matrix
 harness/oracles/structure_nx_definition_oracle.py	milp	scaled	the largest weight counts as 1e6, and an edge that alone weighs more than the best matching found is left out and the rest solved again. Before, HiGHS stopped 1e-6 from a total of 1.2e-4
 harness/oracles/topography_definition_oracle.py	eigh, eig	scaled	the matrix is brought to a largest element between 1/2 and 1
