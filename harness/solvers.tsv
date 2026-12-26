@@ -1,5 +1,5 @@
 # Every solver, eigensolver, iteration with a stop or comparison within a bound that a definition, a script of a tool or a check has, and why a small or a large input does
-# not move its answer (scripts/tests/test_scaled_weights.py holds the list to the definitions, and runs entries of those
+# not move its answer (scripts/tests/test_scaled_weights.py holds the list to every script of harness/ and runner/ that calls a solver by name, and runs entries of those
 # that a weight could reach on weights times 1e-9, 1e-4 and 1e6). `answer`: exact (whole numbers or fractions), scaled (the input is brought to one
 # size, or the bound is in proportion to it), unit (the input has a size of its own that no weight changes) or tool (the
 # stop is that of the tool that a reading follows).
@@ -43,3 +43,16 @@ harness/oracles/r_groups.R	comparison of two divisions	tool	an eigenvalue of 1e-
 harness/oracles/r_inference.R	comparison of draws	unit	statistics without a unit, equal within 1e-10
 harness/oracles/sknetwork_oracle.py	eigvalsh	unit	the normalized Laplacian, whose eigenvalues lie between 0 and 2
 runner/program.py	milp	scaled	as harness/oracles/structure_nx_definition_oracle.py, for the checks of matchings that a tool hands over
+harness/laplacian.py	pinv	scaled	elimination in decimals, with as many digits as the spread of the weights asks for
+harness/oracles/graphblas_oracle.py	eigvals	scaled	the largest eigenvalue sets the share of 1 / lambda for the attenuation, which goes with the weights; no bound is put on it
+harness/oracles/graphtool_core_oracle.py	eigvals	scaled	the largest eigenvalue sets the share of 1 / lambda for the attenuation, which goes with the weights; no bound is put on it
+harness/oracles/pyigraph_oracle.py	eigvals	unit	the matrix of numbers of ties, no weights
+harness/oracles/relations_pyigraph_oracle.py	eigvalsh	scaled	two eigenvalues are apart by 1e-6 of the largest
+harness/oracles/rustworkx_oracle.py	eigvals	scaled	the largest eigenvalue sets the share of 1 / lambda for the attenuation, which goes with the weights; no bound is put on it
+harness/oracles/spectral_networkx_oracle.py	eigvals	scaled	the largest eigenvalue sets the share of 1 / lambda for the attenuation, which goes with the weights; no bound is put on it
+harness/oracles/steiner_exact.py	milp	scaled	the heaviest edge counts as 1, and the tree must weigh what the dynamic programme in whole numbers gives, within 1e-5 of the heaviest edge; that programme gives the value
+runner/again.py	eigh, eigvals, eigvalsh	scaled	each bound on an eigenvalue or a residual is in proportion to the matrix; the exponential is of a 0/1 matrix
+runner/eigen_space.py	eig, eigh, eigvals	scaled	two eigenvalues are looked at within 1e-8 of the largest, and a repetition is proved in fractions
+runner/hits_spectrum.py	svd	scaled	the singular values of a block are compared in proportion to the largest
+runner/in_words.py	eigvals, svd	scaled	each bound is in proportion to the 2-norm of the matrix, or to the largest eigenvalue
+runner/leading_eigen.py	eigh	scaled	each bound is in proportion to the mean absolute row sum of the matrix of the group; igraph's own step of 1e-8 is a step of the tool (F457)

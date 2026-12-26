@@ -35,19 +35,21 @@ convention	gsp_normalized_laplacian	a node of degree 0 has a row of zeros	Networ
 convention	gmx_transition	a row without weight stays 0	NetworkX, graph-tool and scikit-network leave the row at 0
 site	approx_centrality.closeness_mean_bound	m > 1 -> 0	a single distance does not vary: the variance of a sample of it is 0
 site	bipartite_nx._br	v in succ[u] -> 1	a loop hands back what it took: no divisor is tested
+site	bmatching.optimum	not edges -> 0	the b-matching of a network without a usable edge is empty: no edge, total 0
 site	centrality_extra.arc_share	d[s][u] is None or d[v][t] is None or d[s][t] is None or (d[s][u] + L + d[v][t] != d[s][t]) -> 0	the edge lies on no shortest path of the pair: a share of 0
-site	centrality_extra.node_share	v in (s, t) or not self.on_path(s, v, t) -> 0	the node lies on no shortest path of the pair: a share of 0
 site	centrality_extra.kemeny	fx.n == 1 -> 0	the walk is at its only target from the start: a mean of 0 steps
+site	centrality_extra.node_share	v in (s, t) or not self.on_path(s, v, t) -> 0	the node lies on no shortest path of the pair: a share of 0
 site	centrality_extra.rescale_edges	rescale == 'pivots' and n -> 1	an entry without sampled sources is not scaled
 site	centrality_extra.rescale_nodes	rescale == 'pivots' and n -> 1	an entry without sampled sources is not scaled
 site	centrality_extra.walk_series	rho > 0 -> 0	the bound on the tail of the exponential series of a zero matrix
-site	graph_matrices.laplacian	i == j -> 0	an entry off the diagonal
-site	groups.compactness	i == j -> 0	a node is no pair with itself, and the mean is over the pairs
-site	groups.rescored	den == 0 -> 1	the search gives the lowest correlation, -1, to a point without variation, so it never wins
-site	groups.minres_cp	fx.directed -> 1	an arc counts once, an undirected tie half from each end
-site	linkpred.compute	d is INF -> 0	the reciprocal of an infinite distance is 0
 site	codelength_exact.f	k -> 0	x log2 x at nothing is its limit 0, as in the paper of the map equation
 site	codelength_exact.flow	x -> 1	the walk always teleports from a node without outgoing weight
+site	flow.least_cost_flow	price[e] < 0 -> 0	where the search starts: an arc whose price is not negative carries nothing yet; the final potentials prove the cost
+site	graph_matrices.laplacian	i == j -> 0	an entry off the diagonal
+site	groups.compactness	i == j -> 0	a node is no pair with itself, and the mean is over the pairs
+site	groups.minres_cp	fx.directed -> 1	an arc counts once, an undirected tie half from each end
+site	groups.rescored	den == 0 -> 1	the search gives the lowest correlation, -1, to a point without variation, so it never wins
+site	linkpred.compute	d is INF -> 0	the reciprocal of an infinite distance is 0
 site	map_equation.map_equation	out_w[a] > 0 -> 0	a node without ties has no link to leave by
 site	map_equation.map_equation	out_w[a] > 0 -> 1	the random walk of the map equation always teleports from a node without ties
 site	nx_order.between	dist[x][y] is None or dist[y][z] is None or dist[x][z] is None or (dist[x][y] + dist[y][z] != dist[x][z]) -> 0	the node lies on no shortest path of the pair: a share of 0
@@ -60,11 +62,12 @@ site	partitions_exact.voronoi	lo <= 1 -> 0	the length of an edge with an end of 
 site	partitions_exact.walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
 site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that is not 0
 site	positions.holes	total[i] -> 0	the shares of a node without contacts; its value is nan
+site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0
 site	roles.hierarchy	tot[i] -> 0	the shares of a node without contacts; its value is nan
-site	spectral_matrices.dense	i == j -> 0	an entry off the diagonal
 site	spatial.to_distance	key -> 0	a key of 0 is a distance of 0: the root of 0
+site	spectral_matrices.dense	i == j -> 0	an entry off the diagonal
+site	structure_nx.edge_program	most -> 1	every cost is 0, so the factor that brings the costs to one size for the solver may be any number: it is not in the answer
 site	temporal.closeness	i == j -> 0	the distance of a node to itself
 site	topography.centralization	r < n - 1 or n < 2 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
 site	topography.closeness	r < n - 1 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
 site	traversal_b.compute	p is None -> 0	a network in several parts has no spanning tree: a count of 0
-site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0

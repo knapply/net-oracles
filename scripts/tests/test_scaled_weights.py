@@ -1,6 +1,6 @@
 """An absolute tolerance in a solver is a hidden size: HiGHS stops 1e-6 from the best total, and where the total was 1.2e-4 the
 definition of st_mwm was wrong and NetworkX right (hosted rounds, December 2026). harness/solvers.tsv has a line for every
-script of a definition that calls a solver, and says why the size of its input does not count; here the scripts run on
+script of harness/ and runner/ that calls a solver, and says why the size of its input does not count; here the scripts run on
 weights times 1e-9, 1e-4 and 1e6, and the answer must follow."""
 import itertools
 import math
@@ -42,10 +42,9 @@ def lines() -> dict:
 
 
 def callers() -> set:
-    """The definitions, and what they and the checks share, that call a solver by name, comments and docstrings apart."""
+    """The scripts of the definitions, of the tools and of the checks that call a solver by name, comments and docstrings apart."""
     out = set()
-    for p in [*(ROOT / "harness" / "oracles").glob("*definition_oracle.py"), ROOT / "harness" / "oracles" / "partitions_exact.py",
-              ROOT / "harness" / "eigen_check.py", ROOT / "runner" / "program.py"]:
+    for p in [*(ROOT / "harness" / "oracles").glob("*.py"), *(ROOT / "harness").glob("*.py"), *(ROOT / "runner").glob("*.py")]:
         code = re.sub(r'""".*?"""', "", "\n".join(x.split("#")[0] for x in p.read_text().splitlines()), flags=re.S)
         if CALLS.search(code):
             out.add(str(p.relative_to(ROOT)))
@@ -81,7 +80,11 @@ class Scaled(unittest.TestCase):
             self.assertTrue((ROOT / script).exists(), script)
             self.assertIn(answer, ANSWERS)
             self.assertGreater(len(why.split()), 3, script)
-        self.assertGreater(len(callers()), 15)
+        self.assertGreater(len(callers()), 30)
+
+    def test_plant_a_solver_without_a_line(self):
+        for script in ("harness/oracles/steiner_exact.py", "runner/again.py"):
+            self.assertEqual(callers() - {x for x in lines() if x != script}, {script})
 
     def test_the_answer_follows_the_weights(self):
         manifest = common.load_manifest()
