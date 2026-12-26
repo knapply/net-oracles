@@ -206,6 +206,7 @@ UNREAD = {
     "harness/golden-sized/*": "as harness/golden", "harness/provenance/*": "scripts/provenance.py check",
     "harness/fixture_edges.R": "writes the networks, whose digests agreement/pin.toml holds",
     "harness/fixtures-extra/*": "inputs of unit tests", "harness/declared_unshown.tsv": "scripts/excuses.py makes it anew and compares",
+    "harness/inseparable_witnesses.tsv": "scripts/separation.py check: one network for each open pair of inseparable.toml, and its numbers must differ",
     "harness/platforms/summary.tsv": "scripts/platforms.py makes it anew", "harness/sizes/*": "digests and sources of the large networks: "
     "scripts/refpack.py and harness/sizes/selftest.py", "harness/tools/*": "installs what the locks name",
     "fuzz/known/teeth.json": "scripts/key_teeth.py makes it anew and compares", "runner/tests/*": "data of the tests",
