@@ -1237,6 +1237,77 @@ class DirectedPowerIteration(unittest.TestCase):
         self.assertGreater(seen, 100)
 
 
+class NetworkXEigenvectorFromTheUniformStart(unittest.TestCase):
+    """nxp_eigenvector where I + A' is so far from symmetric that the bound from the norms has no value. Round of seed
+    20270117999, m008_power_law: no cycle but one loop, so I + A' has the eigenvalue 2 once and 1 in Jordan blocks of up to
+    11, and NetworkX's vector is 1.2e-5 from the definition's at node 0. The bound is what the documented iteration
+    leaves: uniform start, x <- x + A'x, stopped at the first step below n tol."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(Path(compare.__file__).resolve().parent))
+        import run
+        seed, size, family = next((s, z, f) for name, s, z, f in run.plan(20270117999, 5, 1, 0) if name == "m008_power_law")
+        g = run.draw(seed, size, family)
+        cls.n, cls.edges = g.n, [(a, b, 1.0) for a, b in g.edges]
+        cls.m = np.eye(cls.n)
+        for a, b, w in cls.edges:
+            cls.m[b, a] += w
+        vals, vecs = np.linalg.eig(cls.m)
+        v = np.abs(vecs[:, np.argmax(vals.real)].real)
+        cls.right, cls.vals = v / np.linalg.norm(v), vals
+
+    def bound(self, tol=1e-6, **k):
+        return compare.conditioned_bound("nx_power", self.n, self.edges, True, {"fn": "nxp_eigenvector", **k}, power_tol=tol)
+
+    def iterate(self, tol, x=None):
+        x = np.full(self.n, self.n ** -0.5) if x is None else x
+        while True:
+            last, x = x, self.m @ x
+            x /= np.linalg.norm(x)
+            if np.abs(x - last).sum() < self.n * tol:
+                return x, last
+
+    def agree(self, x, b):
+        return compare.agree([(float(v),) for v in x], [(float(v),) for v in self.right], 1e-10, 1e-12, cond=b)
+
+    def test_the_spectrum(self):
+        self.assertEqual((self.n, len(self.edges)), (43, 110))
+        self.assertEqual(sorted(np.round(self.vals.real, 6)), [1.0] * 42 + [2.0])           # the leading one is simple
+        p = self.m - np.eye(self.n)
+        p[24, 24] = 0.0                                                                     # without the loop: no cycle
+        self.assertTrue(np.linalg.matrix_power(p, 10).any())
+        self.assertFalse(np.linalg.matrix_power(p, 11).any())
+
+    def test_the_values_of_the_round(self):
+        b, (x, _) = self.bound(), self.iterate(1e-6)
+        self.assertAlmostEqual(self.right[0], 0.21779498695046928, delta=1e-13)
+        self.assertAlmostEqual(x[0], 0.2177827942127781, delta=1e-13)
+        self.assertFalse(self.agree(x, None))
+        self.assertTrue(self.agree(x, b))
+        self.assertLess(max(b), 1.3e-5)
+        self.assertTrue(self.agree(self.iterate(1e-8)[0], b))                               # a side that goes on
+
+    def test_wrong_vectors(self):
+        b, (x, last) = self.bound(), self.iterate(1e-6)
+        self.assertFalse(self.agree(last, b))                                               # stopped one step too early
+        self.assertFalse(self.agree(self.iterate(1e-5)[0], b))                              # stopped at a looser rule
+        self.assertFalse(self.agree(self.iterate(1e-6, np.eye(self.n)[24])[0], self.bound(1e-9)))   # another start
+        moved = x.copy()
+        moved[0] -= 1e-6                                                                    # one element, the 6th digit
+        self.assertFalse(self.agree(moved, b))
+        zero = int(np.argmin(self.right))
+        moved = x.copy()
+        moved[zero] += 1.3e-5                                                               # a node nothing reaches
+        self.assertFalse(self.agree(moved, b))
+
+    def test_no_bound(self):
+        self.assertIsNone(self.bound(max_iter=43))                                          # the rule is met at step 44
+        self.assertIsNotNone(self.bound(max_iter=44))
+        self.assertEqual(self.bound(None), [0.0] * self.n)                                  # the definition's side
+        self.assertIsNone(compare._nx_eigenvector_from_uniform(self.m, self.right, 1e12, 43e-6, 100))   # lost in rounding
+
+
 class ClassicalScaling(unittest.TestCase):
     """classical_mds_points on a path: the hop distances lie on a line, so B has one eigenvalue that is not 0, the sum of
     the squared distances to the middle. Deep fuzz of seed 20261230828, a path of 170 nodes: python-igraph's second axis has

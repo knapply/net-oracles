@@ -2363,6 +2363,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "NetworkX's eigenvector centrality had no bound on a digraph whose matrix is far from symmetric, and the flat tolerance called its 1.2e-5 an error. The part it leaves is computed from the documented iteration on that matrix: uniform start, x <- x + A'x, the first step below n tol; never from a tool's values. Where the bound from the norms holds it is what it was. Planted and failing: the vector one step earlier, a looser rule, another start, one element off by 1e-6 (fuzz/tests/test_conditioned.py, NetworkXEigenvectorFromTheUniformStart)."
+items = [
+  "fuzz/compare.py: _nx_power_bound(): does a1acee1c6c46 -> b73b51817370",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

@@ -585,9 +585,9 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     from the nodes that reach it only.) x_k and v have unit length, so x_k = c'v + g' with |c' - 1| <= |v'g'| + ||g'||_2^2 = N,
     |v'g'| <= T max_j |(v'R)_j| + 2 D ||v'S||_2 ||h||_2: the bound is |g'_i| + N v_i. The step as computed is d + e,
     e the rounding of a product and a normalization, ||e||_2 <= 2 TAU ||M||_2 / lambda: it enters through R like d, by its
-    2-norm, and once more in the vector returned. No bound where the guard fails
-    (the rule does not determine the vector on that graph at that tolerance), where the Perron
-    vector is not unique, or with a negative weight.
+    2-norm, and once more in the vector returned. Where the guard fails the rule alone leaves too much
+    (a step in the worst direction), and the start is used as well: _nx_eigenvector_from_uniform. No
+    bound where the Perron vector is not unique, or with a negative weight.
 
     HITS (h <- A A'h / max, stopped when ||d||_1 < T; hubs then authorities, each summing to 1 or
     with largest element 1): _hits_bound for each vector, a dense SVD's for a side that does not
@@ -674,8 +674,10 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     q = float(np.linalg.norm(u)) / uv
     s2 = float(np.linalg.norm(s, 2))
     step = big + tau(n)
-    if not np.isfinite(s2) or not 4 * m2 * s2 * q * step <= 1:
+    if not np.isfinite(s2):
         return None
+    if not 4 * m2 * s2 * q * step <= 1:
+        return _nx_eigenvector_from_uniform(m, v, s2 * m2, big, int(params.get("max_iter", 100)))
     r = s @ m @ proj
     off = 2 * tau(n) * m2 / (1 + rho)
     h = big * np.abs(r).max(axis=1) + off * np.sqrt((r ** 2).sum(axis=1))
@@ -684,6 +686,38 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     along, side = v @ r, float(np.linalg.norm(v @ s))
     scale = big * float(np.abs(along).max()) + off * float(np.linalg.norm(along)) + 2 * moved * side * size + (2 * size) ** 2
     return [float(x) for x in h + 2 * moved * np.sqrt((s ** 2).sum(axis=1)) * size + scale * v + off]
+
+
+def _nx_eigenvector_from_uniform(m, v, spread, big, steps):
+    """NetworkX's eigenvector centrality where the norms of _nx_power_bound's guard are too large: M = I + A' far from
+    symmetric. The case it is for is a leading eigenvalue that is simple and well apart, and smaller ones that repeat with
+    Jordan blocks (every class of one node without a loop gives M the eigenvalue 1): the part off v then falls
+    like k^(b-1) (1 / lambda)^k, b the longest block, so the error does end, but a step of 1-norm T in the worst direction
+    could hide one many times larger.
+
+    The iteration has no such freedom. It starts from the uniform vector (documented, as the step and the rule are), so its
+    k-th iterate is x_k = M^k 1 / ||M^k 1||_2 and its part off v is (M Q)^k 1 / ||M^k 1||_2, both fixed by the matrix. The
+    vector returned is the first x_k with ||x_k - x_(k-1)||_1 < T, k <= `steps`. The bound on element i is the largest
+    |x_j - v|_i over that k and the later steps up to `steps` (for a side that goes on after the rule is met). None
+    where no step meets the rule: the function then raises and returns no vector.
+
+    Rounding: M and the iterates are nonnegative, so each product keeps every element to n + 3 units of its last place, and
+    v as computed is within TAU ||S||_2 ||M||_2 (`spread` = ||S||_2 ||M||_2). No bound where that is not below T."""
+    import numpy as np
+    n = len(v)
+    off = tau(n) * (1 + spread)
+    if not off < big:
+        return None
+    x, worst = np.full(n, 1 / math.sqrt(n)), None
+    for _ in range(steps):
+        y = m @ x
+        y /= np.linalg.norm(y)
+        if worst is not None:
+            worst = np.maximum(worst, np.abs(y - v))
+        elif float(np.abs(y - x).sum()) < big + tau(n):
+            worst = np.abs(y - v)
+        x = y
+    return None if worst is None else [float(e) + off + steps * (n + 3) * U for e in worst]
 
 
 def _eigen_matrix(kind, n, edges, directed, params):

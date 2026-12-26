@@ -445,7 +445,8 @@ fuzz/compare.py	_key()	df56a2d7b319
 fuzz/compare.py	_labels()	c17a22bb600a
 fuzz/compare.py	_laplacian_bound()	eb2737a38131
 fuzz/compare.py	_modularity_matrix_bound()	45efa4b975c0
-fuzz/compare.py	_nx_power_bound()	a1acee1c6c46
+fuzz/compare.py	_nx_eigenvector_from_uniform()	707ba09e18a3
+fuzz/compare.py	_nx_power_bound()	b73b51817370
 fuzz/compare.py	_pagerank_bound()	ff32fbd87e5d
 fuzz/compare.py	_path_sums_bound()	6069cd8e60fd
 fuzz/compare.py	_peak()	96c5ddfe6e24
