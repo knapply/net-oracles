@@ -13,6 +13,7 @@ aux_links:
     - https://github.com/knapply/net-oracles
 exclude:
   - harness/
+  - ledgers/
   - scripts/
   - runner/
   - examples/

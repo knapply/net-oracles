@@ -206,3 +206,29 @@ class Choose(unittest.TestCase):
         self.assertEqual(replay.fault_options("IN", meta, row, short, short, None, True)[1], "pass")
         self.assertEqual(replay.fault_options("IN", meta, row, long_, long_, None, True)[1], "fail")
         self.assertEqual(replay.fault_options("IN", meta, row, long_, long_, None, False)[1], "pass")
+
+    def test_the_reason_of_each_line_is_worked_out_again(self):
+        """The two calculations that a line names say of its network and entry what the line says: more than one vector."""
+        import glob
+        import os
+
+        import yaml
+
+        from runner import eigen_space, hits_spectrum
+        man = {}
+        for p in glob.glob(os.path.join(replay.REPO, "harness", "manifest", "*.yaml")):
+            with open(p) as f:
+                man.update(yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {})
+        fixture = lambda g: os.path.join(replay.REPO, "harness", "fixtures", g)
+        repeated = {"singular value": lambda g, params: hits_spectrum.fixture_spectrum(fixture(g), params).multiplicity > 1,
+                    "eigenvalue": lambda g, params: eigen_space.not_unique(params, fixture(g)) is not None}
+        rows = replay.load_list(replay.LIST)
+        self.assertGreater(len(rows), 40)
+        for row, _kind, why in rows:
+            g, e, _tool = row.split("/")
+            what = next((k for k in repeated if f"the leading {k} is repeated" in why), None)
+            with self.subTest(row):
+                self.assertIsNotNone(what, "a reason that nothing here works out: add its calculation")
+                self.assertTrue(repeated[what](g, man[e]["params"]))
+        for what, g, e in (("singular value", "karate", "nxp_hits"), ("eigenvalue", "karate", "nxp_eigenvector")):     # planted: one vector
+            self.assertFalse(repeated[what](g, man[e]["params"]), what)

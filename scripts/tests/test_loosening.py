@@ -476,6 +476,24 @@ class Code(unittest.TestCase):
         self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
         self.assertEqual(len(L.of_code(self.root, old)), 1)
 
+    def test_a_record_that_moves_is_no_new_start(self):
+        self.git("rm", "-q", J.RECORD)
+        self.commit({J.FIRST_AT: J.text_of(J.judged(J.tree_files(self.root)))}, record=False)
+        first = self.git("rev-parse", "HEAD").strip()
+        self.git("rm", "-q", J.FIRST_AT)
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
+        self.assertEqual(len(L.of_code(self.root, first)), 1)
+        # and a base older than the record: the first record is the one before the move
+        self.git("checkout", "-q", "--orphan", "other")
+        self.git("rm", "-q", "--cached", J.RECORD)
+        (self.root / J.RECORD).unlink()
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"]}, record=False)
+        bare = self.git("rev-parse", "HEAD").strip()
+        self.commit({J.FIRST_AT: J.text_of(J.judged(J.tree_files(self.root)))}, record=False)
+        self.git("rm", "-q", J.FIRST_AT)
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
+        self.assertEqual(len(L.of_code(self.root, bare)), 1)
+
 
 class Whole(unittest.TestCase):
     def test_a_repository_from_the_change_to_the_reason(self):

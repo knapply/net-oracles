@@ -7,7 +7,9 @@ way, at the lock commit, with the two steps marked **lock**.
 A pack is cut from a commit C, and the pins that name it come in the next commit.
 So the lock is two commits: C, whose `harness/` is final, and P, right after it, which moves the pins and
 regenerates what is judged from them. P changes nothing under `harness/`, and
-`scripts/pins.py check --lock` proves that.
+`scripts/pins.py check --lock` proves that. The records of why a rule or a pin changed stand in `ledgers/`,
+which P does change (step 6 moves the pins of the corroboration count); no judge reads them
+(`scripts/tests/test_ledgers.py`).
 
 C has to be in the history of `main` when the pack is released (`scripts/release_gate.py` refuses it
 otherwise), and need not be there before. A branch may pin a commit of its own: it builds the pack from C

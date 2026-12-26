@@ -2,7 +2,7 @@
     python3 scripts/mistakes.py [run] [--only REGEX] [--all]     # exit 1 when a mistake passes that is not listed as open
     python3 scripts/mistakes.py list
 A mistake is caught when a check that is quiet about the committed tree has something new to say, or fails where it
-passed. The checks here read text and need no tool installed: harness/loosened.toml's ledger (against HEAD), the
+passed. The checks here read text and need no tool installed: ledgers/loosened.toml's ledger (against HEAD), the
 shape of the workflows, the record of the values and the pages. That is the point: each mistake is one that a unit
 test, a plant or a rerun does not see, because it changes what they are held to. A mistake whose anchor is gone
 from the tree fails the program: it proves nothing any more and is written anew. Needs a tree without uncommitted
