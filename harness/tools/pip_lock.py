@@ -7,7 +7,8 @@ locked, and an index or a mirror can serve other bytes under the same name. Ever
 the repository passes `--require-hashes`, so pip refuses a file whose sha256 the lock does not hold
 and a package the lock does not name.
 
-    python3 tools/pip_lock.py check                      # every package of every lock is pinned and hashed
+    python3 tools/pip_lock.py check                      # every package of every lock is pinned and hashed, at one
+                                                         # version in all of them but where DIFFER says why
     python3 tools/pip_lock.py install LOCK [PACKAGE...]  # the packages of a lock (all, or these), hashes required
     python3 tools/pip_lock.py fill LOCK...               # writes the hashes of the index into a lock
                                                          # (after a deliberate change of a version)
@@ -17,6 +18,12 @@ that can be installed here: wheels of CPython 3.12 (from 3.12 on for packs/ and 
 later versions too) on Linux with glibc, macOS and Windows, for 64-bit x86 and ARM. Everything is
 installed as a wheel except SOURCE_ONLY, which the index serves as source alone: pip would fetch
 their build tools unpinned, so the tools come first, from the lock build.txt, and pip builds with those.
+
+One version. The oracles compute values with main.txt and the environments, packs/ and runner/ judge them, and a job may
+install two locks one after the other, the second over the first. Until 26 December 2026 packs/ and runner/ held numpy 2.5.4
+beside the 2.5.5 of main.txt: a run that installed both computed its values with the one and named the other, and eigh of
+the two loses very different numbers of digits (F191). So a package stands at one version in every lock. The one
+exception is an environment that runs alone (tools/oracle_envs.sh) and cannot take that version or takes nothing from it: DIFFER.
 Standard library only.
 """
 from __future__ import annotations
@@ -36,6 +43,24 @@ BUILD = HARNESS / "tools" / "locks" / "build.txt"
 PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s\\;]+)\s*(\\)?$")
 SOURCE_ONLY = ("cdindex", "eon", "python-louvain")
 HASH = re.compile(r"^\s+--hash=sha256:([0-9a-f]{64})\s*(\\)?$")
+
+
+DRAWS = "a drawing library that the tool brings; no value passes through it"
+READS = "reads version numbers; no value passes through it"
+# {package: {environment: why it stands at another version there than in every other lock}}
+DIFFER = {
+    "numpy": {"graspologic": "graspologic 3.4.4 needs numpy < 2"},
+    "scipy": {"graspologic": "scipy 1.18 needs numpy 2, which graspologic does not take"},
+    "pandas": {"graspologic": "pandas 3.1 needs numpy 2, which graspologic does not take"},
+    "networkx": {"graphblas": "networkx only dispatches there and no value is its own; the version the outputs of graphblas-algorithms were made with"},
+    "mpmath": {e: "main.txt has the last release sympy 1.14.0 takes (mpmath < 1.4), and sympy is not in this environment"
+               for e in ("cdlib", "powerlaw")},
+    "contourpy": {"graspologic": DRAWS},
+    "fonttools": {"cdlib": DRAWS, "graspologic": DRAWS},
+    "packaging": {"cdlib": READS, "graspologic": READS},
+    "plotly": {"cpnet": DRAWS},
+}
+INSTALLS = re.compile(r"pip_lock\.py install (?:harness/)?oracles/envs/([\w-]+)\.txt([^&|;#\n]*)")
 
 
 def norm(name: str) -> str:
@@ -80,8 +105,47 @@ def parse(text: str) -> tuple[dict[str, tuple[str, str, list[str]]], list[str]]:
     return out, bad
 
 
+def versions(pins: dict[str, dict[str, str]], envs: set[str], differ: dict | None = None) -> list[str]:
+    """The packages that stand at two versions. `pins`: {lock: {package: version}}, an environment by its bare name (`envs`)."""
+    differ, bad = DIFFER if differ is None else differ, []
+    for package in sorted({p for held in pins.values() for p in held} | set(differ)):
+        apart = differ.get(package, {})
+        at = {lock: held[package] for lock, held in pins.items() if package in held}
+        rest = {lock: v for lock, v in at.items() if lock not in apart}
+        if len(set(rest.values())) > 1:
+            bad.append(f"{package} stands at two versions: " + ", ".join(f"{v} in {lock}" for lock, v in sorted(rest.items()))
+                       + "; take one, or say in DIFFER why an environment cannot")
+        for lock, why in apart.items():
+            if lock not in envs:
+                bad.append(f"DIFFER: {package} in {lock}, which is no environment of its own")
+            elif lock not in at or at[lock] in rest.values() or not rest:
+                bad.append(f"DIFFER: {package} does not differ in {lock}")
+            elif not why.strip():
+                bad.append(f"DIFFER: {package} in {lock} without a reason")
+    return bad
+
+
+def beside(texts: dict[str, str], pins: dict[str, dict[str, str]], differ: dict | None = None) -> list[str]:
+    """The workflow lines that install a package of DIFFER from an environment's lock into the interpreter of the job."""
+    differ, bad = DIFFER if differ is None else differ, []
+    for name, text in sorted(texts.items()):
+        for env, names in INSTALLS.findall(text):
+            for package in sorted({norm(x) for x in names.split()} or set(pins.get(env, {}))):
+                if env in differ.get(package, {}):
+                    bad.append(f"{name}: installs {package} of {env}.txt, which differs from the other locks, beside them")
+    return bad
+
+
 def check(root: Path = ROOT) -> list[str]:
-    return [f"{p.relative_to(root)}: {b}" for p in locks(root) for b in parse(p.read_text())[1]]
+    bad, pins, envs = [], {}, set()
+    for p in locks(root):
+        held, wrong = parse(p.read_text())
+        name = p.stem if p.parent.name == "envs" else str(p.relative_to(root))
+        envs |= {name} if p.parent.name == "envs" else set()
+        pins[name] = {k: v for k, (_n, v, _h) in held.items()}
+        bad += [f"{p.relative_to(root)}: {b}" for b in wrong]
+    flows = {p.name: p.read_text() for p in sorted((root / ".github" / "workflows").glob("*.yml"))}
+    return bad + versions(pins, envs) + beside(flows, pins)
 
 
 def subset(text: str, names: list[str]) -> str:
