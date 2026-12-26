@@ -80,6 +80,7 @@ jobs:
         run: |
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
           python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
+          python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
           python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
           python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
           sudo apt-get update -q
