@@ -212,6 +212,20 @@ may explain at most a tenth of the rows held to a value, at least one row must a
 most half of the rows may be declined. No file of yours moves these limits: past them, change the library. It also needs `[verify]` in `expect/budget.toml`: the most rows of each kind
 that is not checked against a value, `declined` among them.
 
+**Answers that you estimate from random draws.** Some measures have an exact value that a tool may estimate: where a
+random walk ends, how often an edge is in a random spanning tree, the curve of an epidemic, the mean of a statistic
+over simulated networks (`runner/catalog/sampling.toml` lists them, with the draws each asks for). Without a word from
+you, your answer is held to the exact value. If it comes from draws, say so and how many, at least as many as asked:
+
+```text
+[estimates]                  # in entries.toml
+rw_end = {draws = 20000}
+```
+
+It then has the room those draws leave, each value and all of them together, and is counted as an estimate, not as
+agreement, for an error smaller than that room cannot be seen. `within_sampling` in `[verify]` of
+`expect/budget.toml` caps those rows, and `coarse` the rows whose reference is itself rounded.
+
 ## 5. Small graphs with exact answers
 
 These need no other tool: paths, cycles, stars, grids and the like, and directed graphs made to trip a common mistake

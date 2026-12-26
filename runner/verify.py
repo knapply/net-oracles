@@ -134,6 +134,7 @@ import tomllib
 from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import not_unique as numod  # noqa: E402
 from runner import equal_divisions as eqmod  # noqa: E402
+from runner import estimates as estmod  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
@@ -480,7 +481,11 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             continue
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
     golden_cache, vectors = read.setdefault("goldens", {}), read.setdefault("vectors", {})
-    sampling, totals = load_sampling(), load_totals()
+    sampling, totals, estimated, rounded = load_sampling(), load_totals(), estmod.load(), estmod.load_rounded()
+    try:
+        own_draws = estmod.declared(getattr(cand, "estimates", None), estimated, cand.verify_entries)
+    except estmod.EstimateError as e:
+        raise refs.ReferenceError_(str(e)) from None
     sampled, whole = set(getattr(cand, "randomized_entries", {}) or {}), None
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
@@ -510,6 +515,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         for gid, g in catalog.items():
             if gid not in b.spec["graphs"]:
                 continue
+            exact_sides = [o for o, x in spec["oracles"].items() if exact_side(estimated.get(key), o, x, g)]
             if not applies(spec, g) or not spec["oracles"]:
                 b.leave_out(NOT_DEFINED_FOR, len(spec["oracles"] or ()))
                 continue
@@ -549,6 +555,18 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 omode = os_.get("compare", mode)
                 otol = os_.get("tolerance", tol)
                 rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
+                est, room = None, None
+                if key in estimated:
+                    n_own, behind = own_draws.get(key, 0), estmod.draws_behind(estimated[key], src, g["n"], g["directed"])
+                    if oracle in exact_sides and not n_own:
+                        # an exact side and an answer that is said to be exact: the side's own precision
+                        room = {"rel": rel, "abs": abs_}
+                        rel, abs_ = (float((os_.get("precision") or estmod.EXACT)[k]) for k in ("rel", "abs"))
+                    else:
+                        est = dict(estimated[key], draws=n_own, reference=behind, exact_side=bool(exact_sides))
+                        if est["kind"] == "mean":
+                            k = estmod.scale(estimated[key], n_own, behind)
+                            rel, abs_ = rel * k, abs_ * k
                 special = None
                 if omode in ("ge", "le"):
                     special = omode
@@ -630,6 +648,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
+                               "estimate": est, "exact_room": room,
+                               "coarse": coarse_side(rounded.get((key, oracle)), otol, tol, est, special),
                                "subspace": None if decl != "subspace" and not (decl is None and spec.get("uniqueness") in numod.BESIDE) else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
@@ -832,6 +852,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags", "tier")}
         b.sized_graphs.add(gid)
     packs = {}
+    estimated, rounded = estmod.load(), estmod.load_rounded()
     for area, key, spec in manifest:
         if sel and not sel.search(key):
             continue
@@ -922,6 +943,12 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                 other = os_.get("other_side", spec.get("other_side")) if special else None
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
+                               # a large network is beyond every exact side of these entries
+                               "estimate": None if key not in estimated else dict(
+                                   estimated[key], draws=0, reference=estmod.draws_behind(estimated[key], oracle, g["n"], g["directed"]),
+                                   exact_side=False),
+                               "coarse": coarse_side(rounded.get((key, oracle)), otol, tol,
+                                                     estimated.get(key), special),
                                "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
                                "summary": summary, "exact": sizedmod.is_exact(mode, otol),
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
@@ -1576,9 +1603,44 @@ def row_raw(meta, ours, ref, tol):
         why = judgemod.flat_against_varied(ours, lo, hi, reference_noise(meta.get("sampled_reference"), ref), tol)
         if not why and meta.get("total") and meta.get("summary") is None:
             why = other_total(ours, ref)
+        if not why and (meta.get("estimate") or {}).get("kind") == "share" and meta.get("summary") is None:
+            why = estmod.unlike(ours, ref, meta["estimate"])
         if why:
             return Outcome.mismatch_value, why
+    room = meta.get("exact_room")
+    if (out[0] in (Outcome.mismatch_value, Outcome.mismatch_permuted) and room and meta["special"] is None
+            and raw_outcome(None, ours, ref, room)[0] == Outcome.match):
+        return out[0], (f"{out[1]} (this side is exact, and the value is within the room left for an estimate from draws: a "
+                        "tool that draws says so in entries.toml [estimates])")
     return out
+
+
+def exact_side(rec, oracle, os_, g):
+    """Whether an oracle's value of an entry of runner/catalog/sampling.toml is exact on the network: it
+    declares its `precision`, or the source enumerates networks of that size."""
+    if rec is None or "/" in oracle:
+        return False
+    return bool((os_ or {}).get("precision")) or (
+        max(rec["exact_nodes"].get(oracle, -1), rec["exact_dyads"].get(oracle, -1)) >= 0
+        and estmod.draws_behind(dict(rec, references={oracle: 1}), oracle, g["n"], g["directed"]) == 0)
+
+
+# A side's own tolerance above the entry's from which a match says less than the entry asks
+COARSE_FROM = 1e-6
+
+
+def coarse_side(decimals, otol, tol, est, special):
+    """Why a match with a side is no agreement at the entry's own tolerance, or "": the tool rounds its
+    answer, or stops its iteration early, and the manifest gives that side a wider tolerance of its own."""
+    if est is not None or special is not None:
+        return ""
+    wide = {k: float(otol.get(k, 0)) for k in ("abs", "rel") if float(otol.get(k, 0)) >= COARSE_FROM
+            and float(otol.get(k, 0)) > float(tol.get(k, 0))}
+    if decimals is None and not wide:
+        return ""
+    how = f"the reference is rounded to {decimals} decimals" if decimals is not None else "the reference is coarser than the entry"
+    return how + (" (" + ", ".join(f"{k} {v:g} where the entry asks for {float(tol.get(k, 0)):g}" for k, v in wide.items()) + ")"
+                  if wide else "")
 
 
 SAMPLING_CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "sampling.toml")
@@ -1594,9 +1656,10 @@ def load_sampling(path=SAMPLING_CATALOG):
         for e in block["entries"]:
             if (e, None) in out:
                 raise ValueError(f"{path}: {e} is listed twice")
-            out[(e, None)] = {"draws": int(block["draws"]), "reference": 0, "z": float(t["z"])}
+            draws = int(block["draws"] / block.get("factor", 1))         # independent draws of the same variance
+            out[(e, None)] = {"draws": draws, "reference": 0, "z": float(t["z"])}
             for src, n in block["references"].items():
-                out[(e, src)] = {"draws": int(block["draws"]), "reference": int(n), "z": float(t["z"])}
+                out[(e, src)] = {"draws": draws, "reference": int(n), "z": float(t["z"])}
     return out
 
 
@@ -1882,13 +1945,18 @@ CANNOT_TELL = "cannot_tell"
 # block states no form, or none that a wrong answer breaks here (cannot_fail). A value that differs there is
 # documented or not judged, so the one that agrees was not put to a test either
 CANNOT_FAIL = "cannot_fail"
+# a match on a row where an estimate from random draws stands on one side or on both (runner/estimates.py): it is
+# as near as the draws allow, and a wrong value as near as that passes too
+WITHIN_SAMPLING = "within_sampling"
+# a match with a side that is coarser than the entry asks (coarse_side): a value the tool rounded, or an iterate
+COARSE = "coarse"
 # a row the candidate's own expect/documented.toml waives: with a `reading` the value fits (tested on
 # every run), without one the row is held by its pin on its author's word alone
 OWN_TESTED = "own_tested"
 OWN_UNLISTED = "own_unlisted"              # the reading holds, and the manifest knows no such convention of the measure
 OWN_UNTESTED = "own_untested"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
-                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED)
+                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, WITHIN_SAMPLING, COARSE, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED)
 
 
 def bound_class(meta, ref=None):
@@ -2173,7 +2241,18 @@ def value_class(meta, cls, ref=()):
         return cls
     if meta.get("object"):
         return OBJECT_CHECKED
+    if meta.get("estimate"):
+        return WITHIN_SAMPLING
+    if meta.get("coarse"):
+        return COARSE
     return MATCH_CONSTANT if meta.get("constant") and not (ref and refs.marker_row(ref)) else cls
+
+
+def estimate_says(est):
+    """What a match beside an estimate says."""
+    whose = estmod.said(est) or "a mean over random runs on each side"
+    return (f"within the sampling error of an estimate ({whose}): no value is held"
+            + ("" if est["exact_side"] else "; no side of the measure is exact here"))
 
 
 def graph_of(b, gid):
@@ -2315,6 +2394,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.outcome, r.detail, r.info["class"] = Outcome.valid_only, "valid only: " + only, VALID_ONLY
         elif r.info["class"] == OBJECT_CHECKED and m["object"].get("proves"):
             r.detail = "shows " + m["object"]["proves"]
+        elif r.info["class"] == WITHIN_SAMPLING:
+            r.detail = estimate_says(m["estimate"])
+        elif r.info["class"] == COARSE:
+            r.detail = m["coarse"]
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
@@ -2912,6 +2995,10 @@ def _row_items(verdict, plan, records, blobs, b):
 #   agreed       the candidate's value was compared and equals the established answer within tolerance
 #                (match), or passes the runner's own check of it (object_checked: a valid answer with the property the entry
 #                states, not that a method ran; subspace_checked)
+#   estimate     it lies within the sampling error of an estimate from random draws (within_sampling), and no value is
+#                held: `own_draws`, the candidate says its answer is one, beside an exact side; `tool_draws`, the
+#                reference is one, and another side of the cell is exact; `no_exact_side`, every side is one
+#   coarse       it equals a reference that is coarser than the entry asks: rounded, or an iterate stopped early
 #   in_part      it agrees with what the row holds, and the row does not hold the value: the published
 #                entries of a partial table, a reference that is one constant everywhere (match_constant),
 #                an interval proven on both sides (bounded), a waived cell that matches (waived_match)
@@ -2934,7 +3021,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
 IN_PART = (MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
-GROUPS = ("agreed", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined")
+OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
+GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined")
 
 
 def row_group(cls, meta, detail=""):
@@ -2945,6 +3033,11 @@ def row_group(cls, meta, detail=""):
         return "in_part", cls
     if cls in (VALID_ONLY, UNDECIDED):
         return cls, cls
+    if cls == WITHIN_SAMPLING:
+        est = meta.get("estimate") or {}
+        return "estimate", (NO_EXACT if not est.get("exact_side") else OWN_DRAWS if est.get("draws") else TOOL_DRAWS)
+    if cls == COARSE:
+        return "coarse", "rounded" if "rounded" in detail else cls
     if cls == declinedmod.DECLINED:
         return "declined", str(meta.get("declined", "")).split(":")[0] or cls
     if cls == OWN_TESTED:
@@ -2990,7 +3083,8 @@ def cell_states(verdict, b):
     candidate waives none of the cell's); reading (a documented reading held: the candidate's own beside
     any other row, or the manifest's `expect` where no row agrees); not judged where a row of it is on
     its author's word, whatever the others say;
-    bounded (an interval proven on both sides); no_value (every side says the measure has no answer
+    bounded (an interval proven on both sides); coarse:<why> and estimate:<why> (row_group: no row holds the
+    value, and one is near a rounded reference or an estimate); no_value (every side says the measure has no answer
     here and the candidate gives none: NaN or NA at every index, or nothing); declined; else
     "not_judged:<reason>"."""
     by = {}
@@ -3015,6 +3109,8 @@ def cell_states(verdict, b):
             out[cell] = "reading"
         elif any(why == BOUNDED for _g, why, _r, _m in got):
             out[cell] = "bounded"
+        elif groups & {"estimate", "coarse"}:
+            out[cell] = next(f"{g}:{why}" for g, why, _r, _m in got if g == ("coarse" if "coarse" in groups else "estimate"))
         elif all(g == "declined" for g, _why, _r, _m in got):
             out[cell] = "declined"
         elif all(why == "undefined" and all(v != v for v in (r.info.get("pin_now") or {"values": [0.0]})["values"])
@@ -3131,6 +3227,13 @@ def exit_code(gate, ok, groups):
     return EXIT_UNVERIFIED if gate and not_a_pass(groups) else EXIT_PASS
 
 
+def estimate_parts(n):
+    """{own_draws, tool_draws, no_exact_side: number} in words."""
+    said = {OWN_DRAWS: "the candidate's own draws beside an exact value", TOOL_DRAWS: "a tool's draws, another side being exact",
+            NO_EXACT: "every side an estimate"}
+    return "; ".join(f"{v} {said[k]}" for k, v in n.items())
+
+
 def verdict_line(word, ok, groups, cells=None):
     """The verdict of a run in one line. A run that fails says so. A run whose every row passes says
     what the rows are: "passes" stands without a qualification only beside the numbers of the rows
@@ -3147,7 +3250,9 @@ def verdict_line(word, ok, groups, cells=None):
     leans = not_a_pass(groups)
     head = f"{word} does not pass: no row failed, and " + "; ".join(leans) + ";" if leans else f"{word} passes with"
     tested = groups["manifest"].get("tested", 0)
-    line = (f"{head} {n['agreed']} rows agreed with the established answer, {n['in_part']} agree in "
+    line = (f"{head} {n['agreed']} rows agreed with the established answer, {n.get('estimate', 0)} lie within the sampling error "
+            f"of an estimate, which holds no value" + (f" ({estimate_parts(groups['estimate'])})" if n.get("estimate") else "")
+            + f", {n.get('coarse', 0)} equal a reference that is rounded or coarser than the measure asks, {n['in_part']} agree in "
             f"part" + (f" ({parts('in_part')})" if n["in_part"] else "")
             + f", {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
             f"no work has too), {n.get('undecided', 0)} undecided (the runner's own check stopped), {n['manifest']} differ as the manifest "
@@ -3160,10 +3265,13 @@ def verdict_line(word, ok, groups, cells=None):
     if cells is not None:
         held = sum(v for k, v in cells.items() if k in CELL_HELD)
         nj = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("not_judged:")}
+        es = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("estimate:")}
         line += (f"; of {sum(cells.values())} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
                  f"{held - cells.get('value', 0)} by a certificate ("
                  f"{cells.get('reading', 0)} a documented reading, {cells.get('bounded', 0)} a proven two-sided bound, "
-                 f"{cells.get('no_value', 0)} no value where the measure has none), {sum(nj.values())} not judged"
+                 f"{cells.get('no_value', 0)} no value where the measure has none), {sum(es.values())} only to a sampling error"
+                 + (f" ({estimate_parts(es)})" if es else "")
+                 + f", {sum(v for k, v in cells.items() if k.startswith('coarse:'))} to a rounded or coarser reference, {sum(nj.values())} not judged"
                  + (" (" + ", ".join(f"{v} {k}" for k, v in nj.items()) + ")" if nj else "")
                  + f", {cells.get('declined', 0)} declined")
     return line

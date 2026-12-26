@@ -4,7 +4,25 @@
 # (exactly for a yes-or-no draw; Bhatia and Davis for a share in [0, 1]), at most 1/4, so the
 # standard error of an estimate from N draws is at most 0.5 / sqrt(N).
 #
-# Two rules read this file:
+# Which entries a candidate may answer with an estimate is said here too, and only for them does entries.toml
+# [estimates] name the draws (runner/estimates.py):
+#
+#   [[share]]   a share of draws, as above;
+#   [[mean]]    the mean of a statistic over simulated networks, or a fit that rests on them: one to four
+#               numbers, whose tolerance in the manifest is derived for the draws the entry asks for;
+#   [[search]]  a mean over the seeds of a heuristic search or of random copies of the network. No exact
+#               value stands on any side and no law of the difference is known: nothing is declared for them,
+#               and no row of them holds a value;
+#   [[rounded]] the sides whose tool rounds its answer: a match says the value to those decimals.
+#
+# Keys of a [[share]] block beside `draws` and `references`: `most`, a bound of the largest eigenvalue of
+# D^-1/2 Cov(X) D^-1/2 for one draw X with means D: the most entries of X that are 1 at once, or 1 for the
+# edges of a random tree, whose covariance is diag(p) - K o K with K the transfer current matrix (Burton and
+# Pemantle 1993), the entrywise square of a positive semidefinite matrix being one; `factor`, by which the
+# variance of a mean of N successive draws of one walk exceeds that of N independent ones; `exact_nodes` and
+# `exact_dyads`, the sizes up to which a source enumerates.
+#
+# Two rules read the shares:
 #
 # - a row's tolerance is derived, not chosen: runner/tests/test_sampling_catalog.py holds every row
 #   listed here to abs <= z * 0.5 * sqrt(1/draws + 1/reference draws), rounded up to three decimals,
@@ -36,14 +54,43 @@ entries = ["rw_end", "rw_end_weighted", "rws_visits", "rws_visits_weighted", "rs
 entries = ["rw_end", "rw_end_weighted"]
 draws = 20000
 references = {networkx = 20000, pyigraph = 20000}
+most = 1
 
 [[share]]
-entries = ["rst_edge_freq", "rst_edge_freq_weighted", "rst_pair_freq", "rst_pair_freq_weighted"]
+entries = ["rw_end_as_pyigraph", "rw_end_weighted_as_pyigraph"]
+draws = 20000
+references = {}
+most = 1
+
+# one walk that returns to its start with probability 0.2 a move: the correlation of a function of the node at
+# lag k is at most 0.8^(k / 2) (the walk without returns contracts in the norm of 1.25^k times the stationary
+# law), so the variance is at most 1 + 2 sum 0.8^(k / 2) = 17.9 times that of independent moves
+[[share]]
+entries = ["rws_visits", "rws_visits_weighted"]
+draws = 200000
+references = {}
+most = 1
+factor = 18
+
+[[share]]
+entries = ["rst_edge_freq", "rst_edge_freq_weighted"]
+draws = 20000
+references = {}
+most = 1
+
+[[share]]
+entries = ["rst_pair_freq", "rst_pair_freq_weighted"]
 draws = 20000
 references = {}
 
 [[share]]
-entries = ["rst_edge_freq_nx", "rst_edge_freq_nx_weighted", "rst_pair_freq_nx", "rst_pair_freq_nx_weighted"]
+entries = ["rst_edge_freq_nx", "rst_edge_freq_nx_weighted"]
+draws = 20000
+references = {networkx = 2000}
+most = 1
+
+[[share]]
+entries = ["rst_pair_freq_nx", "rst_pair_freq_nx_weighted"]
 draws = 20000
 references = {networkx = 2000}
 
@@ -52,13 +99,99 @@ entries = ["epi_sir_discrete", "epi_sis_discrete", "epi_si_discrete", "epi_sirs_
            "epi_seir_discrete"]
 draws = 4000
 references = {definition = 40000, graphtool = 10000}
+exact_nodes = {definition = 6}
+most = 13
 
 [[share]]
 entries = ["epi_sir_continuous"]
 draws = 4000
 references = {definition = 40000, eon = 10000, igraph = 10000}
+most = 5
 
 [[share]]
 entries = ["epi_sis_continuous"]
 draws = 4000
 references = {definition = 40000, eon = 10000}
+most = 5
+
+# the 2,000 chains give one partition each; graph-tool's side holds 4,000 of its own
+[[share]]
+entries = ["sbm_posterior", "sbm_posterior_dc", "sbm_posterior_tempered"]
+draws = 2000
+references = {graphtool = 4000}
+
+# a path of five moves meets at most five nodes beside its source
+[[share]]
+entries = ["panther"]
+draws = 207016
+references = {networkx = 207016}
+most = 5
+
+[[share]]
+entries = ["lr_qap_p", "lr_qap_p_netlogit", "lr_qap_y_p", "lr_qap_y_p_netlogit"]
+draws = 1000
+references = {sna = 1000, definition = 1000}
+
+[[mean]]
+entries = ["ergm_sim_dyadind_undirected", "ergm_sim_dyadind_directed"]
+draws = 20000
+references = {ergm = 4000}
+
+[[mean]]
+entries = ["ergm_sim_undirected", "ergm_sim_directed"]
+draws = 20000
+references = {ergm = 4000, definition = 12800}
+exact_dyads = {definition = 20}
+
+[[mean]]
+entries = ["ergm_mcmle_dyadind"]
+draws = 8000
+references = {}
+
+[[mean]]
+entries = ["ergm_mcmle_gwesp", "ergm_fit_mcmle_gwesp", "ergm_fit_mcmle_gwesp_directed"]
+draws = 16000
+references = {ergm = 4096, definition = 25600}
+
+[[mean]]
+entries = ["ergm_fit_exact6_triangle", "ergm_fit_exact6_gwesp", "ergm_fit_exact6_missing", "ergm_fit_exact5_dir_stars",
+           "ergm_fit_exact5_dir_ttriple", "ergm_fit_exact5_dir_gwesp", "ergm_fit_exact5_dir_missing",
+           "ergm_fit_exact7_triangle", "ergm_fit_exact7_kstar", "ergm_fit_exact7_missing"]
+draws = 16000
+references = {ergm = 4096}
+
+[[mean]]
+entries = ["saom_sim_density"]
+draws = 4000
+references = {rsiena = 8000}
+
+[[mean]]
+entries = ["saom_sim_reciprocity"]
+draws = 4000
+references = {rsiena = 8000, definition = 20000}
+
+# three chains of 400,000 sweeps against a quadrature
+[[mean]]
+entries = ["latent_posterior_d1", "latent_posterior_d2"]
+draws = 1200000
+references = {}
+
+[[search]]
+entries = ["louvain_quality", "louvain_quality_weighted", "leiden_quality", "leiden_cpm_quality", "spinglass_quality",
+           "infomap_quality", "small_world_sigma", "small_world_omega", "rich_club_normalized"]
+
+[[rounded]]
+source = "published"
+decimals = 3
+entries = ["density"]
+
+[[rounded]]
+source = "published"
+decimals = 4
+entries = ["transitivity"]
+
+[[rounded]]
+source = "networkx"
+decimals = 2
+entries = ["nxo_prominent_value", "nxo_prominent_group_members", "nxo_prominent_value_options", "nxo_prominent_greedy",
+           "nxs_cd_index_delta1", "nxs_cd_index_delta3_weighted", "nxs_cd_index_delta0"]

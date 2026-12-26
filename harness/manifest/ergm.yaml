@@ -290,7 +290,9 @@ ergm_mcmle_dyadind:
       undefined_reason: Fixtures where the likelihood has a finite maximum, a selection.
     ergm:
       call: coef(ergm(nw ~ edges + nodematch("mod3")))
-      precision: {rel: 1.0e-7, abs: 1.0e-10}
+      # its iteration stops when the deviance moves by less than 1e-8 of itself: at most 2.1e-7 from the
+      # definition's coefficients over the eight networks (weighted_und, nodematch)
+      precision: {rel: 3.0e-7, abs: 1.0e-10}
       only_on: [florentine, karate, kite, gnp_und_dense, gnp_und_sparse, les_miserables,
                 southern_women, weighted_und]
       undefined_reason: >-

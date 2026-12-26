@@ -52,7 +52,7 @@ import re
 import sys
 import time
 
-from runner import candidate as candmod, config, judge as judgemod, plan as planmod, references as refs, \
+from runner import candidate as candmod, config, estimates, judge as judgemod, plan as planmod, references as refs, \
     verify
 from runner.adapters import host as hostmod
 from runner.schema import Outcome
@@ -87,17 +87,7 @@ TOLS = ("exact", "rel", "abs", "abs+rel", "ge", "le", "partial", "declared")
 
 def value_positions(flat):
     """Indices of the values of a flat vector (a grouped one's header and group lengths left out)."""
-    if not flat or flat[0] != -math.inf or len(flat) < 2:
-        return list(range(len(flat)))
-    out, i = [], 2
-    try:
-        for _ in range(int(flat[1])):
-            k = int(flat[i])
-            out.extend(range(i + 1, i + 1 + k))
-            i += 1 + k
-    except (IndexError, ValueError, OverflowError):
-        return list(range(len(flat)))
-    return out if i == len(flat) else list(range(len(flat)))
+    return list(estimates.values_at(flat))
 
 
 def kind_of(meta, flat, n):
