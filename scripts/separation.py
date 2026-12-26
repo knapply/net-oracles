@@ -4,10 +4,20 @@
 A tool that returns the value of one measure under the name of another is caught only on a network
 where the two differ. This script compares the references of every two entries of the manifest, by
 their numbers, on every network where both have one, and lists the pairs that are never told apart.
-Each such pair must stand in harness/inseparable.toml: `equal`, the two are the same answer on every
-network, by a theorem or because they are one quantity under two names, with the reason in a sentence;
-or `open`, they differ on some network that is not in harness/fixtures, with the reason they agree on
-those that are. The number of open pairs is pinned in the same file and may only fall.
+Each such pair must stand in harness/inseparable.toml, with its reason:
+
+    equal    the two are the same answer on every network, by a theorem or because they are one quantity
+             under two names
+    forced   the two are different questions, and one of them has a reference only on networks where the
+             answers must be the same, so that no network can part the references. `because` says how that is
+             known and what is checked here: `components` (each of `entries` has a reference only where it is
+             the partition into components, and the values say so), `no_answer` (the references of each of
+             `entries` hold no answer, harness/unanswered_references.tsv, nor do the others' on the networks
+             both cover), `theorem` (the reason is a proof, and nothing is checked but the values)
+    open     they differ on some network that is not in harness/fixtures. harness/inseparable_witnesses.tsv
+             holds one for each pair (scripts/separation_witness.py), for the networks added next
+
+The number of open pairs is pinned in the same file and may only fall.
 
 A copy is refused, whatever its reason. An entry that equals another and whose tools are all declared to
 differ from it on every network where they answer holds nothing: its value is the other entry's, and what
@@ -46,6 +56,8 @@ from runner import references as refs  # noqa: E402
 
 HARNESS = ROOT / "harness"
 LIST = HARNESS / "inseparable.toml"
+KINDS = ("equal", "forced", "open")
+BECAUSE = ("components", "no_answer", "theorem")
 MIN_NODES = 3
 
 
@@ -73,7 +85,7 @@ class References:
         self.networks = networks_of(harness)
         constant = set(refs.classed_constant(str(harness)))
         self.constant = constant & set(self.manifest)
-        self.files: dict = defaultdict(dict)       # entry -> network -> [golden files]
+        self.files: dict = defaultdict(dict)       # entry -> network -> [(golden file, its lines that are the entry's, or None)]
         self.rule, self.read, self.flat = {}, {}, {}
         for key, spec in self.manifest.items():
             if key not in constant:
@@ -95,7 +107,7 @@ class References:
                     continue
                 path = refs.golden_path(str(self.harness), tool, g, entry)
                 if os.path.exists(path):
-                    stand.append(path)
+                    stand.append((path, block.get("lines")))
             if stand:
                 self.files[key][g] = stand
 
@@ -106,11 +118,12 @@ class References:
         key = (entry, network, mode)
         if key not in self.flat:
             out = []
-            for path in self.files[entry][network]:
+            for path, lines in self.files[entry][network]:
                 if path not in self.read:
                     self.read[path] = refs.parse_golden(path)
                 try:
-                    out.append(refs.mode_values(refs.reference_block(self.read[path], self.manifest[entry]), mode))
+                    values = refs.reference_block(self.read[path], self.manifest[entry])
+                    out.append(refs.mode_values(values if lines is None else refs.lines_of(values, lines), mode))
                 except TypeError:       # rows and single numbers in one answer have no order: it does not take this form
                     pass
             self.flat[key] = out
@@ -169,13 +182,15 @@ def why_not(r: References, a: str, b: str) -> str:
 
 
 def listing(data: dict) -> tuple[dict[tuple, str], list[str]]:
-    """{(a, b): equal or open} of the file, and what is wrong with the file itself."""
+    """{(a, b): equal, forced or open} of the file, and what is wrong with the file itself."""
     out, problems = {}, []
-    for kind in ("equal", "open"):
+    for kind in KINDS:
         for block in data.get(kind, []):
             names, others = block.get("entries") or [], block.get("with") or []
             if not str(block.get("reason") or "").strip():
                 problems.append(f"{kind} {', '.join(names)}: no reason")
+            if (block.get("because") not in BECAUSE) if kind == "forced" else "because" in block:
+                problems.append(f"{kind} {', '.join(names)}: `because` is for forced pairs, one of {', '.join(BECAUSE)}")
             for a, b in product(names, others) if others else combinations(names, 2):
                 pair = (min(a, b), max(a, b))
                 if a == b or pair in out:
@@ -192,7 +207,7 @@ def copies(r: References, listed: dict) -> list[str]:
         blocks = (r.manifest[entry].get("oracles") or {}).values()
         bound = {"le", "ge"} & {r.manifest[entry].get("compare"), *(s.get("compare") for s in blocks if isinstance(s, dict))}
         return bool(sides) and not bound, any(
-            f"{os.sep}definition{os.sep}" not in p for paths in r.files.get(entry, {}).values() for p in paths)
+            f"{os.sep}definition{os.sep}" not in p for paths in r.files.get(entry, {}).values() for p, _ in paths)
     out = set()
     for (a, b), kind in listed.items():
         if kind == "equal" and a in r.manifest and b in r.manifest:
@@ -205,9 +220,37 @@ def copies(r: References, listed: dict) -> list[str]:
     return sorted(out)
 
 
-def check(r: References, data: dict) -> list[str]:
+def unforced(r: References, data: dict) -> list[str]:
+    """The forced pairs whose `because` the references do not bear out."""
+    out = []
+    unanswered = {x.split("\t")[0] for x in (r.harness / "unanswered_references.tsv").read_text().splitlines()
+                  if x and not x.startswith("#")} if (r.harness / "unanswered_references.tsv").exists() else set()
+    for block in data.get("forced", []):
+        names, others = block.get("entries") or [], block.get("with") or []
+        if not set(names) | set(others) <= set(r.files):
+            continue            # the pair is not found, which says it
+        for a in names:
+            if block.get("because") == "components":
+                off = [g for g in r.files[a] if g in r.files["components_weak"] and not r.passes("components_weak", a, g)]
+                if off or "components_weak" not in r.files:
+                    out.append(f"{a}: forced because its reference is the partition into components, and it is not on {', '.join(off)}")
+            if block.get("because") == "no_answer":
+                if a not in unanswered:
+                    out.append(f"{a}: forced because it has no answer, and it is not in unanswered_references.tsv")
+                for b in others or [x for x in names if x != a]:
+                    held = [g for g in r.files[a] if g in r.files[b] and any(
+                        x == x and x not in (float("inf"), float("-inf")) for k in (a, b) for v in r.vectors(k, g, "values") for x in v)]
+                    if held:
+                        out.append(f"{a} and {b}: forced because neither has an answer, and one has on {', '.join(held)}")
+    return out
+
+
+def check(r: References, data: dict, witnesses: list | None = None) -> list[str]:
     listed, problems = listing(data)
-    problems += copies(r, listed)
+    problems += copies(r, listed) + unforced(r, data)
+    if witnesses is not None:
+        import separation_witness
+        problems += separation_witness.problems(witnesses, {p for p, kind in listed.items() if kind == "open"}, r.rule)
     found = pairs(r)
     for (a, b), common in found.items():
         if (a, b) not in listed:
@@ -217,7 +260,7 @@ def check(r: References, data: dict) -> list[str]:
     n, pin = sum(kind == "open" for kind in listed.values()), data.get("open_pairs")
     if n != pin:
         problems.append(f"{n} open pairs listed, open_pairs says {pin}: " + (
-            "lower it" if isinstance(pin, int) and n < pin else "it may only fall, a new pair needs a network that parts it"))
+            "lower it" if isinstance(pin, int) and n < pin else "it may only fall: a new pair needs a network of harness/fixtures that parts it, or an audited raise"))
     return problems
 
 
@@ -229,11 +272,12 @@ def main(argv=None) -> int:
     r = References()
     if a.cmd == "check":
         data = tomllib.loads(LIST.read_text())
-        problems = check(r, data)
+        import separation_witness
+        problems = check(r, data, separation_witness.rows())
         for x in problems:
             print(x)
         n = Counter(listing(data)[0].values())
-        print(f"{len(r.files)} entries compared, {n['equal']} pairs equal by their definitions, {n['open']} open, "
+        print(f"{len(r.files)} entries compared, {n['equal']} pairs equal by their definitions, {n['forced']} forced, {n['open']} open, "
               f"{len(problems)} problem(s)")
         return 1 if problems else 0
     for (x, y), common in pairs(r, set(a.entries)).items():

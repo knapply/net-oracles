@@ -477,7 +477,7 @@ class Markers(unittest.TestCase):
     def test_the_file_is_well_formed(self):
         kinds, _ours, problems = co.load_markers()
         self.assertEqual(problems, [])
-        self.assertEqual(kinds["gb_cycle_count"], "limit")
+        self.assertEqual(kinds["nxs_recursive_cycles_set"], "limit")
 
 
 class Pin(unittest.TestCase):

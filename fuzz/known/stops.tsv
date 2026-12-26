@@ -395,6 +395,7 @@ planarity_networkx_oracle.py	^refused: the grid of the theorem exists from three
 resilience_networkx_oracle.py	^refused: ZeroDivisionError: (float )?division by zero$	no_two_paths	0	NetworkX divides by the nodes, or the pairs of nodes, outside the group, of which there are none
 steiner_networkx_oracle.py	^refused: no node: no terminals to join$	null_graph	0	the measure is of what the graph lacks
 structure_nx_networkx_oracle.py	^refused: a limit of this script, not of NetworkX: not asked above 20 edges$		0	the polynomials take twice as long for each edge more
+structure_nx_networkx_oracle.py	^declined: not a tournament: the function promises no path$		0	the documentation of the function speaks of tournaments alone
 approximation_networkx_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 bctpy_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 bctpy_oracle.py	^declined: no ties, or parallel ones, loops or a strength that is not positive$		0	the tool takes no such input
@@ -510,6 +511,7 @@ r_ergm.R	^refused: the term .*(time limit|elapsed)		201	time limit of the script
 temporal_definition_oracle.py	time limit		801	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bctpy_oracle.py	^declined: no weight above 0 to scale the matrix by$	negative_weights	0	the toolbox asks for weights scaled to at most 1, and the largest entry of its matrix is 0
 r_ergm.R	^declined: more than 12 nodes$		13	size limit of the script: every cycle is counted, whose number grows exponentially
+r_ergm.R	^declined: a level of the node attribute does not occur, so ergm has fewer statistics than the entry has terms$		0	the attribute of a small network does not take every value the terms name
 traversal_b_networkx_oracle.py	^declined: more than 12 nodes$		13	size limit of the script: every cycle is listed
 traversal_b_networkx_oracle.py	^declined: fractional weights: NetworkX's network simplex need not end on them$	fractional_weights	0	NetworkX documents its network simplex for whole numbers
 traversal_b_networkx_oracle.py	^declined: parallel edges: NetworkX's function takes no multigraph$	multi_edges	0	the function is not implemented for multigraphs

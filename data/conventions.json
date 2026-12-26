@@ -19456,11 +19456,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration"
@@ -19485,11 +19482,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_state_migration"
   ]
@@ -19513,11 +19507,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_senate_month",
@@ -19543,12 +19534,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
-   "path10",
    "real_small_activsg200",
    "real_small_bea_use71",
    "real_small_osm_village",
@@ -19575,11 +19562,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration"
@@ -26276,6 +26260,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26321,6 +26306,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26410,6 +26396,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26455,6 +26442,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
