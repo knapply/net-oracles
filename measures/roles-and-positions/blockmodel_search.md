@@ -10,7 +10,7 @@ nav_exclude: true
 
 # Direct blockmodel search {#concept-top}
 
-**Not established: no reference value.** [Direct blockmodel search (structural, regular, generalised block types)](#blockmodel_search): see the first lines there.
+**Not established: limit established.** [Direct blockmodel search (structural, regular, generalised block types)](#blockmodel_search): see the first lines there.
 
 Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `blockmodel_search`. 1 measure.
 
@@ -49,7 +49,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Direct blockmodel search (structural, regular, generalised block types) {#blockmodel_search}
 
-**Not established: no reference value.** Only a limit is compared, not a value (`blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`).
+**Not established: limit established.** Only a limit is compared, and two independent sources give the same one (`blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`).
 
 Measure id: `blockmodel_search`. Original family: Roles and positions.
 
@@ -68,7 +68,7 @@ Measure id: `blockmodel_search`. Original family: Roles and positions.
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-blockmodel_search-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
-- <a id="why-blockmodel_search-blockmodeling"></a>**[blockmodeling](../../tools/blockmodeling.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> blockmodeling 1.1.8 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on davis\_twomode, florentine, gnp\_dir\_dense, gnp\_dir\_sparse, gnp\_und\_dense, gnp\_und\_sparse and 21 more.
+- <a id="why-blockmodel_search-blockmodeling"></a>**[blockmodeling](../../tools/blockmodeling.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> blockmodeling 1.1.8 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, davis\_twomode, florentine, gnp\_dir\_dense, gnp\_dir\_sparse, gnp\_und\_dense and 25 more.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [ziberna2007generalized](../../references.html#ziberna2007generalized)
 {% endraw %}

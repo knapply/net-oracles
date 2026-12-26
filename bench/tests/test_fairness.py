@@ -244,10 +244,26 @@ class Clock(unittest.TestCase):
         # 100 calls of 0.4 ms in a 50 ms request: 10 ms of the request are outside the subject's clock
         self.assertIn("time-outside-clock", flags(cell(inner=0.0004, outer=0.0005, reps=100)))
 
-    def test_a_declared_gap_is_not_flagged(self):
-        c = cell(inner=0.05, outer=0.1)
-        c["subject"]["outside_clock"] = "reads its graph in every call"
-        self.assertNotIn("time-outside-clock", flags(c))
+    def test_a_declared_gap_is_flagged_all_the_same(self):
+        for role in ("tool", "candidate"):
+            c = cell("shave", inner=0.01, outer=0.1, role=role)
+            c["subject"]["outside_clock"] = "the reading of the answer into Python objects"
+            self.assertIn("time-outside-clock", flags(c), role)
+
+    def test_only_a_registered_program_is_timed_by_its_own_clock_and_that_is_checked(self):
+        meas = {"kernel_programs": {"gapbs": "reads its graph in every request"}}
+
+        def said(marginal, name="gapbs", role="tool", **kw):
+            c = cell(name, inner=0.05, outer=0.1, role=role, unseen=[], **({} if marginal is None else {"marginal": marginal}), **kw)
+            return [f.split(" ")[0] for f in V.timing_flags(c, None, meas)]
+        self.assertEqual(said(0.051), [])
+        self.assertEqual(said(0.06), ["clock-short"])         # one more call costs the runner 60 ms
+        self.assertEqual(said(None), ["clock-short"])          # not checked
+        self.assertEqual(said(0.051, name="other"), ["time-outside-clock"])
+        self.assertEqual(said(0.051, role="candidate"), ["time-outside-clock"])  # whatever it calls itself
+        with open(os.path.join(BENCH, "measures.yaml")) as f:
+            import yaml
+            self.assertEqual(list(yaml.safe_load(f)["kernel_programs"]), ["gapbs"])
 
     def test_a_clock_ahead_of_the_runners_is_flagged(self):
         self.assertIn("clock-fast", flags(cell(inner=0.2, outer=0.1)))

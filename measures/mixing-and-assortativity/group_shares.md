@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Share of ties inside each group {#concept-top}
 
-**Not established: one source.** [Observed and baseline share](#group_shares): see the first lines there.
-
 Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homophily indices. Concept id: `group_shares`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -42,7 +40,7 @@ For each group the share of its members' ties that stay in the group, beside the
 
 ## Observed and baseline share {#group_shares}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`group_shares`).
+**One source on some networks:** `group_shares` on 28 of 41.
 
 Measure id: `group_shares`. Original family: Mixing and assortativity.
 

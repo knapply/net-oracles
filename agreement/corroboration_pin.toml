@@ -90,12 +90,19 @@
 # classical_mds_stress has a second source, and nxo_harmonic_function_30_steps and nxo_local_global_weighted_12_steps
 # are counted as readings.
 # 194 to 180 (the update of 25 December 2026): the values it brought.
-uncorroborated_entries = 180
+# 180 to 121 (the values of the update of 25 December 2026, counted): 59 entries gained a second source, 27 of them on every
+# network they have.
+uncorroborated_entries = 121
 # 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
 # 42 to 41 (the same): the two generators and the two frequencies of node pairs have values; ap_nx_anneal, ap_nx_random,
 # nxo_prominent_group and st_tsp are held to a property of the answer and have no reference value any more.
-no_reference_entries = 41
+# 41 to 42 (the same), a raise by one entry whose checked rows were no check: label_prop_semisync. The groups at which
+# NetworkX's label propagation stops follow the order in which it meets the nodes, so on no network is its answer a
+# reference; label_prop_fixed_point_semisync checks the property every right answer has, and nx_label_propagation
+# holds the networks with one right answer.
+# 42 to 34: eight entries whose limit two independent sources share have a status of their own (limit_entries).
+no_reference_entries = 34
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -430,7 +437,14 @@ no_reference_entries = 41
 # corroboration_raise.tsv: 842 rows on cut_node_multi, repeated_arc_dir, two_cliques and twomode_split. The 37 older
 # networks fell from 7505 to 7168: 660 rows left and 323 came, each with its declared reason
 # (0/0 against a tool's number, a tool's own scaling, a value finished by the script, rows not value-checked before).
-uncorroborated_rows = 8010
+# 8010 to 6573 (the values of the update, counted). On the 37 older networks 200 rows came to be without a second source, each with its
+# cause in corroboration_lost.tsv: 93 lost one (nearly all 0 / 0, which has no value, against the number a tool
+# writes there), 67 never had one, and at 40 the second value was our own arithmetic.
+# 6573 to 6575 (lanes-held), a rise: information_centrality on the two networks without ties had a known-answer case beside
+# the definition that repeats a convention of the manifest (the case's `convention`). That is no second source, so
+# the count was too low; no value changed. The latest departure under two rules lost the same case on the same two
+# networks and has a second source there by now.
+uncorroborated_rows = 6575
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.
@@ -456,4 +470,13 @@ unexplained_entries = 0
 # 74 to 76 (the same), a rise by new object checks, not by a value that lost its source: st_hampath_valid,
 # st_kfactor_edges_valid and st_mwm_pairs_valid came, and rws_nodes_weighted left with values that differ. 48 of the 76 are
 # a real check, up from 37.
-constant_entries = 76
+# 76 to 84 (the same), a raise by eight entries that have a reference only where the answer is forced and trivial (one node,
+# or the connected parts), which a trivial answer meets: ap_nx_ramsey, color_smallest_last, nx_label_propagation, nx_leiden_seeded,
+# nx_louvain_seeded, nx_seeded_labels, st_coloring and voronoi_membership_all (harness/trivial_references.tsv says
+# for each why the other networks have none). They were counted as checked by those networks alone.
+# 48 of the 84 are a real check, as before.
+constant_entries = 84
+# Entries that hold only a limit, which two independent sources give alike (limit-established). Never counted with the
+# corroborated entries. The pin is the count in both directions: a limit that loses its second source leaves it.
+# 0 to 8: blockmodel_search (4), gt_match_*_bound (2), gt_tsp_christofides_ratio and gt_tsp_heuristics_bound.
+limit_entries = 8

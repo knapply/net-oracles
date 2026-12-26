@@ -202,12 +202,12 @@ def pack_meta(refs):
 
 # ------------------------------------------------------- the manifest
 
-def load_manifest(refs, keys=None, overlay=None):
+def load_manifest(refs, keys=None, overlay=None, refused=None):
     """Manifest entries [(file stem, key, spec)] in file order; `keys` (a container) keeps only
     the entries a candidate implements. A key may appear once. `overlay`: the path of a
     candidate's overlay.yaml (entries beyond the public manifest, appended under the stem
-    `overlay`; see load_overlay), or None."""
-    out, seen = [], set()
+    `overlay`; see load_overlay, also for `refused`), or None."""
+    out, seen = [], {}
     mdir = os.path.join(refs, "manifest")
     for name in sorted(os.listdir(mdir)):
         if not name.endswith(".yaml"):
@@ -216,11 +216,11 @@ def load_manifest(refs, keys=None, overlay=None):
             for key, spec in (yaml_load(f) or {}).items():
                 if key in seen:
                     raise ReferenceError_(f"manifest entry {key!r} is defined twice")
-                seen.add(key)
+                seen[key] = spec
                 if keys is None or key in keys:
                     out.append((name[:-5], key, spec))
     if overlay is not None and os.path.exists(overlay):
-        for key, spec in load_overlay(refs, overlay, seen):
+        for key, spec in load_overlay(refs, overlay, seen, refused):
             if keys is None or key in keys:
                 out.append((OVERLAY_AREA, key, spec))
     return out
@@ -229,12 +229,50 @@ def load_manifest(refs, keys=None, overlay=None):
 OVERLAY_AREA = "overlay"
 
 
-def load_overlay(refs, path, public):
+def overlay_problem(refs, spec, block, tool, entry, source):
+    """Why an overlay's row may not read `tool`'s output of the manifest entry `source`, or None."""
+    from runner import declared
+    side = ((source or {}).get("oracles") or {}).get(tool)
+    if source is None or tool not in source["oracles"]:
+        return f"the manifest has no {entry!r} of {tool!r}, so nothing says how near an answer must come"
+    side = side or {}
+    kept = lambda s, b, key, none: b.get(key, s.get(key, none))
+    mine, theirs = kept(spec, block, "compare", "values"), kept(source, side, "compare", "values")
+    if mine != theirs:
+        return f"compared as {mine!r}, which the manifest compares as {theirs!r}"
+    if block.get("partial") and not side.get("partial"):
+        return "`partial`, which the manifest does not say of it"
+    mine, theirs = kept(spec, block, "tolerance", {}), kept(source, side, "tolerance", {})
+    for k in ("rel", "abs"):
+        if not float(mine.get(k, 0)) <= float(theirs.get(k, 0)):
+            return f"tolerance {k} {float(mine.get(k, 0)):g}, wider than the manifest's {float(theirs.get(k, 0)):g}"
+    left = set(block.get("undefined_on", []))
+    for fx in block["only_on"]:
+        with open(os.path.join(refs, "fixtures", str(fx), "meta.json")) as f:
+            meta = json.load(f)
+        tags = set(meta.get("tags", [])) | {"directed" if meta["directed"] else "undirected"}
+        if fx in side.get("differs_on", []) or tags & declared.difference_tags(side, fx):
+            return f"on {fx!r} the manifest says that {tool} differs from the established value"
+        if fx in side.get("pending_on", []):
+            return f"on {fx!r} the manifest has {tool}'s value under review"
+        if fx not in left and (fx in side.get("undefined_on", []) or tags & set(side.get("undefined_when", []))
+                               or fx not in side.get("only_on", [fx])):
+            return f"on {fx!r} the manifest says that {tool} gives no value"
+    return None
+
+
+def load_overlay(refs, path, public, refused=None):
     """The entries of a candidate's overlay.yaml [(key, spec)]: rows beyond the public manifest,
     written as manifest entries, each of whose oracles reads another entry's goldens. Refused,
     naming the key: a key of the public manifest (`public`), an oracle key not of the form
     `<tool>/<entry>`, an oracle without `only_on`, and an `<entry>` with no golden in the pack
-    on a fixture of its `only_on`."""
+    on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
+    the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
+    no other comparison, and no fixture where the manifest says that the tool differs or has no
+    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
+    list that takes the refusals which a reference directory causes (a fixture or golden it does not
+    have, a source its manifest does not hold so), and the entry is left out: how a plan on a
+    changed tree says which rows are lost (verify --tree-plan). Without it the first one ends the run."""
     import yaml
     with open(path) as f:
         try:
@@ -247,7 +285,13 @@ def load_overlay(refs, path, public):
         raise ReferenceError_("overlay.yaml: not a mapping of entry keys to manifest entries")
     fixtures = os.path.join(refs, "fixtures")
     out = []
+
+    def lacks(message):
+        if refused is None:
+            raise ReferenceError_(message)
+        refused.append(message)
     for key, spec in data.items():
+        lost = len(refused or ())
         where = f"overlay.yaml: entry {key!r}"
         if key in public:
             raise ReferenceError_(f"{where} is already in the public manifest")
@@ -265,11 +309,16 @@ def load_overlay(refs, path, public):
             undefined = set(os_.get("undefined_on", []))
             for fx in only:
                 if not os.path.isfile(os.path.join(fixtures, str(fx), "meta.json")):
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                    lacks(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                    continue
                 if fx not in undefined and not os.path.isfile(golden_path(refs, tool, str(fx), entry)):
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} "
-                                          f"on {fx!r} in the pack")
-        out.append((key, spec))
+                    lacks(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} on {fx!r} in the pack")
+            if isinstance(public, dict) and len(refused or ()) == lost:
+                bad = overlay_problem(refs, spec, os_, tool, entry, public.get(entry))
+                if bad:
+                    lacks(f"{where}: oracle {oracle!r}: {bad}")
+        if len(refused or ()) == lost:
+            out.append((key, spec))
     return out
 
 
@@ -479,6 +528,20 @@ def trivial_references(path=TRIVIAL_LIST):
     with open(path) as f:
         rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
     return {r[0]: r[1] for r in rows[1:] if r[2] in UNCHECKED}
+
+
+ONE_SOURCE_LIST = os.path.join(os.path.dirname(CONSTANT_LIST), "one_source.tsv")
+
+
+def one_source(path=ONE_SOURCE_LIST):
+    """{(entry, fixture): the sources} of the cells whose value rests on one source, or on several of which no two
+    agree (harness/one_source.tsv, written by scripts/corroboration.py from its rows); fixture "*": every cell of the
+    entry, its sized ones too."""
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
+    return {(r[0], g): r[2] for r in rows[1:] for g in r[3].split(" ")}
 
 
 def file_digest(path):

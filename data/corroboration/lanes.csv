@@ -30,10 +30,7 @@ N11a,temporal,temporal_fastest_duration_strict,temporal_paths,partial,41,11,answ
 N11a,temporal,temporal_fastest_in,temporal_paths,partial,41,1,answers:temporal_contacts;definition,run: reticula tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_fastest_max_wait,temporal_paths,partial,41,11,answers:temporal_contacts;answers:temporal_hand_networks;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition,run: reticula tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_inter_event_nodes,temporal_inter_event,partial,41,11,answers:temporal_contacts;answers:temporal_hand_networks;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition,run: tsna (already an oracle of this measure on other entries)
-N11a,temporal,temporal_latest_departure,temporal_paths,partial,41,1,answers:temporal_contacts;definition,run: reticula tsna (already an oracle of this measure on other entries)
-N11a,temporal,temporal_latest_departure_duration_strict,temporal_paths,partial,41,11,answers:temporal_contacts;answers:temporal_hand_networks;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition,run: reticula tsna (already an oracle of this measure on other entries)
-N11a,temporal,temporal_latest_departure_max_wait,temporal_paths,partial,41,11,answers:temporal_contacts;answers:temporal_hand_networks;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition,run: reticula tsna (already an oracle of this measure on other entries)
-N11a,temporal,temporal_latest_departure_out,temporal_paths,partial,41,1,answers:temporal_contacts;definition,run: reticula tsna (already an oracle of this measure on other entries)
+N11a,temporal,temporal_latest_departure_max_wait,temporal_paths,partial,41,39,answers:temporal_contacts;answers:temporal_hand_networks;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_reach_out_max_wait,temporal_reach,partial,41,39,answers:temporal_contacts;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_shortest,temporal_paths,partial,41,39,answers:temporal_contacts;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_shortest_in,temporal_paths,partial,41,39,answers:temporal_contacts;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
@@ -44,10 +41,10 @@ N11b,communities,compare_ami,compare_partitions,partial,41,39,definition;scikit-
 N11b,communities,infomap_codelength,infomap,uncorroborated,31,0,infomap,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_native,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_native_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
-N11b,communities,infomap_partition,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
-N11b,communities,infomap_partition_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
+N11b,communities,infomap_partition,infomap,no-reference,0,0,-,run: igraph infomap (already an oracle of this measure on other entries); documented: pyigraph
+N11b,communities,infomap_partition_weighted,infomap,no-reference,0,0,-,run: igraph infomap (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_quality,infomap,no-reference,0,0,-,run: infomap (already an oracle of this measure on other entries)
-N11b,communities,label_prop_semisync,label_propagation,partial,8,4,answers:community_quality_forced;answers:one_node_forced;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: igraph jgrapht networkit sknetwork ucinet
+N11b,communities,label_prop_semisync,label_propagation,no-reference,0,0,-,run: pyigraph (already an oracle of this measure on other entries); documented: igraph jgrapht networkit sknetwork ucinet
 N11b,communities,leiden_cpm,leiden,partial,10,6,answers:community_quality_forced;igraph;leidenalg,run: networkit networkx (already an oracle of this measure on other entries); documented: sknetwork ucinet
 N11b,communities,leiden_cpm_quality,leiden,uncorroborated,24,0,definition,run: igraph leidenalg networkit networkx pyigraph (already an oracle of this measure on other entries); documented: sknetwork ucinet
 N11b,communities,leiden_modularity,leiden,partial,11,8,answers:community_quality_forced;igraph;leidenalg;networkit,run: networkx (already an oracle of this measure on other entries); documented: sknetwork ucinet
@@ -59,7 +56,6 @@ N11b,communities,spinglass_energy_simple,spinglass,uncorroborated,7,0,definition
 N11b,communities,spinglass_quality,spinglass,partial,19,2,answers:spinglass_forced;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_all_radius1,voronoi,partial,14,4,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_membership,voronoi,partial,7,6,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
-N11b,communities,voronoi_membership_all,voronoi,partial,3,1,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_modularity,voronoi,partial,7,6,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_radius1,voronoi,partial,28,20,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
 N11b,communities,voronoi_weighted,voronoi,partial,3,1,definition;igraph,known-answer family (fixed partitions of small graphs with quality scores worked by hand; see answers/families/map_equation_partitions.toml)
@@ -126,18 +122,17 @@ N11c,combinatorial,max_weight_clique_nodes,max_weight_clique_nodes,partial,18,2,
 N11c,cut_measures,cut_measures_overlap,cut_measures,partial,41,27,answers:cut_measures_by_hand;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,cut_measures,mixing_expansion_weighted,cut_measures,partial,15,2,answers:cut_measures_by_hand;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,cycles,cyc_basis_check,basis,partial,24,21,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,cycles,cyc_find_cycle,find_cycle,uncorroborated,34,0,networkx,documented: igraph jgrapht rustworkx sknetwork
-N11c,cycles,cyc_find_cycle_ignore,find_cycle,uncorroborated,14,0,networkx,documented: igraph jgrapht rustworkx sknetwork
-N11c,cycles,cyc_find_cycle_reverse,find_cycle,uncorroborated,13,0,networkx,documented: igraph jgrapht rustworkx sknetwork
+N11c,cycles,cyc_find_cycle,find_cycle,partial,34,8,answers:find_cycle_small_graphs;networkx,documented: igraph jgrapht rustworkx sknetwork
+N11c,cycles,cyc_find_cycle_ignore,find_cycle,partial,14,3,answers:find_cycle_small_graphs;networkx,documented: igraph jgrapht rustworkx sknetwork
+N11c,cycles,cyc_find_cycle_reverse,find_cycle,partial,13,3,answers:find_cycle_small_graphs;networkx,documented: igraph jgrapht rustworkx sknetwork
 N11c,cycles,cyc_min_basis_check,min_basis,partial,24,20,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,cycles,cyc_min_basis_weights,min_basis_weights,partial,23,20,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,cycles,cyc_min_basis_weights,min_basis_weights,partial,24,20,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,cycles,cyc_min_basis_weights_weighted,min_basis_weights,partial,8,6,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,flow,flow_max_flow_min_cost,max_flow_min_cost,partial,16,15,definition;networkx,documented: boost
 N11c,flow,flow_min_node_cut_weighted,min_node_cut,uncorroborated,31,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries)
 N11c,graph_matrices,gm_adjacency,gm_adjacency,partial,41,39,graphtool;networkx;rustworkx,documented: igraph networkit pyigraph
 N11c,graph_matrices,gm_adjacency_weighted,gm_adjacency,partial,15,14,graphtool;networkx;rustworkx,documented: igraph networkit pyigraph
-N11c,graph_matrices,gm_bethe_hessian,gm_bethe_hessian,partial,23,21,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,graph_matrices,gm_bethe_hessian_weighted,gm_bethe_hessian,partial,9,8,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,graph_matrices,gm_bethe_hessian_weighted,gm_bethe_hessian,partial,9,8,graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_matrices,gm_fiedler_vector,gm_fiedler,partial,28,27,definition;networkit;networkx,run: sknetwork (already an oracle of this measure on other entries)
 N11c,graph_matrices,gm_fiedler_vector_normalized,gm_fiedler,partial,28,27,definition;networkx;sknetwork,run: networkit (already an oracle of this measure on other entries)
 N11c,graph_matrices,gm_incidence,gm_incidence,partial,41,36,graphtool;networkx,documented: igraph pyigraph ucinet
@@ -145,22 +140,18 @@ N11c,graph_theory,gt_diversity,cat_diversity,partial,24,8,definition;igraph,"kno
 N11c,graph_theory,gt_diversity_weighted,cat_diversity,partial,8,3,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_fvs_size,feedback_sets,partial,41,36,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_match_greedy,matching_approx,uncorroborated,41,0,jgrapht,run: networkit networkx (already an oracle of this measure on other entries)
-N11c,graph_theory,gt_match_half_bound,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_match_path_growing,,partial,41,14,answers:edgeless_and_pair_forced;answers:no_edge_forced;answers:path_growing_matching;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,graph_theory,gt_match_upper_bound,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_plfit_alpha_continuous_small,power_law_fit,uncorroborated,34,0,igraph,run: powerlaw (already an oracle of this measure on other entries)
 N11c,graph_theory,gt_plfit_alpha_small,power_law_fit,uncorroborated,34,0,igraph,run: powerlaw (already an oracle of this measure on other entries)
 N11c,graph_theory,gt_plfit_loglik_small,power_law_fit,uncorroborated,34,0,igraph,run: powerlaw (already an oracle of this measure on other entries)
 N11c,graph_theory,gt_plfit_xmin,power_law_fit,partial,33,28,definition;igraph,run: powerlaw (already an oracle of this measure on other entries)
-N11c,graph_theory,gt_tsp_christofides_ratio,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_tsp_christofides_tour,tsp,partial,2,1,answers:tsp_heuristic_tours;networkx,run: jgrapht (already an oracle of this measure on other entries); documented: boost networkit
-N11c,graph_theory,gt_tsp_heuristics_bound,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,graph_theory,gt_tsp_nn_tour,tsp,uncorroborated,18,0,networkx,run: jgrapht (already an oracle of this measure on other entries); documented: boost networkit
 N11c,graph_theory,gt_voronoi_cells,cat_cells_voronoi,uncorroborated,40,0,definition,run: networkx (already an oracle of this measure on other entries); documented: igraph
 N11c,graph_theory,gt_voronoi_distance,cat_cells_voronoi,partial,40,39,definition;networkx,documented: igraph
-N11c,isomorphism,could_be_iso_d_perturbed,could_be_iso,uncorroborated,41,0,networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11c,isomorphism,could_be_iso_dt_perturbed,could_be_iso,uncorroborated,24,0,networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11c,isomorphism,could_be_iso_dtc_perturbed,could_be_iso,uncorroborated,24,0,networkx,run: pyigraph (already an oracle of this measure on other entries)
+N11c,isomorphism,could_be_iso_d_perturbed,could_be_iso,partial,41,13,answers:could_be_isomorphic_small_graphs;networkx,run: pyigraph (already an oracle of this measure on other entries)
+N11c,isomorphism,could_be_iso_dt_perturbed,could_be_iso,partial,24,8,answers:could_be_isomorphic_small_graphs;networkx,run: pyigraph (already an oracle of this measure on other entries)
+N11c,isomorphism,could_be_iso_dtc_perturbed,could_be_iso,partial,24,8,answers:could_be_isomorphic_small_graphs;networkx,run: pyigraph (already an oracle of this measure on other entries)
 N11c,isomorphism,vf2pp_iso,vf2pp,partial,41,40,definition;graphtool;nauty;networkx,documented: boost igraph jgrapht pyigraph rustworkx sknetwork
 N11c,isomorphism,vf2pp_iso_labels,vf2pp,partial,41,40,definition;graphtool;nauty;networkx,documented: boost igraph jgrapht pyigraph rustworkx sknetwork
 N11c,matching,color_independent_set,greedy_color,partial,5,2,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,run: graphtool networkx (already an oracle of this measure on other entries); documented: boost igraph jgrapht networkit pyigraph rustworkx
@@ -176,17 +167,15 @@ N11c,nx_order,nxo_kosaraju_order,nxo_kosaraju,uncorroborated,14,0,networkx,run: 
 N11c,nx_order,nxo_local_global_weighted,nxo_label_spreading,partial,8,4,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_order,nxo_prominent_greedy,nxo_prominent,uncorroborated,24,0,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_order,nxo_prominent_group,nxo_prominent,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_order,nxo_prominent_group_members,nxo_prominent,partial,25,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_order,nxo_prominent_group_members,nxo_prominent,partial,26,19,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_order,nxo_prominent_group_options,nxo_prominent,uncorroborated,6,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_order,nxo_prominent_value,nxo_prominent,partial,39,29,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_order,nxo_prominent_value_options,nxo_prominent,partial,9,4,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_order,nxo_successor_transitivity,nxo_successor_transitivity,uncorroborated,17,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_power,nxp_eigenvector,nxp_eigenvector,partial,35,27,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_power,nxp_eigenvector_weighted_capped,nxp_eigenvector,partial,13,3,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_order,nxo_prominent_value,nxo_prominent,partial,39,31,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_order,nxo_prominent_value_options,nxo_prominent,partial,10,4,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_order,nxo_successor_transitivity,nxo_successor_transitivity,partial,17,5,answers:successor_transitivity_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_power,nxp_eigenvector,nxp_eigenvector,partial,35,32,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_power,nxp_eigenvector_weighted_capped,nxp_eigenvector,partial,13,4,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_power,nxp_hits,nxp_hits,partial,28,26,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_power,nxp_hits_raw_weighted,nxp_hits,partial,11,8,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_power,nxp_katz,nxp_katz,partial,38,32,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_power,nxp_katz_weighted_raw,nxp_katz,partial,10,7,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_shims,nxs_cd_index_delta3_weighted,nxs_cd_index,partial,17,1,definition;networkx,run: cdindex (already an oracle of this measure on other entries)
 N11c,nx_shims,nxs_colliders_order,nxs_colliders,uncorroborated,17,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_shims,nxs_contracted_loops_input,nxs_contracted_nodes,partial,40,12,answers:no_edge_forced;answers:nx_shims_contraction_input;definition,run: networkx (already an oracle of this measure on other entries); documented: igraph keyplayer pyigraph rustworkx
@@ -202,9 +191,9 @@ N11c,nx_shims,nxs_find_cycle_reverse,nxs_find_cycle,uncorroborated,17,0,networkx
 N11c,nx_shims,nxs_find_cycle_reverse_source,nxs_find_cycle,uncorroborated,17,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_shims,nxs_fw_tree_pred,nxs_fw_tree,uncorroborated,40,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_shims,nxs_fw_tree_pred_negative,nxs_fw_tree,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_shims,nxs_greedy_branching_max,nxs_greedy_branching,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_shims,nxs_greedy_branching_min,nxs_greedy_branching,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,nx_shims,nxs_johnson_lengths,nxs_johnson_lengths,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries)
+N11c,nx_shims,nxs_greedy_branching_max,nxs_greedy_branching,partial,41,11,answers:tree_branching_johnson_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_shims,nxs_greedy_branching_min,nxs_greedy_branching,partial,41,10,answers:tree_branching_johnson_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,nx_shims,nxs_johnson_lengths,nxs_johnson_lengths,partial,41,8,answers:tree_branching_johnson_small_graphs;definition,run: networkx (already an oracle of this measure on other entries)
 N11c,nx_shims,nxs_recursive_cycles,nxs_recursive_cycles,uncorroborated,5,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,nx_shims,nxs_topological_sorts,nxs_topological_sorts,uncorroborated,14,0,networkx,documented: jgrapht
 N11c,nx_shims,nxs_tree_lca,nxs_tree_lca,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -217,7 +206,7 @@ N11c,paths,paths_count_weighted,paths_count,partial,13,12,definition;graphtool;n
 N11c,paths,paths_predecessors_weighted,paths_predecessors,partial,14,12,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,paths,paths_sssp_cutoff_weighted,paths_sssp,partial,14,13,definition;graphtool;networkx,documented: boost igraph jgrapht networkit pyigraph rustworkx sknetwork
 N11c,planarity,pl_kuratowski_nx,st_counterexample,partial,41,2,answers:planarity_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,planarity,pl_outerplanar,is_outerplanar,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries)
+N11c,planarity,pl_outerplanar,is_outerplanar,partial,41,13,answers:outerplanar_small_graphs;definition,run: networkx (already an oracle of this measure on other entries)
 N11c,planarity,pl_outerplanar_valid,is_outerplanar,uncorroborated,12,0,definition,run: networkx (already an oracle of this measure on other entries)
 N11c,structure_nx,st_cds,st_cds,partial,20,3,answers:one_node_forced;answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,structure_nx,st_counterexample,st_counterexample,partial,41,2,answers:structure_nx_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -232,19 +221,20 @@ N11c,traversal,ord_bidir_bfs,ord_bidir_bfs,partial,35,17,graphtool;networkx,"kno
 N11c,traversal,ord_bidir_dijkstra,ord_bidir_dijkstra,partial,40,24,answers:no_path_or_cycle;definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal,ord_dijkstra_preds,ord_dijkstra,partial,40,32,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal,ord_dijkstra_weighted,ord_dijkstra,partial,40,32,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,traversal,trav_beam,trav_beam,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,traversal,trav_edge_bfs,trav_edge_bfs,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,traversal,trav_edge_bfs_ignore,trav_edge_bfs,uncorroborated,17,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,traversal,trav_edge_bfs_reverse,trav_edge_bfs,uncorroborated,17,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,traversal,trav_beam,trav_beam,partial,41,13,answers:edge_and_beam_search_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,traversal,trav_edge_bfs,trav_edge_bfs,partial,41,9,answers:edge_and_beam_search_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,traversal,trav_edge_bfs_ignore,trav_edge_bfs,partial,17,4,answers:edge_and_beam_search_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,traversal,trav_edge_bfs_reverse,trav_edge_bfs,partial,17,4,answers:edge_and_beam_search_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,traversal,trav_edge_bfs_source,trav_edge_bfs,partial,41,11,answers:edge_and_beam_search_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal,trav_edge_dfs,trav_edge_dfs,partial,41,17,graphtool;networkx,documented: boost igraph pyigraph rustworkx
 N11c,traversal,trav_edge_dfs_ignore,trav_edge_dfs,uncorroborated,17,0,networkx,run: graphtool (already an oracle of this measure on other entries); documented: boost igraph pyigraph rustworkx
 N11c,traversal_b,gb_dedensify,gb_dedensify,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal_b,gb_k_edge_subgraphs,gb_k_edge_subgraphs,partial,23,21,definition;igraph;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal_b,gb_mincost,gb_mincost,partial,17,16,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,trees,dag_all_topological,all_topological,uncorroborated,41,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,trees,dag_all_topological,all_topological,partial,41,7,answers:tree_ancestors_and_orders_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,trees,dag_longest_path,longest_path,partial,41,15,networkx;rustworkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,trees,dag_longest_path_weighted,longest_path,partial,15,12,networkx;rustworkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,trees,dag_tree_lca,tree_lca,uncorroborated,41,0,networkx,documented: jgrapht
+N11c,trees,dag_tree_lca,tree_lca,partial,41,9,answers:tree_ancestors_and_orders_small_graphs;networkx,documented: jgrapht
 N11d,approx_centrality,bcapprox_all_weighted,betweenness_approx,partial,12,11,igraph;networkx,documented: boost jgrapht
 N11d,approx_centrality,bcapprox_mean,betweenness_approx,no-reference,0,0,-,run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht
 N11d,approx_centrality,bcapprox_spread,betweenness_approx,no-reference,0,0,-,run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht
@@ -283,33 +273,30 @@ N11d,backbone,bb_disparity_kept,cat_disparity,partial,8,7,backbone;definition,ru
 N11d,backbone,bb_lans,cat_lans,partial,8,6,backbone;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,backbone,bb_lans_directed,cat_lans,partial,5,3,backbone;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,backbone,bb_mlf,cat_mlf,partial,6,3,backbone;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,backbone,bb_mlf_directed,cat_mlf,partial,4,2,backbone;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,blockmodels,blockmodel_search_generalized_k3,blockmodel_search,no-reference,0,0,-,documented: ucinet
-N11d,blockmodels,blockmodel_search_regular,blockmodel_search,no-reference,0,0,-,documented: ucinet
-N11d,blockmodels,blockmodel_search_structural,blockmodel_search,no-reference,0,0,-,documented: ucinet
-N11d,blockmodels,blockmodel_search_structural_k3,blockmodel_search,no-reference,0,0,-,documented: ucinet
+N11d,backbone,bb_mlf_directed,cat_mlf,partial,3,2,backbone;definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,bmatching,bmatching_cardinality,matching_approx,uncorroborated,41,0,definition,run: jgrapht networkit networkx (already an oracle of this measure on other entries)
 N11d,bmatching,bmatching_greedy_half,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,bmatching,bmatching_greedy_upper,,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,bmatching,bmatching_weight,matching_approx,uncorroborated,15,0,definition,run: jgrapht networkit networkx (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_all_distinct,cx_betweenness_subset,partial,41,37,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_all_distinct_weighted,cx_betweenness_subset,partial,12,11,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_sampled,cx_betweenness_subset,partial,41,9,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_sampled_endpoints,cx_betweenness_subset,partial,41,40,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_sampled_raw,cx_betweenness_subset,partial,41,11,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_sampled_weighted,cx_betweenness_subset,partial,12,2,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_bc_subset_nx_normalized,cx_betweenness_subset,partial,41,39,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_all_distinct,cx_betweenness_subset,partial,41,37,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_all_distinct_weighted,cx_betweenness_subset,partial,13,11,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_sampled_endpoints,cx_betweenness_subset,partial,41,40,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_sampled_raw,cx_betweenness_subset,partial,41,11,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_sampled_weighted,cx_betweenness_subset,partial,13,12,definition;graphtool;networkx,run: pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_subset_nx_normalized,cx_betweenness_subset,partial,41,39,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_bc_subset_nx_weighted,cx_betweenness_subset,partial,13,12,definition;igraph;networkx,run: graphtool (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_cbc,cx_communicability_betweenness,partial,24,22,centiserve;definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_cfb,cx_current_flow,partial,24,22,answers:disconnected_undefined;definition;graphtool;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_cfb_approx,cx_current_flow_approx,uncorroborated,24,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,centrality_extra,cx_cfb_approx_exact,cx_current_flow_approx,partial,24,18,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_cfb_raw,cx_current_flow,partial,24,23,answers:disconnected_undefined;definition;graphtool;netrankr;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_cfb_subset,cx_current_flow_subset,partial,24,22,answers:current_flow_subset_small_graphs;answers:disconnected_undefined;definition;graphtool,run: networkx (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_cfb_weighted,cx_current_flow,partial,8,7,definition;graphtool;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_cfc,cx_current_flow_closeness,partial,24,22,answers:disconnected_undefined;definition;graphtool;netrankr;networkx,documented: centiserve
 N11d,centrality_extra,cx_cfc_weighted,cx_current_flow_closeness,partial,8,7,definition;graphtool;networkx,run: netrankr (already an oracle of this measure on other entries); documented: centiserve
-N11d,centrality_extra,cx_ebc_all_distinct,cx_betweenness_subset,partial,41,37,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
-N11d,centrality_extra,cx_ebc_subset_nx,cx_betweenness_subset,partial,41,30,answers:no_edge_forced;definition;igraph;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,centrality_extra,cx_ebc_subset_nx_weighted,cx_betweenness_subset,partial,12,4,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_ebc_all_distinct,cx_betweenness_subset,partial,41,37,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_ebc_subset_nx,cx_betweenness_subset,partial,41,30,answers:no_edge_forced;definition;igraph;networkx,run: graphtool (already an oracle of this measure on other entries)
+N11d,centrality_extra,cx_ebc_subset_nx_weighted,cx_betweenness_subset,partial,13,4,definition;networkx,run: graphtool pyigraph (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb,cx_current_flow,partial,24,23,answers:disconnected_undefined;answers:no_edge_forced;definition;graphtool;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb_raw,cx_current_flow,partial,24,23,answers:disconnected_undefined;answers:no_edge_forced;definition;graphtool;networkx,run: netrankr (already an oracle of this measure on other entries)
 N11d,centrality_extra,cx_ecfb_subset,cx_current_flow_subset,partial,24,23,answers:disconnected_undefined;answers:no_edge_forced;definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -322,6 +309,7 @@ N11d,centrality_extra,cx_load_normalized,cx_load,partial,41,32,definition;networ
 N11d,centrality_extra,cx_load_weighted,cx_load,partial,12,5,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_load_weighted_definition,cx_load,partial,12,5,definition;networkx,run: sna (already an oracle of this measure on other entries); documented: pyigraph
 N11d,centrality_extra,cx_percolation,cx_percolation,partial,41,39,definition;networkx,documented: graphtool
+N11d,centrality_extra,cx_percolation_weighted,cx_percolation,partial,13,12,definition;networkx,documented: graphtool
 N11d,centrality_extra,cx_reaching_global,cx_reaching,partial,41,39,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_reaching_global_weighted,cx_reaching,partial,4,1,answers:reaching_uniform_weights;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_reaching_local,cx_reaching,partial,41,39,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -331,6 +319,7 @@ N11d,centrality_extra,cx_second_order_weighted,cx_second_order,partial,8,7,defin
 N11d,centrality_extra,cx_trophic_differences,cx_trophic,partial,17,11,answers:trophic_levels_absent;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_trophic_incoherence,cx_trophic,partial,17,14,answers:trophic_levels_absent;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,centrality_extra,cx_trophic_incoherence_cannibalism,cx_trophic,partial,17,14,answers:trophic_levels_absent;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,core,betweenness_weighted,betweenness,partial,13,12,bct;boost;definition;graphtool;igraph;jgrapht;networkit;networkx,run: gephi netrankr published rustworkx sna tnet (already an oracle of this measure on other entries); documented: rsiena sknetwork ucinet
 N11d,css,css_accuracy_central,css_accuracy,uncorroborated,41,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,css,css_accuracy_las_intersection,css_accuracy,uncorroborated,41,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,css,css_consensus_central,css_accuracy,partial,41,40,definition;sna,documented: ucinet
@@ -339,6 +328,7 @@ N11d,css,css_consensus_las_union,css_accuracy,partial,41,40,definition;sna,docum
 N11d,css,css_consensus_or_col,css_accuracy,partial,41,40,definition;sna,documented: ucinet
 N11d,css,css_consensus_or_row,css_accuracy,partial,41,40,definition;sna,documented: ucinet
 N11d,css,css_consensus_romney_batchelder,css_accuracy,partial,39,32,definition;sna,documented: ucinet
+N11d,cycle_ratio,cr_mean_weighted_min,cycle_ratio,partial,6,4,boost;definition,run: networkx (already an oracle of this measure on other entries); documented: jgrapht
 N11d,descriptive,diameter_weighted,diameter,partial,14,13,bct;definition;graphtool;igraph;networkit;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,diameter_weighted_strength,diameter,partial,14,13,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit published pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,eccentricity_weighted,eccentricity,partial,14,13,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet
@@ -346,16 +336,12 @@ N11d,descriptive,eccentricity_weighted_strength,eccentricity,partial,14,13,defin
 N11d,descriptive,mean_distance_weighted,mean_distance,partial,14,13,bct;definition;graphtool;igraph;networkx,run: gephi (already an oracle of this measure on other entries); documented: rustworkx ucinet
 N11d,descriptive,mean_distance_weighted_strength,mean_distance,partial,14,13,definition;graphtool;networkx,run: bctpy gephi igraph pyigraph (already an oracle of this measure on other entries); documented: rustworkx ucinet
 N11d,descriptive,reciprocity_correlation,reciprocity,partial,17,14,answers:no_ties_trivial;definition;sna,run: ergm graphblas graphtool igraph networkx pyigraph (already an oracle of this measure on other entries); documented: ucinet
-N11d,descriptive_more,degree_distribution,degree_distribution,uncorroborated,41,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit
-N11d,descriptive_more,degree_distribution_in,degree_distribution,uncorroborated,17,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit
-N11d,descriptive_more,degree_distribution_noloops,degree_distribution,uncorroborated,41,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit
-N11d,descriptive_more,degree_distribution_out,degree_distribution,uncorroborated,17,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: networkit
 N11d,descriptive_more,dichotomize_density,symmetrize_methods,partial,41,33,definition;sna,run: igraph networkx (already an oracle of this measure on other entries); documented: ergm ucinet
-N11d,descriptive_more,ego_composition,ego_composition,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries); documented: egor ucinet
-N11d,descriptive_more,ego_composition_in,ego_composition,uncorroborated,17,0,definition,run: networkx (already an oracle of this measure on other entries); documented: egor ucinet
-N11d,descriptive_more,ego_composition_out,ego_composition,uncorroborated,17,0,definition,run: networkx (already an oracle of this measure on other entries); documented: egor ucinet
+N11d,descriptive_more,ego_composition,ego_composition,partial,41,11,answers:ties_degrees_and_alters_small_graphs;definition,run: networkx (already an oracle of this measure on other entries); documented: egor ucinet
+N11d,descriptive_more,ego_composition_in,ego_composition,partial,17,4,answers:ties_degrees_and_alters_small_graphs;definition,run: networkx (already an oracle of this measure on other entries); documented: egor ucinet
+N11d,descriptive_more,ego_composition_out,ego_composition,partial,17,4,answers:ties_degrees_and_alters_small_graphs;definition,run: networkx (already an oracle of this measure on other entries); documented: egor ucinet
 N11d,descriptive_more,krackhardt_dimensions,krackhardt_dimensions,uncorroborated,41,0,sna,documented: ucinet
-N11d,descriptive_more,simmelian_ties,simmelian,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries); documented: ergm sna ucinet
+N11d,descriptive_more,simmelian_ties,simmelian,partial,41,39,answers:ties_degrees_and_alters_small_graphs;definition;igraph,run: manynet networkx (already an oracle of this measure on other entries); documented: ergm sna ucinet
 N11d,descriptive_more,symmetrize_max,symmetrize_methods,partial,41,40,definition;igraph,run: networkx sna (already an oracle of this measure on other entries); documented: ergm ucinet
 N11d,descriptive_more,symmetrize_min,symmetrize_methods,partial,41,40,definition;igraph,run: networkx sna (already an oracle of this measure on other entries); documented: ergm ucinet
 N11d,distance_measures,dm_barycenter,dm_barycenter,partial,41,26,definition;graphtool;networkx,documented: centiserve
@@ -373,17 +359,11 @@ N11d,eigenvectors,eig_adjacency_smallest,eigenvectors_matrix,partial,24,21,defin
 N11d,eigenvectors,eig_laplacian_smallest,eigenvectors_matrix,partial,24,21,definition;networkit,run: networkx sknetwork (already an oracle of this measure on other entries)
 N11d,eigenvectors,eig_laplacian_smallest_lanczos,eigenvectors_matrix,partial,24,21,definition;networkit,run: networkx sknetwork (already an oracle of this measure on other entries)
 N11d,eigenvectors,eig_laplacian_weighted,eigenvectors_matrix,partial,9,8,definition;networkit,run: networkx sknetwork (already an oracle of this measure on other entries)
-N11d,eigenvectors,eig_modularity_largest,eigenvectors_matrix,partial,24,21,answers:largest_eigenpairs_closed_forms;definition;networkx,run: networkit sknetwork (already an oracle of this measure on other entries)
-N11d,eigenvectors,eig_modularity_largest_lanczos,eigenvectors_matrix,partial,24,21,answers:largest_eigenpairs_closed_forms;definition;networkx,run: networkit sknetwork (already an oracle of this measure on other entries)
 N11d,eigenvectors,eig_normalized_embedding,eigenvectors_matrix,partial,23,20,definition;sknetwork,run: networkit networkx (already an oracle of this measure on other entries)
 N11d,eigenvectors,eig_normalized_laplacian,eigenvectors_matrix,uncorroborated,24,0,definition,run: networkit networkx sknetwork (already an oracle of this measure on other entries)
 N11d,eigenvectors,eig_normalized_laplacian_lanczos,eigenvectors_matrix,uncorroborated,24,0,definition,run: networkit networkx sknetwork (already an oracle of this measure on other entries)
-N11d,eigenvectors,eig_signless_largest,eigenvectors_matrix,partial,24,2,answers:largest_eigenpairs_closed_forms;definition,run: networkit networkx sknetwork (already an oracle of this measure on other entries)
 N11d,generators_ext,gen_gale_ryser,gen_realize_bipartite,uncorroborated,1,0,igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,generators_ext,gen_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,generators_ext,gen_triangular_lattice,cat_lattice_triangular,uncorroborated,1,0,networkx,documented: pyigraph
-N11d,groups,compactness,compactness,uncorroborated,41,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: ucinet
-N11d,groups,compactness_weighted,compactness,uncorroborated,12,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery,core_periphery,partial,16,1,answers:partition_optima_small_graphs;definition,run: cpnet stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_correlation,core_periphery_continuous,partial,38,3,answers:kplex_and_coreness_small_graphs;definition,run: cpnet psych stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery_minres,core_periphery_continuous,partial,38,31,answers:core_periphery_minres_small_graphs;definition;psych,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
@@ -400,15 +380,13 @@ N11d,groups,factions_correlation_k2,cat_factions,partial,15,1,answers:partition_
 N11d,groups,factions_errors_k2,factions_errors,partial,15,2,answers:partition_optima_small_graphs;definition,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,factions_errors_k3,factions_errors,partial,12,2,answers:partition_optima_small_graphs;definition,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,fast_greedy_membership,fast_greedy,partial,12,11,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
-N11d,groups,girvan_newman_membership,girvan_newman,partial,19,18,definition;igraph;networkx,documented: jgrapht ucinet
+N11d,groups,girvan_newman,girvan_newman,partial,23,22,definition;igraph;networkx,documented: jgrapht ucinet
+N11d,groups,girvan_newman_membership,girvan_newman,partial,23,18,definition;igraph;networkx,documented: jgrapht ucinet
 N11d,groups,k_plexes_2,k_plexes,partial,37,13,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
 N11d,groups,k_plexes_3_min5,k_plexes,partial,34,13,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
-N11d,groups,lambda_sets,lambda_sets,uncorroborated,41,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,leading_eigen,leading_eigen,partial,24,23,answers:leading_eigen_free_node;definition;igraph,documented: ucinet
 N11d,groups,leading_eigen_weighted,leading_eigen,partial,9,6,definition;igraph,documented: ucinet
-N11d,groups,n_clans_2,n_clans,uncorroborated,41,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries); documented: ucinet
-N11d,groups,n_cliques_2,n_cliques,uncorroborated,41,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries); documented: ucinet
-N11d,groups,n_cliques_3_min4,n_cliques,uncorroborated,41,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries); documented: ucinet
+N11d,groups,n_clans_2,n_clans,partial,41,14,answers:cohesive_subsets_small_graphs;definition,run: networkx pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,implicit,implicit_complete_bipartite_dir,implicit_family,uncorroborated,1,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries)
 N11d,implicit,implicit_de_bruijn,implicit_family,uncorroborated,1,0,definition,run: networkx pyigraph (already an oracle of this measure on other entries)
 N11d,implicit,implicit_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -427,9 +405,8 @@ N11d,inference,network_autocorrelation_moran_in,network_autocorrelation,partial,
 N11d,inference,network_error_model,network_autocorrelation,partial,38,30,definition;sna,documented: ucinet
 N11d,inference,network_lag_model,network_autocorrelation,partial,38,34,definition;sna,documented: ucinet
 N11d,io_formats,io_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,io_formats,io_snap,io_snap,uncorroborated,1,0,networkit,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,layout,layout_stress_value,layout_stress_value,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries)
-N11d,layout,layout_stress_value_weighted,layout_stress_value,uncorroborated,12,0,definition,run: networkx (already an oracle of this measure on other entries)
+N11d,layout,layout_stress_value,layout_stress_value,partial,41,10,answers:layout_stress_small_graphs;definition,run: networkx (already an oracle of this measure on other entries)
+N11d,layout,layout_stress_value_weighted,layout_stress_value,partial,12,1,answers:layout_stress_small_graphs;definition,run: networkx (already an oracle of this measure on other entries)
 N11d,layout,layout_stress_vs_kamada_kawai,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai_weighted,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,linkpred,lp_jaccard_all,link_prediction,partial,41,38,definition;networkx,documented: graphtool igraph jgrapht networkit pyigraph sknetwork
@@ -448,17 +425,13 @@ N11d,resilience,flow_betweenness_max,flow_betweenness,uncorroborated,41,0,defini
 N11d,resilience,flow_betweenness_normalized,flow_betweenness,partial,41,35,definition;sna,run: pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,resilience,group_betweenness,group:betweenness,partial,41,38,answers:no_edge_forced;definition;networkx,documented: rustworkx
 N11d,resilience,group_betweenness_raw,group:betweenness,partial,41,39,answers:no_edge_forced;definition;networkx,documented: rustworkx
-N11d,resilience,group_betweenness_weighted,group:betweenness,partial,12,9,definition;networkx,documented: rustworkx
-N11d,resilience,kpp_distance_fragmentation_optimum_k2,kpp_optimum:distance_fragmentation,uncorroborated,41,0,definition,run: keyplayer pyigraph (already an oracle of this measure on other entries)
-N11d,resilience,kpp_distance_fragmentation_single,kpp_single:distance_fragmentation,partial,41,22,definition;keyplayer,run: pyigraph (already an oracle of this measure on other entries)
-N11d,resilience,kpp_distance_fragmentation_single_weighted,kpp_single:distance_fragmentation,partial,12,8,definition;keyplayer,run: pyigraph (already an oracle of this measure on other entries)
-N11d,resilience,kpp_distance_reach_optimum_k2,kpp_optimum:distance_reach,uncorroborated,41,0,definition,run: keyplayer pyigraph (already an oracle of this measure on other entries)
+N11d,resilience,group_betweenness_weighted,group:betweenness,partial,13,9,definition;networkx,documented: rustworkx
+N11d,resilience,kpp_distance_fragmentation_optimum_k2,kpp_optimum:distance_fragmentation,partial,41,13,answers:key_players_small_graphs;definition,run: keyplayer pyigraph (already an oracle of this measure on other entries)
+N11d,resilience,kpp_distance_reach_optimum_k2,kpp_optimum:distance_reach,partial,41,13,answers:key_players_small_graphs;definition,run: keyplayer pyigraph (already an oracle of this measure on other entries)
 N11d,resilience,kpp_distance_reach_single,kpp_single:distance_reach,partial,41,39,definition;keyplayer,run: pyigraph (already an oracle of this measure on other entries)
 N11d,resilience,kpp_distance_reach_single_in,kpp_single:distance_reach,partial,17,16,definition;keyplayer,run: pyigraph (already an oracle of this measure on other entries)
-N11d,resilience,kpp_fragmentation_optimum_k2,kpp_optimum:fragmentation,uncorroborated,25,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
-N11d,resilience,kpp_fragmentation_single,kpp_single:fragmentation,uncorroborated,41,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
-N11d,resilience,kpp_fragmentation_single_all,kpp_single:fragmentation,uncorroborated,17,0,definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
-N11d,resilience,kpp_m_reach_optimum_k3,kpp_optimum:m_reach,uncorroborated,41,0,definition,run: keyplayer pyigraph (already an oracle of this measure on other entries)
+N11d,resilience,kpp_fragmentation_optimum_k2,kpp_optimum:fragmentation,partial,41,13,answers:key_players_small_graphs;definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
+N11d,resilience,kpp_m_reach_optimum_k3,kpp_optimum:m_reach,partial,41,13,answers:key_players_small_graphs;definition,run: keyplayer pyigraph (already an oracle of this measure on other entries)
 N11d,rewiring,reference_lattice,swap_contract,uncorroborated,24,0,definition;networkx,documented: bct graphtool igraph networkit pyigraph sna
 N11d,rewiring,reference_random,swap_contract,uncorroborated,24,0,definition;networkx,documented: bct graphtool igraph networkit pyigraph sna
 N11d,rewiring,rich_club_normalized,rich_club,partial,11,8,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct
@@ -471,22 +444,19 @@ N11d,roles,automorphic_equivalence,automorphic_equivalence,partial,41,36,definit
 N11d,roles,block_density,block_density,partial,41,40,blockmodeling;definition;sna,documented: ucinet
 N11d,roles,block_density_loops,block_density,partial,41,40,blockmodeling;definition,run: sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,roles,block_density_mod2,block_density,partial,41,40,blockmodeling;definition;sna,documented: ucinet
-N11d,roles,block_fit,block_fit,uncorroborated,41,0,definition,run: sna (already an oracle of this measure on other entries)
-N11d,roles,bridging_centrality,bridging_centrality,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries); documented: ucinet
-N11d,roles,bridging_coefficient,bridging_coefficient,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries); documented: ucinet
-N11d,roles,centralization_eigenvector,centralization_eigenvector,uncorroborated,40,0,igraph,run: graphtool (already an oracle of this measure on other entries); documented: ucinet
+N11d,roles,bridging_centrality,bridging_centrality,partial,41,13,answers:roles_small_graphs;definition,run: networkx (already an oracle of this measure on other entries); documented: ucinet
+N11d,roles,bridging_coefficient,bridging_coefficient,partial,41,13,answers:roles_small_graphs;definition,run: networkx (already an oracle of this measure on other entries); documented: ucinet
 N11d,roles,classical_mds_stress,classical_mds,partial,31,1,answers:classical_scaling_cycle;definition,run: pyigraph stats (already an oracle of this measure on other entries); documented: ucinet
+N11d,roles,edge_betweenness_weighted,edge_betweenness,partial,13,12,definition;graphtool;igraph;networkx,run: networkit rustworkx (already an oracle of this measure on other entries); documented: bct jgrapht ucinet
 N11d,roles,group_geometry_lonlat,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,roles,group_geometry_planar,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,roles,hierarchy,hierarchy,uncorroborated,41,0,definition,run: networkx (already an oracle of this measure on other entries); documented: igraph sna ucinet
-N11d,roles,hierarchy_weighted,hierarchy,uncorroborated,13,0,definition,run: networkx (already an oracle of this measure on other entries); documented: igraph sna ucinet
-N11d,roles,information_centrality,information_centrality,partial,41,35,answers:no_ties_trivial;definition;netrankr;networkx;sna,documented: ucinet
+N11d,roles,hierarchy_weighted,hierarchy,partial,13,12,answers:roles_small_graphs;definition;networkx,documented: igraph sna ucinet
+N11d,roles,information_centrality,information_centrality,partial,41,33,definition;netrankr;networkx;sna,documented: ucinet
 N11d,roles,information_centrality_weighted,information_centrality,partial,13,12,definition;networkx;sna,run: netrankr (already an oracle of this measure on other entries); documented: ucinet
-N11d,roles,reach_2_normalized,reach,uncorroborated,41,0,definition,run: igraph networkx (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,reach_weighted,reach,partial,14,13,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,reach_weighted_strength,reach,partial,14,13,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,regular_equivalence_weighted,regular_equivalence,partial,15,1,answers:regular_equivalence_uniform_weights;definition,run: sna (already an oracle of this measure on other entries); documented: blockmodeling ucinet
-N11d,signed,balanced_triads,cat_balance,partial,41,32,answers:one_node_forced;definition;ergm,documented: rsiena
+N11d,signed,balanced_triads,cat_balance,partial,41,40,answers:one_node_forced;definition;ergm,documented: rsiena
 N11d,signed,pn_centrality,pn_centrality,partial,40,26,definition;signnet,documented: ucinet
 N11d,signed,pn_centrality_coupled,pn_centrality,uncorroborated,17,0,signnet,documented: ucinet
 N11d,signed,pn_centrality_signed,pn_centrality,partial,40,26,definition;signnet,documented: ucinet
@@ -508,16 +478,9 @@ N11d,similarity,wl_subgraph_node_labels,wl_subgraph,uncorroborated,41,0,networkx
 N11d,spatial,spatial_edge_lengths_ll2_chord,edge_lengths,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,spatial,spatial_edge_lengths_ll3_chord,edge_lengths,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,spatial,spatial_edge_lengths_ll3_surface,edge_lengths,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_c1,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_c2_p1,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_c2_p1_5,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_c3_manhattan,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_c4_p3,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_c5_chebyshev,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,spatial,spatial_group_geometry_ll2_chord,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,spatial,spatial_group_geometry_ll3_chord,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,spatial,spatial_group_geometry_ll3_surface,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
-N11d,spatial,spatial_group_geometry_pl3,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,spatial,spatial_knn_c1,proximity,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries); documented: ucinet
 N11d,spatial,spatial_knn_c2_p1,proximity,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries); documented: ucinet
 N11d,spatial,spatial_knn_c2_p1_5,proximity,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries); documented: ucinet
@@ -539,7 +502,7 @@ N11d,spectral,ei_index_group,ei_index,partial,41,2,answers:no_edge_forced;defini
 N11d,spectral,ei_index_group_homophily,ei_index,partial,41,2,answers:no_edge_forced;definition;homophily,run: egor graphtool (already an oracle of this measure on other entries); documented: netseg ucinet
 N11d,spectral,ei_index_group_out,ei_index,partial,17,1,answers:no_edge_forced;definition,run: egor graphtool homophily (already an oracle of this measure on other entries); documented: netseg ucinet
 N11d,spectral,ei_index_node_homophily,ei_index,partial,41,2,answers:no_edge_forced;definition;homophily,run: egor graphtool (already an oracle of this measure on other entries); documented: netseg ucinet
-N11d,spectral,group_shares,group_shares,uncorroborated,41,0,definition,run: homophily (already an oracle of this measure on other entries)
+N11d,spectral,group_shares,group_shares,partial,41,13,answers:group_shares_small_graphs;definition,run: homophily (already an oracle of this measure on other entries)
 N11d,spectral,hits_authorities,hits,partial,30,28,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,spectral,hits_authorities_networkx,hits,partial,30,28,definition;networkx;rustworkx;sknetwork,run: gephi graphblas igraph pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,spectral,hits_hubs,hits,partial,30,28,definition;gephi;igraph,run: graphblas networkx rustworkx sknetwork (already an oracle of this measure on other entries); documented: graphtool ucinet
@@ -562,11 +525,7 @@ N11d,subgroups,louvain_modularity,louvain_modularity,partial,7,6,definition;netw
 N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,11,10,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
 N11d,topography,centralization_closeness,centralization:closeness,partial,41,37,answers:closeness_centralization_unreachable;answers:no_ties_trivial;definition;igraph;published,run: graphtool sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,topography,centralization_closeness_sna,centralization:closeness,partial,41,34,definition;sna,run: graphtool igraph published (already an oracle of this measure on other entries); documented: ucinet
-N11d,topography,closeness_ucinet,closeness,partial,41,1,answers:no_ties_trivial;definition,run: boost gephi graphtool igraph jgrapht netrankr networkit networkx published pyigraph rustworkx sknetwork sna (already an oracle of this measure on other entries); documented: centiserve tnet ucinet
-N11d,topography,closeness_ucinet_in,closeness,uncorroborated,17,0,definition,run: boost gephi graphtool igraph jgrapht netrankr networkit networkx published pyigraph rustworkx sknetwork sna (already an oracle of this measure on other entries); documented: centiserve tnet ucinet
 N11d,topography,eigenvector_sna,eigenvector,partial,35,34,definition;sna,run: gephi graphblas graphtool igraph networkit networkx pyigraph rustworkx (already an oracle of this measure on other entries); documented: bct jgrapht ucinet
-N11d,topography,fragmentation,fragmentation,uncorroborated,41,0,definition,run: igraph (already an oracle of this measure on other entries); documented: ucinet
-N11d,topography,fragmentation_strong,fragmentation,uncorroborated,17,0,definition,run: igraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,twomode,project_first_correlation,project,uncorroborated,5,0,definition,run: igraph networkx tnet (already an oracle of this measure on other entries); documented: ergm pyigraph ucinet
 N11d,twomode,project_first_cosine,project,uncorroborated,5,0,definition,run: igraph networkx tnet (already an oracle of this measure on other entries); documented: ergm pyigraph ucinet
 N11d,twomode,project_first_covariance,project,uncorroborated,5,0,definition,run: igraph networkx tnet (already an oracle of this measure on other entries); documented: ergm pyigraph ucinet

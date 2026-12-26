@@ -63,7 +63,7 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_trophic-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. trophic\_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 61 comparisons with the reference value 61 agree and 0 differ. The networks compared do not meet the defect. Findings: [F221](../../findings.html#f221).
+- <a id="why-cx_trophic-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. trophic\_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 21 comparisons with the reference value 21 agree and 0 differ. The networks compared do not meet the defect. Findings: [F221](../../findings.html#f221).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

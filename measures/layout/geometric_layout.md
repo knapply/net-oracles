@@ -10,7 +10,7 @@ nav_exclude: true
 
 # Grid, random, circle and sphere layouts {#concept-top}
 
-**Not established: the comparison checks nothing.** [Random layout](#layout_random): see the first lines there.
+**Not established: no one value answers it.** [Random layout](#layout_random): see the first lines there.
 
 Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `geometric_layout`. 4 measures.
 
@@ -68,7 +68,7 @@ Measure id: `layout_grid`. Original family: Layout.
 
 ## Random layout {#layout_random}
 
-**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`layout_random_distribution`, `layout_random_properties`).
+**Not established: no one value answers it.** No single value answers this: every right answer has the same properties, and only these are checked (`layout_random_distribution`, `layout_random_properties`).
 
 Measure id: `layout_random`. Original family: Layout.
 
@@ -88,10 +88,10 @@ Measure id: `layout_random`. Original family: Layout.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-layout_random-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-layout_random-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 - <a id="why-layout_random-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
-- <a id="why-layout_random-rustworkx"></a>**[rustworkx](../../tools/rustworkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> rustworkx 0.18.1 was run, but no comparison settles whether its value is right. It agrees on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.
-- <a id="why-layout_random-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. It agrees on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-layout_random-rustworkx"></a>**[rustworkx](../../tools/rustworkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> rustworkx 0.18.1 was run, but no comparison settles whether its value is right. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-layout_random-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [siek2002boost](../../references.html#siek2002boost), [tool_rustworkx](../../references.html#tool_rustworkx)
 

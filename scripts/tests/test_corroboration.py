@@ -608,9 +608,9 @@ class NamedReasons(unittest.TestCase):
         probs = self.problems(order.format("nowhere") + rest, 0)
         self.assertTrue(any("values_in 'nowhere' is not a manifest entry" in p for p in probs), probs)
         probs = self.problems(reasons_text("m_lone", kind="tool_order") + rest, 0)
-        self.assertTrue(any("values_in goes with kind tool_order" in p for p in probs), probs)
+        self.assertTrue(any("values_in goes with the kinds" in p for p in probs), probs)
         probs = self.problems(order.format("m_two").replace("tool_order", "contract") + rest, 0)
-        self.assertTrue(any("values_in goes with kind tool_order" in p for p in probs), probs)
+        self.assertTrue(any("values_in goes with the kinds" in p for p in probs), probs)
 
     def test_proprietary_needs_a_citation_a_definition_and_a_family(self):
         prop = ('[[entry]]\nentry = "{}"\nkind = "proprietary"\ndocumented_in = "{}"\nreason = "'
@@ -684,6 +684,71 @@ class WorkflowPlants(unittest.TestCase):
             self.assertEqual([p.split(":")[0] for p in new], ["unexplained_entries rose to 2, above the pin 1"], stands)
 
 
+class Limits(unittest.TestCase):
+    """The status limit-established: two independent sources, one limit, and never an established value."""
+    ENTRIES = "\n".join(f"""{e}:
+  params: {{fn: x}}
+  applies_to: any
+  compare: {mode}
+  tolerance: {{rel: 1.0e-9, abs: 1000}}
+  oracles:
+    {a}: {{call: d}}
+    {b}: {{call: n}}""" for e, mode, a, b in (("m_both", "le", "definition", "networkx"), ("m_far", "le", "definition", "networkx"),
+                                               ("m_steps", "ge", "definition", "networkx"), ("m_kin", "ge", "igraph", "pyigraph"))) + "\n"
+    VALUES = {"m_both": (7, 7), "m_far": (7, 8), "m_steps": (7, 7), "m_kin": (7, 7)}
+
+    def setUp(self):
+        self.h = Harness()
+        with open(self.h.harness / "manifest" / "area.yaml", "a") as f:
+            f.write(self.ENTRIES)
+        for e, (x, y) in self.VALUES.items():
+            for o, v in zip(("igraph", "pyigraph") if e == "m_kin" else ("definition", "networkx"), (x, y)):
+                (self.h.harness / "golden" / o / "g" / f"{e}.csv").write_text(f"value\n{v}\n")
+        real = co.load_lineage()
+        lin = dict(real, delivers={**real["delivers"], ("networkx", "m_steps"): ("steps", "the script copies it")})
+        with unittest.mock.patch.object(co, "load_lineage", lambda *a, **k: lin):
+            self.res = self.h.build()
+
+    def tearDown(self):
+        self.h.close()
+
+    def test_only_two_independent_equal_limits_give_the_status(self):
+        got = {e: self.res["entries"][e]["status"] for e in self.VALUES}
+        # off by a unit, although the entry's own tolerance would let 1000 pass; a side our script computes; one library twice
+        self.assertEqual(got, {"m_both": co.LIMIT, "m_far": "no-reference", "m_steps": "no-reference", "m_kin": "no-reference"})
+        self.assertEqual([(p["entry"], p["plant"], p["ok"]) for p in self.res["limit_plants"]],
+                         [("m_both", "copied", True), ("m_both", "off by a unit", True)])
+
+    def test_a_window_too_wide_fails_its_plant(self):
+        with unittest.mock.patch.object(co, "LIMIT_REL", 0.5):
+            self.assertEqual([p["ok"] for p in co.limit_plants("m", [{"a": [[7]], "b": [[7]]}])], [True, False])
+
+    def test_one_network_that_differs_is_enough(self):
+        same = {"a": [[3.0]], "b": [[3.0]]}
+        self.assertTrue(co.established_limit([same, {"a": [[4.0]]}]))
+        self.assertFalse(co.established_limit([same, {"a": [[4.0]], "b": [[5.0]]}]))
+        self.assertFalse(co.established_limit([{"a": [[4.0], [4.0]]}]))
+        self.assertFalse(co.established_limit([]))
+
+    def test_it_is_counted_apart(self):
+        """Neither a corroborated entry nor an established measure, and its reason has a kind of its own."""
+        ent = {"lim": {"status": co.LIMIT, "rows": 0, "corroborated_rows": 0}}
+        got = co.measure_states(ent, {"lim": {"kind": "limit"}}, {"restated": []}, {("lim", "t"): "M"}, {})
+        self.assertEqual([(x["state"], x["established_entries"]) for x in got], [("limit_established", 0)])
+        pin = self.h.dir / "pin.toml"
+        reasons = self.h.dir / "reasons.toml"
+        lone = reasons_text("m_lone", "m_split", "m_one_lineage", "m_none")
+        rest = reasons_text("m_far", "m_steps", "m_kin", kind="bound")
+        for kind, limit, say in (("limit", 1, None), ("bound", 1, "m_both is limit-established: remove its reason"), ("limit", 0, "limit_entries rose to 1")):
+            pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 4\nuncorroborated_rows = 3\nconstant_entries = 0\n"
+                           f"unexplained_entries = 0\nlimit_entries = {limit}\n")
+            reasons.write_text(lone + rest + reasons_text("m_both", kind=kind))
+            probs = co.outputs(self.res, pin, reasons)[3]
+            with self.subTest(kind=kind, limit=limit):
+                self.assertEqual(bool(probs), say is not None, probs)
+                self.assertTrue(say is None or any(say in p for p in probs), probs)
+
+
 class Standing(unittest.TestCase):
     """What a measure's page says first: measures.json, and a reading nobody has confirmed."""
 
@@ -718,6 +783,24 @@ class Standing(unittest.TestCase):
         got = co.open_entries(ent, {"run": {"kind": "seeded", "reason": "r"}}, {"restated": []}, {("run", "t"): "M"}, constants)
         self.assertEqual([(o["entry"], o["state"], o["measures"], o["detail"]) for o in got],
                          [("flat", "nothing_checked", [], "why it is flat"), ("run", "one_source", ["M"], "r")])
+
+    def test_an_entry_that_no_value_answers_says_what_is_checked_instead(self):
+        ent = {"limit": {"status": "no-reference"}, "draw": {"status": "no-reference"}, "level": {"status": "no-reference"},
+               "flat": {"status": "constant"}, "bare": {"status": "constant"}, "exact": {"status": "partial", "rows": 9, "corroborated_rows": 2}}
+        reasons = {"limit": {"kind": "covered", "reason": "r.", "values_in": "exact"}, "draw": {"kind": "seeded", "reason": "r.", "checked_in": ["exact"]},
+                   "level": {"kind": "chosen_level", "reason": "r.", "checked_in": ["exact"]},
+                   "flat": {"kind": "no_one_value", "reason": "r.", "checked_in": ["exact"]}}
+        got = {o["entry"]: (o["state"], o["detail"]) for o in co.open_entries(ent, reasons, {"restated": []}, {}, {"flat": ("c", "x"), "bare": ("c", "x")})}
+        instead = ("no_one_value", "r. Checked instead by: exact.")
+        self.assertEqual(got, {"limit": ("covered_elsewhere", "r. Established by: exact (two sources agree on 2 of its 9 networks)."),
+                               "draw": instead, "level": instead, "flat": instead, "bare": ("nothing_checked", "x")})
+        # and the entries named are looked up
+        for r, say in (({"kind": "covered", "values_in": "bare", "reason": "r"}, "values_in bare is constant"),
+                       ({"kind": "no_one_value", "checked_in": ["gone"], "reason": "r"}, "checked_in gone")):
+            with self.subTest(r):
+                manifest = {"flat": {"compare": "le", "oracles": {"definition": {}}}}
+                full = {e: dict(d, rows=d.get("rows", 0)) for e, d in ent.items()}
+                self.assertTrue(any(say in p for p in co.reason_problems(full, manifest, {"flat": r})))
 
     def test_every_kind_has_its_words(self):
         self.assertEqual(set(co.REASON_KINDS) - {"restated", "contract", "proprietary"}, set(co.PLAIN))

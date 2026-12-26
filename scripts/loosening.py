@@ -7,7 +7,7 @@ merge base with main; on main, the commit before) and lists whatever lets more p
     python3 scripts/loosening.py write [--base REF]    # bring the ledger up to date
     python3 scripts/loosening.py keys                  # each key: which way is looser, and what its absence means
 
-The ledger is harness/loosened.toml. Its `items` are generated here (what: from -> to). `from` says how the
+The ledger is ledgers/loosened.toml. Its `items` are generated here (what: from -> to). `from` says how the
 reason of a group came about, and `check` holds each kind to what it says:
 
 - "item": `why` was written for these items. It has at least MIN_WORDS words and is not a commit's message;
@@ -79,7 +79,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judging  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-LEDGER = "harness/loosened.toml"
+LEDGER = "ledgers/loosened.toml"
+FIRST_AT = "harness/loosened.toml"        # where it stood before 27 December 2026: a base may hold it there
 MIN_WORDS = 12
 MIN_BESIDE = 5          # words of a reason beside its rule, where the rule says the rest: "one-mode network (no node types)"
 SENTENCES = 80          # words of a commit message taken as the draft of a reason
@@ -90,7 +91,7 @@ LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 LISTS = {
     "harness/constant_references.tsv": 1, "harness/declared_unchecked.tsv": 3, "harness/golden_missing.tsv": 3,
     "harness/golden_orphans.tsv": 1, "harness/inband_markers.tsv": 3, "harness/one_sided_open.tsv": 2,
-    "harness/tolerance_unbounded.tsv": 2, "harness/version_stale.tsv": 1, "harness/provenance/unmade.tsv": 1,
+    "harness/one_source.tsv": 2, "harness/tolerance_unbounded.tsv": 2, "harness/version_stale.tsv": 1, "harness/provenance/unmade.tsv": 1,
     "harness/platforms/reasons.tsv": 3, "harness/platforms/differences.tsv": 5,
     "harness/sizes/bare_declines.tsv": 3, "harness/sizes/carried.tsv": 3,
     "agreement/corroboration_raise.tsv": 3, "agreement/corroboration_lost.tsv": 3,
@@ -102,7 +103,7 @@ LISTS = {
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
-    "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
+    "ledgers/unsaid.tsv": 3, "harness/left_out.tsv": 5,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
     "fuzz/same_values.tsv": 3,
 }
@@ -110,7 +111,7 @@ LISTS = {
 DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
 # lists of names inside a .toml file: {file: {where: whether a name more (grows) or less (shrinks) lets more pass}}
 SETS = {"harness/labels.toml": {"names": "shrinks", "beside": "shrinks", "numbers": "grows"},
-        "runner/catalog/relabel.toml": {"node.fns": "shrinks", "graph.fns": "shrinks", "object.edge_group_checks": "shrinks",
+        "runner/catalog/relabel.toml": {"object.edge_group_checks": "shrinks",
                                         "object.excluded_checks": "grows", "rules.excluded_params": "grows",
                                         "rules.excluded_tags": "grows"}}
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
@@ -202,7 +203,7 @@ PROSE = tuple(k for (at, k), v in KEYS.items() if at == "oracle" and v.looser ==
 JUDGED = ("more", "fewer", "the same")          # what a change of judging code lets pass, compared with before
 CODE_IS = ": does "                             # in the name of a fact about judging code
 # places whose files say what passes: each has a reader or a line here
-WATCHED = ("agreement/", "answers/", "fuzz/", "harness/", "runner/")
+WATCHED = ("agreement/", "answers/", "fuzz/", "harness/", "ledgers/", "runner/")
 UNREAD = {
     LEDGER: "the ledger itself: a line of the base that is gone or changed fails", judging.RECORD: "read as the base's side of `judged`",
     "*.md": "prose", "answers/TEMPLATE.toml": "a form to copy",
@@ -414,6 +415,11 @@ def sets(path: str, text: str) -> dict[str, Fact]:
         got = {i for v in x.values() for i in v} if isinstance(x, dict) and rule == "shrinks" else set(x)
         out[f"{path}: {where}"] = Fact(rule, got, path)
     return out
+
+
+def asked(path: str, text: str) -> dict[str, Fact]:
+    """The measures asked again on a renamed network: one less lets more pass, and so does another kind."""
+    return {path: Fact("shrinks", {" / ".join(r) for r in rows(text)[1:]})}
 
 
 def delivers(path: str, text: str) -> dict[str, Fact]:
@@ -643,6 +649,8 @@ def reader(path: str):
         return ranges
     if path == "agreement/delivers.tsv":
         return delivers
+    if path == "runner/catalog/renaming.tsv":
+        return asked
     if path == "harness/hits_uniqueness.tsv":
         return uniqueness
     if path == "runner/catalog/graphs.toml":
@@ -689,13 +697,15 @@ def judged(held: dict[tuple[str, str], str]) -> dict[str, Fact]:
 def first_record(root: Path, base: str) -> str:
     """The record of the base; where the base is older than the rule, the first one that a commit since then holds, and
     nothing where there is none yet."""
-    at = base
-    if not git("ls-tree", "--name-only", base, "--", judging.RECORD, root=root):
-        added = git("log", "--topo-order", "--diff-filter=A", "--format=%H", f"{base}..HEAD", "--", judging.RECORD, root=root).decode().split()
+    places, at = (judging.RECORD, judging.FIRST_AT), base
+    held = git("ls-tree", "--name-only", base, "--", *places, root=root).decode().split()
+    if not held:            # the first in either place: a move is no new start
+        added = git("log", "--topo-order", "--diff-filter=A", "--no-renames", "--format=%H", f"{base}..HEAD", "--", *places, root=root).decode().split()
         if not added:
             return ""
         at = added[-1]
-    return git("show", f"{at}:{judging.RECORD}", root=root).decode()
+        held = git("ls-tree", "--name-only", at, "--", *places, root=root).decode().split()
+    return git("show", f"{at}:{held[0]}", root=root).decode()
 
 
 # ------------------------------------------------------------------ the comparison
@@ -1189,7 +1199,8 @@ def main(argv=None) -> int:
         return 0
     path = ROOT / LEDGER
     now = groups(path.read_text()) if path.exists() else []
-    before = groups(read_base(ROOT, base, [LEDGER]).get(LEDGER, ""))
+    was = read_base(ROOT, base, [LEDGER, FIRST_AT])
+    before = groups(was.get(LEDGER) or was.get(FIRST_AT, ""))
     said = messages(ROOT, base)
     held = judging.judged(judging.tree_files(ROOT))
     if a.cmd == "write":

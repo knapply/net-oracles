@@ -7,7 +7,7 @@
 "The paper does not treat loops", "which the documentation does not state", "no published form exists": such a
 sentence can be known only by whoever read the whole source, and nothing in a tool's output contradicts it when it is
 wrong. This catalogue may say what is its own ("a loop is one pair, a convention of this catalogue") without any
-source; for the silence of another it needs a line of harness/unsaid.tsv:
+source; for the silence of another it needs a line of ledgers/unsaid.tsv:
 
     where     what holds the sentence (`check` prints it); `*`: every place that says it
     says      a piece of the sentence
@@ -28,7 +28,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LEDGER = "harness/unsaid.tsv"
+LEDGER = "ledgers/unsaid.tsv"
 HEADER = ("where", "says", "source", "read", "how")
 SAY = r"(?:say|state|treat|discuss|cover|mention|name|specify|give|document|define|describe|fix|exclude|restrict|promise|speak|tell|decide|settle)"
 SILENT = re.compile(

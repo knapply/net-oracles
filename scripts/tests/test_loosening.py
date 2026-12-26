@@ -82,7 +82,8 @@ PLANTS = [
 ]
 DELIVERS = "entry\toracle\tdelivers\tgives\ne\ta\tsteps\tthe distances\nf\ta\tvalue\t-\n"
 TIED = "fixture\tloops\tclass\nkite\tonce\tunique\nstar8\tonce\tunresolved\n"
-RELABEL = '[node]\nfns = ["degree", "harmonic"]\n[object]\nedge_group_checks = ["b"]\nexcluded_checks = ["m"]\n[rules]\nexcluded_tags = ["t"]\n'
+RELABEL = '[object]\nedge_group_checks = ["b"]\nexcluded_checks = ["m"]\n[rules]\nexcluded_tags = ["t"]\n'
+ASKED = "entry\tkind\ndegree\tnode\nharmonic\tnode\n"
 CASE = '{"entry": "e", "tool": "a", "also": ["f", "g"], "settled": "x"}'
 KNOWN = '[[known]]\nentry = "e"\ngraph = "k"\nvalue = 6\ntol = 0\n'
 SHARE = 'z = 5\n[[total]]\nentries = ["e", "f"]\n'
@@ -100,7 +101,9 @@ PLANTS += [
     ("harness/inseparable.toml", '[[open]]\nentries = ["e", "f"]\nreason = "r"\n', '"f"]', '"f", "g"]'),
     ("harness/labels.toml", '[names]\nnodes = ["e", "f"]\n[numbers]\ng = "edits"\n', ', "f"', ""),
     ("harness/labels.toml", '[names]\nnodes = ["e", "f"]\n[numbers]\ng = "edits"\n', "[numbers]\n", '[numbers]\nf = "sizes"\n'),
-    ("runner/catalog/relabel.toml", RELABEL, ', "harmonic"', ""),
+    ("runner/catalog/renaming.tsv", ASKED, "harmonic\tnode\n", ""),
+    ("runner/catalog/renaming.tsv", ASKED, "harmonic\tnode", "harmonic\tgraph"),
+    ("harness/one_source.tsv", "entry\tfixture\tsources\ne\tg\tdefinition\n", "e\tg\tdefinition\n", "e\tg\tdefinition\nf\tg\tdefinition\n"),
     ("runner/catalog/relabel.toml", RELABEL, '["b"]', "[]"),
     ("runner/catalog/relabel.toml", RELABEL, '["m"]', '["m", "n"]'),
     ("runner/catalog/relabel.toml", RELABEL, '["t"]', '["t", "u"]'),
@@ -133,6 +136,8 @@ TIGHTER = [
     ("agreement/delivers.tsv", DELIVERS, "f\ta\tvalue\t-\n", "f\ta\tvalue\t-\ng\ta\tvalue\t-\n"),              # a side that is new
     ("harness/hits_uniqueness.tsv", TIED, "unresolved", "unique"),
     ("runner/catalog/relabel.toml", RELABEL, '["m"]', "[]"),
+    ("runner/catalog/renaming.tsv", ASKED, "degree\tnode\n", "degree\tnode\ndensity\tgraph\n"),
+    ("harness/one_source.tsv", "entry\tfixture\tsources\ne\tg\tdefinition\n", "e\tg\tdefinition\n", ""),
     ("runner/catalog/graphs.toml", '[k]\nn = 4\n', "n = 4\n", "n = 4\n[m]\nn = 5\n"),
     ("runner/catalog/known.toml", KNOWN.replace("6", "[-1]"), "[-1]", '"NA"'),
     ("fuzz/cases/c/case.json", CASE, '"settled": "x"', '"settled": "y"'),
@@ -475,6 +480,24 @@ class Code(unittest.TestCase):
         self.assertEqual(L.of_code(self.root, old), {})
         self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
         self.assertEqual(len(L.of_code(self.root, old)), 1)
+
+    def test_a_record_that_moves_is_no_new_start(self):
+        self.git("rm", "-q", J.RECORD)
+        self.commit({J.FIRST_AT: J.text_of(J.judged(J.tree_files(self.root)))}, record=False)
+        first = self.git("rev-parse", "HEAD").strip()
+        self.git("rm", "-q", J.FIRST_AT)
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
+        self.assertEqual(len(L.of_code(self.root, first)), 1)
+        # and a base older than the record: the first record is the one before the move
+        self.git("checkout", "-q", "--orphan", "other")
+        self.git("rm", "-q", "--cached", J.RECORD)
+        (self.root / J.RECORD).unlink()
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"]}, record=False)
+        bare = self.git("rev-parse", "HEAD").strip()
+        self.commit({J.FIRST_AT: J.text_of(J.judged(J.tree_files(self.root)))}, record=False)
+        self.git("rm", "-q", J.FIRST_AT)
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
+        self.assertEqual(len(L.of_code(self.root, bare)), 1)
 
 
 class Whole(unittest.TestCase):

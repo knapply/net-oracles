@@ -50,17 +50,13 @@ Measure id: `temporal_reachability_ratio`. Original family: Temporal and events.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-temporal_reachability_ratio-tsna">details</a></td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
 <ul>
 <li>tsna / networkDynamic: <code>temporal_reachability_ratio</code></li>
 </ul>
 </details>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-temporal_reachability_ratio-tsna"></a>**[tsna / networkDynamic](../../tools/tsna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **References:** [holme2005network](../../references.html#holme2005network)
 

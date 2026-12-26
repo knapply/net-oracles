@@ -22,15 +22,15 @@
    "elsewhere": 3594
   },
   "sides": {
-   "value": 105004,
-   "bound": 1143,
-   "tested": 4626,
+   "value": 104999,
+   "bound": 1159,
+   "tested": 4630,
    "untested": 727,
-   "missing": 0,
+   "missing": 22,
    "not_computed": 2608,
    "outside": 299,
-   "undefined": 6732,
-   "elsewhere": 8752
+   "undefined": 6733,
+   "elsewhere": 8803
   }
  },
  "readings": {

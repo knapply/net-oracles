@@ -61,7 +61,7 @@ Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-min_basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 20 comparisons with the reference value 19 agree and 1 differs, on multi\_loops\_und.
+- <a id="why-min_basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 23 comparisons with the reference value 20 agree and 3 differ, on cut\_node\_multi, multi\_loops\_und and twomode\_split.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -79,7 +79,7 @@ Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 
 ## Min basis weights {#min_basis_weights}
 
-**One source on some networks:** `cyc_min_basis_weights` on 3 of 23, `cyc_min_basis_weights_weighted` on 2 of 8.
+**One source on some networks:** `cyc_min_basis_weights` on 4 of 24, `cyc_min_basis_weights_weighted` on 2 of 8.
 
 Measure id: `min_basis_weights`. Original family: Graph theory and combinatorics.
 
@@ -99,7 +99,7 @@ Measure id: `min_basis_weights`. Original family: Graph theory and combinatorics
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-min_basis_weights-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Two parallel edges form a cycle, and so do two parallel self-loops. NetworkX's simple graph keeps one edge per pair of nodes and has no such cycle; the reference value counts it. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked (multi\_loops\_und). NetworkX 3.7 was run. Of 23 comparisons with the reference value 22 agree and 1 differs, on multi\_loops\_und.
+- <a id="why-min_basis_weights-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Two parallel edges form a cycle, and so do two parallel self-loops. NetworkX's simple graph keeps one edge per pair of nodes and has no such cycle; the reference value counts it. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked, for cyc\_min\_basis\_weights (multi\_loops\_und). NetworkX 3.7 was run. Of 28 comparisons with the reference value 23 agree and 5 differ, on cut\_node\_multi, multi\_loops\_und and twomode\_split.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

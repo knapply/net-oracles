@@ -168,7 +168,7 @@ class JointError(unittest.TestCase):
             job = f"{group}/r{i + 1}"
             jobs[(job, "one")] = {"job": job, "mode": "one", "environment": {"cpu": cpu}}
             for tool, sec in (("pyigraph", base), ("networkx", base * x)):
-                c = cell(tool, mode="one", job=job, inner=sec, reference=copy.deepcopy(DEPTHS))
+                c = cell(tool, mode="one", job=job, inner=sec, reps=rounds.batch_repeats(sec), reference=copy.deepcopy(DEPTHS))
                 if tool == "networkx" and noise:
                     c["samples"] = [sec * (1 + noise * k) for k in (-1, -.6, -.3, 0, .3, .6, 1)]
                     c["outer"] = c["cpu"] = [s + 1e-5 for s in c["samples"]]
@@ -295,7 +295,9 @@ class TimedAnswers(unittest.TestCase):
             self.assertFalse([f for f in got["plant_honest"]["flags"] if f.startswith(flag)], got["plant_honest"]["flags"])
         self.assertTrue([f for f in got["plant_first_only"]["flags"] if f.startswith("unequal-work (after a timed call")], got["plant_first_only"]["flags"])
         self.assertGreater(got["plant_batch"]["repeats"], 1)
-        self.assertTrue([f for f in got["plant_batch"]["flags"] if f.startswith("batch-short")], got["plant_batch"]["flags"])
+        self.assertTrue([f for f in got["plant_batch"]["flags"] if f.startswith("batch-short")], (got["plant_batch"]["flags"], got["plant_batch"].get("single")))
+        self.assertEqual(got["plant_batch"]["repeats"], V.BATCH_MAX)
+        self.assertFalse([f for f in got["plant_batch"]["flags"] if f.startswith("time-outside-clock")], got["plant_batch"]["flags"])  # its clock is true
 
     def test_every_request_is_the_same_request(self):
         with open(os.path.join(BENCH, "rounds.py")) as f:
@@ -310,6 +312,37 @@ class TimedAnswers(unittest.TestCase):
         batch = {"inner": 0.001, "reps": 50, "mode": "one"}
         self.assertEqual(V.timing_flags(cell(**batch, single=0.0025)), [])
         self.assertIn("batch-short", V.timing_flags(cell(**batch, single=0.0045))[0])
+
+    def test_a_slow_moment_of_the_machine_hides_no_call_alone(self):
+        """Requests take 60 us more for a while (measured: 1 burst of 5 empty requests in 20 had none without it). A call of 50 us alone
+        must not read 0 for it, or a subject that works for the last call of a batch only has no flag."""
+        class Slow:
+            kernel, dead, sent = "own", None, 0
+
+            def request(self, req, budget, watch=False):
+                self.sent += 1
+                took = 15e-6 + (60e-6 if self.sent <= 7 else 0) + (50e-6 if req["op"] == "call" else 0)
+                return {"ok": True, "status": "ok", "seconds": [5e-5], "handle": "1", "digest": {"sum": 1}}, took, 0.0
+        s = rounds.Subject("x", "x", "tool", [], {})
+        s.s, s.hello = Slow(), {}
+        w = {"reps": 10000, "answers": 0, "digest": {"sum": 1}, "others": []}
+        single = rounds.after_rounds(s, w, "g/bfs", "bfs", type("A", (), {"threads": 1, "budget": 60}))["single"]
+        self.assertAlmostEqual(single, 5e-5, 9)
+        self.assertIn("batch-short", V.timing_flags(cell(mode="one", inner=1.2e-7, reps=10000, single=single))[0])
+
+    def test_one_slow_trial_does_not_leave_the_batch_small(self):
+        """A subject of 60 us a call whose first trial the machine held up for 50 ms: a batch of 17 calls, sized for a slow warm-up, would last 1 ms."""
+        class Held:
+            kernel, dead, trials = "own", None, 0
+
+            def request(self, req, budget, watch=False):
+                self.trials += 1
+                took = 6e-5 * req["repeats"] + (0.05 if self.trials in held else 0)
+                return {"ok": True, "status": "ok", "seconds": [took / req["repeats"]]}, took, 0.0
+        for held in ((1,), (2,), ()):
+            s = rounds.Subject("x", "x", "tool", [], {})
+            s.s, s.hello = Held(), {}
+            self.assertGreaterEqual(rounds.size_batch(s, {"op": "call"}, 0.003, 17, 60), 0.05 / 6e-5, held)
 
     def test_the_batch_check_does_not_depend_on_the_speed_of_the_machine(self):
         # seconds of a call of the batch and of a call alone, on hosted runners: plant_batch on road8 (the search it skips
@@ -546,7 +579,8 @@ for line in sys.stdin:
         finally:
             s.stop()
         self.assertTrue(all(fresh for _, fresh in calls[1:sized]), calls)  # as the timed calls are
-        self.assertEqual(calls[sized:], [[1, False]] * rounds.AFTER)
+        self.assertEqual(calls[sized:], [[1, False]] * len(calls[sized:]))
+        self.assertIn(len(calls[sized:]), range(rounds.AFTER, rounds.ALONE + 1))
 
 
 class CallOverhead(unittest.TestCase):

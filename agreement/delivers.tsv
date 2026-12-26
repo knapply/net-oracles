@@ -1438,8 +1438,8 @@ infomap_codelength	infomap	value	-
 infomap_codelength_of_partition	infomap	object	the object asked for; the test it must pass is the script's, the same for every side
 infomap_native	infomap	value	-
 infomap_native_weighted	infomap	value	-
-infomap_partition	infomap	value	-
-infomap_partition_weighted	infomap	value	-
+infomap_partition	infomap	steps	a partition; its codelength is the script's (map_equation.py)
+infomap_partition_weighted	infomap	steps	a partition; its codelength is the script's (map_equation.py)
 infomap_quality	igraph	value	-
 information_centrality	netrankr	value	-
 information_centrality	networkx	value	-

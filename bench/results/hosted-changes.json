@@ -300,6 +300,16 @@
   }
  },
  {
+  "date": "2026-12-26",
+  "flag": "kept-answer",
+  "change": "These times are not those of the work. igraph for Python remembers with a graph that it is connected: its first components call on a connected graph searches it, every later one does not (65,536 nodes: 19 to 36 ms, then 1.5 to 2.9 ms), and the timed calls were later ones. The times stay in the records and carry this flag; no ratio was ever taken from them, as their digests prove nothing either. Its times on graphs of several parts, and those of igraph for R 1.6.0, are searches. New records time components on the graph with a node more that has no edge, which every tool has to search in every call.",
+  "cells": {
+   "pyigraph": {
+    "components": 78
+   }
+  }
+ },
+ {
   "date": "2026-12-24",
   "file": "data/benchmarks/results.csv",
   "change": "The headline table is withdrawn. The same tool, version and thread count timed twice (thread modes all and default) differ by more than 10 times in 56 of 114 GAP rows and by up to 1,440 times; tools that run one thread, said to have one value in every mode, differ by up to 149 times. There are no raw records to tell which value is right. The file stays as it was; no table, median or claim uses it. A new run under the present protocol will replace it."

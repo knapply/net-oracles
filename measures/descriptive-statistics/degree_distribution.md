@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Degree distribution and summary statistics {#concept-top}
 
-**Not established: one source.** [Degree distribution and its summary statistics](#degree_distribution): see the first lines there.
-
 Family: [Descriptive statistics](index.html). Subfamily: Density and degree distribution. Concept id: `degree_distribution`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -42,15 +40,13 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Degree distribution and its summary statistics {#degree_distribution}
 
-**Not established: one source.** A value of it is still to be written by the next run of the tools (`degree_distribution`, `degree_distribution_in`, `degree_distribution_noloops`, `degree_distribution_out`).
-
 Measure id: `degree_distribution`. Original family: Descriptive statistics.
 
 <p><strong>Definition.</strong> The histogram, the mean, the population variance, the least and the largest degree, and the Gini coefficient; for all, in- or out-degrees, with loops or without.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-degree_distribution-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-degree_distribution-igraph">details</a> Before comparing, our script takes a step (<code>degree_distribution</code>, <code>degree_distribution_in</code>, <code>degree_distribution_noloops</code>, <code>degree_distribution_out</code>): the shares multiplied by n to give counts. igraph (R) itself returns the share of the nodes with each degree, not their number.</td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-degree_distribution-networkit">details</a></td><td><code>clusteringPerDegree; gini</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>degree_distribution</code>, <code>degree_distribution_in</code>, <code>degree_distribution_noloops</code>, <code>degree_distribution_out</code>): the shares multiplied by n to give counts. igraph (R) itself returns the share of the nodes with each degree, not their number.</td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>clusteringPerDegree; gini</code></td><td>API listing</td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 12 (entries of the manifest, by tool)</summary>
 <ul>
@@ -59,12 +55,6 @@ Measure id: `degree_distribution`. Original family: Descriptive statistics.
 <li>NetworkX: <code>degree_distribution</code>, <code>degree_distribution_in</code>, <code>degree_distribution_noloops</code>, <code>degree_distribution_out</code></li>
 </ul>
 </details>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-degree_distribution-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
-- <a id="why-degree_distribution-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
-- <a id="why-degree_distribution-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworKit 11.3 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

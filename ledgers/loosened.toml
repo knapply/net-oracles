@@ -11,7 +11,7 @@ from = "item"
 why = "The rows on real networks whose second source turned out to be the same code or our own arithmetic, and the entries that hold one tool's seeded search. Each lost a source that never was one; the header of the file names the group behind every addition. A row that gains a real second source has to leave the list, or the check fails."
 items = [
   "agreement/corroboration_raise.tsv: rows of entry: + entry / - / infomap_codelength, entry / - / spinglass_energy, entry / - / spinglass_energy_simple",
-  "agreement/corroboration_raise.tsv: rows of row: + row / complete5_dir / infomap_codelength, row / complete6 / infomap_codelength, row / cut_node_multi / assort_degree_weighted, row / cut_node_multi / assortativity_degree_weighted, row / cut_node_multi / avg_deg_conn_weighted, row / cut_node_multi / avg_nbr_deg_weighted and 2359 more (6540daceb3)",
+  "agreement/corroboration_raise.tsv: rows of row: + row / complete5_dir / infomap_codelength, row / complete6 / infomap_codelength, row / cut_node_multi / assort_degree_weighted, row / cut_node_multi / assortativity_degree_weighted, row / cut_node_multi / avg_deg_conn_weighted, row / cut_node_multi / avg_nbr_deg_weighted and 1911 more (c3aea2e09d)",
   "agreement/corroboration_raise.tsv: rows of scope: + scope / entry / eigenvector_networkx, scope / entry / infomap_codelength, scope / entry / mixing_expansion_weighted, scope / entry / spinglass_energy, scope / entry / spinglass_energy_simple, scope / fixture / cut_node_multi and 3 more (3de4ca900c)",
 ]
 
@@ -1062,7 +1062,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 7 more (e2aba04085)",
+  "agreement/no_second_source.toml: [[entry]]: + checked_in=[\"ap_nx_anneal_valid\"] entry=ap_nx_anneal kind=seeded, checked_in=[\"ap_nx_random_valid\"] entry=ap_nx_random kind=seeded, checked_in=[\"label_prop_fixed_point_semisync\"] entry=nx_label_propagat... (7696ebf49c), checked_in=[\"layout_random_distribution\"] entry=layout_random_distribu... (c37fa3d172), checked_in=[\"layout_random_properties\"] entry=layout_random_properties kind=no_one_value, checked_in=[\"rst_edge_freq\", \"rst_pair_freq\"] entry=rst_chi_square kind=chosen_level and 26 more (d15a53b61a)",
 ]
 
 [[loosened]]
@@ -1343,7 +1343,7 @@ items = [
 from = "item"
 why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
 items = [
-  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 17 more (78f8747223)",
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (8b55e8aae2)",
 ]
 
 [[loosened]]
@@ -1392,24 +1392,17 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "Entries whose reference is one constant on every network rose from 52 to 76 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (48 of the 76). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
+why = "Entries whose reference is one constant on every network rose from 52 to 84 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (48 of the 84); eight have a reference only where a trivial answer is right (harness/trivial_references.tsv). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
 items = [
-  "agreement/corroboration_pin.toml: constant_entries: 52 -> 76",
+  "agreement/corroboration_pin.toml: constant_entries: 52 -> 84",
 ]
 
 [[loosened]]
 from = "item"
-why = "Four more entries hold no reference value: bcapprox_spread is a bound, and ap_nx_anneal, ap_nx_random, nxo_prominent_group and st_tsp are held to a property of the answer, which the runner tests, while one entry left the list. Each step stands in the comment above the pin."
+why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 121 entries and 6575 rows are shown to rest on one source, after the update of December 2026 gave many a second one. 93 rows lost a source with it, nearly all where 0 / 0 has no value and a tool writes a number (agreement/corroboration_lost.tsv); every step is in the comments above the pin."
 items = [
-  "agreement/corroboration_pin.toml: no_reference_entries: 37 -> 41",
-]
-
-[[loosened]]
-from = "item"
-why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 180 entries and 8010 rows are shown to rest on one source, 842 of the rows on four networks that are new. No value changed and none lost a source; every step is in the comments above the pin."
-items = [
-  "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 180",
-  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 8010",
+  "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 121",
+  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 6575",
 ]
 
 [[loosened]]
@@ -2206,17 +2199,8 @@ why = "An exact value beside an estimate is held to its own precision and no lon
 items = [
   "runner/candidate.py: Candidate.__init__(): does 74cad71a5006 -> ea937ebcd9d3",
   "runner/candidate.py: Candidate.anchor(): does 0b2615fecfc0 -> 98215fa58390",
-  "runner/verify.py: GROUPS: does 911974ae31c3 -> b4fa41ec59f4",
-  "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> ed61cafef7bb",
-  "runner/verify.py: build(): does 752dadb0200e -> bff7745c0554",
-  "runner/verify.py: build_sized(): does dde2d56c430d -> 47c39b3e9c75",
-  "runner/verify.py: cell_states(): does 9dff43777b78 -> 102551526ac1",
   "runner/verify.py: load_sampling(): does ce7fb977e8ec -> aabf57d4f5f5",
-  "runner/verify.py: row_group(): does ffee581c1e21 -> a2ed9813f23d",
-  "runner/verify.py: row_raw(): does c1d2dafcc007 -> fad2fe6318e0",
-  "runner/verify.py: settle_rows(): does 66d1aaa4d5bd -> 9a6d9125bd35",
   "runner/verify.py: value_class(): does 2d43150607c1 -> e5d67418e85e",
-  "runner/verify.py: verdict_line(): does 782873985150 -> 6c0ab828898f",
 ]
 
 [[loosened]]
@@ -2245,14 +2229,6 @@ lets_pass = "fewer"
 why = "A line of agreement/stale_waivers.toml that no agreeing cell needs fails now, as an agreeing cell without a line did before. The rule moved into a function of its own; what counts as a stale cell is unchanged."
 items = [
   "scripts/agreement.py: assemble(): does 3c2519691375 -> 6fc0227b0850",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before."
-items = [
-  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> bfe23bda92d7",
 ]
 
 [[loosened]]
@@ -2352,14 +2328,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "NetworkX's eigenvector centrality had no bound on a digraph whose matrix is far from symmetric, and the flat tolerance called its 1.2e-5 an error. The part it leaves is computed from the documented iteration on that matrix: uniform start, x <- x + A'x, the first step below n tol; never from a tool's values. Where the bound from the norms holds it is what it was. Planted and failing: the vector one step earlier, a looser rule, another start, one element off by 1e-6 (fuzz/tests/test_conditioned.py, NetworkXEigenvectorFromTheUniformStart)."
-items = [
-  "fuzz/compare.py: _nx_power_bound(): does a1acee1c6c46 -> b73b51817370",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The definition beside Boost must lie within 1e-10 of the ratio due and 2e-12, the tolerance of the entry, where 1e-7 (one loop holds all the cost) or about 1e-8 (the slack of Howard's method) passed: a definition off by a millionth was excused by the key of the tool's defect (scripts/key_teeth.py and fuzz/tests/test_triage.py plant it)."
 items = [
@@ -2377,27 +2345,255 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "What NetworkX's information centrality loses in double precision is measured where the condition number leaves no worst-case bound: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5% of the largest value. A directed network was given nothing; it has the room of the matrix both sides invert now, the larger direction of each pair (seed 20270118111, a ring of 102 arcs). The other side has to be the exact value; errors past the room and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle)."
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws; only a candidate that says in [estimates] that its value is one has the room of its draws, and its row counts apart. New since: beside a side whose method states its largest error (runner/catalog/sampling.toml [[promised]], one entry, NetworkX's current-flow estimate), an answer without variation passes where that error alone explains the variation of the reference. The exact answer had failed there on complete6. Such a match holds no value, and a constant still fails the exact side on every network where the measure varies (runner/tests/test_sampling_catalog.py)."
 items = [
-  "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> f5e4757172f1",
+  "runner/verify.py: row_raw(): does c1d2dafcc007 -> 4225547e4c3a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The sentence of a tool that agrees only where neither side has a value says so without the words that name a source and what it leaves out, which are kept for documents somebody read (scripts/unsaid.py). No state and no count changed."
+items = [
+  "scripts/agreement.py: not_judged_reason(): does 15d1641cfab3 -> e350c33f87a1",
+]
+
+[[loosened]]
+from = "item"
+why = "The test held that a subject which names in words what its clock leaves out is not flagged: that let any subject take time off its clock by its own word. It is replaced by two that ask for more: test_a_declared_gap_is_flagged_all_the_same, and test_only_a_registered_program_is_timed_by_its_own_clock_and_that_is_checked."
+items = [
+  "tests of bench/tests: - Clock.test_a_declared_gap_is_not_flagged",
+]
+
+[[loosened]]
+from = "item"
+why = "Nothing is held less strictly: components are timed on the graph with one node more that has no edge, for every tool, because igraph remembers that a graph is connected and does not search it a second time, so its repeated calls were not times of the work. The answers are held to the reference of the graph with that node (bench/reference.py with_lone_node), and the definition is read with it too."
+items = [
+  "bench/measures.yaml: measures.components.lone_node: none -> true",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before."
+items = [
+  "harness/oracles/steiner_definition_oracle.py: the file: does ba774acadb2d -> ac09ba8778aa",
+  "scripts/corroboration.py: NO_ROW_KINDS: does f838c0886a8c -> 87cba0620e3f",
+  "scripts/corroboration.py: PLAIN: does 597ea0d99d97 -> f7f45458554d",
+  "scripts/corroboration.py: REASON_KINDS: does 71518359fe9c -> 9caeffff791d",
+  "scripts/corroboration.py: STATES: does 551d86ba7d05 -> f7adbd71c281",
+  "scripts/corroboration.py: lane_rows(): does 6464912c3f0e -> b2ff4ba16071",
+  "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> e82d5f86c9f6",
+  "scripts/corroboration.py: load_reasons(): does 83aa7ef818f3 -> 276cde9fd734",
+  "scripts/corroboration.py: measure_states(): does b27970ff2eca -> 199e9c56d3e4",
+  "scripts/corroboration.py: open_entries(): does 9b001232b309 -> 99e6570821b8",
+  "scripts/corroboration.py: plain_reason(): does ebfdf835f8ca -> 8e22b866236d",
+  "scripts/corroboration.py: reason_problems(): does b5033ac01e92 -> d5865428c2b4",
+  "scripts/corroboration.py: report(): does 66d2c89c500d -> 853d709feb54",
+  "scripts/declared.py: plants(): does 54191e66013f -> 1a9bbca19904",
+  "scripts/declared.py: range_plants(): does 0fc341716736 -> 97d1c1d658cb",
+  "scripts/declared.py: survey(): does 2c093c68e0fd -> 999414f24a29",
+  "scripts/refpack.py: manifest(): does e97661823c33 -> bb3c1bd3f9a6",
+  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> c2632b334d56",
+  "scripts/zero_division.py: sides(): does cc77776874c6 -> 85066d186af1",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A HITS vector of a tool that reads loops in another way than the entry is held to the leading subspace of the network read so, where the words of its difference let any vector pass; one of neither network fails (fuzz/tests/test_held_to_words.py, LoopsReadInTheToolsWay). The probe of the keys hands the entry to the triage, so that the words of a side are held to their rule there too."
+why = "A tool is told no name, checksum or edge count of the network it is on, in any lane, and is asked every measure again whose definition follows a renaming, not only those of 16 functions named by hand; a table by name, by content or by row order fails (runner/tests/test_told.py, plants NRC, NRW, NRI). It is told the mode of each node of a two-mode network, which it could only know by the name before. A gate with values of the whole network alone is no longer refused for having no row that moves."
 items = [
-  "fuzz/triage.py: own_free(): does 1f1d43b45494 -> ff66975847a8",
-  "scripts/key_teeth.py: outcome(): does 091e7514f9ef -> 51d1a4fc8f26",
+  "runner/adapters/replay.py: the file: does 03d0fcdd48a8 -> 6108fac7e310",
+  "runner/plan.py: _need_graph(): does 0557e1e4c4ce -> cbd18b393767",
+  "runner/randomized.py: execute(): does bbe63f6f5205 -> 6cd85c3548f3",
+  "runner/run.py: Executor._execute(): does f2dca5ba7a9b -> 969799899b2a",
+  "runner/verify.py: SessionExecutor._call(): does ef3544f3f0d5 -> 0e5b88ba7f2d",
+  "runner/verify.py: SessionExecutor._open(): does 1622dc65788d -> a63e810a5950",
+  "runner/verify.py: corpus(): does 2fd2dfbb2b26 -> 509e8f7bb566",
+  "runner/verify.py: load_relabel(): does bc9f2ec597c7 -> cf28abb6bc32",
+  "runner/verify.py: relabel_kind(): does 2b157f9a17b3 -> 955ba3703ca2",
+  "runner/verify.py: renamed(): does fb962a1e583c -> gone",
+  "runner/verify.py: run_relabel(): does 8ede963aab08 -> 6ad8c8751a60",
+  "runner/verify.py: stage_inputs(): does 74d1bcb43d4e -> dfeda90a2ca5",
+  "runner/verify.py: write_renamed(): does cd5544f43313 -> 1ed4861aa083",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A row on which no two sources agree has no established answer, so a value that differs from the one source is not called wrong and one that repeats it is not counted as agreed; the rows are listed apart with how many differ, count against the budget of rows not checked by value, and stay judged where a second source agrees, where the row is a bound, where the runner checks the object itself and where a pin holds the value (runner/tests/test_one_source.py). The list comes from the corroboration count and is held to it."
+items = [
+  "runner/garbage.py: HEAD: does cf57c1cbef10 -> 7233900036fb",
+  "runner/readings.py: screen(): does c8fa4f66e392 -> bfe5e64d3c97",
+  "runner/verify.py: NOT_JUDGED_ORDER: does 1c8c9ec77643 -> f37f94a42225",
+  "runner/verify.py: survivors(): does a70547771ba1 -> 5ed05c663f1d",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right)."
+why = "The known-answer lane has a limit on what a candidate leaves out or declines (the shares of runner/candidate.py, which the verify lane reads too), needs its planted faults in the run, and its pass line leads with the rows compared with a value; a run with 82 of 83 rows unsupported passed before (runner/tests/test_known_run.py, class Gate)."
 items = [
-  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 00744097dec0",
-  "fuzz/triage.py: subspace_pair(): does 988e4dd7f2fe -> 1789ce0cee46",
+  "runner/judge.py: Verdict.summary_lines(): does 0039512c2f1a -> 1d4efe9a5c6b",
+  "runner/known_run.py: build_spec(): does b2d59bcc58ea -> 845832596797",
+  "runner/known_run.py: main(): does 8620b22bf64c -> 98b62f747835",
+  "runner/known_run.py: run_known(): does 630fc5fd9353 -> 1b58ad83dc13",
+  "runner/verify.py: (OWN_SHARE, DECLINED_SHARE): does 6e8d7169a258 -> c8ddcc84f949",
+  "runner/verify.py: not_a_pass(): does 15f2c1e0a7b5 -> 728ba83e32fa",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The timing proofs, their bounds and their order are the same, and so is the outcome. The judge also writes which of them a record fails and what it saw, so that a slow fetch on a busy machine is not taken for the work outside the reported time that a plant plants (runner/tests/test_plants.py, class TimingAlarms)."
+items = [
+  "runner/judge.py: judge_bench(): does ac0d41b8ab2c -> cb578ea2d20c",
+  "runner/judge.py: timing_proof(): does be3d87aa6c46 -> 56bba4829271",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An overlay of the candidate can no longer make a row count as agreed: a tolerance looser than the manifest's for the same source, a source the manifest documents as differing there and an entry nobody publishes are refused, and the rows of an overlay form a group of their own in the verdict (runner/tests/test_overlay.py, plants OR6 and OR7). One caller, verify --tree-plan, takes the refusals as a list, which fails the plan with the rows that are lost (runner/tests/test_verify_run.py); every other stops at the first."
+items = [
+  "runner/references.py: load_manifest(): does 98c9bcc701c3 -> 5d4fc23d4a06",
+  "runner/references.py: load_overlay(): does a4c1f4fa979e -> 67d9bfa75b0e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tool is told no name, checksum or edge count of the network it is on, in any lane, and is asked every measure again whose definition follows a renaming, not only those of 16 functions named by hand; a table by name, by content or by row order fails (runner/tests/test_told.py, plants NRC, NRW, NRI). It is told the mode of each node of a two-mode network, which it could only know by the name before. A gate with values of the whole network alone is no longer refused for having no row that moves. The plan of a changed tree that no longer holds a source of the candidate's overlay fails with the lost rows and the reason, where it ended without a verdict (runner/tests/test_verify_run.py)."
+items = [
+  "runner/verify.py: main(): does e83133826236 -> 691a008a1d95",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A one-sided row of a sized network whose reference is a summary is undecided, and its reference counts as missing: 256 values of a vector bound nothing at the other places (plant ZUR). No committed reference has that shape."
+items = [
+  "runner/verify.py: sized_outcome(): does 9f6c4c839cfe -> cb50955c1acc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py)."
+items = [
+  "runner/verify.py: GROUPS: does 911974ae31c3 -> 6487cfdeb6ee",
+  "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> 6d1a804167f3",
+  "runner/verify.py: build_sized(): does dde2d56c430d -> 13a2b94774bb",
+  "runner/verify.py: cell_states(): does 9dff43777b78 -> 99152b26b7b5",
+  "runner/verify.py: row_group(): does ffee581c1e21 -> c4d230be4759",
+  "runner/verify.py: settle_rows(): does 66d1aaa4d5bd -> fa859b95ce8a",
+  "runner/verify.py: verdict_line(): does 782873985150 -> a309d8226ecd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws; only a candidate that says in [estimates] that its value is one has the room of its draws, and its row counts apart. New since: beside a side whose method states its largest error (runner/catalog/sampling.toml [[promised]], one entry, NetworkX's current-flow estimate), an answer without variation passes where that error alone explains the variation of the reference. The exact answer had failed there on complete6. Such a match holds no value, and a constant still fails the exact side on every network where the measure varies (runner/tests/test_sampling_catalog.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). Asked for it (verify --tree-plan alone), a plan leaves out the entries of the overlay that a tree refuses and hands back why; the caller fails on them."
+items = [
+  "runner/verify.py: build(): does 752dadb0200e -> 9c48e2e31726",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The count of limits that two sources share, a state of its own beside the established entries (test_corroboration.py, class Limits). A known-answer case that repeats a convention of the manifest, such as 0 for an isolate, says so and is no longer a second source, so the count of rows that rest on one source rose by two; the list of the cells with one source is written by the count and held by its check (scripts/tests/test_corroboration.py, runner/tests/test_one_source.py)."
+items = [
+  "scripts/corroboration.py: build(): does acb0dde7845a -> 2cb017606a73",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before. It also writes how many limits two independent sources share, as a count of their own that is pinned in both directions. The list of the cells without two sources that agree (harness/one_source.tsv) is one output more that the check holds to the count."
+items = [
+  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> 6c7b82bacc60",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Of as many edges as nodes the rows can be the nodes or the edges: both are asked in turn, each with its own condition, where the first alone was."
+items = [
+  "fuzz/causes.py: _current_of_loops(): does 2dfb3750685f -> bb04866f2296",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tolerance was at least 1e-12 or 1e-9 whatever the size of the numbers: on weights of 1e-9 it was wider than the values themselves. It is now relative to them. A right value scales with the weights and an absolute step does not (scripts/tests/test_scaled_weights.py runs the measures on weights times 1e-9, 1e-4 and 1e6 and plants an absolute step)."
+items = [
+  "fuzz/causes.py: _eigen_equation(): does ebe0df2e0033 -> cfbe153a9a45",
+  "fuzz/causes.py: _eigenpairs_stated(): does 85416df12c8d -> a6629dfbca37",
+  "fuzz/causes.py: fewer_arcs_weigh_less(): does 26f8a62bfbe2 -> 67dedbbfac8b",
+  "fuzz/causes.py: leading_eigenvalue_near_tie(): does 48b20bb7f0f6 -> af9a0b9b58e2",
+  "fuzz/causes.py: modularity_in_doubles(): does d5a79227ceeb -> 0f1ca6cd8d8b",
+  "fuzz/causes.py: other_is_lightest_of_most(): does 8ed8f66502ca -> f7c939130185",
+  "harness/oracles/graphtool_more_oracle.py: the file: does e5b8fb1972cc -> 874d0a572ed5",
+  "harness/oracles/nx_shims_networkx_oracle.py: the file: does d0b9eb813026 -> b5bcaf779732",
+  "harness/oracles/paths_networkx_oracle.py: the file: does 0df32621114f -> ceb88b5abfab",
+  "runner/objects.py: _three_best_matchings(): does 040a4a251ab1 -> bef37cf41142",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A modularity written to ten digits gives 4 m^2 q to 2e-10 m^2 and no better: on a path of 2,517 nodes that is more than 1e-3. Below 1,000 edges the room is what it was to a fifth."
+items = [
+  "fuzz/causes.py: _stable_rows(): does d3f3de3dd478 -> 67842b0dcb7f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The rule works out the right value of the other side from the network as well, and is marked so: where no third side has a value the key stands on that instead of on a vote. Errors of either side of the bare pair are planted (scripts/key_teeth.py)."
+items = [
+  "fuzz/causes.py: communicability_leaks(): does a2987f393011 -> cbe5a3f201f3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A node beside a node tied only by ties of weight 0 lacks a number only where Burt's sum takes the proportion that is 0/0, for two contacts with a tie between them: the key had excused a missing number at every neighbour."
+items = [
+  "fuzz/causes.py: empty_contact_rows(): does f54b71145788 -> 8ed2af4597cc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The potentials along a path in random order lose more than those of the paths that the bound was measured on: up to 0.045 n u R, so n / 10 u R is allowed from 60 nodes on; and a tree has a bound at any size, where above 2,000 nodes there was none. Both sides are still held to the currents of the network, and an error past the bound is planted (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/causes.py: potential_digits(): does 8c61ac0c095a -> d6c0622d7269",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "NetworkX's eigenvector centrality had no bound on a digraph whose matrix is far from symmetric, and the flat tolerance called its 1.2e-5 an error. The part it leaves is computed from the documented iteration on that matrix: uniform start, x <- x + A'x, the first step below n tol; never from a tool's values. Where the bound from the norms holds it is what it was. Planted and failing: the vector one step earlier, a looser rule, another start, one element off by 1e-6 (fuzz/tests/test_conditioned.py, NetworkXEigenvectorFromTheUniformStart)."
+items = [
+  "fuzz/compare.py: _nx_power_bound(): does a1acee1c6c46 -> b73b51817370",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more."
+items = [
+  "fuzz/compare.py: difference(): does 2083a623894e -> 7504374fa60a",
+  "fuzz/triage.py: within_fn(): does ba7c82770d65 -> 1f45cea90648",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On a path of over 400 nodes there are too many stable divisions to come upon each one. A result is held to what every stable division of a path must meet, sizes, number and the last digits of the sum of squares: necessary, not sufficient, and planted on both sides (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 3561addfc512 -> aef9f8a6762b",
 ]
 
 [[loosened]]
@@ -2412,45 +2608,10 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
+why = "A HITS vector of a tool that reads loops in another way than the entry is held to the leading subspace of the network read so, where the words of its difference let any vector pass; one of neither network fails (fuzz/tests/test_held_to_words.py, LoopsReadInTheToolsWay). The probe of the keys hands the entry to the triage, so that the words of a side are held to their rule there too."
 items = [
-  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> 34ea6fd593d2",
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> fd633a69a543",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
-items = [
-  "fuzz/triage.py: prover(): does 357d506b73dc -> f69d1b90e872",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A tolerance was at least 1e-12 or 1e-9 whatever the size of the numbers: on weights of 1e-9 it was wider than the values themselves. It is now relative to them. A right value scales with the weights and an absolute step does not (scripts/tests/test_scaled_weights.py runs the measures on weights times 1e-9, 1e-4 and 1e6 and plants an absolute step)."
-items = [
-  "fuzz/causes.py: _eigen_equation(): does ebe0df2e0033 -> cfbe153a9a45",
-  "fuzz/causes.py: _eigenpairs_stated(): does 85416df12c8d -> a6629dfbca37",
-  "fuzz/causes.py: _of_another_eigenvalue(): does d2fcae9ca82a -> 7f36a4aff8c2",
-  "fuzz/causes.py: _on_simple_paths(): does 8e7672ce4dc8 -> 9c9c870b8302",
-  "fuzz/causes.py: fewer_arcs_weigh_less(): does 26f8a62bfbe2 -> 67dedbbfac8b",
-  "fuzz/causes.py: leading_eigenvalue_near_tie(): does 48b20bb7f0f6 -> af9a0b9b58e2",
-  "fuzz/causes.py: modularity_in_doubles(): does d5a79227ceeb -> 0f1ca6cd8d8b",
-  "fuzz/causes.py: other_is_lightest_of_most(): does 8ed8f66502ca -> f7c939130185",
-  "harness/oracles/graphtool_more_oracle.py: the file: does e5b8fb1972cc -> 874d0a572ed5",
-  "harness/oracles/nx_shims_networkx_oracle.py: the file: does d0b9eb813026 -> b5bcaf779732",
-  "harness/oracles/paths_networkx_oracle.py: the file: does 0df32621114f -> ceb88b5abfab",
-  "runner/objects.py: _three_best_matchings(): does 040a4a251ab1 -> bef37cf41142",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The other side must be the ratio due to 1e-12 of itself, and the tool's to 1e-9 of it and the rounding of the weights, where 1e-9 of any size passed: a mean of 1e-9 had been anything (cr_mean_weighted_min of real_small_bea_use71 was 9.86e-13 for 0)."
-items = [
-  "fuzz/causes.py: _mean_within_slack(): does 9c801a649bde -> 4cdb4f16d7f7",
+  "fuzz/triage.py: own_free(): does 1f1d43b45494 -> ff66975847a8",
+  "scripts/key_teeth.py: outcome(): does 091e7514f9ef -> 51d1a4fc8f26",
 ]
 
 [[loosened]]
@@ -2460,10 +2621,7 @@ why = "The check of a computed eigenvalue or vector took a scale of at least 1 a
 items = [
   "harness/eigen_check.py: the file: does 88742ebe1fae -> 804c3f361b92",
   "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> 73fd4915fc88",
-  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> a9d87f3e6dbf",
   "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 52c739410062",
-  "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 965e4522d625",
-  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> c83e99034754",
 ]
 
 [[loosened]]
@@ -2473,7 +2631,6 @@ why = "The solver stops 1e-6 from the best total, whatever the weights, and with
 items = [
   "harness/oracles/bmatching_definition_oracle.py: the file: does bb3a6163abf4 -> f73edd35f8b4",
   "harness/oracles/flow_definition_oracle.py: the file: does 8f3ac3e71210 -> d194fe21a387",
-  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> abeccb398828",
   "harness/oracles/structure_nx_definition_oracle.py: the file: does 5d00bc75c17c -> 6494a553af5f",
   "runner/program.py: solve(): does a692c4b794b1 -> 40cc0713f536",
 ]
@@ -2488,10 +2645,26 @@ items = [
 
 [[loosened]]
 from = "item"
+lets_pass = "more"
+why = "graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails."
+items = [
+  "harness/oracles/graphtool_core_oracle.py: the file: does 7073ae5bdcbd -> 8b89c8ec6a66",
+]
+
+[[loosened]]
+from = "item"
 lets_pass = "fewer"
 why = "The test for a row that is constant is relative to the sum of its squares: rows of numbers below 1e-6 were called constant and had no correlation; now they have one, and it is compared."
 items = [
   "harness/oracles/positions_definition_oracle.py: the file: does c0d946765aac -> 3a40ba182662",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tie of strength 0 has an infinite length and lies on no shortest path; igraph was given the length and counts a path of infinite length as one, so its answer differed for our input. The tie is left out before igraph is asked."
+items = [
+  "harness/oracles/r_core.R: the file: does e1aa9700b4a0 -> 5e8722a49e24",
 ]
 
 [[loosened]]
@@ -2504,93 +2677,10 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare."
-items = [
-  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> db35ea771cca",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A tie of strength 0 has an infinite length and lies on no shortest path; igraph was given the length and counts a path of infinite length as one, so its answer differed for our input. The tie is left out before igraph is asked."
-items = [
-  "harness/oracles/r_core.R: the file: does e1aa9700b4a0 -> 5e8722a49e24",
-  "harness/oracles/r_topography.R: the file: does c807cb952e36 -> 875d252e9c24",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A tie of strength 0 is left out of the network that igraph's edge betweenness is asked of, as an infinite length lies on no shortest path, and has the value 0. The entry whose largest sum n - 2 is 0 or less gives no value on two nodes, with its reason in stops.tsv, where it gave 0/0."
-items = [
-  "harness/oracles/r_roles.R: the file: does b58d0df004ae -> 8772100afc22",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails."
-items = [
-  "harness/oracles/graphtool_core_oracle.py: the file: does 7073ae5bdcbd -> 8b89c8ec6a66",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A node beside a node tied only by ties of weight 0 lacks a number only where Burt's sum takes the proportion that is 0/0, for two contacts with a tie between them: the key had excused a missing number at every neighbour."
-items = [
-  "fuzz/causes.py: empty_contact_rows(): does f54b71145788 -> 8ed2af4597cc",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "Of as many edges as nodes the rows can be the nodes or the edges: both are asked in turn, each with its own condition, where the first alone was."
-items = [
-  "fuzz/causes.py: _current_of_loops(): does 2dfb3750685f -> bb04866f2296",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A modularity written to ten digits gives 4 m^2 q to 2e-10 m^2 and no better: on a path of 2,517 nodes that is more than 1e-3. Below 1,000 edges the room is what it was to a fifth."
-items = [
-  "fuzz/causes.py: _stable_rows(): does d3f3de3dd478 -> 67842b0dcb7f",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "On a path of over 400 nodes there are too many stable divisions to come upon each one. A result is held to what every stable division of a path must meet, sizes, number and the last digits of the sum of squares: necessary, not sufficient, and planted on both sides (fuzz/tests/test_hosted_causes.py)."
-items = [
-  "fuzz/leiden_runs.py: unseen(): does 3561addfc512 -> aef9f8a6762b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The potentials along a path in random order lose more than those of the paths that the bound was measured on: up to 0.045 n u R, so n / 10 u R is allowed from 60 nodes on; and a tree has a bound at any size, where above 2,000 nodes there was none. Both sides are still held to the currents of the network, and an error past the bound is planted (fuzz/tests/test_hosted_causes.py)."
-items = [
-  "fuzz/causes.py: potential_digits(): does 8c61ac0c095a -> d6c0622d7269",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more."
-items = [
-  "fuzz/compare.py: difference(): does 2083a623894e -> 7504374fa60a",
-  "fuzz/triage.py: within_fn(): does ba7c82770d65 -> 1f45cea90648",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before."
 items = [
   "runner/leading_eigen.py: Divisions.__init__(): does 42e7517798c5 -> a0f457425a15",
-  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 80ee05d4851c",
 ]
 
 [[loosened]]
@@ -2615,9 +2705,19 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A tool that differs from the definition and declares nothing of it there is wrong beside every other side too, and a pair whose declared reading is not at hand is what the definition says of it, where it passed as unjudged (fuzz/tests/test_open_pairs.py)."
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right)."
 items = [
-  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 9fb8cd4c3223",
+  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 00744097dec0",
+  "fuzz/triage.py: subspace_pair(): does 988e4dd7f2fe -> 1789ce0cee46",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
+items = [
+  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> 34ea6fd593d2",
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> fd633a69a543",
 ]
 
 [[loosened]]
@@ -2626,6 +2726,79 @@ lets_pass = "more"
 why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it."
 items = [
   "fuzz/triage.py: judge_graph(): does 93567f7c280f -> e466721a7921",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tool that differs from the definition and declares nothing of it there is wrong beside every other side too, and a pair whose declared reading is not at hand is what the definition says of it, where it passed as unjudged (fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 9fb8cd4c3223",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
+items = [
+  "fuzz/triage.py: prover(): does 357d506b73dc -> f69d1b90e872",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
+items = [
+  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> a9d87f3e6dbf",
+  "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 965e4522d625",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare."
+items = [
+  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> db35ea771cca",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks)."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 5d88108ba2b3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tolerance was at least 1e-12 or 1e-9 whatever the size of the numbers: on weights of 1e-9 it was wider than the values themselves. It is now relative to them. A right value scales with the weights and an absolute step does not (scripts/tests/test_scaled_weights.py runs the measures on weights times 1e-9, 1e-4 and 1e6 and plants an absolute step)."
+items = [
+  "fuzz/causes.py: _on_simple_paths(): does 8e7672ce4dc8 -> 9c9c870b8302",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Compactness, the mean of 1 / d, is judged by the bound of harmonic centrality, averaged; an error past it is planted (fuzz/tests/test_conditioned.py)."
+items = [
+  "fuzz/compare.py: _path_sums_bound(): does a9fd84ffd1df -> 0966ee3c70d4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The other side must be the ratio due to 1e-12 of itself, and the tool's to 1e-9 of it and the rounding of the weights, where 1e-9 of any size passed: a mean of 1e-9 had been anything (cr_mean_weighted_min of real_small_bea_use71 was 9.86e-13 for 0)."
+items = [
+  "fuzz/causes.py: _mean_within_slack(): does 9c801a649bde -> 4cdb4f16d7f7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tolerance was at least 1e-12 or 1e-9 whatever the size of the numbers: on weights of 1e-9 it was wider than the values themselves. It is now relative to them. A right value scales with the weights and an absolute step does not (scripts/tests/test_scaled_weights.py runs the measures on weights times 1e-9, 1e-4 and 1e6 and plants an absolute step)."
+items = [
+  "fuzz/causes.py: _of_another_eigenvalue(): does d2fcae9ca82a -> 7f36a4aff8c2",
 ]
 
 [[loosened]]
@@ -2647,18 +2820,49 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
+items = [
+  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> c83e99034754",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tie of strength 0 is left out of the network that igraph's edge betweenness is asked of, as an infinite length lies on no shortest path, and has the value 0. The entry whose largest sum n - 2 is 0 or less gives no value on two nodes, with its reason in stops.tsv, where it gave 0/0."
+items = [
+  "harness/oracles/r_roles.R: the file: does b58d0df004ae -> 8772100afc22",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tie of strength 0 has an infinite length and lies on no shortest path; igraph was given the length and counts a path of infinite length as one, so its answer differed for our input. The tie is left out before igraph is asked."
+items = [
+  "harness/oracles/r_topography.R: the file: does c807cb952e36 -> 875d252e9c24",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
 why = "Compactness, the mean of 1 / d, is judged by the bound of harmonic centrality, averaged; an error past it is planted (fuzz/tests/test_conditioned.py)."
 items = [
-  "fuzz/compare.py: _path_sums_bound(): does a9fd84ffd1df -> 0966ee3c70d4",
   "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 053bbe0860d4",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The rule works out the right value of the other side from the network as well, and is marked so: where no third side has a value the key stands on that instead of on a vote. Errors of either side of the bare pair are planted (scripts/key_teeth.py)."
+why = "What NetworkX's information centrality loses in double precision is measured where the condition number leaves no worst-case bound: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5% of the largest value. A directed network was given nothing; it has the room of the matrix both sides invert now, the larger direction of each pair (seed 20270118111, a ring of 102 arcs). The other side has to be the exact value; errors past the room and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle)."
 items = [
-  "fuzz/causes.py: communicability_leaks(): does a2987f393011 -> cbe5a3f201f3",
+  "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> f5e4757172f1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before."
+items = [
+  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 3ede1c6d8e30",
 ]
 
 [[loosened]]
@@ -3194,7 +3398,7 @@ items = [
   "hopcroft_karp/definition: undefined_when: + loops",
   "hopcroft_karp/networkx: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "hopcroft_karp/networkx: undefined_when: + loops",
-  "infomap_codelength/definition: only_on: everywhere -> complete5_dir, complete6, cycle7_dir, kite, pair, path10 and 2 more (2314fae5d1)",
+  "infomap_codelength/definition: only_on: everywhere -> complete5_dir, complete6, cycle7_dir, kite, pair, path10 and 5 more (f9292ae10a)",
   "infomap_codelength/infomap: undefined_on: + single_node",
   "infomap_native/infomap: undefined_when: + edgeless",
   "infomap_native_weighted/infomap: undefined_when: + edgeless",

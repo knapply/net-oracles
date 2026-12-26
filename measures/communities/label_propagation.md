@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Label propagation {#concept-top}
 
+**Not established: no one value answers it.** [Label propagation in NetworkX](#cnx_label_propagation): see the first lines there.
+
 Family: [Communities](index.html). Subfamily: Other detection algorithms. Concept id: `label_propagation`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -44,7 +46,7 @@ Communities found by giving every node its own label and letting it take, repeat
 
 ## Label propagation {#label_propagation}
 
-**One source on some networks:** `label_prop_semisync` on 4 of 8.
+**Not established for every form.** `label_prop_semisync`: several answers are right and the tool returns one of them, so only the properties of an answer can be checked.
 
 Measure id: `label_propagation`. Original family: Communities.
 
@@ -65,9 +67,9 @@ Measure id: `label_propagation`. Original family: Communities.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-label_propagation-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_und, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more. It agrees on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 36 comparisons with the reference value 36 agree and 0 differ.
+- <a id="why-label_propagation-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more. It agrees on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 38 comparisons with the reference value 38 agree and 0 differ.
 - <a id="why-label_propagation-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
-- <a id="why-label_propagation-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ. igraph (Python) 1.0.0 was run. Of 54 comparisons with the reference value 52 agree and 2 differ, on karate and les\_miserables.
+- <a id="why-label_propagation-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ. igraph (Python) 1.0.0 was run. Of 57 comparisons with the reference value 55 agree and 2 differ, on karate and les\_miserables.
 - <a id="why-label_propagation-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
 - <a id="why-label_propagation-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.
 - <a id="why-label_propagation-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*).
@@ -93,13 +95,15 @@ Measure id: `label_propagation`. Original family: Communities.
 
 ## Label propagation in NetworkX {#cnx_label_propagation}
 
+**Not established: no one value answers it.** No single value answers this: every right answer has the same properties, and only these are checked (`nx_label_propagation`).
+
 Measure id: `cnx_label_propagation`. Original family: Communities.
 
 <p><strong>Definition.</strong> Label propagation communities by the semi-synchronous procedure of Cordasco and Gargano (2010), which updates the colour classes of a proper colouring in turn. Not established. NetworkX's page names the procedure and the paper, which was not read here, and does not say which colouring to take, in which order its classes move or how the labels are numbered. With every proper colouring allowed, one label for a whole connected part is always a right answer: a node \(r\) moves first and takes the largest label, that of a neighbour, and the others follow in the order of their distance from \(r\); each sees that label at least as often as any other. (Checked on every connected network of 2 to 6 nodes, by every colouring and class order.) So the connected components are a right answer on every network, a tool that returns them cannot be told from the procedure, and a match here says nothing. A bound on the number of colours would change that: on a path of 10 nodes one label is an end only from 5 colours on.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-cnx_label_propagation-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cnx_label_propagation-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
 <ul>
@@ -109,7 +113,7 @@ Measure id: `cnx_label_propagation`. Original family: Communities.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cnx_label_propagation-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more.
+- <a id="why-cnx_label_propagation-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense, gnp\_dir\_sparse and 27 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense, gnp\_dir\_sparse and 27 more. It agrees on complete5\_dir, complete6, empty, pair, real\_small\_state\_migration, single\_node and 2 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -125,13 +129,15 @@ Measure id: `cnx_label_propagation`. Original family: Communities.
 
 ## Seeded labels {#cnx_seeded_labels}
 
+**Not established for every form.** `nx_seeded_labels`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `cnx_seeded_labels`. Original family: Communities.
 
 <p><strong>Definition.</strong> Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\(k=\min(3,n)\)) with a fixed seed (random procedures run once).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where the reference value is the same number on every network. <a href="#why-cnx_seeded_labels-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cnx_seeded_labels-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
@@ -141,7 +147,7 @@ Measure id: `cnx_seeded_labels`. Original family: Communities.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cnx_seeded_labels-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more. It agrees on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-cnx_seeded_labels-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 34 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 34 more. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

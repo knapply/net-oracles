@@ -194,13 +194,13 @@ pattern = 'python-version: "([\d.]+)"'
 
 [[number]]
 says = "held to a value, at most {10}% in a pass)"
-file = "runner/verify.py"
+file = "runner/candidate.py"
 pattern = '^OWN_SHARE, DECLINED_SHARE = ([\d.]+),'
 times = 100
 
 [[number]]
 says = "when more than {10}% of the rows held to a value"
-file = "runner/verify.py"
+file = "runner/candidate.py"
 pattern = '^OWN_SHARE, DECLINED_SHARE = ([\d.]+),'
 times = 100
 

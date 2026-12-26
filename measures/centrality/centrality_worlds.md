@@ -63,17 +63,13 @@ Name: Centrality over sampled possible worlds.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-centrality_worlds-networkx">details</a> Before comparing, our script takes a step (<code>worlds_reach</code>): 1 subtracted. NetworkX itself returns the size of the node's component, the node itself included.</td><td><code>closeness_centrality; harmonic_centrality; ancestors; node_connected_component</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>worlds_reach</code>): 1 subtracted. NetworkX itself returns the size of the node's component, the node itself included.</td><td><code>closeness_centrality; harmonic_centrality; ancestors; node_connected_component</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
 <ul>
 <li>NetworkX: <code>worlds_closeness</code>, <code>worlds_closeness_summary</code>, <code>worlds_harmonic</code>, <code>worlds_reach</code></li>
 </ul>
 </details>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-centrality_worlds-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **References:** [potamias2010nearest](../../references.html#potamias2010nearest), [frantz2009robustness](../../references.html#frantz2009robustness), [smith2013structural](../../references.html#smith2013structural), [wasserman1994social](../../references.html#wasserman1994social)
 

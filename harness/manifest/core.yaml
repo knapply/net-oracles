@@ -581,8 +581,9 @@ triad_census:
       call: "igraph::triad_census(g)"
       differs_when: [multi_edges]
       reason: >-
-        igraph's triad census does not support multigraphs: parallel edges change its
-        counts. sna and the definition oracle classify each dyad as tied or not, so parallel
+        Parallel edges change igraph's counts (F039): where the third node has no tie to either
+        end, two nodes joined by several arcs of one direction count as mutual (102 for 012), and
+        in an undirected network as not joined (003 for 102); every other triad counts them once. sna and the definition oracle classify each dyad as tied or not, so parallel
         edges count once.
     sna:
       call: "sna::triad.census(m, mode = 'digraph')"
@@ -601,8 +602,9 @@ triad_census:
       call: "python-igraph: list(g.triad_census()),"
       differs_when: [multi_edges]
       reason: >-
-        igraph's triad census does not support multigraphs: parallel edges change its
-        counts. sna and the definition oracle classify each dyad as tied or not, so parallel
+        Parallel edges change igraph's counts (F039): where the third node has no tie to either
+        end, two nodes joined by several arcs of one direction count as mutual (102 for 012), and
+        in an undirected network as not joined (003 for 102); every other triad counts them once. sna and the definition oracle classify each dyad as tied or not, so parallel
         edges count once.
     ergm:
       call: "summary(nw ~ triadcensus(0:15))"

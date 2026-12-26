@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Fit of a blockmodel to its network {#concept-top}
 
-**Not established: one source.** [Squared correlation](#block_fit): see the first lines there.
-
 Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `blockmodel_fit`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -46,8 +44,6 @@ How much of the pattern of ties the block densities account for: the squared cor
 
 ## Squared correlation {#block_fit}
 
-**Not established: one source.** A value of it is still to be written by the next run of the tools (`block_fit`).
-
 Measure id: `block_fit`. Original family: Roles and positions.
 
 Name: Fit of a blockmodel (squared correlation).
@@ -58,7 +54,7 @@ Name: Fit of a blockmodel (squared correlation).
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-block_fit-sna">details</a></td><td><code>blockmodel; gden</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>blockmodel; gden</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
@@ -66,10 +62,6 @@ Name: Fit of a blockmodel (squared correlation).
 <li>stats (a second source, not a surveyed tool): <code>block_fit</code></li>
 </ul>
 </details>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-block_fit-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **References:** [white1976social](../../references.html#white1976social)
 

@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import queue
+import secrets
 import select
 import shutil
 import signal
@@ -159,6 +160,34 @@ def _is_num(x):
 
 def _nonneg_list(x):
     return isinstance(x, list) and len(x) > 0 and all(_is_num(i) and i >= 0 for i in x)
+
+
+# What a tool is told of a graph beside its file. Not among them: the catalog's id, its checksums and digests and the
+# count of its edges, which say which public graph it is, or what the load proof is to answer.
+HANDED = ("path", "n", "directed", "weighted", "format", "type")
+# How a graph without a file is made (the known-answer graphs of the plan's own tools)
+MADE = ("source", "params", "seed", "edges")
+
+
+def staged_path(dest):
+    """A new path in `dest` that says nothing of the graph it will hold."""
+    return os.path.join(dest, secrets.token_hex(12) + ".csv")
+
+
+def load_request(g, leave=()):
+    """The `load` request of a graph."""
+    return {"op": "load", **{k: g[k] for k in HANDED + (() if g.get("path") else MADE)
+                             if g.get(k) is not None and k not in leave}}
+
+
+def call_request(cell):
+    """The `call` request of a cell. The plan names the fixture in the settings (they are part of a cell's key and of
+    its record); a tool is told an id drawn from the path of the file it was handed, which has one form for every
+    graph, the renamed ones of the verify lane included, and leads back to none."""
+    settings = {k: v for k, v in cell.settings.items() if k != "fixture_meta"}
+    if "fixture" in settings:
+        settings["fixture"] = "g" + hashlib.sha256(str(cell.graph.get("path")).encode()).hexdigest()[:16]
+    return {"op": "call", "entry": cell.entry, "settings": settings, "loops": cell.loops}
 
 
 SHAPES = {
@@ -735,8 +764,7 @@ class Executor:
                                f"graph checksum {actual[:12]} differs from catalog {g['sha256'][:12]}")
 
         # load
-        resp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
-                                                 ("id", "sha256", "m", "degree_digest", "edge_digest", "format") and v is not None}})
+        resp, _, _ = child.rpc(load_request(g, leave=("format",)))
         if resp["ok"] is False:
             raise failure_of("load", resp)
         check_shape("load", resp)
@@ -763,8 +791,7 @@ class Executor:
         inner, outer_l, cpu_l = [], [], []
         token, fn = None, None
         for _ in range(max(1, cell.calls)):
-            resp, outer, cpu = child.rpc({"op": "call", "entry": cell.entry, "settings": cell.settings,
-                                          "loops": cell.loops})
+            resp, outer, cpu = child.rpc(call_request(cell))
             if resp["ok"] is False:
                 raise failure_of("call", resp)
             check_shape("call", resp)

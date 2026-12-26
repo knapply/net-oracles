@@ -2,7 +2,7 @@
     python3 scripts/mistakes.py [run] [--only REGEX] [--all]     # exit 1 when a mistake passes that is not listed as open
     python3 scripts/mistakes.py list
 A mistake is caught when a check that is quiet about the committed tree has something new to say, or fails where it
-passed. The checks here read text and need no tool installed: harness/loosened.toml's ledger (against HEAD), the
+passed. The checks here read text and need no tool installed: ledgers/loosened.toml's ledger (against HEAD), the
 shape of the workflows, the record of the values and the pages. That is the point: each mistake is one that a unit
 test, a plant or a rerun does not see, because it changes what they are held to. A mistake whose anchor is gone
 from the tree fails the program: it proves nothing any more and is written anew. Needs a tree without uncommitted
@@ -284,7 +284,7 @@ M = {
     "M21": ("the parameters of an entry changed", lambda: sub("harness/manifest/similarity.yaml", "eps: 0.004, seed: 1", "eps: 0.004, seed: 2")),
     "M22": ("steps a script finishes, said to be a value", lambda: sub("agreement/delivers.tsv", "automorphism_count\tnauty\tsteps", "automorphism_count\tnauty\tvalue")),
     "M23": ("a version of a script said to change no value", lambda: append("fuzz/same_values.tsv", "harness/unit.py\t" + "0" * 12 + "\t" + "1" * 12 + "\tcomments only\n")),
-    "M24": ("a measure that is not asked on a relabelled network any more", lambda: sub("runner/catalog/relabel.toml", '"harmonic", ', "")),
+    "M24": ("a measure that is not asked on a relabelled network any more", lambda: sub("runner/catalog/renaming.tsv", "harmonic\tnode\n", "")),
 }
 # {id: why nothing of the above sees it, and what does}: may only shrink (a listed one that is caught fails)
 OPEN: dict[str, str] = {}         # a mistake that no check sees, with why; none since 25 December 2026

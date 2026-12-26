@@ -52,13 +52,17 @@ Measure id: `latapy_clustering`. Original family: Two-mode and bipartite.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>latapy_clustering</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (not named): A node with no node two steps away has no pair to average over (0/0, nan); NetworkX gives it 0. <em>(reason incomplete)</em> <a href="#why-latapy_clustering-networkx">details</a></td><td><code>latapy_clustering</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
 <ul>
 <li>NetworkX: <code>latapy_clustering_dot</code>, <code>latapy_clustering_max</code>, <code>latapy_clustering_min</code></li>
 </ul>
 </details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-latapy_clustering-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> A node with no node two steps away has no pair to average over (0/0, nan); NetworkX gives it 0. NetworkX 3.7 was run. Of 27 comparisons with the reference value 21 agree and 6 differ, on single\_node and star8. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

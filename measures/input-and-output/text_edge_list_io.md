@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Edge-list and adjacency-list text formats {#concept-top}
 
-**Not established: one source.** [SNAP read and write](#io_snap): see the first lines there.
-
 Family: [Input and output](index.html). Subfamily: Edge-list and adjacency-list formats. Concept id: `text_edge_list_io`. 9 measures.
 
 ## Definition {#concept-definition}
@@ -193,8 +191,6 @@ Measure id: `io_ncol`. Original family: Input and output.
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph)
 
 ## SNAP read and write {#io_snap}
-
-**Not established: one source.** The answer is written in NetworKit's own format, which the reference restates (`io_snap`).
 
 Measure id: `io_snap`. Original family: Input and output.
 

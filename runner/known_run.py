@@ -13,6 +13,11 @@ the cache audit of the reference tools' cells never stops, and the candidate's b
 Every graph is handed over as in the verify lane: `path`, a `from,to` edge file written for the run,
 with `n` and `directed`; `source` and `params` name the family as well.
 
+What a pass may not lean on is stated here and in no file of the candidate (candmod.DECLINED_SHARE,
+candmod.OWN_SHARE, not_a_pass): the rows it declares unsupported or waives are capped as shares of its rows, whatever its budget
+allows, and a canary that a row it maps could carry must have been planted. A canary that lands where the
+candidate's own answer is wrong says nothing of the harness: it is named as not decided, and the wrong row fails.
+
 `--base DIR` anchors what the lane is held to (expect/known.toml, expect/known_rows.toml,
 expect/budget.toml, entries.toml) to a protected copy, as in `verify --gate`."""
 import hashlib
@@ -24,7 +29,7 @@ import tempfile
 import tomllib
 
 from runner import candidate as candmod, config, judge as judgemod, known, plan as planmod, run as runmod, \
-    store as storemod
+    schema, store as storemod
 
 CAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog")
 REFERENCE_TOOLS = ("networkx",)
@@ -151,7 +156,8 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mut
     one value per vector, v -> v * 1.5 + 7, NaN -> 1) and no canaries are planted. A canary that
     cannot be planted (its row is outside the graph selection or the candidate's entries) is a
     failing row, never a silent skip; one that no row the candidate answers could carry tests nothing
-    of this run and is listed as `no_carrier`."""
+    of this run and is listed as `no_carrier`, and one that only rows the candidate declares away could carry as
+    `canaries_waived`: no run passes with it (not_a_pass)."""
     with open(os.path.join(CAT, "graphs.toml"), "rb") as f:
         cat = tomllib.load(f)
     with open(os.path.join(CAT, "known.toml"), "rb") as f:
@@ -189,12 +195,14 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mut
                         "documented": _decl(doc, t, r, "documented"),
                         "documented_value": _decl_value(doc, t, r),
                         "allow_unsupported": _decl(doc, t, r, "unsupported") is not None})
-    unplanted, no_carrier = [], []
+    unplanted, no_carrier, waived = [], [], []
     if canaries and cand is not None:
         for pid, gid, meas, kind in CANARIES:
             r, any_row = _canary_row(kind, gid, meas, rows, gsel, cand, doc)
             if r is None:
-                (unplanted if any_row or not cand.known_entries else no_carrier).append(pid)
+                said = [x for x in rows if x["entry"] in cand.known_entries and x["graph"] in gsel]
+                away = _canary_row(kind, gid, meas, said, gsel, cand, {})[0]
+                (waived if away else unplanted if any_row or not cand.known_entries else no_carrier).append(pid)
                 continue
             fault, gid, meas = canary_fault(kind, r), r["graph"], r["measure"]
             spec_tools["canary_" + pid] = cand.fault_tool(fault, build)
@@ -205,7 +213,8 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mut
                         "ref": {"value": [float(x) for x in known.flat(r["value"])]},
                         "tol": known_tol(r), "limits": lim})
     graphs_spec = {gid: {k: v for k, v in g.items() if k not in ("role", "licence")} for gid, g in gsel.items()}
-    return {"tools": spec_tools, "graphs": graphs_spec, "rows": out, "unplanted": unplanted, "no_carrier": no_carrier}
+    return {"tools": spec_tools, "graphs": graphs_spec, "rows": out, "unplanted": unplanted, "no_carrier": no_carrier,
+            "canaries_waived": waived}
 
 
 def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=True, emit=print, quiet=False,
@@ -220,9 +229,9 @@ def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=
     out_dir = out_dir or tempfile.mkdtemp(prefix="runner-known-")
     gdir = os.path.join(out_dir, "graphs")
     os.makedirs(gdir, exist_ok=True)
-    for gid, g in spec["graphs"].items():
+    for g in spec["graphs"].values():
         if not g.get("path"):
-            g["path"] = os.path.abspath(os.path.join(gdir, gid + ".csv"))
+            g["path"] = os.path.abspath(runmod.staged_path(gdir))
             g["sha256"] = known.write_edges_csv(g["path"], known.generate(g["source"][4:], g.get("params", {}))[1])
     plan = planmod.expand(spec, planmod.host_context(cfg))
     st = storemod.Store(os.path.join(out_dir, "store") if cache else tempfile.mkdtemp(prefix="runner-nostore-"))
@@ -233,6 +242,8 @@ def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=
         verdict = judgemod.judge(plan, recs, ex.blob_getter(), cfg, ex.audit_rows)
         if spec["no_carrier"]:
             emit(f"canaries {', '.join(spec['no_carrier'])} not planted: the candidate answers no row they could test")
+        undecided_canaries(verdict)
+        verdict.waived_canaries, verdict.no_carrier = spec["canaries_waived"], spec["no_carrier"]
         for pid in spec["unplanted"]:
             verdict.rows.append(judgemod.Row(f"canary-{pid}", "known", "harness_hole",
                                              "not planted: its row is not in this run (graph selection or the "
@@ -262,6 +273,41 @@ def _survivors(plan, recs, verdict, blobs):
         why = "empty" if not ours else "infinite" if all(v != v or abs(v) == float("inf") for v in ours) \
             else "unexplained"
         out.append({"id": r.id, "outcome": str(r.outcome), "why": why, "ours": ours[:6]})
+    return out
+
+
+def undecided_canaries(verdict):
+    """A canary on a row whose own answer is wrong shows that wrong answer and not the fault: its outcome is taken
+    back and says so. The row itself fails the run."""
+    own = {r.id.split("/", 1)[1]: r for r in verdict.rows if not r.canary and r.id.startswith(SUBJECT + "/")}
+    for r in verdict.rows:
+        row = own.get(r.id.split("/", 1)[1]) if r.canary and "/" in r.id else None
+        if row is not None and row.klass != "pass" and r.klass != "pass":
+            r.outcome, r.expect = judgemod.NOT_DECIDED, judgemod.NOT_DECIDED
+            r.detail = f"the candidate's own answer there is wrong ({row.outcome}): the canary says nothing"
+
+
+def checked_by_value(verdict):
+    """The candidate's rows that were held to the known answer and agree with it."""
+    return sum(1 for r in verdict.rows if not r.canary and r.id.startswith(SUBJECT + "/") and r.outcome == schema.Outcome.match)
+
+
+def not_a_pass(verdict):
+    """Why a run of a candidate in which no row failed is still no pass, [] when it is one."""
+    rows = [r for r in verdict.rows if not r.canary and r.id.startswith(SUBJECT + "/")]
+    n, out = budget_counts(verdict), []
+    if not checked_by_value(verdict):
+        out.append("no row agrees with a known answer")
+    if n.get("unsupported", 0) > candmod.DECLINED_SHARE * len(rows):
+        out.append(f"the candidate declares {n['unsupported']} of its {len(rows)} rows unsupported, more than {candmod.DECLINED_SHARE:.0%}")
+    if n.get("documented", 0) > candmod.OWN_SHARE * len(rows):
+        out.append(f"{n['documented']} of its {len(rows)} rows are held to a value of its own, more than {candmod.OWN_SHARE:.0%}")
+    if getattr(verdict, "waived_canaries", ()):
+        out.append(f"canaries {', '.join(verdict.waived_canaries)} not planted: only rows that the candidate declares away "
+                   "could carry them")
+    without = {*getattr(verdict, "waived_canaries", ()), *getattr(verdict, "no_carrier", ())}
+    if n and {pid for pid, want in CANARY_EXPECT.items() if want == "mismatch.value"} <= without:
+        out.append("no wrong value could be planted among its rows, so nothing shows that this run finds one")
     return out
 
 
@@ -357,6 +403,7 @@ def main(argv=None, out=None):
                                                cache=not args.no_cache, cand=cand, build=args.build)
     if cand is not None:
         problems += candmod.budget_problems(candmod.load_budget(cand), "known", budget_counts(verdict))
+        problems += not_a_pass(verdict)
     for tool, c in sorted(counts.items()):
         print(f"{tool}: " + ", ".join(f"{n} {o}" for o, n in sorted(c.items(), key=lambda x: -x[1])))
     lines = verdict.summary_lines()
@@ -365,10 +412,12 @@ def main(argv=None, out=None):
     if problems:
         lines[-1] = "gate fails"
     if cand is not None and lines[-1].startswith("gate"):
-        # rows the candidate declares away are in no comparison: named beside the verdict
-        skipped = budget_counts(verdict)
-        lines[-1] += f": {sum(skipped.values())} of its rows not checked by value" + \
-            (" (" + ", ".join(f"{n} {c}" for c, n in sorted(skipped.items())) + ")" if skipped else "")
+        # the rows held to the known answer first; those the candidate declares away are in no comparison
+        skipped, mine = budget_counts(verdict), counts.get(SUBJECT, {})
+        word = "gate passes" if verdict.passed and not problems else "gate fails"
+        lines[-1] = (f"{word}: {checked_by_value(verdict)} of the candidate's {sum(mine.values())} rows agree with a known answer, "
+                     f"{sum(skipped.values())} are not checked by value"
+                     + (" (" + ", ".join(f"{n} {c}" for c, n in sorted(skipped.items())) + ")" if skipped else ""))
     for line in lines:
         print(line)
     print(f"records: {os.path.join(out_dir, 'records.jsonl')}")

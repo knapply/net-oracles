@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Maximum branching {#concept-top}
 
-**Not established: one source.** [Greedy branching](#nxs_greedy_branching): see the first lines there.
-
 Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and branchings. Concept id: `maximum_branching`. 4 measures.
 
 ## Notation {#concept-notation}
@@ -67,7 +65,7 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-branching-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. minimum\_spanning\_arborescence and maximum\_spanning\_arborescence raise on graphs that have a spanning arborescence (F114); minimum\_spanning\_arborescence, maximum\_spanning\_arborescence and minimal\_branching return weights that lost digits, and leave them in the caller's graph (F270). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 80 comparisons with the reference value 80 agree and 0 differ. The networks compared do not meet the defect. Findings: [F114](../../findings.html#f114), [F270](../../findings.html#f270).
+- <a id="why-branching-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. minimum\_spanning\_arborescence and maximum\_spanning\_arborescence raise on graphs that have a spanning arborescence (F114); minimum\_spanning\_arborescence, maximum\_spanning\_arborescence and minimal\_branching return weights that lost digits, and leave them in the caller's graph (F270). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 71 comparisons with the reference value 71 agree and 0 differ. Findings: [F114](../../findings.html#f114), [F270](../../findings.html#f270). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real\_weights\_dir, and no other source can confirm its value there. On empty, gnp\_dir\_sparse, multi\_loops\_dir, real\_small\_borders\_africa, real\_small\_borders\_europe, real\_small\_glottolog\_chibchan and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there. Of 71 comparisons with the reference value 71 agree and 0 differ.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -133,7 +131,7 @@ Measure id: `cat_branching_dag_to`. Original family: Traversal, trees and DAGs.
 
 ## Greedy branching {#nxs_greedy_branching}
 
-**Not established: one source.** The answer follows NetworkX's own order or tie rule, which the reference restates (`nxs_greedy_branching_max`, `nxs_greedy_branching_min`).
+**One source on some networks:** `nxs_greedy_branching_max` on 30 of 41, `nxs_greedy_branching_min` on 31 of 41.
 
 Measure id: `nxs_greedy_branching`. Original family: Graph theory and combinatorics.
 
@@ -151,7 +149,7 @@ Measure id: `nxs_greedy_branching`. Original family: Graph theory and combinator
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-nxs_greedy_branching-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
+- <a id="why-nxs_greedy_branching-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine and 33 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

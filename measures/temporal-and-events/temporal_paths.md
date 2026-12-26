@@ -41,7 +41,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Temporal paths {#temporal_paths}
 
-**One source on some networks:** `temporal_earliest_arrival_duration` on 2 of 41, `temporal_earliest_arrival_max_wait` on 2 of 41, `temporal_fastest` on 40 of 41, `temporal_fastest_duration_strict` on 30 of 41, `temporal_fastest_in` on 40 of 41, `temporal_fastest_max_wait` on 30 of 41, `temporal_latest_departure` on 40 of 41, `temporal_latest_departure_duration_strict` on 30 of 41, `temporal_latest_departure_max_wait` on 30 of 41, `temporal_latest_departure_out` on 40 of 41, `temporal_shortest` on 2 of 41, `temporal_shortest_in` on 2 of 41, `temporal_shortest_max_wait` on 2 of 41, `temporal_shortest_window` on 2 of 41.
+**One source on some networks:** `temporal_earliest_arrival_duration` on 2 of 41, `temporal_earliest_arrival_max_wait` on 2 of 41, `temporal_fastest` on 40 of 41, `temporal_fastest_duration_strict` on 30 of 41, `temporal_fastest_in` on 40 of 41, `temporal_fastest_max_wait` on 30 of 41, `temporal_latest_departure_max_wait` on 2 of 41, `temporal_shortest` on 2 of 41, `temporal_shortest_in` on 2 of 41, `temporal_shortest_max_wait` on 2 of 41, `temporal_shortest_window` on 2 of 41.
 
 Measure id: `temporal_paths`. Original family: Temporal and events.
 
@@ -60,7 +60,7 @@ Measure id: `temporal_paths`. Original family: Temporal and events.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-temporal_paths-tsna"></a>**[tsna / networkDynamic](../../tools/tsna.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> tsna / networkDynamic gives a wrong result on some inputs. tPath searching backwards misses every path that makes two contacts at the same instant (F433). Each finding has a program that shows it, with what it prints and the versions it was run on. tsna / networkDynamic 0.3.6 was run for the comparisons. Of 222 comparisons with the reference value 222 agree and 0 differ. The networks compared do not meet the defect. Findings: [F433](../../findings.html#f433).
+- <a id="why-temporal_paths-tsna"></a>**[tsna / networkDynamic](../../tools/tsna.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> tsna / networkDynamic gives a wrong result on some inputs. tPath searching backwards misses every path that makes two contacts at the same instant (F433). Each finding has a program that shows it, with what it prints and the versions it was run on. tsna / networkDynamic 0.3.6 was run for the comparisons. Of 328 comparisons with the reference value 328 agree and 0 differ. The networks compared do not meet the defect. Findings: [F433](../../findings.html#f433).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

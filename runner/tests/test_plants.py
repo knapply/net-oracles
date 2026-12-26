@@ -143,6 +143,30 @@ class JudgeRefusalTests(unittest.TestCase):
         self.assertFalse(v.passed)
 
 
+class TimingAlarms(unittest.TestCase):
+    """Two alarms say `clock`: what each saw is told apart, so that a slow fetch on a busy machine is not taken for the
+    work outside the reported time that P11 plants, nor the other way round for P12."""
+
+    def seen(self, inner=1.0, outer=1.0, fetch=0.0):
+        from runner import config, judge
+        rec = {"timing": {"inner_s": [inner], "outer_s": [outer], "cpu_s": [outer], "fetch_s": fetch, "loops": 1,
+                          "noop_s": None}, "value": {"len": 4}}
+        self.assertEqual(judge.timing_proof(rec, config.load()), next(iter(judge.timing_failures(rec, config.load())), (None,))[0])
+        return list(judge.timing_failures(rec, config.load()))
+
+    def test_each_clock_alarm_says_what_it_saw(self):
+        from runner import judge
+        self.assertEqual(self.seen(), [])
+        self.assertEqual(self.seen(inner=0.1), [("clock", judge.OUTSIDE)])
+        self.assertEqual(self.seen(fetch=0.5), [("clock", judge.IN_FETCH)])
+        self.assertEqual(self.seen(inner=0.1, fetch=0.5), [("clock", judge.OUTSIDE), ("clock", judge.IN_FETCH)])
+
+    def test_a_plant_that_shares_its_outcome_names_its_alarm(self):
+        from runner import selftest
+        clock = {pid for pid, _f, outcome, _n in selftest.BENCH if outcome == "no_verdict:clock"}
+        self.assertEqual(clock, set(selftest.SEEN))
+
+
 if __name__ == "__main__":
     unittest.main()
 

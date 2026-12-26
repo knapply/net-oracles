@@ -8,6 +8,7 @@ smaller one), and node 1, in the middle, has component exactly zero. Either side
 import os
 import sys
 import unittest
+from unittest import mock
 from fractions import Fraction
 from itertools import product
 
@@ -167,6 +168,42 @@ class Freedom(unittest.TestCase):
         self.assertFalse(le.check(div, params, [1 / 9, 1 / 6], 1e-12, 1e-14)[0])
         # one attainable modularity: the value is unique and compared as any other
         self.assertIsNone(le.of_graph(dict(params, weighted=True), *S007, False))
+
+
+class AnyProcessor(unittest.TestCase):
+    """The eigensolver's rounding differs by processor. Planted here: an error of 1e-9 in every component of every vector, a
+    thousand times the threshold of a zero. The judge's answers may not depend on it."""
+
+    def noisy(self, size=1e-9):
+        rng, eigh = np.random.default_rng(7), np.linalg.eigh
+
+        def solve(b):
+            vals, vecs = eigh(b)
+            return vals, vecs + size * rng.uniform(-1, 1, vecs.shape)
+        return mock.patch.object(np.linalg, "eigh", solve)
+
+    def test_a_component_of_zero_is_zero_under_any_rounding(self):
+        path = [(i, i + 1) for i in range(426)]
+        with self.noisy():
+            div = le.of_graph({"fn": "leading_eigen", "output": "membership"}, 427, path, None, False)
+            self.assertIsNotNone(div)
+            self.assertEqual(div.signs(frozenset(range(427)))[2], frozenset({213}))
+        with self.noisy(), mock.patch.object(le, "sharpened", lambda a, k, m, nodes, vals, vecs: vecs[:, -1] / np.abs(vecs[:, -1]).max()):
+            self.assertRaises(le.Unresolved, le.Divisions(427, path).signs, frozenset(range(427)))       # the noise alone
+
+    def test_a_small_component_that_is_not_zero_stays_undecided(self):
+        """A path of five whose last tie is 1 + 1e-9: the middle node's component is small, and it has a sign."""
+        for weight, zero in ((1.0, True), (1 + 1e-9, False)):
+            with self.noisy(1e-10):
+                div = le.Divisions(5, [(i, i + 1) for i in range(4)], [1.0, 1.0, 1.0, weight])
+                if zero:
+                    self.assertEqual(div.signs(frozenset(range(5)))[2], frozenset({2}))
+                else:
+                    self.assertRaises(le.Unresolved, div.signs, frozenset(range(5)))
+
+    def test_a_vector_that_cannot_be_worked_out_is_refused(self):
+        with self.noisy(1e-9), mock.patch.object(le, "sharpened", lambda *a: None):
+            self.assertRaises(le.Unresolved, le.Divisions(5, [(i, i + 1) for i in range(4)]).signs, frozenset(range(5)))
 
 
 class PlantedWrongPartitions(unittest.TestCase):

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The code that decides a verdict, each function with a digest of what it does (harness/judging.tsv).
+"""The code that decides a verdict, each function with a digest of what it does (ledgers/judging.tsv).
 
     python3 scripts/judging.py check     # the recorded digests are those of the tree
     python3 scripts/judging.py write
     python3 scripts/judging.py list      # what is held, and what of the same modules is not, with why
 
 scripts/loosening.py holds every digest to that of the base: a function that does something else than before needs a line of
-harness/loosened.toml that says whether it lets more pass (`lets_pass`). A plant and the mutation campaign show that an
+ledgers/loosened.toml that says whether it lets more pass (`lets_pass`). A plant and the mutation campaign show that an
 alarm still fires where it was planted; they do not see `return []` before a rule that no plant of theirs reaches.
 
 What is held follows from a rule, and no list of functions is kept by hand:
@@ -39,7 +39,8 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RECORD = "harness/judging.tsv"
+RECORD = "ledgers/judging.tsv"
+FIRST_AT = "harness/judging.tsv"         # where it stood before 27 December 2026: a base may hold it there
 HEADER = "file\tpart\tdigest"
 PACKAGES = ("runner", "fuzz")
 PLACES = ("scripts", "harness", "harness/sizes")        # where the programs that import them stand

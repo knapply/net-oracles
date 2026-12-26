@@ -238,6 +238,11 @@ imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.slogdet",
 why = "the spectra are certified by matrix products alone (harness/eigen_check.py); slogdet gives the zeta function's determinant, which no tool of the area computes from the same matrix, and whether it is 0 is decided in whole numbers"
 
 [[reviewed]]
+area = "steiner"
+imports = ["scipy.optimize.milp", "scipy.sparse.coo_matrix"]
+why = "coo_matrix holds the rows of the programme; milp (HiGHS) finds the least tree a second time, beside a dynamic programme in whole numbers that must agree with it; NetworkX and rustworkx build approximate trees from shortest paths and solve no programme"
+
+[[reviewed]]
 area = "structure_nx"
 imports = ["scipy.optimize.milp"]
 why = "the best matchings, covers and factors as integer programs (HiGHS), rounded to whole choices and added up again; NetworkX finds them with the blossom method and its own searches"

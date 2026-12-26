@@ -3,104 +3,110 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
-   "sha256": "787ca6ba3e31597b3c647ffc52a32dcc56940822e7ababb4484186fb948930d7"
+   "commit": "20b7ae94690e96cd9afddb73a3d583256459abf1",
+   "sha256": "de229ed9cb7514eaf6fce788a2eda81877f22dc7ecb790e50030a800ade4a156"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
-   "sha256": "c5a308db68c1ac4be038f7cfeaf321f0ebaa7f56373148ffc8558b7af093d8ab"
+   "commit": "20b7ae94690e96cd9afddb73a3d583256459abf1",
+   "sha256": "539fcc8161b3775cc7f032fef1ca3a8760174d48debbd90af6b7e964c205d299"
   }
  },
  "tiers": {
   "mid": {
    "networks": 29,
-   "entries": 102,
+   "entries": 184,
    "sides": {
-    "alone": 4325,
-    "bound": 29,
-    "compared": 4694,
-    "documented": 493,
-    "not_in_manifest": 18,
-    "skipped": 845,
-    "value": 8497
+    "alone": 2429,
+    "bound": 50,
+    "compared": 9371,
+    "documented": 1002,
+    "skipped": 80,
+    "value": 10748
    },
    "pairs": {
-    "agree_full": 1373,
-    "agree_summary": 3052,
-    "vacuous": 75,
-    "bound": 16,
-    "documented": 241,
-    "explained": 6
+    "agree_full": 3458,
+    "agree_summary": 5920,
+    "no_value": 10,
+    "vacuous": 201,
+    "bound": 32,
+    "documented": 1198,
+    "explained": 16
    }
   },
   "large": {
    "networks": 10,
-   "entries": 26,
+   "entries": 30,
    "sides": {
-    "alone": 558,
-    "bound": 1,
-    "compared": 562,
-    "documented": 68,
-    "not_in_manifest": 6,
-    "skipped": 130,
-    "value": 1051
+    "alone": 572,
+    "bound": 2,
+    "compared": 703,
+    "documented": 102,
+    "skipped": 23,
+    "value": 1171
    },
    "pairs": {
-    "agree_full": 89,
-    "agree_summary": 326,
+    "agree_full": 98,
+    "agree_summary": 358,
     "vacuous": 3,
-    "documented": 20
+    "documented": 104
    }
   }
  },
- "known_keys_sha256": "0ed5e707907e903ebbed954ad3007ba0040538089d203ad8446653412d70dd6f",
+ "known_keys_sha256": "3a6db4b76da4cb0f0ef20661683d799a3fb77b17eda719ff509026f0311e4d80",
  "plants": [
   {
    "plant": "full far",
-   "row": "mid_dense_und_1000/average_clustering_zero/igraph~networkit",
+   "row": "mid_dense_und_1000/assort_degree_subset_both_ends/networkx~pyigraph",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "plant": "full near",
-   "row": "mid_dense_und_1000/average_clustering_zero/igraph~networkit",
+   "row": "mid_dense_und_1000/assort_degree_subset_both_ends/networkx~pyigraph",
    "expect": "agree_full",
    "outcome": "agree_full",
    "ok": true
   },
   {
    "plant": "sampled position far",
-   "row": "mid_dense_und_1000/edge_betweenness/igraph~networkit",
+   "row": "mid_dense_und_1000/edge_betweenness/graphtool~igraph",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "plant": "sampled position near",
-   "row": "mid_dense_und_1000/edge_betweenness/igraph~networkit",
+   "row": "mid_dense_und_1000/edge_betweenness/graphtool~igraph",
    "expect": "agree_summary",
    "outcome": "agree_summary",
    "ok": true
   },
   {
    "plant": "unsampled values swapped",
-   "row": "mid_dense_und_1000/edge_betweenness/igraph~networkit",
+   "row": "mid_dense_und_1000/edge_betweenness/graphtool~igraph",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "plant": "whole-number vector changed",
-   "row": "mid_gnm_dir_3000/components_strong/igraph~networkit",
+   "row": "mid_dense_und_1000/k_truss_3_edges/graphtool~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "past the computed bound",
+   "row": "real_mid_activsg2000/hits_authorities_networkx/networkx~rustworkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   }
  ],
  "table": {
-  "sha256": "58c8c4c8cecfde65c580fbf3f9e69cc465e8d2c9540c095c9e35ee077d62218d",
-  "lines": 5201
+  "sha256": "0ee566cd00e8cdf13aba4f0b26429cec2686463034cf95eff021cb0be60c9364",
+  "lines": 11398
  }
 }

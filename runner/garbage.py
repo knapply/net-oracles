@@ -34,7 +34,8 @@ HEAD = """# Cells of the small corpus that no row fails when every answer is wro
 # every form (python3 -m runner.garbage; --write). None is held to a value; `why` is the state the verify lane
 # gives the cell: undefined, not_computed, only_on: no source has a value there, by a declaration of the manifest;
 # pinned, property, direction, untested: each source documents that its answer is its own (a heuristic, an optimum that
-# several answers reach), so none gives an established value; one_sided: a source has none and another has one.
+# several answers reach), so none gives an established value; one_sided: a source has none and another has one; one_source_differs:
+# no two sources agree on a value there (harness/one_source.tsv), so none is established.
 measure\twhy\tfixtures
 """
 

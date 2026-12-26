@@ -10,6 +10,7 @@ import math
 import random
 import sys
 import unittest
+import unittest.mock
 from fractions import Fraction
 from pathlib import Path
 
@@ -339,9 +340,13 @@ class ObjectiveOptima(unittest.TestCase):
         loop = graph(3, [(0, 1), (1, 2), (1, 1)])
         double = graph(3, [(0, 1), (0, 1), (1, 2)])
         for fx in (loop, double, graph(3, [])):
-            for params in ({"fn": "leiden", "objective": "modularity"}, {"fn": "infomap"},
-                           {"fn": "spinglass"}):
+            for params in ({"fn": "leiden", "objective": "modularity"}, {"fn": "spinglass"}):
                 self.assertIsNone(self.optimum(params, fx))
+        # parallel links add up in every tool: Infomap's bound leaves out the undirected self-link alone
+        for fx in (loop, graph(3, [])):
+            self.assertIsNone(self.optimum({"fn": "infomap"}, fx))
+        close(self, self.optimum({"fn": "infomap"}, double),
+              self.optimum({"fn": "infomap", "weighted": True}, graph(3, [(0, 1), (1, 2)], weights=[2.0, 1.0])))
         # the least spinglass energy exists on a disconnected graph too, though igraph takes none: two
         # edges, each its own part, give -2 (1 - k_i k_j / 2m) = -2 (1 - 1/4)
         close(self, self.optimum({"fn": "spinglass"}, graph(4, [(0, 1), (2, 3)])), [-1.5])
@@ -354,7 +359,8 @@ class ObjectiveOptima(unittest.TestCase):
                             ("infomap_codelength", -1)):
             spec = MANIFEST[entry]
             for name in spec["oracles"]["definition"]["only_on"]:
-                bound = common.read_values("definition", name, entry)
+                # a network the entry has just taken on has no committed bound yet: the one the script gives now
+                bound = common.read_values("definition", name, entry) or self.optimum(spec["params"], common.load_fixture(name))
                 self.assertIsNotNone(bound, (entry, name))
                 for tool in spec["oracles"]:
                     value = common.read_values(tool, name, entry) if tool != "definition" else None
@@ -364,6 +370,61 @@ class ObjectiveOptima(unittest.TestCase):
                     self.assertLessEqual(side * (value[0] - bound[0]), slack, (entry, name, tool))
                     checked += 1
         self.assertGreater(checked, 25)
+
+
+class ShortestCodelength(unittest.TestCase):
+    """codelength_exact.py lists every partition and scores it from exact flows; map_equation.py, written apart from
+    it, scores one partition in floating point."""
+
+    def test_every_partition_is_listed_and_the_two_formulas_agree(self):
+        import codelength_exact
+        import partitions_exact as pe
+        bell = {2: 2, 5: 52, 6: 203}
+        for n, arcs, directed, weights in (
+                (2, [(0, 1)], True, [1.0]), (5, [(0, 1), (1, 1), (1, 2), (2, 0), (3, 4), (0, 1)], True, [1.0, 0.5, 2.0, 3.0, 0.1, 1.0]),
+                (6, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (2, 3), (2, 3)], False, [1.0, 2.0, 0.3, 1.0, 1.0, 4.0, 0.1, 0.1])):
+            fx = graph(n, arcs, directed=directed, weights=weights)
+            got, listed = codelength_exact.shortest(n, [(a, b, Fraction(w)) for (a, b), w in zip(arcs, weights)], directed)
+            self.assertEqual(listed, bell[n])
+            self.assertAlmostEqual(got, min(pe.map_equation(fx, list(p), True) for p in pe.restricted_growth(n)), delta=1e-13)
+
+    def test_a_length_known_by_hand(self):
+        """Two pairs: one module for each pair, no step between them, so a bit for the node: 1."""
+        import codelength_exact
+        self.assertAlmostEqual(codelength_exact.shortest(4, [(0, 1, Fraction(1)), (2, 3, Fraction(1))], False)[0], 1.0, delta=1e-15)
+
+    def test_nothing_where_there_is_no_walk_or_too_many_partitions(self):
+        import codelength_exact
+        one = Fraction(1)
+        for n, links in ((0, []), (3, []), (2, [(0, 1, Fraction(0))]), (2, [(0, 1, -one)]), (11, [(0, 1, one)])):
+            self.assertIsNone(codelength_exact.shortest(n, links, False))
+
+
+class SteinerOptimum(unittest.TestCase):
+    """steiner_exact.py: a dynamic programme and an integer programme, in whole numbers."""
+    #  0 - 1 - 2 the terminals around node 3: the star (3 x 2) beats two sides (4 + 4)
+    STAR = [(0, 1, 4.0), (1, 2, 4.0), (0, 2, 4.0), (0, 3, 2.0), (1, 3, 2.0), (2, 3, 2.0)]
+
+    def test_a_node_between_the_terminals(self):
+        import steiner_exact
+        for scale in (1.0, 2.0**70, 2.0**-70):          # no absolute room: the tree is the same at every scale
+            edges = [(a, b, w * scale) for a, b, w in self.STAR]
+            self.assertEqual(steiner_exact.optimum(4, edges, [0, 1, 2]), 6 * Fraction(scale))
+
+    def test_a_method_that_misses_is_caught_by_the_other(self):
+        import steiner_exact
+        two_sides = {0, 1}
+        for name in ("dreyfus_wagner", "integer_programme"):
+            for scale in (1.0, 1e-9, 1e12):
+                with self.subTest(name, scale=scale), unittest.mock.patch.object(steiner_exact, name, lambda *a: two_sides):
+                    with self.assertRaisesRegex(RuntimeError, "two methods, two least weights"):
+                        steiner_exact.optimum(4, [(a, b, w * scale) for a, b, w in self.STAR], [0, 1, 2])
+
+    def test_a_tree_that_leaves_a_terminal_out_is_caught(self):
+        import steiner_exact
+        with unittest.mock.patch.object(steiner_exact, "integer_programme", lambda *a: {3, 4}):
+            with self.assertRaises(RuntimeError):
+                steiner_exact.optimum(4, self.STAR, [0, 1, 2])
 
 
 class GroupCentreOnTheSphere(unittest.TestCase):

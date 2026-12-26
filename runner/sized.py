@@ -46,7 +46,10 @@ too: the sizes of all groups by `lens`, the counts of NaN and infinite members, 
 the hash where the comparison is exact (NaN and infinities are spelled out in the hashed text) and by
 `proj` and `nonfin` over the members laid end to end where it has a tolerance. A summary written
 before `proj` existed (for groups: before `lens`) has none and is judged by the statistics and the
-sample alone; `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
+sample alone; what the projections cannot show: they add up some n / 64 values each, so one unsampled value
+that is off by little is lost in the tolerance of its sum. Of 200 values tried one at a time (n = 5,000), an
+error of 10 times the tolerance passed 200 times, of 100 times 126 times, of 1,000 times 3 times and of
+10,000 times never. A one-sided row is not held to a summary at all (verify.UNREAD); `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
 to the binding form.
 """
 import gzip
@@ -421,6 +424,11 @@ def binds(summary, exact=False):
     sample: by the projections, or, where the row is compared exactly, by the hash."""
     return summary.get("n") == 0 or "proj" in summary or (exact and "sha" in summary) \
         or (summary.get("kind") == "tuple" and summary.get("members") == 0 and "lens" in summary)
+
+
+def whole(summary):
+    """Whether the sample of a summary is the whole vector."""
+    return len(summary.get("idx", ())) == summary.get("n")
 
 
 def is_exact(mode, tol):

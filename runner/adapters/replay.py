@@ -25,6 +25,7 @@ of every candidate; a vector longer than the host's inline limit travels in the 
 import csv
 import json
 import math
+import os
 
 from runner import graphio, known, references
 
@@ -51,7 +52,6 @@ def hello():
 
 class Fixture:
     def __init__(self, graph):
-        self.id = None
         self.n = int(graph["n"])
         self.directed = bool(graph.get("directed"))
         self.weighted = bool(graph.get("weighted"))
@@ -62,6 +62,25 @@ class Fixture:
             for r in rows:
                 if r:
                     self.edges.append((int(r[0]), int(r[1])) + ((float(r[2]),) if self.weighted else ()))
+        self.id = named(graph)
+
+
+def named(graph):
+    """The fixture whose file, size and kind the graph has, or None: a call does not name it."""
+    base = os.path.join(_opt["refs"], "fixtures")
+    with open(graph["path"], "rb") as f:
+        text = f.read()
+    for name in sorted(os.listdir(base)):
+        edges = os.path.join(base, name, "edges.csv")
+        if not os.path.exists(edges) or os.path.getsize(edges) != len(text):
+            continue
+        with open(edges, "rb") as f:
+            same = f.read() == text
+        with open(os.path.join(base, name, "meta.json")) as f:
+            meta = json.load(f)
+        if same and meta.get("type") == graph.get("type") and all(meta[k] == graph[k] for k in ("n", "directed", "weighted")):
+            return name
+    return None
 
 
 def prepare(graph):
@@ -101,7 +120,7 @@ def raw_fault(fault, lines, mode):
 
 
 def measure(entry, settings, h):
-    fx, mode = settings["fixture"], settings.get("mode", "values")
+    fx, mode = h.id, settings.get("mode", "values")
     pick = _picks.get(f"{fx}/{entry}")
     if pick is None:
         raise Unsupported(f"no reference value to replay for {fx}/{entry}")

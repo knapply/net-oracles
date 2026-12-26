@@ -4,13 +4,19 @@
 # change to what the gate is held to, reviewed through --accept-expect-change.
 
 [verify]
-one_sided = 148      # ge/le rows: a bound, not a value
+# 148 to 0 (pack 2026.12.6 cut again): the manifest proves the other side of every ge/le row, so they are `bounded`.
+one_sided = 0       # ge/le rows: a bound, not a value
 partial = 2         # partial tables: published entries compared, the rest pinned
-undefined = 77      # declared undefined by the manifest, value pinned
-documented = 32     # waived by the manifest (differs_when, differs_on), value pinned (11 sized)
+# 77 to 82 (the same), a raise: 8 rows came (the published degree on the four new networks, netrankr's harmonic on
+# repeated_arc_dir, graph-tool's harmonic_weighted on the three networks it is undefined on) and 3 left (networkit).
+undefined = 82      # declared undefined by the manifest, value pinned
+# 32 to 31 (the same).
+documented = 31     # waived by the manifest (differs_when, differs_on), value pinned (11 sized)
 waived_match = 0
 vacuous = 0
-size_limited = 397  # sized rows not run: over entries.toml [sized] or skipped by the reference
+# 397 to 446 (the same), a raise: 52 rows are graph-tool's, which had no values on these networks in the pack before, and 3 left.
+# The candidate's own limits are as they were.
+size_limited = 446  # sized rows not run: over entries.toml [sized] or skipped by the reference
 file_waivers = 0    # entries of expect/documented.toml
 reasons = 0         # entries of expect/reasons.toml
 

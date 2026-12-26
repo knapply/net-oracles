@@ -17,36 +17,36 @@ Thread modes are never mixed: in mode `one thread` every subject is offered one 
 
 | Job | Mode | Runner CPU | Cores | Held to | Load before | Busy cells | Refused graphs | A/A pairs | Median half-width | Largest distance from 1 | Interval holds 1 | Band | Called |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| d8/r1 | one thread | AMD EPYC 9V45 96-Core Processor | 4 | CPU 3 | 0.02 | 0 of 198 | 0 | 28 | 0.64% | 5.6% | 20 of 28 | 10% | 0 |
-| d8/r1 | all cores | AMD EPYC 9V45 96-Core Processor | 4 |  | 0.02 | 0 of 198 | 0 | 28 | 0.99% | 5.8% | 17 of 28 | 10% | 0 |
-| d8/r2 | one thread | AMD EPYC 9V74 80-Core Processor | 4 | CPU 3 | 0.01 | 0 of 198 | 0 | 28 | 0.36% | 3.4% | 16 of 28 | 10% | 0 |
-| d8/r2 | all cores | AMD EPYC 9V74 80-Core Processor | 4 |  | 0.02 | 0 of 198 | 0 | 28 | 0.34% | 3.6% | 17 of 28 | 10% | 0 |
-| d8/r3 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 198 | 0 | 28 | 0.29% | 1.7% | 22 of 28 | 10% | 0 |
-| d8/r3 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.02 | 0 of 198 | 0 | 28 | 0.29% | 1% | 20 of 28 | 10% | 0 |
-| g12/r1 | one thread | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | 4 | CPU 3 | 0.02 | 0 of 284 | 0 | 38 | 0.52% | 2% | 24 of 38 | 10% | 0 |
-| g12/r1 | all cores | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | 4 |  | 0.02 | 0 of 284 | 0 | 38 | 1.3% | 10% | 25 of 38 | 10% | 0 |
-| g12/r2 | one thread | AMD EPYC 7763 64-Core Processor | 4 | CPU 3 | 0.02 | 0 of 284 | 0 | 38 | 0.53% | 2.2% | 27 of 38 | 10% | 0 |
-| g12/r2 | all cores | AMD EPYC 7763 64-Core Processor | 4 |  | 0.02 | 0 of 284 | 0 | 38 | 0.49% | 4% | 24 of 38 | 10% | 0 |
-| g12/r3 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 285 | 0 | 38 | 0.21% | 4.6% | 24 of 38 | 10% | 0 |
-| g12/r3 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.02 | 0 of 285 | 0 | 38 | 0.36% | 2.1% | 24 of 38 | 10% | 0 |
-| g14/r1 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 265 | 0 | 38 | 0.36% | 0.99% | 30 of 38 | 10% | 0 |
-| g14/r1 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.01 | 0 of 265 | 0 | 38 | 0.49% | 2.9% | 26 of 38 | 10% | 0 |
-| g14/r2 | one thread | AMD EPYC 9V45 96-Core Processor | 4 | CPU 3 | 0.02 | 0 of 265 | 0 | 38 | 1.2% | 4.2% | 32 of 38 | 10% | 0 |
-| g14/r2 | all cores | AMD EPYC 9V45 96-Core Processor | 4 |  | 0.02 | 0 of 265 | 0 | 38 | 1.5% | 3.2% | 33 of 38 | 10% | 0 |
-| g14/r3 | one thread | INTEL(R) XEON(R) PLATINUM 8573C | 4 | CPU 3 | 0.02 | 0 of 262 | 0 | 37 | 0.45% | 0.92% | 31 of 37 | 10% | 0 |
-| g14/r3 | all cores | INTEL(R) XEON(R) PLATINUM 8573C | 4 |  | 0.01 | 0 of 262 | 0 | 37 | 0.54% | 1.7% | 32 of 37 | 10% | 0 |
-| g16/r1 | one thread | AMD EPYC 7763 64-Core Processor | 4 | CPU 3 | 0.02 | 0 of 213 | 0 | 31 | 3.6% | 9.6% | 28 of 31 | 10% | 0 |
-| g16/r1 | all cores | AMD EPYC 7763 64-Core Processor | 4 |  | 0.06 | 0 of 213 | 0 | 31 | 4.4% | 15% | 30 of 31 | 10% | 0 |
-| g16/r2 | one thread | INTEL(R) XEON(R) PLATINUM 8573C | 4 | CPU 3 | 0.03 | 0 of 213 | 0 | 31 | 1.5% | 5.9% | 25 of 31 | 10% | 0 |
-| g16/r2 | all cores | INTEL(R) XEON(R) PLATINUM 8573C | 4 |  | 0.17 | 0 of 213 | 0 | 31 | 1.8% | 4.9% | 28 of 31 | 10% | 0 |
-| g16/r3 | one thread | AMD EPYC 9V45 96-Core Processor | 4 | CPU 3 | 0.07 | 0 of 213 | 0 | 31 | 4.4% | 19% | 27 of 31 | 10% | 0 |
-| g16/r3 | all cores | AMD EPYC 9V45 96-Core Processor | 4 |  | 0.02 | 0 of 215 | 0 | 31 | 7% | 6.6% | 29 of 31 | 10% | 0 |
-| g18/r1 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.01 | 0 of 150 | 0 | 26 | 2.5% | 12% | 22 of 26 | 10% | 0 |
-| g18/r1 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.01 | 0 of 150 | 0 | 26 | 2.7% | 12% | 20 of 26 | 11% | 0 |
-| g18/r2 | one thread | INTEL(R) XEON(R) PLATINUM 8573C | 4 | CPU 3 | 0.03 | 0 of 150 | 0 | 26 | 1.8% | 7.2% | 21 of 26 | 10% | 0 |
-| g18/r2 | all cores | INTEL(R) XEON(R) PLATINUM 8573C | 4 |  | 0.01 | 0 of 150 | 0 | 26 | 2.6% | 3.5% | 20 of 26 | 10% | 0 |
-| g18/r3 | one thread | AMD EPYC 9V74 80-Core Processor | 4 | CPU 3 | 0.04 | 0 of 150 | 0 | 26 | 2.3% | 6.2% | 21 of 26 | 10% | 0 |
-| g18/r3 | all cores | AMD EPYC 9V74 80-Core Processor | 4 |  | 0.02 | 0 of 150 | 0 | 26 | 2.6% | 8.2% | 22 of 26 | 10% | 0 |
+| d8/r1 | one thread | AMD EPYC 9V45 96-Core Processor | 4 | CPU 3 | 0.02 | 0 of 198 | 0 | 26 | 0.64% | 5.6% | 20 of 26 | 10% | 0 |
+| d8/r1 | all cores | AMD EPYC 9V45 96-Core Processor | 4 |  | 0.02 | 0 of 198 | 0 | 26 | 0.99% | 5.8% | 17 of 26 | 10% | 0 |
+| d8/r2 | one thread | AMD EPYC 9V74 80-Core Processor | 4 | CPU 3 | 0.01 | 0 of 198 | 0 | 26 | 0.34% | 3.4% | 14 of 26 | 10% | 0 |
+| d8/r2 | all cores | AMD EPYC 9V74 80-Core Processor | 4 |  | 0.02 | 0 of 198 | 0 | 26 | 0.33% | 3.6% | 16 of 26 | 10% | 0 |
+| d8/r3 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 198 | 0 | 26 | 0.28% | 1.7% | 20 of 26 | 10% | 0 |
+| d8/r3 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.02 | 0 of 198 | 0 | 26 | 0.27% | 1% | 19 of 26 | 10% | 0 |
+| g12/r1 | one thread | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | 4 | CPU 3 | 0.02 | 0 of 284 | 0 | 34 | 0.52% | 2% | 23 of 34 | 10% | 0 |
+| g12/r1 | all cores | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | 4 |  | 0.02 | 0 of 284 | 0 | 34 | 1.2% | 2.7% | 22 of 34 | 10% | 0 |
+| g12/r2 | one thread | AMD EPYC 7763 64-Core Processor | 4 | CPU 3 | 0.02 | 0 of 284 | 0 | 34 | 0.5% | 1.8% | 26 of 34 | 10% | 0 |
+| g12/r2 | all cores | AMD EPYC 7763 64-Core Processor | 4 |  | 0.02 | 0 of 284 | 0 | 34 | 0.45% | 4% | 20 of 34 | 10% | 0 |
+| g12/r3 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 285 | 0 | 34 | 0.2% | 4.6% | 22 of 34 | 10% | 0 |
+| g12/r3 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.02 | 0 of 285 | 0 | 34 | 0.36% | 2.1% | 21 of 34 | 10% | 0 |
+| g14/r1 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 265 | 0 | 35 | 0.36% | 0.99% | 28 of 35 | 10% | 0 |
+| g14/r1 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.01 | 0 of 265 | 0 | 35 | 0.51% | 2.9% | 24 of 35 | 10% | 0 |
+| g14/r2 | one thread | AMD EPYC 9V45 96-Core Processor | 4 | CPU 3 | 0.02 | 0 of 265 | 0 | 35 | 1.1% | 3.1% | 30 of 35 | 10% | 0 |
+| g14/r2 | all cores | AMD EPYC 9V45 96-Core Processor | 4 |  | 0.02 | 0 of 265 | 0 | 35 | 1.5% | 3.2% | 30 of 35 | 10% | 0 |
+| g14/r3 | one thread | INTEL(R) XEON(R) PLATINUM 8573C | 4 | CPU 3 | 0.02 | 0 of 262 | 0 | 34 | 0.43% | 0.92% | 29 of 34 | 10% | 0 |
+| g14/r3 | all cores | INTEL(R) XEON(R) PLATINUM 8573C | 4 |  | 0.01 | 0 of 262 | 0 | 34 | 0.56% | 1.7% | 29 of 34 | 10% | 0 |
+| g16/r1 | one thread | AMD EPYC 7763 64-Core Processor | 4 | CPU 3 | 0.02 | 0 of 213 | 0 | 28 | 3.8% | 9.6% | 25 of 28 | 10% | 0 |
+| g16/r1 | all cores | AMD EPYC 7763 64-Core Processor | 4 |  | 0.06 | 0 of 213 | 0 | 28 | 4.6% | 15% | 27 of 28 | 10% | 0 |
+| g16/r2 | one thread | INTEL(R) XEON(R) PLATINUM 8573C | 4 | CPU 3 | 0.03 | 0 of 213 | 0 | 28 | 1.6% | 5.9% | 23 of 28 | 10% | 0 |
+| g16/r2 | all cores | INTEL(R) XEON(R) PLATINUM 8573C | 4 |  | 0.17 | 0 of 213 | 0 | 28 | 1.9% | 4.9% | 25 of 28 | 10% | 0 |
+| g16/r3 | one thread | AMD EPYC 9V45 96-Core Processor | 4 | CPU 3 | 0.07 | 0 of 213 | 0 | 28 | 5.2% | 19% | 26 of 28 | 10% | 0 |
+| g16/r3 | all cores | AMD EPYC 9V45 96-Core Processor | 4 |  | 0.02 | 0 of 215 | 0 | 28 | 7% | 6.6% | 26 of 28 | 10% | 0 |
+| g18/r1 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.01 | 0 of 150 | 0 | 25 | 2.5% | 12% | 21 of 25 | 10% | 0 |
+| g18/r1 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.01 | 0 of 150 | 0 | 25 | 2.8% | 12% | 20 of 25 | 11% | 0 |
+| g18/r2 | one thread | INTEL(R) XEON(R) PLATINUM 8573C | 4 | CPU 3 | 0.03 | 0 of 150 | 0 | 25 | 1.8% | 7.2% | 20 of 25 | 10% | 0 |
+| g18/r2 | all cores | INTEL(R) XEON(R) PLATINUM 8573C | 4 |  | 0.01 | 0 of 150 | 0 | 25 | 2.7% | 3.5% | 20 of 25 | 10% | 0 |
+| g18/r3 | one thread | AMD EPYC 9V74 80-Core Processor | 4 | CPU 3 | 0.04 | 0 of 150 | 0 | 25 | 2.3% | 6.2% | 20 of 25 | 10% | 0 |
+| g18/r3 | all cores | AMD EPYC 9V74 80-Core Processor | 4 |  | 0.02 | 0 of 150 | 0 | 25 | 2.6% | 8.2% | 21 of 25 | 10% | 0 |
 | statnet/r1 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 40 | 0 | 12 | 2.7% | 5.7% | 12 of 12 | 10% | 0 |
 | statnet/r1 | all cores | Intel(R) Xeon(R) 6975P-C | 4 |  | 0.01 | 0 of 40 | 0 | 12 | 2% | 1.4% | 11 of 12 | 10% | 0 |
 | statnet/r2 | one thread | Intel(R) Xeon(R) 6975P-C | 4 | CPU 3 | 0.02 | 0 of 40 | 0 | 12 | 3.8% | 2.1% | 12 of 12 | 10% | 0 |
@@ -61,6 +61,8 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 **No memory figure is published for these records**: they read the memory before the graph ahead of imports that the adapters made later, so the figures were largely those imports (`bench/results/hosted-changes.json`).
 
 **The first call is not in these records** in a form that can be shown: what an earlier measure had kept was not dropped before it.
+
+**These records do not show that every timed answer was worked out**: they were made before the runner asked each tool for a first call on a graph it had not seen (`bench/PROTOCOL.md`, *An answer has to be worked out*).
 
 The commit of the adapters and the runner that made the records: not in them (run 51388136035 was made at `ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d`, says the workflow).
 
@@ -112,11 +114,13 @@ What the tools return where they differ:
 - betweenness (16 sources): igraph for R is not timed: betweenness() there takes no sources (its arguments in 1.6.0 and in 2.3.4 are graph, v, directed, weights, normalized, cutoff), so it cannot be given this work. networkit and the GAP kernel draw their own sources.
 - closeness: The tools make the same searches and treat nodes that cannot be reached differently. With r the number of other nodes a node reaches and s the sum of the distances to them: igraph and graph-tool give r / s, NetworkX and NetworKit (r / (n - 1)) (r / s), sna (n - 1) / s and 0 for a node that does not reach every other. Each is held to its own formula over the distances computed from the graph; sna, whose zeros show no work, is not compared.
 
+**The components times of igraph for Python on connected graphs are not times of the work** (`kept-answer`): it remembers with the graph that it is connected, and only the warm-up call searched it. On 65,536 nodes that call took 19 to 36 ms and the timed ones, which stand below, 1.5 to 2.9 ms. No ratio was taken from them. Its times on graphs of several parts are searches, and so are those of igraph for R in these records (version 1.6.0).
+
 ### d8, one thread: betweenness (16 sources)
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 1.02 | 0.0013 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm10 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 0.99 | 0.03 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -151,7 +155,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 3.88 | 0.00111 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm10 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 2.68 (2.67 to 2.82) | 0.0314 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -186,7 +190,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | one search from the first source, every reachable node | gapbs 941462c7c42e | 1.02 | 1.01e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm10 | one search from the first source, every reachable node | graphblas 2023.10.0 | 1.02 | 0.0044 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -221,7 +225,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | one search from the first source, every reachable node | gapbs 941462c7c42e | 3.83 | 2.05e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm10 | one search from the first source, every reachable node | graphblas 2023.10.0 | 1.00 | 0.00444 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -256,7 +260,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.01 | 0.0283 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 0.99 | 0.0424 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -287,7 +291,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 3.88 | 0.00919 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.00 | 0.0426 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -318,7 +322,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | the number of weak components | networkx 3.7 | 1.01 | 0.000343 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm10 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -326,7 +330,7 @@ What the tools return where they differ:
 | dgnm10 | weak components of the whole graph | graphtool 4.6 | 0.99 | 6.24e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.000129 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | networkit 11.3 | 0.99 | 2.69e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm10 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 2.83e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm10 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 2.83e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | sna 2.7.2 | 1.02 | 0.0102 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | the number of weak components | networkx 3.7 | 1.01 | 5.02e-05 (batched) |  |  (mostly call overhead) |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm8 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -334,7 +338,7 @@ What the tools return where they differ:
 | dgnm8 | weak components of the whole graph | graphtool 4.6 | 0.99 | 3.21e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 5.52e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | networkit 11.3 | 1.00 | 6.34e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm8 | weak components of the whole graph | pyigraph 1.0.0 | 1.02 | 8.18e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm8 | weak components of the whole graph | pyigraph 1.0.0 | 1.02 | 8.18e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.00199 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron10 | the number of weak components | networkx 3.7 | 1.00 | 0.001 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dkron10 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -357,7 +361,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | the number of weak components | networkx 3.7 | 0.98 | 0.00034 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm10 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -365,7 +369,7 @@ What the tools return where they differ:
 | dgnm10 | weak components of the whole graph | graphtool 4.6 | 1.01 | 6.09e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.000129 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | networkit 11.3 | 0.99 | 2.71e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm10 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 2.85e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm10 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 2.85e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | sna 2.7.2 | 1.01 | 0.00981 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | the number of weak components | networkx 3.7 | 0.99 | 4.99e-05 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm8 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -373,7 +377,7 @@ What the tools return where they differ:
 | dgnm8 | weak components of the whole graph | graphtool 4.6 | 0.98 | 3.37e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 5.51e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | networkit 11.3 | 0.99 | 6.34e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm8 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 8.26e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm8 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 8.26e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.00196 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron10 | the number of weak components | networkx 3.7 | 0.99 | 0.00101 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dkron10 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -396,7 +400,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 0.99 | 0.00114 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 0.99 | 0.00088 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -431,7 +435,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.01 | 0.00114 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 0.99 | 0.000882 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -466,7 +470,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 0.99 | 0.0092 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
 | dgnm10 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 0.0109 (batched) |  | 1.18 | [1.14, 1.23] | 1.18 on AMD EPYC 9V45; 1.23 on AMD EPYC 9V74; 1.14 on Intel Xeon 6975P-C | 3 of 3 | no speed claim (a check of the instrument) (processors differ) |  |  |
@@ -487,7 +491,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 0.0109 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm10 | all 16 MAN counts of the directed graph, 003 included | networkx 3.7 | 1.00 | 0.537 |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -508,7 +512,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 1.00 | 0.000373 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm10 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.00 | 0.0139 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -547,7 +551,7 @@ What the tools return where they differ:
 
 **d8 is a check of the instrument, no speed claim**: its graphs are so small that a call is mostly the cost of making it and varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 3.85 | 0.000132 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm10 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.00 | 0.0139 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -584,7 +588,7 @@ What the tools return where they differ:
 
 ### g12, one thread: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 0.98 | 0.00561 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm12 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 1.00 | 0.219 |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -631,7 +635,7 @@ What the tools return where they differ:
 
 ### g12, all cores: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 3.83 | 0.00409 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm12 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 3.17 (3.17 to 3.31) | 0.153 |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -678,7 +682,7 @@ What the tools return where they differ:
 
 ### g12, one thread: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | one search from the first source, every reachable node | gapbs 941462c7c42e | 0.99 | 5.58e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm12 | one search from the first source, every reachable node | graphblas 2023.10.0 | 0.99 | 0.0281 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -725,7 +729,7 @@ What the tools return where they differ:
 
 ### g12, all cores: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | one search from the first source, every reachable node | gapbs 941462c7c42e | 3.83 | 5.13e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm12 | one search from the first source, every reachable node | graphblas 2023.10.0 | 0.98 | 0.0285 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -772,7 +776,7 @@ What the tools return where they differ:
 
 ### g12, one thread: closeness
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.00 | 0.562 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.00 | 0.822 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -808,7 +812,7 @@ What the tools return where they differ:
 
 ### g12, all cores: closeness
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 3.95 | 0.204 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.00 | 0.821 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -844,7 +848,7 @@ What the tools return where they differ:
 
 ### g12, one thread: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | the number of weak components | networkx 3.7 | 0.99 | 0.00304 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm12 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -852,7 +856,7 @@ What the tools return where they differ:
 | dgnm12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000277 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | igraph 1.6.0 | 0.98 | 0.00121 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.000221 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00015 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00015 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.0849 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron12 | the number of weak components | networkx 3.7 | 0.99 | 0.00682 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dkron12 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -876,7 +880,7 @@ What the tools return where they differ:
 | lfr12 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.000297 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr12 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.00078 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr12 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.000162 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00015 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| lfr12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00015 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | lfr12 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.0897 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road12 | the number of weak components | networkx 3.7 | 1.00 | 0.00161 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
 | road12 | the number of weak components | nx_parallel 0.4 | 1.01 | 0.00179 (batched) |  | 1.13 | [1.1, 1.19] | 1.11 on AMD EPYC 7763; 1.13 on Intel Xeon 6975P-C; 1.14 on Intel Xeon Platinum 8370C | 3 of 3 | slower (processors differ) |  |  |
@@ -884,7 +888,7 @@ What the tools return where they differ:
 | road12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000208 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road12 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.000312 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road12 | weak components of the whole graph | networkit 11.3 | 1.00 | 3.27e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| road12 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000155 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| road12 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000155 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | road12 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.00814 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand12 | the number of weak components | networkx 3.7 | 0.99 | 0.00269 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
 | urand12 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.00314 (batched) |  | 1.07 | [1.05, 1.21] | 1.05 on AMD EPYC 7763; 1.07 on Intel Xeon 6975P-C; 1.21 on Intel Xeon Platinum 8370C | 3 of 3 | unresolved (the replicates disagree) (processors differ) |  |  |
@@ -892,12 +896,12 @@ What the tools return where they differ:
 | urand12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000269 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand12 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.000705 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand12 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.000127 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand12 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.000151 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| urand12 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.000151 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | urand12 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.0689 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 
 ### g12, all cores: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | the number of weak components | networkx 3.7 | 1.00 | 0.00305 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm12 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -905,7 +909,7 @@ What the tools return where they differ:
 | dgnm12 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.000273 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.00121 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | networkit 11.3 | 1.01 | 0.000222 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm12 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.000172 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm12 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.000172 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.0788 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron12 | the number of weak components | networkx 3.7 | 1.01 | 0.00708 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dkron12 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -929,7 +933,7 @@ What the tools return where they differ:
 | lfr12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000305 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr12 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.000779 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr12 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.000162 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr12 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.000154 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| lfr12 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.000154 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | lfr12 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.0879 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road12 | the number of weak components | networkx 3.7 | 1.00 | 0.0016 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | road12 | the number of weak components | nx_parallel 0.4 | 0.77 (0.66 to 0.83) | 0.0131 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -937,7 +941,7 @@ What the tools return where they differ:
 | road12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000205 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road12 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.000314 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road12 | weak components of the whole graph | networkit 11.3 | 0.98 | 3.23e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| road12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.000151 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| road12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.000151 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | road12 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.008 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand12 | the number of weak components | networkx 3.7 | 0.99 | 0.00263 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | urand12 | the number of weak components | nx_parallel 0.4 | 0.73 (0.71 to 0.86) | 0.0146 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -945,12 +949,12 @@ What the tools return where they differ:
 | urand12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000271 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand12 | weak components of the whole graph | igraph 1.6.0 | 1.01 | 0.00069 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand12 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.000127 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.000153 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| urand12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.000153 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | urand12 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.0745 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 
 ### g12, one thread: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.02 | 0.00652 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 0.98 | 0.00547 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -997,7 +1001,7 @@ What the tools return where they differ:
 
 ### g12, all cores: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 0.99 | 0.00649 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 1.01 | 0.00536 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -1044,7 +1048,7 @@ What the tools return where they differ:
 
 ### g12, one thread: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 0.99 | 0.0446 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
 | dgnm12 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 0.99 | 0.0528 (batched) |  | 1.17 | [1.13, 1.19] | 1.19 on AMD EPYC 7763; 1.14 on Intel Xeon 6975P-C; 1.17 on Intel Xeon Platinum 8370C | 3 of 3 | slower (processors differ) |  |  |
@@ -1055,7 +1059,7 @@ What the tools return where they differ:
 
 ### g12, all cores: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 0.99 | 0.0528 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm12 | all 16 MAN counts of the directed graph, 003 included | networkx 3.7 | 1.00 | 3.29 |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -1066,7 +1070,7 @@ What the tools return where they differ:
 
 ### g12, one thread: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 1.02 | 0.00185 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm12 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.00 | 0.0815 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1119,7 +1123,7 @@ What the tools return where they differ:
 
 ### g12, all cores: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 3.84 | 0.000597 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm12 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.10 | 0.0817 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1172,7 +1176,7 @@ What the tools return where they differ:
 
 ### g14, one thread: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 1.00 | 0.022 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm14 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 1.00 | 1.23 |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -1217,7 +1221,7 @@ What the tools return where they differ:
 
 ### g14, all cores: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 3.85 | 0.0137 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm14 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 3.05 | 0.68 |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -1262,7 +1266,7 @@ What the tools return where they differ:
 
 ### g14, one thread: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | one search from the first source, every reachable node | gapbs 941462c7c42e | 0.98 | 0.000271 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm14 | one search from the first source, every reachable node | graphblas 2023.10.0 | 0.99 | 0.102 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1307,7 +1311,7 @@ What the tools return where they differ:
 
 ### g14, all cores: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | one search from the first source, every reachable node | gapbs 941462c7c42e | 3.81 | 0.000173 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm14 | one search from the first source, every reachable node | graphblas 2023.10.0 | 1.06 | 0.1 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1352,7 +1356,7 @@ What the tools return where they differ:
 
 ### g14, one thread: closeness
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.00 | 10.7 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.00 | 12.1 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -1381,7 +1385,7 @@ What the tools return where they differ:
 
 ### g14, all cores: closeness
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 3.97 | 3.71 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.00 | 12.2 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -1410,7 +1414,7 @@ What the tools return where they differ:
 
 ### g14, one thread: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | the number of weak components | networkx 3.7 | 1.01 | 0.0216 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm14 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -1418,7 +1422,7 @@ What the tools return where they differ:
 | dgnm14 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.00178 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.00499 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.00138 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm14 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000435 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm14 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000435 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.636 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron14 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron14 | weak components of the whole graph | gapbs 941462c7c42e | 1.02 | 0.000467 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
@@ -1438,7 +1442,7 @@ What the tools return where they differ:
 | lfr14 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.00187 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | igraph 1.6.0 | 0.98 | 0.00317 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.001 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr14 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.000432 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| lfr14 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.000432 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.64 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road14 | the number of weak components | networkx 3.7 | 0.99 | 0.00642 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
 | road14 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.00665 (batched) |  | 1.04 | [0.864, 1.15] | 1.06 on AMD EPYC 9V45; 1.04 on INTEL XEON PLATINUM 8573C; 1.04 on Intel Xeon 6975P-C | 3 of 3 | unresolved (processors differ) |  |  |
@@ -1454,12 +1458,12 @@ What the tools return where they differ:
 | urand14 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.00177 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand14 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.00296 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand14 | weak components of the whole graph | networkit 11.3 | 0.98 | 0.000876 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand14 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.000432 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| urand14 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.000432 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | urand14 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.447 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 
 ### g14, all cores: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | the number of weak components | networkx 3.7 | 0.99 | 0.0197 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm14 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -1467,7 +1471,7 @@ What the tools return where they differ:
 | dgnm14 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.00175 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.00494 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.00138 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm14 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000434 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm14 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000434 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.663 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron14 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron14 | weak components of the whole graph | gapbs 941462c7c42e | 3.84 | 0.00053 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
@@ -1487,7 +1491,7 @@ What the tools return where they differ:
 | lfr14 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.00183 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.0032 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.000994 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr14 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.000433 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| lfr14 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.000433 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.679 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road14 | the number of weak components | networkx 3.7 | 1.01 | 0.00609 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | road14 | the number of weak components | nx_parallel 0.4 | 0.89 (0.88 to 1.00) | 0.0192 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -1503,12 +1507,12 @@ What the tools return where they differ:
 | urand14 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0017 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand14 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.00295 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand14 | weak components of the whole graph | networkit 11.3 | 0.98 | 0.000874 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand14 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000431 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| urand14 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000431 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | urand14 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.436 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 
 ### g14, one thread: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.00 | 0.0206 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 1.01 | 0.0176 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -1553,7 +1557,7 @@ What the tools return where they differ:
 
 ### g14, all cores: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.01 | 0.0205 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm14 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 1.00 | 0.0175 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -1598,7 +1602,7 @@ What the tools return where they differ:
 
 ### g14, one thread: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 1.00 | 0.178 |  | 1 |  |  | 3 of 3 | reference |  |  |
 | dgnm14 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 0.193 |  | 1.11 | [1.08, 1.13] | 1.13 on AMD EPYC 9V45; 1.11 on INTEL XEON PLATINUM 8573C; 1.08 on Intel Xeon 6975P-C | 3 of 3 | unresolved (the replicates disagree) (processors differ) |  |  |
@@ -1608,7 +1612,7 @@ What the tools return where they differ:
 
 ### g14, all cores: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 0.193 |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm14 | all 16 MAN counts of the directed graph, 003 included | networkx 3.7 | 1.00 | 10 |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -1618,7 +1622,7 @@ What the tools return where they differ:
 
 ### g14, one thread: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 0.99 | 0.00725 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm14 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.00 | 0.304 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1669,7 +1673,7 @@ What the tools return where they differ:
 
 ### g14, all cores: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 3.82 | 0.00228 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm14 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.08 | 0.29 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1720,7 +1724,7 @@ What the tools return where they differ:
 
 ### g16, one thread: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 0.99 | 0.126 |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm16 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 1.00 | 9.61 |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -1762,7 +1766,7 @@ What the tools return where they differ:
 
 ### g16, all cores: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 3.80 | 0.0494 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm16 | 16 sampled sources (not the shared ones) | nx_parallel 0.4 | 3.13 | 5.02 |  |  |  |  | 3 of 3 | no ratio: work-unproven (nothing to hold its work class to) in 3 of 3 |  |  |
@@ -1804,7 +1808,7 @@ What the tools return where they differ:
 
 ### g16, one thread: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | one search from the first source, every reachable node | gapbs 941462c7c42e | 0.98 | 0.00175 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm16 | one search from the first source, every reachable node | graphblas 2023.10.0 | 1.00 | 0.574 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1846,7 +1850,7 @@ What the tools return where they differ:
 
 ### g16, all cores: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | one search from the first source, every reachable node | gapbs 941462c7c42e | 3.76 | 0.000644 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm16 | one search from the first source, every reachable node | graphblas 2023.10.0 | 1.03 | 0.562 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1888,7 +1892,7 @@ What the tools return where they differ:
 
 ### g16, one thread: closeness
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 |  |  |  |  |  |  | 0 of 3 | no ratio: over-budget in 3 of 3 |  |  |
 | dgnm16 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 |  |  |  |  |  |  | 0 of 3 | no ratio: over-budget in 3 of 3 |  |  |
@@ -1905,7 +1909,7 @@ What the tools return where they differ:
 
 ### g16, all cores: closeness
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 |  |  |  |  |  |  | 0 of 3 | no ratio: over-budget in 3 of 3 |  |  |
 | dgnm16 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 |  |  |  |  |  |  | 0 of 3 | no ratio: over-budget in 3 of 3 |  |  |
@@ -1922,14 +1926,14 @@ What the tools return where they differ:
 
 ### g16, one thread: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | gapbs 941462c7c42e | 1.01 | 0.00221 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | graphtool 4.6 | 1.02 | 0.0106 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0303 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.00867 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm16 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm16 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dkron16 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron16 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 0.00242 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron16 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0089 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1947,7 +1951,7 @@ What the tools return where they differ:
 | lfr16 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0155 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0288 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.00707 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr16 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| lfr16 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | road16 | the number of weak components | networkx 3.7 | 1.00 | 0.0407 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
 | road16 | the number of weak components | nx_parallel 0.4 | 1.01 | 0.0435 (batched) |  | 1.06 | [1.01, 1.27] | 1.07 on AMD EPYC 7763; 1.06 on AMD EPYC 9V45; 1.05 on INTEL XEON PLATINUM 8573C | 3 of 3 | unresolved (processors differ) |  |  |
 | road16 | weak components of the whole graph | gapbs 941462c7c42e | 0.99 | 0.00196 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
@@ -1961,18 +1965,18 @@ What the tools return where they differ:
 | urand16 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.0169 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0266 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand16 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.00717 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.00261 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| urand16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.00261 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 
 ### g16, all cores: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | gapbs 941462c7c42e | 3.73 | 0.00106 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.0115 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.0322 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm16 | weak components of the whole graph | networkit 11.3 | 1.01 | 0.00954 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.0026 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.0026 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dkron16 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron16 | weak components of the whole graph | gapbs 941462c7c42e | 3.64 | 0.000963 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron16 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.00947 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1990,7 +1994,7 @@ What the tools return where they differ:
 | lfr16 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0124 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0229 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | networkit 11.3 | 1.01 | 0.00565 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr16 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| lfr16 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | road16 | the number of weak components | nx_parallel 0.4 | 1.32 | 0.0567 |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | road16 | the number of weak components | networkx 3.7 | 0.99 | 0.0415 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | road16 | weak components of the whole graph | gapbs 941462c7c42e | 3.82 | 0.00114 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
@@ -2004,11 +2008,11 @@ What the tools return where they differ:
 | urand16 | weak components of the whole graph | graphtool 4.6 | 1.01 | 0.0163 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand16 | weak components of the whole graph | igraph 1.6.0 | 1.01 | 0.0247 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand16 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.00665 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.00261 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| urand16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.00261 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 
 ### g16, one thread: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.00 | 0.116 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm16 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 0.99 | 0.104 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -2050,7 +2054,7 @@ What the tools return where they differ:
 
 ### g16, all cores: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.00 | 0.118 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm16 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 0.99 | 0.104 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -2092,7 +2096,7 @@ What the tools return where they differ:
 
 ### g16, one thread: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 1.00 | 0.934 |  | 1 |  |  | 3 of 3 | reference |  |  |
 | dgnm16 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 1.09 |  | 1.09 | [1.04, 1.2] | 1.17 on AMD EPYC 7763; 1.09 on AMD EPYC 9V45; 1.05 on INTEL XEON PLATINUM 8573C | 3 of 3 | unresolved (the replicates disagree) (processors differ) |  |  |
@@ -2101,7 +2105,7 @@ What the tools return where they differ:
 
 ### g16, all cores: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 1.16 |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm16 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 1.00 | 1.06 |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -2110,7 +2114,7 @@ What the tools return where they differ:
 
 ### g16, one thread: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 1.00 | 0.0365 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm16 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.00 | 1.59 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2158,7 +2162,7 @@ What the tools return where they differ:
 
 ### g16, all cores: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 3.75 | 0.0111 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm16 | triangles at every node (counts or local clustering) | graphblas 2023.10.0 | 1.06 | 1.55 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2206,7 +2210,7 @@ What the tools return where they differ:
 
 ### g18, one thread: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 1.00 | 0.738 |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm18 | 17 sampled sources (not the shared ones; asked for 16, F380) | networkit 11.3 | 1.00 | 4.23 |  |  |  |  | 3 of 3 | no ratio: work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3 |  |  |
@@ -2237,7 +2241,7 @@ What the tools return where they differ:
 
 ### g18, all cores: betweenness (16 sources)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | 16 sampled sources (not the shared ones) | gapbs 941462c7c42e | 3.93 | 0.278 |  |  |  |  | 3 of 3 | no ratio: work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3 |  |  |
 | dgnm18 | 17 sampled sources (not the shared ones; asked for 16, F380) | networkit 11.3 | 3.45 | 1.73 |  |  |  |  | 3 of 3 | no ratio: work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3 |  |  |
@@ -2268,7 +2272,7 @@ What the tools return where they differ:
 
 ### g18, one thread: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | one search from the first source, every reachable node | gapbs 941462c7c42e | 1.00 | 0.00757 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm18 | one search from the first source, every reachable node | graphtool 4.6 | 0.99 | 0.0243 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2299,7 +2303,7 @@ What the tools return where they differ:
 
 ### g18, all cores: bfs
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | one search from the first source, every reachable node | gapbs 941462c7c42e | 3.69 | 0.00244 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks reached) in 3 of 3 |  |  |
 | dgnm18 | one search from the first source, every reachable node | graphtool 4.6 | 1.02 | 0.0291 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2330,13 +2334,13 @@ What the tools return where they differ:
 
 ### g18, one thread: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 0.00964 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm18 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0906 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm18 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.155 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm18 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.0647 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm18 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00916 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm18 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00916 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dkron18 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 0.0123 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron18 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.064 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron18 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.175 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2361,13 +2365,13 @@ What the tools return where they differ:
 
 ### g18, all cores: components
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | weak components of the whole graph | gapbs 941462c7c42e | 3.51 | 0.0043 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm18 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0984 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm18 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.177 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm18 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.0724 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm18 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.00905 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
+| dgnm18 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.00905 (batched) |  |  |  |  | 3 of 3 | no ratio: kept-answer (this version keeps with a connected graph that it is connected, and does not search it again) in 3 of 3 |  |  |
 | dkron18 | weak components of the whole graph | gapbs 941462c7c42e | 3.32 (3.28 to 3.42) | 0.00382 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron18 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0664 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron18 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.189 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2392,7 +2396,7 @@ What the tools return where they differ:
 
 ### g18, one thread: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.00 | 0.495 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm18 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 1.00 | 0.511 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -2423,7 +2427,7 @@ What the tools return where they differ:
 
 ### g18, all cores: pagerank
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | PRPACK direct solve, damping 0.85 | igraph 1.6.0 | 1.00 | 0.511 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm18 | PRPACK direct solve, damping 0.85 | pyigraph 1.0.0 | 1.00 | 0.489 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks id_sum, at_sources) in 3 of 3 |  |  |
@@ -2454,7 +2458,7 @@ What the tools return where they differ:
 
 ### g18, one thread: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 1.00 | 5.82 |  | 1 |  |  | 3 of 3 | reference |  |  |
 | dgnm18 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 5.94 |  | 1.02 | [0.945, 1.1] | 1.06 on AMD EPYC 9V74; 1.02 on INTEL XEON PLATINUM 8573C; 0.947 on Intel Xeon 6975P-C | 3 of 3 | unresolved (processors differ) |  |  |
@@ -2463,7 +2467,7 @@ What the tools return where they differ:
 
 ### g18, all cores: triad census (16 MAN counts)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | all 16 MAN counts of the directed graph, 003 included | igraph 1.6.0 | 1.00 | 6.15 |  |  |  |  | 3 of 3 | one core used |  |  |
 | dgnm18 | all 16 MAN counts of the directed graph, 003 included | pyigraph 1.0.0 | 1.00 | 5.95 |  |  |  |  | 3 of 3 | one core used |  |  |
@@ -2472,7 +2476,7 @@ What the tools return where they differ:
 
 ### g18, one thread: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 1.00 | 0.191 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm18 | triangles at every node (counts or local clustering) | graphtool 4.6 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -2504,7 +2508,7 @@ What the tools return where they differ:
 
 ### g18, all cores: triangles
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | the number of triangles of the graph, one total | gapbs 941462c7c42e | 3.55 | 0.054 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks triangles) in 3 of 3 |  |  |
 | dgnm18 | triangles at every node (counts or local clustering) | graphtool 4.6 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
@@ -2536,7 +2540,7 @@ What the tools return where they differ:
 
 ### statnet, one thread: ERGM MCMC-MLE
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a fit of the stated model | ergm 4.12.0 | 1.00 | 2.6 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 | gnm100 | a fit of the stated model | ergm 4.12.0 | 1.00 | 3.61 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
@@ -2547,7 +2551,7 @@ What the tools return where they differ:
 
 ### statnet, all cores: ERGM MCMC-MLE
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a fit of the stated model | ergm 4.12.0 | 1.15 | 2.64 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 | gnm100 | a fit of the stated model | ergm 4.12.0 | 1.08 | 3.63 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
@@ -2558,7 +2562,7 @@ What the tools return where they differ:
 
 ### statnet, one thread: ERGM MPLE
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a fit of the stated model | ergm 4.12.0 | 1.00 | 0.0283 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 | gnm100 | a fit of the stated model | ergm 4.12.0 | 0.99 | 0.0338 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
@@ -2569,7 +2573,7 @@ What the tools return where they differ:
 
 ### statnet, all cores: ERGM MPLE
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a fit of the stated model | ergm 4.12.0 | 0.99 | 0.0291 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 | gnm100 | a fit of the stated model | ergm 4.12.0 | 1.00 | 0.0326 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
@@ -2580,7 +2584,7 @@ What the tools return where they differ:
 
 ### statnet, one thread: latent space fit (d = 2)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a fit of the stated model | latentnet 2.12.0 | 1.00 | 1.47 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 | lazega | a fit of the stated model | latentnet 2.12.0 | 1.00 | 5.77 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
@@ -2588,7 +2592,7 @@ What the tools return where they differ:
 
 ### statnet, all cores: latent space fit (d = 2)
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a fit of the stated model | latentnet 2.12.0 | 1.00 | 1.51 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 | lazega | a fit of the stated model | latentnet 2.12.0 | 1.00 | 5.66 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
@@ -2596,7 +2600,7 @@ What the tools return where they differ:
 
 ### statnet, one thread: network build from edge-list frame
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a network object with every node and edge | network 1.20.0 | 1.00 | 0.000627 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
 | gnm100 | a network object with every node and edge | network 1.20.0 | 1.00 | 0.00643 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
@@ -2607,7 +2611,7 @@ What the tools return where they differ:
 
 ### statnet, all cores: network build from edge-list frame
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | a network object with every node and edge | network 1.20.0 | 1.01 | 0.000644 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
 | gnm100 | a network object with every node and edge | network 1.20.0 | 1.01 | 0.00646 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
@@ -2618,7 +2622,7 @@ What the tools return where they differ:
 
 ### statnet, one thread: network to edge-list frame
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | every edge of the network object | network 1.20.0 | 1.00 | 0.000267 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
 | gnm100 | every edge of the network object | network 1.20.0 | 1.01 | 0.001 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
@@ -2629,7 +2633,7 @@ What the tools return where they differ:
 
 ### statnet, all cores: network to edge-list frame
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | florentine | every edge of the network object | network 1.20.0 | 0.99 | 0.000271 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
 | gnm100 | every edge of the network object | network 1.20.0 | 0.99 | 0.00102 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3 |  |  |
@@ -2640,25 +2644,25 @@ What the tools return where they differ:
 
 ### statnet, one thread: SAOM method of moments
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | s50 | a fit of the stated model | rsiena 1.6.6 | 1.00 | 17.6 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 
 ### statnet, all cores: SAOM method of moments
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | s50 | a fit of the stated model | rsiena 1.6.6 | 1.00 | 17.6 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 
 ### statnet, one thread: TERGM formation and persistence fit
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | sampson | a fit of the stated model | tergm 4.2.2 | 1.00 | 0.577 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 
 ### statnet, all cores: TERGM formation and persistence fit
 
-| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
+| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 79% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | sampson | a fit of the stated model | tergm 4.2.2 | 1.00 | 0.558 |  |  |  |  | 3 of 3 | no ratio: work-unproven (no other fit to hold it to) in 3 of 3 |  |  |
 

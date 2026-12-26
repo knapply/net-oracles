@@ -117,7 +117,6 @@
   "library": "graphtool",
   "language": "C++ / Python",
   "version_tested": "4.6",
-  "pack_version": "4.1",
   "license": "LGPL-3.0-or-later",
   "homepage": "https://graph-tool.skewed.de",
   "citation_key": "peixoto2014graphtool",

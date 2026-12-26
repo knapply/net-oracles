@@ -1316,7 +1316,8 @@
   "call": "mean(bct.clustering_coef_wu(W / max(W)))",
   "outcome": "differs",
   "differs_when": [
-   "zero_weights"
+   "zero_weights",
+   "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -2576,7 +2577,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": true,
-  "call": "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE)",
+  "call": "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE), without the ties of weight 0 (infinitely long)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -4361,7 +4362,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": true,
-  "call": "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE)",
+  "call": "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE), without the ties of weight 0 (infinitely long)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -4823,7 +4824,8 @@
   "call": "bct.clustering_coef_wu(W / max(W))",
   "outcome": "differs",
   "differs_when": [
-   "zero_weights"
+   "zero_weights",
+   "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -12964,7 +12966,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": true,
-  "call": "igraph::edge_betweenness(g, directed, weights = 1 / E(g)$weight)",
+  "call": "igraph::edge_betweenness(g, directed, weights = 1 / E(g)$weight), without the ties of weight 0 (infinitely long), whose value is 0",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [

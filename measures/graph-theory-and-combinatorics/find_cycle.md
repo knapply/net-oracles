@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Find a cycle {#concept-top}
 
-**Not established: one source.** [Find cycle](#find_cycle): see the first lines there.
-
 Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept id: `find_cycle`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -42,7 +40,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Find cycle {#find_cycle}
 
-**Not established: one source.** The answer follows NetworkX's own order or tie rule, which the reference restates (`cyc_find_cycle`, `cyc_find_cycle_ignore`, `cyc_find_cycle_reverse`).
+**One source on some networks:** `cyc_find_cycle` on 26 of 34, `cyc_find_cycle_ignore` on 11 of 14, `cyc_find_cycle_reverse` on 10 of 13.
 
 Measure id: `find_cycle`. Original family: Graph theory and combinatorics.
 
@@ -60,7 +58,7 @@ Measure id: `find_cycle`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-find_cycle-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
+- <a id="why-find_cycle-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, pair, path10, real\_small\_glottolog\_chibchan, real\_small\_go\_slim, single\_node and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there.
 - <a id="why-find_cycle-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-find_cycle-rustworkx"></a>**[rustworkx](../../tools/rustworkx.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.
 - <a id="why-find_cycle-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.

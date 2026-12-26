@@ -111,7 +111,10 @@ betweenness = {fn = "betweenness"}
 you can name are the keys of `harness/manifest/*.yaml`; each says which function and options it means (`params`) and
 how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
-adapter from its own directory. Some measures ask for an object, a tour or an embedding, instead of a value: section 7
+adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
+`type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
+library is asked again on copies of some of them whose nodes are renamed, where only an answer that is computed holds.
+Some measures ask for an object, a tour or an embedding, instead of a value: section 7
 says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
 you declare that kind of input (step 4).
@@ -139,6 +142,12 @@ The first lines are your library by measure:
   in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
   agree.
 
+On the larger networks (`--sized`) the references of more than 1,000 values are kept as summaries: 256 of the values,
+the extremes, the order statistics and sums over blocks of the rest. There a row that agrees can hide one value that is
+off by a little more than the tolerance. At a tolerance of 1e-9 on 5,000 nodes, an error of 1e-8 in one value that is not
+among the 256 passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3 times, and one of 1e-5 never. The small
+networks are compared value by value.
+
 A row that agrees on an object (a partition, a tour, a colouring) says that yours is a valid answer with the property
 the measure states. Where that does not show that the method in the measure's name made it, the row's `detail` says so.
 
@@ -147,6 +156,8 @@ the measure states. Where that does not show that the method in the measure's na
   the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.
 - `BOUND ONLY` counts values held to a limit on one side: an approximation no worse than its guarantee, a heuristic no
   better than the optimum. The value is not past the limit; how good it is on the other side is not judged.
+- `ONE SOURCE` counts rows on which no two sources agree, so there is no established answer: your value is not judged,
+  whether it is that source's or another. The line says on how many it is another; those are worth a look of your own.
 - `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
 - `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
   library: the run fails with exit code 2, and the line of the row is what to report.
@@ -232,7 +243,10 @@ These need no other tool: paths, cycles, stars, grids and the like, and directed
 in strong components, each with its answer worked out by hand (`runner/catalog/known.toml`, whose `entry` and
 `settings` are the names to answer to; components are answered as their sizes, largest first). This lane is always
 strict, so it asks for more: a build id that your adapter reports and `candidate.toml` repeats, and two files under
-`mylib/expect/` that say how many rows there are and how many may be waived (none).
+`mylib/expect/` that say how many rows there are and how many may be waived (none). Whatever they allow, no run passes
+that declares more than half of its rows unsupported or holds more than a tenth to a value of its own, nor one whose
+planted wrong answers could ride only on rows it declares away. The last line begins with the number of rows that
+agree with a known answer.
 
 ```python
 # add to: adapter.py

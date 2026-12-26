@@ -1,4 +1,6 @@
 """The known lane end to end: catalog rows through the real executor and judge."""
+import contextlib
+import io
 import os
 import tempfile
 import unittest
@@ -107,6 +109,80 @@ class EdgeFile(unittest.TestCase):
             tools=(), graphs={"known_path_n8", "known_complete_n7", "known_single", "known_stale_link_k3"}, cache=False,
             quiet=True, cand=candidate.load(d))
         self.assertEqual(counts, {"candidate": {"match": 4}}, v.summary_lines())
+
+
+DECLINES = FROM_FILE.replace("def measure(", """from runner.adapters.host import Unsupported
+
+
+def measure(entry, settings, h):
+    if h[0] != 4 or len(h[1]) != 6:
+        raise Unsupported("not offered here")
+    return answer(entry, settings, h)
+
+
+def answer(""")
+WRONG = FROM_FILE.replace('    if entry == "degree":', """    if entry == "pagerank":
+        return [0.0] * n
+    if entry == "degree":""")
+
+
+class Gate(unittest.TestCase):
+    """What a pass of this lane may not lean on (known_run.not_a_pass), whatever the candidate's own files allow."""
+
+    def gate(self, adapter, entries, expect=lambda rows: ""):
+        d = tempfile.mkdtemp()
+        for name, text in (("adapter.py", adapter), ("entries.toml", "[known]\n" + "".join(f"{e} = {{}}\n" for e in entries)),
+                           ("candidate.toml", 'name = "from-file"\nprotocol = 1\nbuild = "b1"\ncmd = ["{python}", "-P", "-m", '
+                            '"runner.adapters.host", "--tool", "t", "--file", "{dir}/adapter.py", "--offline"]\n')):
+            with open(os.path.join(d, name), "w") as f:
+                f.write(text)
+        os.makedirs(os.path.join(d, "expect"))
+        rows = [r for r in known_run.build_spec(tools=(), cand=candidate.load(d))["rows"] if not r.get("canary")]
+        with open(os.path.join(d, "expect", "known.toml"), "w") as f:
+            f.write(expect(rows))
+        with open(os.path.join(d, "expect", "budget.toml"), "w") as f:
+            f.write("[known]\nunsupported = 1000\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            known_run.main(["--candidate", d, "--write-expect"])
+            rc = known_run.main(["--candidate", d, "--tools", "", "--no-cache", "--out", os.path.join(d, "out")])
+        return rc, out.getvalue()
+
+    def test_a_candidate_that_declines_every_row_but_one_does_not_pass(self):
+        """The plant: it answers K4 alone, declares the rest unsupported and gives itself a budget of 1000."""
+        def declined(rows):
+            return "".join('[[documented]]\ngraph = "{}"\nmeasure = "{}"\n'.format(*r["id"].split("/")[1:3])
+                           + 'kind = "unsupported"\nreason = "not offered"\n'
+                           for r in rows if "/known_complete_n4/" not in r["id"])
+        rc, text = self.gate(DECLINES, ["degree"], declined)
+        self.assertEqual(rc, 1, text)
+        self.assertRegex(text, r"FAIL the candidate declares \d+ of its \d+ rows unsupported, more than 50%")
+        self.assertRegex(text, r"gate fails: 1 of the candidate's \d+ rows agree with a known answer, \d+ are not checked")
+
+    def test_the_same_library_answering_every_row_passes(self):
+        rc, text = self.gate(FROM_FILE, ["degree"])
+        self.assertEqual(rc, 0, text)
+        self.assertRegex(text, r"gate passes: (\d+) of the candidate's \1 rows agree with a known answer, 0 are not checked")
+
+    def test_a_canary_that_only_rows_declared_away_could_carry_stops_the_pass(self):
+        """PageRank alone has a tolerance, so P1 and P1H ride on it: declaring every such row away is no way round them."""
+        def declined(rows):
+            return "".join('[[documented]]\ngraph = "{}"\nmeasure = "{}"\n'.format(*r["id"].split("/")[1:3])
+                           + 'kind = "unsupported"\nreason = "not offered"\n'
+                           for r in rows if r["entry"] == "pagerank")
+        text = FROM_FILE.replace('    if entry == "degree":', """    if entry == "pagerank":
+        from runner.adapters.host import Unsupported
+        raise Unsupported("not offered here")
+    if entry == "degree":""")
+        rc, text = self.gate(text, ["degree", "pagerank"], declined)
+        self.assertEqual(rc, 1, text)
+        self.assertIn("FAIL canaries P1, P1H not planted: only rows that the candidate declares away could carry them", text)
+
+    def test_a_candidates_own_error_is_not_a_hole_of_the_harness(self):
+        rc, text = self.gate(WRONG, ["degree", "pagerank"])
+        self.assertEqual(rc, 1, text)
+        self.assertNotIn("harness_hole", text)
+        self.assertRegex(text, r"canaries at their planted outcome \d of 7, \d on a row whose own answer is wrong")
 
 
 @unittest.skipUnless(have_networkx(), "networkx not installed")

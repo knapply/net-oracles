@@ -22,6 +22,11 @@
 # variance of a mean of N successive draws of one walk exceeds that of N independent ones; `exact_nodes` and
 # `exact_dyads`, the sizes up to which a source enumerates.
 #
+#   [[promised]] the sides that estimate a quantity which is no share, and whose method states the largest error it
+#               makes (`error`, absolute, the side's own tolerance in the manifest): where the truth is flat,
+#               such a reference varies by up to twice that, so only more counts as variation in the second
+#               rule below. A match with such a side holds no value: the exact side of the entry does.
+#
 # Two rules read the shares:
 #
 # - a row's tolerance is derived, not chosen: runner/tests/test_sampling_catalog.py holds every row
@@ -179,6 +184,13 @@ references = {}
 [[search]]
 entries = ["louvain_quality", "louvain_quality_weighted", "leiden_quality", "leiden_cpm_quality", "spinglass_quality",
            "infomap_quality", "small_world_sigma", "small_world_omega", "rich_club_normalized"]
+
+# the pairs of nodes are drawn until the error is at most epsilon (Brandes and Fleischer 2005, theorem 3). On
+# complete6 every node has the exact value 1/6, and the estimates of the six lie between 0.157 and 0.171
+[[promised]]
+source = "networkx"
+error = 0.05
+entries = ["cx_cfb_approx_exact"]
 
 [[rounded]]
 source = "published"
