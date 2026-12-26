@@ -30,7 +30,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_dedensify">Dedensify</a></td><td><code>gb_dedensify</code></td><td>1</td><td>The number of compressor nodes (groups) created for a degree threshold. The paper gives no count and no other tool computes one, so the number has one source, NetworkX; it describes directed networks, and on an undirected one the function can add edges (finding F432).</td></tr><tr><td><a href="#gb_quotient_internal">Quotient internal</a></td><td><code>gb_quotient_internal</code></td><td>1</td><td>The number of edges inside each block of a quotient graph.</td></tr><tr><td><a href="#gb_snap_groups">Snap groups</a></td><td><code>gb_snap_groups</code></td><td>1</td><td>The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_dedensify">Dedensify</a></td><td><code>gb_dedensify</code></td><td>1</td><td>The number of compressor nodes (groups) created for a degree threshold. No count to compare with is known here and no other tool computes one, so the number has one source, NetworkX. The paper describes directed networks; on an undirected one the function can add edges (finding F432).</td></tr><tr><td><a href="#gb_quotient_internal">Quotient internal</a></td><td><code>gb_quotient_internal</code></td><td>1</td><td>The number of edges inside each block of a quotient graph.</td></tr><tr><td><a href="#gb_snap_groups">Snap groups</a></td><td><code>gb_snap_groups</code></td><td>1</td><td>The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -51,7 +51,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
-<p><strong>Definition.</strong> The number of compressor nodes (groups) created for a degree threshold. The paper gives no count and no other tool computes one, so the number has one source, NetworkX; it describes directed networks, and on an undirected one the function can add edges (finding F432).</p>
+<p><strong>Definition.</strong> The number of compressor nodes (groups) created for a degree threshold. No count to compare with is known here and no other tool computes one, so the number has one source, NetworkX. The paper describes directed networks; on an undirected one the function can add edges (finding F432).</p>
 
 **Implementations**
 
