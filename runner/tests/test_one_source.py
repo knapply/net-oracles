@@ -1,17 +1,13 @@
 """One source establishes no answer (verify.not_established, harness/one_source.tsv). The plants: a candidate that differs
 from the only source of a cell is not wrong, one that repeats it has not agreed, and beside a second source the same
-wrong value still fails."""
+wrong value still fails. The list itself: scripts/tests/test_one_source_list.py."""
 import os
-import sys
 import tempfile
 import unittest
 from unittest import mock
 
-from runner import candidate, config, references as refs, selftest, verify
+from runner import candidate, config, selftest, verify
 from runner.schema import Outcome
-
-sys.path.insert(0, os.path.join(config.REPO, "scripts"))
-import corroboration  # noqa: E402
 
 INFO = '''import csv
 import csv
@@ -46,29 +42,6 @@ def measure(entry, settings, g):
     r = np.diag(c)[:, None] + np.diag(c)[None, :] - 2 * c
     return list(settings["call"].get("times", 1) * n / r.sum(1))
 '''
-
-
-class List(unittest.TestCase):
-    def test_the_list_is_written_from_the_rows(self):
-        row = lambda e, g, s, li: {"entry": e, "fixture": g, "status": s, "lineages": li}
-        text = corroboration.one_source_text([
-            row("a", "g", "single", "definition"), row("a", "h", "single", "definition"), row("a", "i", "corroborated", "definition;sna"),
-            row("b", "g", "split", "definition;sna"), row("b", "h", "single", "sna"), row("c", "g", "reading", "sna")])
-        with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "one_source.tsv")
-            with open(p, "w") as f:
-                f.write(text)
-            self.assertEqual(refs.one_source(p), {("a", "g"): "definition", ("a", "h"): "definition", ("b", "*"): "definition;sna",
-                                                  ("b", "g"): "definition;sna", ("b", "h"): "sna"})
-
-    def test_a_case_that_repeats_a_convention_of_the_manifest_is_no_source(self):
-        """The known-answer case of information_centrality without a tie quotes the manifest's own 0."""
-        marked = {(c["entry"], c["graph"]) for f in corroboration.load_families() for c in f["cases"] if c.get("convention")}
-        have = refs.one_source()
-        for g in ("empty", "single_node"):
-            self.assertIn(("information_centrality", g), marked)
-            self.assertIn(("information_centrality", g), have)
-        self.assertNotIn(("information_centrality", "karate"), have)
 
 
 class World(unittest.TestCase):

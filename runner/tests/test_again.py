@@ -7,9 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
-import triage  # noqa: E402
-from runner import again, objects  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from runner import again, objects, references  # noqa: E402
 
 MOST_NODES = 60
 # Entries whose definition has no committed value that the rule reaches: held to that of the tool, or by hand below.
@@ -28,7 +27,7 @@ BY_HAND = {
 
 
 def numbers(values):
-    return [x if isinstance(x, (int, float)) and x is not None else math.nan for x in triage.flat(values)]
+    return [x if isinstance(x, (int, float)) else math.nan for v in values for x in (v if isinstance(v, tuple) else (v,))]
 
 
 def network(name):
@@ -49,7 +48,7 @@ def committed(entry, side="definition"):
     for name in NETWORKS:
         p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
         if p.exists():
-            out[name] = numbers(triage.read_values(p))
+            out[name] = numbers(references.parse_golden(p))
     return out
 
 
@@ -99,7 +98,7 @@ class Again(unittest.TestCase):
             self.assertIsNone(rule(objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0)]), [0.5]), entry)
 
     def test_the_entries_are_the_manifests(self):
-        self.assertLessEqual(set(again.AGAIN), set(triage.load_manifest(ROOT / "harness/manifest")))
+        self.assertLessEqual(set(again.AGAIN), {k for _a, k, _s in references.load_manifest(str(ROOT / "harness"))})
 
     def test_groups_that_no_merger_ends_in(self):
         """Two triangles and a tie: the triangles are the groups, by either method. All in one is none."""

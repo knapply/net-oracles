@@ -3,7 +3,6 @@ verify lane ask again (run_relabel, runner/catalog/renaming.tsv): the replay can
 every answer up by the content of the public file, agrees on every row and fails each measure once it is asked again."""
 import json
 import os
-import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -11,7 +10,6 @@ from types import SimpleNamespace
 from runner import candidate, config, references as refs, renamed, replay, run, sized, verify
 
 REFS = os.path.join(config.REPO, "harness")
-sys.path.insert(0, os.path.join(config.REPO, "scripts"))
 FIXTURES = {"karate", "kite", "gnp_dir_sparse", "weighted_dir", "two_triangles_isolate"}
 # measures of functions of several kinds: one value a node, a value of the whole network, a partition
 ENTRIES = ["closeness_wf", "constraint", "katz", "triad_census", "density", "distances", "conn_local_bridges", "components_weak"]
@@ -100,21 +98,6 @@ class Measured(unittest.TestCase):
         kinds = verify.load_relabel()["kinds"]
         self.assertLessEqual(set(kinds.values()), set(renamed.KINDS))
         self.assertLessEqual(set(kinds), {k for _a, k, _s in refs.load_manifest(REFS)})
-
-    def test_a_kind_holds_on_every_network_and_is_seen_on_one(self):
-        import renaming
-        self.assertEqual(renaming.kind_of([{"node"}, {"node", "graph"}]), "node")
-        self.assertEqual(renaming.kind_of([{"node"}, set()]), None)                     # a tie settled by number
-        self.assertEqual(renaming.kind_of([{"node", "graph"}, {"graph"}]), "graph")
-        self.assertEqual(renaming.kind_of([set(renamed.KINDS)] * 2), None)              # no value anywhere says nothing
-        self.assertEqual(renaming.kind_of([]), None)
-
-    def test_a_vector_that_follows_and_one_that_does_not(self):
-        import renaming
-        tol = {"abs": 0.0, "rel": 0.0}
-        self.assertEqual(renaming.follows([1.5, 2.5, 3.5, 4.5], [2.5, 4.5, 1.5, 3.5], "values", tol, self.WAY), {"node"})
-        self.assertEqual(renaming.follows([1.5, 2.5, 3.5, 4.5], [1.5, 2.5, 3.5, 4.5], "values", tol, self.WAY), {"graph"})
-        self.assertEqual(renaming.follows([4.5], [5.5], "values", tol, self.WAY), set())
 
 
 if __name__ == "__main__":
