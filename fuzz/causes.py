@@ -1389,16 +1389,6 @@ def _leading_modulus_tied(a, tol=1e-9) -> bool:
 
 
 @cause
-def equal_scores(c) -> bool:
-    """A strongly connected network whose nodes all have as many arcs in: the leading eigenvector is constant and its
-    centralization 0. Both sides are within the rounding of n differences of 0."""
-    a = _matrix(c, False)
-    if len(c.t) != 1 or len(c.o) != 1 or c.n < 2 or any(len(r) < c.n for r in c.reach(c.edges)):
-        return False
-    return len(set(a.sum(axis=0))) == 1 and all(abs(x) <= 1e-12 * c.n for x in c.t[0] + c.o[0])
-
-
-@cause
 def leading_modulus_tied(c) -> bool:
     """Another eigenvalue of the adjacency matrix has the modulus of the leading one (a digraph of period d has d
     of them): a power or Arnoldi iteration has no single vector to converge to."""

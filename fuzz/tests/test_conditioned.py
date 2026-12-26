@@ -380,6 +380,49 @@ class WalksOnALaplacian(NeedsNumpy):
                 self.assertIsNone(compare.conditioned_bound(kind, 4, edges, False, {"weighted": True}, cap=math.inf))
 
 
+class Centralization(NeedsNumpy):
+    """centralization_eigenvector: on a cycle the value is 0 and each side gives the rounding of its vector, over the tolerance
+    of 1e-14 (4.9e-14 and 4.0e-15 on m002_cycle of seed 20261225000); a bound from the gap in place of the key H4."""
+    SPEC = property(lambda self: manifest()["centralization_eigenvector"])
+
+    def judge(self, a, b, n, edges):
+        return outcome("centralization_eigenvector", [a], [b], (n, edges, False), b="graphtool")[0]
+
+    def test_on_a_cycle_and_off_it(self):
+        for n in (9, 39, 60, 134):
+            ring = [(i, (i + 1) % n, 1.0) for i in range(n)]
+            (k,) = compare.conditioned_of(self.SPEC, n, edges_text(ring), False)
+            self.assertLess(k, 1e-12 * n)
+            for off, want in ((0.9 * k, "agree"), (1.1 * k + 2.1e-14, "differs")):
+                self.assertEqual(self.judge(0.0, off, n, ring), want)
+                self.assertEqual(self.judge(off, 0.0, n, ring), want)
+        self.assertEqual(self.judge(5.2561e-14, 4.0328e-15, 39, [(i, (i + 1) % 39, 1.0) for i in range(39)]), "agree")
+
+    def test_it_holds_every_small_error_of_the_vector_and_little_more(self):
+        """Vectors of matrices as far from A as the bound allows, for a path (all elements differ), a cycle and a star."""
+        rng = np.random.default_rng(5)
+        for edges, n in (([(i, i + 1, 1.0) for i in range(29)], 30), ([(i, (i + 1) % 30, 1.0) for i in range(30)], 30),
+                         ([(0, i, 1.0) for i in range(1, 30)], 30)):
+            a, _ = compare._eigen_matrix("eigenvector", n, edges, False, CENTRALITY)
+            (k,) = compare.conditioned_bound("eigenvector_centralization", n, edges, False, {})
+            size = 1e-9 / (compare.tau(n) * np.linalg.norm(a, 2))        # the same bound for a perturbation of norm 1e-9
+
+            def value(m):
+                x = np.abs(np.linalg.eigh(m)[1][:, -1])
+                return float((1 - x / x.max()).sum() / (n - 2))
+            worst = 0.0
+            for _ in range(200):
+                e = rng.normal(size=(n, n))
+                e += e.T
+                worst = max(worst, abs(value(a + 1e-9 * e / np.linalg.norm(e, 2)) - value(a)))
+            self.assertLess(worst, 1.05 * k * size)
+            self.assertGreater(worst, k * size / 200)
+
+    def test_no_bound_without_one_vector(self):
+        for n, edges in ((6, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0), (3, 4, 1.0), (4, 5, 1.0), (5, 3, 1.0)]), (4, []), (2, [(0, 1, 1.0)])):
+            self.assertIsNone(compare.conditioned_bound("eigenvector_centralization", n, edges, False, {}))
+
+
 SIGNLESS = {"fn": "graph_eigenvectors", "kind": "signless_laplacian", "count": 2, "end": "largest"}
 CENTRALITY = {"fn": "eigenvector", "mode": "in", "scale": "max", "loops": "twice"}
 WEIGHTED_UNIT = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}

@@ -569,6 +569,9 @@ centralization_eigenvector:
   params: {fn: centralization_eigenvector, normalized: true}
   uniqueness: eigenvector
   applies_to: any
+  # on a regular network the value is 0 and each side gives the rounding of its vector, which the gap of the leading
+  # eigenvalue sizes (fuzz.md, conditioned tolerances)
+  conditioned: eigenvector_centralization
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
