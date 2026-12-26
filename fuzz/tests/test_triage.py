@@ -401,7 +401,7 @@ class Within(unittest.TestCase):
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
-            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15"]
+            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
             self.assertTrue(triage.gives(key, [0.0, 0.0]))
             self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
 

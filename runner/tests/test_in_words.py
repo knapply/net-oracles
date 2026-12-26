@@ -1,0 +1,213 @@
+"""The rules of runner/in_words.py. runner/tests/data/in_words.json holds answers that the tools gave on networks of the
+nightly fuzz runs of seeds 20261221000 to 20261225000, right ones and wrong ones, each with what its rule says; the wrong
+ones are findings of fuzz.md (O15, O60). Beside them the committed values, and wrong answers made of the right ones."""
+import json
+import math
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
+import triage  # noqa: E402
+from runner import in_words, objects  # noqa: E402
+from runner.tests.test_again import NETWORKS, planted  # noqa: E402
+
+GAVE = json.loads((Path(__file__).parent / "data" / "in_words.json").read_text())
+EIGEN = [k for k in in_words.OWN if k[0].startswith("eigenvector")]
+WALKTRAP = [k for k in in_words.OWN if k[0].startswith("walktrap")]
+GROUPS = ("walktrap_membership", "walktrap_cut2", "fast_greedy_membership")
+# committed answers that are those of a run with igraph's fault F010, which the manifest names there
+STALE = {("walktrap", x) for x in ("davis_twomode", "karate", "southern_women")} | {
+    ("walktrap_steps2", x) for x in ("davis_twomode", "southern_women")}
+# and one that only the wider law of that queue gives, which decides nothing
+WIDER = ("walktrap_steps2", "twomode_weighted")
+
+
+def network(case):
+    return objects.Graph(case["n"], case["directed"], [(*e, 1.0)[:3] for e in case["edges"]], any(len(e) > 2 for e in case["edges"]))
+
+
+def cases(*keys, right=True):
+    return [(c, network(c)) for c in GAVE if (c["entry"], c["side"]) in keys and (c["verdict"] == "") == right]
+
+
+def said(case, g, values):
+    return in_words.verdict(case["entry"], case["side"], g, values)
+
+
+def matrix(c, g):
+    """The matrix whose leading eigenvector the entry asks for, as the manifest writes it."""
+    import numpy as np
+    a = np.zeros((g.n, g.n))
+    sna = c["entry"] == "eigenvector_sna"
+    for s, t, w in g.edges:
+        w = w if "weighted" in c["entry"] else 1.0
+        if s == t:
+            a[s, s] += 0 if sna else w if g.directed or c["entry"].endswith("networkx") else 2 * w
+            continue
+        for i, j in ((s, t),) if g.directed else ((s, t), (t, s)):
+            i, j = (i, j) if sna else (j, i)
+            a[i, j] = 1.0 if sna else a[i, j] + w
+    return a
+
+
+def many_vectors(c, g) -> bool:
+    """The leading eigenvalue is there more than once, as 0 is on a network without cycles: it has several vectors, or parts of
+    one path share it and rounding moves it by a root of the last digit."""
+    import numpy as np
+    z = np.linalg.eigvals(matrix(c, g))
+    return sum(abs(z - max(z.real)) < 1e-3) > 1
+
+
+def divided(v):
+    """The groups of a labelling, whatever their names."""
+    return {tuple(i for i, y in enumerate(v) if y == x) for x in v}
+
+
+class InWords(unittest.TestCase):
+    def test_every_rule_has_answers_of_its_tool_and_says_the_same_of_them(self):
+        self.assertEqual({(c["entry"], c["side"]) for c in GAVE if c["verdict"] == ""},
+                         {k for k in in_words.OWN if k[1] != "definition"})
+        for c in GAVE:
+            self.assertEqual(said(c, network(c), c["values"]), c["verdict"], c)
+
+    def test_no_committed_answer_is_wrong(self):
+        for entry, side in in_words.OWN:
+            for name, g in NETWORKS.items():
+                p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
+                if not p.exists() or not isinstance(v := triage.read_values(p), list):
+                    continue
+                stale = entry in GROUPS[:2] and ("walktrap", name) in STALE or (entry, name) in STALE
+                due = (None,) if (entry, name) == WIDER else (in_words.STALE,) if stale else ("", None)
+                self.assertIn(in_words.verdict(entry, side, g, v), due, (entry, side, name))
+
+    def test_plants_no_answer_with_a_wrong_number_passes(self):
+        """None would leave the pair in words, so every one is to be named wrong. A label is a name: only another division is
+        another answer, and that may be of a run as well. Of a path of 27 nodes the runs are too many to show that none gives it."""
+        seen = set()
+        for c, g in cases(*(k for k in in_words.OWN if k[0] not in (*GROUPS, "max_cliques"))):
+            if c["values"]:
+                if (c["entry"], c["side"]) in EIGEN and many_vectors(c, g) or (c["entry"], c["side"]) in WALKTRAP and g.n > 12:
+                    continue
+                for w in planted([x for r in c["values"] for x in (r if isinstance(r, list) else [r])]):
+                    self.assertTrue(said(c, g, w), (c, w))
+                    seen.add((c["entry"], c["side"]))
+        self.assertEqual(seen, {k for k in in_words.OWN if k[1] != "definition" and k[0] not in (*GROUPS, "max_cliques")})
+
+
+class Vectors(unittest.TestCase):
+    def test_plants_a_vector_of_another_eigenvalue_the_zero_vector_and_one_of_another_size(self):
+        import numpy as np
+        other = 0
+        for c, g in cases(*EIGEN):
+            v = np.array(c["values"], dtype=float)
+            if not any(w for *_e, w in g.edges):
+                continue                        # the zero vector graph-tool documents where the matrix is 0
+            self.assertIn("0 at every node", said(c, g, [0.0] * g.n))
+            self.assertIn("a vector of size", said(c, g, list(v * 2)))
+            if g.directed or c["entry"].endswith("sna"):
+                continue
+            roots, vectors = np.linalg.eigh(matrix(c, g))
+            for r, x in zip(roots, vectors.T):
+                if r < roots[-1] - 0.1:
+                    x = x if c["entry"].endswith("networkx") else x / max(x) if max(x) > 0 else x / min(x)
+                    self.assertIn("no eigenvector of the largest", said(c, g, list(x)), (c, r))
+                    other += 1
+        self.assertGreater(other, 20)
+
+    def test_a_vector_that_turns_belongs_to_a_period(self):
+        """Ties 0 -> 1 -> 2 -> 0: the eigenvector is the same at each node, and a plain power iteration gives back any x after
+        three steps. With 0 -> 2 beside them the cycles of lengths 2 and 3 have no common divisor, and it converges."""
+        rule = in_words.OWN["eigenvector_sna", "sna"]
+        ring, x = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)], [2 / 3, 2 / 3, 1 / 3]
+        self.assertEqual(rule(objects.Graph(3, True, ring), x), "")
+        self.assertIn("no eigenvector", rule(objects.Graph(3, True, [*ring, (0, 2, 1.0)]), x))
+        self.assertIn("no eigenvector", in_words.OWN["eigenvector_sna", "definition"](objects.Graph(3, True, ring), x))
+
+
+class Walktrap(unittest.TestCase):
+    def test_plants_groups_of_no_run(self):
+        """A node moved to another group, or two groups made one."""
+        wrong = 0
+        for c, g in cases(*((e, s) for e, s in in_words.OWN if e in GROUPS)):
+            v = c["values"]
+            for i in range(g.n):
+                for x in set(v):
+                    w = [*v[:i], x, *v[i + 1:]]
+                    if divided(w) != divided(v):
+                        wrong += bool(said(c, g, w))
+        self.assertGreater(wrong, 30)
+        c, g = next((c, g) for c, g in cases(("walktrap_cut2", "igraph")) if g.n > 3)
+        self.assertTrue(said(c, g, [0] * g.n))
+        self.assertTrue(said(c, g, [i % 2 for i in range(g.n)]))
+
+    def test_two_components_are_the_two_groups(self):
+        rule, g = in_words.OWN["walktrap_cut2", "igraph"], objects.Graph(5, False, [(0, 1, 1.0), (2, 3, 1.0), (3, 4, 1.0)])
+        self.assertEqual(rule(g, [0, 0, 1, 1, 1]), "")
+        self.assertIn("components", rule(g, [0, 0, 0, 1, 1]))
+
+    def test_the_search_says_the_same_when_it_is_asked_again(self):
+        """The groups met by one search are kept for the next; the modularity of the nodes one by one is not theirs."""
+        search = in_words._Search(NETWORKS["karate"], 4, False)
+        before = search.apart()
+        search.run(value=(0, 0))
+        self.assertEqual(search.apart(), before)
+
+
+class Fitted(unittest.TestCase):
+    def test_plants_sets_that_are_no_cliques_along_the_arcs(self):
+        for c, g in cases(("max_cliques", "jgrapht")):
+            rows = [r if isinstance(r, list) else [r] for r in c["values"]]
+            for w in (rows[1:], [*rows, rows[0]], [*rows, [0.5]], [[*rows[0], g.n], *rows[1:]]):
+                self.assertTrue(said(c, g, w), (c, w))
+            self.assertEqual(said(c, g, rows[::-1]), "")
+        both = objects.Graph(2, True, [(0, 1, 1.0), (1, 0, 1.0)])
+        self.assertEqual(in_words.verdict("max_cliques", "jgrapht", both, [(0, 1)]), "")
+        self.assertIsNone(in_words.verdict("max_cliques", "jgrapht", objects.Graph(2, False, [(0, 1, 1.0)]), [(0, 1)]))
+
+    def test_plants_the_definitions_value_where_the_tools_is_another(self):
+        """A tool that gives the definition's value is not what its words say, and the pair would agree anyway."""
+        one, two = objects.Graph(2, False, [(0, 1, 1.0)]), objects.Graph(1, True, [])
+        for entry, side, g, right, wrong in (
+                ("fast_greedy", "igraph", one, [-0.5], [0.0]), ("krackhardt_dimensions", "sna", two, [1.0, math.nan, math.nan], [math.nan] * 3),
+                ("mixing_matrix_nodes", "homophily", one, [0, 2, 0, 0], [0, 1, 1, 0]),
+                ("ei_index_node_homophily", "homophily", one, [1.0, math.nan], [1.0, 1.0]),
+                ("centralization_eigenvector", "igraph", one, [math.nan], [0.0])):
+            self.assertEqual(in_words.verdict(entry, side, g, right), "", entry)
+            self.assertTrue(in_words.verdict(entry, side, g, wrong), entry)
+
+    def test_the_paths_of_length_zero_are_counted_as_the_tool_counts_them(self):
+        """The recorded networks have ties of length 0 on which the definition's value is another, and each tool's its own."""
+        from runner import again
+        for key in (("betweenness_weighted", "networkx"), ("betweenness_weighted", "networkit"), ("cx_percolation_weighted", "networkx")):
+            apart = [c for c, g in cases(key) if any(w == 0 for *_e, w in g.edges) and again.AGAIN[key[0]](g, c["values"])]
+            self.assertTrue(apart, key)
+        g = objects.Graph(3, False, [(0, 1, 0.0), (0, 2, 2.0), (1, 2, 2.0)], True)
+        self.assertEqual(in_words.verdict("betweenness_weighted", "networkit", g, [0.25, 1.0, 0.0]), "")
+        self.assertTrue(in_words.verdict("betweenness_weighted", "networkit", g, [1.0, 0.25, 0.0]))
+
+    def test_the_triads_with_two_ties_between_two_nodes(self):
+        for directed, right in ((True, [0, 0, 1]), (False, [1, 0, 0])):
+            g = objects.Graph(3, directed, [(0, 1, 1.0), (0, 1, 1.0)])
+            for tool in ("igraph", "pyigraph"):
+                self.assertEqual(in_words.verdict("triad_census", tool, g, [*right, *[0] * 13]), "")
+                self.assertTrue(in_words.verdict("triad_census", tool, g, [0, 1, 0, *[0] * 13]))
+
+    def test_networkit_keeps_the_last_of_parallel_weights(self):
+        g = [objects.Graph(2, False, [(0, 1, x), (0, 1, y), (0, 0, 9.0)], True) for x, y in ((1.0, 3.0), (3.0, 1.0))]
+        self.assertEqual([in_words.one_a_pair(x) for x in g], [[(0, 1, 3.0)], [(0, 1, 1.0)]])
+
+    def test_a_repeated_eigenvalue_may_be_given_once(self):
+        """Three nodes without ties: the eigenvalue 0 three times. A distinct one that is left out is an error all the same."""
+        from runner import again
+        rule, strict = (again.laplacian_pairs(False, count=2, drops=d) for d in (True, False))
+        g = objects.Graph(4, False, [(0, 1, 1.0), (2, 3, 1.0)])      # 0, 0, 2, 2
+        once, nan = [0.0, 2.0, 0.0, 0.0, *[math.nan] * 8], math.nan
+        self.assertEqual(rule(g, once), "")
+        self.assertTrue(strict(g, once))
+        self.assertTrue(rule(g, [2.0, 2.0, 0.0, 0.0, *[nan] * 8]))
+
+
+if __name__ == "__main__":
+    unittest.main()

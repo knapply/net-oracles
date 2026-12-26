@@ -45,6 +45,18 @@ class Teeth(unittest.TestCase):
         r = row(gives=[0], other=[0.6])
         self.assertEqual(r["explained"], ["g:tool:zero:all"])
 
+    def test_what_the_tool_gives_already_is_no_plant(self):
+        """The graph shows the defect, one group of all nodes under any name; an error in the other side stays one, and so does
+        another wrong division."""
+        spec = dict(SPEC, entry="walktrap_membership", compare="partition")
+        key = dict(KEY, entry="walktrap_membership", within={"labels": True})
+        teeth = dict(TEETH, values={"g": {"walktrap_membership": {"definition": [0.0, 0.0, 2.0], "x": [7.0, 7.0, 7.0]}}},
+                     keys={"walktrap_membership/x/C0": [["g", "x", "definition"]]})
+        (r,) = kt.survey({("walktrap_membership", "x"): [key]}, {"walktrap_membership": spec}, teeth)
+        self.assertNotIn("g:tool:one:all", r["explained"])
+        self.assertIn("g:tool:alone:all", r["explained"])
+        self.assertIn("g:other:alone:all", r["explained"])
+
     def test_a_key_without_a_graph_is_refused(self):
         (r,) = kt.survey({(ENTRY, "x"): [KEY]}, {ENTRY: SPEC}, dict(TEETH, keys={}))
         self.assertIn("no graph with its tags", kt.said(r))

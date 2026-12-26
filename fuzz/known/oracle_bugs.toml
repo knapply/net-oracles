@@ -274,6 +274,30 @@ gives = [0]
 cause = ["leading_modulus_tied", "other_is_perron"]
 what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition, python-igraph and graph-tool give 1"
 
+# Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool", "pyigraph"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_leading_vector", "other_is_leading_vector"]
+what = "R igraph's eigen_centrality of a directed network misses the leading eigenvector where no eigenvalue shares its modulus as well, and its answer changes from call to call: on a network of 104 nodes with the eigenvalues 1.124 and 1.096 in size it gave 0 at every node, and in three calls of version 1.6.0 the right vector twice and that of the eigenvalue 0.5 once; on three nodes whose leading eigenvalue 1 is repeated (1, 5.5e-5, 0), which is no eigenvector"
+
+# Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool", "pyigraph"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_leading_vector_weighted", "other_is_leading_vector_weighted"]
+what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891"
+
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
 tool = "networkit"
@@ -1420,3 +1444,79 @@ against = ["definition"]
 within = {abs = 0.067}
 cause = "best_level_of_another_run"
 what = "As for walktrap_merges (F010), with weights: the largest modularity along another run of merges, 0.0599 for 0.0607 on a network of 108 nodes; it was at most 0.034 away on 1,776 random weighted graphs of 8 to 120 nodes and is 0.0666 away on the karate club, and may be higher or lower"
+
+# Found when igraph's answers were held to a run of the published method with ties broken in any way; fuzz.md, O60.
+[[key]]
+entry = "walktrap"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {abs = 0.5}
+cause = "pair_at_its_old_place"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the largest modularity along such a run, on six nodes and six ties 0 where every run of the published rule reaches 0.111. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_steps2"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {abs = 0.5}
+cause = "pair_at_its_old_place_two_steps"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with walks of two steps. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {abs = 0.5}
+cause = "pair_at_its_old_place_weighted"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with weights: 0.0316 for 0.0292 on 127 nodes. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "pair_at_its_old_place_groups"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the groups of the best level of such a run. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_cut2"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "pair_at_its_old_place_two_groups"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the two groups that such a run leaves last. The answer is held to such a run, and the definition's to the published rule"
+
+# Found when the vectors were held to the leading eigenspace; fuzz.md, O61.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O61"
+against = ["definition", "graphtool"]
+when = ["directed"]
+within = {abs = 2.0}
+gives = [0]
+cause = ["only_zero_ties_close_cycles", "other_is_leading_vector_weighted"]
+what = "igraph gives 0 at every node of a directed network whose ties of weight above 0 form no cycle while one of weight 0 closes one (F113); without that tie, which changes nothing in the matrix, it gives an eigenvector of the eigenvalue 0, as graph-tool does"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O61"
+against = ["definition", "graphtool"]
+when = ["directed"]
+within = {abs = 2.0}
+gives = [0]
+cause = ["only_zero_ties_close_cycles", "other_is_leading_vector_weighted"]
+what = "As for igraph: 0 at both nodes for the ties 0 -> 1 of weight 1 and 1 -> 0 of weight 0 (F113)"
