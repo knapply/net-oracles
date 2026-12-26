@@ -1,17 +1,18 @@
 {
- "inputs": "bbede3860c3a908ba061a2e0d8fb7f6ebe0cdf1586532b8fd9eb491afa429ada",
+ "inputs": "58a523656b42ddc6f9d8df62fecbec6313528b4545f5cc5f91edd52a6f2ff3fb",
  "oracles": [
   "networkit"
  ],
  "parts": {
-  "script": "480eb2e6f8d6158e03883409f9d488d90c15a986dc61b28382500ec6d92cb040",
+  "script": "6d5a177d16ff150fb8b647a2b47bca17f54cde6d4254596617aced51a70126aa",
   "helpers": "9165f82f25d7e831e4897b96b0bbb3a3f9ee55e5d8779f550aeeebdfa8917990",
   "lock": "d3ddbe65191ebe06095ae8b61f74dbd0e826f568ff0bd019f8e3451f5cc61f5a",
   "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
-  "manifest": "9ce3243e37cbe6b01cfb9c74ba10b1cb98d6e75583f7ec0aafabf61d6ec7e179"
+  "manifest": "05b26dbac64d3a5d66420723d7bf66553179d340d6cd8df98e3d76ebfeda2fc8"
  },
  "tools": [
   "networkit==11.3",
-  "numpy==2.5.5"
+  "numpy==2.5.5",
+  "scipy==1.18.1"
  ]
 }
