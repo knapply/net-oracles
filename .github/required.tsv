@@ -125,7 +125,7 @@ fuzz.yml	run	push,schedule,workflow_dispatch	python fuzz/run.py oracles "$GROUP"
 fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pinned_fetch.py --all
 fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
 fuzz.yml	triage	push,schedule,workflow_dispatch	mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack
-fuzz.yml	triage	push,schedule,workflow_dispatch	python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
+fuzz.yml	triage	push,schedule,workflow_dispatch	python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown,open > triage.txt || st=$?
 fuzz.yml	triage	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
 fuzz.yml	triage	push,schedule,workflow_dispatch	python scripts/fuzzpack.py same pack triage-full.json | tee -a "$GITHUB_STEP_SUMMARY" || st=1
 mistakes.yml	-	schedule	cron 19 9 * * 2

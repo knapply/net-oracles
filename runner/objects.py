@@ -37,7 +37,7 @@ import random
 from fractions import Fraction
 from itertools import combinations, product
 
-from runner import cells, layers, optima, planarity, program
+from runner import cells, layers, optima, planarity, program, tool_rules
 
 
 class ObjectError(ValueError):
@@ -1777,6 +1777,30 @@ def _random_answers(g, params, lines):
     return [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj)),
             b(index(closed, 201) is not None and (triangle or closed == 0)), b(found), b(cuts[0][1]),
             b(cuts[1][1] and settled)]
+
+
+# What a tool answers under a convention of its own (runner/tool_rules.py): name -> (rel, abs) within which its value is
+# the rule's. The tool's own rounding: that of an entry's comparison but for centiserve's matrix exponential.
+TOOL_RULES = {"barrat_igraph": (1e-12, 1e-14), "barrat_pyigraph": (1e-12, 1e-14), "disparity_networkit": (1e-12, 1e-14),
+              "betweenness_tnet": (1e-9, 1e-9), "communicability_centiserve": (1e-8, 1e-10), "periphery_networkx": (0.0, 0.0)}
+
+
+def _by_rule(name):
+    """[each number is the one the rule gives, NaN where it gives none]. Object: the tool's plain answer."""
+    def held(g, params, lines):
+        due, (rel, abs_) = getattr(tool_rules, name)(g), TOOL_RULES[name]
+        if due is None:
+            raise NotDecided(f"{name} is not worked out on this network")
+        got = [one(x) for x in lines]
+        if len(got) != len(due):
+            raise ObjectError(f"{len(got)} numbers where the rule gives {len(due)}")
+        return [b((x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y))))
+                for x, y in zip(got, due)]
+    return held
+
+
+for _name in TOOL_RULES:
+    check(_name)(_by_rule(_name))
 
 
 def grows(g, edges):

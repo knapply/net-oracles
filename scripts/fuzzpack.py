@@ -322,7 +322,8 @@ def triage_of(files: Files, too_large: list[str], unpacked: Path | None = None) 
             triage.CASES = root / "cases"
             return triage.triage(root, manifest_of(files), triage.load_known(root / "known"),
                                  triage.load_silences(root / "known"), json.loads(files["scripts.json"]), too_large,
-                                 triage.areas_of(root / "manifest"), triage.default_jobs())
+                                 triage.areas_of(root / "manifest"), triage.default_jobs(),
+                                 may_open=triage.load_open(root / "known"))
         finally:
             triage.CASES = saved
 

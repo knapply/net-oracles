@@ -294,6 +294,38 @@ class VectorsWhereTheReferenceHasNone(unittest.TestCase):
             self.assertEqual(settle(self.GOOD)[0], Outcome.undecided)
             self.assertEqual(settle(self.OFF)[0], Outcome.mismatch_shape)
 
+    def test_plants_where_the_repetition_is_too_large_to_prove(self):
+        """90 nodes and weights of 16 digits: three leaves of one weight w repeat the eigenvalue w, which the count of the
+        roots does not prove in its time. A vector of the space is undecided there, in a class of its own and held to
+        nothing; the plants, one of them in an undecided cell on purpose, are wrong as anywhere."""
+        rng = random.Random(5)
+        n, w = 90, 0.1234567890123457
+        edges = [(0, v) for v in range(1, n)]
+        ws = [w] * 3 + [1 + rng.random() for _ in range(n - 4)]
+        params = {"fn": "graph_eigenvectors", "kind": "laplacian", "count": 3, "end": "smallest", "weighted": True}
+        found = es.slots_of(params, n, edges, ws, False)
+        self.assertEqual([s.proved for s in found.slots], [False, False])
+        first = [n ** -0.5] * n
+        one, two = ([0.0] * n for _ in range(2))
+        one[1], one[2] = 0.5 ** 0.5, -0.5 ** 0.5
+        two[1] = two[2] = -(1 / 6) ** 0.5
+        two[3] = (2 / 3) ** 0.5
+        head = [0.0, w, w]
+        head += [1.0, 0.0, 0.0]                             # whether each eigenvalue is simple
+        ref = head + first + [cells.NA] * (2 * n)
+        with tempfile.TemporaryDirectory() as d:
+            settle = settler(d, n, edges, ws, False, params, "eigenpairs", None, ref, (1e-9, 1e-9))
+            got = settle(head + first + one + two)
+            self.assertEqual(got[::2], (Outcome.undecided, verify.UNDECIDED), got)
+            self.assertNotIn(verify.row_group(verify.UNDECIDED, {"mode": "values"}, "")[0], ("agreed", "estimate", "coarse"))
+            peak = [x * 1.01 if i == 1 else x for i, x in enumerate(one)]
+            beside = [0.007 if i == 50 else x for i, x in enumerate(one)]
+            for what, x in {"the largest element 1% off": head + first + peak + two, "one element of a zero": head + first + beside + two,
+                            "twice one vector": head + first + one + one, "half a vector": head + first + [v / 2 for v in one] + two,
+                            "an eigenvalue": [0.0, w * 1.001, *head[2:]] + first + one + two,
+                            "the simple vector": head + [first[0] * 1.01, *first[1:]] + one + two}.items():
+                self.assertEqual(settle(x)[0], Outcome.mismatch_value, what)
+
 
 class ExactRoots(unittest.TestCase):
     def test_the_count_is_that_of_the_fractions(self):

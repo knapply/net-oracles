@@ -31,6 +31,14 @@ toothless_keys = 3
 # holds for G_pq below the error of the exponential, as for the two tools listed before it
 # 23 to 35 (judge-holes): the check plants small errors too, on both sides (one NaN, the mean, n / (n - 1), 1e-6, 1% at one
 # node, two values exchanged); the twelve keys that excuse one of the blamed tool's came to the list, with their reasons
-# 35 to 37 (edge-cases): igraph's Walktrap cut at two groups and with weights (O60, F010) had been unknown differences; its merges
+# 35 to 27 (estimates-held): NetworkX's residue of 0/0 is computed (O1, O11: eight keys) and its vector of another eigenvalue
+# has length 1 (O20: two); the check plants 0.5, 0.9 and 0.99 of the value now, and two keys came for half a value
+# 27 to 29 (edge-cases): igraph's Walktrap cut at two groups and with weights (O60, F010) had been unknown differences; its merges
 # are held step by step, but which pair it passes over is not known, so these two ends of its run are not computed
-loose_keys = 37
+# 29 to 28: a centralization beside a repeated leading eigenvalue is judged as the number of a vector of the space, and H4 excuses
+# nothing there any more
+loose_keys = 28
+# pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the nights of
+# seeds 20261224000 and 20261225000 (estimates-held)
+# 428 to 426: igraph's Girvan and Newman is judged as a run of the division
+open_pairs = 426

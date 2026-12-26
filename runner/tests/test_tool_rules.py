@@ -1,0 +1,81 @@
+"""The rules of runner/tool_rules.py against values that the tools gave. What each was tried on, with the tool itself or
+the values of nightly runs: python-igraph 1.0.0 on 4,000 random networks (loops, parallel edges, weights of 0) and
+NetworKit 11.3 on 3,000, each without a difference; R igraph 2.3.4 on 106 networks of a night, NetworKit on 29, tnet on
+52 and NetworkX on 9, again without one; centiserve on 74, of which 70 agree within 1e-8 and three hold the rounding of
+its exponential (key O9 of fuzz/known), and one has more nodes than the rule is worked out for."""
+import math
+import unittest
+
+from runner import objects, tool_rules
+
+nan = math.nan
+LOOPS = (6, "4,4,0 0,5,1 2,1,2 4,3,2 5,5,0 3,2,1 1,0,1")
+# rule: [((nodes, edges[, weights]), what the tool gave)]
+GAVE = {
+    "barrat_igraph": [(LOOPS, [1.0, 0, 0, 1.3333333333333333, 0.75, 0.75])],
+    "barrat_pyigraph": [(LOOPS, [0, 0, 0, 0, 0, 0])],
+    "disparity_networkit": [
+        (LOOPS, [1.0, 0.0, 0.33333333333333337, 0.0, 1.0, 0.6666666666666667, 0.5]), ((2, "0,1,1 0,1,3"), [0.5, 0.5])],
+    "betweenness_tnet": [
+        ((3, "0,1,2 0,2,0"), [0, 0, nan]),
+        ((8, "3,2,4.676053 6,0,0.513383 6,0,1.891058 3,2,0.896646 6,6,4.764778 0,3,2.93197 4,0,0.720126 2,6,3.002453 "
+             "6,1,0.959775 0,0,4.34159"), [4, 0, 2, 2, 0, 0, 4, nan])],
+    "periphery_networkx": [
+        ((8, "7,5,1.101817 4,1,3.135044 2,4,2.423544 4,3,4.697573 3,6,0.289791 2,7,1.072019 1,0,0.344894"), [6])],
+    "communicability_centiserve": [
+        ((3, "0,1,1 0,1,1 1,2,1 2,0,1 2,2,1"), [0.6833744722668434, 0.6833744722668433, 0.46618113211875123]),
+        ((5, "0,4,1 1,2,1 1,4,1 2,4,1"), [nan, nan, nan, 0, nan])],
+}
+
+
+def network(n, edges):
+    return objects.Graph(n, False, [e.split(",") for e in edges.split()], True)
+
+
+def verdict(name, g, values):
+    return all(objects.CHECKS[name](g, {}, [(float(x),) for x in values]))
+
+
+class Rules(unittest.TestCase):
+    def test_each_rule_has_a_tolerance_and_a_value_of_its_tool(self):
+        self.assertEqual(set(GAVE), set(objects.TOOL_RULES))
+
+    def test_the_tools_values_hold(self):
+        for name, cases in GAVE.items():
+            for g, gave in cases:
+                self.assertTrue(verdict(name, network(*g), gave), (name, g))
+
+    def test_plants_a_wrong_value_of_the_tool_fails(self):
+        for name, cases in GAVE.items():
+            for g, gave in cases:
+                fine = [i for i, x in enumerate(gave) if x == x]
+                at = max(fine, key=lambda i: gave[i])
+                wrong = [[abs(x) * 1.5 + 7 for x in gave], [nan if i == at else x for i, x in enumerate(gave)],
+                         [x * 1.01 if i == at else x for i, x in enumerate(gave)] if gave[at] else None,
+                         [0.0 if x != x else x for x in gave] if len(fine) < len(gave) else None,
+                         [1.0 - x for x in gave] if name == "disparity_networkit" else None]
+                for w in filter(None, wrong):
+                    if w == gave:           # 1 - x of a half
+                        continue
+                    self.assertFalse(verdict(name, network(*g), w), (name, g, w))
+
+    def test_a_network_beyond_the_rule_is_not_decided(self):
+        n = tool_rules.MOST_WALKS + 1
+        with self.assertRaises(objects.NotDecided):
+            verdict("communicability_centiserve", network(n, "0,1,1"), [0.0] * n)
+
+    def test_burts_constraint_by_hand(self):
+        """A triangle: two contacts of share 1/2 each, one more path of 1/4 to either: 2 (3/4)^2. A pair: 1. Weights 1 and
+        3 at node 0 of a path: 1/16 + 9/16. A node with a loop alone has no contact. Formula and script agree on the
+        committed networks and on 82 of two nights."""
+        full, plain = (tool_rules.AGAIN[k] for k in ("constraint_weighted", "constraint"))
+        self.assertEqual(plain(network(3, "0,1,5 1,2,1 2,0,1")), [1.125] * 3)
+        self.assertEqual(full(network(3, "0,1,1 0,2,3")), [0.625, 1.0, 1.0])
+        got = plain(network(3, "0,1,1 0,1,1 2,2,1"))
+        self.assertEqual(got[:2], [1.0, 1.0])
+        self.assertTrue(math.isnan(got[2]))
+        self.assertIsNone(full(network(2, "0,1,-1")))
+
+
+if __name__ == "__main__":
+    unittest.main()

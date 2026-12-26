@@ -173,10 +173,12 @@ dm_periphery_weighted:
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
       differs_when: [fractional_weights]
+      expect: [{property: periphery_networkx}]
       reason: >-
         Eccentricities are sums of floating-point lengths and are compared exactly: two that are
         equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
-        definition, in exact arithmetic, lists both.
+        definition, in exact arithmetic, lists both (runner/tool_rules.py periphery_networkx: its
+        own sums in doubles).
       witness: [dm_periphery_weighted--networkx--b5120f67]
     graphtool:
       call: >-

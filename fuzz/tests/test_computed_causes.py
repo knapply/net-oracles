@@ -521,7 +521,8 @@ class Bounds(unittest.TestCase):
         star = [(3, 1, 1.0), (2, 1, 0.0), (4, 1, 1.0), (6, 1, 1.0), (5, 1, 1.0), (0, 1, 3.0)]
         most = causes._residue_most([(x, 7.0) for x in (1, 0, 1, 1, 1, 3)], 4)
         self.assertTrue(1.1739709930991162e-08 < most < 5e-7, most)
-        for t, want in ((1.1739709930991162e-08, True), (0.99 * most, True), (1.01 * most, False), (-1.01 * most, False), (math.inf, True)):
+        for t, want in ((1.1739709930991162e-08, True), (0.99 * most, False), (1.01 * most, False), (-1.1739709930991162e-08, False),
+                        (0.99 * 1.1739709930991162e-08, False), (0.0, False), (math.inf, False)):
             self.assertIs(holds("strength_variance_zero", 7, star, [(t,)], [(math.nan,)], True), want, t)
         self.assertFalse(holds("strength_variance_zero", 7, star, [(1e-8,)], [(0.0,)], True))
 

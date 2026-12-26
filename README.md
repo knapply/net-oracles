@@ -282,14 +282,21 @@ answer with the property the entry states, and the entry's `proves` says where t
 method it is named after made it), agrees in part, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
-apart: "gate passes with A rows agreed with the established answer, B agree in part,
+apart: "gate passes with A rows agreed with the established answer, E lie within the
+sampling error of an estimate, which holds no value, R equal a reference that is rounded or coarser
+than the measure asks, B agree in part,
 V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
 the candidate", then the same by cell (fixture, measure). "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
 a match on a measure that is one constant everywhere, a match with a tool that departs
-from the established value there, and a value between two proven bounds. A row the
+from the established value there, and a value between two proven bounds. A measure whose answer a tool may
+estimate from random draws (`runner/catalog/sampling.toml`) is held to its exact side at that
+side's precision, unless the candidate says in `entries.toml` `[estimates]` that its answer is
+an estimate and from how many draws: then to what those draws allow, value by value, in the sum
+and in all values together (`runner/estimates.py`). A row beside an estimate is counted apart
+whichever side drew it, and says so where no side is exact. A row the
 manifest documents as a tool's departure is held to the established value where the
 corpus has one for that graph and measure; without one, to the documented form if
 that form reads the candidate's value; a form that reads only the tool, or that

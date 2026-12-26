@@ -647,8 +647,9 @@ nx_louvain_seeded_valid:
         modularity of the groups is at least that of the singletons and no
         two groups can be merged for a larger one, as where the method
         stops, up to its threshold of 1e-7]; a partition no better than every
-        node alone, one group or one group per component is valid only
-        (runner/standing.py);
+        node alone, one group or one group per component is valid only, and
+        so is one that a single node's move improves where no run of the
+        method that ends there is found (runner/standing.py);
         without edges [the groups are the singletons, NA] (modularity is 0 /
         0); the oracle checks no answer and writes [1, 1], or [1, NA]
         without edges
@@ -707,7 +708,8 @@ nx_leiden_seeded_valid:
         exactly one group, every group induces a connected subgraph and no
         two can be merged for a larger quality]; a partition whose modularity
         is no better than that of every node alone, one group or one group
-        per component is valid only (runner/standing.py); the
+        per component is valid only, and so is one that a single node's move
+        improves (runner/standing.py); the
         oracle checks no answer and writes [1, 1, 1, 1]
     networkx:
       call: "the same checks on NetworkX's communities"

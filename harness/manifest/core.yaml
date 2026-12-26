@@ -534,9 +534,11 @@ betweenness_weighted_strength:
         weights below 0, which are no strengths and have no such length. The tag negative_weights
         declares it on every input with a weight below 0.
       differs_when: [isolates, multi_edges]
+      expect: [{property: betweenness_tnet}]
       reason: >-
-        tnet reports NaN for a node without ties (its strength is 0 and the measure divides by
-        it); it lies on no path, so its betweenness is 0. tnet rejects repeated pairs, so of
+        tnet's table ends at the last node that has a tie of a weight other than 0, so the nodes
+        after it have no value; they lie on no path, so their betweenness is 0, as tnet says of
+        every node without ties before the last (runner/tool_rules.py betweenness_tnet). tnet rejects repeated pairs, so of
         parallel edges the script hands it the strongest, the shortest at length 1 / w; where
         two edges of a pair are equally strong that is one path, and the definition oracle,
         NetworkX and igraph count two.

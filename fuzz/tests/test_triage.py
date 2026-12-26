@@ -593,7 +593,8 @@ class AnotherEigenvalue(unittest.TestCase):
             vectors.append([float(t) for t in (y if y.sum() >= 0 else -y)])
         right, second, third = vectors
         mixed = [(p + q) / 2 for p, q in zip(second, third)]
-        for tool, want in ((second, "known"), (third, "known"), (mixed, "unknown"), (right[::-1], "unknown")):
+        for tool, want in ((second, "known"), (third, "known"), (mixed, "unknown"), (right[::-1], "unknown"),
+                           *(([f * y for y in second], "unknown") for f in (0.5, 0.9, 0.99, 1 + 1e-6))):
             got = committed("eigenvector_networkx", {"definition": right, "networkx": tool}, self.LOOPED, 80, directed=True)
             self.assertEqual(got, {("definition", "networkx"): want})
 
@@ -975,7 +976,9 @@ class Cause(unittest.TestCase):
         # only the arcs that leave an even node end at one value; another arc leaves an odd one, and NetworkX has nan
         part = [(0, 1, 1.0), (2, 1, 1.0), (3, 4, 1.0)]
         for n, edges, seen in ((184, star, "known"), (5, part, "unknown")):
-            self.assertEqual(self.subset((NAN, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: seen})
+            self.assertEqual(self.subset((NAN, 1.4821725849394925e-08), edges, n, NAN, directed=True), {self.PAIR: seen})
+            for wrong in (1.48e-08, 0.5 * 1.4821725849394925e-08, 0.0, -1.4821725849394925e-08, math.inf):    # near the residue
+                self.assertEqual(self.subset((NAN, wrong), edges, n, NAN, directed=True), {self.PAIR: "unknown"}, wrong)
             self.assertEqual(self.subset((NAN, 0.3), edges, n, NAN, directed=True), {self.PAIR: "unknown"})
             self.assertEqual(self.subset((0.2, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: "unknown"})
         varied = [(0, 1, 1.0), (2, 3, 1.0), (4, 0, 1.0), (6, 2, 1.0)]

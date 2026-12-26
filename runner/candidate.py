@@ -11,6 +11,9 @@
                      [known]:  known-answer entry -> call spec
                      [randomized]: manifest entry with a seed sample -> call spec (runner.randomized:
                                the call also carries `seeds`, one answer block per seed)
+                     [estimates]: manifest entry -> {draws = N}: the answer is an estimate from N random
+                               draws and no exact value (runner.estimates). Without it a value is held to
+                               the exact side of the entry at that side's precision
                      [sized]:  optional, the candidate's own budget on the sized tier, a size per
                                cost class of sizes/limits.yaml (linear = n + m, paths = n * m,
                                dense = n); a sized row over it, or of a class it does not name, is
@@ -114,6 +117,7 @@ class Candidate:
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
         self.randomized_entries = dict(ent.get("randomized", {}))
+        self.estimates = dict(ent.get("estimates", {}))
         self.sized_caps = _sized_caps(ent)
         self.expect = os.path.join(self.dir, "expect")
         self.overlay = os.path.join(self.dir, OVERLAY)
@@ -150,6 +154,7 @@ class Candidate:
         self.verify_entries = dict(ent.get("verify", {}))
         self.known_entries = dict(ent.get("known", {}))
         self.randomized_entries = dict(ent.get("randomized", {}))
+        self.estimates = dict(ent.get("estimates", {}))
         self.sized_caps = _sized_caps(ent)
         self.pin = _toml(os.path.join(base, "pin.toml"))
         self.expect = os.path.join(base, "expect")

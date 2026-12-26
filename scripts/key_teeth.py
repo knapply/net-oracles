@@ -19,6 +19,7 @@ grossly wrong one, and asks fuzz/triage.py. No plant may be `known` through the 
     size               as far from the value as the key's own `within` allows (nine tenths of it, up or down, but
                        in the measure's range), where that is more than a rounding: a twentieth of the largest value, or of 1
     far, out           the far end of the measure's range; a value outside it (harness/value_ranges.tsv)
+    half, tenth_less, percent_less   every number 0.5, 0.9 or 0.99 of itself (small_plants)
     nan_one, mean, scaled, millionth, percent_one, exchanged   an error easily made (small_plants): one NaN; every number
                        the mean of all, n / (n - 1) times itself, or 1e-6 of itself more; one number 1% more; two exchanged
     one, alone, drop, bogus   a partition into one group or into single nodes; a list one item short, or with a made-up one
@@ -79,6 +80,7 @@ import json
 import math
 import multiprocessing
 import os
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -107,7 +109,8 @@ FALSE_KEYS = (("leading_eigen", "igraph", "O28"), ("tree_minimal_branching", "ne
 LOOSE_KEYS = (("edge_betweenness_weighted_strength", "igraph", "O17"), ("cx_cfb", "networkx", "C6"))
 # what a manifest block declares of a difference
 DECLARED = ("differs_when", "differs_on", "pending_on", "expect", "reason", "witness")
-SMALL = ("nan_one", "mean", "scaled", "millionth", "percent_one", "exchanged")       # small_plants
+SMALL = ("nan_one", "mean", "scaled", "millionth", "percent_one", "exchanged", "half", "tenth_less",
+         "percent_less")        # small_plants
 BENEATH = ":beneath"            # ends the name of a small plant that lies below the bound of its key
 TIGHT = ("cause", "gives", "other", "same_as")
 
@@ -188,10 +191,13 @@ def moved(v: list, i: int, by: float, rng) -> list:
     return [*v[:i], (y, *r[1:]) if isinstance(r, tuple) else y, *v[i + 1:]]
 
 
+SHRUNK = (("half", 0.5), ("tenth_less", 0.9), ("percent_less", 0.99))
+
+
 def small_plants(v: list, mode: str) -> list[tuple[str, list]]:
     """(name, a value wrong by a mistake that is easily made and hard to see) for a side's value `v`: every number
     n / (n - 1) times itself, n its length (another normalization), or 1e-6 of itself larger (single precision, an
-    iteration stopped early); the first number other than 0 1% larger; one NaN; the first two unequal numbers
+    iteration stopped early), or half, 0.9 and 0.99 of itself (a scale that a bound from above lets through); the first number other than 0 1% larger; one NaN; the first two unequal numbers
     exchanged; every number the mean of all. The numbers of a row that is a tuple count one by one."""
     if mode not in ("values", "sorted", "ge", "le"):
         return []
@@ -204,7 +210,8 @@ def small_plants(v: list, mode: str) -> list[tuple[str, list]]:
     out = [("nan_one", {fine[0]: math.nan}), ("mean", {i: mean for i in fine})]
     if at is not None:
         out += [("scaled", {i: x[i] * n / max(n - 1, 1) for i in fine})] * (n > 1) + [
-            ("millionth", {i: x[i] * (1 + 1e-6) for i in fine}), ("percent_one", {at: 1.01 * x[at]})]
+            ("millionth", {i: x[i] * (1 + 1e-6) for i in fine}), *((name, {i: x[i] * f for i in fine}) for name, f in SHRUNK),
+            ("percent_one", {at: 1.01 * x[at]})]
     other = next((i for i in fine if x[i] != x[fine[0]]), None)
     if other is not None:
         out.append(("exchanged", {fine[0]: x[other], other: x[fine[0]]}))
@@ -600,7 +607,7 @@ def survey_of(rs: list[dict], manifest: dict, teeth: dict, graphs: dict, part: s
         for name, x, o in teeth.get(part, {}).get(key_id(r), []):
             st = {k: decode(v) for k, v in teeth["values"][name][r["entry"]].items()}
             g = graphs[name]
-            g.named = {k: v for k, v in st.items() if "/" in k}
+            g.named = {k: v for k, v in st.items() if "/" in k and v}       # none: the reading has no value there
             sides = {k: v for k, v in st.items() if k in spec.get("oracles", {})
                      and not triage.undefined(spec["oracles"][k] or {}, name, g.tags)}
             if x not in sides or o not in sides:
@@ -763,10 +770,45 @@ def manifest_of() -> dict:
     return {e: dict(s, entry=e) for e, s in triage.load_manifest(ROOT / "harness" / "manifest").items()}
 
 
+def readings_lacking(manifest: dict, teeth: dict) -> dict[tuple[str, str], set[str]]:
+    """{(graph, entry): the readings that would judge a tool's declared difference there and have no value recorded}: a
+    wrong value beside that tool would come out untested."""
+    out: dict = collections.defaultdict(set)
+    for g, entries in teeth["values"].items():
+        tags = triage.tags_of(teeth["graphs"][g]["meta"])
+        for e, sides in entries.items():
+            for o, b in manifest.get(e, {}).get("oracles", {}).items():
+                if o in sides and triage.documented(b or {}, g, tags):
+                    out[g, e] |= {x for x in dmod.same_as((b or {}).get("expect")) if x.startswith("definition/") and x not in sides}
+    return {k: v for k, v in out.items() if v}
+
+
+def with_readings(manifest: dict, teeth: dict) -> dict:
+    """The teeth with those values, worked out by the script of the readings; [] where it has none."""
+    lacking = readings_lacking(manifest, teeth)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for g in {g for g, _e in lacking}:
+            (root / "in" / g).mkdir(parents=True)
+            (root / "in" / g / "edges.csv").write_text("\n".join(teeth["graphs"][g]["edges"]) + "\n")
+            (root / "in" / g / "meta.json").write_text(json.dumps(dict(teeth["graphs"][g]["meta"], name=g)))
+        names = sorted({x.split("/")[1] for v in lacking.values() for x in v})
+        env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(root / "in"), NETORACLES_GOLDEN_DIR=str(root / "out"),
+                   NETORACLES_MANIFEST_ONLY=",".join(names))
+        if lacking:
+            subprocess.run([sys.executable, str(ROOT / "harness/oracles/readings_definition_oracle.py")], env=env, check=True)
+        for (g, e), v in lacking.items():
+            for x in v:
+                got = triage.read_values(root / "out" / "definition" / g / f"{x.split('/')[1]}.csv")
+                teeth["values"][g][e][x] = encode(got if got is not None else [])
+    return teeth
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
+    sub.add_parser("readings")
     s = sub.add_parser("survey")
     s.add_argument("--known", type=Path, default=KNOWN)
     b = sub.add_parser("build")
@@ -795,6 +837,9 @@ def main(argv=None) -> int:
         TEETH.write_text(text_of(teeth))
         return 0
     teeth = json.loads(TEETH.read_text())
+    if a.cmd == "readings":
+        TEETH.write_text(text_of(with_readings(manifest, teeth)))
+        return 0
     rows = survey(known, manifest, teeth)
     if a.cmd == "survey":
         for r in sorted(rows, key=lambda r: (not said(r), r["key"])):
@@ -820,6 +865,8 @@ def main(argv=None) -> int:
         if r["stale"] or more:
             bad.append(f"{r['key']}: with the right value given to {', '.join(tools[r['key']])}: " + "; ".join(
                 [f"not known on {g}" for g in r["stale"]] + [f"excuses {m}" for m in sorted(more)]))
+    bad += [f"{g}: {e} without {', '.join(sorted(v))}, by which a tool's difference there is judged: python3 "
+            f"scripts/key_teeth.py readings" for (g, e), v in sorted(readings_lacking(manifest, teeth).items())]
     named = {c for rs in known.values() for r in rs for c in triage.cause_names(r)}
     bad += [f"fuzz/causes.py: no key names the cause {c}" for c in sorted(set(causes.CAUSES) - named)]
     flagged = [r["key"] for r in survey(loosened(known), manifest, teeth) if r["explained"]]

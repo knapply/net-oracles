@@ -5,6 +5,7 @@ the optimum is not established here, never anything about the answer.
 """
 import heapq
 import math
+import random
 from fractions import Fraction
 
 
@@ -659,6 +660,92 @@ class Pairs:
     def scale(self):
         """The factor of `total`: divided by it, the quality is modularity's (0 for no arc)."""
         return self.unit * self.arc_total
+
+    def move_gain(self, lab):
+        """The most that the quality gains when one node moves into another group or into one of its own."""
+        size = {x: self._size(p) for x, p in self.groups(lab).items()}
+        most = 0
+        for v, near in enumerate(self.arcs):
+            own, to = self._size((v,)), {}
+            for c, k in near.items():
+                to[lab[c]] = to.get(lab[c], 0) + k
+            left = tuple(a - c for a, c in zip(size[lab[v]], own))
+            leave = -self._gain(to.pop(lab[v], 0), own, left)
+            most = max([most, leave] + [leave + self._gain(k, own, size[y]) for y, k in to.items()])
+        return most
+
+    def louvain_run(self, lab, room, tries=200, seed=1):
+        """Whether a run of the Louvain method that ends in `lab` was found. The method moves nodes from the
+        singletons until no single move gains, then does the same with the groups as nodes, level after level.
+        So a run that ends in `lab` has on its first level a partition finer than `lab` that no node's move
+        improves, and so on up. `tries` runs with the nodes in different orders are held inside the groups of
+        `lab`; one is a run of the method where at the end of each level no unit gains by any move, out of its
+        group of `lab` too (more than `room`: where the caller lets a run stop). True is shown, False is not
+        found: another order may lead there."""
+        rng = random.Random(seed)
+        for t in range(tries):
+            near = [dict(d) for d in self.arcs]
+            size, home = [self._size((v,)) for v in range(self.n)], list(lab)
+            while True:
+                k = len(near)
+                at, group, order = list(range(k)), [list(z) for z in size], list(range(k))
+                if t:
+                    rng.shuffle(order)
+
+                def moves(u, at=at, near=near, size=size, group=group):
+                    to = {}
+                    for c, w in near[u].items():
+                        to[at[c]] = to.get(at[c], 0) + w
+                    left = [a - c for a, c in zip(group[at[u]], size[u])]
+                    leave = -self._gain(to.pop(at[u], 0), size[u], left)
+                    return leave, {y: leave + self._gain(w, size[u], group[y]) for y, w in to.items()}
+                moved = True
+                while moved:
+                    moved = False
+                    for u in order:
+                        inside = [(g, -y) for y, g in moves(u)[1].items() if home[y] == home[u]]
+                        g, y = max(inside, default=(0, 0))
+                        if g > 0:
+                            for i in (0, 1):
+                                group[at[u]][i] -= size[u][i]
+                                group[-y][i] += size[u][i]
+                            at[u], moved = -y, True
+                if any(max([leave, *to.values()]) > room for leave, to in map(moves, range(k))):
+                    break
+                names = {x: i for i, x in enumerate(sorted(set(at)))}
+                if len(names) == k:
+                    break
+                fresh = [{} for _ in names]
+                for u, d in enumerate(near):
+                    for c, w in d.items():
+                        a, b = names[at[u]], names[at[c]]
+                        if a != b:
+                            fresh[a][b] = fresh[a].get(b, 0) + w
+                near, size = fresh, [tuple(group[x]) for x in sorted(names)]
+                home = [home[x] for x in sorted(names)]
+                if len(set(home)) == len(home):
+                    return True
+        return False
+
+    def greedy_run(self, lab, tries=60, seed=1):
+        """Whether the greedy method (Clauset, Newman and Moore 2004), which joins from the singletons on
+        the two groups whose union gains most, was seen to pass through `lab`: at each step one of the pairs
+        with the largest gain lies inside a group of it. Ties are taken in `tries` orders."""
+        rng = random.Random(seed)
+        want = len(set(lab))
+        for t in range(tries):
+            at, home = list(range(self.n)), dict(enumerate(lab))
+            while len(set(at)) > want:
+                gains = self.merge_gains(at)
+                top = max(gains.values(), default=None)
+                pairs = sorted(p for p, g in gains.items() if g == top and home[p[0]] == home[p[1]])
+                if not pairs:
+                    break
+                x, y = rng.choice(pairs) if t else pairs[0]
+                at = [x if z == y else z for z in at]
+            else:
+                return True
+        return False
 
     def best_by_proof(self, lab, most=14):
         """Whether `lab` is shown to have the largest quality: no pair across two of its groups adds to
