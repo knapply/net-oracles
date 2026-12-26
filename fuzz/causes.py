@@ -2116,6 +2116,68 @@ def other_is_current_flow(c) -> bool:
     return _other_is(c, _current_flow(c), 1e-12)
 
 
+@per_graph
+def _unit_flows(c) -> tuple | None:
+    """(current-flow betweenness of the nodes, as _current_flow; for each edge half the sum of its currents over the pairs
+    s < t), every edge of conductance 1. On a tree of any size counted, for each pair's unit runs along its one path: k (n - k)
+    pairs through an edge with k nodes on one side, and through a node the pairs its branches make. On another
+    network of up to EXACT_NODES nodes from node potentials in 60 digits. None elsewhere, and where it falls apart."""
+    n, ties = c.n, [(u, v, 1.0) for u, v, _w in c.ties]
+    if c.directed or n < 3:
+        return None
+    if len(ties) == n - 1:
+        near = [[] for _ in range(n)]
+        for u, v, _w in ties:
+            near[u].append(v)
+            near[v].append(u)
+        above, order = {0: 0}, [0]
+        for u in order:
+            for v in near[u]:
+                if v not in above:
+                    above[v] = u
+                    order.append(v)
+        if len(order) < n:
+            return None
+        size = [1] * n
+        for v in order[:0:-1]:
+            size[above[v]] += size[v]
+        side = [size[v] if above[u] != v or u == 0 else size[u] for u, v, _w in ties]
+        nodes = []
+        for v in range(n):
+            parts = [size[x] for x in near[v] if x != above[v] or v == 0] + ([n - size[v]] if v else [])
+            nodes.append(float(Fraction((n - 1) ** 2 - sum(x * x for x in parts), (n - 1) * (n - 2))))
+        return nodes, [s * (n - s) / 2 for s in side]
+    unit = Case(n, ties, False, [], [])
+    got = _grounded(unit)
+    if got is None:
+        return None
+    import numpy as np
+    out = []
+    with localcontext() as ctx:
+        ctx.prec = 60
+        for u, v, _w in ties:
+            x = np.sort((got[1][u] - got[1][v]).astype(float))
+            out.append(float((2 * np.arange(n) - n + 1) @ x) / 2)      # the sum of |x_s - x_t| over the pairs
+    return _current_flow(unit), out
+
+
+@cause
+def other_is_unit_current_flow(c) -> bool:
+    """The other side is current-flow betweenness without weights, self-loops without effect (_unit_flows)."""
+    got = _unit_flows(c)
+    return got is not None and _other_is(c, got[0])
+
+
+@cause
+def other_is_unit_edge_flow(c) -> bool:
+    """The other side is, for each edge, half its currents over the pairs of nodes, without weights; a loop carries none."""
+    got = _unit_flows(c)
+    if got is None:
+        return False
+    left = iter(got[1])
+    return _other_is(c, [0.0 if u == v else next(left) for u, v, _w in c.edges])
+
+
 def _node_closeness(c) -> list[float] | None:
     got = _resistances(c)
     return None if got is None else [float(1 / sum(r)) for r in got[1]]

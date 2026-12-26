@@ -681,6 +681,33 @@ class ShortRoutesBackAndForth(unittest.TestCase):
         self.assertEqual(got[("networkx", "pyigraph")], "known")
 
 
+class CurrentsOnALongPath(unittest.TestCase):
+    """H12 where only NetworkX and graph-tool answer (a path of 427 nodes of seed 20261225000, here in small): the cause counts the
+    pairs through a node or an edge, so a wrong value on either side stays unknown."""
+    N = 120
+    EDGES = [(i, i + 1, 1.0) for i in range(119)]
+    NODES = [2 * i * (119 - i) / (119 * 118) for i in range(120)]
+    TIES = [(i + 1) * (119 - i) / 2 for i in range(119)]
+
+    def test_known_beside_the_right_values_alone(self):
+        for entry, right, off, wrong in (("cx_cfb", self.NODES, 7e-14, 1e-9), ("cx_ecfb_raw", self.TIES, 4e-10, 1e-6)):
+            for nx, gt, want in ((off, 0.0, "known"), (wrong, 0.0, "unknown"), (off, wrong, "unknown"), (off, NAN, "unknown")):
+                got = committed(entry, {"networkx": [right[0], right[1] + nx, *right[2:]],
+                                        "graphtool": [*right[:-2], right[-2] + gt, right[-1]]}, self.EDGES, self.N)
+                self.assertEqual(got[("graphtool", "networkx")], want, (entry, nx, gt))
+
+    def test_the_counted_currents_are_those_from_potentials(self):
+        tree = [(0, 1, 1.0), (1, 2, 1.0), (3, 1, 1.0), (3, 4, 1.0), (4, 5, 1.0)]
+        nodes, ties = causes._unit_flows(causes.Case(6, tree, False, [], []))
+        for a, b in zip(nodes, causes._current_flow(causes.Case(6, tree, False, [], []))):
+            self.assertAlmostEqual(a, b, 14)
+        self.assertEqual(ties, [2.5, 2.5, 4.5, 4.0, 2.5])
+        square = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)]        # K3: 4/3 for an edge over the pairs, 2/3 the raw value
+        nodes, ties = causes._unit_flows(causes.Case(3, square, False, [], []))
+        self.assertTrue(all(abs(x - 2 / 3) < 1e-15 for x in ties) and all(abs(x - 1 / 3) < 1e-15 for x in nodes))
+        self.assertIsNone(causes._unit_flows(causes.Case(4, square, False, [], [])))
+
+
 class SubsetAgainstTwoSides(unittest.TestCase):
     """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
 
