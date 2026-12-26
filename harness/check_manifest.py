@@ -34,7 +34,10 @@ no reason to run it again.
 An oracle side marked `sampled: <why>` (a non-empty reason: it draws without a seed it controls)
 keeps twice its tolerance when the `oracles` workflow reruns it; every other side is held to 1e-9
 (scripts/oracle_jobs.py rerun_tolerance). A sampled side is not exact, so it declares no
-`precision`. A deterministic side whose tool's last digits follow the CPU declares `rerun: {abs,
+`precision`. An exact side of an entry with a sampling tolerance declares one, `precision: {abs, rel}`:
+beside another side it counts with that alone (scripts/agreement.py pair_tol, fuzz/triage.py
+pair_tolerance), so that a wrong exact value does not hide in the room left for a candidate's draws. A
+deterministic side whose tool's last digits follow the CPU declares `rerun: {abs,
 rel}` (both keys, at most the side's tolerance) with `rerun_reason`, the measured cause; not with
 `sampled`.
 An entry with `uniqueness: hits` (HITS: runner/hits_spectrum.py) declares undefined, on every oracle,

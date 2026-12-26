@@ -410,6 +410,20 @@ class Within(unittest.TestCase):
                     triage.load_known(Path(tmp))
 
 
+class ExactSide(unittest.TestCase):
+    """An exact side of a sampled entry counts with its precision, not with the room of a candidate's draws."""
+
+    def test_the_tolerance_of_a_pair(self):
+        spec, exact = {"tolerance": {"rel": 0, "abs": 0.018}}, {"precision": {"rel": 1e-10, "abs": 1e-12}}
+        estimate = {"tolerance": {"rel": 0, "abs": 0.025}}
+        self.assertEqual(triage.pair_tolerance(spec, {}, estimate), (0.0, 0.05))
+        for pair in ((exact, estimate), (estimate, exact)):
+            rel, abs_ = triage.pair_tolerance(spec, *pair)
+            self.assertAlmostEqual(abs_, 0.025, places=11)
+            self.assertEqual(rel, 1e-10)
+        self.assertEqual(triage.pair_tolerance(spec, exact, exact), (2e-10, 2e-12))      # an error of 1e-6 is seen
+
+
 class AbsentDefinition(unittest.TestCase):
     """The plant of a new bug of y on an entry whose known key blames x: the definition did not run."""
     BARE = {k: v for k, v in KEY.items() if k != "alone"}

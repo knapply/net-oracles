@@ -306,7 +306,8 @@ graph out and nothing shows the measure has no value there
 (`runner/catalog/outside_domain.tsv`), the row is a bound with an open side
 (only the rows of `runner/catalog/bounds_proven.tsv` are held on both sides),
 or its tolerance exceeds its reference's spread, so that a constant matches it
-too (`cannot_tell`). A candidate's own declaration (`expect/documented.toml`)
+too (`cannot_tell`), or the manifest waives any difference there, so that a
+value that agrees could not have failed (`cannot_fail`). A candidate's own declaration (`expect/documented.toml`)
 names a `reading` the runner tests on every run, a factor or another source's
 output (`reading = [{scale = 2}]`, `[{same_as = "networkx"}]`). A factor is not 0
 and is one factor for the whole answer: elements that equal the reference and

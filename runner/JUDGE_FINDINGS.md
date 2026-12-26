@@ -343,7 +343,8 @@ that oracle's own value. It is used in two places only:
 - rerun against committed (`oracle_jobs.py entry_rules`): twice the precision instead of twice the
   entry's tolerance;
 - oracle against oracle (`agreement.py pair_tol`, which corroboration also uses): when both sides
-  declare a precision, twice the looser of the two; when either side is sampled, the entry's
+  declare a precision, twice the looser of the two; when one side is sampled, its tolerance and the
+  other's precision; when both are, the entry's
   tolerance as today.
 
 The candidate is never judged at a precision. The per-oracle `tolerance` key that exists today does

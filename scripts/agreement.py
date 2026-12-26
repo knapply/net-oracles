@@ -52,6 +52,10 @@ python-igraph, 0.026 apart, which Gephi's block declares (differs_on). Three
 were HITS authorities on real_small_go_slim, graph-blas against the
 definition, NetworkX and scikit-network, which now agree within graph-blas'
 own tolerance, derived from its stopping rule (harness/check_manifest.py).
+A side that declares a `precision` in the manifest is the exact value of an entry whose rows leave room
+for a candidate's draws, and counts with its precision in place of its tolerance (pair_tol); with the room on
+both sides, NetworkX's visits of a restarting walk from before it was given the number of parallel edges
+agreed with the exact ones on three networks where they lie up to 0.04 apart.
 The fuzz triage keeps twice the looser side's for now (fuzz/triage.py). The comparison is runner.judge.compare (NaN matches NaN only,
 equal infinities match); a `partial` side is compared where it publishes a
 value. An entry compared as a distribution (a seed sample, harness/randomized.md) is
@@ -404,11 +408,11 @@ def precision(spec: dict, oracle: str) -> dict | None:
 
 def pair_tol(a: dict, b: dict, pa: dict | None = None, pb: dict | None = None) -> dict:
     """The sum of the two sides' tolerances (two references a correct candidate matches lie within
-    t_a + t_b of each other; the module docstring says why not less and not more); the sum of the
-    two precisions when both sides declare one (two exact values are held to what they are exact
-    to, not to a sampling tolerance)."""
-    if pa is not None and pb is not None:
-        a, b = pa, pb
+    t_a + t_b of each other; the module docstring says why not less and not more). A side that
+    declares a precision counts with that and not with its tolerance: it is the right answer, exact to
+    its precision, so an estimate beside it has its own tolerance alone, and two exact values are held to
+    what they are exact to. The tolerance of its row allows for the draws of a candidate."""
+    a, b = pa or a, pb or b
     return {"abs": a["abs"] + b["abs"], "rel": a["rel"] + b["rel"]}
 
 

@@ -217,6 +217,7 @@ panther:
   tolerance: {rel: 0.034, abs: 9.0e-4}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact probability that a random path (uniform start among non-isolated nodes, 5 uniform steps) visits both the source and the node, by dynamic programming over (node, seen source, seen node); NA for the source itself and for isolated nodes"
       undefined_on: &panther_skip [complete5_dir, cycle7_dir, davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, les_miserables, multi_loops_dir, multi_loops_und, pair,

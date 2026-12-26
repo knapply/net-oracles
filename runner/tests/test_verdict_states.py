@@ -245,6 +245,55 @@ class VerdictLine(unittest.TestCase):
         self.assertIn("nothing is said about the 1637 measures it does not map", text)
 
 
+class CannotFail(unittest.TestCase):
+    """A row that a tag waives without a form accepts every answer, so the one that agrees was not tested."""
+
+    REF = [5.0, 3.0, 4.0]
+
+    def classes(self, **kw):
+        m = meta(decl="differs", waiver="tag", **kw)
+        return [verify.first_look(m, ours, self.REF, TOL, None)[2] for ours in (list(self.REF), [0.0] * 3, [6.25] * 3)]
+
+    def test_no_form(self):
+        same, zero, high = self.classes()
+        self.assertEqual((zero, high), (verify.UNPINNED,) * 2)              # not judged, whatever stands there
+        self.assertEqual(same, verify.CANNOT_FAIL)
+        self.assertNotIn(verify.CANNOT_FAIL, verify.AGREED)
+        self.assertIn(verify.CANNOT_FAIL, verify.NOT_VALUE_CHECKED)
+        self.assertEqual(verify.row_group(verify.CANNOT_FAIL, meta()), ("not_judged", verify.CANNOT_FAIL))
+
+    def test_a_form_or_an_established_value_can_fail_it(self):
+        self.assertEqual(self.classes(expect=[{"scale": 2.0}])[0], "match")
+        self.assertEqual(self.classes(established=(True, "definition"))[0], "match")
+
+    def test_a_bound_is_no_established_value(self):
+        self.assertEqual(self.classes(established=(True, "definition"), only_bounds=True)[0], verify.CANNOT_FAIL)
+
+    def test_a_reading_whose_output_is_missing_cannot_fail_it(self):
+        self.assertEqual(self.classes(expect=[{"same_as": "x/y"}], named={"x/y": None})[0], verify.CANNOT_FAIL)
+
+
+class OneTotal(unittest.TestCase):
+    """The shares of a sampled row have one sum, and an answer that has another is no estimate: every plant is
+    far inside the sampling tolerance at every index."""
+
+    REF = [0.32, 0.18, 0.25, 0.25]
+    TOL = {"abs": 0.018, "rel": 0.0}
+
+    def outcome(self, ours, total=True):
+        return verify.settle(meta(total=total), ours, self.REF, self.TOL, None, None)[0]
+
+    def test_the_plants(self):
+        n = 40
+        for ours in ([v * n / (n - 1) for v in self.REF], [v * (1 + 1e-6) for v in self.REF], [0.32 * 1.01] + self.REF[1:]):
+            self.assertEqual(self.outcome(ours), Outcome.mismatch_value, ours)
+            self.assertEqual(self.outcome(ours, total=False), Outcome.match, ours)       # what the tolerance alone says
+
+    def test_an_estimate_passes(self):
+        self.assertEqual(self.outcome([0.3242, 0.17685, 0.25095, 0.248]), Outcome.match)
+        self.assertEqual(self.outcome(list(self.REF)), Outcome.match)
+
+
 class NoInformation(unittest.TestCase):
     """A row whose tolerance exceeds its reference's spread cannot tell an answer from a constant:
     the reference's mean with a jitter and the reference reversed match it, so a match there is

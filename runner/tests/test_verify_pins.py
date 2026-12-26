@@ -110,7 +110,8 @@ class PinTests(unittest.TestCase):
     def test_tag_waiver_that_matches_is_a_match_held_by_its_pin(self):
         meta = {"decl": "differs", "special": None, "has_golden": True, "waiver": "tag"}
         p = self.pin([7.0], "agrees")
-        self.assertEqual(verify.settle(meta, [7.0], [7.0], TOL9, p, None)[0], Outcome.match)
+        # the block states no form: whatever stands here is waived, so a match is no value check
+        self.assertEqual(verify.settle(meta, [7.0], [7.0], TOL9, p, None)[::2], (Outcome.match, verify.CANNOT_FAIL))
         self.assertEqual(verify.settle(meta, [8.0], [7.0], TOL9, p, None)[0], verify.DRIFT)
 
     def test_partial_table_without_published_entries_is_pinned(self):

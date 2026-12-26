@@ -1131,8 +1131,15 @@ def range_fn(gpath: Path, meta: dict, entry: str, cache: dict):
 
 
 def pair_tolerance(spec, oa, ob) -> tuple[float, float]:
-    """(rel, abs) of a pair: twice the looser of the two sides' tolerances."""
+    """(rel, abs) of a pair: twice the looser of the two sides' tolerances. A side that declares a
+    `precision` is exact to it and counts with that alone (agreement.pair_tol): the tolerance of its
+    row allows for the draws of a candidate."""
     (ra, aa), (rb, ab) = tolerance(spec, oa), tolerance(spec, ob)
+    pa, pb = oa.get("precision"), ob.get("precision")
+    if pa or pb:
+        ra, aa = (float(pa["rel"]), float(pa["abs"])) if pa else (ra, aa)
+        rb, ab = (float(pb["rel"]), float(pb["abs"])) if pb else (rb, ab)
+        return ra + rb, aa + ab
     return 2 * max(ra, rb), 2 * max(aa, ab)
 
 

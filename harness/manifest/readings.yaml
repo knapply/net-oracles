@@ -3024,6 +3024,7 @@ rw_end_as_pyigraph:
   tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: >-
         the definition of rw_end on the network as igraph walks it: an undirected self-loop
         two of the ways out of its node
@@ -3046,6 +3047,7 @@ rw_end_weighted_as_pyigraph:
   tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: >-
         the definition of rw_end_weighted on the network as igraph walks it: an undirected self-loop
         two of the ways out of its node

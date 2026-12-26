@@ -402,9 +402,29 @@ class Precision(unittest.TestCase):
         self.assertEqual(ag.compare_values(self.EXACT, [x * (1 + 1e-13) for x in self.EXACT], False, False,
                                            tol)[0], "agree")
 
-    def test_a_sampled_side_keeps_the_entry_tolerance(self):
-        tol = ag.pair_tol(self.row, self.row, ag.precision(self.spec, "definition"), None)
-        self.assertEqual(tol, {"abs": 0.05, "rel": 0.0})
+    def test_an_estimate_beside_an_exact_value_has_its_own_tolerance_alone(self):
+        """The exact side's row allows for a candidate's draws, and the exact value has none: 0.03 away from it
+        is outside the 0.025 of the estimate and inside the sum of the two tolerances."""
+        pd = ag.precision(self.spec, "definition")
+        for tol in (ag.pair_tol(self.row, self.row, pd, None), ag.pair_tol(self.row, self.row, None, pd)):
+            self.assertAlmostEqual(tol["abs"], 0.025, places=11)
+            self.assertEqual(ag.compare_values([0.5, 0.2], [0.53, 0.2], False, False, tol)[0], "differs")
+            self.assertEqual(ag.compare_values([0.5, 0.2], [0.524, 0.2], False, False, tol)[0], "agree")
+        self.assertEqual(ag.pair_tol(self.row, self.row), {"abs": 0.05, "rel": 0.0})       # neither side exact
+
+    def test_an_exact_side_says_its_precision(self):
+        """Every side whose call says that it is exact, on an entry with a sampling tolerance, declares it."""
+        import yaml
+        for name in ("random_walks", "readings", "ergm", "similarity", "trees_random"):
+            with open(ROOT / "harness" / "manifest" / f"{name}.yaml") as f:
+                for e, spec in yaml.safe_load(f).items():
+                    tol = spec.get("tolerance") or {}
+                    if spec.get("compare", "values") != "values" or float(tol.get("abs", 0)) < 5e-4:
+                        continue
+                    d = (spec["oracles"].get("definition") or {})
+                    call = d.get("call", "")
+                    if ("exact" in call or e.startswith(("rw_end", "rws_visits"))) and "larger fixtures the mean" not in call:
+                        self.assertIn("precision", d, e)
 
 
 class Rows(unittest.TestCase):
