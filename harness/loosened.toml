@@ -360,7 +360,6 @@ items = [
   "ergm_mcmle_dyadind/definition: precision abs: none -> 1e-10",
   "ergm_mcmle_dyadind/definition: precision rel: none -> 1e-07",
   "ergm_mcmle_dyadind/ergm: precision abs: none -> 1e-10",
-  "ergm_mcmle_dyadind/ergm: precision rel: none -> 1e-07",
 ]
 
 [[loosened]]
@@ -2535,4 +2534,18 @@ why = "Where the leading singular value is repeated the definition gives no valu
 items = [
   "nxp_hits: uniqueness: none -> hits_pair",
   "nxp_hits_raw_weighted: uniqueness: none -> hits_pair",
+]
+
+[[loosened]]
+from = "item"
+why = "ergm's logistic regression stops at its own convergence bound, 2.03e-7 from the exact maximum on weighted_und, which the entry's wide tolerance hid as long as no side was held to its precision. Its precision states what the tool gives; the definition's stays at 1e-7, and a candidate is judged against the definition."
+items = [
+  "ergm_mcmle_dyadind/ergm: precision rel: none -> 3e-07",
+]
+
+[[loosened]]
+from = "item"
+why = "The command that judges a night is the same but for one word more in what fails it: a pair that passed without a judgement of both values and that fuzz/known/open_pairs.tsv does not name is red beside changed, cases and unknown."
+items = [
+  "fuzz.yml: commands: - python fuzz/triage.py pack --out triage-full.json --summary \"$GITHUB_S... (0c3bc01c47)",
 ]
