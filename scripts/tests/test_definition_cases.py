@@ -51,6 +51,22 @@ def close(test, got, want, tol=1e-12):
         test.assertTrue((a != a and b != b) or abs(a - b) <= tol, (got, want))
 
 
+class SpectralBipartivity(unittest.TestCase):
+    def test_a_network_whose_powers_grow_for_hundreds_of_steps(self):
+        # K_n has the eigenvalue n - 1 once and -1 n - 1 times: exp(A)_ii = (e^(n-1) + (n - 1) / e) / n and cosh(A)_ii =
+        # (cosh(n - 1) + (n - 1) cosh 1) / n, 1/2 and nothing else in double precision for n = 430. A series ended at 400
+        # terms gave 0.4999999911 on 500 nodes with degrees about 300 (seed 20261225000).
+        for n in (3, 430):
+            got = cell("bipartite_nx_definition_oracle", "spectral_bipartivity",
+                       graph(n, [(a, b) for a in range(n) for b in range(a)]))
+            low = (n - 1) * math.exp(-n)                                    # over e^(n-1)
+            want = (0.5 * (1 + math.exp(-2 * (n - 1))) + (n - 1) * math.cosh(1) * math.exp(1 - n)) / (1 + low)
+            close(self, got, [want] * (n + 1), 1e-13)
+        # an even cycle and a path have closed walks of even length alone
+        close(self, cell("bipartite_nx_definition_oracle", "spectral_bipartivity",
+                         graph(7, [(0, 1), (1, 2), (2, 3), (3, 0), (4, 5)])), [1.0] * 8, 0)
+
+
 class Disparity(unittest.TestCase):
     def test_the_level_is_the_decimal_not_its_double(self):
         # path 1 - 0 - 2 with weights 4 and 1, level 0.2: at node 0 (degree 2) the edge of share

@@ -238,24 +238,27 @@ def adjacency(fx):
     return a
 
 
-def expm_series(a):
-    """sum_k A^k / k! until the terms vanish."""
-    result = np.eye(len(a))
+def exp_and_cosh(a):
+    """(sum over k of A^k / k!, the same over the even k), until the terms vanish: they grow while k is below the largest
+    eigenvalue, so their number follows the network. Nothing cancels, and the two carry one factor, for their ratios alone."""
     term = np.eye(len(a))
-    for k in range(1, 400):
+    whole, even = term.copy(), term.copy()
+    k, most = 0, float(np.abs(a).sum(axis=1).max(initial=0.0))
+    while k <= most or np.abs(term).max(initial=0.0) > 1e-18 * np.abs(whole).max(initial=0.0):
+        k += 1
         term = term @ a / k
-        result = result + term
-        if np.abs(term).max() < 1e-300 or np.abs(term).max() < 1e-18 * np.abs(result).max():
-            break
-    return result
+        whole += term
+        if k % 2 == 0:
+            even += term
+        if np.abs(whole).max(initial=0.0) > 1e250:
+            term, whole, even = term * 1e-200, whole * 1e-200, even * 1e-200
+    return whole, even
 
 
 @measure("spectral_bipartivity")
 def _sb(fx, e):
-    a = adjacency(fx)
-    ep, em = expm_series(a), expm_series(-a)
-    cosh = 0.5 * (ep + em)
-    return [cosh[i, i] / ep[i, i] for i in range(fx.n)] + [np.trace(cosh) / np.trace(ep)]
+    whole, even = exp_and_cosh(adjacency(fx))
+    return [even[i, i] / whole[i, i] for i in range(fx.n)] + [np.trace(even) / np.trace(whole)]
 
 
 @measure("birank")
