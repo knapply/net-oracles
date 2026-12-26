@@ -75,6 +75,27 @@ class LeftOut(unittest.TestCase):
         self.assertEqual(len(lo.problems(differs, said, row)), 1)
         self.assertFalse(lo.said("arcs", {"oracles": {"t": {"call": "on the undirected network"}}}, "t"))
 
+    def test_every_row_is_printed(self):
+        """A row whose page is missing, or holds other words, is refused; so is one under a wrong measure."""
+        import left_out_rows as p
+        code, esc = "`{}`".format, str
+        rows = [dict(entry="a", tool="t", measure="m", what="loops", found="run", words="one"),
+                dict(entry="b", tool="t", measure="-", what="loops", found="read", words="two")]
+        files = {"m.md": p.on_measure(rows, "m", str.upper, code, esc), "t.md": p.on_tool(rows, "t", code, esc)}
+        self.assertIn("- T, `a`: one", files["m.md"])
+        self.assertIn("- `b`: two", files["t.md"])
+        self.assertEqual(p.unprinted(rows, files, code, esc), [])
+        for gone, entry in (("m.md", "a/t"), ("t.md", "b/t")):
+            bad = p.unprinted(rows, {**files, gone: "no such words"}, code, esc)
+            self.assertEqual(len(bad), 1)
+            self.assertIn(entry, bad[0])
+        nowhere = dict(rows[0], entry="c", measure="gone", words="three")      # a measure that no page has
+        self.assertEqual(len(p.unprinted([*rows, nowhere], files, code, esc)), 1)
+        self.assertEqual(self.lo.misplaced(rows, {("a", "t"): "m"}), [])
+        self.assertEqual(len(self.lo.misplaced(rows, {("a", "t"): "n", ("b", "t"): "m"})), 2)
+        import common
+        self.assertEqual(self.lo.misplaced(p.rows(ROOT), self.lo.links(common.load_manifest())), [])
+
     def test_the_small_scripts(self):
         """The whole list takes some minutes (python fuzz/left_out.py); these are of every library and take seconds."""
         import common

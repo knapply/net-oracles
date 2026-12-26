@@ -12,7 +12,7 @@ direction the call is made once more with them. The outcome is one of
     same      the tool leaves them out itself: nothing is hidden
     refuses   the tool takes no such network: the script had to
     differs   the tool answers something else, and the call has to say what the script did, or a row of
-              harness/left_out.tsv, whose words stand beside the call on the pages that print it
+              harness/left_out.tsv, whose words the page of the measure or of the tool prints
 
 An auxiliary network, whose nodes or edges are not those of the network, is not compared."""
 import collections
@@ -30,7 +30,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ORACLES = ROOT / "harness" / "oracles"
-sys.path[:0] = [p for p in (str(ORACLES), str(ROOT / "harness"), str(ROOT)) if p not in sys.path]
+sys.path[:0] = [p for p in (str(ORACLES), str(ROOT / "harness"), str(ROOT), str(ROOT / "scripts")) if p not in sys.path]
+import left_out_rows  # noqa: E402
 SCRIPTS = ("*networkx_oracle.py", "*pyigraph_oracle.py", "*rustworkx_oracle.py", "graphblas_oracle.py")
 # rewiring sends its work to processes of its own, and the file readers get a file
 NOT_WATCHED = {"rewiring_networkx_oracle.py", "io_formats_networkx_oracle.py", "io_formats_pyigraph_oracle.py"}
@@ -345,8 +346,21 @@ def said(what: str, spec: dict, tool: str) -> bool:
 
 def register() -> dict:
     """{(entry, tool, what): (found, words)} of harness/left_out.tsv."""
-    lines = [x.split("\t") for x in (ROOT / "harness" / "left_out.tsv").read_text().splitlines() if not x.startswith("#")][1:]
-    return {(e, t, what): (found, words) for e, t, what, found, words in lines}
+    return {(r["entry"], r["tool"], r["what"]): (r["found"], r["words"]) for r in left_out_rows.rows(ROOT)}
+
+
+def misplaced(rows: list[dict], links: dict) -> list[str]:
+    """The rows printed with another measure than the one their entry belongs to (`links`: scripts/agreement.py)."""
+    due = [links.get((r["entry"], r["tool"]), left_out_rows.NO_MEASURE) for r in rows]
+    return [f"harness/left_out.tsv: {r['entry']}/{r['tool']}: its measure is {m}, not {r['measure']}" for r, m in zip(rows, due)
+            if r["measure"] != m]
+
+
+def links(manifest: dict) -> dict:
+    import json
+    import agreement
+    measures = {m["id"] for m in json.loads((ROOT / "data" / "measures.json").read_text())}
+    return agreement.measure_links(manifest, measures, *agreement.load_map())
 
 
 def problems(found: dict, manifest: dict, rows: dict, whole: bool = True) -> list[str]:
@@ -383,6 +397,6 @@ if __name__ == "__main__":
         for f, v in fs.items():
             print(e, t, what, f, "+".join(v), "" if "differs" not in v else "said" if said(what, M[e], t) else "row" if (e, t, what) in rows else "UNSAID",
                   without.get(e, "") if "differs" in v and what == "loops" else "", sep="\t", file=real)
-    bad = problems(got, M, rows, whole=not sys.argv[1:])
+    bad = problems(got, M, rows, whole=not sys.argv[1:]) + misplaced(left_out_rows.rows(ROOT), links(M))
     print(*bad, f"{len(got)} entries and tools, {len(rows)} rows, {len(bad)} problems", sep="\n", file=real)
     sys.exit(1 if bad else 0)

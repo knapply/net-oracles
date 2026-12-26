@@ -185,5 +185,9 @@ Measure id: `vf2pp`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f071">F071</a></td><td>nauty</td><td>limitation</td><td>Parallel edges are not representable</td></tr><tr><td><a href="../../findings.html#f119">F119</a></td><td>NetworkX</td><td>defect</td><td>VF2++ misses isomorphisms of directed graphs with self-loops</td></tr><tr><td><a href="../../findings.html#f128">F128</a></td><td>graph-tool</td><td>defect</td><td>VF2 finds no isomorphism of an undirected graph with a self-loop onto itself</td></tr></tbody></table></div>
 
+**Left out of the network before the tool was asked**
+
+- graph-tool, `vf2pp_induced_path3`, `vf2pp_induced_triangle`, `vf2pp_induced_star3`, `vf2pp_induced_cycle4`, `vf2pp_induced_feedforward`, `vf2pp_induced_path3_labels`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [mckay2014practical](../../references.html#mckay2014practical), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 {% endraw %}

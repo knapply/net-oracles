@@ -63,5 +63,9 @@ Measure id: `hierarchy`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f083">F083</a></td><td>manynet</td><td>defect</td><td>Hierarchy is taken over the contacts' own constraint, not over their shares of the node's constraint</td></tr></tbody></table></div>
 
+**Left out of the network before the tool was asked**
+
+- NetworkX, `hierarchy_weighted`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

@@ -11,6 +11,7 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 from pathlib import Path
 import defects
 import excuse_kinds
+import left_out_rows
 import reasons as reason_text
 import reproductions
 import value_trail
@@ -798,11 +799,6 @@ def build(d):
     conv_by_m = collections.defaultdict(list)
     trail = value_trail.Trail(Path(HARNESS).parent) if os.path.isdir(HARNESS) else None
     for c in d["conventions"]: conv_by_m[c["measure"]].append(c)
-    left_out = collections.defaultdict(list)            # what the script took out of the network before it asked (fuzz/left_out.py)
-    for line in (Path(ROOT) / "harness" / "left_out.tsv").read_text(encoding="utf-8").splitlines():
-        if not line.startswith(("#", "entry\t")):
-            entry, tool, _, _, words = line.split("\t")
-            left_out[entry, tool].append(words)
     fnd_by_m = collections.defaultdict(list); fnd_by_t = collections.defaultdict(list)
     for f in d["findings"]:
         fnd_by_t[f["tool"]].append(f)
@@ -944,6 +940,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         fs = fnd_by_t.get(t["id"], [])
         if fs:
             body += "\n## Findings\n\n" + table(["Id", "Kind", "Title"], [["[%s](../findings.html#%s)" % (f["id"], f["id"].lower()), f["kind"], esc(f["title"])] for f in fs]) + "\n"
+        body += left_out_rows.on_tool(left_out_rows.rows(Path(ROOT)), t["id"], code, esc)
         files["tools/%s.md" % t["id"]] = page({"title": yq(t["name"]), "layout": "default", "parent": "Tools"}, body)
 
     # measures index, family pages, concept pages
@@ -1009,13 +1006,14 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
                 cv = sorted(cv, key=lambda x: (x["variant"], tool_order.index(x["tool"])))
                 body += table(["Variant", "Tool", "Scope", "Outcome", "Differs when", "Conventions", "Tolerance", "Call", "Note"], [[
                     code(x["variant"]), esc(tid[x["tool"]]["name"]), x["scope"], outcome_text(x), esc(", ".join(x["differs_when"] + ["(no value) " + u for u in x["undefined_when"]])),
-                    esc(", ".join(x["dimensions"])), "abs %g, rel %g" % (x["tolerance"]["abs"], x["tolerance"]["rel"]), code(x["call"]) if x["call"] else "", esc(" ".join(filter(None, [x["note"], *left_out.get((x["variant"], x["tool"]), [])])))] for x in cv]) + "\n"
+                    esc(", ".join(x["dimensions"])), "abs %g, rel %g" % (x["tolerance"]["abs"], x["tolerance"]["rel"]), code(x["call"]) if x["call"] else "", esc(x["note"])] for x in cv]) + "\n"
                 hl = harness_links(cv, {x["tool"] for x in cv}, "../../")
                 if hl: body += "\n**Harness files:** " + "; ".join(hl) + "\n"
                 if trail: body += value_links(cv, trail, tid)
             fs = fnd_by_m.get(m["id"], [])
             if fs:
                 body += "\n**Findings**\n\n" + table(["Id", "Tool", "Kind", "Title"], [["[%s](../../findings.html#%s)" % (x["id"], x["id"].lower()), esc(tid[x["tool"]]["name"]), x["kind"], esc(x["title"])] for x in fs]) + "\n"
+            body += left_out_rows.on_measure(left_out_rows.rows(Path(ROOT)), m["id"], lambda x: tid[x]["name"], code, esc)
             if m["references"]:
                 body += "\n**References:** " + ", ".join(cite(k, "../../") for k in m["references"]) + "\n"
             tk = sorted({tid[r["tool"]]["citation_key"] for r in cs_ if tid[r["tool"]]["citation_key"]})
@@ -1324,6 +1322,7 @@ def main(argv):
         return 1
     files = build(d)
     perrs = check_pages(d, files) + check_open(d, files)
+    perrs += left_out_rows.unprinted(left_out_rows.rows(Path(ROOT)), files, code, esc)
     if perrs:
         print("page validation failed:")
         for e in perrs[:50]: print("  " + e)

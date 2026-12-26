@@ -29,4 +29,10 @@ Every state other than checked, agrees has a reason, shown in the last column an
 ## Findings
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f041">F041</a></td><td>limitation</td><td>Information centrality stops on a disconnected network</td></tr><tr><td><a href="../findings.html#f042">F042</a></td><td>convention</td><td>Degree ignores the diagonal of the matrix by default</td></tr><tr><td><a href="../findings.html#f043">F043</a></td><td>convention</td><td>Closeness centralization of a directed network is divided by the maximum over directed networks</td></tr><tr><td><a href="../findings.html#f044">F044</a></td><td>convention</td><td>Reciprocity by correlation is 0 on two nodes with one arc</td></tr><tr><td><a href="../findings.html#f094">F094</a></td><td>defect</td><td>geodist counts shortest paths wrongly on valued networks</td></tr><tr><td><a href="../findings.html#f101">F101</a></td><td>defect</td><td>loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault</td></tr><tr><td><a href="../findings.html#f260">F260</a></td><td>defect</td><td>lubness counts pairs that have a least upper bound by its own help page as violations</td></tr></tbody></table></div>
+
+## Left out of the network {#left-out}
+
+These comparisons belong to no measure of the list. Our script took something out of the network before it asked the tool.
+
+- `network_lag_model`, `network_lag_model_weighted`, `network_error_model`: The weight matrix is that of ties between distinct nodes: the script sets its diagonal to 0 before it asks; lnam uses the diagonal it is given and answers otherwise with one.
 {% endraw %}

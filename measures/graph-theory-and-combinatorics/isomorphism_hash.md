@@ -94,5 +94,9 @@ Measure id: `wl_subgraph`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>wl_subgraph</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/wl_subgraph.csv">karate</a></td></tr><tr><td><code>wl_subgraph_edge_labels</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/wl_subgraph_edge_labels.csv">karate</a></td></tr><tr><td><code>wl_subgraph_initial</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/wl_subgraph_initial.csv">karate</a></td></tr><tr><td><code>wl_subgraph_node_labels</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/wl_subgraph_node_labels.csv">karate</a></td></tr></tbody></table></div>
 
+**Left out of the network before the tool was asked**
+
+- NetworkX, `wl_subgraph_classes`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}
