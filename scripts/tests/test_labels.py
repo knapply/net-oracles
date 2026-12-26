@@ -28,8 +28,9 @@ class Labels(unittest.TestCase):
     MANIFEST = {"nodes": entry(), "rows": entry({"rel": 1e-12, "abs": 0}), "count": entry(), "new": entry(),
                 "real": entry({"rel": 1e-9, "abs": 0}), "split": entry(compare="partition")}
 
-    def found(self, manifest=(), keys=(), explained=(), looks=lambda e: (e == "new", e == "new", False)) -> list[str]:
-        return labels.problems({**self.MANIFEST, **dict(manifest)}, list(keys), list(explained), LISTED, looks)
+    def found(self, manifest=(), keys=(), explained=(), looks=lambda e: (e == "new", e == "new", False),
+              fraction=lambda e: "") -> list[str]:
+        return labels.problems({**self.MANIFEST, **dict(manifest)}, list(keys), list(explained), LISTED, looks, fraction)
 
     def test_the_repository(self):
         """Every entry, key and explained difference as committed."""
@@ -54,9 +55,10 @@ class Labels(unittest.TestCase):
                 ("reaches another name", {"manifest": {"rows": entry({"rel": 1e-6, "abs": 0})}}),
                 ("are they names?", {"keys": [key("new", abs=1.0)]}),
                 ("are they names?", {"manifest": {"new": entry({"rel": 1e-12, "abs": 0})}}),
+                ("a number that is not whole", {"fraction": lambda e: "tool/g" * (e in ("nodes", "rows"))}),
                 ("is no entry of the manifest", {"manifest": {}, "listed": 1})):
             if more.pop("listed", None):
-                got = labels.problems({k: v for k, v in self.MANIFEST.items() if k != "count"}, [], [], LISTED, lambda e: (False,) * 3)
+                got = labels.problems({k: v for k, v in self.MANIFEST.items() if k != "count"}, [], [], LISTED, lambda e: (False,) * 3, lambda e: "")
             else:
                 got = self.found(**more)
             self.assertEqual(len(got), 1, (say, more, got))
@@ -78,6 +80,15 @@ class Labels(unittest.TestCase):
                             ("flags", (True, False, False)), ("share", (False, False, False)), ("beside", (False, False, True)),
                             ("group", (False, False, True))):
                 self.assertEqual(tuple(map(bool, labels.could_name(e, Path(d), lambda g: 6))), want, e)
+
+    def test_a_length_beside_names_is_found(self):
+        """The nodes of a path and its length, in one column: the entry ord_bidir_dijkstra as it stood among the names."""
+        with tempfile.TemporaryDirectory() as d:
+            for tool, last in (("a", "7"), ("b", "7.5")):
+                (Path(d) / tool / "g").mkdir(parents=True)
+                (Path(d) / tool / "g" / "path.csv").write_text(f"value\n0\n3\nNA\ninf\n{last}\n")
+            self.assertEqual(labels.fraction_in("path", Path(d)), "b/g")
+            self.assertEqual(labels.fraction_in("other", Path(d)), "")
 
     def test_an_explained_difference_of_names_is_refused(self):
         with tempfile.TemporaryDirectory() as d:

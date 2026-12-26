@@ -618,6 +618,19 @@ class CurrentsOfAStar(unittest.TestCase):
             self.assertEqual(got[("definition", "networkx")], want, t)
 
 
+class NamesBesideALength(unittest.TestCase):
+    """ord_bidir_dijkstra, the nodes of the shortest path from 0 to n - 1 and its length: a node is right or wrong, and the
+    length has the rounding of the order in which it is added (18.515888999999998 and 18.515889 on a path of seven nodes)."""
+
+    def test_a_last_digit_of_the_length_and_no_other_node(self):
+        right = [0.0, 3.0, 2.0, 18.515888999999998]
+        for t, want in (([0.0, 3.0, 2.0, 18.515889], None), ([0.0, 1.0, 2.0, 18.515889], "unknown"),
+                        ([0.0, 3.0 + 1e-9, 2.0, 18.515889], "unknown"), ([0.0, 3.0, 2.0, 18.515889001], "unknown"),
+                        ([0.0, 3.0, 1.0, 2.0, 18.515889], "unknown")):
+            got = committed("ord_bidir_dijkstra", {"definition": right, "graphtool": t}, [(0, 3, 9.0), (3, 2, 9.5), (0, 1, 1e3)], 4)
+            self.assertEqual(got.get(("definition", "graphtool")), want, t)
+
+
 class SubsetAgainstTwoSides(unittest.TestCase):
     """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
 

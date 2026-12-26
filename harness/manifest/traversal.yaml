@@ -312,7 +312,9 @@ ord_bidir_dijkstra:
   non_numbers: [inf, NA]
   params: {fn: ord_bidir_dijkstra}
   applies_to: any
-  tolerance: {rel: 0, abs: 0}
+  # the nodes of the path, names, and after them its length: 1e-12 of a node number is no node, so a wrong name fails, and
+  # the sum of the lengths has the rounding of its order
+  tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
