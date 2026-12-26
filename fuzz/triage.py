@@ -115,6 +115,9 @@ here: where the laws of two libraries' seed samples differ though each answer of
 that a third library's sample is short of them. A side that agrees with one of the pair outright and differs from the
 other counts for the first alone, whatever a key says of that difference.
 
+Two tools that are each off the definition by a key of their own, with a cause that computes the value, are known by the
+two keys together (each_known): each value is judged against the definition, so nothing but the two reasons is left.
+
 (y itself the definition oracle: nobody is asked.) The status is `changed` when keys apply and every one of them is
 contradicted, `known` when one stands, else `unknown`: a disagreement nobody has triaged.
 
@@ -1372,7 +1375,27 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_
         return "known", standing
     if said and all(how == "contradicted" for _r, how in said):
         return "changed", recs
-    return "unknown", []
+    both = each_known(known, entry, a, b, outcomes, st, tags, fits_of)
+    return ("known", both) if both else ("unknown", [])
+
+
+def each_known(known, entry, a, b, outcomes, st, tags, fits_of) -> list[dict]:
+    """The keys of two tools that are each off the definition for a reason of their own (one lost digits, the other gives a
+    loop current): the two then differ by both reasons, which no key of one of them covers. Each side is judged against the
+    definition, by keys that blame the tool and compute the value (`cause`); [] where one side is not explained so."""
+    if DEFINITION in (a, b) or fits_of is None or not isinstance(st.get(DEFINITION), list):
+        return []
+    out: list[dict] = []
+    for x in (a, b):
+        pair = tuple(sorted((DEFINITION, x)))
+        if outcomes.get(pair, ("",))[0] != "differs":
+            return []
+        status, recs = resolve(known, entry, *pair, outcomes, st, tags, fits_of(*pair), fits_of)
+        recs = [r for r in recs if r["tool"] == x and cause_names(r)]
+        if status != "known" or not recs:
+            return []
+        out += recs
+    return out
 
 
 def tool_versions(vdir: Path) -> dict[str, str]:

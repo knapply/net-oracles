@@ -631,6 +631,36 @@ class NamesBesideALength(unittest.TestCase):
             self.assertEqual(got.get(("definition", "graphtool")), want, t)
 
 
+class TwoToolsOffForReasonsOfTheirOwn(unittest.TestCase):
+    """cx_cfb_weighted on case cx_cfb_weighted--networkx--537dc78e (a loop, weights from 2.3e-5 to 2.5e5): NetworkX has the
+    current of the loop (C6), graph-tool has lost digits (O30). No key of one of them covers their pair."""
+
+    def test_known_where_each_is(self):
+        from fuzz.tests import test_computed_causes as other
+        edges, true, tool = other.LOOPS_AND_WEIGHTS
+        gt = [x * (1 - 6.28e-5) if x < 1e-3 else x for x in true]
+        pair, both = ("graphtool", "networkx"), {"definition": true, "graphtool": gt, "networkx": tool}
+
+        def status(**more):
+            return committed("cx_cfb_weighted", {**both, **more}, edges, 11, tags=("weighted", "loops"))[pair]
+        self.assertEqual(status(), "known")
+        self.assertEqual(status(graphtool=[*gt[:4], gt[4] + 1e-2, *gt[5:]]), "unknown")
+        self.assertEqual(status(networkx=[*tool[:4], tool[4] + 1e-2, *tool[5:]]), "unknown")
+        self.assertEqual(status(definition=[*true[:4], true[4] + 1e-2, *true[5:]]), "unknown")
+
+    def test_only_keys_that_compute_the_value_and_blame_the_tool(self):
+        values = {"definition": [1.0], "x": [2.0], "y": [3.0]}
+        base = {"entry": "e", "class": "convention", "group": "C0", "against": ["definition"], "within": {"abs": 5.0}}
+        plain = [{**base, "tool": t} for t in "xy"]
+        self.assertEqual(run(values, plain)[("x", "y")], "unknown")          # a size alone
+        with mock.patch.dict(causes.CAUSES, {"yes": lambda c: True, "low": lambda c: c.t[0][0] < 2.5}):
+            for x, y, want in (("yes", "yes", "known"), ("low", "low", "unknown")):
+                self.assertEqual(run(values, [{**plain[0], "cause": x}, {**plain[1], "cause": y}])[("x", "y")], want)
+            self.assertEqual(run(values, [{**base, "tool": "definition", "against": ["x", "y"], "cause": "yes"}])[("x", "y")], "unknown")
+            self.assertEqual(run({k: v for k, v in values.items() if k != "definition"},
+                                 [{**k, "cause": "yes"} for k in plain])[("x", "y")], "unknown")
+
+
 class SubsetAgainstTwoSides(unittest.TestCase):
     """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
 
