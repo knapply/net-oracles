@@ -7227,7 +7227,7 @@
     }
    ],
    "variants": {
-    "gb_dedensify": "The number of compressor nodes (groups) created for a degree threshold. The paper gives no count and no other tool computes one, so the number has one source, NetworkX; it describes directed networks, and on an undirected one the function can add edges (finding F432).",
+    "gb_dedensify": "The number of compressor nodes (groups) created for a degree threshold. No count to compare with is known here and no other tool computes one, so the number has one source, NetworkX. The paper describes directed networks; on an undirected one the function can add edges (finding F432).",
     "gb_quotient_internal": "The number of edges inside each block of a quotient graph.",
     "gb_snap_groups": "The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute."
    },

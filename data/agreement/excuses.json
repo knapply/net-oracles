@@ -2,11 +2,11 @@
  "schema": 1,
  "networks": 41,
  "entries": {
-  "measures": 1534,
+  "measures": 1537,
   "readings": 241
  },
  "applies": {
-  "measures": 50074,
+  "measures": 50180,
   "readings": 6966
  },
  "measures": {
@@ -15,7 +15,7 @@
    "bound": 907,
    "tested": 838,
    "untested": 191,
-   "missing": 0,
+   "missing": 106,
    "not_computed": 687,
    "outside": 179,
    "undefined": 1983,
@@ -26,10 +26,10 @@
    "bound": 1143,
    "tested": 4554,
    "untested": 771,
-   "missing": 0,
-   "not_computed": 2625,
+   "missing": 606,
+   "not_computed": 2621,
    "outside": 303,
-   "undefined": 6793,
+   "undefined": 6780,
    "elsewhere": 8752
   }
  },
