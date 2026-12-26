@@ -2,61 +2,78 @@
  "schema": 1,
  "pack": {
   "tag": "2026.12.6",
-  "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
-  "refpack_sha256": "67a7e097cfc6006c94117054fcab92f2b571a53a30d00866b75b749d859dca89"
+  "commit": "20b7ae94690e96cd9afddb73a3d583256459abf1",
+  "refpack_sha256": "03208de99c11238a3516267ec810a17079bba1e4e12bdf6a9c7b16523af3755f"
  },
- "fixtures": 37,
+ "fixtures": 41,
  "fixtures_not_judged": [],
- "known_keys_sha256": "9746bd4222408bd0c840b281eceaf06705ea0c9a7f694b4907d8351a4fddaff9",
+ "known_keys_sha256": "3a6db4b76da4cb0f0ef20661683d799a3fb77b17eda719ff509026f0311e4d80",
  "pairs": {
-  "agree": 74177,
-  "bound": 223,
-  "constant": 1931,
-  "differs": 2,
-  "documented": 4238,
-  "vacuous": 1537,
-  "value_vs_undefined": 182
+  "agree": 111147,
+  "agree_no_value": 2316,
+  "bound": 277,
+  "constant": 2808,
+  "documented": 8284,
+  "no_value": 34,
+  "other_unjudged": 764,
+  "vacuous": 2145,
+  "value_vs_undefined": 246
  },
  "units": {
-  "agree": 37222,
-  "alone": 1785,
-  "bound": 277,
-  "constant": 1475,
-  "convention": 1525,
-  "differs": 1,
-  "one_source": 6460,
-  "outside": 43,
-  "unconfirmed": 44,
-  "undefined": 6725,
-  "undefined_valued": 162,
-  "vacuous": 1166
+  "agree": 52427,
+  "agree_no_value": 1647,
+  "alone": 1601,
+  "bound": 351,
+  "constant": 2197,
+  "convention": 3227,
+  "no_value": 51,
+  "one_source": 4904,
+  "outside": 25,
+  "unconfirmed": 30,
+  "undefined": 9237,
+  "undefined_valued": 40,
+  "vacuous": 1290
  },
- "required": 82290,
- "judged": 82290,
+ "required": 128021,
+ "judged": 128021,
  "stale_waivers": [
-  "complete5_dir/assortativity_degree/bct",
-  "complete6/assortativity_degree/bct",
-  "cycle7_dir/assortativity_degree/bct",
-  "empty/assortativity_degree/bct",
-  "gnp_und_sparse/voronoi_radius1/pyigraph",
-  "pair/assortativity_degree/bct",
+  "davis_twomode/fast_greedy/networkx",
+  "gnp_und_dense/fast_greedy/networkx",
+  "path10/fast_greedy/networkx",
+  "path10/fast_greedy_resolution/networkx",
+  "real_small_activsg200/louvain_quality_weighted/gephi",
   "real_small_senate_month/cx_cfb_approx/networkx",
   "real_small_senate_month/cx_cfb_raw/networkx",
   "real_small_senate_month/cx_cfb_subset/networkx",
   "real_small_senate_month/cx_cfb_subset_nx/networkx",
   "real_small_senate_month/cx_ecfb_raw/networkx",
-  "real_small_state_migration/assortativity_degree/bct",
-  "real_small_state_migration/blockmodel_criterion_regular/blockmodeling",
-  "single_node/assortativity_degree/bct",
-  "single_node/density_simple/bct",
-  "two_triangles_isolate/assortativity_degree/bct"
+  "southern_women/fast_greedy/networkx",
+  "uniform_weights/fast_greedy/networkx",
+  "uniform_weights/fast_greedy_resolution/networkx",
+  "uniform_weights/fast_greedy_weighted/networkx",
+  "weighted_und/fast_greedy_resolution/networkx",
+  "weighted_und/fast_greedy_weighted/networkx"
  ],
  "canaries": [
   {
+   "canary": "both_none",
+   "row": "complete5_dir/ap_densest/definition~networkx",
+   "expect": "agree_no_value",
+   "outcome": "agree_no_value",
+   "ok": true
+  },
+  {
+   "canary": "both_none_alone",
+   "row": "complete5_dir/bicomponents/igraph~networkit",
+   "expect": "no_value",
+   "outcome": "no_value",
+   "ok": true
+  },
+  {
    "canary": "bound_far",
    "row": "complete5_dir/ap_large_clique_size/definition~networkx",
-   "expect": "bound",
-   "outcome": "bound",
+   "expect": "differs",
+   "outcome": "differs",
    "ok": true
   },
   {
@@ -68,7 +85,7 @@
   },
   {
    "canary": "documented_far",
-   "row": "complete5_dir/coreness_all/bctpy~rustworkx",
+   "row": "complete5_dir/max_cliques/definition~jgrapht",
    "expect": "documented",
    "outcome": "documented",
    "ok": true
@@ -110,27 +127,34 @@
   },
   {
    "canary": "declared",
-   "row": "complete5_dir/ap_node_connectivity_any/definition~networkx",
+   "row": "complete5_dir/ergm_terms_change_sums_directed_contested/definition~ergm",
    "expect": "documented",
    "outcome": "documented",
    "ok": true
   },
   {
    "canary": "undeclared",
-   "row": "complete5_dir/ap_node_connectivity_any/definition~networkx",
+   "row": "complete5_dir/ergm_terms_change_sums_directed_contested/definition~ergm",
    "expect": "differs",
    "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "no_reading",
+   "row": "complete5_dir/ergm_terms_change_sums_directed_contested/definition~ergm",
+   "expect": "untested",
+   "outcome": "untested",
    "ok": true
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "320b0f1ed88086ba728c62f4a5443e7d9ba2751a32f8129cfabd2504aea08423",
-   "lines": 82290
+   "sha256": "4193bd93544f2b48900b2782f393cd5f50d2187011ea1cb45a58a7ddbc91e638",
+   "lines": 128021
   },
   "units.csv": {
-   "sha256": "9b5f919925fb6bebda2fc2ba495f28715df03ee714ee80d569464f2b2eb0ea53",
-   "lines": 56885
+   "sha256": "138d83692fd51774dc39a2b5224065727d3a030bbb33d750789929b28a2a7504",
+   "lines": 77027
   }
  }
 }
