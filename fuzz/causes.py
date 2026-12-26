@@ -2330,7 +2330,7 @@ def _divisions(n, edges, parts, budget=400):
     """The outcomes of Girvan and Newman's division (one edge of the largest exact betweenness removed at a time,
     any of those that tie) on a network without loops and parallel edges, None where more than `budget` networks
     would have to be judged. With `parts` = k: the sequences of partitions from the first up to the first one of k
-    groups or more; without: (the largest modularity of the run, its first partition)."""
+    groups or more; without: (the largest modularity of the run, every partition of the run that has it)."""
     m = len(edges)
     deg = [0] * n
     for u, v in edges:
@@ -2343,7 +2343,7 @@ def _divisions(n, edges, parts, budget=400):
             total[lab[v]] += deg[v]
         return Fraction(inside, m) - sum(Fraction(x, 2 * m) ** 2 for x in total.values()) if m else Fraction(0)
     first = tuple(_components(n, sorted(edges)))
-    start = (first,) if parts else (quality(first), first)
+    start = (first,) if parts else (quality(first), (first,))
     out, seen, stack, judged = set(), set(), [(frozenset(edges), start)], {}
     while stack:
         left, got = stack.pop()
@@ -2364,9 +2364,9 @@ def _divisions(n, edges, parts, budget=400):
             now = got
             if parts:
                 now = got if lab == got[-1] else (*got, lab)
-            elif len(set(lab)) > len(set(got[1])) and lab != got[1]:
+            elif lab not in got[1]:
                 q = quality(lab)
-                now = (q, lab) if q > got[0] else got
+                now = (q, (lab,)) if q > got[0] else (q, (*got[1], lab)) if q == got[0] else got
             stack.append((rest, now))
     return out
 
@@ -2387,7 +2387,7 @@ def division_of_tied_edges(c) -> bool:
         return division_tie(c)
     if len(c.t) == len(c.o) == 1 and c.n > 1:
         return all(any(abs(float(q) - s[0][0]) <= 1e-9 for q, _p in runs) for s in (c.t, c.o))
-    return all(_labels(s) in {p for _q, p in runs} for s in (c.t, c.o))
+    return all(_labels(s) in {p for _q, best in runs for p in best} for s in (c.t, c.o))
 
 
 @cause

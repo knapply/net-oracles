@@ -333,6 +333,7 @@ girvan_newman:
 
 girvan_newman_membership:
   params: {fn: girvan_newman, output: membership}
+  uniqueness: girvan_newman    # another partition of the run with exactly the highest modularity is not wrong
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}

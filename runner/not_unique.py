@@ -4,17 +4,22 @@
   vector of its subspace with the convention's scale is an answer.
 - leading_eigen (runner/leading_eigen.py): a node has component zero in the leading eigenvector of a
   division, and either side of it is an answer.
+- girvan_newman (runner/equal_divisions.py): several partitions of the run have exactly the highest
+  modularity, and each is an answer. The references state one, the first, so this kind is asked for only
+  where a value differs from its reference (BESIDE).
 
 `find` and `of_graph` give the freedom of one graph, or None where the value is unique and is compared
 as any other; `check` judges a value by that freedom and by nothing else.
 """
 from __future__ import annotations
 
-from runner import hits_spectrum, leading_eigen
+from runner import equal_divisions, hits_spectrum, leading_eigen
 
-KINDS = ("hits", leading_eigen.KIND)
+KINDS = ("hits", leading_eigen.KIND, equal_divisions.KIND)
+BESIDE = (equal_divisions.KIND,)        # the entry has a reference there, one of the valid answers
 PASSED = {"hits": "in the leading singular subspace",
-          leading_eigen.KIND: "a division the nodes of zero component allow"}
+          leading_eigen.KIND: "a division the nodes of zero component allow",
+          equal_divisions.KIND: "a partition of the run with exactly the highest modularity"}
 
 
 def _kind(spec: dict) -> str | None:
@@ -28,6 +33,8 @@ def find(spec: dict, fixture_dir):
     """The freedom of the entry's value on a fixture directory, or None where the value is unique."""
     if _kind(spec) == leading_eigen.KIND:
         return leading_eigen.not_unique(spec.get("params") or {}, fixture_dir)
+    if _kind(spec) == equal_divisions.KIND:
+        return equal_divisions.not_unique(spec.get("params") or {}, fixture_dir)
     return hits_spectrum.not_unique(spec, fixture_dir)
 
 
@@ -69,4 +76,6 @@ def check(spec: dict, sp, values, rel: float, abs_: float) -> tuple[bool, str]:
     p = spec["params"]
     if _kind(spec) == leading_eigen.KIND:
         return leading_eigen.check(sp, p, values, rel, abs_)
+    if _kind(spec) == equal_divisions.KIND:
+        return equal_divisions.check(sp, values)
     return hits_spectrum.subspace_check(sp, values, p["which"], p["scale"], rel, abs_)

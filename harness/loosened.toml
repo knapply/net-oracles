@@ -2478,3 +2478,10 @@ why = "Reciprocal arcs, as for voronoi_radius1: the definition's partition is co
 items = [
   "known key voronoi_membership/pyigraph/C52: + known",
 ]
+
+[[loosened]]
+from = "item"
+why = "One run of the division can pass several partitions of exactly the highest modularity, and no paper says which to take: the entry's first is its own choice, so another of them is not wrong. Only those pass, compared in fractions: of the 33 partitions with that modularity on the network of seed 20270110222 the two of the run, and none of the run with a lower one (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py)."
+items = [
+  "girvan_newman_membership: uniqueness: none -> girvan_newman",
+]

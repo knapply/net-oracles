@@ -132,6 +132,21 @@ class Divisions(unittest.TestCase):
         self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
         self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
 
+    def test_every_partition_of_the_highest_modularity_of_a_run(self):
+        """s060_gnm of seed 20270110222: three groups and then five at 17/126; between them one at 0.1032."""
+        edges = [(u, v, 1.0) for u, v in (
+            (7, 9), (1, 2), (7, 4), (6, 7), (9, 10), (8, 3), (8, 7), (9, 4), (10, 1), (7, 1), (6, 0), (8, 1), (0, 9), (2, 10),
+            (1, 9), (4, 6), (8, 2), (10, 6), (3, 2), (6, 5), (6, 3))]
+        first, second, lower, outside = ([(float(x),) for x in p] for p in (
+            (0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0), (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1), (0, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1),
+            (0, 1, 1, 0, 2, 0, 0, 2, 1, 2, 2)))
+        for a, b in ((first, second), (second, first)):
+            self.assertTrue(holds("division_of_tied_edges", 11, edges, a, b))
+        for good in (first, second):
+            for bad in (lower, outside):
+                self.assertFalse(holds("division_of_tied_edges", 11, edges, bad, good))
+                self.assertFalse(holds("division_of_tied_edges", 11, edges, good, bad))
+
     def test_rows_of_stable_divisions(self):
         two, one = (1 / 9, 7.0), (0.0, 6.0)
         self.assertTrue(holds("stable_divisions", 10, self.HOUSE, [two, one, one], [two, two, one]))

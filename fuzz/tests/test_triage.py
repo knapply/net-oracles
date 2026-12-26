@@ -1717,6 +1717,40 @@ class LeadingEigenFreedom(unittest.TestCase):
             self.assertNotIn("definition ", detail[0])
 
 
+class EqualDivisions(unittest.TestCase):
+    """Two partitions of one run of Girvan and Newman's division with exactly the highest modularity are no
+    disagreement (runner/equal_divisions.py): s060_gnm of seed 20270110222, 17/126 at three groups and at five."""
+    EDGES = ("7,9 1,2 7,4 6,7 9,10 8,3 8,7 9,4 10,1 7,1 6,0 8,1 0,9 2,10 1,9 4,6 8,2 10,6 3,2 6,5 6,3").split()
+    FIRST, SECOND = (0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0), (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1)
+
+    def outcome(self, a, b):
+        spec = {"params": {"fn": "girvan_newman", "output": "membership"}, "applies_to": "undirected",
+                "uniqueness": "girvan_newman", "compare": "partition", "tolerance": {"rel": 0, "abs": 0},
+                "oracles": {"definition": {}, "igraph": {}}}
+        with tempfile.TemporaryDirectory() as d:
+            g = Path(d, "graphs", "g")
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 11, "directed": False, "weighted": False, "tags": []}))
+            (g / "edges.csv").write_text("from,to\n" + "".join(f"{e}\n" for e in self.EDGES))
+            for tool, v in (("definition", a), ("igraph", b)):
+                (Path(d) / "values" / tool / "g").mkdir(parents=True)
+                (Path(d) / "values" / tool / "g" / "gn.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(Path(d), {"gn": spec}, {})
+        return res["pairs"], [r["detail"] for r in res["rows"]]
+
+    def test_the_other_partition_of_the_run_is_no_disagreement(self):
+        self.assertEqual(self.outcome(self.FIRST, self.SECOND), ({"subspace": 1}, []))
+        self.assertEqual(self.outcome(self.SECOND, self.SECOND), ({"agree": 1}, []))
+
+    def test_a_planted_partition_of_lower_modularity_is_one_on_either_side(self):
+        lower, outside = (0, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1), (0, 1, 1, 0, 2, 0, 0, 2, 1, 2, 2)
+        for bad in (lower, outside):
+            for sides, name in (((self.FIRST, bad), "igraph "), ((bad, self.SECOND), "definition ")):
+                pairs, detail = self.outcome(*sides)
+                self.assertEqual(pairs, {"differs": 1})
+                self.assertIn(name, detail[0])
+
+
 class HitsPair(unittest.TestCase):
     """Where the leading singular value is repeated, a tool's hubs and authorities must be one answer, not
     only each valid (compare.subspace_valid). On the arcs 0 -> 1 and 2 -> 3 the hubs (1, 0, x, 0) go with the
