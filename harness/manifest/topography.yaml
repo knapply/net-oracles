@@ -1273,7 +1273,9 @@ eigenvector_weighted_networkx:
         dense eigendecomposition of the weighted adjacency matrix, unit norm; no value without a positive
         eigenvalue. NetworkX documents nonnegative values, which fixes the sign unless the vector has entries
         of both signs (negative weights): there the sum is positive, as in NetworkX's code, whose documentation
-        names no sign, and where the sum is 0 to rounding nothing fixes the sign and there is no value
+        names no sign, and where the sum is 0 to rounding nothing fixes the sign and there is no value. With
+        negative weights the sign is thus this entry's choice and no part of the measure: the opposite vector is an
+        eigenvector as well, and a power iteration from equal numbers can end there on a directed network
       undefined_when: [edgeless]
       undefined_reason: >-
         Eigenvector centrality is the eigenvector of the largest eigenvalue
@@ -1331,6 +1333,10 @@ eigenvector_weighted_networkx:
       note: >-
         The parallel edges of a pair are handed over as one edge of their summed weight
         (graphblas-algorithms accepts only Graph and DiGraph).
+        With negative weights on a directed network the vector can have the opposite sign: the iteration, from equal
+        numbers, ends at the leading eigenvector x with the sign of (l.1)(l.x), l the left eigenvector, which need
+        not be that of the sum of x (it is on an undirected network, where l = x). No document names a sign, and
+        no fixture shows it.
     graphtool:
       call: >-
         gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length

@@ -1,14 +1,14 @@
 {
- "inputs": "3f8cefff8df9b020f18a2b1225956fadbbbfc602d2be9e7d5e3e27d5775b77e9",
+ "inputs": "1401a194710a7e909440ec01538bb692d816f210c0a8da3cc178fec7e912e2f8",
  "oracles": [
   "sknetwork"
  ],
  "parts": {
   "script": "823e75bfdf924caa1ef9141a324f0cd1eefbfa2b5a220f760ce9de7bf2231325",
-  "helpers": "dda7730c9efd7bd7f8f51dfc9c5b8f511b41b3e1485d32500d29854ef4ab448e",
+  "helpers": "9165f82f25d7e831e4897b96b0bbb3a3f9ee55e5d8779f550aeeebdfa8917990",
   "lock": "2d5a08a4b2f4480c586f06751c93309390299f926d8e64ae3a947b0812abc476",
-  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
-  "manifest": "95c834ff701fa3f8a799fa5f74065a7804b2c4c67e0e907f0c2562bf613889af"
+  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "manifest": "1440dd510c9ed9d391dcf864646b89bd87246e0874f232e02c553b85e81307bf"
  },
  "tools": [
   "numpy==2.5.5",

@@ -351,6 +351,10 @@ model_value <- function(spec, fx, nw) {
   # missing-data maximum likelihood.
   for (d in e$missing) nw[d[[1]] + 1L, d[[2]] + 1L] <- NA
   f <- model_formula(nw, e$terms)
+  # nodefactor() has a statistic per level that occurs: with fewer than three nodes a level of mod3 is
+  # missing, and the vector would be shorter than the terms of the entry, each later value a line too high.
+  if (e$fn %in% c("ergm_statistics", "ergm_change_sums") && length(stat(nw, f)) != length(unlist(e$terms)))
+    return(decline("a level of the node attribute does not occur, so ergm has fewer statistics than the entry has terms"))
   set.seed(1)
   switch(e$fn,
     ergm_statistics = stat(nw, f),

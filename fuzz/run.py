@@ -8,6 +8,7 @@ write collected for a fuzz pack (scripts/fuzzpack.py) and its triage
     python3 fuzz/run.py graphs OUT --seed S [...] [--cases]   # OUT/graphs/, OUT/graphs.json
     python3 fuzz/run.py groups                                # JSON list of job groups
     python3 fuzz/run.py scripts GROUP                         # the scripts of a group
+    python3 fuzz/run.py handed GROUP                          # what those scripts give their tools of parallel edges
     python3 fuzz/run.py oracles GROUP --graphs DIR --out DIR [--timeout S] [--jobs N]
     python3 fuzz/run.py local --seed S --out DIR [...]        # all groups in this machine
 
@@ -511,6 +512,24 @@ def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
     return conflicts
 
 
+def handed(group: str) -> int:
+    """The tests of fuzz/tests/test_tool_inputs.py for the scripts of the group, in the job that has their tools: a tool
+    that is not installed is a failure here, where on the machine of the other tests it is a skip."""
+    import unittest
+    sys.path.insert(0, str(HERE / "tests"))
+    import test_tool_inputs as t
+    asked = {*t.COUNTED, *t.HELD_ONCE, *t.BY_THE_BEST, t.TIED} & {p.name for p in groups()[group]}
+    log(f"{group}: {', '.join(sorted(asked)) or 'no script'} asked for what it hands over of parallel edges")
+    if not asked:
+        return 0
+    try:
+        t.WhatOtherToolsGet.only = asked
+        done = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(t.WhatOtherToolsGet))
+    finally:
+        t.WhatOtherToolsGet.only = None
+    return 0 if done.wasSuccessful() and not done.skipped else 1
+
+
 def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float, jobs: int) -> int:
     """Every script of the group on every graph, one process per (script,
     graph): a script that fails or times out on a graph loses that graph
@@ -716,6 +735,8 @@ def main(argv=None) -> int:
     sub.add_parser("groups")
     s = sub.add_parser("scripts")
     s.add_argument("group")
+    h = sub.add_parser("handed")
+    h.add_argument("group")
     o = sub.add_parser("oracles")
     o.add_argument("group")
     o.add_argument("--graphs", required=True)
@@ -756,6 +777,8 @@ def main(argv=None) -> int:
         for p in groups().get(a.group, []):
             print(p.name)
         return 0
+    if a.cmd == "handed":
+        return handed(a.group)
     if a.cmd == "receive":
         return receive(a.groups, Path(a.src), Path(a.dest), a.final)
     if a.cmd == "oracles":

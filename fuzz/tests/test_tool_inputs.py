@@ -9,10 +9,13 @@ parallel lengths, not the shortest, and the key's cause had copied it. So
 2. no cause depends on the order of parallel edges in the file: "the last one wins" always does;
 3. each tool is given, of a pair's parallel edges, what the measure needs of them: for NetworkX the graphs themselves are
    read as the scripts hand them over (fuzz/handed.py), for the others the values are compared on networks that differ
-   in their parallel edges alone.
+   in their parallel edges alone. Few of those tools are on the machine of the other tests: each script is asked in the
+   job of fuzz.yml that installs its tool (`fuzz/run.py handed GROUP`), and there a missing tool is a failure.
 Every one of the three is held by a planted fault."""
 import ast
 import collections
+import contextlib
+import io
 import itertools
 import json
 import os
@@ -27,7 +30,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness"), str(ROOT / "harness" / "oracles"), str(ROOT / "scripts")]
 import key_teeth  # noqa: E402
-from fuzz import causes  # noqa: E402
+import parts  # noqa: E402
+from fuzz import causes, run as fuzz_run  # noqa: E402
 
 # what a cause may ask beside the standard library: exact mathematics of this repository, and no script of a tool
 HELPERS = {"numpy", "harness.perron", "fuzz.compare", "fuzz.leiden_runs", "runner.hits_spectrum", "runner.leading_eigen", "runner.objects"}
@@ -225,16 +229,30 @@ HELD_ONCE = {
 }
 
 
+TIED = "traversal_b_pyigraph_oracle.py"       # asked for the paths over a doubled edge
+ORACLES = ROOT / "harness" / "oracles"
+
+
 class WhatOtherToolsGet(unittest.TestCase):
     """The tool's value with the parallel edges in one order, in the other, and with one of them taken away."""
+    # The scripts of the job group that this runs for: they alone are asked, and the tool of each has to be there
+    only: set[str] | None = None
+
+    def scripts(self, table):
+        return {s: v for s, v in table.items() if self.only is None or s in self.only}
+
+    def missing(self, why):
+        if self.only is not None:
+            self.fail(f"{why}, and this job is there to have it")
+        self.skipTest(why)
 
     def values(self, script, tool, entries):
         sys.path[:0] = [str(ROOT / "harness")]
         from run_oracles import interpreter
-        path = ROOT / "harness" / "oracles" / script
+        path = ORACLES / script
         cmd, why = interpreter(path)
         if cmd is None:
-            self.skipTest(f"{script}: {why}")
+            self.missing(f"{script}: {why}")
         # what leaves node 0 for node 4 goes over the parallel edges, and three ways lead on from node 1
         copies = [(0, 1, 3.0), (0, 1, 7.0), (0, 1, 2.0)]
         rest = [(1, 2, 11.0), (1, 3, 13.0), (1, 4, 17.0), (2, 4, 19.0), (3, 4, 23.0), (4, 0, 5.0)]
@@ -251,7 +269,7 @@ class WhatOtherToolsGet(unittest.TestCase):
                                env=dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"),
                                         ERGM_ENTRY_FILTER="^(" + "|".join(entries) + ")$"))
             if r.returncode == 3 or "there is no package" in r.stderr:
-                self.skipTest(f"{script}: {tool} is not installed")
+                self.missing(f"{script}: {tool} is not installed")
             self.assertEqual(r.returncode, 0, r.stderr[-800:])
             for p in (t / "out" / tool).glob("*/*.csv"):
                 if p.stem in entries:
@@ -282,31 +300,33 @@ class WhatOtherToolsGet(unittest.TestCase):
             self.one("", "", ["e"], True)
 
     def test_counted(self):
-        for script, (tool, entries) in COUNTED.items():
+        for script, (tool, entries) in self.scripts(COUNTED).items():
             with self.subTest(script=script):
                 self.one(script, tool, entries, True)
 
     def test_held_once(self):
-        for script, (tool, entries) in HELD_ONCE.items():
+        for script, (tool, entries) in self.scripts(HELD_ONCE).items():
             with self.subTest(script=script):
                 self.one(script, tool, entries, False)
 
     def test_the_best_of_them(self):
         """Neither the lightest nor the heaviest is the one taken away."""
-        for script, (tool, entries) in BY_THE_BEST.items():
+        for script, (tool, entries) in self.scripts(BY_THE_BEST).items():
             with self.subTest(script=script):
                 self.one(script, tool, entries, False)
 
     def test_node_disjoint_paths_over_a_doubled_edge(self):
         """Two edges from 0 to n - 1 are one way when paths may share no node, and two when they may share no edge. The planted
         fault is the edge-disjoint count itself, which the same graph gives as one more."""
-        script, tool = "traversal_b_pyigraph_oracle.py", "pyigraph"
+        script, tool = TIED, "pyigraph"
+        if script not in self.scripts({script: tool}):
+            return
         sys.path[:0] = [str(ROOT / "harness")]
         from run_oracles import interpreter
-        path = ROOT / "harness" / "oracles" / script
+        path = ORACLES / script
         cmd, why = interpreter(path)
         if cmd is None:
-            self.skipTest(f"{script}: {why}")
+            self.missing(f"{script}: {why}")
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
             for directed in (True, False):
@@ -320,6 +340,64 @@ class WhatOtherToolsGet(unittest.TestCase):
             for d in "10":
                 got = [float((t / "out" / tool / f"g{d}" / f"{e}.csv").read_text().split()[1]) for e in ("gb_node_disjoint", "gb_edge_disjoint")]
                 self.assertEqual(got, [3.0, 4.0])
+
+
+# A script that hands its tool the edges in the way RULE says; the "tool" adds up the weights it was given
+PLANT = """import json, os, sys
+from pathlib import Path
+for g in Path(os.environ["NETORACLES_FIXTURES_DIR"]).iterdir():
+    rows = [r.split(",") for r in (g / "edges.csv").read_text().split()[1:]]
+    given = {}
+    for a, b, *w in rows:
+        given[a, b] = RULE(given.get((a, b), 0.0), float(w[0]) if w else 1.0)
+    tied = json.loads((g / "meta.json").read_text())["n"] == 4
+    out = Path(os.environ["NETORACLES_GOLDEN_DIR"]) / "pyigraph" / g.name
+    out.mkdir(parents=True)
+    for e in ("gb_maxflow", "gb_stoer_wagner", "gb_edge_disjoint", "gb_node_disjoint"):
+        v = 3.0 if tied and e == "gb_node_disjoint" else given["0", "3"] + 2.0 if tied else sum(given.values())
+        (out / f"{e}.csv").write_text(f"value\\n{v}\\n")
+"""
+
+
+class InTheJobOfItsTool(unittest.TestCase):
+    """What the hosted machine of these tests has no tool for runs in the job of fuzz.yml that installs it."""
+    JOB = "env-pyigraph.1"
+
+    def setUp(self):
+        self.assertIn(TIED, {p.name for p in fuzz_run.groups()[self.JOB]})
+
+    def handed(self, text):
+        """The exit of `fuzz/run.py handed` where the oracle script is `text`, and what it said."""
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sys.modules[WhatOtherToolsGet.__module__], "ORACLES", Path(tmp).resolve()):
+            (Path(tmp) / TIED).write_text(text)
+            with contextlib.redirect_stderr(out):
+                return fuzz_run.main(["handed", self.JOB]), out.getvalue()
+
+    def test_plants(self):
+        rc, said = self.handed(PLANT.replace("RULE", "(lambda old, new: old + new)"))
+        self.assertEqual(rc, 0, said)
+        rc, said = self.handed(PLANT.replace("RULE", "(lambda old, new: new)"))
+        self.assertEqual(rc, 1, said)
+        self.assertIn("the order of parallel edges decides", said)
+        for text, why in (("# oracle-env: no_such_environment\n", "environment no_such_environment not installed"),
+                          ("import sys\nsys.exit(3)\n", "pyigraph is not installed")):
+            rc, said = self.handed(text)
+            self.assertEqual(rc, 1, said)
+            self.assertIn(why, said)
+        self.assertIsNone(WhatOtherToolsGet.only)
+
+    def test_every_script_has_its_job(self):
+        """The list of skipped tests names the job where each runs, and that job has the script."""
+        jobs = {p.name: g for g, scripts in fuzz_run.groups().items() for p in scripts}
+        tests = {f"test_{t} (script={s!r})": s for t, table in (("counted", COUNTED), ("held_once", HELD_ONCE), ("the_best_of_them", BY_THE_BEST))
+                 for s in table}
+        tests["test_node_disjoint_paths_over_a_doubled_edge"] = TIED
+        self.assertEqual({s for s in tests.values() if s not in jobs}, set())
+        for name, why in parts.listed("fuzz").items():
+            if name.startswith(f"test_tool_inputs.{WhatOtherToolsGet.__name__}"):
+                script = tests[name.split(".", 2)[2]]
+                self.assertIn(f"in job {jobs[script].split('.')[0]} of fuzz.yml", why, name)
 
 
 if __name__ == "__main__":

@@ -2389,7 +2389,26 @@ items = [
 
 [[loosened]]
 from = "item"
+why = "igraph keeps 1 + d for a distance d (F190), so its largest and its mean distance have an error absolute in that 1: the bound that harmonic centrality and closeness had follows from the graph for these two as well, n u or so on igraph's side, and the other sides keep the rounding of their own sums."
+items = [
+  "diameter_weighted/igraph: distance_offset: none -> 1",
+  "diameter_weighted/pyigraph: distance_offset: none -> 1",
+  "diameter_weighted: conditioned: none -> path_sums",
+  "mean_distance_weighted/igraph: distance_offset: none -> 1",
+  "mean_distance_weighted/pyigraph: distance_offset: none -> 1",
+  "mean_distance_weighted: conditioned: none -> path_sums",
+]
+
+[[loosened]]
+from = "item"
 why = "Values that are evidence for no measure: the exact optimum used as a bound, a record of terms that are not evaluated, four counts that other tests are worked out from, two checks of a file format. No state rested on them before either, and nothing said so."
 items = [
   "agreement/map.toml: [[skip]]: + entry=bmatching_greedy_half tool=networkx, entry=bmatching_greedy_upper tool=networkx, entry=ergm_terms_operators tool=ergm, entry=ergm_terms_tergm_undefined tool=ergm, entry=ergm_terms_valued_only tool=ergm, entry=gt_match_half_bound tool=jgrapht and 6 more (ff9f8d165c)",
+]
+
+[[loosened]]
+from = "item"
+why = "The sign of the vector is nobody's document where weights are negative; the key works out from the matrix with which sign the tool's iteration ends, wants the entry's own on the other side, and holds each side to its own bound, so a wrong value on either side stays unknown (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key eigenvector_weighted_networkx/graphblas/C54: + known",
 ]

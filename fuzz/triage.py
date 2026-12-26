@@ -60,6 +60,8 @@ explains, so that one that grows past the size recorded is no longer known:
                "tool" (the blamed one), "other" or "any"; without a size beside it, the numbers
                of the two agree within the pair's own tolerance
     shape      true: lists of another length, or labels and groups, whose difference has no size
+    labels     true (alone, on a key with a `cause`): the numbers are positions in a list, names and not
+               sizes, so the difference has none, of any length; the cause has to judge both lists whole
     fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
                some of the other side's and holds nothing that is not there
 
@@ -95,14 +97,15 @@ pair (x, y) of a key that blames x, the third sides with a value there are asked
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
 
     one agrees with x and not with y      the key is contradicted
-    one agrees with y and not with x      the blame is borne out
+    one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
     none decides                          the key explains the pair only where its `alone` names y,
                                           the sides it was triaged against with nobody else to ask
 
 Two sides whose difference a key names none of (`tool = "*"`) and whose `against` lists them both count as agreeing
 here: where the laws of two libraries' seed samples differ though each answer of both is a correct one, both bear out
-that a third library's sample is short of them.
+that a third library's sample is short of them. A side that agrees with one of the pair outright and differs from the
+other counts for the first alone, whatever a key says of that difference.
 
 (y itself the definition oracle: nobody is asked.) The status is `changed` when keys apply and every one of them is
 contradicted, `known` when one stands, else `unknown`: a disagreement nobody has triaged.
@@ -235,7 +238,7 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
             if not isinstance(r.get("when", []), list):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `when` is not a list")
-            bad = bad_within(r.get("within"))
+            bad = bad_within(r.get("within")) or ("has labels and no cause to judge the lists" if r["within"].get("labels") and not r.get("cause") else "")
             if bad and bounded:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` {bad}")
             if "alone" in r and (r["tool"] == ANY or not isinstance(r["alone"], list) or not r["alone"]
@@ -342,8 +345,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer"}:
+    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer", "labels"}:
         return "has an unknown part"
+    if "labels" in w and w != {"labels": True}:
+        return "has labels that is not true, or stands beside another bound"
     if "fewer" in w and w != {"fewer": True}:
         return "has fewer that is not true, or stands beside another bound"
     if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
@@ -1123,6 +1128,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         # a key of missing numbers alone names no size: beside them the numbers agree as any two values must
         bare = "derived" not in w and not any(k in w for k in SIZES)
         rel = tol[0] if bare else float(w.get("rel", 0))
+        if w.get("labels"):
+            return not any(difference(va, vb, mode, pa, pb)["nonfinite"])
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
         d = sizes[rel]
@@ -1168,10 +1175,17 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
     else:
         asked = [w for w in witnesses if w not in (t, other) and not one_library(w, t) and not one_library(w, other)]
 
-    def agrees(x, y):
-        found = outcomes.get(tuple(sorted((x, y))), ("",))[0]
-        return found == "agree" or found == "differs" and alike(*sorted((x, y)))
-    votes = {(agrees(w, t), agrees(w, other)) for w in asked}
+    def found(x, y):
+        return outcomes.get(tuple(sorted((x, y))), ("",))[0]
+
+    def vote(w):
+        """(agrees with the tool, agrees with the other). Two answers of one leading singular subspace are both right."""
+        for x, y, turn in ((t, other, 1), (other, t, -1)):
+            if found(w, y) in ("agree", "subspace") and found(w, x) == "differs":
+                # the same value as one side and not the other's, whatever a key says of that difference
+                return (False, True)[::turn]
+        return tuple(found(w, x) in ("agree", "subspace") or found(w, x) == "differs" and alike(*sorted((w, x))) for x in (t, other))
+    votes = {vote(w) for w in asked}
     if (True, False) in votes:
         return "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):

@@ -397,7 +397,7 @@ def _nonplanar_part(g, params, lines):
 
 @rule("spanner")
 def _spanner(g, params, lines):
-    edges = [tuple(int(x) for x in objects.group(ln)) for ln in lines]
+    edges = [e for e in (tuple(int(x) for x in objects.group(ln)) for ln in lines) if e[0] != e[1]]
     if len(edges) < len(objects._pairs(g)):
         return ""
     if any(objects._stretch_held(g, params, edges[:i] + edges[i + 1:]) for i in range(len(edges))):

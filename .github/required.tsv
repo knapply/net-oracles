@@ -115,6 +115,7 @@ fuzz.yml	rejudge	push,schedule,workflow_dispatch	python harness/tools/pip_lock.p
 fuzz.yml	rejudge	push,schedule,workflow_dispatch	python scripts/artifact.py fetch "$RUN" "$name" --out "$RUNNER_TEMP/pack" --head-sha "$MADE" --allow-failed
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "${name%%.*}"
+fuzz.yml	run	push,schedule,workflow_dispatch	python fuzz/run.py handed "$GROUP" || st=$?
 fuzz.yml	run	push,schedule,workflow_dispatch	python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600 || st=$?
 fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pinned_fetch.py --all
 fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt

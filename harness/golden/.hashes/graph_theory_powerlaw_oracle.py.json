@@ -1,14 +1,14 @@
 {
- "inputs": "7f545bf429ed5b8acad0be79c811e388077e7b876a066f6868fedad9d120a0ed",
+ "inputs": "a47852b485b9863b40bd22fb67af09be4263c61495b9a0d2c0273d01e8d703ed",
  "oracles": [
   "powerlaw"
  ],
  "parts": {
   "script": "4a588b3d378cfe911fd5aa5e7bb94cb5b23bc3d31755873f2890d19c747ef5fa",
-  "helpers": "2299f8a9690cdf00031fca4628a6a07097b5595bd38795efb703335bf526b58c",
+  "helpers": "2884e775adddd8e29602649cf47fa45a862aa917cf8feca33197a8c57e4405ad",
   "lock": "4772f4bce852b633e4963d631779b3c449e7aba73d58a21dc31b3d155ea8beb8",
-  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
-  "manifest": "51a8419223b3fb89b657d14a32ac798bef2e487fff7e0c5fa79db6d930aaf7c1"
+  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "manifest": "3cb3a593a8d44168241e676c00d5795a296d919856313ad4a90fd2223973e7e1"
  },
  "tools": [
   "numpy==2.5.5",

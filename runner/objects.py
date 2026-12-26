@@ -2711,9 +2711,17 @@ def _best_cycle(g, params, lines):
 def _spanner(g, params, lines):
     """[1] when the lines are distinct edges of the simple graph and, along them, the ends of every edge of the graph are no
     further apart than `stretch` times its weight (Peleg and Schaeffer 1989), to a relative 1e-9. A pair joined more than
-    once has its least weight. Object: one line per edge, its two nodes."""
-    edges, held = _edge_lines(g, lines)
-    return [b(held and _stretch_held(g, params, edges))]
+    once has its least weight. A loop of the network may stay in it, once: it is an edge and changes no distance. Object: one
+    line per edge, its two nodes."""
+    edges, held = _edge_lines(g, [ln for ln in lines if not _loop_of(g, ln)])
+    loops = [node(g, group(ln)[0]) for ln in lines if _loop_of(g, ln)]
+    return [b(held and len(set(loops)) == len(loops) and _stretch_held(g, params, edges))]
+
+
+def _loop_of(g, line) -> bool:
+    """Whether the line is a loop that the network has."""
+    pair = group(line)
+    return len(pair) == 2 and pair[0] == pair[1] and any(a == c == node(g, pair[0]) for a, c, _w in g.edges)
 
 
 def _least_weights(g):

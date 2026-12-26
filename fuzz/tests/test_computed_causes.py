@@ -5,6 +5,7 @@ fuzz/leiden_runs.py; fuzz.md, O51, O42, C24, C34, C39, H18): each holds with the
 """
 import csv
 import math
+import random
 import sys
 import unittest
 from collections import Counter
@@ -402,6 +403,68 @@ class StopByRounding(unittest.TestCase):
         self.assertFalse(both(tool, rows(tool)))                                               # the other side is not it
 
 
+class SignOfAnEigenvector(unittest.TestCase):
+    """The end of a power iteration from equal numbers on a digraph with negative weights (fuzz.md, C54): s077_gnm of seed
+    20270107999, values of graphblas-algorithms and of the definition."""
+    EDGES = [(1, 0, -0.233176), (2, 0, -1.165077), (0, 2, 3.753143), (2, 1, -1.502294), (1, 2, -1.999633), (0, 1, 0.518825)]
+    TOOL = [-0.32413705833739426, -0.83366560245205479, 0.44714296449864144]
+    RIGHT = [0.32413705833739376, 0.83366560245204935, -0.44714296449865204]
+
+    def said(self, tool, right, edges=None, directed=True):
+        return holds("iteration_ends_at_the_negative", 3, edges or self.EDGES, [(v,) for v in tool], [(v,) for v in right], directed)
+
+    def test_the_sign(self):
+        self.assertTrue(self.said(self.TOOL, self.RIGHT))
+        off = lambda v, i, by: [x + by * (i == k) for k, x in enumerate(v)]          # noqa: E731
+        for i in range(3):
+            self.assertFalse(self.said(off(self.TOOL, i, 1e-9), self.RIGHT))                   # not where the iteration stops
+            self.assertFalse(self.said(self.TOOL, off(self.RIGHT, i, 1e-11)))                  # not what a solver leaves
+        self.assertFalse(self.said(self.RIGHT, self.TOOL))                                     # the sides exchanged
+        self.assertFalse(self.said(self.TOOL, self.TOOL))
+        self.assertFalse(self.said([math.nan, *self.TOOL[1:]], self.RIGHT))
+        self.assertFalse(self.said(self.TOOL, [math.nan, *self.RIGHT[1:]]))
+
+    def test_where_the_iteration_has_the_sum_s_sign(self):
+        """With arcs both ways of one weight the matrix is symmetric, and with weights above 0 the vector has one sign."""
+        import numpy as np
+        for edges in ([(u, v, w) for a, b, w in ((0, 1, 2.0), (1, 2, -1.0), (0, 2, 0.5)) for u, v in ((a, b), (b, a))],
+                      [(u, v, abs(w)) for u, v, w in self.EDGES]):
+            a = causes._matrix(causes.Case(3, edges, True, [], []), True)
+            x, s, _own, _stopped = causes._signs_of_leading(a)
+            self.assertEqual(s, 1.0)
+            self.assertFalse(self.said(-x, x, edges))
+            y = np.ones(3)
+            for _ in range(500):
+                y = a.T @ y + y
+                y /= np.linalg.norm(y)
+            self.assertLess(abs(y - x).max(), 1e-12)
+
+    def test_the_iteration_itself(self):
+        import numpy as np
+        a = causes._matrix(causes.Case(3, self.EDGES, True, [], []), True)
+        y = np.ones(3)
+        for _ in range(500):
+            y = a.T @ y + y
+            y /= np.linalg.norm(y)
+        self.assertTrue(self.said(y, self.RIGHT))
+        self.assertAlmostEqual(causes.leading_vector_top(3, True, self.EDGES), 0.8336656024520, places=11)
+
+
+class TwoSteinerTrees(unittest.TestCase):
+    """Mehlhorn's tree under two orders of its ties (fuzz.md, C9): the square 0-1-3-2 with its terminals 0 and 3."""
+    EDGES = [(0, 1, 1.0), (1, 3, 1.0), (0, 2, 1.0), (2, 3, 1.0), (0, 3, 5.0)]
+
+    def test_both_lists(self):
+        name = "two_steiner_trees_weighted"
+        one, two = [(0.0,), (1.0,)], [(2.0,), (3.0,)]
+        self.assertTrue(holds(name, 4, self.EDGES, one, two))
+        for bad in ([(4.0,)], [(0.0,), (1.0,), (2.0,)], [(0.0,)], [(1.0,), (0.0,)], [(math.nan,), (1.0,)], [], [(0.0,), (9.0,)]):
+            self.assertFalse(holds(name, 4, self.EDGES, bad, two), bad)          # too long (5 for 2), a loose end, no tree, no list
+            self.assertFalse(holds(name, 4, self.EDGES, one, bad), bad)
+        self.assertTrue(holds("two_steiner_trees", 4, self.EDGES, [(4.0,)], [(4.0,)]))
+        self.assertFalse(holds("two_steiner_trees", 4, self.EDGES, one, [(4.0,)]))
+
+
 class PairsOfEnds(unittest.TestCase):
     """The assortativity coefficient of a nearly regular network in NetworkX's sums (fuzz.md, H1)."""
     EDGES = [(u, v, 1.0) for u in range(60) for v in range(u)] + [(1, 3, 1.0), (4, 9, 1.0), (4, 11, 1.0), (6, 6, 1.0)]
@@ -482,6 +545,62 @@ class CutOffByTheGapBelow(unittest.TestCase):
         with mock.patch.object(causes, "_degrees", lambda c: self.DEGREES):
             for tool, other, ok in ((4, 3, True), (3, 3, False), (4, 4, False), (5, 3, False), (18, 3, False), (7, 3, False)):
                 self.assertEqual(holds("cutoff_by_gap_below", 49, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
+
+
+class GapBelowAtTheFoundExponent(unittest.TestCase):
+    """The powerlaw package's distance at the exponent its optimizer stops at (fuzz.md, O44): seed 20270105777, m003_star."""
+    def test_the_star(self):
+        with mock.patch.object(causes, "_degrees", lambda c: [1] * 150 + [2, 3, 153]):
+            for tool, other, ok in ((0.25172048494089017, 0.30391976212075666, True), (0.2516, 0.30391976212075666, False),
+                                    (0.2518, 0.30391976212075666, False), (0.30391976212075666, 0.30391976212075666, False),
+                                    (0.25172048494089017, 0.3035, False)):
+                self.assertEqual(holds("gap_below_the_points", 153, [], [(tool,)], [(other,)]), ok, (tool, other))
+
+
+class PathsListedPartByPart(unittest.TestCase):
+    """NetworkX's list of shortest paths (fuzz.md, O16) on digraphs with edges of length 0 and without direction, against
+    the list made path by path; seed 20270106888, m009_sbm: 17,840 paths to one node."""
+    def by_hand(self, n, directed, edges):
+        g = nx.DiGraph()
+        g.add_nodes_from(range(n))
+        for u, v, w in edges:
+            for a, b in ((u, v),) if directed else ((u, v), (v, u)):
+                if a != b:
+                    g.add_edge(a, b, weight=min(w, g.edges[a, b]["weight"] if g.has_edge(a, b) else w))
+        d = nx.single_source_dijkstra_path_length(g, 0)
+        out = []
+        for t in range(n):
+            if t in d:
+                ps = [[0]] if t == 0 else [p for p in nx.all_simple_paths(g, 0, t) if nx.path_weight(g, p, "weight") == d[t]]
+                back = [u for u in d if g.has_edge(u, 0) and d[u] + g.edges[u, 0]["weight"] == 0]
+                out.append((len(ps), sum(1 + sum(u not in p for u in back) for p in ps)))
+            else:
+                out.append((0, 0))
+        return out
+
+    def test_random_graphs(self):
+        r, more = random.Random(6), 0
+        for _ in range(300):
+            n, directed = r.randint(1, 7), r.random() < 0.6
+            edges = tuple((r.randrange(n), r.randrange(n), float(r.choice((0, 0, 0, 1, 2)))) for _ in range(r.randint(0, 3 * n)))
+            want = self.by_hand(n, directed, edges)
+            self.assertEqual(causes._paths_listed(n, directed, edges), want, (n, directed, edges))
+            right, tool = [(float(x),) for x, _ in want], [(float(y),) for _, y in want]
+            if right != tool:
+                more += 1
+                self.assertTrue(holds("paths_counted_again", n, edges, tool, right, directed))
+                self.assertFalse(holds("paths_counted_again", n, edges, [(tool[0][0] + 1,), *tool[1:]], right, directed))
+                self.assertFalse(holds("paths_counted_again", n, edges, tool, [(right[0][0] + 1,), *right[1:]], directed))
+                self.assertFalse(holds("paths_counted_again", n, edges, [(math.nan,), *tool[1:]], right, directed))
+        self.assertGreater(more, 50)
+
+    def test_a_chain_of_parts(self):
+        """2 ways through each of 40 squares: 2^40 paths, listed part by part."""
+        edges = [(0, 1, 0.0), (1, 0, 0.0)]
+        for i in range(40):
+            a = 1 + 3 * i
+            edges += [(a, a + 1, 1.0), (a, a + 2, 1.0), (a + 1, a + 3, 1.0), (a + 2, a + 3, 1.0)]
+        self.assertEqual(causes._paths_listed(122, True, tuple(edges))[121], (2 ** 40, 2 ** 40))
 
 
 class ListedPaths(unittest.TestCase):

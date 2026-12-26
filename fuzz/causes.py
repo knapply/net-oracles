@@ -470,22 +470,64 @@ def _paths_listed(n, directed, edges, steps=2_000_000):
         for v, w in adj[u].items():
             if v not in dist:
                 heapq.heappush(heap, (d + w, v))
-    before = [[u for u in dist if u != v and v in adj[u] and v in dist and dist[u] + adj[u][v] == dist[v]] for v in range(n)]
-    out = []
-    for t in range(n):
-        paths = entries = 0
-        todo = [(t, frozenset((t,)))] if t in dist else []
+    after = [[v for v in adj[u] if v != u and u in dist and dist[u] + adj[u][v] == dist[v]] for u in range(n)]
+    before = {u for u in range(n) if 0 in after[u]}
+    # a path that leaves a part whose nodes reach each other over lengths of 0 does not come back: the simple paths are
+    # listed inside each part and multiplied from part to part; the nodes before node 0 are all in its own
+    part, order = _parts(n, after)
+    into: list = [[0, 0] for _ in range(n)]
+    out: list = [[0, 0] for _ in range(n)]
+    into[0] = [1, 1]
+    for nodes in order:
+        for a in nodes:
+            if not into[a][0]:
+                continue
+            todo = [(a, frozenset((a,)))]
+            while todo:
+                steps -= 1
+                if steps < 0:
+                    return None
+                v, on = todo.pop()
+                out[v][0] += into[a][0]
+                out[v][1] += into[a][1] * (1 + len(before - on) if part[a] == part[0] else 1)
+                todo += [(x, on | {x}) for x in after[v] if part[x] == part[a] and x not in on]
+        for a in nodes:
+            for x in after[a]:
+                if part[x] != part[a]:
+                    into[x][0] += out[a][0]
+                    into[x][1] += out[a][1]
+    return [tuple(x) for x in out]
+
+
+def _parts(n, after) -> tuple[list[int], list[list[int]]]:
+    """(the strong component of every node, the components, each before those it leads to) of the arcs `after` (Kosaraju)."""
+    seen, done = [False] * n, []
+    for s in range(n):
+        todo = [] if seen[s] else [(s, iter(after[s]))]
+        seen[s] = True
         while todo:
-            steps -= 1
-            if steps < 0:
-                return None
-            v, on = todo.pop()
-            if v == 0:
-                paths, entries = paths + 1, entries + 1 + sum(u not in on for u in before[0])
+            v, rest = todo[-1]
+            x = next((y for y in rest if not seen[y]), None)
+            if x is None:
+                done.append(todo.pop()[0])
             else:
-                todo += [(u, on | {u}) for u in before[v] if u not in on]
-        out.append((paths, entries))
-    return out
+                seen[x] = True
+                todo.append((x, iter(after[x])))
+    back: list[list[int]] = [[] for _ in range(n)]
+    for v, xs in enumerate(after):
+        for x in xs:
+            back[x].append(v)
+    part, order = [-1] * n, []
+    for s in reversed(done):
+        if part[s] < 0:
+            part[s], got = len(order), [s]
+            for v in got:
+                for x in back[v]:
+                    if part[x] < 0:
+                        part[x] = part[s]
+                        got.append(x)
+            order.append(got)
+    return part, order
 
 
 @cause
@@ -1395,6 +1437,65 @@ def iterate_at_a_rounded_stop(c) -> bool:
     return False
 
 
+def _signs_of_leading(a, stop=1e-14):
+    """(x, s, own, stopped) of a square matrix a whose eigenvalue of largest real part is real, single and, one added to
+    each, of the largest modulus: x its right eigenvector of a^T of length 1 with a positive sum, s the sign with which
+    y <- (a^T + I) y / |y| ends at x from equal numbers, own and stopped the distance from x a dense solver may leave and
+    that iteration once a step moves it by less than n `stop` in all. None where a sign rests on a rounding.
+
+    The iteration keeps of its start the part l.1 / l.x along x, l the left eigenvector, and multiplies it by a positive
+    number at every step where 1 + lambda > 0: that quotient has the sign. For a symmetric a, l = x and it is the
+    sum's. A solver has the vector of a matrix n u |a| away, the iteration one of residual (|a| + 1) n `stop` and its products'
+    rounding; either moves x by that times the norm of the group inverse of a^T - lambda I, taken twice for what is
+    of second order."""
+    import numpy as np
+    n, m = len(a), a.T
+    vals, vecs = np.linalg.eig(m)
+    k = int(np.argmax(vals.real))
+    lam, rest = vals[k], np.delete(vals, k)
+    if abs(lam.imag) > 0 or lam.real <= 0 or len(rest) and abs(rest + 1).max() >= (lam.real + 1) * (1 - 1e-9):
+        return None
+    left, back = np.linalg.eig(a)
+    x, l = vecs[:, k].real, back[:, int(np.argmin(abs(left - lam)))].real
+    x, l = x / np.linalg.norm(x), l / np.linalg.norm(l)
+    if abs(l @ x) <= 1e-9:
+        return None
+    p = np.outer(x, l) / (l @ x)
+    size = np.linalg.norm(m, 2)
+    s = np.linalg.norm(np.linalg.inv(m - lam.real * np.eye(n) + p) - p, 2)
+    u = 2.0 ** -53
+    own = 2 * s * n * u * size + 1e-13
+    stopped = own + 2 * s * ((size + 1) * n * stop + n * u * (abs(a).sum(0).max() + 1))
+    if stopped > 1e-5 or min(abs(x.sum()), abs(l.sum())) <= 2 * n * own:
+        return None
+    x = x * np.sign(x.sum())
+    return x, float(np.sign(l.sum() * (l @ x))), own, stopped
+
+
+@cause
+def iteration_ends_at_the_negative(c) -> bool:
+    """Both sides have the leading eigenvector of the weight matrix of a digraph, the other side with a positive sum and the
+    tool with a negative one, because a power iteration from equal numbers ends there (_signs_of_leading). Each is
+    held to its own distance from the vector: the other side to a solver's, the tool to its stopping rule's."""
+    import numpy as np
+    if not c.directed or not 1 < c.n <= 200 or any(len(v) != c.n or any(len(r) != 1 or not math.isfinite(r[0]) for r in v) for v in (c.t, c.o)):
+        return False
+    found = _signs_of_leading(_matrix(c, True))
+    if found is None or found[1] > 0:
+        return False
+    x, _s, own, stopped = found
+    t, o = (np.array([r[0] for r in v]) for v in (c.t, c.o))
+    return bool(np.linalg.norm(t + x) <= stopped and np.linalg.norm(o - x) <= own)
+
+
+def leading_vector_top(n: int, directed: bool, edges) -> float:
+    """The largest element of the leading eigenvector of a digraph's weight matrix at length 1, and what its rounding may add:
+    two vectors that differ in sign alone lie twice that apart. 0 where the matrix has no such vector."""
+    c = Case(n, edges, directed, [], [])
+    found = _signs_of_leading(_matrix(c, True)) if directed and 1 < n <= 200 else None
+    return float(abs(found[0]).max() + found[3]) if found else 0.0
+
+
 @cause
 def other_is_perron(c) -> bool:
     """The other side's value is the leading eigenvector of the adjacency matrix."""
@@ -2069,27 +2170,22 @@ def least_sum_picks(c) -> bool:
 
 
 def _steiner(c, weighted) -> bool:
-    terms = [v for v in range(c.n) if v % 3 == 0]
-
-    def tree(rows):
+    from runner import objects
+    g = objects.Graph(c.n, c.directed, c.edges, weighted)
+    for rows in (c.t, c.o):
         ids = [r[0] for r in rows]
-        if ids != sorted(set(ids)) or any(not math.isfinite(x) or x != int(x) or not 0 <= x < len(c.edges) for x in ids):
-            return None
-        es = [c.edges[int(i)] for i in ids]
-        nodes = {x for u, v, _w in es for x in (u, v)} | set(terms[:1])
-        lab = _components(c.n, [(u, v) for u, v, _w in es])
-        if len(es) != len(nodes) - 1 or len({lab[v] for v in terms} | {lab[v] for v in nodes}) > 1:
-            return None
-        return sum(w if weighted else 1.0 for *_e, w in es)
-    a, b = tree(c.t), tree(c.o)
-    bound = 2 * (1 - 1 / max(1, len(terms)))
-    return a is not None and b is not None and a <= bound * b + 1e-9 and b <= bound * a + 1e-9
+        if c.directed or any(len(r) != 1 or not math.isfinite(r[0]) for r in rows) or ids != sorted(set(ids)):
+            return False
+        if objects.CHECKS["steiner_mehlhorn_valid"](g, {"weighted": weighted, "terminals": "third"}, ids) != [1.0, 1.0]:
+            return False
+    return True
 
 
 @cause
 def two_steiner_trees(c) -> bool:
-    """Both lists are trees of the network that join its terminals (every third node), neither longer than the
-    method's bound, 2 (1 - 1 / t) times the other's length."""
+    """Both lists are what Mehlhorn's construction proves of its tree however its ties are broken: a tree that joins the
+    terminals (every third node) and ends only in terminals, no longer than a least spanning tree of the terminals'
+    distances (runner/objects.py, steiner_mehlhorn_valid)."""
     return _steiner(c, False)
 
 
@@ -4153,9 +4249,10 @@ def blocks_not_maximal(c) -> bool:
         any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
 
 
-def _power_law_fit(values, low) -> tuple[float, float, float]:
+def _power_law_fit(values, low, exponent=None) -> tuple[float, float, float]:
     """The exponent, and the largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
-    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance)."""
+    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance).
+    With `exponent` the gaps to the law of that one."""
     import numpy as np
     steps = np.arange(4000.0)
 
@@ -4174,7 +4271,7 @@ def _power_law_fit(values, low) -> tuple[float, float, float]:
     lo, hi, gold = -9.0, 14.0, (math.sqrt(5) - 1) / 2
     x, y = hi - gold * (hi - lo), lo + gold * (hi - lo)
     fx, fy = cost(x), cost(y)
-    while hi - lo > 1e-10:
+    while exponent is None and hi - lo > 1e-10:
         if fx <= fy:
             hi, y, fy = y, x, fx
             x = hi - gold * (hi - lo)
@@ -4183,7 +4280,7 @@ def _power_law_fit(values, low) -> tuple[float, float, float]:
             lo, x, fx = x, y, fy
             y = lo + gold * (hi - lo)
             fy = cost(y)
-    a = 1 + math.exp((lo + hi) / 2)
+    a = 1 + math.exp((lo + hi) / 2) if exponent is None else exponent
     share = lambda x: (x / low) ** -a * zeta(a, x) / zeta(a, low)  # noqa: E731
     below = at = 0.0
     seen = 0
@@ -4234,6 +4331,19 @@ def gap_below_the_degrees(c) -> bool:
         return False
     below, both = _power_law_distances(values, 2)
     return abs(t[0] - below) <= 1e-5 and abs(o[0] - both) <= 1e-5
+
+
+@cause
+def gap_below_the_points(c) -> bool:
+    """As gap_below_the_degrees, of the powerlaw package (F371), whose exponent comes from an optimizer that it ends at
+    1e-4: its distance lies between the gaps just below the degrees of the laws with exponents 1e-4 below and above the
+    fitted one, to 1e-6. The other side's is the largest gap below or at them, to 1e-5."""
+    values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
+    if len(t) != 1 or len(o) != 1 or not values or values[-1] <= 2:
+        return False
+    a, below, both = _power_law_fit(values, 2)
+    ends = [below, *(_power_law_fit(values, 2, a + d)[1] for d in (-1e-4, 1e-4) if a + d > 1)]
+    return min(ends) - 1e-6 <= t[0] <= max(ends) + 1e-6 and abs(o[0] - both) <= 1e-5
 
 
 # ------------------------------------------------------------ bounds computed from the graph
@@ -4656,7 +4766,7 @@ def degree_span(n: int, directed: bool, edges) -> float:
     return (values[-1] - values[0]) / 2 if values else 0.0
 
 
-DERIVED = {"degree_span": degree_span, "paths_listed_again": paths_listed_again,
+DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top, "paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
            # graph-tool's readings: an undirected self-loop twice (harness/manifest/readings.yaml, *_as_graphtool)
            "communicability_rounding_loops_twice": lambda n, d, edges: communicability_rounding(n, d, edges, 2.0),

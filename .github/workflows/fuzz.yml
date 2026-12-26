@@ -232,6 +232,8 @@ jobs:
         run: |
           # exit 2: a script errored on every graph it ran (environment broken)
           st=0
+          # a wrong handover or a tool that is missing fails the job; the values are made all the same
+          python fuzz/run.py handed "$GROUP" || st=$?
           python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600 || st=$?
           python - "$GROUP" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           import json, sys

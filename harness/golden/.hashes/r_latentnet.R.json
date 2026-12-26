@@ -1,13 +1,13 @@
 {
- "inputs": "c8a03cce1a9d3d2ade3cc84c1f958f9eadb8dcd85f1f7b0d4e8684315f906e01",
+ "inputs": "a9fb6b2020cd54a1ac05682b503212d50004cfe45f116258d98578badbd584fe",
  "oracles": [
   "latentnet"
  ],
  "parts": {
-  "script": "e1795d480f87e1363f858d55bd2e225d48fd2a1501c3e5a6b6e899ba64fc96fe",
-  "helpers": "ba26b6d00b60795f8716079f32cfbc43e3e36bd7ee9d4a1f1aaa16ce323196fb",
+  "script": "c54081f1cc056825836afa027df68976ee214a2c45c02aa214d66321174ffefe",
+  "helpers": "52615633d029942c959143af5dd4a18ce2b714bdd5461344592169a4c612a3ea",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
   "manifest": "08348f2842711cf97cf551504f48bc08ee03e2e55851b4f9454d22a3810726ee"
  },
  "tools": [

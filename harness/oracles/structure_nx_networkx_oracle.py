@@ -297,6 +297,14 @@ def _asteroidal(fx, e):
 
 
 @measure("st_hampath_valid")
+def _hampath_valid(fx, e):
+    """A path is promised on a tournament only; elsewhere the list is the insertion order, a path or not
+    as it happens, and a check of it says nothing about NetworkX."""
+    if not nx.tournament.is_tournament(sorted_graph(fx, True)):
+        raise unit.Declined("not a tournament: the function promises no path")
+    return _hampath(fx, e)
+
+
 @measure("st_hampath")
 def _hampath(fx, e):
     return list(nx.tournament.hamiltonian_path(sorted_graph(fx, True)))
