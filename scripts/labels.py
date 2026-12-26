@@ -14,7 +14,9 @@ whole numbers that count or measure. Held here:
     the list    from the reference outputs: an entry of whole numbers alone, or with a column (or a row) of them that
                 could be nodes, that has a key with a size, and one whose numbers could all be nodes or edges of
                 their network that has a tolerance, stands in the list; so does one of the first sort whose
-                tolerance could reach from one of a million names to the next
+                tolerance could reach from one of a million names to the next; and an entry among the names whose
+                reference outputs hold a number that is not whole stands in the wrong list: a length beside the nodes
+                of a path has a rounding, and under the tolerance of names, 0, a last digit is an error
 """
 from __future__ import annotations
 
@@ -101,6 +103,14 @@ def could_name(entry: str, golden: Path = GOLDEN, top=None) -> tuple[bool, bool,
     return whole and seen, ranged and many, part and not whole
 
 
+def fraction_in(entry: str, golden: Path = GOLDEN) -> str:
+    """A reference output of the entry with a number that is not whole, '' where there is none."""
+    for f in sorted(golden.glob(f"*/*/{entry}.csv")):
+        if any(math.isfinite(x) and x != int(x) for r in numbers_of(f) or [] for x in r):
+            return f"{f.parent.parent.name}/{f.parent.name}"
+    return ""
+
+
 @functools.lru_cache(maxsize=None)
 def size_of(fixture: str) -> int:
     """The larger of the numbers of nodes and edges of a fixture."""
@@ -108,7 +118,8 @@ def size_of(fixture: str) -> int:
     return max(fx.n, len(fx.src))
 
 
-def problems(manifest: dict, keys: list[dict], explained: list[dict], listed: dict | None = None, looks=could_name) -> list[str]:
+def problems(manifest: dict, keys: list[dict], explained: list[dict], listed: dict | None = None, looks=could_name,
+             fraction=fraction_in) -> list[str]:
     listed = triage.labels() if listed is None else listed
     every = [e for kind in listed.values() for e in kind]
     bad = [f"harness/labels.toml: {e} stands there twice" for e in sorted({e for e in every if every.count(e) > 1})]
@@ -128,6 +139,8 @@ def problems(manifest: dict, keys: list[dict], explained: list[dict], listed: di
     for e in sorted(names & set(manifest)):
         bad += [f"{e}: a tolerance between names, {w} {t}" for w, t in bounds(manifest[e])]
         bad += [f"{e}: a bound between names, {w}" for w in sizes_in(manifest[e])]
+        if where := fraction(e):
+            bad.append(f"{e} stands among the names and has a number that is not whole ({where}): list it under [beside]")
     for e in sorted(beside & set(manifest)):
         bad += [f"{e}: a tolerance that reaches another name, {w} {t}" for w, t in bounds(manifest[e])
                 if 2 * (float(t.get("abs") or 0) + float(t.get("rel") or 0) * MOST) >= 0.5]

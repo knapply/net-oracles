@@ -206,6 +206,21 @@ class LeidenLaws(unittest.TestCase):
             self.assertEqual(holds("stable_cpm_laws", n, edges, a, [*a[1:], *sample(n, n // 2 + 1 + apart, 1)]), may, (n, apart))
 
 
+def _loops_and_weights():
+    edges = [(2, 10, 0.000879366), (1, 8, 2.29847e-05), (8, 9, 5.28127), (1, 3, 0.000853044), (5, 6, 0.867122),
+             (3, 9, 0.00329656), (1, 4, 0.0001071), (8, 8, 0.000744688), (3, 8, 4.77246e-05), (6, 7, 250939.0),
+             (2, 5, 57129.5), (0, 9, 0.0003885), (9, 9, 30.4728), (1, 9, 0.000395233), (4, 10, 0.00220544), (0, 8, 0.00119683)]
+    true = [1.1212878441592527e-05, 0.53849478197876643, 0.46666666666666667, 0.28890049073114249, 0.55555555555555558,
+            0.35555555555555557, 0.2, 0.0, 0.15859265813787421, 0.39749996433174112, 0.53333333333333333]
+    tool = [1.1204297252439173e-05, 0.53849481740979221, 0.46666670427008888, 0.28890050840545739, 0.555555591122746,
+            0.35555563517437555, 0.20000017542858536, 4.6308236455337866e-09, 0.26298077914965901, 4273.3868703749895,
+            0.53333336890052452]
+    return edges, true, tool
+
+
+LOOPS_AND_WEIGHTS = _loops_and_weights()        # case cx_cfb_weighted--networkx--537dc78e: the network, the measure, NetworkX's
+
+
 class Chords(unittest.TestCase):
     def test_the_smallest_graph(self):
         right, tool = [(1.0, 3.0)], [(1.0, 3.0), (0.0, 1.0, 2.0, 3.0)]
@@ -289,6 +304,75 @@ class DigitsOfATree(unittest.TestCase):
                 self.assertLess(b, float(max(n / x for x in s.values())))
         self.assertGreater(seen, 5)
         self.assertEqual(causes.derived("information_digits_of_a_tree", 4, [(0, 1, 1.0), (1, 2, 2.0), (2, 3, 3.0)], False), 0.0)
+
+
+class DigitsOfACycle(unittest.TestCase):
+    """Conductances over twelve orders of magnitude on a cycle and a path, where the condition number leaves no worst-case
+    bound: seed 20270112444's m002_cycle and seed 20270113555's m001_path in small. On a cycle R = d (L - d) / L, d and
+    L - d the two ways round."""
+    N = 100
+
+    def graphs(self):
+        import random
+        rng = random.Random(4)
+        path = [(i, i + 1, 10 ** rng.uniform(-6, 6)) for i in range(self.N - 1)]
+        return {"path": path, "cycle": [*path, (0, self.N - 1, 10 ** rng.uniform(-6, 6))]}
+
+    def resistances(self, edges, lengths):
+        from fractions import Fraction
+        long = [Fraction(w) if lengths else 1 / Fraction(w) for _u, _v, w in edges]
+        at, whole = [sum(long[:i]) for i in range(self.N)], sum(long) if len(edges) == self.N else None
+        d = [[abs(x - y) for y in at] for x in at]
+        return d if whole is None else [[x * (whole - x) / whole for x in row] for row in d]
+
+    def test_every_measure_from_the_laplacian(self):
+        import numpy as np
+        one = lambda g: [v for _, v in sorted(g.items())]  # noqa: E731
+        for shape, edges in self.graphs().items():
+            g = nx.Graph()
+            g.add_weighted_edges_from(edges)
+            r, s = self.resistances(edges, True), [sum(row) for row in self.resistances(edges, False)]
+            n, room = self.N, {}
+            for name, cause, tool, right in (
+                    ("current_flow_closeness_digits", "other_is_current_flow_closeness",
+                     one(nx.current_flow_closeness_centrality(g, weight="weight")), [float(1 / x) for x in s]),
+                    ("resistance_digits", "other_is_resistance",
+                     [d[j] for _, d in sorted(nx.resistance_distance(g, weight="weight").items()) for j in range(n)],
+                     [float(x) for row in r for x in row]),
+                    ("effective_resistance_digits", "other_is_total_resistance",
+                     [nx.effective_graph_resistance(g, weight="weight")], [float(sum(map(sum, r)) / 2)]),
+                    ("second_order_digits", "other_is_second_order",
+                     one(nx.second_order_centrality(g, weight="weight")), None),
+                    ("current_flow_digits", "other_is_current_flow",
+                     one(nx.current_flow_betweenness_centrality(g, weight="weight")), None)):
+                if right is None:
+                    right = causes.IN_DOUBLES[name.removesuffix("_digits")][2](causes.Case(n, edges, False, [], []))
+                right, b = np.array(right), causes.derived(name, n, edges, False)
+                off = np.abs(np.array(tool) - right).max()
+                with self.subTest(shape=shape, measure=name):
+                    self.assertGreater(off, 1e-9 * right.max())     # over the entry's tolerance
+                    self.assertLess(off, b)
+                    self.assertLessEqual(b, 0.05 * right.max())
+                    self.assertTrue(causes.holds(cause, n, edges, False, tool, right, 1e-9))
+                    wrong = right.copy()
+                    wrong[-2 if len(wrong) > 1 else 0] *= 1 + 1e-6      # the right value is judged too
+                    self.assertFalse(causes.holds(cause, n, edges, False, tool, wrong, 1e-9))
+                    self.assertFalse(causes.holds(cause, n, edges, False, tool, right * np.nan, 1e-9))
+            self.assertLess(causes.derived("resistance_digits_grounded", n, edges, False), 0.05 * float(max(map(max, r))))
+
+    def test_known_within_the_loss_and_unknown_beyond_it(self):
+        from fuzz.tests.test_triage import committed
+        edges, n = self.graphs()["cycle"], self.N
+        right = [float(1 / sum(row)) for row in self.resistances(edges, False)]
+        b = causes.derived("current_flow_closeness_digits", n, edges, False)
+        for off, moved, want in ((0.5 * b, 1, "known"), (1.5 * b, 1, "unknown"), (0.5 * b, 1 + 1e-6, "unknown")):
+            got = committed("cx_cfc_weighted", {"definition": [x * moved for x in right],
+                                                "networkx": [right[0] + off, *right[1:]]}, edges, n)
+            self.assertEqual(got[("definition", "networkx")], want, (off, moved))
+
+    def test_nothing_where_the_loss_is_the_size_of_the_value(self):
+        edges = [(0, 1, 1e-9), (1, 2, 1e9), (2, 3, 1e-9), (3, 4, 1e9), (0, 4, 1e9)]
+        self.assertEqual(causes.lost_in_doubles("resistance", 5, False, [(u, v, 1 / w) for u, v, w in edges]), 0.0)
 
 
 class Divisions(unittest.TestCase):
@@ -482,14 +566,7 @@ class Bounds(unittest.TestCase):
         """s215_sbm of seed 20261231232: weights from 2.3e-5 to 2.5e5 and a loop of 30.5 at node 9. NetworkX is the exact
         value with the current of the loops, node 0 grounded, 4273 at node 9; the rounding its solve may leave there is 4.42.
         On a triangle nothing but 1e-8 is left."""
-        edges = [(2, 10, 0.000879366), (1, 8, 2.29847e-05), (8, 9, 5.28127), (1, 3, 0.000853044), (5, 6, 0.867122),
-                 (3, 9, 0.00329656), (1, 4, 0.0001071), (8, 8, 0.000744688), (3, 8, 4.77246e-05), (6, 7, 250939.0),
-                 (2, 5, 57129.5), (0, 9, 0.0003885), (9, 9, 30.4728), (1, 9, 0.000395233), (4, 10, 0.00220544), (0, 8, 0.00119683)]
-        true = [1.1212878441592527e-05, 0.53849478197876643, 0.46666666666666667, 0.28890049073114249, 0.55555555555555558,
-                0.35555555555555557, 0.2, 0.0, 0.15859265813787421, 0.39749996433174112, 0.53333333333333333]
-        tool = [1.1204297252439173e-05, 0.53849481740979221, 0.46666670427008888, 0.28890050840545739, 0.555555591122746,
-                0.35555563517437555, 0.20000017542858536, 4.6308236455337866e-09, 0.26298077914965901, 4273.3868703749895,
-                0.53333336890052452]
+        edges, true, tool = LOOPS_AND_WEIGHTS
 
         def held(e, t, o):
             return causes.holds("loops_carry_current_weighted", len(o), e, False, [(x,) for x in t], [(x,) for x in o], 0, 0)

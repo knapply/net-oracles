@@ -4,6 +4,7 @@ was and passes on the fixed one.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import functools
 import json
 import math
 import os
@@ -1514,6 +1515,30 @@ class TiesOfStrengthZero(unittest.TestCase):
             a, b = ([float(x) for r in v for x in (r if isinstance(r, (list, tuple)) else [r])] for v in (a, b))
             self.assertEqual([round(x, 12) if math.isfinite(x) else repr(x) for x in a],
                              [round(x, 12) if math.isfinite(x) else repr(x) for x in b], e)
+
+
+class NearlyTheFarthestNode(unittest.TestCase):
+    """pyigraph_oracle.py took eccentricities within 1e-12 of each other for one, so that a third node came to the periphery of
+    a cycle of 166 nodes (seed 20270112444) whose eccentricity is 3.8e-13 of itself short of the two farthest nodes'."""
+
+    def test_lengths_apart_and_sums_in_another_order(self):
+        try:
+            import pyigraph_oracle as py
+        except ImportError:
+            self.skipTest("python-igraph")
+        import distance_measures_definition_oracle as dd
+
+        def ends(edges, w, n):
+            g = weighted(n, edges, w)
+            g.name = repr(w)
+            right = dd.compute({"params": {"fn": "dm_periphery", "weighted": True, "reachable": "ignore"}}, g)
+            return py.eccentric_nodes_weighted(g, max), [int(v) for v in right]
+        self.assertEqual(ends([(0, 1), (1, 2)], [1.0, 3e-13], 3), ([0, 2], [0, 2]))
+        self.assertEqual(ends([(0, 1), (1, 2)], [1e-6, 1e-13], 3), ([0, 2], [0, 2]))
+        path = [(i, i + 1) for i in range(99)]
+        lengths = [0.1] * 50 + [1e3] * 49
+        self.assertNotEqual(*(functools.reduce(float.__add__, x) for x in (lengths, lengths[::-1])))     # one route, two sums
+        self.assertEqual(ends(path, lengths, 100), ([0, 99], [0, 99]))
 
 
 class LongestPathByEnd(unittest.TestCase):

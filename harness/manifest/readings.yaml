@@ -874,6 +874,7 @@ information_centrality_weighted_as_sna:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: closeness  # as the entry it reads: sna inverts the same matrix in double precision
   oracles:
     definition:
       call: >-
@@ -1359,6 +1360,7 @@ diameter_weighted_as_networkit:
 
 walks_ppr_push_as_networkx:
   params: {fn: reading, of: walks_ppr_push, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 5.0e-10, abs: 5.0e-13}
   oracles:
@@ -1369,6 +1371,7 @@ walks_ppr_push_as_networkx:
 
 walks_ppr_push_weighted_as_networkx:
   params: {fn: reading, of: walks_ppr_push_weighted, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   requires_weights: true
   tolerance: {rel: 2.0e-9, abs: 5.0e-12}
@@ -1382,6 +1385,7 @@ walks_ppr_push_weighted_as_networkx:
 
 walks_ppr_exact_as_networkx:
   params: {fn: reading, of: walks_ppr_exact, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 2.0e-12}
   oracles:
@@ -1435,8 +1439,9 @@ katz_as_networkit:
   oracles:
     definition:
       call: >-
-        the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, at unit norm (F063)
-        (entry katz)
+        the iterates of x = alpha A^T (x + 1) + beta from 1 until the lengths of two differ by at most
+        1e-15, at unit norm: the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, but
+        for what no longer shows in the length (F063) (entry katz)
 
 katz_weighted_as_networkit:
   params: {fn: reading, of: katz_weighted, tool: networkit, rule: networkit_katz}
@@ -1446,8 +1451,9 @@ katz_weighted_as_networkit:
   oracles:
     definition:
       call: >-
-        the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, at unit norm (F063)
-        (entry katz_weighted)
+        the iterates of x = alpha A^T (x + 1) + beta from 1 until the lengths of two differ by at most
+        1e-15, at unit norm: the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, but
+        for what no longer shows in the length (F063) (entry katz_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of katz_weighted, whose undefined_reason says why.
 

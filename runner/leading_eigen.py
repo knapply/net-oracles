@@ -35,7 +35,7 @@ from itertools import product
 
 KIND = "leading_eigen"
 ZERO, SMALL, GAP, POSITIVE = 1e-12, 1e-7, 1e-7, 1e-10
-MAX_NODES = 400                   # beyond, the eigensolves and exact sums are too long for a judge
+MAX_NODES = 600                   # beyond, the eigensolves and exact sums are too long for a judge (half a second here)
 MAX_WORK = 20000                  # assignments tried on one graph
 
 

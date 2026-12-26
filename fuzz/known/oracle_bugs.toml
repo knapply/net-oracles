@@ -102,7 +102,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O9"
 against = ["centiserve", "definition", "graphtool"]
-alone = ["centiserve", "graphtool"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
 cause = "other_is_communicability_betweenness"
@@ -114,7 +113,6 @@ tool = "centiserve"
 class = "oracle_bug"
 group = "O9"
 against = ["definition", "graphtool", "networkx"]
-alone = ["graphtool", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
 cause = "other_is_communicability_betweenness"
@@ -259,7 +257,6 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O15"
 against = ["definition", "pyigraph", "graphtool"]
-alone = ["pyigraph"]
 within = {abs = 2.0, nonfinite = "other"}
 gives = [0]
 cause = ["leading_modulus_tied_weighted", "other_is_perron_weighted"]
@@ -360,7 +357,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O20"
 against = ["definition", "graphblas", "rustworkx", "graphtool"]
-alone = ["rustworkx"]
 within = {abs = 1.4}
 cause = ["tool_of_another_eigenvalue", "other_is_perron"]
 outside = true
@@ -372,7 +368,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O20"
 against = ["definition", "graphblas", "rustworkx", "graphtool"]
-alone = ["rustworkx"]
 within = {abs = 1.4}
 cause = ["tool_of_another_eigenvalue_weighted", "other_is_perron_weighted"]
 what = "As for eigenvector_networkx, with the weights: on the same 99-node digraph of period 99 (arcs of weight 1 and 2) the 99 eigenvalues of modulus 1.4249973 share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') returns a complex one (1.42213 - 0.09038i) or does not converge; NetworkX reports -0.0584698, -0.0372643 or 0.0565330 at node 0 from call to call, where the Perron vector (rustworkx, a dense eigendecomposition) gives 0.0565329972"
@@ -666,7 +661,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
-within = {derived = "resistance_digits"}
+within = {derived = "resistance_digits_grounded"}
 cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
@@ -686,7 +681,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
-within = {derived = "effective_resistance_digits"}
+within = {derived = "effective_resistance_digits_grounded"}
 cause = "other_is_total_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
@@ -1120,6 +1115,28 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O46"
 against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "bct", "graphtool"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "bcapprox_all_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_networkx_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
 outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied"
