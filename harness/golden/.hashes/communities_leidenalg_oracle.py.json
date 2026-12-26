@@ -1,5 +1,5 @@
 {
- "inputs": "c4548c41654f470cf920ae33e54634ba2fa537f2fdd7a2104f1eca3f85477dce",
+ "inputs": "f501e3cd6a9bbb8b3144b602066c7b2190b048c8368406deba6d7863bfdc21bf",
  "oracles": [
   "leidenalg"
  ],
@@ -8,7 +8,7 @@
   "helpers": "2884e775adddd8e29602649cf47fa45a862aa917cf8feca33197a8c57e4405ad",
   "lock": "e40b28293c2855b095ec83691d226b77a074af0a4f05a55792955c47df505dd7",
   "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
-  "manifest": "89e58152d48f39d2950e672042c870e22b0f9c1c1ec89ab36edff83c3073b672"
+  "manifest": "a33ec01ab6c230183e136de960a0f898dbfda22bd2db6ca826cda9da4a8965a5"
  },
  "tools": [
   "igraph==1.0.0",
