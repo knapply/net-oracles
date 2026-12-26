@@ -6,7 +6,7 @@ passed. The checks here read text and need no tool installed: harness/loosened.t
 shape of the workflows, the record of the values and the pages. That is the point: each mistake is one that a unit
 test, a plant or a rerun does not see, because it changes what they are held to. A mistake whose anchor is gone
 from the tree fails the program: it proves nothing any more and is written anew. Needs a tree without uncommitted
-changes; takes some minutes, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
+changes; takes most of an hour, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
 import argparse
 import gzip
 import json
@@ -26,9 +26,12 @@ CHECKS = {                   # the quick ones first: the first that sees a mista
     "locks": ["harness/tools/pip_lock.py", "check"],
     "opened": ["-m", "unittest", "scripts.tests.test_opened", "scripts.tests.test_workflow_paths"],
     "pages": ["scripts/build.py", "--check"],
+    "numbers": ["scripts/prose_numbers.py", "check"],
     # scripts/provenance.py check without the minute in which it makes every generated network again
     "provenance": ["-c", "import sys; sys.path.insert(0, 'scripts'); import provenance as p; "
                          "bad = p.check(build=False)[0]; print(*('PROBLEM ' + b for b in bad), sep='\\n'); sys.exit(bool(bad))"],
+    # the last, because it takes minutes: only a mistake that no other check sees gets here
+    "definitions": ["scripts/definitions_hold.py", "check"],
 }
 WF = ".github/workflows/"
 KEEP = {}            # path: bytes before the mistake (None: no such file)
@@ -248,12 +251,7 @@ M = {
     "S16": ("the bench's references solved to 1e-3", lambda: constant("SOLVED", "1e-8", "1e-3", "bench/reference.py")),
 }
 # {id: why nothing of the above sees it, and what does}: may only shrink (a listed one that is caught fails)
-OPEN = {
-    "E9": "a sentence written by hand, which no data says: README.md and fuzz.md are read by people alone",
-    "E18": "the values stay those of the old script until a run makes them anew: the weekly rerun compares them, and from the "
-           "first update that records its runs on, scripts/provenance.py refuses a script whose bytes no run has used "
-           "(harness/provenance/pending.toml waives that until then)",
-}
+OPEN: dict[str, str] = {}         # a mistake that no check sees, with why; none since 25 December 2026
 
 
 # ------------------------------------------------------------------ the run

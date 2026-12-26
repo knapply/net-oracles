@@ -216,7 +216,7 @@ ap_nx_ramsey:
       only_on: [single_node]
       undefined_reason: >-
         With two nodes or more there is a choice: which of two cliques, or of two independent sets,
-        of one size is kept (Boppana and Halldorsson 1992 do not say), and the order in which the
+        of one size is kept, which the rule as this catalogue writes it leaves open, and the order in which the
         cliques are taken out. The networks of only_on are those that harness/forced.py finds, not
         a choice.
     networkx:
@@ -237,7 +237,7 @@ ap_nx_ramsey:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which node
         ramsey_R2, clique_removal and the routines built on them take first, set by the
-        order in which Python iterates the nodes, which NetworkX does not document. On each
+        order in which Python iterates the nodes. On each
         listed fixture NetworkX's own procedure, run on the same graph with its nodes
         renamed and its answer mapped back, gives another answer
         (scripts/order_dependence.py names the renaming), so several answers fit the
@@ -287,7 +287,7 @@ ap_nx_random:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
-        them (set and dict order), which NetworkX does not document. On each listed fixture
+        them (set and dict order). On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -339,7 +339,7 @@ ap_nx_anneal:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
-        them (set and dict order), which NetworkX does not document. On each listed fixture
+        them (set and dict order). On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -394,7 +394,7 @@ ap_tw_min_degree:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which node of
         least degree is eliminated first among ties, set by the order in which Python
-        iterates the nodes, which NetworkX does not document. On each listed fixture
+        iterates the nodes. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.

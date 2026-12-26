@@ -110,7 +110,7 @@ Measure id: `average_clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f021">F021</a></td><td>Gephi toolkit</td><td>convention</td><td>Average clustering leaves out nodes of degree below 2</td></tr></tbody></table></div>
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - Gephi toolkit, <code>average_clustering</code>: fitted to the tool's output, <code>average_clustering_as_gephi</code>
 - JGraphT, <code>average_clustering_zero</code>: fitted to the tool's output, <code>average_clustering_zero_as_jgrapht</code>
@@ -173,7 +173,7 @@ Measure id: `clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f051">F051</a></td><td>JGraphT</td><td>convention</td><td>Local clustering counts ordered neighbour pairs on directed input, and a loop as a neighbour</td></tr><tr><td><a href="../../findings.html#f052">F052</a></td><td>Boost Graph Library</td><td>convention</td><td>Clustering counts loops and parallel edges as extra neighbours</td></tr><tr><td><a href="../../findings.html#f056">F056</a></td><td>BCT (Octave)</td><td>convention</td><td>clustering_coef_bd and transitivity_bd are Fagiolo's directed coefficients</td></tr><tr><td><a href="../../findings.html#f235">F235</a></td><td>Gephi toolkit</td><td>defect</td><td>Clustering coefficients with self-loops depend on the order of the nodes</td></tr><tr><td><a href="../../findings.html#f403">F403</a></td><td>NetworkX</td><td>convention</td><td>Weighted clustering is scaled by the largest weight, a self-loop's included</td></tr></tbody></table></div>
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - Gephi toolkit, <code>clustering_zero</code>: fitted to the tool's output, <code>clustering_zero_as_gephi</code>
 - JGraphT, <code>clustering_zero</code>: fitted to the tool's output, <code>clustering_zero_as_jgrapht</code>

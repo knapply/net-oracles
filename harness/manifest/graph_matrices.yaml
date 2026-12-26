@@ -215,7 +215,7 @@ gm_bethe_hessian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (the papers define r for graphs without weights; reading the weights into A and D only is NetworkX's)"
+      call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (r as without weights; reading the weights into A and D only is NetworkX's)"
     networkx:
       call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)"
       undefined_when: [multi_edges, edgeless]

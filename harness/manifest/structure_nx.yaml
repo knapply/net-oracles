@@ -239,7 +239,7 @@ st_embedding:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -315,7 +315,7 @@ st_mwm_pairs:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal
         matching is returned, set by the order in which
-        Python iterates the nodes, which NetworkX does not document. On each listed fixture
+        Python iterates the nodes. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -383,7 +383,7 @@ st_kfactor_edges:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -470,7 +470,7 @@ st_coloring:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -585,7 +585,7 @@ st_tsp:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -646,7 +646,7 @@ st_asteroidal:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         asteroidal triple is found first, set by the order in which Python iterates the
-        nodes, which NetworkX does not document. On each listed fixture NetworkX's own
+        nodes. On each listed fixture NetworkX's own
         procedure, run on the same graph with its nodes renamed and its answer mapped back,
         gives another answer (scripts/order_dependence.py names the renaming), so several
         answers fit the procedure and none may stand as the reference. On the fixtures not
@@ -694,8 +694,7 @@ st_hampath:
         repeated_arc_dir]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
-        which the nodes are inserted, set by the order in which Python iterates the nodes,
-        which NetworkX does not document. On each listed fixture NetworkX's own procedure,
+        which the nodes are inserted, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure,
         run on the same graph with its nodes renamed and its answer mapped back, gives
         another answer (scripts/order_dependence.py names the renaming), so several answers
         fit the procedure and none may stand as the reference. On the fixtures not listed no
@@ -750,7 +749,7 @@ st_chordal_order:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         completion the maximum cardinality search makes, set by
-        the order in which Python iterates the nodes, which NetworkX does not document. On
+        the order in which Python iterates the nodes. On
         each listed fixture NetworkX's own procedure, run on the same graph with its nodes
         renamed and its answer mapped back, gives another answer
         (scripts/order_dependence.py names the renaming), so several answers fit the
@@ -784,7 +783,7 @@ st_junction:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         maximum-weight clique tree is returned and the order of its nodes, set by the order
-        in which Python iterates the nodes, which NetworkX does not document. On each listed
+        in which Python iterates the nodes. On each listed
         fixture NetworkX's own procedure, run on the same graph with its nodes renamed and
         its answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.

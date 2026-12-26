@@ -137,7 +137,7 @@ assort_degree:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pearson correlation of the degree pairs (assortativity_definition_oracle.py); no value where the degrees or values do not vary along the arcs, or there is no arc (0 / 0); an undirected self-loop is one pair, its two orientations being the same arc, and adds 2 to the degree: Newman's (2002, 2003) papers do not treat loops, so this is a convention (method.html), the one of assortativity_degree_networkx; assortativity_degree takes the pair twice, once from each end, as every other edge"
+      call: "Pearson correlation of the degree pairs (assortativity_definition_oracle.py); no value where the degrees or values do not vary along the arcs, or there is no arc (0 / 0); an undirected self-loop is one pair, a convention of this catalogue (method.md), and adds 2 to the degree, as in assortativity_degree_networkx; assortativity_degree takes the pair twice, once from each end, as every other edge"
     networkx:
       call: "nx.degree_assortativity_coefficient(G)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
@@ -202,7 +202,7 @@ assort_degree_weighted:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Newman's (2003) assortativity coefficient of a scalar node property, the property being the strength: the Pearson correlation of the strengths at the two ends of an edge, each edge counted once whatever its weight, in both orientations when undirected (assortativity_definition_oracle.py), but an undirected self-loop as one pair, as in assort_degree, whose text gives the reason, while it adds twice its weight to the strength. Not the weighted coefficient of Leung and Chau (2007), which weights each edge by w and pairs the degrees"
+      call: "Newman's (2003) assortativity coefficient of a scalar node property, the property being the strength: the Pearson correlation of the strengths at the two ends of an edge, each edge counted once whatever its weight, in both orientations when undirected (assortativity_definition_oracle.py), but an undirected self-loop as one pair, a convention of this catalogue (method.md), while it adds twice its weight to the strength. Not the weighted coefficient of Leung and Chau (2007), which weights each edge by w and pairs the degrees"
     networkx:
       call: "nx.degree_assortativity_coefficient(G, weight = 'weight')"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}

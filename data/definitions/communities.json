@@ -1833,7 +1833,7 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
+       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
        "source": "conventions.json walktrap / walktrap_cut2",
        "measure": "walktrap"
       }
@@ -1845,7 +1845,7 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "How igraph's walks treat self-loops and parallel edges is not documented. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
+       "behaviour": "How igraph's walks treat self-loops and parallel edges was not found. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
        "source": "conventions.json walktrap / walktrap",
        "measure": "walktrap"
       }
@@ -1857,7 +1857,7 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "How igraph's walks treat self-loops and parallel edges is not documented. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
+       "behaviour": "How igraph's walks treat self-loops and parallel edges was not found. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
        "source": "conventions.json walktrap / walktrap",
        "measure": "walktrap"
       }
@@ -1873,7 +1873,7 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "Exact ties between pairs of groups occur during the merges; the reference breaks them by group names and igraph by an undocumented rule, so the partitions can differ.",
+       "behaviour": "Exact ties between pairs of groups occur during the merges; the reference breaks them by group names and igraph by a rule of its own, so the partitions can differ.",
        "source": "conventions.json walktrap / walktrap",
        "measure": "walktrap"
       }

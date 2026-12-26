@@ -1140,7 +1140,7 @@ Last tested: 3.7, 2026-12-25.
 
 **Observed:** results depend on iteration order
 
-**Expected:** tie rule not specified by the published algorithm
+**Expected:** a tie rule is no part of the algorithm as this catalogue writes it
 
 **Reproduction:**
 
@@ -1455,7 +1455,7 @@ its middle edge three times: 0
 its middle edge of weight 3: 20
 ```
 
-**Notes:** The help page does not say what a parallel edge counts for. The modularity that the result reports is F400.
+**Notes:** The help page (cluster\_spinglass) does not say what a parallel edge counts for. The modularity that the result reports is F400.
 
 ## F039 Triad census counts a doubled arc as a mutual tie {#f039}
 
@@ -2936,7 +2936,7 @@ Burt, over C[i, j] 0.009938 0.009938 0.052205
 over the contacts' own constraint 0.043611 0.043611 0.000005
 ```
 
-**Notes:** Burt (1992) measures how far a node's constraint is concentrated in one contact, so the index runs over c\_ij, what contact j adds to the constraint of i. The tool's value is the same index over c\_j, the contacts' own totals. The help page states no formula. On the first node of Zachary's karate club it gives 0.0285 for 0.0875. Run as a black box.
+**Notes:** Burt (1992) measures how far a node's constraint is concentrated in one contact, so the index runs over c\_ij, what contact j adds to the constraint of i. The tool's value is the same index over c\_j, the contacts' own totals. On the first node of Zachary's karate club it gives 0.0285 for 0.0875. Run as a black box.
 
 References: [burt1992structural](references.html#burt1992structural)
 
@@ -3466,7 +3466,7 @@ off by more than 1e-8: TRUE
 off by more than 1e-6: FALSE
 ```
 
-**Notes:** 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 of 19 undirected networks and within 4.5e-8 relative on the other five: the digits of single precision. The help page promises no precision.
+**Notes:** 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 of 19 undirected networks and within 4.5e-8 relative on the other five: the digits of single precision.
 
 ## F100 Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more {#f100}
 
@@ -4017,7 +4017,7 @@ Last tested: 3.7, 2026-12-24.
 
 **Observed:** On G, node 0 counts squares = 1 (1 and 2 share the node 3, found as a successor of 1 whose own successors are 1 and 2) and potential = 2 - 2 - 0 - 1 = -1 possible squares, so it returns 0; on H, where 3 is a common successor of 0's successors, the square is not counted at all (0). On the corpus the directed fixtures (complete5\_dir, cycle7\_dir, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir, weighted\_dir, real\_weights\_dir and the seven directed real small networks; empty and pair have no pair of neighbours) were NetworkX's values alone.
 
-**Expected:** No value: the formula of Lind et al. (2005) and Zhang et al. (2008) that NetworkX documents is stated for undirected graphs, and no published directed form exists. Under any reading the number of possible squares is at least the number of squares, so a value of 0 with a square present (G) and a square left uncounted (H) are wrong; the undirected reading of H gives 1.
+**Expected:** No value: the formula of Lind et al. (2005) and Zhang et al. (2008) that NetworkX documents is stated for undirected graphs, and this catalogue has no directed form of it. Under any reading the number of possible squares is at least the number of squares, so a value of 0 with a square present (G) and a square left uncounted (H) are wrong; the undirected reading of H gives 1.
 
 **Reproduction:**
 
@@ -4955,7 +4955,7 @@ Last tested: 0.2.1, 2026-12-25.
 
 **Observed:** against the definition of concor (such a correlation taken as 0, nodes with a constant profile set apart): different blocks on multi\_loops\_dir and real\_small\_glottolog\_chibchan at depth 1 and on those two, real\_small\_borders\_europe and real\_small\_go\_slim at depth 2; the same blocks on the 27 and 24 other fixtures where concorR has an answer
 
-**Expected:** the source is silent (see the notes)
+**Expected:** a choice this catalogue makes for itself (see the evidence)
 
 **Reproduction:**
 
@@ -4985,7 +4985,7 @@ left missing: A B B A A
 taken as 0: A A B B A
 ```
 
-**Notes:** Breiger, Boorman and Arabie (1975) do not say what CONCOR does with a correlation of 0/0. concorR's rule, written out in harness/oracles/positions\_definition\_oracle.py (concor\_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor\_missing, concor\_missing\_depth2: 29 and 28 fixtures), so the rule accounts for every difference
+**Notes:** What CONCOR does with a correlation of 0/0 is a choice, and this catalogue makes one for itself. concorR's rule, written out in harness/oracles/positions\_definition\_oracle.py (concor\_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor\_missing, concor\_missing\_depth2: 29 and 28 fixtures), so the rule accounts for every difference
 
 ## F162 pn\_index on a directed graph couples sent and received ties {#f162}
 
@@ -5149,7 +5149,7 @@ Prints (environment `jgrapht`):
 6 nodes without edges: 0.42857142857142855
 ```
 
-**Notes:** The documentation gives 3 x triangles / triplets and does not exclude multigraphs. Whatever counts as a triangle there, nodes without edges are in none. The tool's values are 3 T over the sum of d (d - 1) / 2; T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula gives the tool's value on 13,697 of 14,000 random pseudographs of up to 45 nodes. The same in version 1.5.3. Run as a black box.
+**Notes:** The documentation gives 3 x triangles / triplets; what else it says of multigraphs is not recorded. Whatever counts as a triangle there, nodes without edges are in none. The tool's values are 3 T over the sum of d (d - 1) / 2; T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula gives the tool's value on 13,697 of 14,000 random pseudographs of up to 45 nodes. The same in version 1.5.3. Run as a black box.
 
 ## F173 Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0 {#f173}
 
@@ -5764,7 +5764,7 @@ IndexError: index 1 is out of bounds for axis 0 with size 1
 True
 ```
 
-**Notes:** The documentation names the argument weight and states no limit on it. NetworkX's source was read (BSD): the equations are formed from the rows of the weighted adjacency matrix whose sum is not 0, so a node fed only through arcs of weight 0 is left out of them, but the basal nodes are then listed by in\_degree, which counts those arcs; the two lists differ in length. The check that every node is reached from a basal node also follows arcs of weight 0.
+**Notes:** The function takes an argument weight, of which its documentation says nothing. NetworkX's source was read (BSD): the equations are formed from the rows of the weighted adjacency matrix whose sum is not 0, so a node fed only through arcs of weight 0 is left out of them, but the basal nodes are then listed by in\_degree, which counts those arcs; the two lists differ in length. The check that every node is reached from a basal node also follows arcs of weight 0.
 
 ## F230 Assortativity of an undirected graph depends on how its nodes are numbered {#f230}
 
@@ -7492,7 +7492,7 @@ Prints (environment `main`):
 {0: 0.125, 1: 0.125, 2: 0.125}
 ```
 
-**Notes:** The documentation gives the formula: the weights are "normalized by the maximum weight in the network", and the value follows it, so this is a convention. A note on the same page says "Self loops are ignored", which holds for the triangles and the degrees and not for this maximum. average\_clustering does the same. Onnela et al. (2005) do not speak of loops. On a table of migration between states, whose largest entry is on the diagonal, the values are 35.7 times smaller than without it.
+**Notes:** The documentation gives the formula: the weights are "normalized by the maximum weight in the network", and the value follows it, so this is a convention. A note on the same page says "Self loops are ignored", which holds for the triangles and the degrees and not for this maximum. average\_clustering does the same. On a table of migration between states, whose largest entry is on the diagonal, the values are 35.7 times smaller than without it.
 
 ## F404 Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two {#f404}
 

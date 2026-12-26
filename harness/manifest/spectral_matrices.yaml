@@ -116,7 +116,7 @@ gmx_normalized_laplacian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2 (Chung 1997), and a node of degree 0 has a row of zeros, as in gm_normalized_laplacian; with NetworkX's conventions where the paper is silent or differs: an undirected self-loop once in A and D, and out-degrees for a directed network (Chung's directed Laplacian is another matrix)"
+      call: "D^-1/2 (D - A) D^-1/2 (Chung 1997), and a node of degree 0 has a row of zeros, as in gm_normalized_laplacian; with NetworkX's conventions: an undirected self-loop once in A and D, and out-degrees for a directed network (Chung's directed Laplacian is another matrix)"
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
     graphtool:

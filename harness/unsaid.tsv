@@ -1,0 +1,24 @@
+# Who read that a source does not say something (scripts/unsaid.py says what a line holds). The texts are the documentation
+# that ships with the version named; no line is written from memory, and none exists for a paper.
+where	says	source	read	how
+*	its documentation does not say so.	attribute_assortativity_coefficient, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+manifest cx_cfb_subset.oracles.graphtool.reason	its documentation does not say which node it removes	centrality.current_flow_betweenness, graph-tool 4.6	2026-12-25	the docstring printed from the installed package and read whole
+manifest conn_k_components.oracles.pyigraph.reason	which nodes igraph leaves out is not documented	Graph.cohesive_blocks and CohesiveBlocks, python-igraph 1.0.0	2026-12-25	the docstring printed from the installed package and read whole
+*	does not say how labellings are counted	BlockState.mcmc_sweep, graph-tool 4.6	2026-12-25	the docstring printed from the installed package and read whole
+manifest eigenvector_weighted_networkx.oracles.definition.call	whose documentation names no sign	eigenvector_centrality and eigenvector_centrality_numpy, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F381.evidence	No sign of a vector whose entries sum to 0 is documented	eigenvector_centrality and eigenvector_centrality_numpy, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+*	documents no such draw	Optimiser, merge_nodes_constrained and refine_consider_comms, leidenalg 0.12.0	2026-12-25	the docstring printed from the installed package and read whole
+findings F038.evidence	does not say what a parallel edge counts for	cluster_spinglass, igraph 1.6.0 for R	2026-12-25	the help page printed from the installed package and read whole
+findings F063.evidence	gives no equation	centrality.KatzCentrality, NetworKit 11.3	2026-12-25	the docstring printed from the installed package and read whole
+findings F112.observed	states no sign restriction	Graph.mincut_value, python-igraph 1.0.0	2026-12-25	the docstring printed from the installed package and read whole
+findings F123.evidence	names no limit on the sign	average_shortest_path_length, graph-tool 4.6	2026-12-25	the docstring printed from the installed package and read whole
+findings F139.evidence	does not say that these are the successors	average_degree_connectivity, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F171.evidence	says nothing of loops or of isolated nodes	constraint, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F191.evidence	no documentation promises more	resistance_distance and current_flow_betweenness_centrality, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F220.evidence	does not restrict the function to undirected graphs	greedy_color, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F221.evidence	of which its documentation says nothing	trophic_levels, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F231.evidence	names no matrix	centrality.LaplacianCentrality, NetworKit 11.3	2026-12-25	the docstring printed from the installed package and read whole
+findings F236.evidence	does not speak of negative cycles	floyd_warshall and floyd_warshall_numpy, rustworkx 0.18.1	2026-12-25	the docstring printed from the published wheel and read whole
+findings F241.evidence	states no limit on the sign	distance_wei, bctpy 0.6.1	2026-12-25	the docstring printed from the installed package and read whole
+zero_division unwritten conn_average_node	says nothing of a network without one	average_node_connectivity, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+zero_division unwritten square_clustering	says nothing of 0 / 0	square_clustering, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole

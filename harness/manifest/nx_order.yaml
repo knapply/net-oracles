@@ -505,7 +505,7 @@ nxo_prominent_group_options:
       undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month, weighted_dir]
       undefined_reason: >-
         NetworkX takes the smallest weight of parallel edges, another tool may read the
-        first or the sum: no source fixes which. senate_month: negative weights taken as
+        first or the sum, a choice this entry does not make. senate_month: negative weights taken as
         path lengths. NetworkX's shortest-path routines are Dijkstra-based and need
         non-negative lengths: they raise 'Contradictory paths found: negative weights?' or
         return values that are not shortest-path lengths (senate_month has 836 negative

@@ -73,7 +73,7 @@ Measure id: `efficiency`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>efficiency</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/positions_networkx_oracle.py">positions_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/efficiency.csv">karate</a></td></tr><tr><td><code>efficiency</code></td><td>manynet</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_manynet.R">r_manynet.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/manynet/karate/efficiency.csv">karate</a></td></tr></tbody></table></div>
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - manynet, <code>efficiency</code>: fitted to the tool's output, <code>efficiency_as_manynet</code>
 

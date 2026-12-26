@@ -163,6 +163,12 @@ jobs:
       - name: An entry whose definition meets a zero divisor says what it gives there and why (plants in scripts/tests/test_zero_division.py)
         if: ${{ !cancelled() }}
         run: python scripts/zero_division.py check
+      - name: Who says that a source does not say something has read it (harness/unsaid.tsv; plants in scripts/tests/test_unsaid.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/unsaid.py check
+      - name: Every number of README.md is read from the tree or stands in a dated record (plants in scripts/tests/test_prose_numbers.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/prose_numbers.py check
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py nonnumbers
@@ -175,6 +181,20 @@ jobs:
       - name: Every recorded tool version is the version its lock installs (the listed stale sized packs may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/version_lock.py check
+
+  definitions:
+    # Every definition script runs again on small networks: a definition changed without the values it gives is seen on the push
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: The definitions of the tree give the values of the tree (plants in scripts/tests/test_definitions_hold.py)
+        run: python scripts/definitions_hold.py check
 
   catalogue:
     if: ${{ github.event_name != 'workflow_run' }}

@@ -544,8 +544,8 @@ hierarchy_weighted:
       call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
       differs_when: [zero_weights]
       reason: >-
-        Whether a neighbour joined only by ties of weight 0 is a contact is not fixed by
-        Burt's definition (its p_ij is 0). The definition leaves it out; the oracle takes
+        Whether a neighbour joined only by ties of weight 0 is a contact is a choice (its
+        p_ij is 0). The definition leaves it out; the oracle takes
         NetworkX's neighbours, which keep it (a constraint term of the indirect paths
         alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces
         the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight

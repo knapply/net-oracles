@@ -1,0 +1,287 @@
+# Where every number of README.md comes from (scripts/prose_numbers.py says what a line holds).
+
+[[number]]
+says = "Since reference format {2} (`golden/FORMAT`"
+file = "harness/golden/FORMAT"
+pattern = '^(\d+)$'
+
+[[number]]
+says = "the published packs up to {2026.12.5} are"
+file = "runner/cells.py"
+pattern = 'the packs up to ([\d.]+\d)\)'
+
+[[number]]
+says = "The published packs up to {2026.12.5} are"
+file = "runner/cells.py"
+pattern = 'the packs up to ([\d.]+\d)\)'
+
+[[number]]
+says = "up to 2026.12.5 are format {1})"
+file = "runner/cells.py"
+pattern = '^Reference format (\d) \(a directory without'
+
+[[number]]
+says = "are in reference format {1}, and"
+file = "runner/cells.py"
+pattern = '^Reference format (\d) \(a directory without'
+
+[[number]]
+says = "the area markers of format {1}"
+file = "runner/cells.py"
+pattern = '^Reference format (\d) \(a directory without'
+
+[[number]]
+says = "a spelling format {2} does not take"
+file = "harness/golden/FORMAT"
+pattern = '^(\d+)$'
+
+[[number]]
+says = "`3.0000000000000004`: {17} significant digits"
+file = "runner/cells.py"
+pattern = "Python's repr at (\\d+) digits"
+
+[[number]]
+says = "has no number here ({0} / 0, a variance"
+record = "a formula: nothing divided by nothing"
+
+[[number]]
+says = "has no number here (0 / {0}, a variance"
+record = "a formula: nothing divided by nothing"
+
+[[number]]
+says = "a quiet NaN whose low word is {1954}, in"
+file = "runner/cells.py"
+pattern = '^is (\d+) \(0x7FF80000000007A2'
+
+[[number]]
+says = "(sizes of {25} December 2026)"
+record = "the day on which the files of the table were counted and weighed"
+
+[[number]]
+says = "(sizes of 25 December {2026})"
+record = "the day on which the files of the table were counted and weighed"
+
+[[number]]
+says = "the runner's and packs' requirements | {418} |"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "requirements | 418 | {3.1} GB"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "graph-tool's lock | {156} |"
+file = "harness/tools/locks/graph-tool.conda.lock"
+count = '^http'
+
+[[number]]
+says = "graph-tool's lock | 156 | {0.27} GB"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "native tools, Linux | {224} |"
+file = "harness/tools/locks/system-linux-64.conda.lock"
+count = '^http'
+
+[[number]]
+says = "native tools, Linux | 224 | {0.90} GB"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "(platform checks only) | {224} |"
+file = ["harness/tools/locks/system-osx-arm64.conda.lock", "harness/tools/locks/system-win-64.conda.lock"]
+count = '^http'
+
+[[number]]
+says = "(platform checks only) | 224 | {0.94} GB"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "homophily from its commit | {146} |"
+file = "harness/tools/locks/r-packages.txt"
+count = '^(?!#|snapshot |image |R )\S'
+
+[[number]]
+says = "| R {4.6.2} for Ubuntu"
+file = "harness/tools/locks/r-packages.txt"
+pattern = '^R ([\d.]+) '
+
+[[number]]
+says = "for Ubuntu {24.04} (one"
+file = "harness/tools/locks/r-packages.txt"
+pattern = '^image ubuntu-([\d.]+)$'
+
+[[number]]
+says = "(one `.deb`) | {1} |"
+record = "one file, as the words before it say"
+
+[[number]]
+says = "GLPK and OpenBLAS | | {0.21} GB"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "Java archives of `downloads.txt` | {6} |"
+file = "harness/tools/locks/downloads.txt"
+count = '^\S+\.jar\s'
+
+[[number]]
+says = "`downloads.txt` | 6 | {0.09} GB"
+record = "the sum of the sizes that downloads.txt gives for them, 0.0908 GB"
+
+[[number]]
+says = "to publish a copy is known | {1} |"
+record = "one file, as the words before it say"
+
+[[number]]
+says = "builds these pages | {1} |"
+record = "one image, as the words before it say"
+
+[[number]]
+says = "builds these pages | 1 | {0.29} GB"
+record = "measured once, on 25 December 2026, for this table; the way was not kept"
+
+[[number]]
+says = "each run records its version | {1} |"
+record = "one image, as the words before it say"
+
+[[number]]
+says = "From {2026.12.2} on a third asset"
+file = "scripts/refpack.py"
+pattern = 'runner-TAG\.tar\.zst\s+from ([\d.]+) on'
+
+[[number]]
+says = "scripts/refpack.py build {2026.12.6} --commit"
+file = "examples/candidate-networkx/pin.toml"
+pattern = '^tag = "([\d.]+)"'
+
+[[number]]
+says = "refpack-{2026.12.6}.tar.zst"
+file = "examples/candidate-networkx/pin.toml"
+pattern = '^tag = "([\d.]+)"'
+
+[[number]]
+says = "sized-mid-{2026.12.6}.tar.zst"
+file = "examples/candidate-networkx/pin.toml"
+pattern = '^tag = "([\d.]+)"'
+
+[[number]]
+says = "Pack {2026.12.6}, which the example candidate is pinned to"
+file = "examples/candidate-networkx/pin.toml"
+pattern = '^tag = "([\d.]+)"'
+
+[[number]]
+says = "the runner offers, {8} bytes a value"
+file = "runner/run.py"
+pattern = 'its (\d+)-byte doubles, as held'
+
+[[number]]
+says = "a JSON line of at most {1} GiB"
+file = "runner/run.py"
+pattern = '^MAX_LINE = (\d+) << 30$'
+
+[[number]]
+says = "does not hold exactly, above {2}^53,"
+record = "a power: every integer up to it is a double, and the next one is not"
+
+[[number]]
+says = "Python {3.12} or later; dependencies"
+file = ".github/workflows/runner.yml"
+pattern = 'python-version: "([\d.]+)"'
+
+[[number]]
+says = "held to a value, at most {10}% in a pass)"
+file = "runner/verify.py"
+pattern = '^OWN_SHARE, DECLINED_SHARE = ([\d.]+),'
+times = 100
+
+[[number]]
+says = "when more than {10}% of the rows held to a value"
+file = "runner/verify.py"
+pattern = '^OWN_SHARE, DECLINED_SHARE = ([\d.]+),'
+times = 100
+
+[[number]]
+says = "A factor is not {0} and is"
+record = "a number that is no factor, since every answer times it is the same"
+
+[[number]]
+says = "do not mix ({0} fits both)"
+record = "the value that equals its own multiple, whatever the factor"
+
+[[number]]
+says = "is still no pass, and exits {3},"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
+
+[[number]]
+says = "The exit codes of `verify`: {0} the run passes"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[number]]
+says = "0 the run passes, {1} a row or a check failed"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, (\d), 2, 3$'
+
+[[number]]
+says = "a row or a check failed, {2} the run could not be made"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, (\d), 3$'
+
+[[number]]
+says = "nothing of the candidate), {3} (gate only) no row failed"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
+
+[[number]]
+says = "on a nonzero code stops on {3} as on"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
+
+[[number]]
+says = "stops on 3 as on {1}; nothing"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, (\d), 2, 3$'
+
+[[number]]
+says = "nothing but {0} is a pass"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[number]]
+says = "A golden of at most {1,000} values"
+file = "runner/sized.py"
+pattern = '^FULL_MAX = (\d+)$'
+
+[[number]]
+says = "top values and {256} values at seeded positions"
+file = "runner/sized.py"
+pattern = '^SAMPLE = (\d+)$'
+
+[[number]]
+says = "covers n + m up to {40,000})"
+record = "an example, the number of the code span before it"
+
+[[number]]
+says = "fixture's tier ({600} s on the small corpus"
+file = "runner/verify.py"
+pattern = '^WALL_S = \{"small": (\d+)\.0, "mid": 600\.0,'
+
+[[number]]
+says = "mid tier, {1800} s on the large tier"
+file = "runner/verify.py"
+pattern = '^WALL_S = .*"large": (\d+)\.0\}'
+
+[[number]]
+says = "A pin of up to {4,096} values"
+file = "runner/verify.py"
+pattern = '^PIN_MAX_VALUES = (\d+)$'
+
+[[number]]
+says = "4,096 values and {64} KiB written out"
+file = "runner/verify.py"
+pattern = '^PIN_MAX_BYTES = (\d+) \* 1024$'
+
+[[number]]
+says = "-0.0 as {0}), so any change"
+record = "zero, which is one number with either sign"

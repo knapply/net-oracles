@@ -20,7 +20,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 
 
-*Definition partly written:* The formula describes the network up to the numbering of its nodes, which the paper does not fix.
+*Definition partly written:* The formula describes the network up to the numbering of its nodes, which is no part of the definition here.
 
 <div class="formula-block"><p class="formula-name"><strong>Growth</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G_0=K_2,\qquad G_{t+1}=G_t\ \text{and, for every edge }uv\text{ of }G_t,\text{ a new node joined to }u\text{ and }v\]</div><p class="formula-where">Generation \(t\) has \(3^t\) edges and \(3(3^{t-1}+1)/2\) nodes for \(t\ge1\) (Dorogovtsev, Goltsev and Mendes 2002).</p></div>
 
