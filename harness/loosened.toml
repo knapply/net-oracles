@@ -1779,8 +1779,6 @@ why = "A vector of a repeated eigenvalue stands where the references write NA, b
 items = [
   "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 41c0eb40c99e",
   "runner/not_unique.py: BESIDE: does c132da2268f9 -> bd6108eea3b5",
-  "runner/not_unique.py: PASSED: does 21547e7a4e4a -> 08eff3129726",
-  "runner/verify.py: beside(): does ba01d7808235 -> fa6805bf62fb",
   "runner/verify.py: settle(): does 648da0d77ed4 -> db7ed166df9b",
 ]
 
@@ -1833,7 +1831,6 @@ lets_pass = "more"
 why = "The declaration that a value is not unique is allowed for more entries: the capped, two-mode and centralized eigenvector measures, pairs of eigenvalue and vector, and hubs and authorities together. Each kind names the functions it may stand on, and any other is refused."
 items = [
   "harness/check_manifest.py: UNIQUENESS_KINDS: does a1f98361c2f3 -> 43f7405eefec",
-  "harness/check_manifest.py: uniqueness_problems(): does 5fa626c6e9ab -> 758838e182e4",
 ]
 
 [[loosened]]
@@ -1905,6 +1902,36 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The procedure of Girvan and Newman does not say which of several equally central edges goes first, and every answer but that of one run was called wrong. Now all its runs are followed and the answer of any passes, betweenness and modularity in fractions; partitions no run gives are planted and fail, and where the runs are too many the row is undecided (runner/tests/test_equal_divisions.py)."
+items = [
+  "runner/equal_divisions.py: Equals.__init__(): does a2b8ccc59f1f -> gone",
+  "runner/equal_divisions.py: Equals.summary(): does 956230060b27 -> gone",
+  "runner/equal_divisions.py: check(): does f8ce50efe92d -> 976319efb167",
+  "runner/equal_divisions.py: of_graph(): does e21a03ef295d -> 0ba935eda7f2",
+  "runner/equal_divisions.py: run(): does 89c195805f36 -> gone",
+  "runner/equal_divisions.py: undecided(): does 58b22043e165 -> gone",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A vector of a repeated eigenvalue counts as the NA of the references where the repetition is proved, and the answer of another run of Girvan and Newman's procedure counts as right where that run is found. A vector off the space and a partition that no run gives still fail, and both are planted."
+items = [
+  "runner/not_unique.py: PASSED: does 21547e7a4e4a -> 845a31861adf",
+  "runner/verify.py: beside(): does ba01d7808235 -> b7867d93da11",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The declaration that a value is not unique is allowed for more entries: the eigenvector measures of every scale, pairs of eigenvalue and vector, hubs and authorities together, and the three entries of Girvan and Newman's procedure. Each kind names the functions it may stand on, and any other is refused."
+items = [
+  "harness/check_manifest.py: uniqueness_problems(): does 5fa626c6e9ab -> 24dd5349d1d3",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -1918,6 +1945,18 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
+]
+
+[[loosened]]
+from = "commit"
+why = "Girvan-Newman: the answer of any run is right, whichever of the tied edges goes first; three networks have their reference again and the declared bands are gone."
+commits = ["e15ddcb61"]
+items = [
+  "fuzz/cases/girvan_newman--networkx--6af3111a: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_cut3--networkx--c59aee82: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_membership--networkx--3d50715f: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "girvan_newman: uniqueness: none -> girvan_newman",
+  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
 ]
 
 [[loosened]]
@@ -2304,9 +2343,6 @@ items = [
   "gb_mcb_weight/definition: undefined_when: + multi_edges",
   "gb_mincost/networkx: undefined_when: + fractional_weights",
   "ged_labels/networkx: differs_when: + loops",
-  "girvan_newman/definition: differs_on: + path10, twomode_weighted",
-  "girvan_newman/networkx: differs_on: + path10, real_small_activsg200, twomode_weighted",
-  "girvan_newman_membership/definition: undefined_on: + kite, path10, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_on: + kite, path10, real_small_activsg200, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_when: + edgeless",
   "gm_bethe_hessian/networkx: undefined_when: + edgeless",
