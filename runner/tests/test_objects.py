@@ -474,6 +474,41 @@ class Planted(unittest.TestCase):
         with self.assertRaises(objects.ObjectError):
             run("maximum_flow", self.karate, [value, 1.0])                  # the value and a claim
 
+    def test_a_partition_no_run_leads_to_is_no_louvain_answer(self):
+        """The first half of the nodes against the rest passes the check of the merges on three networks, and moving
+        one node improves it: valid and no more. Half of the honest results have such a node too (the method moves
+        single nodes on its first level alone), and the run that led to them is found."""
+        from runner import optima, standing
+        import networkx as nx
+        spec, moved, agreed, runs = {"check": "louvain_partition"}, 0, 0, 0
+        for g in (graph_of(self.common.load_fixture(x)) for x in ("karate", "florentine", "les_miserables")):
+            half = [tuple(float(v) for v in p) for p in (range(g.n // 2), range(g.n // 2, g.n))]
+            checks, why = objects.judged(spec, g, {}, refs.mode_values(half, "values"))
+            self.assertEqual(checks, [1.0, 1.0])
+            self.assertIn("no run of the method that ends there was found", why)
+            self.assertIn("a stable iteration", standing._two(g, {}, [(1.0, *p) for p in half]))
+            G, q = nx.Graph(), optima.Pairs(g.n, objects._simple_arcs(g))
+            G.add_nodes_from(range(g.n))
+            G.add_edges_from(sorted((a, c) for a, c in objects._simple_arcs(g) if a < c))
+            for s in range(10):
+                parts = [tuple(float(v) for v in sorted(c)) for c in nx.community.louvain_communities(G, seed=s)]
+                checks, why = objects.judged(spec, g, {}, refs.mode_values(parts, "values"))
+                self.assertEqual(checks, [1.0, 1.0])
+                runs, agreed = runs + 1, agreed + (why == "")
+                moved += q.move_gain(objects._labels_of(objects._parts(g, parts))) > 0
+        self.assertGreater(moved, 5)            # the rule "no node's move gains" would refuse these honest results
+        self.assertGreaterEqual(agreed, runs - 3)
+
+    def test_a_greedy_run_is_followed(self):
+        from runner import optima
+        q = optima.Pairs(6, [(a, c) for x, y in ((0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (4, 5), (3, 5)) for a, c in ((x, y), (y, x))])
+        self.assertTrue(q.greedy_run([0, 0, 0, 1, 1, 1]))
+        self.assertFalse(q.greedy_run([0, 0, 1, 1, 2, 2]))
+        self.assertEqual(q.move_gain([0, 0, 0, 1, 1, 1]), 0)
+        self.assertGreater(q.move_gain([0, 0, 0, 0, 1, 1]), 0)
+        self.assertTrue(q.louvain_run([0, 0, 0, 1, 1, 1], 0))
+        self.assertFalse(q.louvain_run([0, 1, 0, 1, 0, 1], 0))
+
     def test_louvain_partition(self):
         good = self.case("nx_louvain_seeded_valid")
         self.assertEqual(run("louvain_partition", self.karate, good), [1.0, 1.0])

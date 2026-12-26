@@ -199,6 +199,32 @@ def _beats_idle(adj, pairs, lab):
     return f"its quality is not above that of {best[1]}, and that this is the largest was not established"
 
 
+def _settled(pairs, lab, fn):
+    """"" where the partition is one the method can stop at, as far as the runner can show it. The check before
+    this holds what every run has, that no two groups gain by joining. More is promised only here:
+
+    Louvain  moves single nodes on its first level alone, "and the process continues" with the groups as nodes
+             (python-igraph's page of community_multilevel), so an honest result often has a node whose move gains
+             (NetworkX 3.7 and python-igraph: about half of 920 runs on the small corpus). A run that ends in the
+             partition is looked for (optima.Pairs.louvain_run).
+    Leiden   guarantees node optimality "after a stable iteration" only (leidenalg's page of Optimiser), and
+             NetworkX's stops after one.
+    greedy   joins the pair that gains most (optima.Pairs.greedy_run).
+
+    A partition in which no single node's move gains needs no such run. Where none was found the partition is
+    valid and no more: that no run leads there is not shown."""
+    room = objects.LOUVAIN_STOPS * pairs.scale()
+    gain = pairs.move_gain(lab)
+    if gain <= room or pairs.best_by_proof(lab):
+        return ""
+    if "louvain" in fn and pairs.louvain_run(lab, room) or "greedy" in fn and pairs.greedy_run(lab):
+        return ""
+    more = {"louvain": "no run of the method that ends there was found", "leiden": "a stable iteration of the method leaves none",
+            "greedy": "no run of the method that ends there was found"}
+    return ("a node alone that changes its group raises the quality, and "
+            + next((w for k, w in more.items() if k in fn), "the method leaves none"))
+
+
 @rule("groups_connected")
 def _leiden(g, params, lines):
     lab, adj, why = [x for ln in lines for x in objects.group(ln)], g.simple_adj(), ""
@@ -218,14 +244,15 @@ def _louvain(g, params, lines):
     if not arcs:
         return ""
     lab = objects._labels_of(objects._parts(g, [objects.group(ln) for ln in lines]))
-    return _beats_idle(g.simple_adj(), optima.Pairs(g.n, arcs), lab)
+    pairs = optima.Pairs(g.n, arcs)
+    return _beats_idle(g.simple_adj(), pairs, lab) or _settled(pairs, lab, params.get("fn", "louvain"))
 
 
 @rule("two_connected_partitions")
 def _two(g, params, lines):
     # the Potts quality at resolution 1 is at its largest, 0, for every answer that passes
     rows = [objects.group(ln) for ln in lines]
-    return _louvain(g, params, [r[1:] for r in rows if r[0] == 1.0])
+    return _louvain(g, dict(params, fn="leiden"), [r[1:] for r in rows if r[0] == 1.0])
 
 
 def _merged(g, params, lines, arcs):
@@ -234,8 +261,8 @@ def _merged(g, params, lines, arcs):
         return ""
     for k in range(len(rows[0]) if rows else 0):
         potts = params.get("resolution", 1) if len(rows[0]) == 2 and k == 0 else None
-        why = _beats_idle(g.simple_adj(), optima.Pairs(g.n, arcs, res=params.get("resolution", 1), potts=potts),
-                          [r[k] for r in rows])
+        pairs, lab = optima.Pairs(g.n, arcs, res=params.get("resolution", 1), potts=potts), [r[k] for r in rows]
+        why = _beats_idle(g.simple_adj(), pairs, lab) or _settled(pairs, lab, params.get("fn", ""))
         if why:
             return why
     return ""
