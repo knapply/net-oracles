@@ -2881,7 +2881,7 @@ def _three_best_matchings(g, params, lines):
                 have *= sign
                 due = heaviest_edges(g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once,
                                      round(size)) if good else have
-            good = good and have >= due - 1e-9 * max(1.0, abs(due))
+            good = good and have >= due - 1e-9 * abs(due)
         out.append(b(good))
     if at != len(flat):
         raise ObjectError("more numbers than three matchings announce")

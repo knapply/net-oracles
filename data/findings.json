@@ -4558,5 +4558,87 @@
    "version": "3.7",
    "date": "2026-12-26"
   }
+ },
+ {
+  "id": "F457",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "leading_eigen",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "community_leading_eigenvector divides nothing when the weights are small: the threshold on the eigenvalue does not scale with them",
+  "affected_if": "you use community_leading_eigenvector (cluster_leading_eigen in R) with weights so small that a leading eigenvalue of the modularity matrix lies below 1e-8; multiply the weights by a constant first, which changes nothing in the measure",
+  "reproduction": "import igraph as ig\n\nE = [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)]    # two triangles joined by one edge\ng = ig.Graph(E)\nfor w in (1, 1e-6, 1e-8, 5.8e-9, 5.7e-9, 1e-9, 1e-20):\n    ws = [w] * 7\n    lead = g.community_leading_eigenvector(weights=ws).membership\n    print(f\"every weight {w:g}: leading eigenvector {lead}, modularity {g.modularity(lead, weights=ws):.4f}\")\nws = [1e-9] * 7\nprint(\"the same at 1e-9 by louvain, fast greedy, walktrap:\", g.community_multilevel(weights=ws).membership,\n      g.community_fastgreedy(weights=ws).as_clustering().membership, g.community_walktrap(weights=ws).as_clustering().membership)",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "every weight 1: leading eigenvector [0, 0, 0, 1, 1, 1], modularity 0.3571\nevery weight 1e-06: leading eigenvector [0, 0, 0, 1, 1, 1], modularity 0.3571\nevery weight 1e-08: leading eigenvector [0, 0, 0, 1, 1, 1], modularity 0.3571\nevery weight 5.8e-09: leading eigenvector [0, 0, 0, 1, 1, 1], modularity 0.3571\nevery weight 5.7e-09: leading eigenvector [0, 0, 0, 0, 0, 0], modularity 0.0000\nevery weight 1e-09: leading eigenvector [0, 0, 0, 0, 0, 0], modularity 0.0000\nevery weight 1e-20: leading eigenvector [0, 0, 0, 0, 0, 0], modularity 0.0000\nthe same at 1e-9 by louvain, fast greedy, walktrap: [0, 0, 0, 1, 1, 1] [0, 0, 0, 1, 1, 1] [0, 0, 0, 1, 1, 1]",
+  "observed": "Two triangles joined by one edge, every edge of the same weight w: two communities, modularity 0.3571, for w of 5.8e-9 and more; one community, modularity 0, for w of 5.7e-9 and less, without a warning.",
+  "expected": "The same two communities at every w. Newman's method (Phys. Rev. E 74, 036104, 2006) divides a community while the leading eigenvalue of its modularity matrix is positive and the division raises the modularity. Multiplying every weight by a constant multiplies the eigenvalue by it and leaves the modularity of every division as it is.",
+  "evidence": "The leading eigenvalue of this network is sqrt(3) w, and w = 5.7735e-9, where the answer changes, makes it 1e-8: the threshold is an absolute one. In a fuzzed network the threshold leaves a division undone that is worth 2.5e-6 of modularity. igraph's other methods give the two communities on this network at every weight down to 1e-20: Louvain, fast greedy, Walktrap, Leiden, Infomap, edge betweenness and label propagation. The documentation of the R package asks of the weights only that they be \"a positive numeric vector\", with \"a larger edge weight means a stronger connection for this function\". cluster_leading_eigen of the R package 1.6.0 does the same. F110 is another defect of the function (a community of two nodes is never divided). Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F458",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "betweenness",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "Infinite lengths are read three ways: no path for distances(), a path like any other for betweenness, and closeness falls to 0",
+  "reproduction": "import igraph as ig\n\nINF = float(\"inf\")\ng = ig.Graph([(0, 1), (1, 2)], directed=True)      # a -> b -> c\nfor w in ([1, 1], [INF, INF], [1, INF]):\n    print(\"lengths\", w)\n    print(\"  distances from a:\", g.distances(0, weights=w)[0])\n    print(\"  betweenness:\", g.betweenness(weights=w), \" edge betweenness:\", g.edge_betweenness(weights=w))\n    print(\"  closeness, out:\", g.closeness(mode=\"out\", weights=w), \" diameter:\", g.diameter(weights=w))\nh = ig.Graph([(0, 1)], n=3, directed=True)\nprint(\"without the second tie: betweenness\", h.betweenness(), \" closeness, out:\", h.closeness(mode=\"out\"), \" diameter:\", h.diameter())",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "lengths [1, 1]\n  distances from a: [0.0, 1.0, 2.0]\n  betweenness: [0.0, 1.0, 0.0]  edge betweenness: [2.0, 2.0]\n  closeness, out: [0.6666666666666666, 1.0, nan]  diameter: 2\nlengths [inf, inf]\n  distances from a: [0.0, inf, inf]\n  betweenness: [0.0, 1.0, 0.0]  edge betweenness: [2.0, 2.0]\n  closeness, out: [0.0, 0.0, nan]  diameter: inf\nlengths [1, inf]\n  distances from a: [0.0, 1.0, inf]\n  betweenness: [0.0, 1.0, 0.0]  edge betweenness: [2.0, 2.0]\n  closeness, out: [0.0, 0.0, nan]  diameter: inf\nwithout the second tie: betweenness [0.0, 0.0, 0.0]  closeness, out: [1.0, nan, nan]  diameter: 1",
+  "observed": "On the path a -> b -> c where the tie b -> c has length infinity: distances() gives infinity from a to c, as for a node out of reach; betweenness() gives b the value 1 and edge_betweenness() 2 to both ties, as if the path from a to c counted; closeness() of a is 0, though b is at distance 1, and diameter() is infinity.",
+  "expected": "A length of infinity read as no tie, as distances() reads it: betweenness 0 at every node, closeness 1 for a and diameter 1, what igraph gives when the tie is left out. A tie of strength 0, whose length 1 / 0 is infinite, comes to this.",
+  "evidence": "The documentation of the R package calls the argument an \"optional positive weight vector for calculating weighted betweenness\" that is \"interpreted as distances\"; igraph neither refuses it nor warns. That makes it a limitation: leave such ties out. The R package 1.6.0 gives the same numbers. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F459",
+  "tool": "leidenalg",
+  "version": "0.12.0",
+  "measure": "leiden",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains",
+  "affected_if": "you run leidenalg on a graph in which a node has two or more self-loops; replace parallel self-loops by one with their summed weight",
+  "reproduction": "import igraph as ig\nimport leidenalg as la\n\n\ndef two(k, **kw):                       # two nodes with k self-loops each and one edge between them\n    return ig.Graph([(0, 0)] * k + [(1, 1)] * k + [(0, 1)], **kw)\n\n\ntenth = {\"resolution_parameter\": 0.1}\nkinds = {\"CPM at 0.1\": (la.CPMVertexPartition, tenth), \"RBER at 0.1\": (la.RBERVertexPartition, tenth),\n         \"RBConfiguration at 0.1\": (la.RBConfigurationVertexPartition, tenth), \"Modularity\": (la.ModularityVertexPartition, {})}\nprint(\"joining the two nodes: the gain that diff_move announces, and what quality() gains\")\nfor name, (kind, more) in kinds.items():\n    for k in range(4):\n        apart, one = kind(two(k), initial_membership=[0, 1], **more), kind(two(k), initial_membership=[0, 0], **more)\n        print(f\"  {name}, {k} loops: {apart.diff_move(0, 1):+.4f} {one.quality() - apart.quality():+.4f}\")\nprint(\"find_partition, CPM at 0.1, seeds 1 to 100, until nothing changes:\")\nkind, more = kinds[\"CPM at 0.1\"]\nfor k in (1, 2):\n    found = [la.find_partition(two(k), kind, n_iterations=-1, seed=s, **more) for s in range(1, 101)]\n    print(f\"  {k} loops: {sorted({(tuple(p.membership), round(p.quality(), 6)) for p in found})},\",\n          f\"one group has {kind(two(k), initial_membership=[0, 0], **more).quality():.6f}\")\none = ig.Graph([(0, 0), (1, 1), (0, 1)])\np = la.find_partition(one, kind, weights=[2, 2, 1], n_iterations=-1, seed=1, **more)\nprint(f\"  one loop of weight 2 in place of two: {p.membership} {p.quality():.6f}\")",
+  "reproduction_env": "leidenalg",
+  "reproduction_output": "joining the two nodes: the gain that diff_move announces, and what quality() gains\n  CPM at 0.1, 0 loops: +1.8000 +1.8000\n  CPM at 0.1, 1 loops: +1.8000 +1.8000\n  CPM at 0.1, 2 loops: -0.2000 +1.8000\n  CPM at 0.1, 3 loops: -2.2000 +1.8000\n  RBER at 0.1, 0 loops: +1.8000 +1.8000\n  RBER at 0.1, 1 loops: +1.4000 +1.4000\n  RBER at 0.1, 2 loops: -1.0000 +1.0000\n  RBER at 0.1, 3 loops: -3.4000 +0.6000\n  RBConfiguration at 0.1, 0 loops: +1.9000 +1.9000\n  RBConfiguration at 0.1, 1 loops: +1.7000 +1.7000\n  RBConfiguration at 0.1, 2 loops: -0.5000 +1.5000\n  RBConfiguration at 0.1, 3 loops: -2.7000 +1.3000\n  Modularity, 0 loops: +0.5000 +0.5000\n  Modularity, 1 loops: -0.1667 -0.1667\n  Modularity, 2 loops: -0.5000 -0.3000\n  Modularity, 3 loops: -0.6429 -0.3571\nfind_partition, CPM at 0.1, seeds 1 to 100, until nothing changes:\n  1 loops: [((0, 0), 5.4)], one group has 5.400000\n  2 loops: [((0, 1), 7.6)], one group has 9.400000\n  one loop of weight 2 in place of two: [0, 0] 9.400000",
+  "observed": "Two nodes with two self-loops each and one edge between them, CPM at resolution 0.1: diff_move(0, 1) announces -0.2 for joining them, and quality() rises by 1.8. find_partition, run until nothing changes, leaves the two apart at quality 7.6 with every seed from 1 to 100, where one group has 9.4.",
+  "expected": "+1.8 announced, and one group. The documentation of diff_move: \"The difference returned by diff_move should be equivalent to first determining the quality of the partition, then calling move_node, and then determining again the quality of the partition and looking at the difference.\"",
+  "evidence": "For CPM the announced gain is 2 (k - 1) too small for a node with k > 1 self-loops, whatever else it is tied to, and right for k = 0 and 1: so on each of 2,817 moves in 400 random graphs of 2 to 7 nodes. On this network RBER and RBConfiguration are off by the same amount, ModularityVertexPartition by that over 2 m (with the right sign), and Surprise and Significance differ from quality() there too. One self-loop of the summed weight gives the right gain and the right partition. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "0.12.0",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F460",
+  "tool": "sknetwork",
+  "version": "0.33.5",
+  "measure": "graph_eigenvectors",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "Spectral without regularization can miss copies of the leading eigenvalue on a disconnected network",
+  "reproduction": "import networkx as nx\nimport numpy as np\nfrom scipy import sparse\nfrom sknetwork.embedding import Spectral\n\n\ndef second_and_third(a):\n    s = Spectral(n_components=2, regularization=0, normalized=False).fit(a)\n    return [f\"{abs(1 - x):.6f}\" for x in s.eigenvalues_]\n\n\ndef due(a):\n    d = np.asarray(a.sum(axis=1)).ravel()\n    w = np.linalg.eigvalsh(np.eye(len(d)) - a.toarray() / np.sqrt(np.outer(d, d)))\n    return [f\"{abs(x):.6f}\" for x in w[1:3]]\n\n\nfor name, parts in ((\"three paths of 5 nodes\", [nx.path_graph(5)] * 3), (\"three paths of 30 nodes\", [nx.path_graph(30)] * 3)):\n    a = sparse.csr_matrix(nx.to_numpy_array(nx.disjoint_union_all(parts)))\n    calls = {tuple(second_and_third(a)) for _ in range(200)}\n    print(f\"{name}: due {due(a)}, in 200 calls {sorted(calls)}\")",
+  "reproduction_env": "sknetwork",
+  "reproduction_output": "three paths of 5 nodes: due ['0.000000', '0.000000'], in 200 calls [('0.000000', '0.000000')]\nthree paths of 30 nodes: due ['0.000000', '0.000000'], in 200 calls [('0.000000', '0.000000'), ('0.000000', '0.005862')]",
+  "observed": "On three paths of 30 nodes the second and third eigenvalue of the normalized Laplacian (1 less the eigenvalues that Spectral gives for the random walk) come out as 0 and 0 in some calls and 0 and 0.005862 in others. On a random network of 63 nodes in three parts they are 0.12584 and 0.13481 in every call. Of 4,745 random networks of 20 to 60 nodes in three parts 2,263 lost one copy or two; of 2,114 networks below 20 nodes none did.",
+  "expected": "0 and 0: the eigenvalue 1 of the random walk has a vector for each part of the network, so three parts have it three times. The documentation: \"Eigenvectors are considered in increasing order (for the Laplacian matrix L) or decreasing order (for the transition matrix of the random walk P) of eigenvalues, skipping the first.\" Regularization 0 is a value it allows (\"Regularization factor α so that the adjacency matrix is A + α 11^T / n. If negative, regularization is applied only if the graph is disconnected\"): the matrix is then that of the network as given, in parts or not. The documentation does not say that a disconnected network needs regularization.",
+  "evidence": "The solver is SciPy's eigsh, as the traceback of a call that fails to converge shows: ARPACK, an iteration from one random start vector, sees a second vector of the same eigenvalue by rounding alone. F237 is the same in NetworKit. The eigenpairs that are returned are right; the missing ones go without a warning.",
+  "references": [],
+  "last_tested": {
+   "version": "0.33.5",
+   "date": "2026-12-26"
+  }
  }
 ]

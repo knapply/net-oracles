@@ -433,8 +433,14 @@ def _path_sums_bound(n, edges, directed, params, offset, totals=None):
 
     Borgatti's distance fragmentation without node v (kpp_single) is 1 - the mean over the others of their
     normalized harmonic centrality x in the network without v: it moves by the mean of their bounds, 2 u of
-    the mean x (the mean of the x) and u (1 + the mean x) (the 1 - ). totals: a list that takes each x."""
+    the mean x (the mean of the x) and u (1 + the mean x) (the 1 - ). totals: a list that takes each x.
+    The compactness (the mean of 1 / d over all ordered pairs, 0 without a path) is the mean of the x of the whole
+    network and moves by the mean of their bounds and the rounding of its n terms."""
     import heapq
+    if params["fn"] == "compactness":
+        x = []
+        b = _path_sums_bound(n, edges, directed, {**params, "fn": "harmonic", "normalized": True}, offset, x) if n > 1 else None
+        return b and [(sum(b) + (n + 3) * U * sum(x)) / n]
     if params["fn"] == "kpp_single":
         if n * n * len(edges) > PATH_SUMS_STEPS:
             return None
@@ -1892,10 +1898,11 @@ def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, p
 
 
 def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False, between=None,
-               rel: float = 0.0) -> dict:
+               rel: float = 0.0, leaves=None) -> dict:
     """How far apart the values a and b are, for the bounds of a known key (fuzz/triage.py, `within`):
 
-    excess     the largest |a_i - b_i| - rel * max(|a_i|, |b_i|) over the elements finite on both sides
+    excess     the largest |a_i - b_i| - rel * max(|a_i|, |b_i|) over the elements finite on both sides; with `leaves`
+               (the pair's conditioned bound of each element), less that bound where it is the larger
     columns    the same by column of the rows, empty where the rows are of more than one length
     peak       the largest finite magnitude of each side, a then b
     nonfinite  per side, whether it has a NaN, NA or infinity where the other side has not the same
@@ -1912,6 +1919,9 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
         return dict(out, shape=True)
     if mode != "values" or partial_a or partial_b:
         between = None
+    if leaves is not None and (mode != "values" or partial_a or partial_b or len(leaves) != len(ta)
+                               or any(len(x) != 1 for x in ta)):
+        leaves = None
     odd_a = odd_b = False
     if len({len(x) for x in ta}) == 1:
         out["columns"] = [0.0] * len(ta[0])
@@ -1923,7 +1933,8 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
                     and between[0][i] != between[0][j] and near_zero(p, between[1]) and near_zero(q, between[1]):
                 continue
             if math.isfinite(p) and math.isfinite(q):
-                gap = abs(p - q) - rel * max(abs(p), abs(q))
+                free = rel * max(abs(p), abs(q))
+                gap = abs(p - q) - (free if leaves is None else max(free, leaves[i]))
                 out["excess"] = max(out["excess"], gap)
                 if out["columns"]:
                     out["columns"][j] = max(out["columns"][j], gap)

@@ -454,6 +454,30 @@ def _exponential(a):
     return (vec * np.exp(x)) @ vec.T
 
 
+def second_order(g):
+    """Kermarrec and others (2009): the standard deviation of the return time T_i of the walk that goes to a neighbour j with
+    probability 1 / max(d_i, d_j). Its law at rest is uniform, so E T_i = n and E T_i^2 = n (2 n D_ii + 1) with D the deviation
+    matrix (I - P + J / n)^-1 - J / n (Kemeny and Snell, Finite Markov Chains)."""
+    import numpy as np
+    near, n = near_of(g), g.n
+    if not 1 < n <= 1000:
+        return None
+    step = np.zeros((n, n))
+    for i, x in enumerate(near):
+        for j in x:
+            step[i, j] = 1 / max(len(x), len(near[j]))
+    seen, stack = {0}, [0]
+    while stack:
+        new = near[stack.pop()] - seen
+        seen |= new
+        stack += new
+    if len(seen) < n:
+        return None
+    step[range(n), range(n)] = 1 - step.sum(axis=1)
+    d = np.linalg.inv(np.eye(n) - step + 1 / n).diagonal() - 1 / n
+    return [math.sqrt(max(0.0, float(n * (2 * n * x + 1) - n * n))) for x in d]
+
+
 def communicability(g):
     """Estrada and Hatano (2008): the exponential of the 0/1 matrix of the ties, a loop once, through its eigenvectors; only where
     no number is a rounding error of the largest."""
@@ -557,7 +581,7 @@ def laplacian_pairs(weighted, kind="laplacian", count=3, last=False, drops=False
         import numpy as np
         n = g.n
         k = min(count, n)
-        if n > 300 or not n:
+        if n > 1000 or not n:
             return None
         lap = np.zeros((n, n))
         for a, b, w in g.edges:
@@ -571,7 +595,7 @@ def laplacian_pairs(weighted, kind="laplacian", count=3, last=False, drops=False
                 lap[a, b] -= w
                 lap[b, a] -= w
         due = np.linalg.eigvalsh(lap)[::-1 if last else 1]
-        size = max(1.0, abs(lap).sum(axis=1).max())
+        size = (abs(lap).sum(axis=1).max() or 1.0)
         room = max(1e-9, rel, abs_) * size
         if len(v) != 2 * k + k * n:
             return f"{2 * k + k * n} numbers are due, not {len(v)}"
@@ -637,9 +661,9 @@ def leading_vector(weighted, loops, into, simple=False):
             return None
         values = np.linalg.eigvals(a)
         top = max(values.real)
-        if top <= 1e-9:
+        if top <= 1e-9 * abs(a).max():
             return None
-        if sum(abs(values - top) < 1e-5 * max(1.0, abs(values).max())) != 1:
+        if sum(abs(values - top) < 1e-5 * (abs(values).max() or 1.0)) != 1:
             return None
         below = (a < 0).any()
         size = x.max() if into else np.linalg.norm(x)
@@ -1588,7 +1612,7 @@ def recency(g):
     dyads, and its square."""
     events = sorted((((131 * e + 71 * j + 17) * 2654435761) % 2 ** 32, e, j, *((b, a) if (5 * e + 3 * j) % 4 == 3 else (a, b)))
                     for e, (a, b, _w) in enumerate(g.edges) if a != b for j in range(1 + (7 * e + 3) % 3))
-    if len(events) ** 2 > WORK:
+    if len(events) // 2 * len({x[3:] for x in events}) > 4 * WORK:
         raise TooLarge
     out, last, waiting = [], {}, []
     for k, (*_order, s, r) in enumerate(events):
@@ -1596,8 +1620,9 @@ def recency(g):
         if k % 2 == 0:
             last.update(waiting)
             waiting = []
-        now = {d: 1 / (1 + t - u) for d, u in last.items()}
-        out += [now.get((s, r), 0.0), math.fsum(now.values()), math.fsum(x * x for x in now.values())]
+            now = {d: 1 / (1 + t - u) for d, u in last.items()}
+            sums = [math.fsum(now.values()), math.fsum(x * x for x in now.values())]
+        out += [now.get((s, r), 0.0), *sums]
         waiting.append(((s, r), t))
     return out
 
@@ -2233,13 +2258,14 @@ AGAIN = {
     "modularity_weighted": only(lambda g: not sum(written(w) for *_e, w in g.edges), lambda g: [NAN]),
     "cx_cfc": only(lambda g: g.n == 1, lambda g: [NAN]),
     "cx_cfc_weighted": only(lambda g: g.n == 1, lambda g: [NAN]),
-    "cx_cfb_approx": only(lambda g: g.n == 2, lambda g: [NAN] * 2),
+    "cx_cfb_approx": only(lambda g: g.n in (1, 2), lambda g: [NAN] * g.n),
     "dm_schultz": only(no_nodes, lambda g: [NAN]),
     "dm_schultz_weighted": only(no_nodes, lambda g: [NAN]),
     "dm_gutman": only(no_nodes, lambda g: [NAN]),
     "dm_gutman_weighted": only(no_nodes, lambda g: [NAN]),
     "dm_hyper_wiener": only(no_nodes, lambda g: [NAN]),
     "dm_global_efficiency_weighted": only(lambda g: g.n < 2, lambda g: [NAN]),
+    "cx_second_order": held(second_order, 1e-9, 1e-6),
     "cx_communicability": held(communicability, 1e-9, 1e-9),
     "rem_recency_dyad_ties": held(recency),
     "assort_degree": held(degrees_at_the_ends()),

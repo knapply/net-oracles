@@ -164,7 +164,7 @@ class LoopsReadInTheToolsWay(unittest.TestCase):
 class OtherPairs(unittest.TestCase):
     def test_the_other_pairs_of_the_side_at_fault_the_definition_first(self):
         oc = {("definition", "x"): ("differs", ""), ("a", "x"): ("differs", ""), ("a", "b"): ("differs", ""), ("x", "y"): ("agree", "")}
-        for mark in (triage.SECOND, triage.ALONE):
+        for mark in (triage.SECOND, triage.ALONE, triage.ASTRAY):
             self.assertEqual(triage.beside_others(f"x {mark}why", oc), [("definition", "x"), ("a", "x")])
         self.assertEqual(triage.beside_others("index 0: x 1.0, y 2.0", oc), [])
         self.assertEqual(triage.beside_others(f"definition {triage.SECOND}why", oc), [])

@@ -420,7 +420,9 @@ network_autocorrelation_geary_exact:
 # weight matrix; Ord 1975, Doreian 1980): y = num7, X = (1, num3) with
 # num3 = (3 v) % 5, W the row-normalized simple adjacency (each row divided
 # by its sum; a row without ties stays 0), or with `weighted: true` the
-# row-normalized matrix of summed edge weights. Lag: y = rho W y + X beta +
+# row-normalized matrix of summed edge weights; a row whose weights sum to 0 (2 and -2) has no shares, and both scripts hand
+# it over as it is, so there, as on senate_month, the model is that of the matrix written here and follows the unit of the
+# weights. Lag: y = rho W y + X beta +
 # e; error: y = X beta + u, u = rho W u + e. Lines: the coefficients, then
 # (rho, sigma, log-likelihood). rel 5e-4: sna maximizes the full likelihood
 # with optim's BFGS, stopping on a relative change of 1e-10 in the

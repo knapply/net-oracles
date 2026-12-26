@@ -174,6 +174,16 @@ class Teeth(unittest.TestCase):
         self.assertAlmostEqual(got["millionth"][1][0], 0.5000005, 12)
         self.assertEqual(kt.small_plants([0, 0, 1], "partition") + kt.small_plants([math.nan], "values"), [])
 
+    def test_a_tool_that_the_key_leaves_out_is_named(self):
+        """The planted case: `y` could be met and is not in `against`. It is no gap where it has no value on every network of
+        which the key speaks, and it is one again where the key speaks of another."""
+        spec = lambda **y: {"oracles": {"definition": {}, "x": {}, "y": y}}  # noqa: E731
+        key = {"entry": ENTRY, "tool": "x", "against": ["definition"]}
+        self.assertEqual(kt.left_out(key, spec()), ["y"])
+        self.assertEqual(kt.left_out(key, spec(undefined_when=["disconnected"])), ["y"])
+        self.assertEqual(kt.left_out(dict(key, when=["disconnected"]), spec(undefined_when=["disconnected"])), [])
+        self.assertEqual(kt.left_out(dict(key, when=["disconnected", "loops"]), spec(undefined_when=["disconnected"])), ["y"])
+
     def test_a_small_error_of_the_other_side_is_flagged_and_one_beneath_the_bound_is_counted_apart(self):
         """The planted case: a key whose size covers 1% excuses it on either side; a cause that holds the other side does
         not. An error of the tool below the bound that is computed for it is no gap of the key, and no agreement either."""

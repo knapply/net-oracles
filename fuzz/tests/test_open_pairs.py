@@ -93,7 +93,8 @@ class Night(unittest.TestCase):
         line = dict(entry="bb_disparity_kept", side="backbone", against="*", kind="words", min_n="0", reason="-")
         other = dict(line, side="definition")
         for lines, red in (([line, other], False), ([dict(line, min_n="5"), other], True), ([dict(line, kind="unjudged"), other], True),
-                           ([dict(line, against="definition", min_n="4"), other], False), ([other], True)):
+                           ([dict(line, against="definition", min_n="4"), other], False), ([other], True),
+                           ([dict(line, min_n="0-4"), other], False), ([dict(line, min_n="0-3"), other], True)):
             res = self.night("bb_disparity_kept", g, {"backbone": GARBAGE(right)}, lines, manifest={"bb_disparity_kept": spec})
             self.assertEqual(triage.failing(res, {"open"}), red, lines)
 
@@ -154,6 +155,34 @@ class WorkedOutAgain(unittest.TestCase):
         got = self.outcome(st, {"igraph": {}, "networkit": {"differs_when": ["undirected"]}, "sna": own},
                            {("igraph", "networkit"): "documented"})
         self.assertEqual(got, {("igraph", "networkit"): "documented"})
+
+    def test_a_tool_astray_of_the_definition_is_wrong_beside_the_others_too(self):
+        """An entry with no second working out: the definition stands, and a tool that differs from it undeclared does not
+        become an open question beside a third side. One that agrees with it, or declares its difference, is left as it was."""
+        own, entry = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}, "an entry without one"
+        pair, st = {("igraph", "sna"): "documented"}, {"definition": [0.0, 1.0, 0.0], "igraph": [0.0, 1.2, 0.0], "sna": [0.0] * 3}
+        for beside, due in (("differs", "differs"), ("agree", "documented"), ("documented", "other_unjudged")):
+            got = self.outcome(st, {"definition": {}, "igraph": {}, "sna": own}, {("definition", "igraph"): beside, **pair}, entry)
+            self.assertEqual(got["igraph", "sna"], due, beside)
+        # the definition itself is never the one astray
+        got = self.outcome(st, {"definition": {}, "igraph": {}, "sna": own},
+                           {("definition", "igraph"): "differs", ("definition", "sna"): "documented"}, entry)
+        self.assertNotEqual(got["definition", "sna"], "differs")
+
+    def test_a_side_with_the_definitions_value_is_judged_as_the_definition_is(self):
+        """The reading that igraph declares is not at hand. Where it gives the definition's value nothing is open: a third side is
+        documented, right or wrong beside both alike."""
+        entry, st = "betweenness_normalized", {"definition": [0.0, 1.0, 0.0], "igraph": [0.0, 1.0, 0.0], "sna": [0.0] * 3}
+        def got(beside, third):
+            own = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+            return self.outcome(st, {"definition": {}, "igraph": {}, "sna": own},
+                                {("definition", "igraph"): beside, ("definition", "sna"): third, ("igraph", "sna"): "untested"}, entry)["igraph", "sna"]
+        for third in ("documented", "differs", "agree"):
+            self.assertEqual(got("agree", third), third)
+        # planted: where igraph has another value than the definition, or nothing is said of the third side, it stays open
+        self.assertEqual(got("documented", "documented"), "untested")
+        self.assertEqual(got("untested", "documented"), "untested")
+        self.assertEqual(got("agree", "untested"), "untested")
 
     def statuses(self, values):
         """{pair: status} on that path; boost has a key of 0.2 beside any side, sna declares the constant it gives."""

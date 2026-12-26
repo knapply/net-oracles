@@ -38,7 +38,10 @@ toothless_keys = 3
 # are held step by step, but which pair it passes over is not known, so these two ends of its run are not computed
 # 29 to 28: a centralization beside a repeated leading eigenvalue is judged as the number of a vector of the space, and H4 excuses
 # nothing there any more
-loose_keys = 28
+# 28 to 35 (hosted-causes): seven new keys of 25 December 2026. Five are the rounding of currents and of information on a path
+# of 2,517 nodes, too large to record; of two the values of the other side are held, and an order that the tool takes from its
+# own search is not computed
+loose_keys = 35
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
@@ -47,4 +50,7 @@ loose_keys = 28
 # 274 to 277: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound (two): they were
 # unknown, and are neither agreed nor explained there; python-igraph beside NetworkX on the weighted betweenness from a subset, where
 # igraph's rule for equal lengths counts: NetworkX is held to its reading, and python-igraph to its rule beside the definition alone
-open_pairs = 277
+# 277 to 361: the hosted fuzz of seed 20261226000 drew networks of 1,082, 1,701 and 2,517 nodes, on which the definition's scripts are
+# out of time (78 pairs, each from its least number of nodes on); on smaller ones six pairs whose definition or reading nothing
+# else gives, one of them on the network without nodes alone
+open_pairs = 361

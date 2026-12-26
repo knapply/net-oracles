@@ -441,6 +441,28 @@ class ToolProcedures(Base):
         self.assertEqual([x for x in theirs[2 * k:] if x], [1])
         self.assertEqual(theirs[2 * k + st.TRIADS.index("102")], 1)
 
+    def test_least_matching_of_weights_over_many_orders(self):
+        """Six nodes, all joined, weights from 1e-9 to 5e5: the least perfect matching weighs 2.0395e-8. A program solved once
+        stops anywhere within 1e-6 of it, at 9.8e-8 with this one."""
+        import structure_nx_definition_oracle as st
+        w = [0.04677, 8.828e-08, 68880.0, 475900.0, 1.058e-08, 1.116e-09, 8.452e-09, 94.61, 6135.0, 9.829e-09, 1.363e-09, 0.1173,
+             9.787e-05, 1.91e-09, 1.355e-09]
+        pairs = [(i, j) for i in range(6) for j in range(i + 1, 6)]
+        at = {p: Fr(x) for p, x in zip(pairs, w)}
+
+        def every(left):
+            if not left:
+                return [Fr(0)]
+            return [at[left[0], v] + x for v in left[1:] for x in every([y for y in left[1:] if y != v])]
+        sums = sorted(every(list(range(6))))
+        self.assertEqual(len(sums), 15)
+        self.assertEqual(st.least_of_size(6, pairs, w, 3), float(sums[0]))
+        self.assertAlmostEqual(float(sums[0]), 2.0395e-8, 20)
+        self.assertEqual(st.least_of_size(6, pairs, [-x for x in w], 3), -float(sums[-1]))
+        self.assertGreater(float(sums[1]), float(sums[0]))
+        self.assertEqual(st.least_of_size(6, pairs, [1.0] * 15, 3), 3.0)
+        self.assertIsNone(st.least_of_size(3, [(0, 1), (1, 2)], [1.0, 1.0], 2))
+
     def test_node_sets_compare_exact_sums(self):
         """The path 0-1-2-3 of lengths 0.1, 0.2, 0.3: both ends are at the sum of the three from the other end, one number, which
         doubles summed from either end give twice. With lengths 0.1, 0.3, 0.1 the inner nodes tie at 0.9."""

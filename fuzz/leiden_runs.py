@@ -246,13 +246,44 @@ GUARANTEES = ("connected", "node_optimal", "merge_optimal", "dense")
 SLACK = 1e-10               # of the entries' lane: a gain below it does not count
 
 
+def _is_path(n, edges) -> bool:
+    """Whether a network without loops and parallel edges is one path."""
+    if n < 2 or len(edges) != n - 1 or any(w != 1 for *_e, w in edges):
+        return False
+    near: list[list[int]] = [[] for _ in range(n)]
+    for u, v, _w in edges:
+        near[u].append(v)
+        near[v].append(u)
+    if max(map(len, near)) > 2:
+        return False
+    at, last, seen = next(v for v in range(n) if len(near[v]) == 1), -1, 1
+    while more := [v for v in near[at] if v != last]:
+        at, last, seen = more[0], at, seen + 1
+    return seen == n
+
+
+def on_a_path(m: int, q: float, k: int) -> bool:
+    """Whether (modularity, number of groups) can be that of a stable division of a path of m edges. Its groups are k pieces of
+    degrees d_1 ... d_k, sum 2 m, and q = 1 - (k - 1) / m - S / 4 m^2, S the sum of their squares. No node at the end of a
+    piece gains by moving over: two neighbours differ by at most 2, so two pieces i, j by at most 2 |i - j|, and S - 4 m^2 / k is
+    at most k (k^2 - 1) / 3. No two neighbours gain by joining: d_i d_j >= 2 m, so 2 [k / 2] sqrt(2 m) <= 2 m. The outer two
+    degrees are odd and the others even: S leaves 2 of a division by 4. Necessary, not sufficient."""
+    s = 4 * m * m * (1 - (k - 1) / m - q)
+    whole = round(s)
+    return k > 1 and abs(s - whole) <= 1e-3 + 16 * m * m * 2.0 ** -53 + 4e-10 * m * m and whole % 4 == 2 \
+        and 0 <= k * whole - 4 * m * m <= k * k * (k * k - 1) / 3 and (k // 2) ** 2 * 2 <= m
+
+
 @lru_cache(maxsize=32)
 def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     """Those of `rows` (quality, groups) for which the search found no division of the network with every guarantee of a
-    stable iteration of the Leiden method, each division found being checked for them exactly. The search makes at most
+    stable iteration of the Leiden method, each division found being checked for them exactly; on a path of more than 400
+    nodes those that no such division can have (on_a_path). The search makes at most
     20,000 runs from random starts, `work` / (nodes and edges) where that is less, and the same ones every time."""
     from runner import layers
     kind, resolution = objective
+    if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
+        return frozenset(r for r in rows if not on_a_path(n - 1, *r))
     size, gamma, _two_m = _sizes(n, edges, objective)
     adj: list[list] = [[] for _ in range(n)]
     for u, v, w in edges:

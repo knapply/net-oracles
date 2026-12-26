@@ -795,6 +795,18 @@ within = {abs = 1.0}
 cause = "hits_stopped_between_sums"
 what = "NetworkX's hits stops when a step is below 1e-8 (1-norm), as for nxp_hits_raw_weighted: on a path of 165 nodes with two doubled edges far apart four singular values lie within 1e-15 of 2.5, and the iteration stops at a mixture that the uniform start gives, 0.125 from the leading vector the definition finds in exact arithmetic"
 
+# Hosted fuzz of seed 20261226000 (case nxp_hits--networkx--6889151b); fuzz.md, C39.
+[[key]]
+entry = "nxp_eigenvector"
+tool = "networkx"
+class = "convention"
+group = "C39"
+against = ["definition"]
+# two vectors of length 1 without a negative element
+within = {abs = 1.0}
+cause = "nx_eigenvector_stops_early"
+what = "NetworkX's eigenvector_centrality ends when a step changes the elements by less than n 1e-6 in all: on a path of 70 nodes with two doubled edges far apart the two largest eigenvalues are 2.5000000042 and 2.4999999958, and it stops at a mixture of their vectors, 0.0017 from the leading one"
+
 # Triaged when communities_pyigraph_oracle.py joined the fuzz (seed 20261224050, 40 graphs; fuzz.md C51, C52).
 # C51, `within`: the modularity and the number of groups seed by seed; over the corpus and 29 lane graphs
 # they differ by at most 0.075 and 4.
@@ -837,6 +849,19 @@ against = ["definition"]
 within = {shape = true}
 cause = "arcs_both_ways_searched"
 what = "Reciprocal arcs, as for voronoi_radius1: with the arcs counted apart the lengths and densities differ, and with them the cells at every radius and the radius of highest modularity"
+
+# Hosted fuzz of seed 20261226000 (case voronoi_membership--pyigraph--3e03fd5d); fuzz.md, C52.
+[[key]]
+entry = "voronoi_modularity"
+tool = "igraph"
+class = "convention"
+group = "C52"
+when = ["directed"]
+against = ["definition"]
+# the range of a modularity, -1/2 to 1
+within = {abs = 1.5}
+cause = "arcs_both_ways_modularity"
+what = "Reciprocal arcs, as for voronoi_membership: with the arcs 1->5 and 5->1 counted apart the cells differ, and the modularity is 0.0277 (8/289) where the method with one tie for the pair reaches 0.0069 (2/289)"
 
 [[key]]
 entry = "louvain_seeds_weighted"

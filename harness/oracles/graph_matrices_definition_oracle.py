@@ -147,7 +147,7 @@ def fiedler(fx, weighted, normalized, output):
     vals, vecs = np.linalg.eigh(L)
     if output == "value":
         return [vals[1]]
-    if n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
+    if n > 2 and not vals[2] - vals[1] > GAP * (abs(vals[2]) or 1.0):
         return [NA]
     return list(signed(vecs[:, 1]))
 

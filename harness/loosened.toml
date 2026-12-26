@@ -1343,7 +1343,7 @@ items = [
 from = "item"
 why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
 items = [
-  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (3df0ba98a8)",
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 17 more (78f8747223)",
 ]
 
 [[loosened]]
@@ -1659,7 +1659,6 @@ items = [
   "harness/listed_paths.py: the file: does 45725f4ff965 -> 26636289e9e4",
   "harness/oracles/centrality_extra_definition_oracle.py: the file: does c5e4477475fb -> 64943e6e84d8",
   "harness/oracles/core_definition_oracle.py: the file: does f6bdab77da33 -> 10eeaae5972b",
-  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 3ae724a378f7",
 ]
 
 [[loosened]]
@@ -1688,15 +1687,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "NetworkX takes no multigraph for these matrices and centralities, and nothing was asked of it there. It is now given one edge for each pair with the summed weight, which is the same matrix, so parallel edges are compared too."
-items = [
-  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> f3d1c3fb86ce",
-  "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 56771937f3dd",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The number comes from the tool's own function where our script had finished it: the power of a network and the k-edge components, the mean of the normalized harmonic centralities, the entropy to a base, the density and the connectedness, the global efficiency, the mean and the power mean. The quantity is the same."
 items = [
@@ -1713,10 +1703,7 @@ lets_pass = "fewer"
 why = "These scripts bring a second or a further source for entries that had one: the efficiency as compactness, the fragmentations, Simmelian ties, the degree distribution, the signless spectrum, the eigenvector centralization and the fit of a block model. What a tool gives there is now compared."
 items = [
   "harness/oracles/bctpy_oracle.py: the file: does d9c2ddae1a39 -> 7a3695f56874",
-  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> a84ea9f91dbe",
   "harness/oracles/r_manynet.R: the file: does b0d8c2b845b1 -> c71933963973",
-  "harness/oracles/r_roles.R: the file: does b58d0df004ae -> 3acfd1b57ffd",
-  "harness/oracles/r_topography.R: the file: does c807cb952e36 -> f0fa6758c4eb",
 ]
 
 [[loosened]]
@@ -2069,14 +2056,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The DERIVED table has one bound more, how far Boost's count over edges of length 0 can lie from the listed paths, and the walk over simple paths can return the nodes as well as the edges; what it returned for the edges is the same."
-items = [
-  "fuzz/causes.py: _on_simple_paths(): does 8e7672ce4dc8 -> 60edc0ae97a2",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The causes went with their keys: backbone's ties of weight 0 are declared in the manifest, blockmodeling and igraph's adjusted Rand index agree with the definition now, and the others held differences that no tool can show any more; what they excused is an unknown difference again."
 items = [
@@ -2156,14 +2135,6 @@ from = "item"
 why = "The case held the sign of an infinite quotient that our script had written for NetworkX; NetworkX itself raises ZeroDivisionError on that network and has no value, so there is no pair to replay."
 items = [
   "fuzz/cases/cut_measures_weighted--any--f14b19de: - the network",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The bound for a side that keeps 1 + d for a distance d reaches Borgatti's distance fragmentation, the mean of harmonic centralities; it is computed for each node taken out, and twice the bound, or the same error under another tool's name, still differs. For the four functions that had the bound it is what it was."
-items = [
-  "fuzz/compare.py: _path_sums_bound(): does a9fd84ffd1df -> 6069cd8e60fd",
 ]
 
 [[loosened]]
@@ -2349,14 +2320,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The table of bounds has five new names: the two for graph-tool's inverse without one node and for unit vectors of parts that share the leading eigenvalue, whose loop counts once there and twice as before elsewhere, how far Boost's count over edges of length 0 can lie from the listed paths, and the two for spanning-tree probabilities formed from a pseudo-inverse, each edge with a bound of its own from its weight and the potentials of its current. Each is planted on both sides (fuzz/tests/test_rounding_causes.py, test_computed_causes.py)."
-items = [
-  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 66edfc8c26c4",
-]
-
-[[loosened]]
-from = "item"
 why = "The packs and the runner judge with the NumPy that main.txt installs for the oracles, 2.5.5 in place of 2.5.4. A run that installed both locks had computed its values with 2.5.4, whose eigh loses more digits on a badly conditioned Laplacian (F191); pip_lock.py check now refuses a package at two versions, and a test plants this one."
 items = [
   "lock numpy: 2.5.4 -> 2.5.5 in packs/requirements.txt, runner/requirements.txt",
@@ -2368,14 +2331,6 @@ lets_pass = "more"
 why = "The bound for a side that keeps 1 + d for a distance d reaches Borgatti's distance fragmentation, the mean of harmonic centralities; it is computed for each node taken out, and twice the bound, or the same error under another tool's name, still differs. For the four functions that had the bound it is what it was. The spectrum of the weighted Laplacian may name its bound; on another matrix, unweighted or directed the check refuses it."
 items = [
   "harness/check_manifest.py: check(): does d209cbfd27bd -> 0f9b3ee52eeb",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Three more functions may be judged by a bound computed from the network: the centralization of the leading eigenvector, global efficiency, and Borgatti's distance fragmentation, for the side that keeps 1 + d. Differences past each bound are planted and fail (fuzz/tests/test_conditioned.py, Centralization, ReciprocalMean and PathSums). The spectrum of the weighted Laplacian is a fourth: every eigenvalue within what a symmetric solver leaves of the largest."
-items = [
-  "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> dc255f9cc2ff",
 ]
 
 [[loosened]]
@@ -2397,14 +2352,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The search can count the routes from some nodes to some others only, for the betweenness of a subset; by default it counts every pair as before, and the keys that use it so are held to the values they had (fuzz/tests/test_rounding_causes.py)."
-items = [
-  "fuzz/causes.py: _infinite_lengths(): does 84399ed75886 -> dcd64cf22ff7",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "NetworkX's eigenvector centrality had no bound on a digraph whose matrix is far from symmetric, and the flat tolerance called its 1.2e-5 an error. The part it leaves is computed from the documented iteration on that matrix: uniform start, x <- x + A'x, the first step below n tol; never from a tool's values. Where the bound from the norms holds it is what it was. Planted and failing: the vector one step earlier, a looser rule, another start, one element off by 1e-6 (fuzz/tests/test_conditioned.py, NetworkXEigenvectorFromTheUniformStart)."
 items = [
@@ -2416,7 +2363,6 @@ from = "item"
 lets_pass = "fewer"
 why = "The definition beside Boost must lie within 1e-10 of the ratio due and 2e-12, the tolerance of the entry, where 1e-7 (one loop holds all the cost) or about 1e-8 (the slack of Howard's method) passed: a definition off by a millionth was excused by the key of the tool's defect (scripts/key_teeth.py and fuzz/tests/test_triage.py plant it)."
 items = [
-  "fuzz/causes.py: _mean_within_slack(): does 9c801a649bde -> 3d27fcad7da9",
   "fuzz/causes.py: _other_is_ratio_of_loop(): does 2c290f891426 -> e74be82b5a9c",
 ]
 
@@ -2447,35 +2393,11 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "A plant that is what the side gives already is no error, so a key that accepts it is not at fault: on a network that shows the defect the planted value can be the defect itself. Every other plant is asked as before."
-items = [
-  "scripts/key_teeth.py: bites(): does b10e5eb70b63 -> ccd06b026d29",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right)."
 items = [
   "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 00744097dec0",
   "fuzz/triage.py: subspace_pair(): does 988e4dd7f2fe -> 1789ce0cee46",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A value that nothing else on the graph judges, the definition's or a tool's, is held to its formula worked out a second time (runner/again.py): the pair passed as unjudged before, and now a definition off the formula differs, and so does a tool that documents no difference there. A side that the formula finds right counts as judged, so the wrong one beside it is no longer let pass for it (runner/tests/test_again.py and fuzz/tests/test_open_pairs.py plant wrong values on both). Where the formula does not reach, a side is held to what its words say, and one that breaks them differs."
-items = [
-  "fuzz/triage.py: judge_cell(): does 634863646d40 -> ba80da2d3bea",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The number that NetworkX leaves of 0/0 is computed with its own formula and order and must be that number to 1e-9 of itself, where any number near 0 passed; its vector of another eigenvalue must have length 1, where any shorter one passed; and the distance of the power law is held to half a percent of itself beside 1e-5. The room is a parameter now, 1e-9 as before for every key that had it; the new keys of igraph's missed leading vector ask with a thousandth, and only where the rule of runner/in_words.py finds the vector wrong."
-items = [
-  "fuzz/causes.py: _of_another_eigenvalue(): does d2fcae9ca82a -> 6bc6577d01d0",
 ]
 
 [[loosened]]
@@ -2498,18 +2420,268 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night. A tool whose value the formula finds wrong beside another tool, a pair that passed as unjudged before, now differs, and only where a known key covers its difference from the definition on that graph does it have that key; a fault beyond the key, or without the definition beside it, is unknown (fuzz/tests/test_open_pairs.py plants all of these). Two entries more pass unjudged, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing; the definition's value is still held to 60 digits (DigitsOfASpanningTree). Where a tool's vectors are the output that its declared difference names, they are compared as the tool gave them, and no longer with NA for one whose eigenvalue is repeated on the network but not on the one the tool reads: NetworKit's right answer had failed on a complete network with loops and parallel edges; a value off its reading still fails (test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it). A tool found wrong by itself, by its formula or by what its words say, now takes the key of any other pair of it that differs on the graph, the one with the definition first, where only that one was asked: such a pair passes as known, though the key still has to hold for the other pair with its cause and its room (OtherPairs in fuzz/tests/test_held_to_words.py). The rules that broke on the graph are handed on, and fail the night."
+lets_pass = "fewer"
+why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
 items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> b34d5ad125d4",
+  "fuzz/triage.py: prover(): does 357d506b73dc -> f69d1b90e872",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
+why = "A tolerance was at least 1e-12 or 1e-9 whatever the size of the numbers: on weights of 1e-9 it was wider than the values themselves. It is now relative to them. A right value scales with the weights and an absolute step does not (scripts/tests/test_scaled_weights.py runs the measures on weights times 1e-9, 1e-4 and 1e6 and plants an absolute step)."
 items = [
-  "fuzz/triage.py: prover(): does 357d506b73dc -> f69d1b90e872",
+  "fuzz/causes.py: _eigen_equation(): does ebe0df2e0033 -> cfbe153a9a45",
+  "fuzz/causes.py: _eigenpairs_stated(): does 85416df12c8d -> a6629dfbca37",
+  "fuzz/causes.py: _of_another_eigenvalue(): does d2fcae9ca82a -> 7f36a4aff8c2",
+  "fuzz/causes.py: _on_simple_paths(): does 8e7672ce4dc8 -> 9c9c870b8302",
+  "fuzz/causes.py: fewer_arcs_weigh_less(): does 26f8a62bfbe2 -> 67dedbbfac8b",
+  "fuzz/causes.py: leading_eigenvalue_near_tie(): does 48b20bb7f0f6 -> af9a0b9b58e2",
+  "fuzz/causes.py: modularity_in_doubles(): does d5a79227ceeb -> 0f1ca6cd8d8b",
+  "fuzz/causes.py: other_is_lightest_of_most(): does 8ed8f66502ca -> f7c939130185",
+  "harness/oracles/graphtool_more_oracle.py: the file: does e5b8fb1972cc -> 874d0a572ed5",
+  "harness/oracles/nx_shims_networkx_oracle.py: the file: does d0b9eb813026 -> b5bcaf779732",
+  "harness/oracles/paths_networkx_oracle.py: the file: does 0df32621114f -> ceb88b5abfab",
+  "runner/objects.py: _three_best_matchings(): does 040a4a251ab1 -> bef37cf41142",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The other side must be the ratio due to 1e-12 of itself, and the tool's to 1e-9 of it and the rounding of the weights, where 1e-9 of any size passed: a mean of 1e-9 had been anything (cr_mean_weighted_min of real_small_bea_use71 was 9.86e-13 for 0)."
+items = [
+  "fuzz/causes.py: _mean_within_slack(): does 9c801a649bde -> 4cdb4f16d7f7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
+items = [
+  "harness/eigen_check.py: the file: does 88742ebe1fae -> 804c3f361b92",
+  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> 73fd4915fc88",
+  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> a9d87f3e6dbf",
+  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 52c739410062",
+  "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 965e4522d625",
+  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> c83e99034754",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks)."
+items = [
+  "harness/oracles/bmatching_definition_oracle.py: the file: does bb3a6163abf4 -> f73edd35f8b4",
+  "harness/oracles/flow_definition_oracle.py: the file: does 8f3ac3e71210 -> d194fe21a387",
+  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> abeccb398828",
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 5d00bc75c17c -> 6494a553af5f",
+  "runner/program.py: solve(): does a692c4b794b1 -> 40cc0713f536",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The ratio is found exactly, as the total over the length of a cycle, and shown to be the best by lengths in fractions, where a bisection ended 1e-12 or so from it."
+items = [
+  "harness/oracles/cycle_ratio_definition_oracle.py: the file: does 1f15cfb74c58 -> 16af6c0549c5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The test for a row that is constant is relative to the sum of its squares: rows of numbers below 1e-6 were called constant and had no correlation; now they have one, and it is compared."
+items = [
+  "harness/oracles/positions_definition_oracle.py: the file: does c0d946765aac -> 3a40ba182662",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> 3be437c10207",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare."
+items = [
+  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> db35ea771cca",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tie of strength 0 has an infinite length and lies on no shortest path; igraph was given the length and counts a path of infinite length as one, so its answer differed for our input. The tie is left out before igraph is asked."
+items = [
+  "harness/oracles/r_core.R: the file: does e1aa9700b4a0 -> 5e8722a49e24",
+  "harness/oracles/r_topography.R: the file: does c807cb952e36 -> 875d252e9c24",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tie of strength 0 is left out of the network that igraph's edge betweenness is asked of, as an infinite length lies on no shortest path, and has the value 0. The entry whose largest sum n - 2 is 0 or less gives no value on two nodes, with its reason in stops.tsv, where it gave 0/0."
+items = [
+  "harness/oracles/r_roles.R: the file: does b58d0df004ae -> 8772100afc22",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails."
+items = [
+  "harness/oracles/graphtool_core_oracle.py: the file: does 7073ae5bdcbd -> 8b89c8ec6a66",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A node beside a node tied only by ties of weight 0 lacks a number only where Burt's sum takes the proportion that is 0/0, for two contacts with a tie between them: the key had excused a missing number at every neighbour."
+items = [
+  "fuzz/causes.py: empty_contact_rows(): does f54b71145788 -> 8ed2af4597cc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Of as many edges as nodes the rows can be the nodes or the edges: both are asked in turn, each with its own condition, where the first alone was."
+items = [
+  "fuzz/causes.py: _current_of_loops(): does 2dfb3750685f -> bb04866f2296",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A modularity written to ten digits gives 4 m^2 q to 2e-10 m^2 and no better: on a path of 2,517 nodes that is more than 1e-3. Below 1,000 edges the room is what it was to a fifth."
+items = [
+  "fuzz/causes.py: _stable_rows(): does d3f3de3dd478 -> 67842b0dcb7f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On a path of over 400 nodes there are too many stable divisions to come upon each one. A result is held to what every stable division of a path must meet, sizes, number and the last digits of the sum of squares: necessary, not sufficient, and planted on both sides (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 3561addfc512 -> aef9f8a6762b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The potentials along a path in random order lose more than those of the paths that the bound was measured on: up to 0.045 n u R, so n / 10 u R is allowed from 60 nodes on; and a tree has a bound at any size, where above 2,000 nodes there was none. Both sides are still held to the currents of the network, and an error past the bound is planted (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/causes.py: potential_digits(): does 8c61ac0c095a -> d6c0622d7269",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more."
+items = [
+  "fuzz/compare.py: difference(): does 2083a623894e -> 7504374fa60a",
+  "fuzz/triage.py: within_fn(): does ba7c82770d65 -> 1f45cea90648",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before."
+items = [
+  "runner/leading_eigen.py: Divisions.__init__(): does 42e7517798c5 -> a0f457425a15",
+  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 80ee05d4851c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The conditioned bound that the triage takes off a gap is taken off here as well, so the plants are judged as the triage would judge them, and an error beneath the two bounds together is counted as one that cannot be told from rounding."
+items = [
+  "scripts/key_teeth.py: beneath(): does 22c2250cb488 -> ffe8f0b12c0d",
+  "scripts/key_teeth.py: bites(): does b10e5eb70b63 -> 46882717e647",
+  "scripts/key_teeth.py: bites_defect(): does 54655f4e75e6 -> 1a268e445405",
+  "scripts/key_teeth.py: judge(): does 23bf9be33fc8 -> c0b028d48409",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A tool that has no value on any network of which the key speaks need not be named in `against`. One that could be met is still named (test_a_tool_that_the_key_leaves_out_is_named)."
+items = [
+  "scripts/key_teeth.py: left_out(): does 818e8d8388d1 -> 1b5b39788aae",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tool that differs from the definition and declares nothing of it there is wrong beside every other side too, and a pair whose declared reading is not at hand is what the definition says of it, where it passed as unjudged (fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 9fb8cd4c3223",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> e466721a7921",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The nodes to start from may be a list as well as every k-th one; the keys that had the function ask as before."
+items = [
+  "fuzz/causes.py: _infinite_lengths(): does 84399ed75886 -> 6389d243449c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 851e82ab001d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Compactness, the mean of 1 / d, is judged by the bound of harmonic centrality, averaged; an error past it is planted (fuzz/tests/test_conditioned.py)."
+items = [
+  "fuzz/compare.py: _path_sums_bound(): does a9fd84ffd1df -> 0966ee3c70d4",
+  "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 053bbe0860d4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The rule works out the right value of the other side from the network as well, and is marked so: where no third side has a value the key stands on that instead of on a vote. Errors of either side of the bare pair are planted (scripts/key_teeth.py)."
+items = [
+  "fuzz/causes.py: communicability_leaks(): does a2987f393011 -> cbe5a3f201f3",
+]
+
+[[loosened]]
+from = "item"
+why = "The coefficient is computed with the formula of assortativity_degree and has the same bound now: near 0 the numerator is a difference of two nearly equal means, and graph-tool and NetworkX differed there by its rounding. The key of NetworkX for that rounding is gone."
+items = [
+  "assortativity_degree_networkx: conditioned: none -> assortativity",
+]
+
+[[loosened]]
+from = "item"
+why = "igraph keeps 1 + d for each distance d here too, as for harmonic centrality: a distance far below 1 loses its last digits. The mean of 1 / d over all pairs moves by the mean of the nodes' bounds; an error past that still fails."
+items = [
+  "compactness_weighted/igraph: distance_offset: none -> 1",
+  "compactness_weighted: conditioned: none -> path_sums",
+]
+
+[[loosened]]
+from = "item"
+why = "The key's size is worked out from the network now, the condition number of L + J times the rounding, instead of 5e-11 for every network, and the other side is held to the resistances of the network in 60 digits: on a path of 2,517 nodes 5e-11 was too little, and on small networks it was far too much."
+items = [
+  "known key information_centrality/sna/H12: within abs: 1e-14 -> none",
+  "known key information_centrality/sna/H12: within rel: 5e-11 -> none",
 ]
 
 [[loosened]]
@@ -2555,7 +2727,7 @@ items = [
   "assortativity_degree/bct: differs_when: + directed, loops, multi_edges",
   "assortativity_nominal_networkx/networkx: differs_when: + edgeless",
   "average_clustering/gephi: differs_when: + loops",
-  "average_clustering_onnela/bctpy: differs_when: + zero_weights",
+  "average_clustering_onnela/bctpy: differs_when: + multi_edges, zero_weights",
   "average_clustering_zero/bct: differs_when: + directed",
   "average_clustering_zero/boost: differs_when: + loops, multi_edges",
   "average_clustering_zero/jgrapht: differs_when: + directed, loops, multi_edges",
@@ -2636,7 +2808,7 @@ items = [
   "clustering/networkit: differs_when: + directed, undirected",
   "clustering_barrat/igraph: undefined_when: + multi_edges",
   "clustering_barrat/pyigraph: undefined_when: + multi_edges",
-  "clustering_onnela/bctpy: differs_when: + zero_weights",
+  "clustering_onnela/bctpy: differs_when: + multi_edges, zero_weights",
   "clustering_zero/bct: differs_when: + directed",
   "clustering_zero/boost: differs_when: + loops, multi_edges",
   "clustering_zero/gephi: differs_when: + loops",
@@ -2910,6 +3082,7 @@ items = [
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_ratio_min: + cr_ratio_min / boost / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_bound5_digest: + cyc_chordless_bound5_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_digest: + cyc_chordless_digest / networkx / undeclared",
+  "fuzz/known/undeclared_in_manifest.tsv: rows of leiden_cpm_quality: + leiden_cpm_quality / leidenalg / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of pagerank_networkx: + pagerank_networkx / jgrapht / undeclared",
   "gb_cycle_count/definition: undefined_on: + davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more (0745915d68)",
   "gb_cycle_count/ergm: differs_when: + loops, multi_edges",
@@ -3036,9 +3209,10 @@ items = [
   "known key assort_degree_subset/pyigraph/H1: + known",
   "known key assort_degree_subset_both_ends/networkx/O11: + known",
   "known key assort_degree_subset_both_ends/pyigraph/H1: + known",
+  "known key assort_degree_weighted/bctpy/H1: + known",
   "known key assort_numeric_subset/networkx/O29: + known",
   "known key assort_numeric_subset_set_values/networkx/O1: + known",
-  "known key assortativity_degree_networkx/networkx/H1: + known",
+  "known key assortativity_degree_weighted/bctpy/H1: + known",
   "known key bb_disparity_kept/backbone/H19: + known",
   "known key bcapprox_all_weighted/pyigraph/O46: + known",
   "known key betweenness_networkx_weighted/pyigraph/O46: + known",
@@ -3068,12 +3242,14 @@ items = [
   "known key cr_mean_weighted_min/boost/O43: + known",
   "known key cr_ratio_max/boost/O33: + known",
   "known key cr_ratio_min/boost/O33: + known",
+  "known key cx_bc_sampled_weighted/pyigraph/O46: + known",
   "known key cx_bc_subset_nx_weighted/pyigraph/O46: + known",
   "known key cx_cbc/*/O9: + known",
   "known key cx_cbc/centiserve/O9: against: [\"definition\", \"networkx\"] -> [\"definition\", \"graphtool\", \"networkx\"]",
   "known key cx_cbc/graphtool/O9 (2): + known",
   "known key cx_cbc/graphtool/O9: + known",
   "known key cx_cbc/networkx/O9: against: [\"definition\", \"centiserve\"] -> [\"centiserve\", \"definition\", \"graphtool\"]",
+  "known key cx_cfb/graphtool/H12: + known",
   "known key cx_cfb/networkx/H12: + known",
   "known key cx_cfb_approx/networkx/H12: + known",
   "known key cx_cfb_raw/*/H12: + known",
@@ -3083,6 +3259,9 @@ items = [
   "known key cx_cfc_weighted/graphtool/O30: + known",
   "known key cx_cfc_weighted/networkx/C22: + known",
   "known key cx_cfc_weighted/networkx/O30: + known",
+  "known key cx_ecfb/graphtool/H12: + known",
+  "known key cx_ecfb/networkx/H12: + known",
+  "known key cx_ecfb_raw/graphtool/H12: + known",
   "known key cx_ecfb_raw/networkx/H12: + known",
   "known key cx_effective_resistance_weighted/graphtool/O30: + known",
   "known key cx_effective_resistance_weighted/networkx/O30: + known",
@@ -3114,6 +3293,7 @@ items = [
   "known key edge_betweenness_weighted/networkx/C27 (2): + known",
   "known key edge_betweenness_weighted_strength/graphtool/C9: + known",
   "known key edge_betweenness_weighted_strength/igraph/O46: + known",
+  "known key eig_normalized_embedding/sknetwork/O66: + known",
   "known key eigenvector/*/C53: + known",
   "known key eigenvector/igraph/O15 (2): + known",
   "known key eigenvector/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
@@ -3137,14 +3317,17 @@ items = [
   "known key ged_labels/networkx/C12: class: convention -> oracle_bug",
   "known key girvan_newman/networkx/C24 (2): + known",
   "known key girvan_newman_membership/networkx/C38: + known",
+  "known key gm_laplacian_weighted/networkx/H24: + known",
   "known key gm_modularity_weighted/*/H18: + known",
   "known key gm_modularity_weighted/graphtool/H18: + known",
   "known key gm_modularity_weighted/networkx/C33: + known",
   "known key gm_modularity_weighted/pyigraph/H18: + known",
+  "known key gmx_laplacian_weighted/networkx/H24: + known",
   "known key gmx_modularity_weighted/*/H18: + known",
   "known key gmx_modularity_weighted/graphtool/H18: + known",
   "known key gmx_modularity_weighted/networkx/C33: + known",
   "known key gmx_modularity_weighted/pyigraph/H18: + known",
+  "known key grpcl_greedy/networkit/O64: + known",
   "known key gt_plfit_distance/powerlaw/O44: + known",
   "known key gt_plfit_distance/pyigraph/O40: + known",
   "known key gt_plfit_xmin/pyigraph/O40: + known",
@@ -3153,8 +3336,10 @@ items = [
   "known key hits_authorities/*/O27: + known",
   "known key hits_authorities_networkx/sknetwork/O31: + known",
   "known key hits_hubs_networkx/sknetwork/O31: + known",
+  "known key information_centrality/networkx/H12: + known",
   "known key information_centrality_weighted/networkx/O30: + known",
   "known key information_centrality_weighted/sna/C29 (2): + known",
+  "known key information_centrality_weighted/sna/O30 (2): + known",
   "known key information_centrality_weighted/sna/O30: + known",
   "known key katz_alpha_080_weighted/networkx/O49: + known",
   "known key katz_weighted/networkx/O49: + known",
@@ -3163,6 +3348,8 @@ items = [
   "known key leading_eigen/igraph/O28: + known",
   "known key leading_eigen_membership/igraph/O28: + known",
   "known key leading_eigen_weighted/igraph/O28: + known",
+  "known key leading_eigen_weighted/igraph/O63: + known",
+  "known key leiden_cpm_quality/leidenalg/O65: + known",
   "known key leiden_seeds/*/C34 (2): + known",
   "known key leiden_seeds/*/C34: + known",
   "known key leiden_seeds/networkx/O42: + known",
@@ -3177,6 +3364,7 @@ items = [
   "known key louvain_seeds_resolution/*/C51: + known",
   "known key louvain_seeds_weighted/*/C51: + known",
   "known key modularity_weighted/graphtool/C33: + known",
+  "known key nxp_eigenvector/networkx/C39: + known",
   "known key nxp_hits/networkx/C39: + known",
   "known key nxp_hits_raw_weighted/networkx/C39: + known",
   "known key optimal_modularity_weighted/igraph/O48: + known",
@@ -3184,12 +3372,17 @@ items = [
   "known key pagerank_weighted/jgrapht/O34: + known",
   "known key pagerank_weighted/jgrapht/O35: + known",
   "known key paths_goldberg_radzik_potential/networkx/O39: + known",
+  "known key rst_edge_freq/networkx/O13: + known",
   "known key rst_edge_freq_weighted/networkx/O30: + known",
+  "known key rst_pair_freq/networkx/O13: + known",
   "known key rst_pair_freq_weighted/networkx/O30: + known",
+  "known key rws_visits/networkx/H25: + known",
+  "known key rws_visits_weighted/networkx/H25: + known",
   "known key tree_max_arborescence/networkx/O41: + known",
   "known key tree_min_arborescence/networkx/O41: + known",
   "known key tree_minimal_branching/networkx/C32: + known",
   "known key tree_minimal_branching/networkx/O41: + known",
+  "known key voronoi_modularity/igraph/C52: + known",
   "known key voronoi_radius1/pyigraph/C52: + known",
   "known key walktrap/igraph/O60: + known",
   "known key walktrap_cut2/igraph/O60 (2): + known",

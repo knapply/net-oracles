@@ -208,7 +208,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, difference,  # noqa: E402
+from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, difference, near_zero,  # noqa: E402
                      documented, offset_of, power_step_of, power_tol_of, parse_values, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
@@ -649,13 +649,14 @@ BROKE = "an answer whose rule broke, so that nothing says it is right: "
 
 
 ALONE = "is at fault alone: "
+ASTRAY = "does not give the definition's value and declares nothing of it: "
 
 
 def beside_others(detail: str, outcomes: dict) -> list[tuple[str, str]]:
     """The other pairs that differ of a tool whose value was found wrong by itself (by the formula worked out a second time,
-    by what its words say, or as no answer where several are right), the one with the definition first: the fault of a
+    by what its words say, as no answer where several are right, or beside the definition), the one with the definition first: the fault of a
     value is the same whichever other tool it is met by, so its key is."""
-    side = next((x for mark in (SECOND, ALONE) for x, said, _ in [detail.partition(f" {mark}")] if said), None)
+    side = next((x for mark in (SECOND, ALONE, ASTRAY) for x, said, _ in [detail.partition(f" {mark}")] if said), None)
     if side is None or side == DEFINITION:
         return []
     return sorted((k for k, v in outcomes.items() if side in k and v[0] == "differs"), key=lambda k: (DEFINITION not in k, k))
@@ -666,7 +667,9 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
     one side declares is `other_unjudged` where nothing judges the other side's value, and two sides that both say
     there is no value are `no_value`, or `agree_no_value` where the definition says so. A side that nothing else
     judges is held to the formula worked out a second time, where the runner has it (runner/again.py): the definition,
-    and a tool's value, which fails for it only where the tool declares no difference on the graph."""
+    and a tool's value, which fails for it only where the tool declares no difference on the graph. A tool that differs from
+    the definition without a declaration of its own there is wrong beside every other side too. Where the reading that a side
+    declares is not at hand and the side has the definition's value, the pair is what the other side and the definition are."""
     mode = spec.get("compare", "values")
     none = {n: pmod.says_none(flat(v)) for n, v in st.items() if isinstance(v, list)}
     out = {}
@@ -705,10 +708,23 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
     if open_ and hasattr(prove, "again"):
         open_ = pmod.judge_others(ocs, reads, one_library, lambda s: [frozenset()] if again(s) == "" else [])
     for (a, b), s in open_.items():
-        if hasattr(prove, "again") and again(s):
+        beside = tuple(sorted((DEFINITION, s)))
+        if s != DEFINITION and ocs.get(beside) == "differs":
+            out[a, b] = "differs", f"{s} {ASTRAY}{out[beside][1]}; {out[a, b][1]}"[:400]
+        elif hasattr(prove, "again") and again(s):
             out[a, b] = "differs", f"{s} {again(s)}; {out[a, b][1]}"[:400]
         else:
             out[a, b] = pmod.OTHER_UNJUDGED, f"{UNJUDGED}{s}; {out[a, b][1]}"[:400]
+    settled = {k: v for k, v in out.items() if DEFINITION in k and v[0] not in (pmod.UNTESTED, pmod.OTHER_UNJUDGED)}
+    for (a, b), (oc, detail) in out.items():
+        if oc != pmod.UNTESTED or DEFINITION in (a, b):
+            continue
+        for s, t in ((a, b), (b, a)):
+            x, y = (settled.get(tuple(sorted((DEFINITION, z)))) for z in (s, t))
+            if x and y and x[0] in ("agree", pmod.AGREE_NO_VALUE):
+                said = f"{t} {ASTRAY}{y[1]}; " if y[0] == "differs" else f"{s} has the definition's value, and beside that: {y[1]}; "
+                out[a, b] = y[0], f"{said}{detail}"[:400]
+                break
     return out
 
 
@@ -1072,13 +1088,16 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                         if documented(spec["oracles"][o] or {}, g, tags)]
                 row["open"] = open_of(spec, row, g)
             if oc == "differs":
+                cond = cond_of(gdir / g, meta, spec, blocks)
+
                 def size(x, y):
                     ox, oy = spec["oracles"][x] or {}, spec["oracles"][y] or {}
                     return within_fn((x, y), st[x], st[y], spec.get("compare", "values"),  # noqa: B023
                                      bool(ox.get("partial")), bool(oy.get("partial")), between,  # noqa: B023
                                      top_weight(gdir / g, meta, blocks), meta["n"],  # noqa: B023
                                      lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
-                                     equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks)  # noqa: B023
+                                     equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks,  # noqa: B023
+                                     cond(ox, oy) if cond and spec.get("compare", "values") == "values" else None)  # noqa: B023
                 status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
                 for k in beside_others(detail, outcomes) if status == "unknown" else ():
                     status, recs = resolve(known, entry, *k, outcomes, st, tags, size(*k), size)
@@ -1362,21 +1381,31 @@ def left_out(tool, other, mode: str) -> bool:
 
 
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
-              equals=None, memo=None, bounds=None):
+              equals=None, memo=None, bounds=None, leaves=None):
     """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
     than its `within`, both lie in the measure's range (a blamed one outside it only under `outside`), the
     side it does not blame gives its `other`, and its `cause` holds on the graph. `graph`: a function giving
     (the edges with their weights, whether directed), without which no key with a cause fits; `tol`: the
     pair's (rel, abs) tolerance; `equals`: equals_fn, without which no key with a `same_as` fits. `memo`: a dict
     kept for the entry on this graph, in which a cause already judged on the same two lists is looked up, and `bounds` one
-    kept for the graph, for the `derived` sizes."""
+    kept for the graph, for the `derived` sizes. `leaves`: the conditioned bound of each element for the pair, where the
+    entry has one: a `derived` size is what the blamed tool's defect adds to it."""
     memo, bounds = {} if memo is None else memo, {} if bounds is None else bounds
-    sizes: dict[float, dict] = {}
+    sizes: dict[tuple[float, bool], dict] = {}
 
     def bound(name: str) -> float:
         if graph and ("derived", name) not in bounds:
             bounds["derived", name] = timed(f"bound {name}", cmod.derived, name, n, *graph())
         return bounds["derived", name] if graph else 0.0
+
+    def judged(rows) -> list:
+        """The numbers of a side but for those between two components that lie within their own bound of 0 (`between`): there a
+        rounding below 0 stands for the 0, on either side."""
+        if between is None or mode != "values" or len(rows) != len(between[0]):
+            return flat(rows)
+        part, room = between
+        return [x for i, row in enumerate(rows) for j, x in enumerate(row if isinstance(row, tuple) else (row,))
+                if not (j < len(part) and part[i] != part[j] and near_zero(x, room))]
 
     def reasons(r: dict) -> bool:
         i = 0 if r["tool"] == ANY else names.index(r["tool"])
@@ -1385,7 +1414,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         if rng is not None and graph is not None:
             size = ranges.size_of(n, [w for *_e, w in graph()[0]])
         held = (() if r["tool"] == ANY else (o,)) if r.get("outside") else (t, o)
-        if any(ranges.outside(rng, flat(v), size) for v in held):
+        if any(ranges.outside(rng, judged(v), size) for v in held):
             return False
         if r.get("other") is not None and not all_of(r["other"], o):
             return False
@@ -1412,7 +1441,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         want = equals.named(r["reading"]) if equals is not None else None
         if not isinstance(want, list) or graph is None:
             return False
-        d = difference((va, vb)[names.index(r["tool"])], want, mode, pa, pb, between, 0.0)
+        d = difference((va, vb)[names.index(r["tool"])], want, mode, pa, pb, between, 0.0, leaves)
         room = cmod.derived(r["within"]["derived"], n, *graph())
         if d["shape"] or any(d["nonfinite"]) and not (room == float("inf") and r["within"].get("nonfinite") == "tool"
                                                      and not d["nonfinite"][1]):
@@ -1430,9 +1459,10 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         rel = tol[0] if bare or "derived" in w else float(w.get("rel", 0))
         if w.get("labels"):
             return not any(difference(va, vb, mode, pa, pb)["nonfinite"])
-        if rel not in sizes:
-            sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
-        d = sizes[rel]
+        kind = rel, "derived" in w
+        if kind not in sizes:
+            sizes[kind] = difference(va, vb, mode, pa, pb, between, rel, leaves if "derived" in w else None)
+        d = sizes[kind]
         if d["shape"]:
             return bool(w.get("shape"))
         blamed = None if r["tool"] == ANY else names.index(r["tool"])
@@ -1835,12 +1865,12 @@ def open_of(spec: dict, row: dict, graph: str) -> list[tuple[str, list[str]]]:
 
 def load_open(kdir: Path = KNOWN) -> list[dict]:
     """The lines of fuzz/known/open_pairs.tsv, where a value may pass unjudged: side `side` of `entry` (`*`: of any)
-    beside `against` (`*`: any side), on graphs of at least `min_n` nodes."""
+    beside `against` (`*`: any side), on graphs of at least `min_n` nodes, or `least-most`."""
     rows, seen = table(kdir / "open_pairs.tsv", OPEN_COLS), set()
     for r in rows:
         k = tuple(r[c] for c in OPEN_COLS[:4])
-        if k in seen or r["kind"] not in OPEN_KINDS or not r["min_n"].isdigit():
-            raise ValueError(f"open_pairs.tsv: {k}: one line for each, a kind of {OPEN_KINDS} and a number of nodes")
+        if k in seen or r["kind"] not in OPEN_KINDS or not re.fullmatch(r"\d+(-\d+)?", r["min_n"]):
+            raise ValueError(f"open_pairs.tsv: {k}: one line for each, a kind of {OPEN_KINDS} and a number of nodes, or least-most")
         seen.add(k)
     return rows
 
@@ -1849,7 +1879,7 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int]) -> l
     """The pairs that passed without a judgement of both values, one record per entry, side at fault, other side and
     kind: how often, some graphs, and how often fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes
     of each graph."""
-    least = {tuple(r[c] for c in OPEN_COLS[:4]): int(r["min_n"]) for r in listed}
+    room = {tuple(r[c] for c in OPEN_COLS[:4]): (int((x := r["min_n"].partition("-"))[0]), int(x[2] or sys.maxsize)) for r in listed}
     by: dict = {}
     for r in rows:
         for kind, side in ((k, x) for k, sides in r.get("open", ()) for x in sides):
@@ -1859,7 +1889,7 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int]) -> l
             x["count"] += 1
             if len(x["graphs"]) < 5:
                 x["graphs"].append(r["graph"])
-            if not any(n >= least.get(k, n + 1) for k in product((r["entry"], "*"), (side, "*"), (other, "*"), (kind,))):
+            if not any(k in room and room[k][0] <= n <= room[k][1] for k in product((r["entry"], "*"), (side, "*"), (other, "*"), (kind,))):
                 x["new"] += 1
                 if len(x["new_graphs"]) < 5:
                     x["new_graphs"].append(r["graph"])

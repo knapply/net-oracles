@@ -516,10 +516,12 @@ clustering_onnela:
       call: "bct.clustering_coef_wu(W / max(W))"
       expect: [{same_as: definition/clustering_onnela_as_bctpy}]
       witness: [nxo_prominent_greedy--networkx--a862c0aa]
-      differs_when: [zero_weights]
+      differs_when: [zero_weights, multi_edges]
       reason: >-
         BCT reads a matrix of weights in which 0 means no connection, so an edge of weight 0 leaves the
-        degrees, where the definition counts it as a tie.
+        degrees, where the definition counts it as a tie. So do parallel edges whose weights add up to 0:
+        with 4-3 of weight 2 and 3-4 of weight -2 node 3 has two connections where it has three ties, and three
+        times the value.
     graphtool:
       call: >-
         gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela') on the multigraph
@@ -568,10 +570,12 @@ average_clustering_onnela:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
       expect: [{same_as: definition/average_clustering_onnela_as_bctpy}]
       witness: [nxo_prominent_greedy--networkx--a862c0aa]
-      differs_when: [zero_weights]
+      differs_when: [zero_weights, multi_edges]
       reason: >-
         BCT reads a matrix of weights in which 0 means no connection, so an edge of weight 0 leaves the
-        degrees, where the definition counts it as a tie.
+        degrees, where the definition counts it as a tie. So do parallel edges whose weights add up to 0:
+        with 4-3 of weight 2 and 3-4 of weight -2 node 3 has two connections where it has three ties, and three
+        times the value.
     graphtool:
       call: >-
         mean of gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela')

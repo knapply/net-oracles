@@ -191,7 +191,7 @@ betweenness:
       call: "direct evaluation of the definition (core_definition_oracle.py)"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
-      expect: [{same_as: sna}]
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX traverses neighbor sets, so parallel edges count as a single shortest path.
@@ -200,7 +200,7 @@ betweenness:
       call: "igraph::betweenness(g, weights = NA, normalized = FALSE)"
     sna:
       call: "sna::betweenness(m, gmode, cmode = 'directed' | 'undirected')"
-      expect: [{same_as: networkx}]
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: sna works on adjacency matrices, so parallel edges collapse to one.
     pyigraph:
@@ -228,7 +228,7 @@ betweenness:
       call: >-
         bct.betweenness_bin(A binary, no diagonal), halved when undirected
         (BCT counts each unordered pair of ends twice)
-      expect: [{same_as: networkx}]
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
         BCT works on a connection matrix, so parallel edges collapse to one tie (one
@@ -505,7 +505,7 @@ betweenness_weighted_strength:
         Of parallel edges NetworkX keeps one arc, the shortest, so two of the same length are one
         path, where the definition counts two.
     igraph:
-      call: "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE)"
+      call: "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE), without the ties of weight 0 (infinitely long)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

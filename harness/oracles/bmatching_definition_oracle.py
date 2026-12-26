@@ -57,7 +57,8 @@ def optimum(fx, weighted):
         a[u, k] += 1
         a[v, k] += 1
     w = np.array([e[2] for e in edges])
-    res = milp(-w, constraints=LinearConstraint(a.tocsr(), -np.inf, np.array(b, dtype=float)),
+    # HiGHS stops 1e-6 from the best total: the greatest weight counts as 1e6
+    res = milp(-w * (1e6 / w.max()), constraints=LinearConstraint(a.tocsr(), -np.inf, np.array(b, dtype=float)),
                integrality=np.ones(len(edges)), bounds=Bounds(0, 1),
                options={"mip_rel_gap": 0.0})
     assert res.status == 0, res.message
@@ -72,7 +73,7 @@ def optimum(fx, weighted):
                     used[v] += 1
             if all(x <= c for x, c in zip(used, b)):
                 best = max(best, sum(e[2] for t, e in zip(pick, edges) if t))
-        assert abs(best - value) <= 1e-9 * max(1.0, abs(best)), (best, value)
+        assert abs(best - value) <= 1e-9 * abs(best), (best, value)
     return value
 
 

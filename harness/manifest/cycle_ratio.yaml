@@ -11,12 +11,9 @@
 # with those costs as weights. Karp's algorithm (unit times)
 # and Dinkelbach's iteration (with times) are compared with
 #   definition  Lawler's characterization: the least lambda with no negative
-#               cycle of c - lambda t, by bisection and Bellman-Ford, an
-#               algorithm independent of both. A step along an arc counts from
-#               1e-12 on, so the value may lie 1e-12 from the ratio (times are
-#               at least 1), and the bisection ends within 1e-13: hence the
-#               absolute tolerance of 2e-12. Where the least mean is 0 the
-#               script writes up to 1e-12, and Howard's iteration exactly 0;
+#               cycle of c - lambda t, by Bellman-Ford in whole numbers: the
+#               exact value, rounded once. The absolute tolerance is for the
+#               rounding of a sum that comes to 0;
 #   networkx    the least or greatest ratio over nx.simple_cycles (Johnson's
 #               enumeration), on the small fixtures without parallel edges
 #               and loops (the enumeration treats a pair of parallel edges
@@ -38,10 +35,10 @@ cr_mean_min:
   non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: minimum}
   applies_to: directed
-  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "least lambda with no negative cycle of c - lambda (bisection, Bellman-Ford), NA (no value) if acyclic"
+      call: "least lambda with no negative cycle of c - lambda (Bellman-Ford in whole numbers), NA (no value) if acyclic"
     networkx:
       call: "min over nx.simple_cycles of the mean cost"
       only_on: [complete5_dir, cycle7_dir, pair, empty]
@@ -53,7 +50,7 @@ cr_mean_max:
   non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: maximum}
   applies_to: directed
-  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "negated minimum of the negated costs"
@@ -68,7 +65,7 @@ cr_ratio_min:
   non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: minimum, times: pattern}
   applies_to: directed
-  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "as cr_mean_min with c - lambda t"
@@ -83,7 +80,7 @@ cr_ratio_max:
   non_numbers: [NA]
   params: {fn: cycle_ratio, extreme: maximum, times: pattern}
   applies_to: directed
-  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "as cr_mean_max with c - lambda t"
@@ -98,7 +95,7 @@ cr_mean_weighted_min:
   params: {fn: cycle_ratio, extreme: minimum, costs: fixture}
   applies_to: directed
   requires_weights: true
-  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "as cr_mean_min with the fixture's weights as costs"
@@ -109,7 +106,7 @@ cr_mean_weighted_max:
   params: {fn: cycle_ratio, extreme: maximum, costs: fixture}
   applies_to: directed
   requires_weights: true
-  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "as cr_mean_max with the fixture's weights as costs"

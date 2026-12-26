@@ -101,7 +101,7 @@ def eigenpairs(fx, e):
     count = min(int(e.get("count", 2)), n)
     vals, vecs = scipy.linalg.eigh(m, driver="evr")
     order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
-    tol = GAP * max(1.0, float(np.abs(m).sum(axis=1).max()))
+    tol = GAP * (float(np.abs(m).sum(axis=1).max()) or 1.0)
     chosen = order[:count]
     values = [float(vals[i]) for i in chosen]
     simple = [0 if any(abs(vals[i] - vals[j]) <= tol for j in range(n) if j != i) else 1

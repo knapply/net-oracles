@@ -321,7 +321,7 @@ def pairwise_correlations(X):
         vx = sxx - sx * sx / cnt
         vy = syy - sy * sy / cnt
         C = cov / np.sqrt(vx * vy)
-    constant = (vx <= 1e-12 * np.maximum(sxx, 1.0)) | (vy <= 1e-12 * np.maximum(syy, 1.0))
+    constant = (vx <= 1e-12 * sxx) | (vy <= 1e-12 * syy)
     C[(cnt < 2) | constant] = np.nan
     return np.clip(C, -1.0, 1.0)
 

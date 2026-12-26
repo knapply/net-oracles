@@ -136,7 +136,7 @@ def compute(fx, e):
             h = 1 / np.sqrt(np.diag(L))
             L = h[:, None] * L * h[None, :]
         vals, vecs = np.linalg.eigh(L)
-        if fx.n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
+        if fx.n > 2 and not vals[2] - vals[1] > GAP * (abs(vals[2]) or 1.0):
             return [NA]
         x = np.asarray(nx.fiedler_vector(G, weight=w, normalized=norm, tol=FIEDLER_TOL,
                                          method=FIEDLER_METHOD, seed=SEED))

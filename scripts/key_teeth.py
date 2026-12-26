@@ -311,6 +311,13 @@ def between_of(spec, g: Graph):
     return triage.between_of(spec, g.meta["n"], [e[:2] for e in g.edges()[0]], g.meta["directed"])
 
 
+def leaves_of(spec, g: Graph, a: str, b: str):
+    """The conditioned bound of each element for the pair, where the entry has one: what the triage takes off the gap of a
+    `derived` size (fuzz/triage.py within_fn)."""
+    cond = triage.cond_of(g.path, g.meta, spec, g.cache) if spec.get("compare", "values") == "values" else None
+    return cond(spec["oracles"][a] or {}, spec["oracles"][b] or {}) if cond else None
+
+
 def outcome(spec, g: Graph, sides: dict, a: str, b: str) -> tuple:
     """The triage's outcome of the pair a, b (in name order)."""
     between = between_of(spec, g)
@@ -337,20 +344,23 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
         op, oq = spec["oracles"][p] or {}, spec["oracles"][q] or {}
         return triage.within_fn((p, q), sides[p], sides[q], spec.get("compare", "values"), bool(op.get("partial")),
                                 bool(oq.get("partial")), between_of(spec, g), triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
-                                g.edges, triage.pair_tolerance(spec, op, oq), triage.equals_fn(g.named.get, spec))
+                                g.edges, triage.pair_tolerance(spec, op, oq), triage.equals_fn(g.named.get, spec),
+                                leaves=leaves_of(spec, g, p, q))
     return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
 
 
-def beneath(r: dict, g: Graph, o: str, was: list, w: list) -> bool:
+def beneath(r: dict, spec: dict, g: Graph, o: str, was: list, w: list) -> bool:
     """Whether a wrong value `w` of the blamed tool lies no farther from the one it had, `was`, than the bound that its key
-    computes for the tool's rounding, and for that of the other side `o` where it is a tool with the same defect: an error
-    that the instrument cannot tell from the rounding. It is counted apart (`beneath`)."""
+    computes for the tool's rounding, and for that of the other side `o` where it is a tool with the same defect, beside what the
+    conditioned bound of the entry leaves the pair there: an error that the instrument cannot tell from the rounding. It is counted apart (`beneath`)."""
     if "derived" not in r["within"]:
         return False
     bound = lambda name: causes.derived(name, g.meta["n"], *g.edges())     # noqa: E731
     room = bound(r["within"]["derived"]) + triage.other_room(r, o, bound)
     x, y = triage.flat(was), triage.flat(w)
-    return math.isfinite(room) and len(x) == len(y) and all(p == q or abs(p - q) <= room for p, q in zip(x, y))
+    more = leaves_of(spec, g, *sorted((r["tool"], o))) or []
+    more = more if len(more) == len(x) else [0.0] * len(x)
+    return math.isfinite(room) and len(x) == len(y) and all(p == q or abs(p - q) <= room + e for p, q, e in zip(x, y, more))
 
 
 def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[int, list[str]]:
@@ -372,7 +382,7 @@ def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[i
                 status, recs = judge(known, spec, g, {**left, side: w}, x, o)
                 n += status in ("known", "unknown", "changed")
                 if status == "known" and recs:
-                    hid = name in SMALL and who == "tool" and beneath(r, g, o, sides[side], w)
+                    hid = name in SMALL and who == "tool" and beneath(r, spec, g, o, sides[side], w)
                     bad.append(f"{who}:{name}:{how}" + BENEATH * hid)
     return n, bad
 
@@ -407,7 +417,7 @@ def bites_defect(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> 
             status, recs = judge(known, spec, g, {**left, x if who == "tool" else o: w}, x, o)
             n += status in ("known", "unknown", "changed")
             if status == "known" and recs:
-                hid = name in SMALL and who == "tool" and beneath(r, g, o, sides[x], w)
+                hid = name in SMALL and who == "tool" and beneath(r, spec, g, o, sides[x], w)
                 bad.append(f"{who}:{name}:{how}" + BENEATH * hid)
     return n, bad
 
@@ -683,7 +693,8 @@ def left_out(r: dict, spec: dict) -> list[str]:
     def apart(b: dict) -> bool:
         everywhere = {*b.get("differs_when", ()), *b.get("undefined_when", ())}
         return bool(b.get("only_on")) or bool(b.get("expect")) and (
-            {"directed", "undirected"} <= everywhere or bool(spec.get("requires_weights")) and "weighted" in everywhere)
+            {"directed", "undirected"} <= everywhere or bool(spec.get("requires_weights")) and "weighted" in everywhere) \
+            or bool(r.get("when")) and set(r["when"]) <= set(b.get("undefined_when", ()))     # no value where the key speaks
     if "against" not in r or r["tool"] == triage.ANY:
         return []
     return [o for o, b in spec["oracles"].items() if o not in r["against"] and o != r["tool"]

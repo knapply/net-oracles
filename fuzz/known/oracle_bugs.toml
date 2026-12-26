@@ -240,6 +240,27 @@ within = {derived = "inverted_zero_digits"}
 cause = "zero_eigenvalue_inverted_weighted"
 what = "As for cx_resistance (F102): the Laplacian's zero eigenvalue comes out above pinv's cutoff and is inverted, here because the conductances of self-loops are added to the degrees and taken off again: 2.375 for the one tie of resistance 2.35864 between two nodes with loops"
 
+# Hosted fuzz of seed 20261226000: case-cx_resistance--networkx--2bd144cf and case-gmx_ihara_bass--any--d615304d; fuzz.md, O13.
+[[key]]
+entry = "rst_edge_freq"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+against = ["definition"]
+within = {derived = "inverted_zero_edge_digits"}
+cause = "zero_eigenvalue_inverted_edges"
+what = "The probability that a random spanning tree holds an edge is the resistance between its ends, and NetworkX's inverts the Laplacian's eigenvalue 0 (F102): 0.16796875 where every edge of the complete graph of 12 nodes has 1/6"
+
+[[key]]
+entry = "rst_pair_freq"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+against = ["definition"]
+within = {derived = "inverted_zero_pair_digits"}
+cause = "zero_eigenvalue_inverted_pairs"
+what = "As the key above, for the probability that a random spanning tree holds both of two edges (F102): 0.0280494689 for 1/36 on the complete graph of 12 nodes"
+
 [[key]]
 entry = "st_kl"
 tool = "networkx"
@@ -1189,6 +1210,18 @@ within = {pairs = 0.6}
 cause = "lengths_tied_subset"
 what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): on a complete network of 137 nodes with lengths from 1e-6 to 1e6 (m004_clique of seed 20270116888) two short routes tie that are not equally long, and 7 nodes of 137 are off half the sum by at most 0.25"
 
+# Hosted fuzz of seed 20261226000, case-betweenness_weighted--pyigraph--6cc95a6c.
+[[key]]
+entry = "cx_bc_sampled_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool"]
+# twice the largest of 674 disagreements on 4,000 random networks, 0.18
+within = {abs = 0.36}
+cause = "lengths_tied_sampled"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100), so two short routes tie that are not equally long: on the 4 nodes 0-1, 1-3, 0-2 of length 5e-6 and 2-3 of 5.0001e-6 the routes from 0 to 3 are 1e-5 and 1.00001e-5 long, igraph takes both, and every node gets 1/6 where 1/3 is due at nodes 0 and 1 and 0 at the others"
+
 [[key]]
 entry = "betweenness_networkx_weighted"
 tool = "pyigraph"
@@ -1380,6 +1413,19 @@ within = {derived = "information_digits"}
 cause = "other_is_information_centrality"
 what = "Weights over many orders of magnitude: sna's double-precision inverse loses the digits the matrix's condition number takes, as NetworkX's does (F191)"
 
+# Hosted fuzz of seed 20261226000, m007_gnm.
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+when = ["disconnected"]
+reading = "definition/information_centrality_weighted_as_sna"
+within = {derived = "information_digits"}
+cause = "other_is_information_centrality"
+what = "As the key above on a network with isolates, by whose number sna divides as well: its error is held to its own reading"
+
 # Both sides at fault, each by its own rounding (O9 above names one of them).
 [[key]]
 entry = "cx_cbc"
@@ -1506,8 +1552,9 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O60"
 against = ["definition"]
-within = {abs = 0.5}
+within = {derived = "walktrap_span"}
 cause = "pair_at_its_old_place_weighted"
+unjudged = "queue_not_searched_out"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with weights: 0.0316 for 0.0292 on 127 nodes. The answer is held to such a run, and the definition's to the published rule"
 
 [[key]]
@@ -1566,3 +1613,52 @@ against = ["definition", "graphblas", "rustworkx", "graphtool"]
 within = {abs = 2.0}
 cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
 what = "NetworkX's eigenvector_centrality_numpy asks ARPACK for the eigenvalue of largest real part, and on a digraph whose matrix is far from normal double precision does not hold it (F456): on a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the leading eigenvalue is 1.678 (the geometric mean of the weights), and ARPACK returns vectors of 7.5 to 10.5, another from call to call, each right for a matrix within 2e-16 of the size of this one. Node 2 has 1.5914607e-6 in 100 digits, as graphblas-algorithms and rustworkx have it to 6e-12, whose iteration adds positive numbers only, and NetworkX 0.0113 to 0.0201"
+
+# Hosted fuzz of seed 20261226000; fuzz.md, O63.
+[[key]]
+entry = "leading_eigen_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O63"
+against = ["definition"]
+# the modularity that a division left undone is short of; the cause computes both sides
+within = {abs = 1.0}
+cause = "small_eigenvalue_left_whole_weighted"
+what = "cluster_leading_eigen divides a community from a leading eigenvalue of 1e-8 on, whatever the scale of the weights (F457): two triangles joined by one edge are two communities with every weight 1e-8 and one, of modularity 0, with every weight 1e-9"
+
+# A round of seed 20270120333 (s060_gnm); fuzz.md, O64.
+[[key]]
+entry = "grpcl_greedy"
+tool = "networkit"
+class = "oracle_bug"
+group = "O64"
+against = ["definition"]
+within = {labels = true}
+cause = "first_node_of_a_lower_bound"
+what = "GroupCloseness takes a lower bound of a node's distance sum for the sum (F170): on 11 nodes and 15 edges it starts from node 2, whose distances add up to 18, where node 3's add up to 16"
+
+# A round of seed 20270120333 (s032_messy); fuzz.md, O65.
+[[key]]
+entry = "leiden_cpm_quality"
+tool = "leidenalg"
+class = "oracle_bug"
+group = "O65"
+against = ["igraph", "networkx"]
+when = ["loops"]
+# the quality is a share of the ties; the cause computes both sides
+within = {abs = 1.0}
+cause = "move_short_of_the_loops"
+what = "leidenalg takes 2 (k - 1) too much off the gain of moving a node with k > 1 self-loops, so it leaves the node where it is (F459): two nodes with four and two loops and one tie stay apart at 0.842857 where one group has 0.971429"
+
+# A round of seed 20270121444 (m007_gnm); fuzz.md, O66.
+[[key]]
+entry = "eig_normalized_embedding"
+tool = "sknetwork"
+class = "oracle_bug"
+group = "O66"
+against = ["definition"]
+when = ["disconnected"]
+# an eigenvalue of up to 2 for a 0, a flag of 1 for 0, and a vector where the definition has none; the cause computes all of them
+within = {abs = 2.0, nonfinite = "any"}
+cause = "copies_of_zero_missed"
+what = "Spectral leaves out copies of the eigenvalue 0 on a network of several parts (F460): on 63 nodes in three parts it gives 0.12584 and 0.13481 for the second and third eigenvalue, which are both 0"

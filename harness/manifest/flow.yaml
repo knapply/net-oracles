@@ -321,13 +321,13 @@ flow_max_flow_min_cost:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "two linear programs (maximum flow, then least cost at that flow) solved by scipy.optimize.linprog(method = 'highs')"
+      call: "a maximum flow, then the least cost of a flow of that value along cheapest paths of the residual network, in whole numbers; the final potentials prove that no flow costs less"
       undefined_when: [null_graph, one_node]
       undefined_on: [real_small_bea_use71]
       undefined_reason: >-
         bea_use71: a negative weight (one arc of weight -156) is read as an arc capacity,
         and a capacity cannot be negative: NetworkX raises 'has negative capacity' and the
-        linear program of the definition oracle has no feasible flow.
+        definition's program has no value there.
         With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
         would be a sink: no flow problem, and no value.
     networkx:
@@ -337,10 +337,10 @@ flow_max_flow_min_cost:
       undefined_reason: >-
         NetworkX's network simplex reports this real-valued problem infeasible
         (NetworkXUnfeasible): its documentation warns that it may fail on floating-point
-        capacities and suggests integers. The linear program of the definition oracle has a
-        feasible optimum. bea_use71: a negative weight (one arc of weight -156) is read as an arc
+        capacities and suggests integers. The definition, in whole numbers, has a
+        value. bea_use71: a negative weight (one arc of weight -156) is read as an arc
         capacity, and a capacity cannot be negative: NetworkX raises 'has negative capacity' and
-        the linear program of the definition oracle has no feasible flow. With fewer nodes than
+        the definition's program has no value there. With fewer nodes than
         terminals (n = 1; n < 4 with two sources and two sinks) a source would be a sink: no flow
         problem, and no value.
 
