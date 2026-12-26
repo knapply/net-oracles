@@ -118,7 +118,7 @@ Measure id: `cat_disparity`. Original family: Graph theory and combinatorics.
 - <a id="why-cat_disparity-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworKit 11.3 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-cat_disparity-backbone"></a>**[backbone](../../tools/backbone.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> backbone 3.0.4 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - backbone, <code>bb_disparity_kept</code>: fitted to the tool's output, <code>bb_disparity_kept_as_backbone</code>
 

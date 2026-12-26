@@ -1010,9 +1010,9 @@ cx_second_order_weighted:
   conditioned: second_order
   oracles:
     definition:
-      # No source in the paper, whose network has no weights: the weights are NetworkX's extension, and the walk the
+      # The weights are NetworkX's extension of the measure without them (cx_second_order), and the walk the
       # one it documents, so this restates the tool's reading.
-      call: "standard deviation of the return time of the walk NetworkX documents, each edge with probability w / s_max, s_max the largest strength, else a step that stays (NetworkX's extension: Kermarrec et al. 2009 has no weights); no value on a disconnected network, where the walk never returns to some nodes"
+      call: "standard deviation of the return time of the walk NetworkX documents, each edge with probability w / s_max, s_max the largest strength, else a step that stays (NetworkX's extension of cx_second_order); no value on a disconnected network, where the walk never returns to some nodes"
       undefined_reason: >-
         A single node has no random walk to take a step on. Negative weights: the measure is
         built on the random walk whose step from i to j has probability w_ij / s_i, which a

@@ -75,7 +75,7 @@ Measure id: `power_law_fit`. Original family: Statistical fitting.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f108">F108</a></td><td>igraph (Python)</td><td>defect</td><td>power_law_fit's cut-off search does not return the cut-off of smallest distance</td></tr><tr><td><a href="../../findings.html#f371">F371</a></td><td>powerlaw</td><td>defect</td><td>The Kolmogorov-Smirnov distance D leaves out the gap at the data points, so D can be too small and the chosen cut-off another one</td></tr></tbody></table></div>
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - igraph (Python), <code>gt_plfit_xmin</code>: fitted to the tool's output, <code>gt_plfit_xmin_as_igraph</code>
 

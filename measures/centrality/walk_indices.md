@@ -28,7 +28,7 @@ Family: [Centrality](index.html). Subfamily: Walk-based and distance-based indic
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_attenuated_walk">Walks attenuated</a></td><td><code>cat_attenuated_walk</code></td><td>1</td><td>Attenuated walks \((I-\alpha A)^{-1}\).</td></tr><tr><td><a href="#cat_exp_walk">Walks exp</a></td><td><code>cat_exp_walk</code></td><td>1</td><td>Exponential walk sum.</td></tr><tr><td><a href="#cat_even_exp_walk">Walks exp even</a></td><td><code>cat_even_exp_walk</code></td><td>1</td><td>Even-length exponential walk sum.</td></tr><tr><td><a href="#cat_exp_odd_walk">Walks exp odd</a></td><td><code>cat_exp_odd_walk</code></td><td>1</td><td>Odd-length exponential walk sum.</td></tr><tr><td><a href="#cat_limit_prop_walk">Walks limit prop</a></td><td><code>cat_limit_prop_walk</code></td><td>1</td><td>Limit proportion of walks between pairs; the documentation gives no formula and states that its row sums give the principal eigenvector.</td></tr><tr><td><a href="#cat_uptok_walk">Walks uptok</a></td><td><code>cat_uptok_walk</code></td><td>1</td><td>Walks up to length \(k\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_attenuated_walk">Walks attenuated</a></td><td><code>cat_attenuated_walk</code></td><td>1</td><td>Attenuated walks \((I-\alpha A)^{-1}\).</td></tr><tr><td><a href="#cat_exp_walk">Walks exp</a></td><td><code>cat_exp_walk</code></td><td>1</td><td>Exponential walk sum.</td></tr><tr><td><a href="#cat_even_exp_walk">Walks exp even</a></td><td><code>cat_even_exp_walk</code></td><td>1</td><td>Even-length exponential walk sum.</td></tr><tr><td><a href="#cat_exp_odd_walk">Walks exp odd</a></td><td><code>cat_exp_odd_walk</code></td><td>1</td><td>Odd-length exponential walk sum.</td></tr><tr><td><a href="#cat_limit_prop_walk">Walks limit prop</a></td><td><code>cat_limit_prop_walk</code></td><td>1</td><td>Limit proportion of walks between pairs; no formula was found in the documentation read, which states that its row sums give the principal eigenvector.</td></tr><tr><td><a href="#cat_uptok_walk">Walks uptok</a></td><td><code>cat_uptok_walk</code></td><td>1</td><td>Walks up to length \(k\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -112,7 +112,7 @@ Measure id: `cat_exp_odd_walk`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_limit_prop_walk`. Original family: Graph theory and combinatorics.
 
-<p><strong>Definition.</strong> Limit proportion of walks between pairs; the documentation gives no formula and states that its row sums give the principal eigenvector.</p>
+<p><strong>Definition.</strong> Limit proportion of walks between pairs; no formula was found in the documentation read, which states that its row sums give the principal eigenvector.</p>
 
 **Implementations**
 

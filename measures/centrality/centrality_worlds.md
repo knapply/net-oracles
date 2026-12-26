@@ -20,7 +20,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `centra
 
 Centrality when each tie exists only with some probability: the measure is computed in many networks drawn from those probabilities (possible worlds) and summarized for each node.
 
-*Definition partly written:* The papers the comparison names for possible worlds (Potamias et al. 2010) and for the effect of missing ties on centrality (Frantz et al. 2009; Smith and Moody 2013) could not be read here. No paper fixes which ties a given seed draws, so the drawn networks are an input that every source shares: what is compared is the value in each of them, not the drawing.
+*Definition partly written:* The papers the comparison names for possible worlds (Potamias et al. 2010) and for the effect of missing ties on centrality (Frantz et al. 2009; Smith and Moody 2013) could not be read here. Which ties a given seed draws is no part of a definition, so the drawn networks are an input that every source shares: what is compared is the value in each of them, not the drawing.
 
 <div class="formula-block"><p class="formula-name"><strong>Probability of a world</strong> <span class="applies">applies to: any</span></p><div class="formula">\[P(G_w)=p^{\,|E_w|}(1-p)^{\,|E|-|E_w|}\]</div><p class="formula-where">\(E_w\subseteq E\) are the edges that exist in \(G_w\).</p></div>
 

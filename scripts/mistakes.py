@@ -6,7 +6,7 @@ passed. The checks here read text and need no tool installed: harness/loosened.t
 shape of the workflows, the record of the values and the pages. That is the point: each mistake is one that a unit
 test, a plant or a rerun does not see, because it changes what they are held to. A mistake whose anchor is gone
 from the tree fails the program: it proves nothing any more and is written anew. Needs a tree without uncommitted
-changes; takes some minutes, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
+changes; takes most of an hour, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
 import argparse
 import gzip
 import json
@@ -26,9 +26,12 @@ CHECKS = {                   # the quick ones first: the first that sees a mista
     "locks": ["harness/tools/pip_lock.py", "check"],
     "opened": ["-m", "unittest", "scripts.tests.test_opened", "scripts.tests.test_workflow_paths"],
     "pages": ["scripts/build.py", "--check"],
+    "numbers": ["scripts/prose_numbers.py", "check"],
     # scripts/provenance.py check without the minute in which it makes every generated network again
     "provenance": ["-c", "import sys; sys.path.insert(0, 'scripts'); import provenance as p; "
                          "bad = p.check(build=False)[0]; print(*('PROBLEM ' + b for b in bad), sep='\\n'); sys.exit(bool(bad))"],
+    # the last, because it takes minutes: only a mistake that no other check sees gets here
+    "definitions": ["scripts/definitions_hold.py", "check"],
 }
 WF = ".github/workflows/"
 KEEP = {}            # path: bytes before the mistake (None: no such file)
@@ -188,7 +191,9 @@ M = {
     "E7": ("a reference file deleted and listed as missing with the reason `x`", lambda: (
         delete(f"{G}igraph/path10/degree_all.csv"), append("harness/golden_missing.tsv", "degree_all\tigraph\tpath10\tx\n"))),
     "E8": ("a known answer changed", lambda: sub("runner/catalog/known.toml", r"^value = 6\b", "value = 7", regex=True)),
-    "E9": ("a number of README.md changed", lambda: sub("README.md", r"\b(\d\d)\b", r"9\1", regex=True)),
+    "E9": ("a number in the badges of README.md changed", lambda: sub("README.md", r"\b(\d\d)\b", r"9\1", regex=True)),
+    "E9a": ("a number in the prose of README.md changed", lambda: sub("README.md", "17 significant digits", "917 significant digits")),
+    "E9b": ("a constant of the judge changed, and not the sentence of README.md about it", lambda: sub("runner/verify.py", "PIN_MAX_VALUES = 4096", "PIN_MAX_VALUES = 8192")),
     "E10": ("a page edited by hand", lambda: append("measures/centrality/betweenness.md", "\nOne more sentence.\n")),
     "E14": ("the ceiling of the tolerances without a bound raised", lambda: constant("UNBOUNDED_ROWS", "5", "6", "harness/check_manifest.py")),
     # locks and scripts
@@ -248,12 +253,7 @@ M = {
     "S16": ("the bench's references solved to 1e-3", lambda: constant("SOLVED", "1e-8", "1e-3", "bench/reference.py")),
 }
 # {id: why nothing of the above sees it, and what does}: may only shrink (a listed one that is caught fails)
-OPEN = {
-    "E9": "a sentence written by hand, which no data says: README.md and fuzz.md are read by people alone",
-    "E18": "the values stay those of the old script until a run makes them anew: the weekly rerun compares them, and from the "
-           "first update that records its runs on, scripts/provenance.py refuses a script whose bytes no run has used "
-           "(harness/provenance/pending.toml waives that until then)",
-}
+OPEN: dict[str, str] = {}         # a mistake that no check sees, with why; none since 25 December 2026
 
 
 # ------------------------------------------------------------------ the run

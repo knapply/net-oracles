@@ -542,7 +542,7 @@ fast_greedy:
                    weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several mergers have the same
-        largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0351 away in 13 other runs a fixture, inside the
         distance stated. No closer form: each order of the ties ends at its own value, and their
@@ -591,8 +591,8 @@ fast_greedy_membership:
                      twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         On the listed fixtures the partition is not uniquely defined: at some step several mergers have
-        the same largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is
-        made, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
+        the same largest gain in exact arithmetic, an order among them is no part of the rule
+        as this catalogue writes it, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
         them on the small fixtures). fast_greedy holds the modularity reached.
     networkx:
       call: "membership of nx.community.greedy_modularity_communities(multigraph)"
@@ -609,8 +609,8 @@ fast_greedy_membership:
                      twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         On the listed fixtures the partition is not uniquely defined: at some step several mergers have
-        the same largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is
-        made, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
+        the same largest gain in exact arithmetic, an order among them is no part of the rule
+        as this catalogue writes it, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
         them on the small fixtures); NetworkX
         follows its own order.
 
@@ -626,7 +626,7 @@ fast_greedy_weighted:
       differs_on: [uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several mergers have the same
-        largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0266 away in 13 other runs a fixture, inside the
         distance stated. No closer form: each order of the ties ends at its own value, and their
@@ -695,7 +695,7 @@ fast_greedy_resolution:
                    weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several mergers have the same
-        largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0212 away in 13 other runs a fixture, inside the
         distance stated. No closer form: each order of the ties ends at its own value, and their

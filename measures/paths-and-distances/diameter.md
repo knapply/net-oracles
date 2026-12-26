@@ -103,7 +103,7 @@ Measure id: `diameter`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f140">F140</a></td><td>NetworKit</td><td>defect</td><td>Exact weighted diameter is cut to a whole number</td></tr><tr><td><a href="../../findings.html#f200">F200</a></td><td>bctpy</td><td>defect</td><td>charpath without infinite distances reports 1e20 as the eccentricity of a node that reaches no other node, and as the diameter</td></tr></tbody></table></div>
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - bctpy, <code>diameter</code>: fitted to the tool's output, <code>diameter_as_bctpy</code>
 - bctpy, <code>diameter_weighted</code>: fitted to the tool's output, <code>diameter_weighted_as_bctpy</code>

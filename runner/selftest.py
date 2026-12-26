@@ -203,7 +203,8 @@ def part_faults(tmp, cfg, res, only, emit):
     for pid, tol, i, k, _oc in TOLP:
         spec["tools"]["set_" + pid] = dict(spec["tools"]["clean"], options={
             "fault": "SET", "index": i, "value": repr(float(tol_value(CLEAN[i], tol, k)))})
-    spec["rows"] = [r for r in main_rows() if only is None or r["id"] in only or r["id"] in ("C1", "H1")]
+    need = None if only is None else set(only) | {"C1", "H1"} | ({"P4"} if "P15" in only else set())     # P15 drops P4's record
+    spec["rows"] = [r for r in main_rows() if need is None or r["id"] in need]
     plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
     ex, recs = _run(plan, cfg, tmp, "faults", emit=emit)
     verdict = judgemod.judge(plan, recs, ex.blob_getter(), cfg)
@@ -421,7 +422,7 @@ def object_plants():
         ("BL", "label_prop_fixed_point", {}, "one group", path, one, {}, "valid_only", "one label for all nodes"),
         ("BP", "louvain_partition", {}, "one group", path, [1.0, 1.0], {}, "valid_only", "one group of all nodes"),
         ("BR", "label_prop_fixed_point", {}, "one group", full, one, {}, "match", "one group, the only fixed point"),
-        ("BX", "classical_scaling", {"k": 2}, [-math.inf, 6.0] + [2.0, 1e200, 1e200] * 6, path, [0.0, 0.0], {},
+        ("BX", "classical_scaling", {"k": 2}, [-math.inf, 6.0] + [2.0, 1e200, 1e200] * 6, path, [-math.inf, 2.0] + [2.0, 0.0, 0.0] * 2, {},
          None, "coordinates of 1e200 end no run"),
         ("BS", "maximal_matching", {}, [0.0] * 1_000_000, path, [1.0, 1.0], {}, "mismatch.shape", "an answer too large to read"),
         ("BU", "selftest_undecided", {}, one, path, one, {}, "undecided", "a check that cannot decide"),
@@ -471,6 +472,8 @@ def part_objects(res):
         objects.CHECKS.update(checks)
     for r, (pid, outcome, note) in zip(rows, due):
         got = str(r.outcome)
+        if pid == "BS" and "answer too large" not in r.detail:      # refused unread, not read and found wrong
+            got += f" ({r.detail[:60]})"
         res.add(pid, outcome or "a mismatch", got, note, ok=got.startswith("mismatch") if outcome is None else None)
 
 
@@ -480,8 +483,9 @@ def part_known(res):
     """Rows as runner.known_run builds them (the catalog's tolerance), judged on planted records."""
     spec = known_run.build_spec(tools=("networkx",), graphs={"known_cycle_n8", "known_single"})
     by = {(r["graph"], r["entry"]): r for r in spec["rows"]}
-    exact, unit, undef = by[("known_cycle_n8", "closeness")], by[("known_cycle_n8", "pagerank")], \
-        by[("known_single", "density")]
+    exact, unit = by[("known_cycle_n8", "closeness")], by[("known_cycle_n8", "pagerank")]
+    # density has a row with loops, whose answer is 0, beside the one without, which has none
+    undef = next(r for r in spec["rows"] if (r["graph"], r["entry"]) == ("known_single", "density") and r["undefined"])
     plants = [("K0", exact, 0, None, None, "mismatch.value", "tol 0 row, one ulp off"),
               ("K2", unit, 0, 2.0, None, "mismatch.value", "tol 1e-12 row, 2 x tol off"),
               ("KH", unit, 0, 0.5, None, "match", "tol 1e-12 row, half tol off"),
@@ -954,13 +958,20 @@ def part_sized(tmp, cfg, res):
     res.add("SU", "2 sized rows mutated, no survivor", "as expected" if ok else str(seen),
             "sized rows under both mutations", ok=ok)
     # ST: the asset is held to its own FILES.sha256, and its archive to the pinned sha256
-    clean = sizedmod.check_asset(sd)
+    import tarfile
+
+    import zstandard
+    clean, archive = sizedmod.check_asset(sd), os.path.join(tmp, "sized.tar.zst")
+    with open(archive, "wb") as f, zstandard.ZstdCompressor().stream_writer(f) as z, tarfile.open(fileobj=z, mode="w|") as t:
+        for at, _dirs, files in sorted(os.walk(sd)):
+            for x in sorted(files):
+                t.add(os.path.join(at, x), arcname=os.path.relpath(os.path.join(at, x), sd))
     gz = os.path.join(sd, "golden-sized", "clean", "s1.json.gz")
     with open(gz, "ab") as f:
         f.write(b"\0")
     tampered = sizedmod.check_asset(sd)
     try:
-        sizedmod.open_asset(gz, "0" * 64, os.path.join(tmp, "sized-open"))
+        sizedmod.open_asset(archive, "0" * 64, os.path.join(tmp, "sized-open"))
         pinned = "accepted"
     except sizedmod.SizedError as e:
         pinned = str(e)
@@ -1279,16 +1290,19 @@ def part_cache(tmp, cfg, res, keys):
     path = st._path(key)
     raw = open(path).read()
     with open(path, "w") as f:
-        f.write(raw.replace('"digest"', '"digesx"', 1) if '"digest"' in raw else raw[:-3])
+        f.write(re.sub(r'("inner_s": ?\[)[^\]]+', r'\g<1>0.5', raw, count=1))      # a record as good as any but for its sum
     got = st.get(key)
     n_corrupt = len(st.corrupt)
     ex3, r3 = _run(plan, cfg, tmp, "c3", st, audit_fraction=0.0)
     ok15 = hit and got is None and n_corrupt == 1 and r3[0]["run"]["cache"] == "miss" and st.get(key) is not None
     res.add("F15", "corrupt record is a miss", "ok" if ok15 else f"hit={hit} got={got is not None} corrupt={st.corrupt}",
             "a record edited after writing", ok=ok15)
-    # F16: each changed input misses
+    # F16: the unchanged cells are held, each changed input misses
+    for k in ("base", "candidate base"):
+        if k in keys:
+            st.put(dict(copy.deepcopy(st.get(key)), key=keys[k]))
     miss = {k: st.get(v) is None for k, v in keys.items() if k not in ("base", "again", "candidate base")}
-    ok16 = all(miss.values()) and st.get(key) is not None
+    ok16 = all(miss.values()) and all(st.get(keys[k]) is not None for k in ("base", "again", "candidate base") if k in keys)
     res.add("F16", "cache miss each time", "ok" if ok16 else str(miss),
             "graph, adapter, tool version, candidate changed", ok=ok16)
     # F17: right key, another tool version inside: the audit reports cache_stale

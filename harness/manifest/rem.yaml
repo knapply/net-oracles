@@ -921,7 +921,7 @@ rem_fit_basic:
       tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN).
-        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
         own coefficients, by the score and the information matrix there with the second-order
         term (scripts/answer_bounds.py): at most 6.6e-5 (complete6) on
         the networks compared.
@@ -987,7 +987,7 @@ rem_fit_closure:
       tolerance: {rel: 2.0e-4, abs: 1.0e-4}
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN).
-        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
         own coefficients, by the score and the information matrix there with the second-order
         term (scripts/answer_bounds.py): at most 1.1e-4, or 9.2e-5 of the coefficient (two_triangles_isolate) on
         the networks compared.
@@ -1053,7 +1053,7 @@ rem_fit_activity:
       tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN).
-        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
         own coefficients, by the score and the information matrix there with the second-order
         term (scripts/answer_bounds.py): at most 7.7e-5 (complete6) on
         the networks compared.
@@ -1120,7 +1120,7 @@ rem_fit_recency:
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN).
-        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
         own coefficients, by the score and the information matrix there with the second-order
         term (scripts/answer_bounds.py): at most 2.6e-4 (complete5_dir), and 0.65 of the tolerance on kite, where a coefficient is small on
         the networks compared.
@@ -1168,7 +1168,7 @@ rem_fit_decay:
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN). The decayed statistics are
         remstats' scaled by c (see rem_inertia_decay), so its coefficients are divided by c.
-        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
         own coefficients, by the score and the information matrix there with the second-order
         term (scripts/answer_bounds.py): at most 7.7e-4, on a coefficient of 2.9 (complete5_dir), on
         the networks compared.
@@ -1227,7 +1227,7 @@ rem_fit_window:
       tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
         Coefficients only (remstimate's standard errors are written as NaN).
-        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
         own coefficients, by the score and the information matrix there with the second-order
         term (scripts/answer_bounds.py): at most 4.9e-5 (two_triangles_isolate) on
         the networks compared.
