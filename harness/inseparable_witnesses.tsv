@@ -1,7 +1,7 @@
 # One network for each open pair of harness/inseparable.toml that tells the two entries apart, none of which is in
 # harness/fixtures (scripts/separation_witness.py, which finds them and works them out again).
-#   network      nodes, `directed` or `undirected`, the edges in order (from-to, or from-to:weight), and where the
-#                network has two modes, the mode of each node
+#   network      nodes, `directed` or `undirected`, the edges in order (from-to, or from-to:weight; `weighted` alone
+#                for a weighted network without edges), and where the network has two modes, the mode of each node
 #   read_as_*    where the two references part when they are compared as that entry is: the position in the
 #                compared numbers, the number of `entry` and the number of `with` (position `length`: how many
 #                numbers each has)
@@ -101,7 +101,9 @@ nxp_hits	nxp_hits_as_networkx	8 undirected 0-1 0-5 1-2 1-3 3-4 4-7 5-6 6-2 2-7	1
 nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_none	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
 nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_original	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
 nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_reverse	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
+pagerank_weighted_as_graphblas	pagerank_weighted_as_jgrapht	3 undirected weighted	0 0.0 0.33333333333333337	0 0.0 0.33333333333333337
 pagerank_weighted_as_graphblas	pagerank_weighted_as_networkit	3 undirected 0-1:2.945741 modes 010	0 0.46511627906976744 0.33333333333333326	0 0.46511627906976744 0.33333333333333326
+pagerank_weighted_as_graphblas	pagerank_weighted_as_rustworkx	3 undirected weighted	0 0.0 0.33333333333333337	0 0.0 0.33333333333333337
 pagerank_weighted_as_jgrapht	pagerank_weighted_as_networkit	3 undirected 0-1:2.945741 modes 010	0 0.46511627906976744 0.33333333333333326	0 0.46511627906976744 0.33333333333333326
 pagerank_weighted_as_networkit	pagerank_weighted_as_rustworkx	3 undirected 0-1:2.945741 modes 010	0 0.33333333333333326 0.46511627906976744	0 0.33333333333333326 0.46511627906976744
 reference_lattice	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0

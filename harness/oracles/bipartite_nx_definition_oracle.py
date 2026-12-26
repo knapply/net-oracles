@@ -379,17 +379,56 @@ def _epp_size(fx, e):
     return _hk(fx, e)
 
 
+def least_full_matching(n, small, edges, cost):
+    """(the least total of whole-number costs over the matchings that cover every node of `small`, the matched
+    pairs), or None where there is none: each node of `small` in turn is joined by the cheapest alternating
+    path (Bellman and Ford's relaxation, matched edges going back at minus their cost), which keeps the
+    matching the cheapest of its size on the nodes joined so far. In whole numbers, no library."""
+    ties, mate = {v: [] for v in small}, {}         # mate: node of the other side -> node of `small`
+    price = {}
+    for (u, v), c in zip(edges, cost):
+        a, b = (u, v) if u in ties else (v, u)
+        ties[a].append(b)
+        price[a, b] = c
+    for start in small:
+        reach, before = {start: 0}, {}              # nodes of `small`: cost of the cheapest path; b -> its a
+        ends = {}
+        changed = True
+        while changed:
+            changed = False
+            for a in list(reach):
+                for b in ties[a]:
+                    x = reach[a] + price[a, b]
+                    if mate.get(b) != a and (b not in ends or x < ends[b]):
+                        ends[b], before[b], changed = x, a, True
+                        if b in mate:
+                            reach[mate[b]] = x - price[mate[b], b]
+        free = [b for b in ends if b not in mate]
+        if not free:
+            return None
+        b = min(free, key=lambda v: (ends[v], v))
+        while True:                                 # turn the path round
+            a = before[b]
+            old = next((x for x, y in mate.items() if y == a), None)
+            mate[b] = a
+            if old is None:
+                break
+            del mate[old]
+            b = old
+    return sum(price[a, b] for b, a in mate.items()), [(a, b) for b, a in mate.items()]
+
+
 @measure("min_weight_full_matching")
 def _mwfm(fx, e):
     edges, t = _bip_edges(fx)
     if edges is None:
         raise unit.Refused(NOT_SPLIT)
-    cost = [float((u + 2 * v) % 7 + 1) for u, v in edges]
-    small = min(len(t), fx.n - len(t))
-    best = _assignment(fx, edges, cost, small)
+    cost = [(u + 2 * v) % 7 + 1 for u, v in edges]
+    small = min(sorted(t), sorted(set(range(fx.n)) - set(t)), key=len)
+    best = least_full_matching(fx.n, small, edges, cost)
     if best is None:
         raise unit.Refused("no matching covers the smaller side: no full matching")
-    return [(round(best, 9), 1)]
+    return [(float(best[0]), 1)]
 
 
 def perfect_matchings_exist(n, edges, removed):

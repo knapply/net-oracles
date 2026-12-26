@@ -1,12 +1,19 @@
 """scripts/loosening.py: each kind of loosening is planted, and its reverse, a tightening, must need nothing."""
+import copy
+import json
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from fnmatch import fnmatch
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import judging as J  # noqa: E402
 import loosening as L  # noqa: E402
 
 ENTRY = """e:
@@ -73,6 +80,39 @@ PLANTS = [
     (".github/workflows/t.yml", FLOW, "      - run: python y.py", "      - if: false\n        run: python y.py"),
     (".github/workflows/t.yml", FLOW, "      - run: python y.py", "      - continue-on-error: true\n        run: python y.py"),
 ]
+DELIVERS = "entry\toracle\tdelivers\tgives\ne\ta\tsteps\tthe distances\nf\ta\tvalue\t-\n"
+TIED = "fixture\tloops\tclass\nkite\tonce\tunique\nstar8\tonce\tunresolved\n"
+RELABEL = '[node]\nfns = ["degree", "harmonic"]\n[object]\nedge_group_checks = ["b"]\nexcluded_checks = ["m"]\n[rules]\nexcluded_tags = ["t"]\n'
+CASE = '{"entry": "e", "tool": "a", "also": ["f", "g"], "settled": "x"}'
+KNOWN = '[[known]]\nentry = "e"\ngraph = "k"\nvalue = 6\ntol = 0\n'
+SHARE = 'z = 5\n[[total]]\nentries = ["e", "f"]\n'
+PLANTS += [
+    ("agreement/delivers.tsv", DELIVERS, "steps\tthe distances", "value\t-"),
+    ("agreement/delivers.tsv", DELIVERS, "steps", "object"),
+    ("harness/tool_arithmetic.tsv", "file\tline\tkind\tentries\tw\na.py\tx = 2 * y\tformula\te\tw\n", "formula", "input"),
+    ("harness/tool_arithmetic.tsv", "file\tline\tkind\tentries\tw\na.py\tx = 2 * y\tformula\te\tw\n", "e\tw\n", "e\tw\na.py\tz = 3\tinput\te\tw\n"),
+    ("fuzz/same_values.tsv", "path\tbefore\tafter\treason\n", "reason\n", "reason\na.py\t12\t34\tw\n"),
+    ("harness/zero_division.tsv", "rule\twhat\twords\twhy\nconvention\te\t0 at a node\tw\n", "0 at a node", "1 at a node"),
+    ("harness/hits_uniqueness.tsv", TIED, "kite\tonce\tunique", "kite\tonce\tnot_unique"),
+    ("harness/inseparable.toml", '[[open]]\nentries = ["e", "f"]\nreason = "r"\n', '"f"]', '"f", "g"]'),
+    ("harness/labels.toml", '[names]\nnodes = ["e", "f"]\n[numbers]\ng = "edits"\n', ', "f"', ""),
+    ("harness/labels.toml", '[names]\nnodes = ["e", "f"]\n[numbers]\ng = "edits"\n', "[numbers]\n", '[numbers]\nf = "sizes"\n'),
+    ("runner/catalog/relabel.toml", RELABEL, ', "harmonic"', ""),
+    ("runner/catalog/relabel.toml", RELABEL, '["b"]', "[]"),
+    ("runner/catalog/relabel.toml", RELABEL, '["m"]', '["m", "n"]'),
+    ("runner/catalog/relabel.toml", RELABEL, '["t"]', '["t", "u"]'),
+    ("runner/catalog/graphs.toml", '[k]\nn = 4\n[m]\nn = 5\n', "n = 4", "n = 5"),
+    ("runner/catalog/graphs.toml", '[k]\nn = 4\n[m]\nn = 5\n', "[m]\nn = 5\n", ""),
+    ("runner/catalog/sampling.toml", SHARE, ', "f"', ""),
+    ("runner/catalog/known.toml", KNOWN, "value = 6", "value = 7"),
+    ("harness/declared_pin.toml", "unchecked = 5\nopen = 1\n", "open = 1\n", ""),
+    ("harness/sizes/limits.yaml", "fns: {a: linear}\nvariants:\n  - {class: dense, match: {fn: b}}\n", "class: dense", "class: linear"),
+    ("fuzz/cases/c/case.json", CASE, ', "g"', ""),
+    ("fuzz/cases/c/case.json", CASE, '"settled"', '"unstable"'),
+    ("fuzz/cases/c/edges.csv", "0,1\n1,2\n", "1,2\n", ""),
+    ("harness/fixtures/kite/meta.json", '{"tags": ["loops"]}', '"loops"', '"loops", "directed"'),
+    ("runner/adapters/host.py", "LIMIT = 1.5\n", "1.5", "2.5"),
+]
 # changes that hold something more strictly, or not at all less
 TIGHTER = [
     ("harness/manifest/core.yaml", ENTRY, "1.0e-9", "1.0e-12"),
@@ -86,7 +126,44 @@ TIGHTER = [
     ("scripts/tests/test_x.py", SUITE, "class T", "class U(unittest.TestCase):\n    def test_c(self):\n        pass\n\n\nclass T"),
     (".github/workflows/t.yml", FLOW, "      - run: python y.py", "      - if: ${{ !cancelled() }}\n        run: python y.py"),
     (".github/workflows/t.yml", FLOW, '    paths: ["a/**", "b/**"]\n', ""),
+    ("agreement/delivers.tsv", DELIVERS, "value\t-", "steps\tthe distances"),
+    ("agreement/delivers.tsv", DELIVERS, "f\ta\tvalue\t-\n", "f\ta\tvalue\t-\ng\ta\tvalue\t-\n"),              # a side that is new
+    ("harness/hits_uniqueness.tsv", TIED, "unresolved", "unique"),
+    ("runner/catalog/relabel.toml", RELABEL, '["m"]', "[]"),
+    ("runner/catalog/graphs.toml", '[k]\nn = 4\n', "n = 4\n", "n = 4\n[m]\nn = 5\n"),
+    ("runner/catalog/known.toml", KNOWN.replace("6", "[-1]"), "[-1]", '"NA"'),
+    ("fuzz/cases/c/case.json", CASE, '"settled": "x"', '"settled": "y"'),
+    ("fuzz/cases/c/case.json", CASE, '"g"]', '"g", "h"]'),
 ]
+
+# one value of every key, and one that lets more pass; what stands beside it, where the key needs company
+MANY = ["karate", "kite"]
+ROOM = ({"rel": 1e-9, "abs": 0}, {"rel": 1e-3, "abs": 0})
+VALUE = {
+    ("entry", "oracles"): ({"a": {"call": "f()"}, "b": {"call": "g()"}}, {"a": {"call": "f()"}}),
+    ("entry", "non_numbers"): (["nan"], ["nan", "inf"]),
+    **{("oracle", k): (MANY, [*MANY, "star8"]) for k in ("undefined_when", "undefined_on", "differs_when", "differs_on", "pending_on")},
+    **{("oracle", k): (MANY, ["kite"]) for k in ("only_on", "held_on", "witness", "exact_on")},
+    ("oracle", "expect"): ([{"scale": 2}], [{"scale": 2}, {"scale": 3}]),
+    ("entry", "object"): ({"check": "tour", "lines": "l"}, {"check": "cycle", "lines": "l"}),
+    ("known", "alone"): (["b"], ["b", "c"]),
+}
+BESIDE = {("oracle", "held_on"): {"differs_when": ["loops"]}, ("oracle", "expect"): {"differs_when": ["loops"]}}
+
+
+def with_key(at, key, x):
+    """The text of a manifest, or of a file of known keys, in which one key has the value x (None: it is not there)."""
+    entry = {"tolerance": {"rel": 1e-2, "abs": 0}, "oracles": {"a": {"call": "f()"}, "b": {"call": "g()"}}}
+    if at == "known":
+        r = {"entry": "e", "tool": "a", "group": "G", "what": "r", **({} if x is None else {key: x})}
+        return "[[key]]\n" + "".join(f"{k} = " + (("{" + ", ".join(f"{a} = {b}" for a, b in v.items()) + "}") if isinstance(v, dict)
+                                                  else json.dumps(v)) + "\n" for k, v in r.items())
+    block = entry if at == "entry" else entry["oracles"]["a"]
+    block.update(copy.deepcopy(BESIDE.get((at, key), {})))
+    block.pop(key, None)
+    if x is not None:
+        block[key] = x
+    return yaml.safe_dump({"e": entry})
 
 
 def between(path, a, b):
@@ -113,6 +190,52 @@ class Plants(unittest.TestCase):
             with self.subTest(path=path, old=old, new=new):
                 self.assertIn(old, text)
                 self.assertEqual(between(path, text, text.replace(old, new, 1)), {})
+
+    def test_every_key_changed_and_taken_away(self):
+        """The table KEYS against what the readers do: the looser value of each key is an item and the stricter none; that the
+        key goes, or comes, is an item where its absence lets more pass, or less."""
+        for (at, k), key in L.KEYS.items():
+            if key.looser == "prose" or (at, k) == ("entry", "oracles"):
+                continue
+            path = "fuzz/known/oracle_bugs.toml" if at == "known" else "harness/manifest/core.yaml"
+            x, y = VALUE.get((at, k), ROOM if key.looser == "greater" else ("one", "other"))
+            none, one, loose = (with_key(at, k, v) for v in (None, x, y))
+            with self.subTest(of=at, key=k):
+                self.assertTrue(between(path, one, loose), "the looser value")
+                self.assertEqual(bool(between(path, loose, one)), key.looser == "any change", "the stricter value")
+                self.assertEqual(bool(between(path, one, none)), key.absent != "strictest", "the key goes")
+                self.assertEqual(bool(between(path, none, one)), key.absent in ("strictest", "change"), "the key comes")
+
+    def test_an_inherited_bound_is_compared_with_what_then_holds(self):
+        path, precise = "harness/manifest/core.yaml", with_key("oracle", "precision", {"rel": 1e-10, "abs": 0})
+        self.assertEqual(list(between(path, precise, with_key("oracle", "precision", None))),
+                         ["e/a: precision rel: 1e-10 -> none (0.01 holds)"])
+        same = with_key("oracle", "tolerance", {"rel": 1e-2, "abs": 0})
+        self.assertEqual(between(path, same, with_key("oracle", "tolerance", None)), {})
+        self.assertEqual(between(path, with_key("oracle", "tolerance", None), same), {})
+        self.assertTrue(between(path, with_key("oracle", "tolerance", None), with_key("oracle", "precision", {"rel": 0.5, "abs": 0})))
+
+    def test_the_table_names_every_key_that_exists(self):
+        sys.path.insert(0, str(ROOT / "harness"))
+        text = (ROOT / "harness/check_manifest.py").read_text()         # it imports the judge: read, not imported
+        for at, name in (("entry", "ENTRY_KEYS"), ("oracle", "ORACLE_KEYS")):
+            have = set(re.findall(r'"(\w+)"', re.search(rf"^{name} = \{{(.*?)\}}", text, re.M | re.S)[1]))
+            self.assertEqual(have, {k for a, k in L.KEYS if a == at})
+        used = {k for f in ("conventions", "harness", "oracle_bugs")
+                for r in L.tomllib.loads((ROOT / f"fuzz/known/{f}.toml").read_text())["key"] for k in r}
+        self.assertEqual(used - {k for a, k in L.KEYS if a == "known"}, set())
+
+    def test_every_file_that_says_what_passes_has_a_reader_or_a_reason(self):
+        files = subprocess.run(["git", "ls-files"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.splitlines()
+        bare = [f for f in files if f.startswith(L.WATCHED) and L.reader(f) is None
+                and not any(fnmatch(f, p) for p in (*L.UNREAD, *L.PACK_PINS))]
+        self.assertEqual(bare, [])
+        self.assertEqual([p for p in L.UNREAD if not any(fnmatch(f, p) for f in files)], [])
+
+    def test_a_network_that_is_gone(self):
+        case = L.facts({"fuzz/cases/c/case.json": CASE, "fuzz/cases/c/edges.csv": "0,1\n"})
+        self.assertEqual(list(L.loosenings(case, {})), ["fuzz/cases/c: - the network"])
+        self.assertEqual(L.loosenings({}, case), {})
 
     def test_a_tag_taken_away_beside_a_nan(self):
         path, key = "fuzz/known/oracle_bugs.toml", KEY + "gives = [nan]\n"
@@ -162,6 +285,27 @@ class Ledger(unittest.TestCase):
                 ("a person, unproven", self.ITEMS, dict(item, **{"from": "person"}))):
             with self.subTest(what):
                 self.assertTrue(L.problems(items, [group], [], said))
+
+    CODE = "runner/verify.py: cannot_fail(): does 123456789abc -> cba987654321"
+
+    def test_a_change_of_judging_code_says_what_it_lets_pass(self):
+        items = {self.CODE: ("runner/verify.py: cannot_fail(): does", "")}
+        good = {"from": "item", "lets_pass": "fewer", "why": self.WHY, "items": [self.CODE]}
+        self.assertEqual(L.problems(items, [good], []), [])
+        said = {"abcdef1234": "One word. More."}
+        for g in ({k: v for k, v in good.items() if k != "lets_pass"}, dict(good, lets_pass="nothing"), dict(good, why="short"),
+                  {"from": "commit", "why": said["abcdef1234"], "commits": ["abcdef1234"], "items": [self.CODE]}):
+            with self.subTest(g):
+                self.assertTrue(L.problems(items, [g], [], said))
+        self.assertTrue(L.problems(self.ITEMS, [{"from": "item", "lets_pass": "more", "why": self.WHY, "items": [self.ITEM]}], []))
+
+    def test_a_second_change_of_a_function_needs_its_own_reason(self):
+        first = {"from": "item", "lets_pass": "fewer", "why": self.WHY, "items": [self.CODE]}
+        again = self.CODE.replace("cba987654321", "000000000000")
+        (g,) = L.rewrite({again: ("runner/verify.py: cannot_fail(): does", "")}, [first], [], {}, {})
+        self.assertEqual((g["lets_pass"], g["items"]), ("", [again]))
+        self.assertIn(self.WHY, g["why"])
+        self.assertTrue(L.problems({again: ("x", "")}, [g], []))
 
     def test_write_keeps_what_was_written_and_drafts_the_rest(self):
         said = {"c1": "A message."}
@@ -263,6 +407,71 @@ class NoLoosening(unittest.TestCase):
         old = "measures:\n  m:\n    work: {check: {a: 1}}\nlimits:\n  rel: {default: 5, slow: 9}\n"
         self.pairs("bench/measures.yaml", old, [old.replace("{check: {a: 1}}", "{reference: r}"), old.replace(", slow: 9", "")],
                    [old.replace("{check: {a: 1}}", "{}"), old.replace("default: 5, slow: 9", "default: 10")])
+
+
+class Code(unittest.TestCase):
+    """The code that judges, in a repository: the record of the base against the functions of the tree."""
+    OLD = {"runner/verify.py": "def cannot_fail(x):\n    \"\"\"Whether.\"\"\"\n    return x > 1\n\n\ndef other(x):\n    return cannot_fail(x)\n",
+           "scripts/key_teeth.py": "from runner import verify\n\n\ndef small_plants(v):\n    return [v, verify.other(v)]\n",
+           "scripts/bib.py": "def names(x):\n    return x\n",
+           "harness/oracles/cores_networkx_oracle.py": "import networkx as nx\n\n\ndef f(g):\n    return nx.core_number(g)\n"}
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)
+        self.git("init", "-q", "-b", "main")
+        self.commit(self.OLD)
+
+    def git(self, *a):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(self.root), *a], check=True,
+                              capture_output=True, text=True).stdout
+
+    def commit(self, files, record=True):
+        for p, t in files.items():
+            (self.root / p).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / p).write_text(t)
+        if record:
+            (self.root / J.RECORD).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / J.RECORD).write_text(J.text_of(J.judged(J.tree_files(self.root))))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "x", "--allow-empty")
+
+    def changed(self, path, old, new):
+        self.assertIn(old, self.OLD[path])
+        self.commit({path: self.OLD[path].replace(old, new)})
+        got = [i.partition(" does ")[0] for i in L.found(self.root, "HEAD^1")]
+        self.git("reset", "-q", "--hard", "HEAD^1")
+        return got
+
+    def test_a_changed_body(self):
+        verify, teeth, oracle = "runner/verify.py", "scripts/key_teeth.py", "harness/oracles/cores_networkx_oracle.py"
+        for path, old, new, what in ((verify, "    return x > 1", "    return False\n    return x > 1", "cannot_fail():"),
+                                     (verify, "x > 1", "x >= 1", "cannot_fail():"), (verify, "x > 1", "x > 1e-2", "cannot_fail():"),
+                                     (teeth, "    return [v", "    return []\n    return [v", "small_plants():"),
+                                     (oracle, "nx.core_number(g)", "nx.core_number(nx.Graph(g))", "the file:"),
+                                     (verify, "def other(x):\n    return cannot_fail(x)\n", "", "other():")):
+            with self.subTest(path=path, new=new):
+                self.assertEqual(self.changed(path, old, new), [f"{path}: {what}"])
+
+    def test_words_and_layout_are_no_change_and_a_check_of_our_files_is_not_held(self):
+        v = "runner/verify.py"
+        for path, old, new in ((v, "Whether.", "Whether not."), (v, "return x > 1", "return (x >  # a word\n            1)"),
+                               (v, "def cannot_fail(x)", "def cannot_fail(x: int) -> bool"), ("scripts/bib.py", "return x", "return 2 * x"),
+                               (v, "def other(x)", "def another(x)")):
+            with self.subTest(new=new):
+                self.assertEqual(self.changed(path, old, new), [])
+
+    def test_a_base_older_than_the_rule_is_compared_from_the_first_record_on(self):
+        self.git("rm", "-q", J.RECORD)
+        self.commit({}, record=False)
+        old = self.git("rev-parse", "HEAD").strip()
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 2")}, record=False)
+        self.assertEqual(L.of_code(self.root, old), {})
+        self.commit({})                                                     # the rule comes, with the code as it is
+        self.assertEqual(L.of_code(self.root, old), {})
+        self.commit({"runner/verify.py": self.OLD["runner/verify.py"].replace("> 1", "> 3")})
+        self.assertEqual(len(L.of_code(self.root, old)), 1)
 
 
 class Whole(unittest.TestCase):

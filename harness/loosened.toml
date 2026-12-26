@@ -2,45 +2,17 @@
 # red). `items` are generated: what, from -> to. `from` says how the reason came about, and the check holds it:
 # "item", written for these items; "beside", standing in the manifest, the key or the row beside the rule, written
 # with it, so that it is not repeated here; "commit", the message of the commit named, word for word, which speaks
-# of the whole commit. Lines stay for good: they are the history of what is held less strictly than before.
+# of the whole commit. `lets_pass` says of code that judges ("does") whether it now lets more pass, fewer or the same.
+# Lines stay for good: they are the history of what is held less strictly than before.
 # After a merge or a further change, `python3 scripts/loosening.py write` brings the groups since the base up to date.
-
-[[loosened]]
-from = "item"
-why = "Entries whose reference is one constant on every network rose from 52 to 74 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (37 of the 74). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
-items = [
-  "agreement/corroboration_pin.toml: constant_entries: 52 -> 74",
-]
-
-[[loosened]]
-from = "item"
-why = "Five entries hold no reference value: a bound (bcapprox_spread), and four that wait for the next hosted update to write what their scripts already compute (gen_havel_hakimi, gen_kleitman_wang, rst_pair_freq_nx and its weighted form). The pin falls with that update."
-items = [
-  "agreement/corroboration_pin.toml: no_reference_entries: 37 -> 42",
-]
-
-[[loosened]]
-from = "item"
-why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 194 entries and 7505 rows are shown to rest on one source. No value changed and none lost a source; every step is in the comments above the pin."
-items = [
-  "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 194",
-  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 7505",
-]
-
-[[loosened]]
-from = "item"
-why = "Five entries (gen_havel_hakimi, gen_kleitman_wang, panther, rst_pair_freq_nx and its weighted form) wait for values their scripts can already write. Waiting is no reason for the list of single sources, so they are counted as unexplained until the hosted update brings them; then the pin returns to 0."
-items = [
-  "agreement/corroboration_pin.toml: unexplained_entries: 0 -> 5",
-]
 
 [[loosened]]
 from = "item"
 why = "The rows on real networks whose second source turned out to be the same code or our own arithmetic, and the entries that hold one tool's seeded search. Each lost a source that never was one; the header of the file names the group behind every addition. A row that gains a real second source has to leave the list, or the check fails."
 items = [
-  "agreement/corroboration_raise.tsv: rows of entry: + entry / - / gmx_non_backtracking_ones, entry / - / infomap_codelength, entry / - / spinglass_energy, entry / - / spinglass_energy_simple",
-  "agreement/corroboration_raise.tsv: rows of row: + row / complete5_dir / gmx_non_backtracking_ones, row / complete5_dir / infomap_codelength, row / complete6 / gmx_non_backtracking_ones, row / complete6 / infomap_codelength, row / cycle7_dir / gmx_non_backtracking_ones, row / cycle7_dir / infomap_codelength and 1553 more (4c92808fa9)",
-  "agreement/corroboration_raise.tsv: rows of scope: + scope / entry / eigenvector_networkx, scope / entry / infomap_codelength, scope / entry / mixing_expansion_weighted, scope / entry / spinglass_energy, scope / entry / spinglass_energy_simple",
+  "agreement/corroboration_raise.tsv: rows of entry: + entry / - / infomap_codelength, entry / - / spinglass_energy, entry / - / spinglass_energy_simple",
+  "agreement/corroboration_raise.tsv: rows of row: + row / complete5_dir / infomap_codelength, row / complete6 / infomap_codelength, row / cut_node_multi / assort_degree_weighted, row / cut_node_multi / assortativity_degree_weighted, row / cut_node_multi / avg_deg_conn_weighted, row / cut_node_multi / avg_nbr_deg_weighted and 2359 more (6540daceb3)",
+  "agreement/corroboration_raise.tsv: rows of scope: + scope / entry / eigenvector_networkx, scope / entry / infomap_codelength, scope / entry / mixing_expansion_weighted, scope / entry / spinglass_energy, scope / entry / spinglass_energy_simple, scope / fixture / cut_node_multi and 3 more (3de4ca900c)",
 ]
 
 [[loosened]]
@@ -357,9 +329,7 @@ items = [
 from = "item"
 why = "The precision of one reference is stated beside the tolerance of the entry, which is wide because a candidate's estimate is a Monte Carlo draw. The two references here are the exact maximum (logistic regression, dyads independent) and are held to each other to 1e-7."
 items = [
-  "ergm_mcmle_dyadind/definition: precision abs: none -> 1e-10",
   "ergm_mcmle_dyadind/definition: precision rel: none -> 1e-07",
-  "ergm_mcmle_dyadind/ergm: precision abs: none -> 1e-10",
   "ergm_mcmle_dyadind/ergm: precision rel: none -> 1e-07",
 ]
 
@@ -428,7 +398,6 @@ from = "item"
 why = "igraph's exponent stops within d = 1e-4 of the maximizer. At the corrected exponent a the likelihood's slope is at most 1 / (a - 1), so the value moves by at most d / (a - 1): 5e-4 for a of 1.2 or more."
 items = [
   "gt_plfit_loglik_small/pyigraph: tolerance abs: none -> 0.0005",
-  "gt_plfit_loglik_small/pyigraph: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -468,23 +437,11 @@ from = "item"
 why = "No tool's search has to end at the optimum, so the exact optimum over every partition is a bound on its answer and not its value: a candidate may not pass it. The side had held one tool's own search result as if it were the definition. The open side is the widest a partition can lie from the optimum: 1/2 + the maximum for modularity, 6 for CPM up to 10 nodes, 90 = 2 x 45 for the spin glass, log2 10 = 3.33 bits for the map equation."
 items = [
   "infomap_codelength/definition: compare: none -> ge",
-  "infomap_codelength/definition: other_side abs: none -> 3.33",
-  "infomap_codelength/definition: other_side rel: none -> 0",
   "leiden_cpm/definition: compare: none -> le",
-  "leiden_cpm/definition: other_side abs: none -> 6",
-  "leiden_cpm/definition: other_side rel: none -> 0",
   "leiden_modularity/definition: compare: none -> le",
-  "leiden_modularity/definition: other_side abs: none -> 0.5",
-  "leiden_modularity/definition: other_side rel: none -> 1",
   "leiden_modularity_weighted/definition: compare: none -> le",
-  "leiden_modularity_weighted/definition: other_side abs: none -> 0.5",
-  "leiden_modularity_weighted/definition: other_side rel: none -> 1",
   "spinglass_energy/definition: compare: none -> ge",
-  "spinglass_energy/definition: other_side abs: none -> 90",
-  "spinglass_energy/definition: other_side rel: none -> 0",
   "spinglass_energy_simple/definition: compare: none -> ge",
-  "spinglass_energy_simple/definition: other_side abs: none -> 90",
-  "spinglass_energy_simple/definition: other_side rel: none -> 0",
 ]
 
 [[loosened]]
@@ -504,9 +461,9 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "graph-tool became a side of the entry and gives the same value as the others on these graphs, so the key names it among those the wrong value is told from. The defect, its bound and its cause, computed from the graph, are unchanged."
+why = "graph-tool, and for the centralization sna, became a side of the entry and gives the same value as the others on these graphs, so the key names it among those the wrong value is told from. The defect, its bound and its cause, computed from the graph, are unchanged."
 items = [
-  "known key centralization_eigenvector/definition/H4: against: [\"igraph\"] -> [\"graphtool\", \"igraph\"]",
+  "known key centralization_eigenvector/definition/H4: against: [\"igraph\"] -> [\"graphtool\", \"igraph\", \"sna\"]",
   "known key eigenvector/pyigraph/O26: against: [\"definition\", \"igraph\"] -> [\"definition\", \"igraph\", \"graphtool\"]",
 ]
 
@@ -550,8 +507,6 @@ from = "item"
 why = "NetworkX's leiden_communities makes one iteration of the method (F251) and ends up to 0.035 below the other two, so its mean is a floor: a candidate below it fails. Upwards it is held by igraph and leidenalg, so the other side of this one comparison is left open; 1 is the largest value of the quality."
 items = [
   "leiden_cpm_quality/networkx: compare: none -> ge",
-  "leiden_cpm_quality/networkx: other_side abs: none -> 1",
-  "leiden_cpm_quality/networkx: other_side rel: none -> 1",
 ]
 
 [[loosened]]
@@ -632,9 +587,7 @@ from = "item"
 why = "NetworkX stops its power iteration when a step is below n 1e-6; divided by the relative gap to the second eigenvalue this bounds the distance to the vector. The number is the largest bound over the fixtures (gnp_dir_sparse, and les_miserables for the weighted entry); measured are at most 2.3e-5 and 1.3e-5."
 items = [
   "nxp_eigenvector/networkx: tolerance abs: none -> 0.00084",
-  "nxp_eigenvector/networkx: tolerance rel: none -> 0",
   "nxp_eigenvector_weighted_capped/networkx: tolerance abs: none -> 0.00055",
-  "nxp_eigenvector_weighted_capped/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -642,9 +595,7 @@ from = "item"
 why = "NetworkX's hits stops when a step is below 1e-8, and the distance to the vector is that over the gap between the two leading squared singular values. The number is the largest such bound over the fixtures (go_slim, and real_weights_und for the raw weighted entry); measured are at most 2e-9."
 items = [
   "nxp_hits/networkx: tolerance abs: none -> 1.3e-06",
-  "nxp_hits/networkx: tolerance rel: none -> 0",
   "nxp_hits_raw_weighted/networkx: tolerance abs: none -> 1e-07",
-  "nxp_hits_raw_weighted/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -652,9 +603,7 @@ from = "item"
 why = "NetworkX's Katz iteration stops when a step is below n 1e-6, and what is left of the series is that over 1 - alpha rho(A). The number is the largest such bound over the fixtures (les_miserables, and activsg200 for the raw weighted entry); measured are at most 1.2e-7 and 1.6e-6."
 items = [
   "nxp_katz/networkx: tolerance abs: none -> 1.3e-06",
-  "nxp_katz/networkx: tolerance rel: none -> 0",
   "nxp_katz_weighted_raw/networkx: tolerance abs: none -> 9.2e-06",
-  "nxp_katz_weighted_raw/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -662,7 +611,6 @@ from = "item"
 why = "NetworkX's pagerank stops when a step is below n 1e-6, and the map contracts by alpha = 0.85, so its answer is within alpha n 1e-6 / (1 - alpha) of the fixed point: 1.14e-3 at the corpus' largest n, 200. Measured at most 1.6e-4 (bea_use71)."
 items = [
   "nxp_pagerank/networkx: tolerance abs: none -> 0.00114",
-  "nxp_pagerank/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -670,7 +618,6 @@ from = "item"
 why = "The rule of NetworkX's pagerank with alpha = 0.7: alpha n 1e-6 / (1 - alpha) = 4.7e-4 at the corpus' largest n, 200. Measured at most 1.1e-5 (les_miserables)."
 items = [
   "nxp_pagerank_personalized_weighted/networkx: tolerance abs: none -> 0.00047",
-  "nxp_pagerank_personalized_weighted/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -717,7 +664,6 @@ items = [
 from = "item"
 why = "An answer is a share p of 207 016 random paths, with standard error sqrt(p (1 - p) / 207016). Absolute and relative part together are five standard errors at every p, for NetworkX, itself drawn, five of a difference of two draws. The absolute part fell from 0.015 to 9e-4 with it, below the smallest similarity judged, so an answer of 0 fails, which had passed for nine of karate's 33 values."
 items = [
-  "panther/networkx: tolerance abs: none -> 0.00115",
   "panther/networkx: tolerance rel: none -> 0.0526",
   "panther: tolerance rel: 0 -> 0.034",
 ]
@@ -762,9 +708,7 @@ from = "item"
 why = "NetworkX stops when no entry moved by more than 1e-4 + 1e-5 times itself, at most 1.09e-4 for entries up to c = 0.9, and the map contracts by c: the iterate lies within c / (1 - c) = 9 times that step of the fixed point, 9.81e-4. Measured at most 8.5e-4 (F134)."
 items = [
   "simrank/networkx: tolerance abs: none -> 0.000981",
-  "simrank/networkx: tolerance rel: none -> 0",
   "simrank_weighted/networkx: tolerance abs: none -> 0.000981",
-  "simrank_weighted/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -772,7 +716,6 @@ from = "item"
 why = "This path of NetworkX stops when no entry moved by more than 1e-4 (1 + itself), at most 1.9e-4, and the map contracts by 0.9: within 9 x 1.9e-4 = 1.71e-3 of the fixed point. Measured at most 8.5e-4 (gnp_und_sparse)."
 items = [
   "simrank_pairwise/networkx: tolerance abs: none -> 0.00171",
-  "simrank_pairwise/networkx: tolerance rel: none -> 0",
 ]
 
 [[loosened]]
@@ -1120,7 +1063,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 5 more (8befab12c0)",
+  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 6 more (35be617b55)",
 ]
 
 [[loosened]]
@@ -1293,6 +1236,691 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "A precision takes the place of the tolerance of an exact side where two sides are compared, so each of these holds a pair closer than before: the tolerance of the row is wide because a candidate's value is an estimate from draws, and these sides are computed exactly (a linear solve, a product of matrices, an enumeration of every network). It admits nothing that was refused."
+items = [
+  "ergm_fit_exact5_dir_gwesp/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact5_dir_missing/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact5_dir_stars/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact5_dir_ttriple/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact6_gwesp/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact6_missing/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact6_triangle/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact7_kstar/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact7_missing/definition: precision rel: none -> 1e-07",
+  "ergm_fit_exact7_triangle/definition: precision rel: none -> 1e-07",
+  "panther/definition: precision rel: none -> 1e-10",
+  "rw_end/definition: precision rel: none -> 1e-10",
+  "rw_end_weighted/definition: precision rel: none -> 1e-10",
+  "rws_visits/definition: precision rel: none -> 1e-10",
+  "rws_visits/networkx: precision rel: none -> 1e-10",
+  "rws_visits_weighted/definition: precision rel: none -> 1e-10",
+  "rws_visits_weighted/networkx: precision rel: none -> 1e-10",
+]
+
+[[loosened]]
+from = "item"
+why = "Replaced by test_an_estimate_beside_an_exact_value_has_its_own_tolerance_alone: an estimate beside an exact value is no longer given the exact side's tolerance as well, 0.05 in place of 0.025."
+items = [
+  "tests of scripts/tests: - Precision.test_a_sampled_side_keeps_the_entry_tolerance",
+]
+
+[[loosened]]
+from = "item"
+why = "NetworkX's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py. The lists hold fewer networks than before, because an answer that only changes its order counts no more (st_chordal_order, st_mwm_pairs). On real_weights_und the method of Kernighan and Lin has one answer, and NetworkX's documented modification of it another, of a larger cut."
+items = [
+  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
+  "st_chordal_order/networkx: differs_on: + twomode_split",
+  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
+]
+
+[[loosened]]
+from = "item"
+why = "Each line says of which measure a value that was already run and compared is evidence; no value, tolerance or excuse changes. A line can make a judged state rest on more values, never on fewer. scripts/entries.py check fails for a value of a tool with neither a measure nor a reason, and for a line about nothing (scripts/tests/test_entries.py plants each)."
+items = [
+  "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 250 more (ea0adad42a)",
+]
+
+[[loosened]]
+from = "item"
+why = "Values that are evidence for no measure: the exact optimum used as a bound, a record of terms that are not evaluated, four counts that other tests are worked out from, two checks of a file format. No state rested on them before either, and nothing said so."
+items = [
+  "agreement/map.toml: [[skip]]: + entry=bmatching_greedy_half tool=networkx, entry=bmatching_greedy_upper tool=networkx, entry=ergm_terms_operators tool=ergm, entry=ergm_terms_tergm_undefined tool=ergm, entry=ergm_terms_valued_only tool=ergm, entry=gt_match_half_bound tool=jgrapht and 6 more (ff9f8d165c)",
+]
+
+[[loosened]]
+from = "item"
+why = "The sign of the vector is nobody's document where weights are negative; the key works out from the matrix with which sign the tool's iteration ends, wants the entry's own on the other side, and holds each side to its own bound, so a wrong value on either side stays unknown (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key eigenvector_weighted_networkx/graphblas/C54: + known",
+]
+
+[[loosened]]
+from = "item"
+why = "The same two terms, lost digits and a replaced loop, on a network with self-loops: NetworkX is held to its own reading within the bound of its solve, and the definition to the value computed anew in 60 digits (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key cx_second_order_weighted/networkx/O30 (2): + known",
+]
+
+[[loosened]]
+from = "item"
+why = "Reciprocal arcs, as for voronoi_radius1: the definition's partition is computed anew and must be the one of highest modularity, and igraph's one that some radius gives with the arcs counted apart; of the 203 partitions of the case three pass on igraph's side and one on the definition's (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key voronoi_membership/pyigraph/C52: + known",
+]
+
+[[loosened]]
+from = "item"
+why = "One run of the division can pass several partitions of exactly the highest modularity, and no paper says which to take: the entry's first is its own choice, so another of them is not wrong. Only those pass, compared in fractions: of the 33 partitions with that modularity on the network of seed 20270110222 the two of the run, and none of the run with a lower one (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py)."
+items = [
+  "girvan_newman_membership: uniqueness: none -> girvan_newman",
+]
+
+[[loosened]]
+from = "item"
+why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
+]
+
+[[loosened]]
+from = "item"
+why = "A tag computed from the network: with the weights as lengths a walk can go round a cycle of negative length, and then no path is shortest and there is no distance. It takes the place of negative_weights, which left out every network with a length below 0, also those where all distances exist (bea_use71), so more is answered than before. On state_migration the shortest paths over arcs of length 0 are finitely many and more than can be listed; the tag zero_weights, which covered that network and every other one with a length of 0, is gone from these two definitions."
+items = [
+  "betweenness_weighted/definition: undefined_when: + negative_cycle",
+  "cx_bc_all_distinct_weighted/definition: undefined_when: + negative_cycle",
+  "cx_bc_sampled_weighted/definition: undefined_when: + negative_cycle",
+  "cx_bc_subset_nx_weighted/definition: undefined_when: + negative_cycle",
+  "cx_ebc_subset_nx_weighted/definition: undefined_when: + negative_cycle",
+  "cx_load_weighted_definition/definition: undefined_when: + negative_cycle",
+  "cx_percolation_weighted/definition: undefined_when: + negative_cycle",
+  "edge_betweenness_weighted/definition: undefined_when: + negative_cycle",
+  "group_betweenness_weighted/definition: undefined_on: + real_small_state_migration",
+  "group_betweenness_weighted/definition: undefined_when: + negative_cycle",
+  "kpp_distance_fragmentation_single_weighted/definition: undefined_when: + negative_cycle",
+  "kpp_distance_reach_single_weighted/definition: undefined_when: + negative_cycle",
+  "nxo_prominent_value_options/definition: undefined_on: + real_small_state_migration",
+  "nxo_prominent_value_options/definition: undefined_when: + negative_cycle",
+  "nxs_fw_tree_dist/definition: undefined_when: + negative_cycle",
+  "nxs_fw_tree_dist/networkx: undefined_when: + negative_cycle",
+  "nxs_fw_tree_valid/definition: undefined_when: + negative_cycle",
+  "nxs_fw_tree_valid/networkx: undefined_when: + negative_cycle",
+]
+
+[[loosened]]
+from = "item"
+why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
+items = [
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (3df0ba98a8)",
+]
+
+[[loosened]]
+from = "item"
+why = "Where the leading eigenvalue has several eigenvectors the definition gives no value, so any answer of a candidate passed as undefined and two tools were compared vector against vector. Now each must be a vector of the space (for the centralization, the number of one), with the entry's scale and nothing below 0 where no weight is. The repetition is proved in fractions, and wrong vectors are planted for each entry's reading on both sides (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "centralization_eigenvector: uniqueness: none -> eigenvector",
+  "eigenvector: uniqueness: none -> eigenvector",
+  "eigenvector_networkx: uniqueness: none -> eigenvector",
+  "eigenvector_sna: uniqueness: none -> eigenvector",
+  "eigenvector_ucinet: uniqueness: none -> eigenvector",
+  "eigenvector_undirected: uniqueness: none -> eigenvector",
+  "eigenvector_weighted: uniqueness: none -> eigenvector",
+  "nxp_eigenvector: uniqueness: none -> eigenvector",
+  "nxp_eigenvector_weighted_capped: uniqueness: none -> eigenvector",
+  "twomode_eigenvector: uniqueness: none -> eigenvector",
+]
+
+[[loosened]]
+from = "item"
+why = "The references write NA for the vector of a repeated eigenvalue, because any vector of its space is right, and a candidate that gives one was called wrong. A unit vector of the space with the entry's sign, orthogonal to the others of that eigenvalue, now counts as the NA; the eigenvalues, the marks and the vectors of simple eigenvalues are compared as before, and wrong ones are planted among each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "eig_adjacency_largest: uniqueness: none -> eigenpairs",
+  "eig_adjacency_largest_lanczos: uniqueness: none -> eigenpairs",
+  "eig_adjacency_smallest: uniqueness: none -> eigenpairs",
+  "eig_laplacian_smallest: uniqueness: none -> eigenpairs",
+  "eig_laplacian_smallest_lanczos: uniqueness: none -> eigenpairs",
+  "eig_laplacian_weighted: uniqueness: none -> eigenpairs",
+  "eig_modularity_largest: uniqueness: none -> eigenpairs",
+  "eig_modularity_largest_lanczos: uniqueness: none -> eigenpairs",
+  "eig_normalized_embedding: uniqueness: none -> eigenpairs",
+  "eig_normalized_laplacian: uniqueness: none -> eigenpairs",
+  "eig_normalized_laplacian_lanczos: uniqueness: none -> eigenpairs",
+  "eig_signless_largest: uniqueness: none -> eigenpairs",
+  "gm_fiedler_vector: uniqueness: none -> eigenpairs",
+  "gm_fiedler_vector_normalized: uniqueness: none -> eigenpairs",
+]
+
+[[loosened]]
+from = "item"
+why = "Where the leading singular value is repeated the definition gives no value and any answer of a candidate passed as undefined. Now its hubs and its authorities must each lie in the leading singular subspace and be one answer, by the check that the HITS entries have; vectors off it and a pair that does not belong together are planted (runner/tests/test_eigen_space.py)."
+items = [
+  "nxp_hits: uniqueness: none -> hits_pair",
+  "nxp_hits_raw_weighted: uniqueness: none -> hits_pair",
+]
+
+[[loosened]]
+from = "item"
+why = "Entries whose reference is one constant on every network rose from 52 to 76 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (48 of the 76). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
+items = [
+  "agreement/corroboration_pin.toml: constant_entries: 52 -> 76",
+]
+
+[[loosened]]
+from = "item"
+why = "Four more entries hold no reference value: bcapprox_spread is a bound, and ap_nx_anneal, ap_nx_random, nxo_prominent_group and st_tsp are held to a property of the answer, which the runner tests, while one entry left the list. Each step stands in the comment above the pin."
+items = [
+  "agreement/corroboration_pin.toml: no_reference_entries: 37 -> 41",
+]
+
+[[loosened]]
+from = "item"
+why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 180 entries and 8010 rows are shown to rest on one source, 842 of the rows on four networks that are new. No value changed and none lost a source; every step is in the comments above the pin."
+items = [
+  "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 180",
+  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 8010",
+]
+
+[[loosened]]
+from = "item"
+why = "The case showed a tool to differ from a definition that gave a number where none exists: Burt's shares and the eigenvector of the largest eigenvalue were computed on ties of negative strength, flow on negative capacities, and two eigenvectors where the leading eigenvalue is repeated. The entries decline such networks by rule now, the known keys are gone, and so no two sides meet on these cases."
+items = [
+  "fuzz/cases/constraint_weighted--any--96edfa35: - the network",
+  "fuzz/cases/effective_size_weighted--any--5774761f: - the network",
+  "fuzz/cases/eigenvector_ucinet--sna--f9a8759c: - the network",
+  "fuzz/cases/eigenvector_weighted--any--2488709d: - the network",
+  "fuzz/cases/eigenvector_weighted--pyigraph--6262cffd: - the network",
+  "fuzz/cases/flow_betweenness_capacity--any--7b8c3f64: - the network",
+  "fuzz/cases/twomode_eigenvector--igraph--44aee10a: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "Cases of the retired key C20: the definition of the network autocorrelation models returned the end of its search on two nodes or without ties, where the likelihood does not hold rho. It gives no value there now (fuzz.md, C20), so nothing is left that these cases could show."
+items = [
+  "fuzz/cases/network_error_model--definition--8145c8b1: - the network",
+  "fuzz/cases/network_error_model--definition--adb03f8b: - the network",
+  "fuzz/cases/network_error_model--definition--dedea64b: - the network",
+  "fuzz/cases/network_lag_model--definition--8145c8b1: - the network",
+  "fuzz/cases/network_lag_model--definition--adb03f8b: - the network",
+  "fuzz/cases/network_lag_model--definition--dedea64b: - the network",
+  "fuzz/cases/network_lag_model_weighted--definition--8145c8b1: - the network",
+  "fuzz/cases/network_lag_model_weighted--definition--8a99db0a: - the network",
+  "fuzz/cases/network_lag_model_weighted--definition--dedea64b: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "The scripts took a factor out of what the tool returned or left its parallel edges out, and the known keys C7 of netrankr and C14 of keyplayer excused the rest. netrankr is given the parallel edges now, keyplayer's factor and its lengths with parallel edges are repaired, and the keys these cases belong to are gone: the entries are compared on such networks without an excuse."
+items = [
+  "fuzz/cases/cx_cfb_raw--netrankr--3bf32bfd: - the network",
+  "fuzz/cases/cx_cfb_raw--netrankr--cbbc628d: - the network",
+  "fuzz/cases/cx_cfb_raw--netrankr--ff5c5fea: - the network",
+  "fuzz/cases/kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8: - the network",
+  "fuzz/cases/kpp_distance_fragmentation_single_weighted--keyplayer--3a3cbcba: - the network",
+  "fuzz/cases/kpp_distance_fragmentation_single_weighted--keyplayer--4ea6b4fd: - the network",
+  "fuzz/cases/kpp_distance_reach_single_weighted--keyplayer--28730045: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "Two answers that differ and are both right were excused by the keys O4 and H10. The entries now compare what every right answer has (the division where every choice among ties gives the same, a check of the answered sequence, the fit of the points), so the keys are gone and their cases with them (runner/tests/test_objects.py plants wrong answers)."
+items = [
+  "fuzz/cases/classical_mds_points--stats--6f78a6c8: - the network",
+  "fuzz/cases/nx_edge_betweenness_partition--networkx--02f7f6ba: - the network",
+  "fuzz/cases/nx_girvan_newman--networkx--d33a38a8: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "The key that blamed the definition for a difference in communicability betweenness dates from before it computed in extended precision, and is gone with its case; the same graph stays as the case of centiserve (fuzz.md, O9)."
+items = [
+  "fuzz/cases/cx_cbc--definition--75f6dd2d: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "The entry cx_ecfb_subset_nx is no longer in the manifest, so there is no pair of it that the case could replay; the case still replays the other entries it names, cx_cfb and its forms."
+items = [
+  "fuzz/cases/cx_cfb--networkx--079b68b6: also: - cx_ecfb_subset_nx",
+]
+
+[[loosened]]
+from = "item"
+why = "The key says since then which tool differs, NetworkX, in place of any tool; what the case replays is excused for one tool and no longer for all."
+items = [
+  "fuzz/cases/tree_minimal_branching--any--7efc3879: tool: * -> networkx",
+]
+
+[[loosened]]
+from = "item"
+why = "The entries hold the share of connected groups of the answered partition now, 1 where all are, and no longer how many connected pieces one tool's partition has, 3 on this network. The runner computes it from the answer, and a partition with a group in pieces is refused, whatever tool it comes from."
+items = [
+  "answers/families/community_quality_forced.toml: leiden_connected on two_triangles_isolate: the answer: 3 -> 1",
+  "answers/families/community_quality_forced.toml: leiden_connected_cpm on two_triangles_isolate: the answer: 3 -> 1",
+  "leiden_connected: params: {\"fn\": \"leiden\", \"objective\": \"modularity\", \"output\": \"groups\", \"seed\": 1} -> {\"fn\": \"leiden\", \"objective\": \"modularity\", \"output\": \"membership\", \"seed\": 1}",
+  "leiden_connected_cpm: params: {\"fn\": \"leiden\", \"objective\": \"cpm\", \"output\": \"groups\", \"resolution\": 0.05, \"seed\": 1} -> {\"fn\": \"leiden\", \"objective\": \"cpm\", \"output\": \"membership\", \"resoluti... (caee8dc282)",
+]
+
+[[loosened]]
+from = "item"
+why = "On a flat pattern, every pair tied or none, the entry had reported that there is no value. The residual is a sum of squares and is 0 at c = 1 or c = 0, so it has a least value there and the known answer is that value; the derivation in the file proves it. A candidate that answers without a number is refused where it had passed."
+items = [
+  "answers/families/core_periphery_minres_small_graphs.toml: core_periphery_minres on complete5_dir: the answer: [\"nan\"] -> [0]",
+  "answers/families/core_periphery_minres_small_graphs.toml: core_periphery_minres on complete6: the answer: [\"nan\"] -> [0]",
+  "answers/families/core_periphery_minres_small_graphs.toml: core_periphery_minres on empty: the answer: [\"nan\"] -> [0]",
+  "answers/families/core_periphery_minres_small_graphs.toml: core_periphery_minres on single_node: the answer: [\"nan\"] -> [0]",
+  "answers/families/core_periphery_minres_small_graphs.toml: core_periphery_minres_coreness on complete5_dir: the answer: [\"nan\", \"nan\", \"nan\", \"nan\", \"nan\"] -> [\"1/sqrt(5)\", \"1/sqrt(5)\", \"1/sqrt(5)\", \"1/sqrt(5)\", \"1/sqrt(5)\"]",
+  "answers/families/core_periphery_minres_small_graphs.toml: core_periphery_minres_coreness on complete6: the answer: [\"nan\", \"nan\", \"nan\", \"nan\", \"nan\", \"nan\"] -> [\"1/sqrt(6)\", \"1/sqrt(6)\", \"1/sqrt(6)\", \"1/sqrt(6)\", \"1/sqrt(6)\", \"1/sqrt(6)\"]",
+]
+
+[[loosened]]
+from = "item"
+why = "The entries answered with one list of edges, which depends on how equal degrees are ordered, a choice no source fixes. The answer is the property now: every degree met, no loop and no edge twice, for each of the same sequences, which the manifest lists in place of the family's name. Other realizations pass that had not, and a graph that misses a degree fails (runner/tests/data/degree_realizations.json)."
+items = [
+  "answers/families/degree_realization_traces.toml: gen_havel_hakimi on pair: the answer: [[0, 0], [1, 0], [2, 0], [2, 1], [0, 1], [3, 3], [0, 1], [0, 2], [1, 2... (0188ea9763) -> [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1... (b07314704e)",
+  "answers/families/degree_realization_traces.toml: gen_kleitman_wang on pair: the answer: [[0, 0], [1, 0], [2, 2], [0, 1], [1, 0], [4, 4], [0, 1], [0, 2], [2, 0... (fffc3924d5) -> [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1... (7df3ce442a)",
+  "gen_havel_hakimi: params: {\"family\": \"havel_hakimi\", \"fn\": \"gen_degree_realization\"} -> {\"cases\": [[], [0], [0, 0], [1, 1], [2, 2, 2], [3, 3, 3, 3], [3, 2, 2,... (925cd81802)",
+  "gen_kleitman_wang: params: {\"family\": \"kleitman_wang\", \"fn\": \"gen_degree_realization\"} -> {\"cases\": [[[], []], [[0], [0]], [[1, 1], [1, 1]], [[1, 2, 1, 0], [2, ... (8c18e40b88)",
+]
+
+[[loosened]]
+from = "item"
+why = "The known answers were traced through NetworkX's procedure, which gives an edge the same number on both its keys and adds one for the edge itself. They follow the definition of load by Goh, Kahng and Kim now, carried to the edges and worked out by hand on the same graphs, and NetworkX's own numbers are its declared reading."
+items = [
+  "answers/families/edge_load_traces.toml: cx_edge_load on complete5_dir: the answer: [[5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5], [5, 5... (13b03c96eb) -> [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1... (59af0d5b46)",
+  "answers/families/edge_load_traces.toml: cx_edge_load on complete6: the answer: [[6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6... (061aee151f) -> [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2... (4ca692fb58)",
+  "answers/families/edge_load_traces.toml: cx_edge_load on cycle7_dir: the answer: [[22, 22], [22, 22], [22, 22], [22, 22], [22, 22], [22, 22], [22, 22]] -> [[21, 0], [21, 0], [21, 0], [21, 0], [21, 0], [21, 0], [21, 0]]",
+  "answers/families/edge_load_traces.toml: cx_edge_load on pair: the answer: [[2, 2]] -> [[1, 0]]",
+  "answers/families/edge_load_traces.toml: cx_edge_load on two_triangles_isolate: the answer: [[7, 7], [7, 7], [7, 7], [7, 7], [7, 7], [7, 7]] -> [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2]]",
+  "answers/families/edge_load_traces.toml: cx_edge_load_cutoff on complete6: the answer: [[6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6... (061aee151f) -> [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2... (4ca692fb58)",
+  "answers/families/edge_load_traces.toml: cx_edge_load_cutoff on cycle7_dir: the answer: [[8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8]] -> [[3, 0], [3, 0], [3, 0], [3, 0], [3, 0], [3, 0], [3, 0]]",
+  "answers/families/edge_load_traces.toml: cx_edge_load_cutoff on path10: the answer: [[11, 11], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [12, 12], [11, 11]] -> [[4, 4], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [6, 6], [4, 4]]",
+]
+
+[[loosened]]
+from = "item"
+why = "The same matching, listed in the order of the nodes: the order in which NetworkX's dictionary holds its pairs is no part of the answer. A wrong pair is still refused."
+items = [
+  "answers/families/matching_and_clique_traces.toml: nx_eppstein on path10: the answer: [[1, 0], [3, 2], [5, 4], [7, 6], [9, 8], [0, 1], [2, 3], [4, 5], [6, 7], [8, 9]] -> [[0, 1], [1, 0], [2, 3], [3, 2], [4, 5], [5, 4], [6, 7], [7, 6], [8, 9], [9, 8]]",
+]
+
+[[loosened]]
+from = "item"
+why = "On a network without edges the known answer held our own marker for no value, although NetworkX answers there and returns every node as its own community. The answer is what the tool returns, and the marker is the planted wrong answer now."
+items = [
+  "answers/families/nx_communities_seeded_forced.toml: nx_leiden_seeded on empty: the answer: [[-1, -1], [-1, -1], [-1, -1], [-1, -1], [-1, -1]] -> [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]]",
+  "answers/families/nx_communities_seeded_forced.toml: nx_leiden_seeded on single_node: the answer: [[-1, -1]] -> [[0, 0]]",
+]
+
+[[loosened]]
+from = "item"
+why = "The same three matchings, each the one arc of this network, with the ends of a pair now written smaller node first: which end stands first is no part of a matching. Another pair, or another number of pairs, is still refused."
+items = [
+  "answers/families/structure_nx_small_graphs.toml: st_mwm_pairs on pair: the answer: [1, 1, 0, 1, 1, 0, 1, 1, 0] -> [1, 0, 1, 1, 0, 1, 1, 0, 1]",
+]
+
+[[loosened]]
+from = "item"
+why = "`draws` says how many trees are asked for. 2000 trees were drawn by the script and summed up as one number; the 50 trees are now part of the answer, and the runner tests each of them, and besides whether equal seeds give equal trees and whether the draws vary (runner/objects.py spanning_trees_valid). A tree that is no spanning tree fails as before."
+items = [
+  "rst_valid: params: {\"draws\": 2000, \"fn\": \"random_spanning_tree\", \"stat\": \"valid\"} -> {\"draws\": 50, \"fn\": \"random_spanning_tree\", \"stat\": \"valid\"}",
+  "rst_valid_weighted: params: {\"draws\": 2000, \"fn\": \"random_spanning_tree\", \"stat\": \"valid\", \"weighted\": true} -> {\"draws\": 50, \"fn\": \"random_spanning_tree\", \"stat\": \"valid\", \"weighted\": true}",
+]
+
+[[loosened]]
+from = "item"
+why = "Six times as many random paths: with the smaller eps the tolerance, five standard errors of the sampled share, lies below the smallest similarity that is judged, so an answer of 0 for a node that has one fails. This parameter lets less pass than before."
+items = [
+  "panther: params: {\"eps\": 0.01, \"fn\": \"panther\", \"seed\": 1} -> {\"eps\": 0.004, \"fn\": \"panther\", \"seed\": 1}",
+]
+
+[[loosened]]
+from = "item"
+why = "The definition had taken over a tool's divisor. igraph and sna divide by (n - 1)^2 / n on a directed network, which is no maximum of the index: the out-star on four nodes gives 4/3. The entry divides by the largest sum that any network reaches, with a proof beside the oracle, and the two tools' own numbers are declared readings."
+items = [
+  "centralization_closeness: params: {\"convention\": \"igraph\", \"fn\": \"centralization\", \"measure\": \"closeness\", \"mode\": \"out\"} -> {\"convention\": \"freeman\", \"fn\": \"centralization\", \"measure\": \"closeness\", \"mode\": \"out\"}",
+  "centralization_closeness_sna: params: {\"convention\": \"sna\", \"fn\": \"centralization\", \"measure\": \"closeness\", \"mode\": \"out\"} -> {\"convention\": \"freeman\", \"fn\": \"centralization\", \"measure\": \"closenes... (0db80297ca)",
+]
+
+[[loosened]]
+from = "item"
+why = "The definition had taken over NetworkX's scaling. For a sample it is the n / k of Brandes and Pich at every node, and for two sets of nodes the plain sum of Brandes over their pairs; NetworkX leaves a node out of its own sources, halves the sum of an undirected network and splits an edge's share in equal parts. Those are its declared readings now, each held to its own computed value."
+items = [
+  "cx_bc_sampled: params: {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"parallel\": \"colla... (c2ef3e187f) -> {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"parallel\": \"colla... (ce4921eb70)",
+  "cx_bc_sampled_endpoints: params: {\"endpoints\": true, \"fn\": \"cx_betweenness_subset\", \"normalized\": true,... (cedb1c2500) -> {\"endpoints\": true, \"fn\": \"cx_betweenness_subset\", \"normalized\": true,... (a1207bddd6)",
+  "cx_bc_sampled_raw: params: {\"fn\": \"cx_betweenness_subset\", \"parallel\": \"collapse\", \"rescale\": \"ne... (0ad82dff97) -> {\"fn\": \"cx_betweenness_subset\", \"parallel\": \"collapse\", \"rescale\": \"pi... (e43b9d8fca)",
+  "cx_bc_sampled_weighted: params: {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"parallel\": \"colla... (ed488e5c0e) -> {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"parallel\": \"colla... (da93ac5b00)",
+  "cx_bc_subset_nx: params: {\"fn\": \"cx_betweenness_subset\", \"parallel\": \"collapse\", \"rescale\": \"ne... (97d17ee779) -> {\"fn\": \"cx_betweenness_subset\", \"parallel\": \"collapse\", \"rescale\": \"se... (a4e0626dec)",
+  "cx_bc_subset_nx_normalized: params: {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"parallel\": \"colla... (42e2acf0e8) -> {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"parallel\": \"colla... (742deac405)",
+  "cx_bc_subset_nx_weighted: params: {\"fn\": \"cx_betweenness_subset\", \"parallel\": \"collapse\", \"rescale\": \"ne... (3ada7b2497) -> {\"fn\": \"cx_betweenness_subset\", \"parallel\": \"collapse\", \"rescale\": \"se... (8e2d935fc3)",
+  "cx_ebc_sampled: params: {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"output\": \"edges\",... (2fd061c24d) -> {\"fn\": \"cx_betweenness_subset\", \"normalized\": true, \"output\": \"edges\",... (9d44abe354)",
+  "cx_ebc_subset_nx: params: {\"edge_split\": \"networkx\", \"fn\": \"cx_betweenness_subset\", \"output\": \"e... (5b4bfe965e) -> {\"fn\": \"cx_betweenness_subset\", \"output\": \"edges\", \"parallel\": \"collap... (7235656f8f)",
+  "cx_ebc_subset_nx_weighted: params: {\"edge_split\": \"networkx\", \"fn\": \"cx_betweenness_subset\", \"output\": \"e... (b0323f8322) -> {\"fn\": \"cx_betweenness_subset\", \"output\": \"edges\", \"parallel\": \"collap... (d1488ac8a4)",
+]
+
+[[loosened]]
+from = "item"
+why = "The parameter leaves out one of the measures of a cut, the mixing expansion, whose weighted form NetworkX returns in a definition of its own; that value has an entry of its own, mixing_expansion_weighted, so it is still compared. The other measures of the cut are asked as before."
+items = [
+  "cut_measures_weighted: params: {\"fn\": \"cut_measures\", \"t\": \"complement\", \"weighted\": true} -> {\"fn\": \"cut_measures\", \"leave_out\": \"mixing_expansion\", \"t\": \"compleme... (278c49c3d0)",
+]
+
+[[loosened]]
+from = "item"
+why = "The entry says of itself that it holds what NetworkX returns (`as_returned`), a reading of that tool, and no longer stands as a second source for the subset flow. Its values are compared as before."
+items = [
+  "cx_cfb_subset_nx: params: {\"fn\": \"cx_current_flow_subset\", \"networkx\": true} -> {\"as_returned\": true, \"fn\": \"cx_current_flow_subset\", \"networkx\": true}",
+]
+
+[[loosened]]
+from = "item"
+why = "Three terms left these lists: transitive, intransitive and nodecovrange, where ergm's count is not the one its help page describes. They are entries of their own, ergm_terms_stats_directed_contested and ergm_terms_change_sums_directed_contested, where the definition follows the help page and ergm's count is a declared difference; every term is still compared."
+items = [
+  "ergm_terms_change_sums_directed: params: {\"fn\": \"oracle_only\", \"kind\": \"change_sums\", \"terms\": [\"edges\", \"densi... (749eb37bf5) -> {\"fn\": \"oracle_only\", \"kind\": \"change_sums\", \"terms\": [\"edges\", \"densi... (38036592bc)",
+  "ergm_terms_stats_directed: params: {\"fn\": \"oracle_only\", \"kind\": \"stats\", \"terms\": [\"edges\", \"density\", \"... (3fe9bb95c1) -> {\"fn\": \"oracle_only\", \"kind\": \"stats\", \"terms\": [\"edges\", \"density\", \"... (e01c4c1b0c)",
+]
+
+[[loosened]]
+from = "item"
+why = "graph-tool's side was an enumeration of our own over every partition, weighted by its description length, and exact; it is now a share of 4000 draws of its own sampler, which no exact bound fits: its standard error is at most 0.008. It is held by the entry's 0.03 and by a test of its law (scripts/tests/test_sbm_sampler.py); the exact side keeps 1e-9."
+items = [
+  "sbm_posterior/graphtool: precision abs: 1e-09 -> none (0.03 holds)",
+  "sbm_posterior_dc/graphtool: precision abs: 1e-09 -> none (0.03 holds)",
+  "sbm_posterior_tempered/graphtool: precision abs: 1e-09 -> none (0.03 holds)",
+]
+
+[[loosened]]
+from = "item"
+why = "160 draws in place of 10: the mean that is compared varies four times less, and the tolerance is derived from that. This parameter lets less pass than before."
+items = [
+  "small_world_omega: params: {\"coefficient\": \"omega\", \"fn\": \"small_world\", \"niter\": 2, \"nrand\": 10, \"seeds\": 10} -> {\"coefficient\": \"omega\", \"fn\": \"small_world\", \"niter\": 2, \"nrand\": 10, \"seeds\": 160}",
+]
+
+[[loosened]]
+from = "item"
+why = "The variants gained one line: samples of seeds, one value per seed, are not planned on the large networks. They are judged as laws on the small ones, and no pair of values of them was ever compared at these sizes: they stood among the declined pairs."
+items = [
+  "harness/sizes/limits.yaml: variants: [\"{\\\"class\\\": \\\"dense\\\", \\\"match\\\": {\\\"fn\\\": \\\"link_prediction\\\", \\\"pa... (fc9223baad) -> [\"{\\\"class\\\": \\\"dense\\\", \\\"match\\\": {\\\"fn\\\": \\\"link_prediction\\\", \\\"pa... (630d3e62ba)",
+]
+
+[[loosened]]
+from = "item"
+why = "The network, or the case, is the same; its tags name two more properties of it, `complete` and `periodic`, or say correctly that a network with a self-loop is not periodic. scripts/tests check the two tags against NetworkX on every graph of up to four nodes. A difference that is declared for one of these tags applies to these networks from then on."
+items = [
+  "fuzz/cases/assort_degree--networkx--03d6e530: tags: [\"fractional_weights\", \"loops\", \"onemode\", \"symmetric_nodes\", \"unsorte... (6a2fb9ce05) -> [\"complete\", \"fractional_weights\", \"loops\", \"onemode\", \"symmetric_node... (f72faca8b9)",
+  "fuzz/cases/bb_lans_directed--backbone--88e56e6b: tags: [\"integer_weights\", \"multi_edges\", \"onemode\", \"symmetric_nodes\", \"unso... (2e17101bfb) -> [\"complete\", \"integer_weights\", \"multi_edges\", \"onemode\", \"symmetric_n... (054f38ccd7)",
+  "fuzz/cases/blockmodel_criterion_generalized--blockmodeling--5774761f: tags: [\"integer_weights\", \"negative_weights\", \"onemode\", \"symmetric_nodes\", \"weighted\"] -> [\"complete\", \"integer_weights\", \"negative_weights\", \"onemode\", \"symmet... (ec318358e3)",
+  "fuzz/cases/eigenvector--igraph--11076db9: tags: [\"bipartite\", \"fractional_weights\", \"onemode\", \"symmetric_nodes\", \"uns... (216ec4de05) -> [\"bipartite\", \"fractional_weights\", \"onemode\", \"periodic\", \"symmetric_... (f46b126d6c)",
+  "fuzz/cases/eigenvector--pyigraph--06a54633: tags: [\"bipartite\", \"onemode\", \"symmetric_nodes\", \"unsorted_edges\"] -> [\"bipartite\", \"onemode\", \"periodic\", \"symmetric_nodes\", \"unsorted_edges\"]",
+  "fuzz/cases/eigenvector_networkx--networkx--d41467c7: tags: [\"integer_weights\", \"multi_edges\", \"onemode\", \"symmetric_nodes\", \"unso... (2e17101bfb) -> [\"integer_weights\", \"multi_edges\", \"onemode\", \"periodic\", \"symmetric_n... (7d839cb15d)",
+  "fuzz/cases/eigenvector_weighted--igraph--549ba2ae: tags: [\"fractional_weights\", \"onemode\", \"symmetric_nodes\", \"unsorted_edges\", \"weighted\"] -> [\"fractional_weights\", \"onemode\", \"periodic\", \"symmetric_nodes\", \"unso... (a4a2146f70)",
+  "fuzz/cases/gmx_ihara_bass--any--7291ec88: tags: [\"integer_weights\", \"onemode\", \"symmetric_nodes\", \"weighted\"] -> [\"complete\", \"integer_weights\", \"onemode\", \"symmetric_nodes\", \"weighted\"]",
+  "fuzz/cases/lr_qap_p--sna--28826d07: tags: [\"bipartite\", \"integer_weights\", \"multi_edges\", \"onemode\", \"symmetric_... (771e2e64f5) -> [\"bipartite\", \"integer_weights\", \"multi_edges\", \"onemode\", \"periodic\",... (18eb500f08)",
+  "fuzz/cases/network_lag_model_weighted--sna--7291ec88: tags: [\"integer_weights\", \"onemode\", \"symmetric_nodes\", \"weighted\"] -> [\"complete\", \"integer_weights\", \"onemode\", \"symmetric_nodes\", \"weighted\"]",
+  "fuzz/cases/symmetrize_strong--igraph--37ac3cfc: tags: [\"edge_case\", \"integer_weights\", \"loops\", \"multi_edges\", \"no_two_paths... (7ed7868970) -> [\"edge_case\", \"integer_weights\", \"loops\", \"multi_edges\", \"no_two_paths... (d1ec1b310f)",
+  "fuzz/cases/symmetrize_strong--igraph--6262cffd: tags: [\"bipartite\", \"edge_case\", \"integer_weights\", \"no_two_paths\", \"onemode... (960b5efc6b) -> [\"bipartite\", \"edge_case\", \"integer_weights\", \"no_two_paths\", \"onemode... (1acbc723b0)",
+  "harness/fixtures/complete5_dir: tags: [\"onemode\", \"symmetric_nodes\"] -> [\"complete\", \"onemode\", \"symmetric_nodes\"]",
+  "harness/fixtures/complete6: tags: [\"onemode\", \"symmetric_nodes\"] -> [\"complete\", \"onemode\", \"symmetric_nodes\"]",
+  "harness/fixtures/cycle7_dir: tags: [\"onemode\", \"symmetric_nodes\"] -> [\"onemode\", \"periodic\", \"symmetric_nodes\"]",
+  "harness/fixtures/real_small_state_migration: tags: [\"integer_weights\", \"loops\", \"onemode\", \"symmetric_nodes\", \"unsorted_e... (0cd3a538c7) -> [\"complete\", \"integer_weights\", \"loops\", \"onemode\", \"symmetric_nodes\",... (c46f1e3c8a)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Networks whose negative lengths form no cycle below 0, and lengths of 0, had no value; now the shortest paths there are answered, by a search that allows such lengths or one by one, so more answers are held to a value."
+items = [
+  "harness/common.py: the file: does a87dc9585960 -> af843ef1395b",
+  "harness/listed_paths.py: the file: does 45725f4ff965 -> 26636289e9e4",
+  "harness/oracles/centrality_extra_definition_oracle.py: the file: does c5e4477475fb -> 64943e6e84d8",
+  "harness/oracles/core_definition_oracle.py: the file: does f6bdab77da33 -> 10eeaae5972b",
+  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 3ae724a378f7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks."
+items = [
+  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> bdbe20e54e64",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The same optimum by another way, and still without a tool: Horton's cycles are kept once each as bits, and the cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program."
+items = [
+  "harness/oracles/bipartite_nx_definition_oracle.py: the file: does 77e8ecc23758 -> 9566e7a38de2",
+  "harness/oracles/cycles_definition_oracle.py: the file: does 21bca6a78165 -> 93c30fc64500",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script."
+items = [
+  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 15b8a5ef03f1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NetworkX takes no multigraph for these matrices and centralities, and nothing was asked of it there. It is now given one edge for each pair with the summed weight, which is the same matrix, so parallel edges are compared too."
+items = [
+  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> f3d1c3fb86ce",
+  "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 56771937f3dd",
+  "harness/oracles/nx_power_networkx_oracle.py: the file: does db8980b31ace -> 8f6abd87e5d0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The number comes from the tool's own function where our script had finished it: the power of a network and the k-edge components, the mean of the normalized harmonic centralities, the entropy to a base, the density and the connectedness, the global efficiency, the mean and the power mean. The quantity is the same."
+items = [
+  "harness/oracles/groups_networkx_oracle.py: the file: does 6c0dfcc0dd06 -> 8e2e43b24f7f",
+  "harness/oracles/pyigraph_oracle.py: the file: does f9ee8715cd1d -> a6c1bd527027",
+  "harness/oracles/r_groups.R: the file: does 2859a73b9373 -> 0253271995fc",
+  "harness/oracles/r_resilience.R: the file: does 1c2d96282c79 -> 551e1f2b92ff",
+  "harness/oracles/roles_networkx_oracle.py: the file: does 8d73a51dbb0c -> ca09c63dac22",
+  "harness/oracles/spatial_scipy_oracle.py: the file: does 7c00801068a1 -> 42e5e3e9e4c3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "These scripts bring a second or a further source for entries that had one: the efficiency as compactness, the fragmentations, Simmelian ties, the degree distribution, the signless spectrum, the eigenvector centralization and the fit of a block model. What a tool gives there is now compared."
+items = [
+  "harness/oracles/bctpy_oracle.py: the file: does d9c2ddae1a39 -> 7a3695f56874",
+  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> a84ea9f91dbe",
+  "harness/oracles/r_manynet.R: the file: does b0d8c2b845b1 -> c71933963973",
+  "harness/oracles/r_roles.R: the file: does b58d0df004ae -> 3acfd1b57ffd",
+  "harness/oracles/r_topography.R: the file: does c807cb952e36 -> f0fa6758c4eb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The latest departure is the earliest arrival with the time read backwards, asked of the tool in one call and turned back, where our script took the maximum over many calls. The quantity is the same on every network."
+items = [
+  "harness/oracles/r_temporal.R: the file: does 90ebab886ec5 -> e199be7bc7df",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The latest departure is asked with the time read backwards. A window of fractions cannot be read so in whole slots, and the script declines it, so the tool is not compared on such a network; the definition still has its value there."
+items = [
+  "harness/oracles/temporal_reticula_oracle.py: the file: does 416ed9924f16 -> f8e575844193",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Two new questions are answered by these scripts, whether the refinement of Weisfeiler and Leman tells two networks apart and the breadth-first order of the edges from one node; the answers to the old ones are as before."
+items = [
+  "harness/oracles/similarity_definition_oracle.py: the file: does af9d0ff1fe4f -> 3791376c8281",
+  "harness/oracles/similarity_networkx_oracle.py: the file: does 04c3439a746b -> 2b0c2a84b718",
+  "harness/oracles/traversal_definition_oracle.py: the file: does 730d18c86d62 -> 2c993c50b625",
+  "harness/oracles/traversal_networkx_oracle.py: the file: does c18d135e406f -> 6835b2075055",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The tag for a cycle of negative length joins the kinds of network that a candidate may name when it declines. A declined row is counted as declined under any name and passes under none."
+items = [
+  "runner/declined.py: INPUTS: does adbc8363ef6d -> 91a810e0b229",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A vector of a repeated eigenvalue stands where the references write NA, because every vector of its space is right. It was called wrong; now it counts as that NA where the repetition is proved in exact arithmetic, the vector lies in the space and it has the entry's scale and sign. A vector off the space still fails, and where the proof does not come through the row is undecided."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 41c0eb40c99e",
+  "runner/not_unique.py: BESIDE: does c132da2268f9 -> bd6108eea3b5",
+  "runner/not_unique.py: PASSED: does 21547e7a4e4a -> 08eff3129726",
+  "runner/verify.py: beside(): does ba01d7808235 -> fa6805bf62fb",
+  "runner/verify.py: settle(): does 648da0d77ed4 -> db7ed166df9b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "More entries are recognized as having no unique value: the scaled and the two-mode eigenvector centralities, the centralization, directed networks by their strong components, and hubs and authorities given together. The definition is silent there, and any answer went by; now it must lie in the space and have the entry's scale."
+items = [
+  "fuzz/compare.py: subspace_of(): does ac2f7677cf66 -> ace881cb4409",
+  "fuzz/triage.py: free_of(): does c2a3951c533d -> 4cfeebd9d95d",
+  "runner/eigen_space.py: not_unique(): does 7e129ddacfe0 -> e287f9228639",
+  "runner/eigen_space.py: of_graph(): does 586f121ca06c -> 6657dfe267c4",
+  "runner/not_unique.py: KINDS: does 3f73721ec483 -> cd0d9e676875",
+  "runner/not_unique.py: check(): does d189830ed145 -> 43a8f40f9ba8",
+  "runner/not_unique.py: find(): does c6e1a7efe1f1 -> 1336150f790d",
+  "runner/not_unique.py: length(): does b5f724ddf846 -> c3bdf6a6c6e7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a vector against the space of the leading eigenvalue serves every scale of the entries and the centralization, in place of length 1 alone, and refuses values that are not finite. The room is the entry's tolerance, the error of the computed space and, for a power iteration, what its rule leaves."
+items = [
+  "runner/eigen_space.py: check(): does 46a01f397e9a -> b14684b6f3a7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The bound on what a stopped power iteration leaves uses the resolvent, which holds for directed networks as well. Where that bound says nothing the side is allowed the plain tolerance; before, such a side was refused as too coarse to judge."
+items = [
+  "runner/eigen_space.py: left_by(): does 5a66e08331af -> 0cc0fcb26b04",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Names and texts around the judging of eigenvectors: the constants of the module stand together for two kinds, the gap became the resolvent kept in the space, the summary words changed, and the reader of a network can hand over its weights."
+items = [
+  "runner/eigen_space.py: KIND: does 25820ba0f915 -> gone",
+  "runner/eigen_space.py: Space.gap(): does 07c9cd7c315d -> gone",
+  "runner/eigen_space.py: Space.summary(): does 440f4c986f55 -> 108ea0db15ec",
+  "runner/eigen_space.py: the lines outside every function: does 45df4ef769dc -> da27975daa1a",
+  "runner/equal_divisions.py: read(): does bce8f047f7e3 -> ef99a414c2e8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The declaration that a value is not unique is allowed for more entries: the capped, two-mode and centralized eigenvector measures, pairs of eigenvalue and vector, and hubs and authorities together. Each kind names the functions it may stand on, and any other is refused."
+items = [
+  "harness/check_manifest.py: UNIQUENESS_KINDS: does a1f98361c2f3 -> 43f7405eefec",
+  "harness/check_manifest.py: uniqueness_problems(): does 5fa626c6e9ab -> 758838e182e4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A tool's own eigenvector that lay off the space before a rerun and lies off it after is a declared deviation that may be another vector in each run; it was reported as different, and now a documented input excuses it. One that leaves the space is still reported."
+items = [
+  "scripts/oracle_jobs.py: compare_bytes(): does 004d9e9f476f -> c8116cf82458",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An entry whose references write NA for the vector of a repeated eigenvalue is compared number by number in a rerun, for there is one right text; only the kinds without a unique text are judged by the space."
+items = [
+  "scripts/oracle_jobs.py: subspace_rule(): does b7d05f7c5eba -> 1850d99b84c9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The review of what a definition stands on follows the helper modules and names each routine of numpy.linalg and SciPy, where it saw the packages a script imports itself. A routine without a line that says how the answer is checked, and a line that names an unused one, are problems."
+items = [
+  "scripts/corroboration.py: import_review(): does 84557b76fde9 -> f2635f040c6f",
+  "scripts/corroboration.py: module_imports(): does ba54e4036f2f -> bfad41384de8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The probe that moves a value by part of its tolerance moved a first value of 0 by nothing where the tolerance is relative. It now takes the first value with room, and where every value is 0 there is none to move and the inner probe is left out."
+items = [
+  "scripts/corroboration.py: moved(): does b6d34459f5c1 -> 9aed7337eab8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A pair of entries that no network can part has its own list, forced, and needs no parting network; its reason is checked against the references. For the open pairs a network that parts each is now demanded and checked, which it was not."
+items = [
+  "scripts/separation.py: check(): does ed8927244d26 -> 0427b8d9a188",
+  "scripts/separation.py: listing(): does 2991d4570bd5 -> 8c039ff31e77",
+  "scripts/separation.py: main(): does 21115e887999 -> 9b0a07cd6a4d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A reference that holds the lines of several entries is read by the lines that are the entry's, where the whole file was compared. Pairs that only the other lines told apart are found now and must be listed."
+items = [
+  "scripts/separation.py: References._files(): does e2193d92fd17 -> 6a383808f75d",
+  "scripts/separation.py: References.vectors(): does ea07768d7ebb -> aeff580a3962",
+  "scripts/separation.py: copies(): does af51b09d8a5a -> aac2af6c1f8f",
+]
+
+[[loosened]]
+from = "item"
+why = "The network has edges of negative weight without directions, which are cycles of negative length by themselves; the computed tag that says so stands beside the old ones, and none is gone."
+items = [
+  "harness/fixtures/real_small_senate_month: tags: [\"bipartite\", \"integer_weights\", \"negative_weights\", \"symmetric_nodes\"... (488576581f) -> [\"bipartite\", \"integer_weights\", \"negative_cycle\", \"negative_weights\",... (6aa1090874)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The key player measures and the group betweenness are answered on networks they were left out of: optima on up to 200 nodes, where 40 was the limit, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity."
+items = [
+  "harness/oracles/resilience_definition_oracle.py: the file: does 95cd161c6d91 -> ed09c0ce06e2",
+]
+
+[[loosened]]
+from = "commit"
+why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
+commits = ["9be157ca4"]
+items = [
+  "eigenvector_weighted/gephi: tolerance rel: 0 -> none (5e-12 holds)",
+]
+
+[[loosened]]
+from = "commit"
+why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to call; agreement and corroboration summaries after the merge of main."
+commits = ["c1b57cf86"]
+items = [
+  "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 159 more (92632c963a)",
@@ -1335,6 +1963,7 @@ items = [
   "avg_nbr_deg_subset/networkx: differs_when: + isolates, loops, not_strongly_connected",
   "avg_nbr_deg_total/networkx: differs_when: + isolates",
   "avg_nbr_deg_weighted/networkx: differs_when: + isolates, loops, negative_weights, not_strongly_connected, zero_weights",
+  "balanced_triads/ergm/ergm_terms_stats_directed: only_on: - pair",
   "bb_disparity_kept/backbone: differs_when: + undirected",
   "bb_lans_directed/backbone: differs_when: + multi_edges",
   "bb_mlf/definition: undefined_when: + fractional_weights",
@@ -1460,7 +2089,6 @@ items = [
   "cx_cfc_weighted/networkx: differs_when: + one_node",
   "cx_ebc_sampled/networkx: differs_when: + one_node",
   "cx_ebc_subset_nx/networkx: differs_when: + directed, undirected",
-  "cx_ebc_subset_nx_weighted/definition: undefined_when: + negative_weights",
   "cx_ebc_subset_nx_weighted/networkx: differs_when: + directed, undirected",
   "cx_ecfb/networkx: undefined_when: + one_node, two_nodes",
   "cx_ecfb_subset/networkx: undefined_when: + one_node, two_nodes",
@@ -1480,10 +2108,8 @@ items = [
   "cx_reaching_local/networkx: undefined_when: + edgeless",
   "cx_reaching_local_weighted/networkx: undefined_when: + negative_weights, zero_weights",
   "cx_second_order/networkx: differs_when: + undirected",
-  "cx_second_order/networkx: tolerance abs: none -> 1e-14",
   "cx_second_order/networkx: tolerance rel: none -> 1e-11",
   "cx_second_order_weighted/networkx: differs_when: + loops",
-  "cx_second_order_weighted/networkx: tolerance abs: none -> 1e-14",
   "cx_second_order_weighted/networkx: tolerance rel: none -> 1e-11",
   "cx_trophic_differences/networkx: undefined_on: + complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71, real_small_borders_africa, real_small_osm_village and 3 more (d005c5f24f)",
   "cx_trophic_incoherence/networkx: undefined_on: + complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71, real_small_borders_africa, real_small_osm_village and 3 more (d005c5f24f)",
@@ -1593,16 +2219,8 @@ items = [
   "ergm_change_sums_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_fit_exact7_kstar: tolerance abs: 0.1 -> 0.2",
   "ergm_fit_exact7_missing: tolerance abs: 0.1 -> 0.23",
-  "ergm_fit_mple/ergm: tolerance abs: none -> 1e-11",
-  "ergm_fit_mple/ergm: tolerance rel: none -> 5e-08",
-  "ergm_fit_mple_directed/ergm: tolerance abs: none -> 1e-11",
-  "ergm_fit_mple_directed/ergm: tolerance rel: none -> 5e-08",
   "ergm_mcmle_dyadind: tolerance abs: 0.015 -> 0.036",
   "ergm_mcmle_gwesp: tolerance abs: 0.02 -> 0.029",
-  "ergm_mple_directed/ergm: tolerance abs: none -> 1e-11",
-  "ergm_mple_directed/ergm: tolerance rel: none -> 5e-08",
-  "ergm_mple_undirected/ergm: tolerance abs: none -> 1e-11",
-  "ergm_mple_undirected/ergm: tolerance rel: none -> 5e-08",
   "ergm_stats_directed/ergm: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_stats_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_terms_change_sums_bipartite/definition: undefined_when: + null_graph, one_node",
@@ -1686,6 +2304,9 @@ items = [
   "gb_mcb_weight/definition: undefined_when: + multi_edges",
   "gb_mincost/networkx: undefined_when: + fractional_weights",
   "ged_labels/networkx: differs_when: + loops",
+  "girvan_newman/definition: differs_on: + path10, twomode_weighted",
+  "girvan_newman/networkx: differs_on: + path10, real_small_activsg200, twomode_weighted",
+  "girvan_newman_membership/definition: undefined_on: + kite, path10, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_on: + kite, path10, real_small_activsg200, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_when: + edgeless",
   "gm_bethe_hessian/networkx: undefined_when: + edgeless",
@@ -1764,7 +2385,6 @@ items = [
   "hits_authorities_networkx/networkx: tolerance abs: 1e-12 -> 2.7e-11",
   "hits_authorities_networkx/networkx: undefined_on: + twomode_split",
   "hits_authorities_networkx/rustworkx: tolerance abs: none -> 2.7e-11",
-  "hits_authorities_networkx/rustworkx: tolerance rel: none -> 2e-11",
   "hits_authorities_networkx/rustworkx: undefined_on: + twomode_split",
   "hits_authorities_networkx/sknetwork: pair: none -> opposite_signs",
   "hits_authorities_networkx/sknetwork: undefined_on: + twomode_split",
@@ -1781,7 +2401,6 @@ items = [
   "hits_hubs_networkx/networkx: tolerance abs: 1e-12 -> 1.6e-12",
   "hits_hubs_networkx/networkx: undefined_on: + twomode_split",
   "hits_hubs_networkx/rustworkx: tolerance abs: none -> 1.6e-12",
-  "hits_hubs_networkx/rustworkx: tolerance rel: none -> 2e-11",
   "hits_hubs_networkx/rustworkx: undefined_on: + twomode_split",
   "hits_hubs_networkx/sknetwork: pair: none -> opposite_signs",
   "hits_hubs_networkx/sknetwork: undefined_on: + twomode_split",
@@ -2125,7 +2744,6 @@ items = [
   "nxs_euler_circuit/definition: undefined_when: + disconnected, null_graph",
   "nxs_from_prufer/networkx: undefined_when: + edgeless, one_node",
   "nxs_from_prufer_edges/networkx: undefined_when: + edgeless, one_node",
-  "nxs_fw_tree_dist/networkx: undefined_when: + negative_weights",
   "nxs_recursive_cycles/definition: undefined_on: + gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 6 more (53e402c3ed)",
   "nxs_recursive_cycles/networkx: undefined_on: + gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 6 more (53e402c3ed)",
   "nxs_recursive_cycles_set/definition: undefined_on: + gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 6 more (53e402c3ed)",
@@ -2377,161 +2995,4 @@ items = [
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
-]
-
-[[loosened]]
-from = "item"
-why = "A precision takes the place of the tolerance of an exact side where two sides are compared, so each of these holds a pair closer than before: the tolerance of the row is wide because a candidate's value is an estimate from draws, and these sides are computed exactly (a linear solve, a product of matrices, an enumeration of every network). It admits nothing that was refused."
-items = [
-  "ergm_fit_exact5_dir_gwesp/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact5_dir_gwesp/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact5_dir_missing/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact5_dir_missing/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact5_dir_stars/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact5_dir_stars/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact5_dir_ttriple/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact5_dir_ttriple/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact6_gwesp/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact6_gwesp/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact6_missing/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact6_missing/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact6_triangle/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact6_triangle/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact7_kstar/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact7_kstar/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact7_missing/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact7_missing/definition: precision rel: none -> 1e-07",
-  "ergm_fit_exact7_triangle/definition: precision abs: none -> 1e-10",
-  "ergm_fit_exact7_triangle/definition: precision rel: none -> 1e-07",
-  "ergm_sim_dyadind_directed/definition: precision abs: none -> 1e-12",
-  "ergm_sim_dyadind_directed/definition: precision rel: none -> 1e-10",
-  "ergm_sim_dyadind_undirected/definition: precision abs: none -> 1e-12",
-  "ergm_sim_dyadind_undirected/definition: precision rel: none -> 1e-10",
-  "panther/definition: precision abs: none -> 1e-12",
-  "panther/definition: precision rel: none -> 1e-10",
-  "rw_end/definition: precision abs: none -> 1e-12",
-  "rw_end/definition: precision rel: none -> 1e-10",
-  "rw_end_weighted/definition: precision abs: none -> 1e-12",
-  "rw_end_weighted/definition: precision rel: none -> 1e-10",
-  "rws_visits/definition: precision abs: none -> 1e-12",
-  "rws_visits/definition: precision rel: none -> 1e-10",
-  "rws_visits/networkx: precision abs: none -> 1e-12",
-  "rws_visits/networkx: precision rel: none -> 1e-10",
-  "rws_visits_weighted/definition: precision abs: none -> 1e-12",
-  "rws_visits_weighted/definition: precision rel: none -> 1e-10",
-  "rws_visits_weighted/networkx: precision abs: none -> 1e-12",
-  "rws_visits_weighted/networkx: precision rel: none -> 1e-10",
-  "saom_sim_density/definition: precision abs: none -> 1e-12",
-  "saom_sim_density/definition: precision rel: none -> 1e-10",
-]
-
-[[loosened]]
-from = "item"
-why = "Replaced by test_an_estimate_beside_an_exact_value_has_its_own_tolerance_alone: an estimate beside an exact value is no longer given the exact side's tolerance as well, 0.05 in place of 0.025."
-items = [
-  "tests of scripts/tests: - Precision.test_a_sampled_side_keeps_the_entry_tolerance",
-]
-
-[[loosened]]
-from = "item"
-why = "NetworkX's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py. The lists hold fewer networks than before, because an answer that only changes its order counts no more (st_chordal_order, st_mwm_pairs). On real_weights_und the method of Kernighan and Lin has one answer, and NetworkX's documented modification of it another, of a larger cut."
-items = [
-  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
-  "st_chordal_order/networkx: differs_on: + twomode_split",
-  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
-]
-
-[[loosened]]
-from = "item"
-why = "Each line says of which measure a value that was already run and compared is evidence; no value, tolerance or excuse changes. A line can make a judged state rest on more values, never on fewer. scripts/entries.py check fails for a value of a tool with neither a measure nor a reason, and for a line about nothing (scripts/tests/test_entries.py plants each)."
-items = [
-  "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 250 more (ea0adad42a)",
-]
-
-[[loosened]]
-from = "item"
-why = "Values that are evidence for no measure: the exact optimum used as a bound, a record of terms that are not evaluated, four counts that other tests are worked out from, two checks of a file format. No state rested on them before either, and nothing said so."
-items = [
-  "agreement/map.toml: [[skip]]: + entry=bmatching_greedy_half tool=networkx, entry=bmatching_greedy_upper tool=networkx, entry=ergm_terms_operators tool=ergm, entry=ergm_terms_tergm_undefined tool=ergm, entry=ergm_terms_valued_only tool=ergm, entry=gt_match_half_bound tool=jgrapht and 6 more (ff9f8d165c)",
-]
-
-[[loosened]]
-from = "item"
-why = "The sign of the vector is nobody's document where weights are negative; the key works out from the matrix with which sign the tool's iteration ends, wants the entry's own on the other side, and holds each side to its own bound, so a wrong value on either side stays unknown (fuzz/tests/test_computed_causes.py)."
-items = [
-  "known key eigenvector_weighted_networkx/graphblas/C54: + known",
-]
-
-[[loosened]]
-from = "item"
-why = "The same two terms, lost digits and a replaced loop, on a network with self-loops: NetworkX is held to its own reading within the bound of its solve, and the definition to the value computed anew in 60 digits (fuzz/tests/test_computed_causes.py)."
-items = [
-  "known key cx_second_order_weighted/networkx/O30 (2): + known",
-]
-
-[[loosened]]
-from = "item"
-why = "Reciprocal arcs, as for voronoi_radius1: the definition's partition is computed anew and must be the one of highest modularity, and igraph's one that some radius gives with the arcs counted apart; of the 203 partitions of the case three pass on igraph's side and one on the definition's (fuzz/tests/test_computed_causes.py)."
-items = [
-  "known key voronoi_membership/pyigraph/C52: + known",
-]
-
-[[loosened]]
-from = "item"
-why = "Girvan and Newman (cond-mat/0210146) remove one of several equally central edges at random, and no paper says which of two partitions of exactly the highest modularity to take, so the answer of another run is not wrong. An answer passes only where a run that has it is found, betweenness and modularity in fractions; held to the search over all runs on every partition of 60 small networks, and wrong answers are planted on both sides (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py). In return the declared differences of girvan_newman (a band of 0.02, and igraph on any network with symmetric nodes) and three networks without a reference are gone."
-items = [
-  "girvan_newman: uniqueness: none -> girvan_newman",
-  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
-  "girvan_newman_membership: uniqueness: none -> girvan_newman",
-]
-
-[[loosened]]
-from = "item"
-why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
-items = [
-  "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
-]
-
-[[loosened]]
-from = "item"
-why = "Where the leading eigenvalue has several eigenvectors the definition gives no value, so any answer of a candidate passed as undefined and two tools were compared vector against vector. Now each must be a vector of the space (for the centralization, the number of one), with the entry's scale and nothing below 0 where no weight is. The repetition is proved in fractions, and wrong vectors are planted for each entry's reading on both sides (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
-items = [
-  "centralization_eigenvector: uniqueness: none -> eigenvector",
-  "eigenvector: uniqueness: none -> eigenvector",
-  "eigenvector_networkx: uniqueness: none -> eigenvector",
-  "eigenvector_sna: uniqueness: none -> eigenvector",
-  "eigenvector_ucinet: uniqueness: none -> eigenvector",
-  "eigenvector_undirected: uniqueness: none -> eigenvector",
-  "eigenvector_weighted: uniqueness: none -> eigenvector",
-  "nxp_eigenvector: uniqueness: none -> eigenvector",
-  "nxp_eigenvector_weighted_capped: uniqueness: none -> eigenvector",
-  "twomode_eigenvector: uniqueness: none -> eigenvector",
-]
-
-[[loosened]]
-from = "item"
-why = "The references write NA for the vector of a repeated eigenvalue, because any vector of its space is right, and a candidate that gives one was called wrong. A unit vector of the space with the entry's sign, orthogonal to the others of that eigenvalue, now counts as the NA; the eigenvalues, the marks and the vectors of simple eigenvalues are compared as before, and wrong ones are planted among each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
-items = [
-  "eig_adjacency_largest: uniqueness: none -> eigenpairs",
-  "eig_adjacency_largest_lanczos: uniqueness: none -> eigenpairs",
-  "eig_adjacency_smallest: uniqueness: none -> eigenpairs",
-  "eig_laplacian_smallest: uniqueness: none -> eigenpairs",
-  "eig_laplacian_smallest_lanczos: uniqueness: none -> eigenpairs",
-  "eig_laplacian_weighted: uniqueness: none -> eigenpairs",
-  "eig_modularity_largest: uniqueness: none -> eigenpairs",
-  "eig_modularity_largest_lanczos: uniqueness: none -> eigenpairs",
-  "eig_normalized_embedding: uniqueness: none -> eigenpairs",
-  "eig_normalized_laplacian: uniqueness: none -> eigenpairs",
-  "eig_normalized_laplacian_lanczos: uniqueness: none -> eigenpairs",
-  "eig_signless_largest: uniqueness: none -> eigenpairs",
-  "gm_fiedler_vector: uniqueness: none -> eigenpairs",
-  "gm_fiedler_vector_normalized: uniqueness: none -> eigenpairs",
-]
-
-[[loosened]]
-from = "item"
-why = "Where the leading singular value is repeated the definition gives no value and any answer of a candidate passed as undefined. Now its hubs and its authorities must each lie in the leading singular subspace and be one answer, by the check that the HITS entries have; vectors off it and a pair that does not belong together are planted (runner/tests/test_eigen_space.py)."
-items = [
-  "nxp_hits: uniqueness: none -> hits_pair",
-  "nxp_hits_raw_weighted: uniqueness: none -> hits_pair",
 ]

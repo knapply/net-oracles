@@ -215,6 +215,7 @@ graph:
   - dense
   - hypergraph
   - integer_weights
+  - negative_cycle
   - negative_weights
   - node_attributes
   - signed

@@ -370,7 +370,7 @@
    "variants": {
     "louvain_modularity": "Louvain communities of an undirected network by greedy modularity moves and aggregation, scored by modularity (a randomized procedure; the resulting \\(Q\\) differs between runs).",
     "louvain_quality": "The same Louvain procedure judged by the modularity it reaches, averaged over seeds (the comparison is of distributions, not of single runs).",
-    "cnx_louvain_seeded": "Louvain with a fixed random seed: one reproducible run of the procedure.",
+    "cnx_louvain_seeded": "Louvain with a fixed random seed: one reproducible run of the procedure. Another seed or order of the nodes can end in another partition, so the reference tests only networks where the procedure leaves no choice. On each of these the answer is the connected components, and a tool that returned the components on every network would pass. The separate check of the answer itself, nx_louvain_seeded_valid, tests more.",
     "leiden": "Leiden communities of an undirected network: local moving, refinement into connected groups and aggregation.",
     "cnx_leiden_seeded": "Leiden with a fixed random seed.",
     "fast_greedy": "The greedy agglomeration of Clauset, Newman and Moore: returns the best level, its modularity and the merge sequence.",
@@ -1426,7 +1426,7 @@
    ],
    "variants": {
     "label_propagation": "Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).",
-    "cnx_label_propagation": "Label propagation communities by the asynchronous procedure.",
+    "cnx_label_propagation": "Label propagation communities by the semi-synchronous procedure of Cordasco and Gargano (2010), which updates the colour classes of a proper colouring in turn. The colouring and the choice between equally frequent labels are open, so the reference tests only networks where every choice ends in one partition. On each of these the answer is the connected components, and a tool that returned the components on every network would pass.",
     "cnx_seeded_labels": "Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\\(k=\\min(3,n)\\)) with a fixed seed (random procedures run once)."
    },
    "edge_cases": [

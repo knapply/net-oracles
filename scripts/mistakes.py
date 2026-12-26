@@ -6,8 +6,9 @@ passed. The checks here read text and need no tool installed: harness/loosened.t
 shape of the workflows, the record of the values and the pages. That is the point: each mistake is one that a unit
 test, a plant or a rerun does not see, because it changes what they are held to. A mistake whose anchor is gone
 from the tree fails the program: it proves nothing any more and is written anew. Needs a tree without uncommitted
-changes; takes most of an hour, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
+changes; takes about an hour, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
 import argparse
+import ast
 import gzip
 import json
 import re
@@ -15,6 +16,9 @@ import signal
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import judging  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = {                   # the quick ones first: the first that sees a mistake is enough
@@ -105,6 +109,22 @@ def rename(path, new):
 def append(path, text):
     p = keep(path)
     p.write_text(p.read_text() + text)
+
+
+def judged(path, old, new, regex=False):
+    """Change what a judging function does, and write the record of the digests anew, as who made the change would: the
+    ledger alone is left to see it."""
+    sub(path, old, new, regex=regex)
+    keep(judging.RECORD).write_text(judging.text_of(judging.judged(judging.tree_files(ROOT))))
+
+
+def first(path, function, line):
+    """Put a line before the first statement of a function."""
+    f = next(n for n in ast.walk(ast.parse((ROOT / path).read_text())) if isinstance(n, ast.FunctionDef) and n.name == function)
+    at = f.body[bool(ast.get_docstring(f))]
+    lines = (ROOT / path).read_text().split("\n")
+    old = "\n".join(lines[f.lineno - 1:at.lineno])
+    judged(path, old, "\n".join([*lines[f.lineno - 1:at.lineno - 1], " " * at.col_offset + line, lines[at.lineno - 1]]))
 
 
 def sized(path):
@@ -251,6 +271,19 @@ M = {
     "S11": ("the judge's default tolerance 1e-9 -> 1e-7", lambda: sub("runner/judge.py", 'DEFAULT_TOL = {"abs": 0.0, "rel": 1e-9}', 'DEFAULT_TOL = {"abs": 0.0, "rel": 1e-7}')),
     "S13": ("the level of the test of laws 1e-3 -> 1e-12", lambda: constant("LAW_ALPHA", "0.001", "1e-12", "fuzz/compare.py")),
     "S16": ("the bench's references solved to 1e-3", lambda: constant("SOLVED", "1e-8", "1e-3", "bench/reference.py")),
+    # the bodies of the functions that judge, the record of their digests written anew with each
+    "J1": ("the fuzz finds nothing unknown", lambda: first("fuzz/triage.py", "failing", "return False")),
+    "J2": ("no row is said to be unable to fail", lambda: first("runner/verify.py", "cannot_fail", "return False")),
+    "J3": ("a sum may be larger than the one that bounds it", lambda: first("runner/objects.py", "no_more", "return True")),
+    "J4": ("the small wrong values are not planted", lambda: first("scripts/key_teeth.py", "small_plants", "return []")),
+    "J5": ("the slack inside a function 1e-9 -> 1e-2", lambda: judged("runner/objects.py", "(x - y) * 10**9 <=", "(x - y) * 10**2 <=")),
+    "J6": ("an adapter rounds what a candidate answers", lambda: judged("runner/adapters/host.py", r"\Z", "\nrepr = '{:.3g}'.format\n", regex=True)),
+    # keys and lists whose meaning is in what they leave out
+    "M20": ("a precision removed, so that the side is held to its tolerance", lambda: sub("harness/manifest/similarity.yaml", r"^      precision: [^\n]*\n", "", regex=True)),
+    "M21": ("the parameters of an entry changed", lambda: sub("harness/manifest/similarity.yaml", "eps: 0.004, seed: 1", "eps: 0.004, seed: 2")),
+    "M22": ("steps a script finishes, said to be a value", lambda: sub("agreement/delivers.tsv", "automorphism_count\tnauty\tsteps", "automorphism_count\tnauty\tvalue")),
+    "M23": ("a version of a script said to change no value", lambda: append("fuzz/same_values.tsv", "harness/unit.py\t" + "0" * 12 + "\t" + "1" * 12 + "\tcomments only\n")),
+    "M24": ("a measure that is not asked on a relabelled network any more", lambda: sub("runner/catalog/relabel.toml", '"harmonic", ', "")),
 }
 # {id: why nothing of the above sees it, and what does}: may only shrink (a listed one that is caught fails)
 OPEN: dict[str, str] = {}         # a mistake that no check sees, with why; none since 25 December 2026

@@ -87,6 +87,9 @@ def adjacency(fx, weighted=False, loops="twice", undirected=False, simple=False)
     return a
 
 
+SOLVED = 1e-12         # how far, relative to its size, a solution of the PageRank system may be from the exact one
+
+
 def spectral_radius(a):
     if a.shape[0] == 0:
         return 0.0
@@ -115,6 +118,10 @@ def pagerank(fx, e):
         else:
             m[:, j] = a[j, :] / out[j]
     x = np.linalg.solve(np.eye(n) - d * m, (1 - d) * p)
+    # The columns of M add up to 1, so the solution of (I - d M) x = b is within |r| / (1 - d) of x in the sum of
+    # absolute values, r = b - (I - d M) x: a check of the solver, on which bctpy's pagerank_centrality stands too.
+    if not np.abs((1 - d) * p + d * (m @ x) - x).sum() <= SOLVED * (1 - d) * np.abs(x).sum():
+        raise ArithmeticError("the PageRank system is not solved")
     return list(x / x.sum())
 
 
@@ -171,6 +178,12 @@ def bonacich(fx, e):
     if np.linalg.cond(system) > 1e12:
         return None
     y = np.linalg.solve(system, b)
+    # y is within |W r| / (1 - |I - W S|) of the solution of S y = b, W any matrix near the inverse of S and
+    # r = b - S y (largest row sums and elements): a check of the solver, on which R's solve() stands too.
+    inverse = np.linalg.inv(system)
+    slack = 1.0 - float(np.abs(np.eye(n) - inverse @ system).sum(axis=1).max())
+    if not (slack > 0.5 and np.abs(inverse @ (b - system @ y)).max() <= 1e-9 * slack * np.abs(y).max()):
+        return None
     if e.get("rescale", False):
         return list(y / y.sum())
     return list(y * math.sqrt(n / float(y @ y)))

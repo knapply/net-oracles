@@ -267,14 +267,18 @@ edge_betweenness_weighted:
   oracles:
     definition:
       call: "as edge_betweenness with exact rational weighted path lengths"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
-        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
-        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
-        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
-        negative length leaves no shortest path.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       differs_when: [multi_edges]
       reason: >-
@@ -286,27 +290,21 @@ edge_betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
     igraph:
       call: "igraph::edge_betweenness(g, directed, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0),
+        where the definition has a value. The tag negative_weights declares it on every input with a
+        length below 0. On senate_month and state_migration the definition writes no value (see
+        there).
     graphtool:
       call: >-
         gt.betweenness(g, weight = g.ep.weight, norm = False)[1], by edge index
@@ -314,14 +312,11 @@ edge_betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
-        refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
-        lengths the number of shortest paths is not defined, as the definition oracle declares here;
-        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
-        length, which the definition declares outside the measure's domain on its real networks
-        (zero-length arcs make the number of shortest paths, and the distance between two distinct
-        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
-        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
+        graph-tool refuses lengths below 0 ('edge weights must be non-negative'), a limitation on
+        bea_use71, where the definition has a value. With a length of 0 it does not count the
+        shortest paths of the definition, which visit no node twice (on the fuzz run's graphs it
+        gives 1387.75 against 1388.5 on one edge): the tag zero_weights. On senate_month and
+        state_migration the definition writes no value (see there).
 edge_betweenness_weighted_strength:
   params: {fn: edge_betweenness, weighted: true, weights_as: strength, normalized: false}
   applies_to: any
@@ -333,11 +328,10 @@ edge_betweenness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
     networkx:
       call: >-
         nx.edge_betweenness_centrality(G, weight = 'weight') with weight =
@@ -346,11 +340,10 @@ edge_betweenness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
       expect: [{same_as: definition/edge_betweenness_weighted_strength_as_networkx}]
       differs_when: [integer_weights, multi_edges]
       reason: >-
@@ -366,11 +359,11 @@ edge_betweenness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector
+        must be positive').
     graphtool:
       call: >-
         gt.betweenness(g without weight-0 edges, weight = 1 / w, norm = False)[1]
@@ -378,9 +371,11 @@ edge_betweenness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w,
-        which graph-tool refuses ('edge weights must be non-negative'), as the definition oracle
-        declares here; the tag negative_weights covers every input with a negative weight.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. graph-tool refuses the lengths ('edge
+        weights must be non-negative').
       expect: [{same_as: definition/edge_betweenness_weighted_strength_as_graphtool}]
       differs_on: [real_small_osm_village, weighted_dir, weighted_und]
       reason: >-

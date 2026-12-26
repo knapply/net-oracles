@@ -20,8 +20,8 @@ FILE = "declined.toml"
 DECLINED = "declined"                           # the class of such a row
 # What a library can reasonably not take, as properties of the graph: its direction, or a tag of the
 # corpus. Tags that describe a graph's origin or shape for this repository's own use are left out.
-INPUTS = ("directed", "undirected", "weighted", "negative_weights", "zero_weights", "fractional_weights", "loops",
-          "multi_edges", "isolates", "disconnected", "not_strongly_connected", "edgeless", "one_node")
+INPUTS = ("directed", "undirected", "weighted", "negative_weights", "negative_cycle", "zero_weights",
+          "fractional_weights", "loops", "multi_edges", "isolates", "disconnected", "not_strongly_connected", "edgeless", "one_node")
 
 
 def load(path):

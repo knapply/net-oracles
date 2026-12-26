@@ -242,6 +242,8 @@ def listed_edge_betweenness(n, m, al, d):
 
 def edge_betweenness(fx, weighted, strength, normalized):
     n, m = fx.n, len(fx.src)
+    if weighted and strength and any(w < 0 for w in fx.weights):
+        return None         # 1/w is the length of a tie for strengths above 0
     al, d = in_whole_numbers(n, arcs(fx, "out", weighted, strength))
     und = undefined_pairs(n, d, negative_loops(fx, weighted, strength))
     if und is not None and any(und[s][t] for s in range(n) for t in range(n) if s != t):

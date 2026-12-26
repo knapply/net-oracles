@@ -5,7 +5,7 @@
 # gives no value there is not judged, never held: the stated domain is no evidence that "no value"
 # is the right answer. The last column says in one phrase whose choice the domain is. A fixture stays
 # undefined (no line here) where the value itself fails: a negative length on a cycle, a reciprocal
-# of a distance or strength of 0, shortest paths counted through cycles of length 0, a capacity below
+# of a distance or strength of 0, a load passed on without end round cycles of length 0, a capacity below
 # zero, a matrix that is not real. harness/check_manifest.py holds every line to a block that
 # declares the fixture undefined.
 # entry	oracle	fixture	whose choice
@@ -278,10 +278,6 @@ nxp_pagerank_personalized_weighted	definition	real_small_bea_use71	the source of
 nxp_pagerank_personalized_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_pagerank_personalized_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_pagerank_personalized_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
-nxs_fw_tree_dist	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist
-nxs_fw_tree_dist	networkx	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist
-nxs_fw_tree_valid	definition	real_small_bea_use71	ours: the definition side leaves out every negative weight; this network has one negative arc on no cycle, and its shortest paths exist
-nxs_fw_tree_valid	networkx	real_small_bea_use71	ours: the definition side leaves out every negative weight; this network has one negative arc on no cycle, and its shortest paths exist
 pagerank_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted	gephi	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates

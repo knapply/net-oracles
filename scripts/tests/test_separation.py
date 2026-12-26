@@ -206,7 +206,7 @@ class Planted(unittest.TestCase):
 
     def test_a_witness_is_read_as_it_was_written(self):
         import separation_witness as w
-        for text in ("3 undirected 0-1 1-2 0-0", "4 directed 0-1:0.5 3-2:2.0", "4 undirected 0-2 1-3 modes 0011"):
+        for text in ("3 undirected weighted", "3 undirected 0-1 1-2 0-0", "4 directed 0-1:0.5 3-2:2.0", "4 undirected 0-2 1-3 modes 0011"):
             self.assertEqual(w.network_text(w.network(text)), text)
         for text in ("3 sideways 0-1", "2 directed 0-2", "3 directed 0-1:1.0 1-2"):
             self.assertRaises(ValueError, w.network, text)

@@ -104,6 +104,7 @@ graph:
   - multi_edges
   - multi_loops
   - multiplex
+  - negative_cycle
   - negative_weights
   - node_attributes
   - not_strongly_connected
