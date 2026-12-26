@@ -9,7 +9,9 @@ suite (graphs.yaml), runs `adapter --prepare` once per graph, then one process p
 (measures.yaml) with a timeout. Wall time and peak resident memory of the child come from wait4's
 rusage; the adapter's own measure-only seconds and peak (above its pre-load baseline) are what is
 written to the results file, in the schema of data/benchmarks/results.csv. Raw lines (one JSON
-object each, with the environment) go to --raw.
+object each, with the environment) go to --raw. A measure with `lone_node` (components) is timed on the graph
+with one node more that has no edge, as in rounds.py; `nodes` in the results is that of the graph without it.
+Nothing published is made from these rows: this is the quick look, the smoke test and the statistical models.
 
 Machine load: the run starts only on a quiet machine (session.quiet_gate, as in rounds.py), and the
 CPU time everything else on the machine used while a child ran is taken per row (`foreign_cores` in
@@ -250,9 +252,10 @@ def main():
         model = meas.get("models", {}).get(spec.get("model")) if spec.get("model") else None
         if model:
             write_model(path, model, meas)
+        apart, lone = tempfile.TemporaryDirectory(prefix="graph-", dir=a.cache), None  # until the next graph, or the end
         for tool in tools:
             cmd0 = command(tool, adapters[tool])
-            prepared = False
+            prepared = set()
             for mid in ids:
                 m = meas["measures"][mid]
                 if bool(m.get("model")) != bool(model) or (model and mid not in model.get("tasks", [])):
@@ -270,14 +273,17 @@ def main():
                     gate = lim["closeness_max_nodes_times_edges"]
                     if nodes * edges > gate.get(tool, gate["default"]):
                         continue
-                if not prepared:
-                    prepared = True
-                    _, perr, rc, _, _ = spawn(cmd0 + ["--prepare", "--graph", path, "--threads", str(a.threads)], 4 * budget, child_env)
+                at = path
+                if m.get("lone_node"):  # as in rounds.py: a graph that every call has to search
+                    at = lone = lone or G.common.lone_node_file(path, apart.name)
+                if at not in prepared:
+                    prepared.add(at)
+                    _, perr, rc, _, _ = spawn(cmd0 + ["--prepare", "--graph", at, "--threads", str(a.threads)], 4 * budget, child_env)
                     if rc != 0:
                         print(f"  {tool} {gname}: prepare failed ({perr.strip()[-120:]})", flush=True)
                 reps = a.reps or m["reps"]
                 load = {}
-                out, err, rc, wall, rss = spawn(cmd0 + ["--measure", mid, "--graph", path, "--threads", str(a.threads),
+                out, err, rc, wall, rss = spawn(cmd0 + ["--measure", mid, "--graph", at, "--threads", str(a.threads),
                                                         "--reps", str(reps), "--budget", str(budget)], budget, child_env, load)
                 row = None
                 for ln in out.splitlines():
@@ -306,7 +312,7 @@ def main():
                     "process: peak of the largest process of the tree, baseline included"
                 peak = peak if peak is not None else (round(rss, 1) if status in ("ok", "over-budget") and rc is not None else None)
                 counts[status] = counts.get(status, 0) + 1
-                raw = row | {"runner": {"suite": tag, "graph": gname, "measure_id": mid, "status": status, "wall_seconds": round(wall, 3),
+                raw = row | {"runner": {"suite": tag, "graph": gname, "measure_id": mid, "lone_node": at != path, "status": status, "wall_seconds": round(wall, 3),
                                         "process_peak_megabytes": round(rss, 1), "peak_method": peak_method,
                                         "foreign_cores": load["foreign_cores"], "exit": rc, "stderr": err[-200:] if status == "error" else ""}}
                 print(json.dumps(raw), file=raw_f, flush=True)

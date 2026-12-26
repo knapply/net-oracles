@@ -1,6 +1,8 @@
 """An answer has to be worked out (bench/PROTOCOL.md): the rules against a subject that keeps its answers, and the tools they must
 leave alone. bench/selftest.py runs the planted subjects through the runner; here the rules are asked one by one."""
+import json
 import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -155,7 +157,7 @@ class Renamed(unittest.TestCase):
                 common.write_edges(path, 60, directed, edges[:, 0], edges[:, 1])
                 with open(path + ".sources", "w") as f:
                     f.write("0\n5\n59\n")
-                n, way, e = common.read_edges(rounds.lone_node_file(path, os.path.join(d, "one more")))
+                n, way, e = common.read_edges(common.lone_node_file(path, os.path.join(d, "one more")))
             self.assertEqual((n, way), (61, directed))
             want = REF.reference("components", REF.Graph(n, way, e, src))
             got = REF.with_lone_node(REF.reference("components", REF.Graph(60, directed, edges, src)), 60)
@@ -165,6 +167,18 @@ class Renamed(unittest.TestCase):
             h = REF.Graph(61, directed, REF.rename(np.asarray(e, dtype=np.int64), 5, 61), [int(REF.rename(s, 5, 61)) for s in src])
             want = REF.reference("components", h)["parts"]
             self.assertEqual({k: new[k] for k in ("sum", "id_sum", "at_sources")}, {k: want[k] for k in ("sum", "id_sum", "at_sources")})
+
+    def test_the_one_shot_runner_times_components_on_that_graph_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "r.csv")
+            subprocess.run([sys.executable, os.path.join(BENCH, "run.py"), "--graphs", "dgnm8", "--tools", "networkx,pyigraph", "--measures", "bfs,components", "--cache", d,
+                            "--out", out, "--allow-busy"], check=True, capture_output=True, stdin=subprocess.DEVNULL)
+            with open(os.path.join(d, "r.jsonl")) as f:
+                rows = [json.loads(x) for x in f if '"runner"' in x]
+            self.assertEqual({(r["tool"], r["runner"]["measure_id"]): (r["runner"]["status"], r["runner"]["lone_node"]) for r in rows},
+                             {(t, m): ("ok", m == "components") for t in ("networkx", "pyigraph") for m in ("bfs", "components")})
+            self.assertEqual([r["digest"]["components"] for r in rows if r["runner"]["lone_node"]], [2, 2])     # dgnm8 is connected
+            self.assertEqual([x for x in os.listdir(d) if x.startswith("graph-")], [])
 
     def test_the_definition_is_read_with_the_lone_node_too(self):
         parts = {"components": 1, "sum": 0, "id_sum": 0, "at_sources": [0]}

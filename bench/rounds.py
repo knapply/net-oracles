@@ -416,16 +416,6 @@ class Copies:
         shutil.rmtree(self.folder, ignore_errors=True)
 
 
-def lone_node_file(path, folder):
-    """The graph of `path` and one node more, with no edge, written to `folder` under the same file name: what a measure
-    with `lone_node` (measures.yaml, where the reason stands) is timed on, for every subject alike."""
-    n, directed, edges = common.read_edges(path)
-    out = os.path.join(folder, os.path.basename(path))
-    common.write_edges(out, n + 1, directed, edges[:, 0], edges[:, 1])
-    shutil.copyfile(path + ".sources", out + ".sources")
-    return out
-
-
 def unseen_calls(subj, w, cell, mid, copies, proof, a):
     """The first call on a graph the subject has not seen: the same graph under other node names, loaded into the
     running session, so that the work is the same, what a tool compiles and starts is there, and no answer can be.
@@ -624,7 +614,7 @@ def main():
         whole = apart = {"path": path, "proof": proof, "labels": labels}
         apart_in = tempfile.TemporaryDirectory(prefix="graph-", dir=a.cache)  # until the next graph, or the end
         if any(meas["measures"].get(mid, {}).get("lone_node") for mid in asked):
-            lone = lone_node_file(path, apart_in.name)
+            lone = common.lone_node_file(path, apart_in.name)
             apart = {"path": lone, "proof": graph_proof(lone), "labels": None if labels is None else np.append(labels, nodes)}
         t_ref = time.perf_counter() - t_ref
         if t_ref > 1:
