@@ -1657,9 +1657,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks."
+why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. The leading eigenvector behind the centralization is corrected beyond double precision, which loosens nothing."
 items = [
-  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> bdbe20e54e64",
+  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> 8f4c78b0b166",
 ]
 
 [[loosened]]
@@ -1673,9 +1673,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script."
+why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer."
 items = [
-  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 15b8a5ef03f1",
+  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> b9edf34aa04f",
 ]
 
 [[loosened]]
@@ -2927,6 +2927,23 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py)."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 02a9f637e84f",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 80702ad33e4a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the estimate of a relational event model exists is settled in fractions before the search. Where it does not, there is no value; the search had stopped on some processors at a flat place of a likelihood that rises for ever, and given a coefficient of -72 or of -73 with a standard error of 7e15 or 1e16."
+items = [
+  "harness/oracles/rem_definition_oracle.py: the file: does 5efb1e8c116f -> 724716f5123c",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -4079,13 +4096,4 @@ items = [
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py)."
-items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 02a9f637e84f",
-  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 80702ad33e4a",
 ]

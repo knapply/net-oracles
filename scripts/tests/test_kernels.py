@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -110,6 +111,39 @@ class Rising(unittest.TestCase):
                 self.assertGreater((r @ np.array([float(x) for x in q])).min(), -1e-9)
             seen[none] += 1
         self.assertGreater(min(seen.values()), 100)
+
+
+class Digits(unittest.TestCase):
+    """Two vectors that moved by more than their tolerance from one kernel to another are right to the last digits, from a start as
+    far off as the eigensolver or the solver may leave it."""
+
+    def test_a_solution_of_bonacich_s_system(self):
+        import numpy as np
+        import unit
+        spectral = unit.load_unit(ROOT / "harness" / "oracles" / "spectral_definition_oracle.py")
+        a = np.zeros((7, 7))
+        for i in range(6):
+            a[i, i + 1] = a[i + 1, i] = 1.0
+        b, system = a.sum(1), np.eye(7) - 0.375 * a
+        left = [[Fraction(x) for x in [*row, c]] for row, c in zip(system.tolist(), b.tolist())]
+        for i in range(7):                                                                          # Gauss and Jordan
+            left[i] = [x / left[i][i] for x in left[i]]
+            left = [r if j == i else [x - r[i] * y for x, y in zip(r, left[i])] for j, r in enumerate(left)]
+        exact = np.array([float(r[-1]) for r in left])
+        got = spectral.refined(a, 0.375, np.linalg.inv(system), exact * (1 + 1e-9 * np.arange(7)), b)
+        self.assertLessEqual(np.abs(got / exact - 1).max(), 2.3e-16)
+
+    def test_a_leading_vector(self):
+        import numpy as np
+        from eigen_check import sharp_leading
+        a = np.zeros((12, 12))
+        for i in range(12):
+            for j in (1, 3):
+                a[i, (i + j) % 12] = a[(i + j) % 12, i] = 1.0
+        vals, vecs = np.linalg.eigh(a)
+        vecs[:, -1] += 1e-13 * np.arange(12)
+        v = sharp_leading([[Fraction(int(x)) for x in row] for row in a], vals, vecs)
+        self.assertLessEqual(np.ptp(np.abs(v)) / np.abs(v).max(), 1e-16)                   # every node alike: the network is regular
 
 
 class Compared(unittest.TestCase):

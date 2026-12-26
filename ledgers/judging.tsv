@@ -1100,12 +1100,12 @@ harness/oracles/random_walks_definition_oracle.py	the file	16b0c4cc9d39
 harness/oracles/random_walks_networkx_oracle.py	the file	7011addc248d
 harness/oracles/readings_definition_oracle.py	the file	962ef0d916ec
 harness/oracles/relations_pyigraph_oracle.py	the file	14d50a4658ac
-harness/oracles/rem_definition_oracle.py	the file	5efb1e8c116f
+harness/oracles/rem_definition_oracle.py	the file	724716f5123c
 harness/oracles/resilience_definition_oracle.py	the file	ed09c0ce06e2
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	1493ce6ef7ac
 harness/oracles/rewiring_networkx_oracle.py	the file	b56c7411871e
-harness/oracles/roles_definition_oracle.py	the file	bdbe20e54e64
+harness/oracles/roles_definition_oracle.py	the file	8f4c78b0b166
 harness/oracles/roles_networkx_oracle.py	the file	ca09c63dac22
 harness/oracles/rustworkx_oracle.py	the file	5f14612dde4b
 harness/oracles/sbm_definition_oracle.py	the file	b8d8bff5228d
@@ -1116,7 +1116,7 @@ harness/oracles/sknetwork_oracle.py	the file	c45e6c093ced
 harness/oracles/spatial_definition_oracle.py	the file	6322bde23f87
 harness/oracles/spatial_points.py	the file	07b5232bc5b4
 harness/oracles/spatial_scipy_oracle.py	the file	42e5e3e9e4c3
-harness/oracles/spectral_definition_oracle.py	the file	15b8a5ef03f1
+harness/oracles/spectral_definition_oracle.py	the file	b9edf34aa04f
 harness/oracles/spectral_matrices_definition_oracle.py	the file	e5ec3827ee08
 harness/oracles/spectral_matrices_networkx_oracle.py	the file	c4f3a1c2134b
 harness/oracles/spectral_networkx_oracle.py	the file	1d6d8def4e7a
@@ -3238,7 +3238,8 @@ scripts/kernels.py	JUDGE	685c53570488
 scripts/kernels.py	KERNELS	597fa543020f
 scripts/kernels.py	LATE	447e48191bde
 scripts/kernels.py	ROOT	105d73ed2ade
-scripts/kernels.py	_timed()	9dbb4cede037
+scripts/kernels.py	_late()	bbe7a0a6016f
+scripts/kernels.py	_timed()	654685094e59
 scripts/kernels.py	available()	9bb2bd6c5254
 scripts/kernels.py	class Late	3e6ee6011b5e
 scripts/kernels.py	differences()	7d5239e65803
@@ -3248,7 +3249,7 @@ scripts/kernels.py	moved()	879c339cf6b0
 scripts/kernels.py	run()	29328d79ddf5
 scripts/kernels.py	scripts()	bc298ae9921d
 scripts/kernels.py	the lines outside every function	e3e8158c5b6c
-scripts/kernels.py	worker()	b0cbb5abe336
+scripts/kernels.py	worker()	f84b0bcb95ab
 scripts/key_teeth.py	BENEATH	75420e843034
 scripts/key_teeth.py	BIG	2263d100aecd
 scripts/key_teeth.py	COLS	983e973623d5
