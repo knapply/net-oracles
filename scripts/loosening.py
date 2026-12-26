@@ -103,6 +103,8 @@ LISTS = {
     "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
     "fuzz/same_values.tsv": 3,
+    # and from how many nodes on the pair may pass
+    "fuzz/known/open_pairs.tsv": 5,
 }
 # what a tool's side is, from what our script made to what is the tool's own: the later, the more it counts as a source
 DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
