@@ -1079,7 +1079,7 @@ entry = "eigenvector_networkx"
 tool = "graphtool"
 class = "convention"
 group = "C53"
-against = ["graphblas", "rustworkx"]
+against = ["definition", "graphblas", "networkx", "rustworkx"]
 when = ["undirected"]
 within = {derived = "leading_parts_spread_unit"}
 cause = "leading_eigenvalue_of_parts_unit"
