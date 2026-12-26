@@ -244,8 +244,8 @@
    "compactness"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances (on a directed graph or with weights); the mean of their reciprocals is the script's; igraph gives the distances; the mean of their reciprocals is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "compactness_weighted",
@@ -253,8 +253,8 @@
    "compactness"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances (on a directed graph or with weights); the mean of their reciprocals is the script's; igraph gives the distances; the mean of their reciprocals is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "core_periphery_minres_vs_cpnet",
@@ -398,7 +398,7 @@
   ],
   "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb."
+  "detail": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb, and cx_cfb_approx_exact holds an estimate to it within epsilon."
  },
  {
   "entry": "cx_cfb_subset_nx",
@@ -739,7 +739,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
+  "detail": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
  },
  {
   "entry": "gen_gale_ryser",
@@ -1859,8 +1859,8 @@
    "simmelian"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the reciprocal graph and the common neighbours of each pair; the rule for a Simmelian tie is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_edge_lengths_ll2_chord",
@@ -2220,7 +2220,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_both_labels",
@@ -2229,7 +2229,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_edge_labels",
@@ -2238,7 +2238,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_iter1",
@@ -2256,7 +2256,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_node_labels",
@@ -2265,7 +2265,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph",
@@ -2274,7 +2274,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph_edge_labels",
@@ -2283,7 +2283,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph_initial",
@@ -2292,7 +2292,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph_node_labels",
@@ -2301,7 +2301,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "worlds_closeness_summary",

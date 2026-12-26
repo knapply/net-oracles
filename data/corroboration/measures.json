@@ -1260,10 +1260,10 @@
   "measure": "compactness",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "compactness",
      "compactness_weighted"
@@ -5968,10 +5968,10 @@
   "measure": "simmelian",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "simmelian_ties"
     ]

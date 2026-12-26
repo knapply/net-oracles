@@ -42,7 +42,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 ## Simmelian ties {#simmelian}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`simmelian_ties`).
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`simmelian_ties`).
 
 Measure id: `simmelian`. Original family: Cohesion and subgroups.
 

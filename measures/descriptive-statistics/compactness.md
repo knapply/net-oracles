@@ -42,7 +42,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Efficiency, compactness
 
 ## Compactness {#compactness}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`compactness`, `compactness_weighted`).
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`compactness`, `compactness_weighted`).
 
 Measure id: `compactness`. Original family: Descriptive statistics.
 
