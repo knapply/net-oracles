@@ -11,7 +11,7 @@ numpy's own loops held to the same instructions), and `judge` asks for the freed
 (runner/not_unique.py). Reported, with status 1: a value under one kernel and none under another, another number of
 values, a nan or NA in another place, and a number that moves by more than MOVES of its size and ABSOLUTE.
 
-A cell that takes longer than --seconds is left out under every kernel (but in a script with a limit of its own, which holds instead). scripts/tests/test_kernels.py runs a small part on
+A cell that takes longer than --seconds is left out under every kernel. scripts/tests/test_kernels.py runs a small part on
 every push, with networks on which these decisions once followed the processor, and shows on the old way of finding a
 zero that the difference is seen."""
 from __future__ import annotations
@@ -70,7 +70,7 @@ def _late(*_a):
 
 
 def _timed(seconds: float, ask):
-    signal.signal(signal.SIGALRM, _late)              # each time: a script with a limit of its own (cell_limit) takes the signal
+    signal.signal(signal.SIGALRM, _late)              # each time: a script with a limit of its own takes the signal
     signal.setitimer(signal.ITIMER_REAL, seconds)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
@@ -99,11 +99,13 @@ def freedom(found):
 
 
 def worker(script: str, entries: list[str], nodes: int, seconds: float) -> dict:
-    sys.path[:0] = [str(ROOT / "harness"), str(ROOT)]
+    sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles"), str(ROOT)]
     import common
     import unit
     from runner import cells, not_unique
 
+    import cell_limit                    # of harness/oracles: a script's own limit, whose end it writes as no value, is late here
+    cell_limit._alarm = _late
     manifest = common.load_manifest()
     mod = None if script == JUDGE else unit.load_unit(ROOT / "harness" / "oracles" / f"{script}_definition_oracle.py")
     asked = {k: s for k, s in (manifest if mod is None else unit.manifest_of(mod)).items() if not entries or k in entries}
