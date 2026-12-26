@@ -1311,13 +1311,6 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "One run of the division can pass several partitions of exactly the highest modularity, and no paper says which to take: the entry's first is its own choice, so another of them is not wrong. Only those pass, compared in fractions: of the 33 partitions with that modularity on the network of seed 20270110222 the two of the run, and none of the run with a lower one (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py)."
-items = [
-  "girvan_newman_membership: uniqueness: none -> girvan_newman",
-]
-
-[[loosened]]
-from = "item"
 why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
 items = [
   "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
@@ -2304,9 +2297,6 @@ items = [
   "gb_mcb_weight/definition: undefined_when: + multi_edges",
   "gb_mincost/networkx: undefined_when: + fractional_weights",
   "ged_labels/networkx: differs_when: + loops",
-  "girvan_newman/definition: differs_on: + path10, twomode_weighted",
-  "girvan_newman/networkx: differs_on: + path10, real_small_activsg200, twomode_weighted",
-  "girvan_newman_membership/definition: undefined_on: + kite, path10, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_on: + kite, path10, real_small_activsg200, twomode_weighted",
   "girvan_newman_membership/networkx: undefined_when: + edgeless",
   "gm_bethe_hessian/networkx: undefined_when: + edgeless",
@@ -3006,4 +2996,13 @@ items = [
   "harness/oracles/graphtool_centrality_oracle.py: the file: does aa4d07dcbd12 -> 9edcbe9b3a24",
   "runner/references.py: classed_constant(): does 6ed6f5b2b30e -> 5377e9511b40",
   "scripts/corroboration.py: constant_lines(): does c5bfc0876d4f -> 57f7ea8a0453",
+]
+
+[[loosened]]
+from = "item"
+why = "Girvan and Newman (cond-mat/0210146) remove one of several equally central edges at random, and no paper says which of two partitions of exactly the highest modularity to take, so the answer of another run is not wrong. An answer passes only where a run that has it is found, betweenness and modularity in fractions; held to the search over all runs on every partition of 60 small networks, and wrong answers are planted on both sides (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py). In return the declared differences of girvan_newman (a band of 0.02, and igraph on any network with symmetric nodes) and three networks without a reference are gone."
+items = [
+  "girvan_newman: uniqueness: none -> girvan_newman",
+  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
+  "girvan_newman_membership: uniqueness: none -> girvan_newman",
 ]

@@ -1,5 +1,6 @@
 {
  "class": "convention",
  "entry": "girvan_newman",
+ "not_unique": "edges of equal betweenness: both values are those of a run of the division, whichever of them goes first (runner/equal_divisions.py)",
  "tool": "igraph"
 }
