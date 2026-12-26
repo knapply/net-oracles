@@ -67,7 +67,7 @@ betweenness,bct,checked-convention,21,25,0,3,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,bctpy,checked-convention,44,2,0,1,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,boost,checked-convention,69,14,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,gephi,checked-convention,72,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0
-betweenness,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+betweenness,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 betweenness,igraph,checked-convention,91,2,0,2,0,0,0,0,0,0,0,0,5,0,0,0
 betweenness,jgrapht,checked-convention,65,18,0,3,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,netrankr,checked-convention,19,1,0,0,0,0,0,0,0,0,0,0,17,0,0,0
@@ -250,6 +250,7 @@ cut_points,networkx,checked-agrees,18,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0
 cut_points,pyigraph,checked-agrees,18,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0
 cut_points,rustworkx,checked-agrees,11,0,0,0,0,0,0,0,10,0,0,0,16,0,0,0
 cut_points,sna,checked-agrees,18,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0
+cx_betweenness_subset,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cx_betweenness_subset,networkx,checked-defect,77,4,0,2,0,0,0,0,6,0,282,0,12,0,0,0
 cx_betweenness_subset,pyigraph,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 cx_communicability,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

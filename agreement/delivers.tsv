@@ -609,12 +609,14 @@ cut_points	rustworkx	value	-
 cut_points	sna	value	-
 cx_bc_all_distinct	networkx	value	-
 cx_bc_all_distinct_weighted	networkx	value	-
+cx_bc_sampled	graphtool	value	-
 cx_bc_sampled	networkx	value	-
 cx_bc_sampled	pyigraph	steps	the betweenness from the sampled sources; n / k, the division by the pairs and the value where there is no pair are the script's; igraph takes the sources and does not rescale for them
 cx_bc_sampled_endpoints	networkx	value	-
 cx_bc_sampled_endpoints	pyigraph	steps	the betweenness from the sampled sources and the distances; the endpoint credit is the script's
 cx_bc_sampled_raw	networkx	value	-
 cx_bc_sampled_raw	pyigraph	steps	the betweenness from the sampled sources; n / k is the script's; igraph takes the sources and does not rescale for them
+cx_bc_sampled_weighted	graphtool	value	-
 cx_bc_sampled_weighted	networkx	value	-
 cx_bc_sampled_weighted	pyigraph	steps	the betweenness from the sampled sources; n / k, the division by the pairs and the value where there is no pair are the script's; igraph takes the sources and does not rescale for them
 cx_bc_subset_nx	networkx	value	-
@@ -650,6 +652,7 @@ cx_dispersion	networkx	value	-
 cx_dispersion_params	networkx	value	-
 cx_dispersion_raw	networkx	value	-
 cx_ebc_all_distinct	networkx	value	-
+cx_ebc_sampled	graphtool	value	-
 cx_ebc_sampled	networkx	value	-
 cx_ebc_sampled	pyigraph	steps	the edge betweenness from the sampled sources; the division by k (n - 1) and the value where there is no pair are the script's
 cx_ebc_subset_nx	networkx	value	-

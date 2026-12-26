@@ -163,6 +163,9 @@ jobs:
       - name: An entry whose definition meets a zero divisor says what it gives there and why (plants in scripts/tests/test_zero_division.py)
         if: ${{ !cancelled() }}
         run: python scripts/zero_division.py check
+      - name: An entry whose reference is a trivial answer everywhere is listed with the reason (plants in scripts/tests/test_trivial_references.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/trivial_references.py check
       - name: Who says that a source does not say something has read it (harness/unsaid.tsv; plants in scripts/tests/test_unsaid.py)
         if: ${{ !cancelled() }}
         run: python scripts/unsaid.py check

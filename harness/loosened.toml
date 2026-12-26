@@ -1311,13 +1311,6 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "One run of the division can pass several partitions of exactly the highest modularity, and no paper says which to take: the entry's first is its own choice, so another of them is not wrong. Only those pass, compared in fractions: of the 33 partitions with that modularity on the network of seed 20270110222 the two of the run, and none of the run with a lower one (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py)."
-items = [
-  "girvan_newman_membership: uniqueness: none -> girvan_newman",
-]
-
-[[loosened]]
-from = "item"
 why = "The leading eigenvalue of an undirected network can be repeated where weights are negative (the triangle with weights 1, 1 and -1: eigenvalues 1, 1 and -2) or components tie, and then no single vector is the value. Any unit vector of the eigenspace passes and nothing off it: the repetition is proved in fractions, both sides are judged, and wrong vectors are planted on each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
 items = [
   "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
@@ -1709,7 +1702,6 @@ why = "NetworkX takes no multigraph for these matrices and centralities, and not
 items = [
   "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> f3d1c3fb86ce",
   "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 56771937f3dd",
-  "harness/oracles/nx_power_networkx_oracle.py: the file: does db8980b31ace -> 8f6abd87e5d0",
 ]
 
 [[loosened]]
@@ -1903,8 +1895,27 @@ items = [
 
 [[loosened]]
 from = "item"
+lets_pass = "fewer"
+why = "A match on nx_label_propagation, nx_louvain_seeded, st_asteroidal, st_tsp, voronoi_membership_all and five entries with a value on one node only was counted as a checked value and is now counted as none. An entry whose reference is a trivial answer, such as the components, on every network that has one is no check of a candidate (harness/trivial_references.tsv), so its matches are classed with those of a constant reference and it is not established. graph-tool's oracle script gains the betweenness from sampled sources and changes nothing it answered before."
+items = [
+  "harness/oracles/graphtool_centrality_oracle.py: the file: does aa4d07dcbd12 -> 9edcbe9b3a24",
+  "runner/references.py: classed_constant(): does 6ed6f5b2b30e -> 5377e9511b40",
+  "scripts/corroboration.py: constant_lines(): does c5bfc0876d4f -> 57f7ea8a0453",
+]
+
+[[loosened]]
+from = "item"
+why = "Girvan and Newman (cond-mat/0210146) remove one of several equally central edges at random, and no paper says which of two partitions of exactly the highest modularity to take, so the answer of another run is not wrong. An answer passes only where a run that has it is found, betweenness and modularity in fractions; held to the search over all runs on every partition of 60 small networks, and wrong answers are planted on both sides (runner/tests/test_equal_divisions.py, fuzz/tests/test_triage.py). In return the declared differences of girvan_newman (a band of 0.02, and igraph on any network with symmetric nodes) and three networks without a reference are gone."
+items = [
+  "girvan_newman: uniqueness: none -> girvan_newman",
+  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
+  "girvan_newman_membership: uniqueness: none -> girvan_newman",
+]
+
+[[loosened]]
+from = "item"
 lets_pass = "more"
-why = "The procedure of Girvan and Newman does not say which of several equally central edges goes first, and every answer but that of one run was called wrong. Now all its runs are followed and the answer of any passes, betweenness and modularity in fractions; partitions no run gives are planted and fail, and where the runs are too many the row is undecided (runner/tests/test_equal_divisions.py)."
+why = "Girvan and Newman remove one of the edges that tie at random, so the answer of any run is right, whichever edge goes first; only the partitions of the first run were. An answer passes when a run to it is found in exact arithmetic, and fails when no run has it. The search has a limit, and beyond it the row is undecided. The old functions that followed one run are gone with it."
 items = [
   "runner/equal_divisions.py: Equals.__init__(): does a2b8ccc59f1f -> gone",
   "runner/equal_divisions.py: Equals.summary(): does 956230060b27 -> gone",
@@ -1917,7 +1928,7 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "A vector of a repeated eigenvalue counts as the NA of the references where the repetition is proved, and the answer of another run of Girvan and Newman's procedure counts as right where that run is found. A vector off the space and a partition that no run gives still fail, and both are planted."
+why = "Two answers pass beside a reference that were called wrong: a vector of the space of a repeated eigenvalue where the reference writes NA, if the repetition is proved in exact arithmetic and the vector has the entry's scale and sign, and the division of any run of Girvan and Newman's method. What is not proved or not followed to the end is undecided, and any other answer fails as before."
 items = [
   "runner/not_unique.py: PASSED: does 21547e7a4e4a -> 845a31861adf",
   "runner/verify.py: beside(): does ba01d7808235 -> b7867d93da11",
@@ -1926,9 +1937,34 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The declaration that a value is not unique is allowed for more entries: the eigenvector measures of every scale, pairs of eigenvalue and vector, hubs and authorities together, and the three entries of Girvan and Newman's procedure. Each kind names the functions it may stand on, and any other is refused."
+why = "The declaration that a value is not unique is allowed for more entries: the capped, two-mode and centralized eigenvector measures, pairs of eigenvalue and vector, hubs and authorities together, and the modularity and the cut of Girvan and Newman's division. Each kind names the functions it may stand on, and any other is refused."
 items = [
   "harness/check_manifest.py: uniqueness_problems(): does 5fa626c6e9ab -> 24dd5349d1d3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The sentence that says why an entry is not compared names the list of trivial references beside that of constant ones. What is compared is decided elsewhere."
+items = [
+  "scripts/separation.py: why_not(): does 42deeabc0b7a -> 6aaa03dd9439",
+]
+
+[[loosened]]
+from = "item"
+why = "In each of these cases edges of equal betweenness leave the division a choice, and both values are those of a run of it, so the case says that the value is not unique and proves no fault of a tool any more."
+items = [
+  "fuzz/cases/girvan_newman--networkx--6af3111a: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_cut3--networkx--c59aee82: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+  "fuzz/cases/girvan_newman_membership--networkx--3d50715f: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "NetworkX takes no multigraph for these centralities, and nothing was asked of it there. It is now given one edge for each pair with the summed weight, which is the same matrix, so parallel edges are compared too. Where its iteration runs out of steps, the script reports NetworkX's own error as a refusal instead of writing nothing; no value changes."
+items = [
+  "harness/oracles/nx_power_networkx_oracle.py: the file: does db8980b31ace -> 47799302ffdc",
 ]
 
 [[loosened]]
@@ -1945,18 +1981,6 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
-]
-
-[[loosened]]
-from = "commit"
-why = "Girvan-Newman: the answer of any run is right, whichever of the tied edges goes first; three networks have their reference again and the declared bands are gone."
-commits = ["e15ddcb61"]
-items = [
-  "fuzz/cases/girvan_newman--networkx--6af3111a: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
-  "fuzz/cases/girvan_newman_cut3--networkx--c59aee82: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
-  "fuzz/cases/girvan_newman_membership--networkx--3d50715f: not_unique: none -> edges of equal betweenness: both values are those of a run of the divi... (f6ab2fd372)",
-  "girvan_newman: uniqueness: none -> girvan_newman",
-  "girvan_newman_cut3: uniqueness: none -> girvan_newman",
 ]
 
 [[loosened]]
@@ -2604,6 +2628,7 @@ items = [
   "label_prop_fixed_point_semisync/definition: undefined_when: + null_graph",
   "label_prop_fixed_point_weighted/definition: undefined_when: + null_graph",
   "label_prop_semisync/networkx: differs_on: + cut_node_multi, davis_twomode, florentine, gnp_und_sparse, karate, les_miserables and 10 more (b57ff41d28)",
+  "label_prop_semisync/networkx: differs_when: + undirected",
   "latapy_clustering_dot/definition: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "latapy_clustering_dot/definition: undefined_when: + loops",
   "latapy_clustering_dot/networkx: differs_when: + undirected",
@@ -2749,9 +2774,9 @@ items = [
   "nxo_successor_transitivity/networkx: differs_when: + directed",
   "nxo_triangles_sorted/gephi: differs_when: + loops",
   "nxp_eigenvector/definition: undefined_on: + empty, pair, real_small_glottolog_chibchan, real_small_go_slim, single_node, two_triangles_isolate",
-  "nxp_eigenvector/networkx: undefined_on: + empty, pair, real_mid_fem_mesh2d, real_mid_minnesota, real_mid_us_counties, real_small_activsg200 and 6 more (1ce13f2bc2)",
+  "nxp_eigenvector/networkx: undefined_on: + empty, pair, real_mid_activsg10k, real_mid_copenhagen, real_mid_fem_mesh2d, real_mid_minnesota and 8 more (32c61db959)",
   "nxp_eigenvector_weighted_capped/definition: undefined_when: + negative_weights",
-  "nxp_eigenvector_weighted_capped/networkx: undefined_on: + cut_node_multi, mid_plc_und_real_3000, real_mid_clics3, real_small_activsg200, real_small_osm_village, real_small_state_migration and 5 more (99a2d2a9fd)",
+  "nxp_eigenvector_weighted_capped/networkx: undefined_on: + cut_node_multi, mid_plc_und_real_3000, real_mid_activsg2000, real_mid_clics3, real_mid_osm_town, real_small_activsg200 and 7 more (12e723ea6a)",
   "nxp_eigenvector_weighted_capped/networkx: undefined_when: + negative_weights",
   "nxp_hits/definition: undefined_on: + cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women and 5 more (86f43cfa0b)",
   "nxp_hits/networkx: differs_on: + cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women and 5 more (86f43cfa0b)",
@@ -2761,9 +2786,9 @@ items = [
   "nxp_hits_raw_weighted/networkx: differs_on: + real_small_osm_village, twomode_split, twomode_weighted",
   "nxp_hits_raw_weighted/networkx: undefined_on: + mid_gnm_dir_real_2500, mid_messy_dir_int_2000, real_mid_activsg2000, real_mid_clics3, real_mid_osm_town, real_small_activsg200 and 1 more (58baf93991)",
   "nxp_hits_raw_weighted/networkx: undefined_when: + negative_weights",
-  "nxp_katz/networkx: undefined_on: + mid_dense_und_1000, real_mid_hemibrain_mb, real_small_bea_use71, real_small_senate_month, real_small_state_migration",
+  "nxp_katz/networkx: undefined_on: + mid_dense_und_1000, real_mid_biogrid_pombe, real_mid_copenhagen, real_mid_hemibrain_mb, real_mid_openflights_routes, real_small_bea_use71 and 2 more (575b0879a3)",
   "nxp_katz_weighted_raw/definition: undefined_when: + negative_weights",
-  "nxp_katz_weighted_raw/networkx: undefined_on: + les_miserables, mid_gnm_und_int_2500, real_mid_clics3, real_mid_hemibrain_mb, real_small_osm_village, real_small_state_migration",
+  "nxp_katz_weighted_raw/networkx: undefined_on: + les_miserables, mid_gnm_und_int_2500, real_mid_clics3, real_mid_hemibrain_mb, real_mid_osm_town, real_small_osm_village and 1 more (62af5a3af0)",
   "nxp_katz_weighted_raw/networkx: undefined_when: + negative_weights",
   "nxp_pagerank_personalized_weighted/definition: undefined_when: + negative_weights",
   "nxp_pagerank_personalized_weighted/networkx: undefined_when: + negative_weights",

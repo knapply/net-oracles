@@ -640,10 +640,15 @@ def told_apart(ent: dict, groups: list) -> dict:
 
 
 def constant_lines() -> dict:
-    """{entry: (outcome, why)} of harness/constant_references.tsv."""
-    with open(refs.CONSTANT_LIST) as fh:
-        rows = [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]
-    return {x[0]: (x[2], x[3] if len(x) > 3 else "") for x in rows if len(x) > 2}
+    """{entry: (outcome, why)} of harness/constant_references.tsv, and of the entries of harness/trivial_references.tsv
+    whose reference is a trivial answer on every network (outcome c: no check of a candidate)."""
+    def rows(path):
+        with open(path) as fh:
+            return [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]
+    out = {x[0]: (x[2], x[3] if len(x) > 3 else "") for x in rows(refs.CONSTANT_LIST) if len(x) > 2}
+    unchecked = refs.trivial_references()
+    out.update({x[0]: ("c", x[3]) for x in rows(refs.TRIVIAL_LIST) if x[0] in unchecked})
+    return out
 
 
 def constant_outcomes() -> dict:

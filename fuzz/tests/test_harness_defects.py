@@ -1826,6 +1826,16 @@ class AFailureIsNoValue(unittest.TestCase):
                 self.assertRaisesRegex(unit.Refused, "planted"):
             power.compute(network(3, [(0, 1)], True), e)
 
+    def test_a_power_iteration_that_runs_out_of_steps_is_a_refusal(self):
+        """Not a silence: NetworkX says so, and the sized run would ask a silent call a second time for its reason."""
+        import nx_power_networkx_oracle as power
+        import unit
+        path = network(9, [(i, i + 1) for i in range(8)], False)
+        with self.assertRaisesRegex(unit.Refused, "^PowerIterationFailedConvergence: .* within 2 iterations$"):
+            power.compute(path, {"fn": "nxp_eigenvector", "max_iter": 2})
+        with self.assertRaisesRegex(unit.Refused, "within 30 iterations$"):       # alpha rho = 19: it diverges
+            power.compute(path, {"fn": "nxp_katz", "alpha": 10, "max_iter": 30})
+
     def test_out_of_tries_is_no_value_of_a_swap(self):
         """NetworkX's random search that gives up does not say whether a swap exists. "Too small for a swap" does."""
         import networkx as nx

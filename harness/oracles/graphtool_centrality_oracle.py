@@ -4,8 +4,8 @@
 """Golden values from graph-tool (Peixoto 2014, `peixoto2014graphtool`) for the measures of electrical
 currents and random walks (current-flow betweenness of nodes and edges, also for given sources and
 targets, current-flow closeness, resistance distances and their sum, Kemeny's constant, second-order
-centrality), for the communicability of the pairs and the betweenness made of it, and for VoteRank: a
-second tool for entries that had NetworkX alone beside the definition. graph-tool is run as a black box
+centrality), for the communicability of the pairs and the betweenness made of it, for shortest-path betweenness
+from sampled sources (its pivots), and for VoteRank: a second tool for entries that had NetworkX alone beside the definition. graph-tool is run as a black box
 (LGPL: only its public documentation is read), with the calls written in each entry's `graphtool` block.
 
     $NETORACLES_ORACLE_ENVS/graph-tool/bin/python oracles/graphtool_centrality_oracle.py
@@ -27,6 +27,7 @@ graph-tool takes the components of a network apart where the entries have no val
 
 from __future__ import annotations
 
+import random
 import sys
 
 import graph_tool.all as gt
@@ -130,6 +131,27 @@ def communicabilities(fn: str, fx):
     return [float(x) for x in gt.communicability_betweenness(g).a]
 
 
+def sampled(e: dict, fx):
+    """Betweenness from the entry's sampled sources, given to graph-tool as its pivots, on the network with parallel
+    edges as one of the least length."""
+    if not fx.n:
+        return []
+    weighted, of_edges = bool(e.get("weighted")), e.get("output") == "edges"
+    if of_edges and (fx.n < 2 or not fx.src):
+        raise unit.Declined("no edge, or no pair of nodes")
+    if weighted and any(x <= 0 for x in fx.weights):
+        raise unit.Declined("a length of 0 or below")
+    g, w = network(fx, simple_edges(fx, keep="min" if weighted else None), fx.directed)
+    pivots = random.Random(e["seed"]).sample(list(range(fx.n)), min(e["sample"], fx.n))
+    vb, eb = gt.betweenness(g, pivots=pivots, weight=w if weighted else None, norm=bool(e.get("normalized")))
+    if of_edges:
+        ends = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
+        at = {(int(a), int(b)) if fx.directed else (min(int(a), int(b)), max(int(a), int(b))): float(eb[x])
+              for x in g.edges() for a, b in [(x.source(), x.target())]}
+        return [at.get(x, 0.0) / ends.count(x) for x in ends]        # split among parallel edges
+    return [float(x) for x in vb.a[:fx.n]]
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -139,6 +161,8 @@ def compute(variant: str, spec: dict, fx):
         return currents(fn, e, fx)
     if fn in ("cx_communicability", "cx_communicability_betweenness"):
         return communicabilities(fn, fx)
+    if fn == "cx_betweenness_subset" and "sample" in e and e.get("normalized") and not e.get("endpoints"):
+        return sampled(e, fx)
     if fn == "cx_voterank":
         if not fx.n:
             return []

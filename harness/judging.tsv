@@ -872,7 +872,7 @@ harness/oracles/graph_theory_networkx_oracle.py	the file	9e7ac7243d1c
 harness/oracles/graph_theory_powerlaw_oracle.py	the file	800c6f93e409
 harness/oracles/graph_theory_pyigraph_oracle.py	the file	5f83b4634656
 harness/oracles/graphblas_oracle.py	the file	ab8d462348ce
-harness/oracles/graphtool_centrality_oracle.py	the file	aa4d07dcbd12
+harness/oracles/graphtool_centrality_oracle.py	the file	9edcbe9b3a24
 harness/oracles/graphtool_core_oracle.py	the file	7073ae5bdcbd
 harness/oracles/graphtool_matrices_oracle.py	the file	24ccc4104eab
 harness/oracles/graphtool_more_oracle.py	the file	e5b8fb1972cc
@@ -916,7 +916,7 @@ harness/oracles/networkit_oracle.py	the file	a84ea9f91dbe
 harness/oracles/nx_order_definition_oracle.py	the file	3ae724a378f7
 harness/oracles/nx_order_networkx_oracle.py	the file	d9ba611fd743
 harness/oracles/nx_power_definition_oracle.py	the file	d9ebf9e51b40
-harness/oracles/nx_power_networkx_oracle.py	the file	8f6abd87e5d0
+harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
 harness/oracles/nx_shims_definition_oracle.py	the file	5b736f6d28f3
 harness/oracles/nx_shims_networkx_oracle.py	the file	d0b9eb813026
@@ -1990,6 +1990,8 @@ runner/references.py	MARKER_CELLS	78c1fbead2c7
 runner/references.py	MODES	ff966d05ccf6
 runner/references.py	OVERLAY_AREA	1f3010d66c94
 runner/references.py	OWN_FORM	77258a67cb05
+runner/references.py	TRIVIAL_LIST	266b13006149
+runner/references.py	UNCHECKED	9faf5794764a
 runner/references.py	_constant_cells()	53995657fa8b
 runner/references.py	_format_of()	79fbaa2034c2
 runner/references.py	_nanlast()	3bf4617311a5
@@ -1998,7 +2000,7 @@ runner/references.py	as_answer()	ed5e32a60867
 runner/references.py	canonical()	839f86037915
 runner/references.py	check_dir()	ee74d639705c
 runner/references.py	class ReferenceError_	6a74f1f7036b
-runner/references.py	classed_constant()	6ed6f5b2b30e
+runner/references.py	classed_constant()	5377e9511b40
 runner/references.py	constant_references()	78118bf2bf52
 runner/references.py	file_digest()	cdfd5bc17c95
 runner/references.py	fixture_names()	d53cd342e2e8
@@ -2026,6 +2028,7 @@ runner/references.py	received()	6c3f676e1499
 runner/references.py	reference_block()	a6d2506b77d7
 runner/references.py	reference_key()	35f16fe49c39
 runner/references.py	reference_record()	b05e4fd09ebc
+runner/references.py	trivial_references()	624d846a03d1
 runner/references.py	unknown_fixtures()	4bb8d83c5620
 runner/references.py	yaml_load()	0279b867550c
 runner/run.py	CLK	716849bc1e4c
@@ -2600,7 +2603,7 @@ scripts/corroboration.py	case_vector()	38e470e74502
 scripts/corroboration.py	class Tree	6dc72b97770d
 scripts/corroboration.py	closed_form()	b3536c0023f7
 scripts/corroboration.py	computed_here()	54cc93dcf1cd
-scripts/corroboration.py	constant_lines()	c5bfc0876d4f
+scripts/corroboration.py	constant_lines()	57f7ea8a0453
 scripts/corroboration.py	constant_outcomes()	1f251a50618c
 scripts/corroboration.py	csv_text()	6d27a75107a9
 scripts/corroboration.py	delivers_review()	fcb79179ddea
@@ -3094,7 +3097,7 @@ scripts/separation.py	pairs()	d96d7bc167c4
 scripts/separation.py	same()	1069cf837ee6
 scripts/separation.py	the lines outside every function	89130dee9ece
 scripts/separation.py	unforced()	7e4b2c8b34c3
-scripts/separation.py	why_not()	42deeabc0b7a
+scripts/separation.py	why_not()	6aaa03dd9439
 scripts/separation_witness.py	FIELDS	9669e5345ccb
 scripts/separation_witness.py	HEAD	308075bddb9a
 scripts/separation_witness.py	LIST	08324deb13af
@@ -3141,6 +3144,21 @@ scripts/sized_agreement.py	summaries_agree()	4707db606edb
 scripts/sized_agreement.py	summary_keys()	93d5f22cb9e3
 scripts/sized_agreement.py	summary_within()	6ebb44bf4e7e
 scripts/sized_agreement.py	the lines outside every function	5cd4069d3273
+scripts/trivial_references.py	HARNESS	1a2c50fa513c
+scripts/trivial_references.py	LIST	50064536f097
+scripts/trivial_references.py	OUTCOMES	042717be64d2
+scripts/trivial_references.py	ROOT	105d73ed2ade
+scripts/trivial_references.py	RULES	8b88919ece38
+scripts/trivial_references.py	canon()	952dd27cf17b
+scripts/trivial_references.py	fits()	fef75e75aab2
+scripts/trivial_references.py	found()	4cdd8c164998
+scripts/trivial_references.py	listed()	475e3fd0f061
+scripts/trivial_references.py	main()	b6ef6bf427c0
+scripts/trivial_references.py	parts()	b4bf9d75b2af
+scripts/trivial_references.py	problems()	aef93f8c1ef2
+scripts/trivial_references.py	scan()	039b2b07ccfb
+scripts/trivial_references.py	sys.path[:0]	c417f05f11ec
+scripts/trivial_references.py	the lines outside every function	76ff516174b0
 scripts/zero_division.py	HITS	7b605091bb71
 scripts/zero_division.py	Mark.__init__()	2e415adcf6a6
 scripts/zero_division.py	Mark.visit_FunctionDef()	c040eaead662
