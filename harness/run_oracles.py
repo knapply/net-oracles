@@ -275,6 +275,25 @@ def unread_keys(paths: list[Path]) -> frozenset[str]:
     return _unread_keys(tuple(paths), tuple(p.read_text(errors="replace") for p in paths))
 
 
+CALL_KEYS = ("params", "applies_to", "requires_weights")          # always inputs of a script that names its entries
+
+
+def _asked_keys(paths: list[Path]):
+    """asked(spec): the keys of an entry beside CALL_KEYS and `oracles` that the script can read, by the same two rules as
+    unread_keys: every one when the entries cannot be followed through its sources, else those that a source names."""
+    sources = [p for p in sorted(paths) if p.suffix in (".py", ".R")]
+    whole = bool(manifest_reads.reads_whole(sources))
+    named: dict = {}
+
+    def asked(spec: dict) -> set[str]:
+        new = tuple(sorted(set(spec) - {*CALL_KEYS, "oracles"} - set(named)))
+        if new:
+            said = set(new) if whole else set().union(*(manifest_reads.names(p, new) for p in sources))
+            named.update((k, k in said) for k in new)
+        return {k for k in spec if named.get(k)}
+    return asked
+
+
 def left_out(script: Path) -> frozenset[str]:
     """The keys of its manifest entries that a script's input record leaves out."""
     return inputs_of(script, None)["left_out"]
@@ -379,15 +398,18 @@ def inputs_of(script: Path, cmd: list[str] | None) -> dict:
     if entries:
         # The script computes only the entries that list its oracle, so only
         # those (call parameters and that oracle's block) enter the hash, and
-        # editing other entries does not rerun it.
+        # editing other entries does not rerun it. Beside CALL_KEYS every other key of the entry that the
+        # script or a helper names enters it too (`object` says which check of an answer some values are),
+        # and all of them where manifest_reads.py cannot follow the entry.
         name = entries.group(1)
+        asked = _asked_keys(list(added))
         only = set(entries.group(2).split()) if entries.group(2) else None
         for p in manifests:
             if only is not None and p.stem not in only:
                 continue
             for key, spec in _parsed(p.read_text()).items():
                 if name in spec.get("oracles", {}):
-                    call = {k: spec.get(k) for k in ("params", "applies_to", "requires_weights")}
+                    call = {k: spec.get(k) for k in CALL_KEYS} | {k: v for k, v in spec.items() if k in asked(spec)}
                     call["oracle"] = _input_block(spec["oracles"][name], left)
                     feed(json.dumps([key, call], sort_keys=True).encode() + b"\0")
     else:
