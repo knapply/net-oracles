@@ -955,7 +955,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         if spec.get("uniqueness"):
             sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
             if sub is not None and spec["uniqueness"] == "eigenpairs":
-                st, sub = pairs_written(spec, st, sub), None
+                st, sub = pairs_written(spec, st, sub, g, tags, named_fn(vdir, g, entry, st, files=files)), None
         other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
         if (g, entry) in asked:
             out.states[(g, entry)] = dict(st)
@@ -1161,13 +1161,24 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
     return cache[kind]
 
 
-def pairs_written(spec, st: dict, slots) -> dict:
+def pairs_written(spec, st: dict, slots, graph: str = "", tags=(), named=None) -> dict:
     """The sides' values with NA, as the definition writes it, for each vector that lies in the space of an eigenvalue
-    proved to be repeated (runner/eigen_space.py `written`); the pairs are then compared as any others."""
+    proved to be repeated (runner/eigen_space.py `written`); the pairs are then compared as any others. A side keeps its
+    own values where they are the output that its declared difference names (`same_as`, by `named`): it reads another
+    network, on which the eigenvalue may be there once (0 of the complete network of 10 nodes with loops at two, 7 times
+    0 with the edges that make parallel ones of it)."""
+    def as_it_reads(o: str, v: list) -> bool:
+        block = spec["oracles"][o] or {}
+        if named is None or "expect" not in block or not documented(block, graph, tags):
+            return False
+        wants = [named(n) for n in dmod.same_as(dmod.forms_on(block["expect"], graph))]
+        rel, abs_ = tolerance(spec, block)
+        return any(isinstance(w, list) and compare(v, w, spec.get("compare", "values"), rel, abs_, False, False, (o, o))[0]
+                   for w in wants)
     out = {}
     for o, v in st.items():
         out[o] = v
-        if isinstance(v, list):
+        if isinstance(v, list) and not as_it_reads(o, v):
             got, proved, _why = eigen_space.written(slots, v, *tolerance(spec, spec["oracles"][o] or {}))
             if proved:
                 out[o] = got

@@ -2304,14 +2304,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail. Two entries more pass so, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing or being called known; the definition's value is still held to 60 digits (DigitsOfASpanningTree)."
-items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 53e2814e3c20",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "The check plants half, nine tenths and 99 hundredths of the value beside the small errors it had, so a key that excuses one of these must be listed; and a graph whose recorded values lack a reading that the manifest names is reported and filled by the new command `readings`, so a side can be judged by it. A rule that a key names in `unjudged` counts as named."
 items = [
   "scripts/key_teeth.py: main(): does 7f79dbd44935 -> a8e118959477",
@@ -2330,6 +2322,14 @@ from = "item"
 why = "The packs and the runner judge with the NumPy that main.txt installs for the oracles, 2.5.5 in place of 2.5.4. A run that installed both locks had computed its values with 2.5.4, whose eigh loses more digits on a badly conditioned Laplacian (F191); pip_lock.py check now refuses a package at two versions, and a test plants this one."
 items = [
   "lock numpy: 2.5.4 -> 2.5.5 in packs/requirements.txt, runner/requirements.txt",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail. Two entries more pass so, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing or being called known; the definition's value is still held to 60 digits (DigitsOfASpanningTree). Where a tool's vectors are the output that its declared difference names, they are compared as the tool gave them, and no longer with NA for one whose eigenvalue is repeated on the network but not on the one the tool reads: NetworKit's right answer had failed on a complete network with loops and parallel edges; a value off its reading still fails (test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it)."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> fa45727215ce",
 ]
 
 [[loosened]]

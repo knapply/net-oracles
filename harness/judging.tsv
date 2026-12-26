@@ -722,7 +722,7 @@ fuzz/triage.py	free_of()	4cfeebd9d95d
 fuzz/triage.py	gives()	8b3f34bace94
 fuzz/triage.py	graph_of()	fcf6cd01e111
 fuzz/triage.py	judge_cell()	0d8ec6b9f8de
-fuzz/triage.py	judge_graph()	53e2814e3c20
+fuzz/triage.py	judge_graph()	fa45727215ce
 fuzz/triage.py	judge_graphs()	f56724febbf7
 fuzz/triage.py	labels()	ff272bb3bcea
 fuzz/triage.py	law_pairs()	0206e6d0047b
@@ -747,7 +747,7 @@ fuzz/triage.py	other_vector()	cb5fe166283c
 fuzz/triage.py	own_free()	1f1d43b45494
 fuzz/triage.py	pair_outcome()	c7e006bf2d57
 fuzz/triage.py	pair_tolerance()	26cc679d0e22
-fuzz/triage.py	pairs_written()	02099f1b034e
+fuzz/triage.py	pairs_written()	45a0a2d6b1e5
 fuzz/triage.py	passed()	6ac6400eb6e2
 fuzz/triage.py	pin_problems()	940ff9126f6b
 fuzz/triage.py	prover()	2245ec62269e

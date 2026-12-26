@@ -2019,6 +2019,44 @@ class RepeatedEigenvalue(unittest.TestCase):
         self.holds([*head, 0, r, -r, 0, 0], [*head, *none], ([*head, 0, .7, -r, 0, 0], [0, 1.1, 1, 0, *head[4:], *none]),
                    {"fn": "graph_eigenvectors", "kind": "laplacian", "count": 2, "end": "smallest"}, "eigenpairs", 5, star, same="agree")
 
+    def test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it(self):
+        """s023_clique of seed 20270116888: 10 nodes, all joined, loops at 4 and 8, parallel edges 5-2 and 7-0. Its matrix has 0
+        four times; with one edge a pair, as NetworKit reads it, 9.217, 0 and -0.217 are there once, each with its vector."""
+        pairs = [(a, b) for a in range(10) for b in range(a)] + [(4, 4), (8, 8)]
+        edges, r = [*pairs, (5, 2), (7, 0)], 0.5 ** 0.5
+
+        def three(edges):
+            m = np.zeros((10, 10))
+            for a, b in edges:
+                m[a, b] += 1
+                m[b, a] += a != b
+            w, v = np.linalg.eigh(m)
+            out = [w[9], w[8], w[7]]
+            once = [int((abs(w - x) < 1e-9).sum() == 1) for x in out]
+            signed = [v[:, 9 - i] * (1 if v[np.nonzero(abs(v[:, 9 - i]) > abs(v[:, 9 - i]).max() * (1 - 1e-6))[0][0], 9 - i] > 0 else -1)
+                      for i in range(3)]
+            return [*out, *once, *(x for k, s in zip(once, signed) for x in (s.tolist() if k else ["NA"] * 10))]
+        definition, read = three(edges), three(pairs)
+        self.assertEqual((definition[3:6], read[3:6]), ([1, 0, 0], [1, 1, 1]))
+        off = [*read[:20], r + 1e-3, *read[21:]]
+        spec = {"params": {"fn": "graph_eigenvectors", "kind": "adjacency", "count": 3, "end": "largest"}, "uniqueness": "eigenpairs",
+                "applies_to": "undirected", "tolerance": {"rel": 1e-9, "abs": 1e-9}, "non_numbers": ["NA"],
+                "oracles": {"definition": {}, "networkit": {"differs_when": ["multi_edges"], "expect": [{"same_as": "definition/ev_read"}]}}}
+
+        def outcome(tool, reading):
+            with tempfile.TemporaryDirectory() as d:
+                g = Path(d) / "graphs/g"
+                g.mkdir(parents=True)
+                (g / "meta.json").write_text(json.dumps({"n": 10, "directed": False, "weighted": False, "tags": ["multi_edges", "loops"]}))
+                (g / "edges.csv").write_text("from,to\n" + "".join(f"{a},{b}\n" for a, b in edges))
+                for side, name, v in (("definition", "ev", definition), ("definition", "ev_read", reading), ("networkit", "ev", tool)):
+                    (Path(d) / "values" / side / "g").mkdir(parents=True, exist_ok=True)
+                    (Path(d) / "values" / side / "g" / f"{name}.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+                return triage.triage(Path(d), {"ev": spec}, {})["pairs"]
+        self.assertEqual(outcome(read, read), {"other_unjudged": 1})
+        for tool, reading in ((off, read), (read, off), (definition[:3] + read[3:], read)):
+            self.assertEqual(outcome(tool, reading), {"differs": 1})
+
 
 class HitsPair(unittest.TestCase):
     """Where the leading singular value is repeated, a tool's hubs and authorities must be one answer, not
