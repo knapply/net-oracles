@@ -423,31 +423,43 @@ class PairsOfEnds(unittest.TestCase):
 
 class SmallPartBesideALargeOne(unittest.TestCase):
     """e^A from one eigendecomposition (fuzz.md, H21)."""
-    N = 44
-    EDGES = [(u, v, 1.0) for u in range(40) for v in range(u)] + [(41, 42, 1.0)]
+    N = 64
+    EDGES = [(u, v, 1.0) for u in range(60) for v in range(u) if (u * v) % 7 != 3] + [(61, 62, 1.0)]
 
-    def test_the_leak(self):
+    def test_the_leak_is_the_one_the_tool_shows_between_the_parts(self):
         import numpy as np
         a = np.zeros((self.N, self.N))
         for u, v, _w in self.EDGES:
             a[u, v] = a[v, u] = 1
         right = np.zeros_like(a)
-        for part in (range(40), (40,), (41, 42), (43,)):
+        for part in (range(60), (60,), (61, 62), (63,)):
             at = np.ix_(part, part)
             w, v = np.linalg.eigh(a[at])
             right[at] = (v * np.exp(w)) @ v.T
-        lab, most, lead = causes._leak_bounds(self.N, self.EDGES)
-        self.assertEqual(lead, lab[0])
-        small = most[lab[43]]
-        self.assertTrue(1e-14 < small < 1)
+            if len(part) == 60:
+                lead, big = v[:, -1], w[-1]
+        self.assertTrue(40 < big < 60)
+        # the leading eigenvector with 5e-16 to 1e-15 of its length on the small parts, less than n^(1/2) roundings of the solver
+        x = np.zeros(self.N)
+        x[:60], x[60:] = lead, [5e-16, -7e-16, 7e-16, 1e-15]
+        tool = right + math.exp(big) * (np.outer(x, x) - np.outer([*lead, 0, 0, 0, 0], [*lead, 0, 0, 0, 0]))
+        leak = tool[63, 63] - 1
+        self.assertTrue(1e-9 < leak)
         rows = lambda m: [tuple(map(float, r)) for r in m]          # noqa: E731
-        for i, j, by, ok in ((43, 43, 0.9, True), (41, 42, 0.9, True), (43, 43, 1.1, False), (3, 3, 1e12, False)):
-            tool = right.copy()
-            tool[i, j] += by * most[lab[i]] if i > 39 else by
-            self.assertEqual(holds("communicability_leaks", self.N, self.EDGES, rows(tool), rows(right)), ok, (i, j, by))
-        wrong = right.copy()
-        wrong[43, 43] = 0
-        self.assertFalse(holds("communicability_leaks", self.N, self.EDGES, rows(right), rows(wrong)))
+        held = lambda t, o: holds("communicability_leaks", self.N, self.EDGES, rows(t), rows(o))    # noqa: E731
+        self.assertTrue(held(tool, right) and held(right, tool) and held(tool, tool))
+        for i, j, by in ((63, 63, leak), (63, 63, -leak), (63, 63, 0.0063), (60, 60, 1e-9), (61, 62, 1e-6), (62, 62, 1e-10), (3, 3, 1e22)):
+            wrong = tool.copy()
+            wrong[i, j] += by
+            self.assertFalse(held(wrong, right), (i, j, by))
+            wrong = right.copy()
+            wrong[i, j] += by                                       # the other side has no leak to show for it
+            self.assertFalse(held(tool, wrong), (i, j, by))
+        turn = right + 0
+        x[63] = 1e-12                                               # farther than rounding turns an eigenvector
+        turn[:60, 63] = turn[63, :60] = math.exp(big) * lead * x[63]
+        turn[63, 63] += math.exp(big) * x[63] ** 2
+        self.assertFalse(held(turn, right))
 
 
 class EigenvalueZero(unittest.TestCase):

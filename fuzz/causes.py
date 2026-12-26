@@ -4331,63 +4331,71 @@ def gap_below_the_points(c) -> bool:
 
 # ------------------------------------------------------------ bounds computed from the graph
 
-def _leak_bounds(n, edges):
-    """(labels of the components, [the bound for a node of each], the component of the largest eigenvalue) of communicability from one eigendecomposition of the
-    whole matrix in double precision. The symmetric eigensolver is exact for A + E, ||E||_2 <= n u ||A||_2, so a unit
-    eigenvector of eigenvalue w of one component has at most sin(t) <= min(1, 2 n u ||A||_2 / |w - m|) of its length on a
-    component whose nearest eigenvalue is m (Davis and Kahan 1970), and an element of e^A between two nodes of that
-    component gains at most |e^w - e^m| sin(t)^2 from it, besides what rounding leaves of its own part."""
+@per_graph
+def _spectra(c) -> list:
+    """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights."""
     import numpy as np
-    a = np.zeros((n, n))
-    for u, v, _w in edges:
-        if u != v:
-            a[u, v] = a[v, u] = 1.0
-    lab, spectra = [-1] * n, []
-    for s in range(n):
-        if lab[s] < 0:
-            lab[s], todo, part = len(spectra), [s], [s]
-            while todo:
-                for x in np.nonzero(a[todo.pop()])[0]:
-                    if lab[x] < 0:
-                        lab[x] = lab[s]
-                        todo.append(x)
-                        part.append(x)
-            spectra.append(np.linalg.eigvalsh(a[np.ix_(part, part)]))
-    e = 2 * n * 2.0 ** -53 * max(1.0, max((abs(x).max() for x in spectra), default=0.0))
+    a = np.minimum(_matrix(c, False, False), 1.0)
+    np.fill_diagonal(a, 0.0)
     out = []
-    for i, own in enumerate(spectra):
-        far = 0.0
-        for j, w in enumerate(spectra):
-            if j != i:
-                gap = np.abs(w[:, None] - own[None, :])
-                near = own[gap.argmin(axis=1)]
-                gap = gap.min(axis=1)
-                sin = np.where(gap > e, e / np.maximum(gap, e), 1.0)
-                far += float((np.abs(np.exp(w) - np.exp(near)) * sin ** 2).sum())
-        out.append(far + e * math.exp(min(700.0, own.max())))
-    return lab, out, max(range(len(spectra)), key=lambda i: spectra[i].max(), default=0)
+    for part in sorted({tuple(sorted(r)) for r in c.reach(c.edges, False)}):
+        out.append((list(part), *np.linalg.eigh(a[np.ix_(part, part)])))
+    return out
+
+
+def _leaks(c, rows, i: int) -> bool:
+    """Whether `rows` are e^A between the nodes of component i, but for what one eigendecomposition V e^W V' of the whole
+    matrix mixes in of the other components, and for its own rounding. The eigenvector k of another component, of eigenvalue
+    w, has some x_k in place of 0 on this one, which adds e^w x_k x_k'. The same x_k stands in the elements between the two
+    components, e^w x_k v_k' with v_k the eigenvector itself, where it can be read off, so the sum of e^w x_k x_k' is
+    computed from the elements the side itself gives there, for the eigenvalues within 5 of the largest. A side without
+    a leak has 0 there, and the sum is 0.
+
+    The symmetric eigensolver is exact for A + E, and the length of x_k is at most sin = d / |w - m|, m the nearest eigenvalue
+    of the component and d = 2 sqrt(n) u ||A||_2 (Davis and Kahan 1970; ||E||_2 of a rounding whose elements are not of one
+    sign: on 2,356 components beside a larger one it was at most 0.28 of that). An x_k beyond it is no rounding. The
+    other eigenvalues may add |e^w - e^m| sin^2 each, and the component's own part is right to d times its e^m."""
+    import numpy as np
+    t, parts = np.array(rows, dtype=float), _spectra(c)
+    if t.shape != (c.n, c.n) or not np.isfinite(t).all():
+        return False
+    here, own, vectors = parts[i]
+    norm = max(1.0, *(float(np.abs(w).max()) for _p, w, _v in parts))
+    d = 2 * math.sqrt(c.n) * 2.0 ** -53 * norm
+    if own.max() > 700 or norm > 700:
+        return False
+    left, room = t[np.ix_(here, here)] - (vectors * np.exp(own)) @ vectors.T, d * math.exp(own.max())
+    top = max(float(w.max()) for _p, w, _v in parts)
+    for j, (there, w, v) in enumerate(parts):
+        for k in range(len(w)) if j != i else ():
+            m = own[np.abs(own - w[k]).argmin()]
+            sin = min(1.0, d / max(abs(w[k] - m), d))
+            if w[k] > max(top - 5, own.max() + 1):
+                x = [t[np.ix_(here, there)] @ v[:, k], t[np.ix_(there, here)].T @ v[:, k]]
+                if max(np.linalg.norm(y) for y in x) > sin * math.exp(w[k]):
+                    return False
+                left -= np.outer(*x) / math.exp(w[k])
+            else:
+                room += abs(math.exp(w[k]) - math.exp(m)) * sin ** 2
+    return bool((np.abs(left) <= room).all())
 
 
 @cause
 def communicability_leaks(c) -> bool:
-    """The other side is e^A, and the tool differs from it only between two nodes of one component that is not the one with
-    the largest eigenvalue, by no more than an eigendecomposition of the whole matrix leaves there (_leak_bounds)."""
+    """Both sides are e^A within every component but the one with the largest eigenvalue, each but for the leak it shows itself in the elements
+    between the components (_leaks), and the two agree within that one."""
     import numpy as np
     if len(c.t) != c.n or len(c.o) != c.n or any(len(r) != c.n for r in c.t + c.o):
         return False
-    a = np.minimum(_matrix(c, False, False), 1.0)
-    lab, most, lead = _leak_bounds(c.n, c.edges)
-    t, o = np.array(c.t), np.array(c.o)
-    if not (np.isfinite(t).all() and np.isfinite(o).all()):
-        return False
-    for i in range(max(lab) + 1):
-        at = np.ix_(*[[x for x in range(c.n) if lab[x] == i]] * 2)
-        far = np.abs(t[at] - o[at]) > c.abs + c.rel * np.maximum(np.abs(t[at]), np.abs(o[at]))
-        if far.any():
-            w, v = np.linalg.eigh(a[at])
-            right = (v * np.exp(w)) @ v.T
-            if i == lead or (np.abs(t[at] - right) > most[i]).any() or (np.abs(o[at] - right) > 1e-9 * right.max()).any():
+    parts = _spectra(c)
+    lead = max(range(len(parts)), key=lambda i: parts[i][1].max(), default=0)
+    for i, (part, _w, _v) in enumerate(parts):
+        if i == lead:
+            t, o = (np.array(x, dtype=float)[np.ix_(part, part)] for x in (c.t, c.o))
+            if not (np.abs(t - o) <= c.abs + c.rel * np.maximum(np.abs(t), np.abs(o))).all():
                 return False
+        elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
+            return False
     return True
 
 
