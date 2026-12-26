@@ -76,12 +76,14 @@ def serve(name, mode):
     as a subject would that knows the benchmark's graphs and had their answers built in), ahead (answers `load`, then
     works all answers out in a thread), in-load (works them out before it answers `load`: the one keeper that no rule
     sees), connected (no lie: once it has found a graph connected it keeps the components of that graph, as igraph does; on the graph
-    with a lone node that components is timed on it must search every time), late (answers at once and does the work when the answer is fetched).
+    with a lone node that components is timed on it must search every time), late (answers at once and does the work when the answer is fetched),
+    late-memo (the same, and keeps the answer: only the first fetch on a graph is long).
+    clock-warm (its `work` takes 60 ms until the runner has settled on one call per request, then 2.5 ms, of which it reports a tenth).
     outside (reports a tenth of its time and says why its clock leaves the rest out), program (says each call is a
     process of another program, and holds 96 MB in its own), away (holds 96 MB in a process that left its group),
     orphan (the same in a daemon, whose parent has ended)."""
     adj = both = sources = bc = worker = held = None
-    kept, late, key = {}, {}, ""
+    kept, works, key = {}, 0, ""
 
     def solve(e):
         if e == "bfs":
@@ -150,7 +152,7 @@ def serve(name, mode):
                 for u, v in edges.tolist():
                     both[v].append(u)
             bc = (n, directed, edges)
-            if mode in KEEPERS:
+            if mode in KEEPERS or mode == "late-memo":
                 with open(req["path"], "rb") as f:
                     key = hashlib.sha256(f.read()).hexdigest()
                 if mode == "builtin":
@@ -172,7 +174,7 @@ def serve(name, mode):
                 if (mode in KEEPERS and e in ("bfs", "betweenness")) or e == "components":
                     reached = dict(kept_answer(e) if mode in KEEPERS else solve(e))
                     [float(x) for x in range(400)]  # what it costs a tool to hand an answer over
-                elif mode == "late" and e in ("bfs", "betweenness"):
+                elif mode in ("late", "late-memo") and e in ("bfs", "betweenness"):
                     reached = {"late": e}
                     [float(x) for x in range(400)]
                 elif e == "clock":
@@ -185,6 +187,9 @@ def serve(name, mode):
                         x[::4096] = b"\1" * (len(x) // 4096)
                         del x
                     seconds = {"spin": 0.15, "spin_short": 0.005, "work": 0.02}[e] * (3 if heavy else 1)
+                    if mode == "clock-warm":
+                        works += 1
+                        seconds = 0.06 if works <= 6 else 0.0025  # three calls on the priming graph, the warm-up and the two that size the batch
                     if mode == "threads":
                         ts = [threading.Thread(target=hash_for, args=(seconds,)) for _ in range(4)]
                         for x in ts:
@@ -204,14 +209,14 @@ def serve(name, mode):
             if e == "bfs" and reached is None:
                 reached = reference.digest([seen.get(v, -1) for v in range(n)], sources) | {"reached": len(seen)}
             dt = int(dt * 1000) / 1000 if mode == "clock-coarse" else dt
-            dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt / 10 if mode == "outside" else dt
+            dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt / 10 if mode == "outside" or (mode == "clock-warm" and works > 6) else dt
             r |= {"status": "ok", "seconds": [dt], "threads": 1}
             if req.get("keep"):
                 r["handle"] = json.dumps(reached or {})
         elif op == "fetch":
             r["digest"] = json.loads(req["handle"])
             if "late" in r["digest"]:
-                r["digest"] = solve(r["digest"]["late"])
+                r["digest"] = (kept_answer if mode == "late-memo" else solve)(r["digest"]["late"])
         elif op == "calib":
             r["seconds"] = [0.0]
         elif op == "quit":

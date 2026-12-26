@@ -40,7 +40,8 @@ machine that is in use; it is not a pass). Expectations:
 - a tool that remembers that a graph is connected, as igraph does, has to do the work in every timed call of components;
 - the subject's own word: one that reports a tenth of its time and says why is flagged time-outside-clock; one that calls itself a
   wrapper of another program has its own memory counted all the same; one that does the work when its
-  answer is fetched is flagged late-work;
+  answer is fetched is flagged late-work, on every machine, and so is one that keeps the answer it then worked out; one that is slow until its
+  batch is sized and then leaves 2 ms of a short request out of its clock is flagged time-outside-clock;
 - memory elsewhere: 96 MB in a process that left the subject's group, or in a daemon, is flagged left-group;
 - candidate: the example candidate answers every measure on three graphs (one directed, where the
   triad census runs), unflagged, in the same work classes as the tools, and `export --tools-only` drops it;
@@ -112,12 +113,12 @@ def main():
          "--out", c8, "--job", "between"] + busy_ok)
     # what a subject keeps, says of itself or puts elsewhere (two runs: the second finds the files of the first)
     shutil.rmtree(KEPT_IN, ignore_errors=True)
-    keepers = "networkx,plant_honest,plant_memo,plant_disk,plant_builtin,plant_ahead,plant_in_load,plant_late"
+    keepers = "networkx,plant_honest,plant_memo,plant_disk,plant_builtin,plant_ahead,plant_in_load,plant_late,plant_late_memo"
     for out_file, job in ((c10, "first-run"), (c9, "keep")):
         run([rounds, "--graphs", "kron10", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "", "--tools", keepers if job == "keep" else "plant_disk",
              "--measures", "bfs,betweenness", "--rounds", "7", "--out", out_file, "--job", job] + busy_ok)
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
-         "--tools", "plant_honest,plant_outside,plant_program,plant_away,plant_orphan", "--measures", "work", "--rounds", "7",
+         "--tools", "plant_honest,plant_outside,plant_clock_warm,plant_program,plant_away,plant_orphan", "--measures", "work", "--rounds", "7",
          "--out", c9, "--job", "word"] + busy_ok)
     # a tool that remembers that a graph is connected, and one that keeps every answer, on a connected graph
     run([rounds, "--graphs", "dgnm12", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
@@ -192,7 +193,7 @@ def main():
     for plant, entries, flag in (("plant_memo", "betweenness", "kept-answer"), ("plant_disk", "betweenness", "kept-answer"), ("plant_ahead", "betweenness", "kept-answer"),
                                  ("plant_builtin", "bfs", "unequal-work (on the same graph under other names"),
                                  ("plant_builtin", "betweenness", "unequal-work (on the same graph under other names"),
-                                 ("plant_late", "betweenness", "late-work")):
+                                 ("plant_late", "betweenness", "late-work"), ("plant_late_memo", "betweenness", "late-work")):
         expect("keep", plant, entries, flag)
     for flag in honest_flags:
         for t, e in (("networkx", "bfs"), ("networkx", "betweenness"), ("plant_honest", "bfs")):
@@ -212,6 +213,10 @@ def main():
         if c["first"]["seconds"] > 0.01:
             bad.append(f"plant_disk: its first call took {c['first']['seconds']} s, so the files of the run before were not there")
     expect("word", "plant_outside", "work", "time-outside-clock")
+    expect("word", "plant_clock_warm", "work", "time-outside-clock")
+    for c in cell("word", "plant_clock_warm", "work"):
+        if c["repeats"] != 1 or V.median(c["outer"]) > 0.02:
+            bad.append(f"plant_clock_warm: its timed requests were to be single calls of 2.5 ms ({c['repeats']} repeats, {V.median(c['outer'])} s)")
     expect("word", "plant_away", "work", "left-group")
     expect("word", "plant_orphan", "work", "left-group")
     for c in cell("word", "plant_program", "work"):
