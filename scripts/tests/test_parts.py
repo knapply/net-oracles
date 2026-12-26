@@ -85,7 +85,7 @@ class Parts(unittest.TestCase):
     def test_the_committed_list_names_tests_there_are(self):
         for suite, (root, _top) in P.SUITES.items():
             for name in P.listed(suite):
-                f, *rest = name.split(".")
+                f, *rest = name.split(" (")[0].split(".")         # a subTest has its parameters behind the name
                 text = (root / f"{f}.py").read_text()
                 for word in rest:
                     self.assertRegex(text, rf"(?m)^\s*(?:class|def) {word}\b", name)
