@@ -285,7 +285,10 @@ and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
 What a verdict says. A row that passes agreed with the established answer (of an object: it is a valid
 answer with the property the entry states, and the entry's `proves` says where that does not show that the
-method it is named after made it), agrees in part, is valid only (an object with the property asked for,
+method it is named after made it; on the larger networks, whose references are summaries of more than 1,000
+values, one wrong value among them shows when it is off by some 1,000 times the tolerance: at a tolerance of
+1e-9 an error of 1e-8 in one value never showed on 5,000 nodes, one of 1e-6 in 197 of 200 trials,
+`runner/sized.py`), agrees in part, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
 apart: "gate passes with A rows agreed with the established answer, E lie within the

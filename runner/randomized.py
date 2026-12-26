@@ -42,6 +42,7 @@ system: each answer correct, the run not reproducible). Each must be flagged at 
 """
 import argparse
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -444,8 +445,11 @@ def execute(spec, cfg, out_dir, quiet):
     """({row id: record}, {row id: values or None}) of a plan spec whose rows are each a cell of their
     own (their work differs)."""
     from runner import verify
-    plan = planmod.expand(spec, planmod.host_context(cfg))
     os.makedirs(out_dir, exist_ok=True)
+    stage = tempfile.mkdtemp(prefix="runner-in-")            # opaque copies, as in the verify lane
+    spec = dict(spec, graphs={gid: dict(g) for gid, g in spec["graphs"].items()})
+    verify.stage_inputs(spec["graphs"], stage)
+    plan = planmod.expand(spec, planmod.host_context(cfg))
     ex = verify.SessionExecutor(cfg, None, out_dir=out_dir, emit=(lambda s: None) if quiet else
                                 (lambda s: print(s, file=sys.stderr, flush=True)))
     try:
@@ -456,6 +460,7 @@ def execute(spec, cfg, out_dir, quiet):
                   for i, r in by_id.items()}
     finally:
         ex.drop_held()
+        shutil.rmtree(stage, ignore_errors=True)
     missing = [row["id"] for row in spec["rows"] if row["id"] not in by_id]
     if missing:
         raise planmod.PlanError(f"rows merged into another cell: {missing[:3]}")

@@ -284,7 +284,7 @@ M = {
     "M21": ("the parameters of an entry changed", lambda: sub("harness/manifest/similarity.yaml", "eps: 0.004, seed: 1", "eps: 0.004, seed: 2")),
     "M22": ("steps a script finishes, said to be a value", lambda: sub("agreement/delivers.tsv", "automorphism_count\tnauty\tsteps", "automorphism_count\tnauty\tvalue")),
     "M23": ("a version of a script said to change no value", lambda: append("fuzz/same_values.tsv", "harness/unit.py\t" + "0" * 12 + "\t" + "1" * 12 + "\tcomments only\n")),
-    "M24": ("a measure that is not asked on a relabelled network any more", lambda: sub("runner/catalog/relabel.toml", '"harmonic", ', "")),
+    "M24": ("a measure that is not asked on a relabelled network any more", lambda: sub("runner/catalog/renaming.tsv", "harmonic\tnode\n", "")),
 }
 # {id: why nothing of the above sees it, and what does}: may only shrink (a listed one that is caught fails)
 OPEN: dict[str, str] = {}         # a mistake that no check sees, with why; none since 25 December 2026

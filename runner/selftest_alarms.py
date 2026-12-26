@@ -113,6 +113,9 @@ def flat_plants():
     got = [verify.row_raw(meta, v, ref, tol)[0] for v in (mean, nudged(mean[0], 6))]
     out.append(_row("JCF", "mismatch.value, mismatch.value", ", ".join(got),
                     "a constant for a reference that varies, and the same nudged by 1e-12"))
+    # a reference that is one value throughout and equals zero within the tolerance tells no answer from none
+    got = ["told" if not judgemod.cannot_tell(v, v, t) else "not told" for v, t in ((0.03, tol), (0.05, tol), (0.0, tol))]
+    out.append(_row("JCZ", "not told, told, told", ", ".join(got), "the constant 0.03 at 0.04, 0.05 at 0.04, and zero itself"))
     summ = {"kind": "float", "n": 6, "min": 0.30, "max": 0.33}
     why = judgemod.flat_against_varied(mean, summ["min"], summ["max"])
     out.append(_row("JCS", "refused", "refused" if why else "accepted", "the same against a summary's extremes"))
@@ -342,6 +345,17 @@ def summary_plants():
     y = list(rows)
     y[gfree[2]] = (y[gfree[2]][1], y[gfree[2]][0], y[gfree[2]][2])
     plant("ZGP", "group members", detail(y, sg, 1e-9, 1e-12), "two members of a group exchanged, off the sample")
+    # one member far off, off the sample, compared with a summary without projections: only the sum of the members sees it
+    y = list(rows)
+    y[gfree[3]] = (y[gfree[3]][0] + 40.0,) + y[gfree[3]][1:]
+    plant("ZGS", "sum ", detail(y, {k: v for k, v in sg.items() if k not in ("proj", "nonfin")}, 1e-9, 1e-12),
+          "a member of a group moved where only the sum looks")
+    # a limit on every index against a summary, which says nothing on one side of the values it does not hold
+    from runner import verify
+    low = [v if i in sampled else -1e30 for i, v in enumerate(x)]
+    got = [verify.row_raw({"special": s, "mode": "values", "summary": full, "sized": True}, y, [], {"abs": 0.0, "rel": 1e-9})[0]
+           for s, y in (("le", low), ("ge", [-v for v in low]), ("ge", x))]
+    out.append(_row("ZUR", "undecided, undecided, undecided", ", ".join(got), "one-sided rows against a sample of the values"))
     dist = [tuple(float(rng.randrange(1, 9)) for _ in range(30)) for _ in range(2000)]
     dist[5] = (math.inf,) + dist[5][1:]
     sd = sizedmod.summarize(dist)

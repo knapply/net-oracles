@@ -171,7 +171,7 @@ def _need_graph(g, gid):
     out = {"id": gid, "path": g.get("path"), "sha256": g["sha256"], "n": int(g["n"]), "m": int(g["m"]),
            "directed": bool(g.get("directed", False)), "weighted": bool(g.get("weighted", False)),
            "degree_digest": g.get("degree_digest"), "edge_digest": g.get("edge_digest"), "format": g.get("format")}
-    for extra in ("source", "params", "seed", "edges"):       # shapes of the known-answer adapters
+    for extra in ("source", "params", "seed", "edges", "type"):   # shapes of the known-answer adapters; the mode of each node
         if g.get(extra) is not None:
             out[extra] = g[extra]
     return out

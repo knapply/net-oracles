@@ -229,9 +229,9 @@ def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=
     out_dir = out_dir or tempfile.mkdtemp(prefix="runner-known-")
     gdir = os.path.join(out_dir, "graphs")
     os.makedirs(gdir, exist_ok=True)
-    for gid, g in spec["graphs"].items():
+    for g in spec["graphs"].values():
         if not g.get("path"):
-            g["path"] = os.path.abspath(os.path.join(gdir, gid + ".csv"))
+            g["path"] = os.path.abspath(runmod.staged_path(gdir))
             g["sha256"] = known.write_edges_csv(g["path"], known.generate(g["source"][4:], g.get("params", {}))[1])
     plan = planmod.expand(spec, planmod.host_context(cfg))
     st = storemod.Store(os.path.join(out_dir, "store") if cache else tempfile.mkdtemp(prefix="runner-nostore-"))
