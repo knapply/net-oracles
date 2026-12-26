@@ -1127,7 +1127,9 @@ compactness:
     networkx:
       call: "nx.global_efficiency (undirected), or mean of 1/d from nx.shortest_path_length (directed)"
     igraph:
-      call: "mean of 1 / igraph::distances(g, mode = 'out', weights = NA) off the diagonal"
+      call: "igraph::global_efficiency(g, weights = NA, directed = TRUE)"
+    bctpy:
+      call: "bct.efficiency_bin(A binary, local = False)"
 
 compactness_weighted:
   params: {fn: compactness, mode: out, weighted: true}
@@ -1173,7 +1175,7 @@ compactness_weighted:
         negative weight (both small networks that have one are listed), so the real networks of the
         sized tier are covered too, and zero_weights the same for zero weights.
     igraph:
-      call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
+      call: "igraph::global_efficiency(g, weights = E(g)$weight, directed = TRUE)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [zero_weights]
       undefined_reason: >-
@@ -1188,6 +1190,13 @@ compactness_weighted:
         nearer still), and the tools part ways there, none of them with a finite reciprocal:
         igraph's mean of 1 / distances is Inf (igraph 1.6.0 on the path 0-1 (0), 1-2 (2)), the
         NetworkX script divides by zero, and the definition gives no value.
+    bctpy:
+      call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        A length of 0 or less has no reciprocal BCT could read as the strength of a tie: the script
+        hands 0 over, which BCT reads as no connection, so what it returns is the efficiency of another
+        network.
 
 small_world_observed:
   non_numbers: [nan]

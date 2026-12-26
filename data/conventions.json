@@ -5751,7 +5751,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
-  "call": "mean of 1 / igraph::distances(g, mode = 'out', weights = NA) off the diagonal",
+  "call": "igraph::global_efficiency(g, weights = NA, directed = TRUE)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5789,7 +5789,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": true,
-  "call": "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal",
+  "call": "igraph::global_efficiency(g, weights = E(g)$weight, directed = TRUE)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [

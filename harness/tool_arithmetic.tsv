@@ -360,7 +360,6 @@ r_groups.R	if (length(c) != n || !all(is.finite(c))) stop(sprintf("psych::fa on 
 r_groups.R	if (least > SIGN_MARGIN * d) next	input	-	tolerance or guard
 r_groups.R	if (ru$value >= fu(pu) - 1e-13) break	input	-	tolerance or guard
 r_groups.R	list(r = r, grad = 2 * t * dc, dc = dc)	input	-	step of the search for the best core, on the ties
-r_groups.R	mean((1 / d)[row(d) != col(d)])	formula	-	mean reciprocal distance
 r_groups.R	s <- s0 / k	input	-	ties given to the tool
 r_groups.R	s0 <- (a + t(a)) / 2	input	-	ties given to the tool
 r_groups.R	ss <- sum(yc * yc)	input	-	step of the search for the best core, on the ties
@@ -384,6 +383,7 @@ r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn =
 r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")	input	-	size, count or bound
 r_lib/pair.R	if (is.na(limit)) limit <- 0	input	-	input, numbering or bound: no answer is changed
 r_lib/pair.R	secs <- proc.time()[["elapsed"]] - t0	input	-	run time
+r_manynet.R	ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L	input	-	numbering of nodes, edges or pairs
 r_motifs_directed4.R	values <- counts_by_class[!is.na(counts_by_class)]	input	-	the classes that are not weakly connected, which igraph marks NaN, are left out (the call says so)
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2	halved	the sum over ordered pairs: twice the reference value
 r_netrankr.R	identical(e$normalized, FALSE)) agg(rel("depend_curflow"), "sum") / 2,	scale	cx_cfb_raw	/ 2	halved	the sum over ordered pairs: twice the reference value

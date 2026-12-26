@@ -81,13 +81,6 @@ connectivity <- function(g) {
   m
 }
 
-mean_reciprocal <- function(g, weights) {
-  n <- igraph::vcount(g)
-  if (n < 2) return(NaN)
-  d <- igraph::distances(g, mode = "out", weights = weights)
-  mean((1 / d)[row(d) != col(d)])
-}
-
 # igraph's leading-eigenvector division, or the reason (a string) why the method has none on the graph.
 # A division is decided by the signs of the leading eigenvector of a community's modularity matrix B. Where the
 # largest eigenvalue of B is repeated (unlinked nodes of one degree left in a community: 13 components among the
@@ -251,7 +244,8 @@ igraph_values <- function(spec, g, meta) {
       cl <- igraph::cluster_fast_greedy(sg, weights = igraph::E(sg)$weight)
       igraph::modularity(sg, igraph::membership(cl), weights = igraph::E(sg)$weight)
     },
-    compactness = mean_reciprocal(g, if (isTRUE(e$weighted)) igraph::E(g)$weight else NA),
+    compactness = igraph::global_efficiency(g, weights = if (isTRUE(e$weighted)) igraph::E(g)$weight else NA,
+                                            directed = TRUE),
     small_world_observed = {
       c <- if (isTRUE(e$local)) {
         igraph::transitivity(su, type = "average", isolates = "zero")

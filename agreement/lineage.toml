@@ -105,7 +105,7 @@ why = "the R psych package (Revelle), a black box: its minimum residual factor a
 tool = "manynet"
 lineage = "igraph"
 entries = "*"
-why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
+why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph, its tie_is_simmelian is counted with them; counted as igraph, which can only lower the count"
 
 [[wrapper]]
 tool = "cdlib"

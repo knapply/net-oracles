@@ -102,6 +102,7 @@ map = [
     { entry = "dichotomize_lt", tool = "sna", measure = "cat_dichotomize" },
     { entry = "dichotomize_ne", tool = "sna", measure = "cat_dichotomize" },
     { entry = "dichotomize_density", tool = "sna", measure = "symmetrize_methods" },
+    { entry = "simmelian_ties", tool = "manynet", measure = "simmelian" },
     { entry = "simmelian_ties", tool = "networkx", measure = "simmelian" },
     { entry = "eig_laplacian_smallest", tool = "networkit", measure = "eigenvectors_matrix" },
     { entry = "eig_laplacian_smallest_lanczos", tool = "networkit", measure = "eigenvectors_matrix" },

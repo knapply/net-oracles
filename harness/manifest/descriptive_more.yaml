@@ -423,6 +423,15 @@ simmelian_ties:
       call: "pairs i < j tied (both ways if directed) with a node k tied to both (both ways if directed)"
     networkx:
       call: "U = G.to_undirected(reciprocal=True) (G itself if undirected, loops removed); the edges of U with len(list(nx.common_neighbors(U, u, v))) > 0"
+    manynet:
+      call: "netrics::tie_is_simmelian(igraph::simplify(g)): the pairs i < j whose tie is TRUE"
+      undefined_on: [cycle7_dir, empty, pair, real_small_glottolog_chibchan, real_small_go_slim, single_node]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        netrics 1.2.0 stops ('names' attribute must be the same length as the vector) where the network has no
+        tie, and on a directed one where no arc closes a two-path of arcs (a -> k, k -> b, a -> b):
+        the arcs a -> b, b -> c alone are the smallest case. The answer, no Simmelian tie, is that of the
+        definition; the function does not give it.
 
 cocitation:
   params: {fn: cocitation, kind: cocitation}

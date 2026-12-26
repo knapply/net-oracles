@@ -396,9 +396,11 @@ color_largest_first_valid	networkx	object	the object asked for; the test it must
 color_saturation_largest_first_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 color_saturation_whole_degree	networkx	value	-
 color_smallest_last_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
-compactness	igraph	steps	the distances; the mean of their reciprocals is the script's
+compactness	bctpy	value	-
+compactness	igraph	value	-
 compactness	networkx	steps	the distances (on a directed graph or with weights); the mean of their reciprocals is the script's
-compactness_weighted	igraph	steps	the distances; the mean of their reciprocals is the script's
+compactness_weighted	bctpy	value	-
+compactness_weighted	igraph	value	-
 compactness_weighted	networkx	steps	the distances (on a directed graph or with weights); the mean of their reciprocals is the script's
 compare_adjusted_rand	cdlib	value	-
 compare_adjusted_rand	igraph	value	-
@@ -2214,6 +2216,7 @@ sbm_move_delta_dc_b3	graphtool	value	-
 sbm_posterior	graphtool	value	-
 sbm_posterior_dc	graphtool	value	-
 sbm_posterior_tempered	graphtool	value	-
+simmelian_ties	manynet	value	-
 simmelian_ties	networkx	steps	the reciprocal graph and the common neighbours of each pair; the rule for a Simmelian tie is the script's
 simrank	networkx	value	-
 simrank_converged	networkx	value	-
