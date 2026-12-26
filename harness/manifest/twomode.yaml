@@ -349,6 +349,7 @@ twomode_betweenness_raw:
 
 twomode_eigenvector:
   params: {fn: twomode, measure: eigenvector}
+  uniqueness: eigenvector
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:

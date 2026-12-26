@@ -2492,3 +2492,47 @@ why = "The leading eigenvalue of an undirected network can be repeated where wei
 items = [
   "eigenvector_weighted_networkx: uniqueness: none -> eigenvector",
 ]
+
+[[loosened]]
+from = "item"
+why = "Where the leading eigenvalue has several eigenvectors the definition gives no value, so any answer of a candidate passed as undefined and two tools were compared vector against vector. Now each must be a vector of the space (for the centralization, the number of one), with the entry's scale and nothing below 0 where no weight is. The repetition is proved in fractions, and wrong vectors are planted for each entry's reading on both sides (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "centralization_eigenvector: uniqueness: none -> eigenvector",
+  "eigenvector: uniqueness: none -> eigenvector",
+  "eigenvector_networkx: uniqueness: none -> eigenvector",
+  "eigenvector_sna: uniqueness: none -> eigenvector",
+  "eigenvector_ucinet: uniqueness: none -> eigenvector",
+  "eigenvector_undirected: uniqueness: none -> eigenvector",
+  "eigenvector_weighted: uniqueness: none -> eigenvector",
+  "nxp_eigenvector: uniqueness: none -> eigenvector",
+  "nxp_eigenvector_weighted_capped: uniqueness: none -> eigenvector",
+  "twomode_eigenvector: uniqueness: none -> eigenvector",
+]
+
+[[loosened]]
+from = "item"
+why = "The references write NA for the vector of a repeated eigenvalue, because any vector of its space is right, and a candidate that gives one was called wrong. A unit vector of the space with the entry's sign, orthogonal to the others of that eigenvalue, now counts as the NA; the eigenvalues, the marks and the vectors of simple eigenvalues are compared as before, and wrong ones are planted among each (runner/tests/test_eigen_space.py, fuzz/tests/test_triage.py)."
+items = [
+  "eig_adjacency_largest: uniqueness: none -> eigenpairs",
+  "eig_adjacency_largest_lanczos: uniqueness: none -> eigenpairs",
+  "eig_adjacency_smallest: uniqueness: none -> eigenpairs",
+  "eig_laplacian_smallest: uniqueness: none -> eigenpairs",
+  "eig_laplacian_smallest_lanczos: uniqueness: none -> eigenpairs",
+  "eig_laplacian_weighted: uniqueness: none -> eigenpairs",
+  "eig_modularity_largest: uniqueness: none -> eigenpairs",
+  "eig_modularity_largest_lanczos: uniqueness: none -> eigenpairs",
+  "eig_normalized_embedding: uniqueness: none -> eigenpairs",
+  "eig_normalized_laplacian: uniqueness: none -> eigenpairs",
+  "eig_normalized_laplacian_lanczos: uniqueness: none -> eigenpairs",
+  "eig_signless_largest: uniqueness: none -> eigenpairs",
+  "gm_fiedler_vector: uniqueness: none -> eigenpairs",
+  "gm_fiedler_vector_normalized: uniqueness: none -> eigenpairs",
+]
+
+[[loosened]]
+from = "item"
+why = "Where the leading singular value is repeated the definition gives no value and any answer of a candidate passed as undefined. Now its hubs and its authorities must each lie in the leading singular subspace and be one answer, by the check that the HITS entries have; vectors off it and a pair that does not belong together are planted (runner/tests/test_eigen_space.py)."
+items = [
+  "nxp_hits: uniqueness: none -> hits_pair",
+  "nxp_hits_raw_weighted: uniqueness: none -> hits_pair",
+]

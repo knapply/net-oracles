@@ -328,6 +328,7 @@ gm_fiedler_value_normalized_weighted:
 gm_fiedler_vector:
   non_numbers: [NA]
   params: {fn: gm_fiedler, output: vector}
+  uniqueness: eigenpairs
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
@@ -365,6 +366,7 @@ gm_fiedler_vector:
 gm_fiedler_vector_normalized:
   non_numbers: [NA]
   params: {fn: gm_fiedler, output: vector, normalized: true}
+  uniqueness: eigenpairs
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:

@@ -434,3 +434,23 @@ class PrecisionRule(unittest.TestCase):
                         self.assertLessEqual(max(tol), 1e-7, (key, oracle))
                 elif not (isinstance(oe, dict) and oe.get("sampled")):
                     self.assertEqual((tol, wide), ((oracle_jobs.TOL, oracle_jobs.TOL), False), (key, oracle))
+
+
+class RepeatedEigenvalue(unittest.TestCase):
+    """A rerun on two triangles, whose leading eigenvalue 2 has two eigenvectors (runner/eigen_space.py)."""
+
+    def outcome(self, tool, values):
+        path = f"harness/golden/{tool}/two_triangles_isolate/eigenvector.csv"
+        with open(os.path.join(ROOT, path), "rb") as f:
+            old = f.read()
+        return oracle_jobs.compare_bytes(old, ("value\n" + "".join(f"{v}\n" for v in values)).encode(), path)
+
+    def test_another_vector_of_the_space_reproduces_and_a_planted_one_off_it_does_not(self):
+        self.assertEqual(self.outcome("igraph", (1, 1, 1, .4, .4, .4, 0)), "subspace")
+        for bad in ((1, 1, 1, .4, .4, .401, 0), (1, 1, 1, -.4, -.4, -.4, 0), (.4, .4, .4, 0, 0, 0, 0)):
+            self.assertEqual(self.outcome("igraph", bad), "differs", bad)
+
+    def test_a_vector_with_negative_elements_stays_a_declared_one(self):
+        # graph-tool's committed vector has them, and its block declares the input
+        self.assertEqual(self.outcome("graphtool", (1, 1, 1, -.4, -.4, -.4, 0)), "documented input")
+        self.assertEqual(self.outcome("graphtool", (1, 1, 1, .4, .4, .4, 0)), oracle_jobs.MENDED)

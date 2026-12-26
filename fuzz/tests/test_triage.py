@@ -1751,37 +1751,71 @@ class EqualDivisions(unittest.TestCase):
                 self.assertIn(name, detail[0])
 
 
-class RepeatedLeadingEigenvalue(unittest.TestCase):
-    """s061_power_law of seed 20270111333: the triangle with weights 1, 1, -1 has the eigenvalues 1, 1, -2, so two tools may
-    give two vectors (runner/eigen_space.py). graphblas-algorithms gave the first, NetworkX the second (its first
-    element is the run's; the others follow from length 1)."""
-    FIRST = (0.8164965809277231, 0.4082482904638631, 0.4082482904638631, 8.7e-15)
-    SECOND = (0.6788881740817532, 0.7322966488486844, -0.05340847476693117, 0.0)
+class RepeatedEigenvalue(unittest.TestCase):
+    """Two tools may give two vectors of an eigenvalue that is repeated (runner/eigen_space.py): each side must be an
+    answer, and a wrong one is named on either side."""
 
-    def outcome(self, a, b):
-        spec = {"params": {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"},
-                "uniqueness": "eigenvector", "conditioned": "eigenvector", "applies_to": "any", "requires_weights": True,
-                "tolerance": {"rel": 1e-9, "abs": 1e-10}, "oracles": {"graphblas": {"power_tol": 1e-14}, "networkx": {}}}
+    def outcome(self, a, b, params, kind, n, edges, weights=None, directed=False, tags=(), **block):
+        spec = {"params": params, "uniqueness": kind, "applies_to": "any", "tolerance": {"rel": 1e-9, "abs": 1e-10},
+                "oracles": {"one": dict(block), "two": {}}}
         with tempfile.TemporaryDirectory() as d:
             g = Path(d, "graphs", "g")
             g.mkdir(parents=True)
-            (g / "meta.json").write_text(json.dumps({"n": 4, "directed": False, "weighted": True, "tags": ["negative_weights"]}))
-            (g / "edges.csv").write_text("from,to,weight\n2,0,1.0\n0,1,1.0\n1,3,0.0\n1,2,-1.0\n")
-            for tool, v in (("graphblas", a), ("networkx", b)):
+            (g / "meta.json").write_text(json.dumps({"n": n, "directed": directed, "weighted": weights is not None, "tags": list(tags)}))
+            rows = [f"{u},{v}" + (f",{weights[i]}" if weights else "") for i, (u, v) in enumerate(edges)]
+            (g / "edges.csv").write_text("\n".join(["from,to" + (",weight" if weights else ""), *rows]) + "\n")
+            for tool, v in (("one", a), ("two", b)):
                 (Path(d) / "values" / tool / "g").mkdir(parents=True)
                 (Path(d) / "values" / tool / "g" / "ev.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
             res = triage.triage(Path(d), {"ev": spec}, {})
         return res["pairs"], [r["detail"] for r in res["rows"]]
 
-    def test_two_vectors_of_the_space_are_no_disagreement(self):
-        self.assertEqual(self.outcome(self.FIRST, self.SECOND), ({"subspace": 1}, []))
-
-    def test_a_planted_vector_off_it_is_one_on_either_side(self):
-        for bad in ((0.8164965809, 0.4082482905, 0.4082492905, 0.0), (-0.5773502692, 0.5773502692, 0.5773502692, 0.0)):
-            for sides, name in (((bad, self.SECOND), "graphblas "), ((self.FIRST, bad), "networkx ")):
-                pairs, detail = self.outcome(*sides)
+    def holds(self, first, second, wrong, *graph, same="subspace", **kw):
+        self.assertEqual(self.outcome(first, second, *graph, **kw), ({same: 1}, []))
+        for bad in wrong:
+            for sides, name in (((bad, second), "one "), ((first, bad), "two ")):
+                pairs, detail = self.outcome(*sides, *graph, **kw)
                 self.assertEqual(pairs, {"differs": 1}, bad)
-                self.assertIn(name, detail[0])
+                if same == "subspace":
+                    self.assertIn(name, detail[0])
+
+    def test_a_triangle_with_a_negative_tie(self):
+        """s061_power_law of seed 20270111333: weights 1, 1, -1, eigenvalues 1, 1, -2. graphblas-algorithms gave the first,
+        NetworkX the second (its first element is the run's; the others follow from length 1)."""
+        params = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}
+        graph = (params, "eigenvector", 4, [(2, 0), (0, 1), (1, 3), (1, 2)], [1.0, 1.0, 0.0, -1.0])
+        first = (0.8164965809277231, 0.4082482904638631, 0.4082482904638631, 8.7e-15)
+        second = (0.6788881740817532, 0.7322966488486844, -0.05340847476693117, 0.0)
+        self.holds(first, second, ((0.8164965809, 0.4082482905, 0.4082492905, 0.0), (-0.5773502692, 0.5773502692, 0.5773502692, 0.0)),
+                   *graph, power_tol=1e-14)
+
+    def test_two_parts_with_one_root(self):
+        """Two circles of three arcs, the second with an arc to a node of its own."""
+        arcs = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (5, 6)]
+        for mode, tail in (("in", 1), ("out", 0)):
+            params = {"fn": "eigenvector", "mode": mode, "scale": "max", "loops": "twice"}
+            self.holds((1, 1, 1, 0, 0, 0, 0), (.25, .25, .25, 1, 1, 1, tail),
+                       ((1, 1, 1, .5, .5, .501, .5 * tail), (1, 1, 1, -.5, -.5, -.5, -.5 * tail), (.5, .5, .5, 0, 0, 0, 0)),
+                       params, "eigenvector", 7, arcs, None, True)
+        params = {"fn": "eigenvector", "mode": "all", "scale": "max", "loops": "twice"}
+        self.holds((1, 1, 1, 0, 0, 0), (.25, .25, .25, 1, 1, 1), ((1, 1, 1, .5, .5, .501), (1, 1, 1, -.5, -.5, -.5)),
+                   params, "eigenvector", 6, arcs[:6], None, True)
+
+    def test_two_modes_and_a_centralization(self):
+        r = 0.7071067811865476
+        self.holds((r, r, 0, 1, 0, 0), (.6 * r, .6 * r, .8, .6, .8 * r, .8 * r), ((.6 * r, .6 * r, .8, .8, .6 * r, .6 * r),),
+                   {"fn": "twomode", "measure": "eigenvector"}, "eigenvector", 6, [(0, 3), (1, 3), (2, 4), (2, 5)], tags=["twomode"])
+        self.holds((0.8,), (0.3,), ((0.81,), (0.19,)), {"fn": "centralization_eigenvector", "normalized": True}, "eigenvector", 7,
+                   [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)])
+
+    def test_a_vector_beside_the_mark_that_there_is_none(self):
+        """The star of five nodes, whose second Laplacian eigenvalue 1 is there three times."""
+        star, r = [(0, 1), (0, 2), (0, 3), (0, 4)], 0.7071067811865476
+        self.holds((0, -r, r, 0, 0), ("NA",), ((0, -.7, r, 0, 0), (0, r, -r, 0, 0)),
+                   {"fn": "gm_fiedler", "output": "vector"}, "eigenpairs", 5, star, same="no_value")
+        head, none = [0, 1, 1, 0, *[1 / 5 ** .5] * 5], ["NA"] * 5
+        self.holds([*head, 0, r, -r, 0, 0], [*head, *none], ([*head, 0, .7, -r, 0, 0], [0, 1.1, 1, 0, *head[4:], *none]),
+                   {"fn": "graph_eigenvectors", "kind": "laplacian", "count": 2, "end": "smallest"}, "eigenpairs", 5, star, same="agree")
 
 
 class HitsPair(unittest.TestCase):

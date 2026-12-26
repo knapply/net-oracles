@@ -418,7 +418,7 @@ def object_problems(p: str, spec: dict) -> list[str]:
 
 
 UNIQUENESS_TABLE = Path(__file__).resolve().parent / "hits_uniqueness.tsv"
-UNIQUENESS_KINDS = ("hits", "leading_eigen", "eigenvector", "girvan_newman")   # runner/not_unique.py KINDS
+UNIQUENESS_KINDS = ("hits", "hits_pair", "leading_eigen", "eigenvector", "eigenpairs", "girvan_newman")   # runner/not_unique.py KINDS
 UNIQUENESS_SCALES = ("max", "sum", "unit")   # runner/hits_spectrum.py SCALES
 
 
@@ -444,8 +444,8 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     classifier, shows up here. An entry with `uniqueness: leading_eigen` (runner/leading_eigen.py) reads
     the graph by its fn and is undirected; its list needs an eigensolver and is held to the classifier by
     runner/tests/test_leading_eigen.py. One with `uniqueness: girvan_newman` (runner/equal_divisions.py) keeps
-    its references where several partitions are right, so it has no list, and one
-    with `uniqueness: eigenvector` (runner/eigen_space.py) is held to its definition by runner/tests/test_eigen_space.py."""
+    its references where several partitions are right, so it has no list, and those
+    with `eigenvector` or `eigenpairs` (runner/eigen_space.py) and `hits_pair` are held to its definition by runner/tests/test_eigen_space.py."""
     from common import fixture_names, load_fixture
     kind = spec["uniqueness"]
     if kind not in UNIQUENESS_KINDS:
@@ -455,9 +455,15 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
         return ([] if params.get("fn") == "leading_eigen" and spec.get("applies_to") == "undirected" else
                 [f"{p}: uniqueness: leading_eigen needs fn leading_eigen on undirected graphs"])
     if kind == "eigenvector":
-        return ([] if params.get("fn") == "eigenvector" and params.get("scale") == "unit" and params.get("mode") in ("in", "out", "all")
-                and not params.get("simple") and not params.get("symmetrize") else
-                [f"{p}: uniqueness: eigenvector needs fn eigenvector, scale unit, neither simple nor symmetrize"])
+        fn = params.get("fn")
+        return ([] if fn in ("eigenvector", "nxp_eigenvector", "centralization_eigenvector")
+                or (fn == "twomode" and params.get("measure") == "eigenvector") else
+                [f"{p}: uniqueness: eigenvector needs the leading eigenvector of the network or its centralization"])
+    if kind == "eigenpairs":
+        return ([] if params.get("fn") == "graph_eigenvectors" or (params.get("fn"), params.get("output")) == ("gm_fiedler", "vector")
+                else [f"{p}: uniqueness: eigenpairs needs fn graph_eigenvectors, or gm_fiedler with output vector"])
+    if kind == "hits_pair":
+        return [] if params.get("fn") == "nxp_hits" else [f"{p}: uniqueness: hits_pair needs fn nxp_hits"]
     if kind == "girvan_newman":
         return ([] if params == {"fn": "girvan_newman", "output": "membership"} and spec.get("applies_to") == "undirected"
                 else [f"{p}: uniqueness: girvan_newman needs fn girvan_newman, output membership, on undirected graphs"])
