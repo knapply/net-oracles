@@ -11,25 +11,25 @@
  },
  "measures": {
   "cells": {
-   "value": 41695,
+   "value": 41800,
    "bound": 907,
-   "tested": 838,
-   "untested": 191,
-   "missing": 136,
+   "tested": 844,
+   "untested": 189,
+   "missing": 30,
    "not_computed": 669,
    "outside": 177,
-   "undefined": 1973,
+   "undefined": 1970,
    "elsewhere": 3594
   },
   "sides": {
-   "value": 104264,
+   "value": 104899,
    "bound": 1143,
-   "tested": 4554,
-   "untested": 771,
-   "missing": 674,
+   "tested": 4557,
+   "untested": 742,
+   "missing": 160,
    "not_computed": 2608,
    "outside": 299,
-   "undefined": 6729,
+   "undefined": 6731,
    "elsewhere": 8752
   }
  },

@@ -164,7 +164,7 @@ one: a node with component zero in the leading eigenvector of a division may go
 to either side. The outcome has the same name and the same rule: a side passes
 with a partition (or the modularity of one) that those nodes allow, and with no
 other. On one with `uniqueness: girvan_newman` (runner/equal_divisions.py) a side
-passes with any partition of the run that has exactly the highest modularity.
+passes with the answer of any run of the division, whichever of the tied edges goes first.
 On one with `uniqueness: eigenvector` (runner/eigen_space.py) a side passes with any
 vector of the space of the leading eigenvalue; with `uniqueness: eigenpairs` a vector
 of a repeated eigenvalue's space counts as the NA that the references write for it.

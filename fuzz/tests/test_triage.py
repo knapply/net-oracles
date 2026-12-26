@@ -1749,15 +1749,15 @@ class EqualDivisions(unittest.TestCase):
     EDGES = ("7,9 1,2 7,4 6,7 9,10 8,3 8,7 9,4 10,1 7,1 6,0 8,1 0,9 2,10 1,9 4,6 8,2 10,6 3,2 6,5 6,3").split()
     FIRST, SECOND = (0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0), (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1)
 
-    def outcome(self, a, b):
-        spec = {"params": {"fn": "girvan_newman", "output": "membership"}, "applies_to": "undirected",
-                "uniqueness": "girvan_newman", "compare": "partition", "tolerance": {"rel": 0, "abs": 0},
+    def outcome(self, a, b, params=None, n=11, edges=EDGES):
+        spec = {"params": params or {"fn": "girvan_newman", "output": "membership"}, "applies_to": "undirected",
+                "uniqueness": "girvan_newman", "compare": "values" if params == {"fn": "girvan_newman"} else "partition", "tolerance": {"rel": 0, "abs": 0},
                 "oracles": {"definition": {}, "igraph": {}}}
         with tempfile.TemporaryDirectory() as d:
             g = Path(d, "graphs", "g")
             g.mkdir(parents=True)
-            (g / "meta.json").write_text(json.dumps({"n": 11, "directed": False, "weighted": False, "tags": []}))
-            (g / "edges.csv").write_text("from,to\n" + "".join(f"{e}\n" for e in self.EDGES))
+            (g / "meta.json").write_text(json.dumps({"n": n, "directed": False, "weighted": False, "tags": []}))
+            (g / "edges.csv").write_text("from,to\n" + "".join(f"{e}\n" for e in edges))
             for tool, v in (("definition", a), ("igraph", b)):
                 (Path(d) / "values" / tool / "g").mkdir(parents=True)
                 (Path(d) / "values" / tool / "g" / "gn.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
@@ -1773,6 +1773,21 @@ class EqualDivisions(unittest.TestCase):
         for bad in (lower, outside):
             for sides, name in (((self.FIRST, bad), "igraph "), ((bad, self.SECOND), "definition ")):
                 pairs, detail = self.outcome(*sides)
+                self.assertEqual(pairs, {"differs": 1})
+                self.assertIn(name, detail[0])
+
+    def test_two_orders_of_tied_edges_are_no_disagreement_and_a_planted_answer_is(self):
+        """The case girvan_newman--networkx--6af3111a (9 nodes, 23 edges): by which of three tied edges goes first the
+        highest modularity is 0 or 0.00567. The path of five nodes: either middle edge first."""
+        path = ["0,1", "1,2", "2,3", "3,4"]
+        case = (triage.CASES / "girvan_newman--networkx--6af3111a" / "edges.csv").read_text().split()[1:]
+        for first, second, bad, graph in (
+                ((0, 0, 1, 1, 1), (0, 0, 0, 1, 1), (0, 0, 1, 2, 2), (None, 5, path)),
+                ((0, 0, 1, 2, 2), (0, 0, 1, 1, 2), (0, 1, 1, 1, 2), ({"fn": "girvan_newman_cut", "groups": 3}, 5, path)),
+                ((0.0,), (0.0056710775047258705,), (0.003,), ({"fn": "girvan_newman"}, 9, case))):
+            self.assertEqual(self.outcome(first, second, *graph), ({"subspace": 1}, []))
+            for sides, name in (((bad, second), "definition "), ((first, bad), "igraph ")):
+                pairs, detail = self.outcome(*sides, *graph)
                 self.assertEqual(pairs, {"differs": 1})
                 self.assertIn(name, detail[0])
 

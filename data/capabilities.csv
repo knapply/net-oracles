@@ -78,7 +78,7 @@ betweenness,bct,checked-convention,betweenness_bin; betweenness_wei,21,25,
 betweenness,bctpy,checked-convention,,44,2,
 betweenness,boost,checked-defect,brandes_betweenness_centrality,69,14,
 betweenness,gephi,checked-convention,,72,2,
-betweenness,graphtool,not-judged,betweenness,0,0,API listing
+betweenness,graphtool,checked-defect,betweenness,0,0,API listing
 betweenness,igraph,checked-convention,betweenness,91,2,
 betweenness,jgrapht,checked-convention,BetweennessCentrality,65,18,
 betweenness,netrankr,checked-convention,aggregate_positions,19,1,
@@ -1366,6 +1366,7 @@ cut_points,sna,checked-agrees,cutpoints,18,0,
 cut_points,ucinet,reported-in-docs,cutpoints,0,0,published documentation
 cut_quality,networkit,reported-in-docs,Volume,0,0,API listing
 cut_quality,networkx,reported-in-docs,boundary_expansion; conductance; cut_size; edge_boundary; edge_expansion; mixing_expansion; node_boundary; node_expansion; normalized_cut_size; volume,0,0,API listing
+cx_betweenness_subset,graphtool,not-judged,,0,0,
 cx_betweenness_subset,networkx,checked-defect,betweenness_centrality_subset; edge_betweenness_centrality_subset,77,4,
 cx_betweenness_subset,pyigraph,checked-agrees,,35,0,
 cx_communicability,bct,reported-in-docs,subgraph_centrality,0,0,API listing

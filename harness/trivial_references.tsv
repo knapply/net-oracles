@@ -1,0 +1,23 @@
+# Entries whose reference is a trivial answer on every network that has one, written by hand and held to the
+# scan of scripts/trivial_references.py, which says what the rules and the outcomes mean: `right` counts as a
+# reference like any other; on `fixtures` and `unsettled` a match says nothing about a candidate, so it is not
+# value-checked and the entry is not established.
+measure	rule	outcome	why
+ap_nx_ramsey	one node	unsettled	with two nodes or more the order of the nodes chooses among cliques and independent sets of one size; ap_nx_ramsey_valid checks an answer's own properties
+color_smallest_last	one node	unsettled	which of several nodes of least degree is removed first is open, and that changes the colours on every other network; color_smallest_last_valid checks a colouring's own properties
+components_strong	strong	right	the strong components are the measure itself, so that answer is the right one and no other passes
+components_weak	components	right	the weak components are the measure itself, so that answer is the right one and no other passes
+conn_strong_partition	strong	right	the strong components are the measure itself, so that answer is the right one and no other passes
+gen_invalid	one number	right	a refusal for each parameter set a generator must refuse: the same answer is right in every case
+implicit_invalid	one number	right	a refusal for each parameter set a family must refuse: the same answer is right in every case
+io_invalid	one number	right	a refusal for each malformed text a reader must refuse: the same answer is right in every case
+nx_kernighan_lin_valid	one number	right	three properties every answer of the method has, computed by the runner from the candidate's bisection (object check kernighan_lin_valid), not taken from its word
+nx_label_propagation	components	unsettled	one label for each connected part is a right answer of the method on every network as long as any proper colouring is allowed, and the documentation read here sets no bound on its colours; so a program that returns the components cannot be told from the method, and where the answer is the only one it is the components
+nx_leiden_seeded	one node	unsettled	with two nodes or more the draws choose the partition and the numbers of its groups; nx_leiden_seeded_valid checks an answer's own properties
+nx_louvain_seeded	components	unsettled	the answer is claimed only where one partition alone has no union of two groups that raises the modularity, and there it is the components (none of 216,700 such random networks of 4 to 9 nodes had another); everywhere else the order of the visits chooses. nx_louvain_seeded_valid checks an answer's own properties, which the components of an ordinary network do not have
+nx_seeded_labels	one node	unsettled	with two nodes or more the draws choose the labels and their numbers; nx_seeded_labels_valid checks an answer's own properties
+nxs_cd_index_delta0	no value	right	within a window of length 0 after its publication a paper has no citers, so the index is 0 / 0 on every network; that the tool cdindex says so too is the content of the entry
+st_asteroidal	no value	fixtures	every network here has no asteroidal triple or several; one with exactly one, such as a claw with each edge subdivided once, would hold an answer to a triple. st_asteroidal_valid checks an answer's own triple
+st_coloring	one node	unsettled	with two nodes or more the colours can change places; st_coloring_valid checks a colouring's own properties
+st_tsp	no value	unsettled	where a tour exists its start and direction are open, so the only references say that a network of one node or in several parts has none; st_tsp_valid checks an answer's walks
+voronoi_membership_all	components	fixtures	on the three networks where the search meets no tie the best radius gives the components; a directed network without a tie that parts into more groups would show the method. voronoi_membership has such rows on undirected networks

@@ -4392,6 +4392,29 @@
   }
  },
  {
+  "id": "F436",
+  "tool": "graphtool",
+  "version": "4.6",
+  "kind": "defect",
+  "status": "reproduced",
+  "measure": "betweenness",
+  "title": "Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate",
+  "affected_if": "you call betweenness of graph-tool with pivots and norm = False and read the result as an estimate of the betweenness",
+  "reproduction": "from itertools import combinations\nimport graph_tool.all as gt\n\ng = gt.Graph(directed=False)\ng.add_edge_list([(0, 1), (1, 2), (2, 3), (3, 4)])\nsamples = [list(s) for s in combinations(range(5), 2)]\nfor norm in (True, False):\n    exact = gt.betweenness(g, norm=norm)[0].a\n    mean = sum(gt.betweenness(g, pivots=s, norm=norm)[0].a.copy() for s in samples) / len(samples)\n    print(norm, [round(float(x), 4) for x in exact], [round(float(x), 4) for x in mean])",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "True [0.0, 0.5, 0.6667, 0.5, 0.0] [0.0, 0.5, 0.6667, 0.5, 0.0]\nFalse [0.0, 3.0, 4.0, 3.0, 0.0] [0.0, 1.2, 1.6, 1.2, 0.0]",
+  "observed": "On a path of 5 nodes the mean over all 10 samples of 2 pivots is [0, 1.2, 1.6, 1.2, 0] with norm = False, 2/5 of the exact values. With norm = True it equals the exact values.",
+  "expected": "[0, 3, 4, 3, 0], the exact values. The documentation of pivots says of the option, for either value of norm: \"if the vertices are randomly chosen the result will be an unbiased estimator\".",
+  "evidence": "With norm = False the result is the plain sum over the pivots; with norm = True it is multiplied by (n - 1) / (k - 1) at a pivot and (n - 1) / k elsewhere before it is divided by the number of pairs. The program takes every sample once, so the means are exact and hold no chance.",
+  "references": [
+   "brandes2007centrality"
+  ],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-26"
+  }
+ },
+ {
   "id": "F450",
   "tool": "boost",
   "version": "1.92.0",

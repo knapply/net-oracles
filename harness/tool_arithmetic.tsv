@@ -118,6 +118,7 @@ graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / w) for a, b, w in edges if 
 graphtool_centrality_oracle.py	left[a] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
 graphtool_centrality_oracle.py	left[b] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
 graphtool_centrality_oracle.py	return [float(x) * scale for x in eb.a]	scale	cx_ecfb,cx_ecfb_raw,cx_ecfb_subset	over (n - 1)(n - 2) | halved	divided by (n - 1)(n - 2), or halved for the unnormalized form	the sum over ordered pairs of ends, not divided
+graphtool_centrality_oracle.py	return [at.get(x, 0.0) / ends.count(x) for x in ends] # split among parallel edges	scale	cx_ebc_sampled	split equally among its parallel edges	the value of a pair of nodes divided equally among its parallel edges	one value for the pair of nodes: it was given the network without parallel edges
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphtool_core_oracle.py	best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))	input	-	the spectral radius of the input, for the damping
 graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed

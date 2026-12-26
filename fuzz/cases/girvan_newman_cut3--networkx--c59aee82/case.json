@@ -2,5 +2,6 @@
  "class": "convention",
  "entry": "girvan_newman_cut3",
  "group": "C24",
+ "not_unique": "edges of equal betweenness: both values are those of a run of the division, whichever of them goes first (runner/equal_divisions.py)",
  "tool": "networkx"
 }

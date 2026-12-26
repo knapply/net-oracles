@@ -1859,16 +1859,32 @@
  {
   "measure": "betweenness",
   "tool": "graphtool",
-  "state": "not-judged",
+  "state": "checked-defect",
+  "reason": "graph-tool gives a wrong result on some inputs. Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436).",
   "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
   "tool_version": "4.1",
+  "observed": "F436: On a path of 5 nodes the mean over all 10 samples of 2 pivots is [0, 1.2, 1.6, 1.2, 0] with norm = False, 2/5 of the exact values. With norm = True it equals the exact values.",
+  "expected": "F436: [0, 3, 4, 3, 0], the exact values. The documentation of pivots says of the option, for either value of norm: \"if the vertices are randomly chosen the result will be an unbiased estimator\".",
+  "findings": [
+   "F436"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "beside": {
+   "state": "not-judged",
+   "reason_incomplete": false,
+   "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+   "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+   "tool_version": "4.1",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  }
  },
  {
   "measure": "betweenness",
@@ -16884,6 +16900,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "networkx public API (algorithms, generators, linalg, readwrite)"
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "cx_betweenness_subset",

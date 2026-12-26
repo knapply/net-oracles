@@ -214,6 +214,7 @@ resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	one_node
 resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	NetworkX divides group betweenness by the pairs of nodes outside the group, of which there are none
 roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: math domain error	negative_weights	0	Burt's hierarchy takes the logarithm of constraint shares and divides by their sum, which negative weights make 0 or negative
 roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	negative_weights	0	negative weights cancel in the weighted Laplacian, which is then singular
+nx_power_networkx_oracle.py	^refused: PowerIterationFailedConvergence: power iteration failed to converge within		0	the iteration has not met its stopping rule within the steps of the call: two eigenvalues of nearly one size, a cap of few steps, or a Katz series that diverges
 nx_shims_networkx_oracle.py	^refused: NetworkXError: G is not Eulerian	disconnected	0	NetworkX asks for a connected graph: the doubled edges of two components have no circuit through both
 nx_shims_networkx_oracle.py	^refused: ValueError: more than 5000 orders		0	the orders are listed one by one to be compared as a set, up to the limit in the script
 spectral_matrices_networkx_oracle.py	^refused: MemoryError$	directed	0	the non-backtracking matrix has a row for each arc and is made dense: beyond the 4 GB of a script on thousands of arcs
@@ -451,6 +452,8 @@ graphtool_centrality_oracle.py	^declined: more than one component$		0	the measur
 graphtool_centrality_oracle.py	^declined: one node: no step to take$		0	the measure is of what the graph lacks
 graphtool_centrality_oracle.py	^declined: a negative weight$	negative_weights	0	a conductance, a resistance or a probability is not negative
 graphtool_centrality_oracle.py	^declined: a resistance of 0$	zero_weights	0	the formula divides by the value
+graphtool_centrality_oracle.py	^declined: no edge, or no pair of nodes$		0	the measure is of what the graph lacks
+graphtool_centrality_oracle.py	^declined: a length of 0 or below$		0	shortest paths are counted along lengths above 0
 graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 approx_centrality_definition_oracle.py	^refused: group closeness needs a connected network of two nodes or more$		0	the measure is not defined on such a graph, and the definition says so

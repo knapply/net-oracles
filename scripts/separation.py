@@ -174,7 +174,7 @@ def why_not(r: References, a: str, b: str) -> str:
         if k not in r.manifest:
             return f"the manifest has no entry {k}"
         if k in r.constant:
-            return f"the reference of {k} never varies (harness/constant_references.tsv), so it is not compared"
+            return f"the reference of {k} never varies, or is a trivial answer everywhere (harness/constant_references.tsv, trivial_references.tsv), so it is not compared"
     common = sorted(r.informative(a) & r.informative(b))
     if not common:
         return "they share no network of three nodes and an edge"

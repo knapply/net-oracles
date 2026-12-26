@@ -51,8 +51,6 @@ ergm_terms_stats_directed_contested	ergm	tags
 fast_greedy	igraph	tags
 fast_greedy_membership	networkx	tags
 fast_greedy_weighted	igraph	tags
-girvan_newman	igraph	tags
-girvan_newman_membership	igraph	tags
 group_betweenness_weighted	networkx	tags
 hierarchy_weighted	networkx	tags
 infomap_codelength	infomap	fixtures

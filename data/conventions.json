@@ -7630,6 +7630,28 @@
   "measure": "cx_betweenness_subset",
   "variant": "cx_bc_sampled",
   "manifest": "manifest.d/centrality_extra.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "graph_tool.centrality.betweenness(g, pivots = the 7 sampled nodes, norm = True)[0], g the network with parallel edges as one",
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "graph-tool scales as NetworkX does, found by running it (its documentation says only that random pivots give an unbiased estimator): (n - 1) / (k - 1) times the sum at a node that is itself a pivot and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). Below three nodes the normalized value is 0 / 0, and graph-tool writes 0.",
+  "tolerance": {
+   "rel": 1e-09,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "variant": "cx_bc_sampled",
+  "manifest": "manifest.d/centrality_extra.yaml",
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
@@ -7642,7 +7664,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources. Below three nodes the normalized value is 0 / 0, and NetworkX writes 0.",
+  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). So it is below the definition by (n - 1) / n even away from the sources. Below three nodes the normalized value is 0 / 0, and NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7663,7 +7685,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "On one node the value is 0 / 0; NetworkX writes 0.",
+  "note": "One node has no pair, and the divisor n (n - 1) is 0: 0 / 0, no value. NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7685,11 +7707,41 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources.",
+  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). So it is below the definition by (n - 1) / n even away from the sources.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
   }
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "variant": "cx_bc_sampled_weighted",
+  "manifest": "manifest.d/centrality_extra.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": true,
+  "call": "graph_tool.centrality.betweenness(g, weight = the lengths, pivots = the 7 sampled nodes, norm = True)[0], g the network with parallel edges as one, the lightest",
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "graph-tool scales as NetworkX does, found by running it (its documentation says only that random pivots give an unbiased estimator): (n - 1) / (k - 1) times the sum at a node that is itself a pivot and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). Below three nodes the normalized value is 0 / 0, and graph-tool writes 0.",
+  "tolerance": {
+   "rel": 1e-09,
+   "abs": 1e-12
+  },
+  "no_value_on_inputs": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ]
  },
  {
   "measure": "cx_betweenness_subset",
@@ -7710,7 +7762,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md). NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources.",
+  "note": "O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md). NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). So it is below the definition by (n - 1) / n even away from the sources.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7811,6 +7863,28 @@
    "multi_edges"
   ],
   "note": "NetworkX counts parallel edges as one path and shares the pair's value equally among them; this variant gives each parallel edge its own value (igraph).",
+  "tolerance": {
+   "rel": 1e-09,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "variant": "cx_ebc_sampled",
+  "manifest": "manifest.d/centrality_extra.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "graph_tool.centrality.betweenness(g, pivots = the 7 sampled nodes, norm = True)[1], g the network with parallel edges as one; a pair's value split equally among its parallel edges, a loop 0",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
+  "undefined_when": [
+   "edgeless",
+   "one_node"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "A network without edges has no edge values, and one node has no pair of nodes: 0 / 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -15815,16 +15889,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "max(modularity(cluster_edge_betweenness(simplify(g), weights = NULL)))",
-  "outcome": "differs",
-  "differs_when": [
-   "symmetric_nodes"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "ties"
   ],
-  "note": "Edges of exactly equal betweenness (symmetric positions) are removed in a different order, igraph by its own rule, the reference by edge index, so the dendrograms and their best levels can differ.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -15838,21 +15910,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "max of nx.community.modularity over nx.community.girvan_newman(simple graph)",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX removes the first tied edge in its own order, one of the choices the definition's reason describes, within the same distance. On activsg200, which the definition does not reach, igraph's division ends at modularity 0.7817 or 0.7821 as its nodes are numbered. No closer form: see the definition's reason.",
+  "note": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "path10",
-   "twomode_weighted",
-   "real_small_activsg200"
-  ],
   "no_value_on_inputs": [
    "real_small_senate_month"
   ]
@@ -19212,11 +19279,13 @@
   "weights_required": false,
   "call": "nx.community.label_propagation_communities(G)",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it, which does not make it the only answer: another colouring ends on kite with one label, where NetworkX has two groups, and one label for each connected part is always a right answer (entry nx_label_propagation). label_prop_fixed_point_semisync checks the share of nodes that hold a dominant label in a candidate's partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23117,6 +23186,8 @@
    "real_small_go_slim",
    "real_small_osm_village",
    "real_small_senate_month",
+   "real_mid_activsg10k",
+   "real_mid_copenhagen",
    "real_mid_fem_mesh2d",
    "real_mid_minnesota",
    "real_mid_us_counties"
@@ -23153,7 +23224,9 @@
    "uniform_weights",
    "weighted_und",
    "mid_plc_und_real_3000",
-   "real_mid_clics3"
+   "real_mid_activsg2000",
+   "real_mid_clics3",
+   "real_mid_osm_town"
   ]
  },
  {
@@ -23278,7 +23351,10 @@
    "real_small_senate_month",
    "real_small_state_migration",
    "mid_dense_und_1000",
-   "real_mid_hemibrain_mb"
+   "real_mid_biogrid_pombe",
+   "real_mid_copenhagen",
+   "real_mid_hemibrain_mb",
+   "real_mid_openflights_routes"
   ]
  },
  {
@@ -23307,7 +23383,8 @@
    "real_small_state_migration",
    "mid_gnm_und_int_2500",
    "real_mid_clics3",
-   "real_mid_hemibrain_mb"
+   "real_mid_hemibrain_mb",
+   "real_mid_osm_town"
   ]
  },
  {

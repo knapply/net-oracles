@@ -300,8 +300,8 @@ def rescale_nodes(values, n, directed, normalized, endpoints, rescale, sampled):
                 over the (n - 1)(n - 2) pairs of other nodes (n (n - 1) with the endpoints)
     sets        a source and a target set: the sum over s in S and t in T itself (Brandes 2008), or
                 normalized, over the same number of pairs
-    pivots      k sampled sources: n / k times the sum over them (Brandes and Pich 2007), then as
-                unordered
+    pivots      k sampled sources: n / k times the sum over them (graph-tool's documentation, with Brandes and
+                Pich 2007), then as unordered
 
     No value where that number of pairs is 0. NetworkX's own factors (networkx, networkx_subset) are
     for its readings (manifest/readings.yaml)."""

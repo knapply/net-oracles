@@ -282,8 +282,17 @@ nx_label_propagation:
       only_on: [complete5_dir, complete6, empty, pair, real_small_state_migration, single_node,
         star8, two_triangles_isolate]
       undefined_reason: >-
-        Cordasco and Gargano (2010) update the colour classes of any proper colouring in turn, and
-        which colouring, and which of two equally frequent labels, is open. On these networks two
+        Not established. The colour classes of a proper colouring take turns, each node taking a
+        label most frequent among its neighbours. NetworkX's page names the method and Cordasco and
+        Gargano (2010), a paper that was not read here, and does not say which colouring, in which
+        order its classes move, or how labels are numbered; a comment in its code names the rule for
+        ties (keep the own label if it is among the most frequent, else the largest). With every
+        proper colouring allowed, one label for a whole connected part is always a right answer: let
+        a node r move first, to the largest label, that of a neighbour, and the others in the order
+        of their distance from r; each then sees that label at least as often as any other. So a
+        program that returns the components can never be told from the method, and on the networks of
+        only_on they are the one answer. A bound on the number of colours would change that: on
+        path10 one label is an end only from 5 colours on, on cycle7_dir from 4. On these networks two
         such runs end in different partitions, or a connected part that is not complete has more
         than 8 nodes, too many runs to follow, and nothing is claimed. The networks of only_on are
         those that harness/forced.py finds, not a choice.

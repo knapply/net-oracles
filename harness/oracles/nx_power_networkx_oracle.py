@@ -5,8 +5,8 @@ Fixtures with parallel edges are read as multigraphs; for eigenvector and Katz
 centrality, not implemented for multigraphs, as one edge per pair whose weight
 is the sum of the weights (1 each without weights). An
 iteration that has not met its stopping rule within max_iter steps raises
-PowerIterationFailedConvergence: NetworkX reports no value there, and the
-script writes none (the manifest declares where).
+PowerIterationFailedConvergence: that is NetworkX's answer there, written as its
+refusal (the manifest declares where).
 
     python3 oracles/nx_power_networkx_oracle.py
 """
@@ -85,8 +85,8 @@ def compute(fx, e):
             return [h[v] for v in order] + [a[v] for v in order]
         if fn == "nxp_google":
             return list(nx.google_matrix(G, alpha=e.get("alpha", 0.85), weight=w).ravel())
-    except nx.PowerIterationFailedConvergence:
-        return None     # the iteration ran out of steps: NetworkX raises, and reports no value
+    except nx.PowerIterationFailedConvergence as exc:      # the iteration ran out of steps: NetworkX's answer
+        raise unit.Refused(f"PowerIterationFailedConvergence: {exc.args[-1]}") from exc
     except ZeroDivisionError as exc:
         if fn != "nxp_pagerank" or any(v % 3 for v in order):
             raise unit.Refused(f"ZeroDivisionError: {exc}") from exc

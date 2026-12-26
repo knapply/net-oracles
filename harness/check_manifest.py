@@ -444,7 +444,7 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     classifier, shows up here. An entry with `uniqueness: leading_eigen` (runner/leading_eigen.py) reads
     the graph by its fn and is undirected; its list needs an eigensolver and is held to the classifier by
     runner/tests/test_leading_eigen.py. One with `uniqueness: girvan_newman` (runner/equal_divisions.py) keeps
-    its references where several partitions are right, so it has no list, and those
+    its references where several answers are right, so it has no list, and those
     with `eigenvector` or `eigenpairs` (runner/eigen_space.py) and `hits_pair` are held to its definition by runner/tests/test_eigen_space.py."""
     from common import fixture_names, load_fixture
     kind = spec["uniqueness"]
@@ -465,8 +465,11 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     if kind == "hits_pair":
         return [] if params.get("fn") == "nxp_hits" else [f"{p}: uniqueness: hits_pair needs fn nxp_hits"]
     if kind == "girvan_newman":
-        return ([] if params == {"fn": "girvan_newman", "output": "membership"} and spec.get("applies_to") == "undirected"
-                else [f"{p}: uniqueness: girvan_newman needs fn girvan_newman, output membership, on undirected graphs"])
+        known = params in ({"fn": "girvan_newman", "output": "membership"}, {"fn": "girvan_newman"},
+                           {"fn": "girvan_newman_cut", "groups": params.get("groups")})
+        return ([] if known and spec.get("applies_to") == "undirected" else
+                [f"{p}: uniqueness: girvan_newman needs fn girvan_newman (alone or with output membership) or "
+                 "girvan_newman_cut, on undirected graphs"])
     if (params.get("which") not in ("hubs", "authorities") or params.get("loops", "twice") not in
             ("twice", "once", "ignore") or params.get("scale") not in UNIQUENESS_SCALES):
         return [f"{p}: uniqueness: hits needs params which (hubs, authorities), loops and scale "

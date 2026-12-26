@@ -13,28 +13,17 @@ automorphism_orbits	cx_cbc_as_graphtool	3 undirected 0-1:2.945741 modes 010	2 1.
 automorphism_orbits_colored	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
 automorphism_orbits_multi	cx_second_order_as_networkx	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	0 0.0 3.7416573867739413
 average_clustering_onnela	average_clustering_onnela_as_bctpy	4 undirected 0-1:2.0 1-3:0.0 0-3:-2.0 0-3:-2.0 1-2:2.0 0-2:-2.0 2-3:-1.0 0-3:-2.0	0 -0.5361785606383329 -0.8936309343972215	0 -0.5361785606383329 -0.8936309343972215
-avg_nbr_deg_weighted	nx_label_propagation	3 directed 2-0:0.745133	0 nan 0.0	0 nan 0.0
-avg_nbr_deg_weighted_as_networkx	nx_label_propagation	3 directed 2-0:0.745133	1 0.0 1.0	1 0.0 1.0
 betweenness_networkx_weighted	betweenness_weighted_as_bctpy	4 directed 1-0:1.0 2-1:0.0 3-1:3.0 3-2:3.0	1 2.0 1.0	1 2.0 1.0
 canonical_pairs	canonical_pairs_colored	3 undirected 0-1:2.945741 modes 010	1 1.0 0.0	1 1.0 0.0
 clustering_onnela	clustering_onnela_as_bctpy	4 undirected 0-1:2.0 1-3:0.0 0-3:-2.0 0-3:-2.0 1-2:2.0 0-2:-2.0 2-3:-1.0 0-3:-2.0	3 -0.3815714141844439 -1.1447142425533317	3 -0.3815714141844439 -1.1447142425533317
-clustering_onnela	label_prop_semisync	3 undirected 0-1:2.945741 modes 010	2 0.0 1.0	2 0.0 1.0
-clustering_onnela_as_bctpy	label_prop_semisync	3 undirected 0-1:2.945741 modes 010	2 0.0 1.0	2 0.0 1.0
-clustering_onnela_as_networkx	label_prop_semisync	3 undirected 0-1:2.945741 modes 010	2 0.0 1.0	2 0.0 1.0
 color_independent_set	concor	3 undirected 0-1:2.945741 modes 010	2 0.0 3.0	2 0.0 2.0
 color_independent_set	concor_missing	3 undirected 0-1:2.945741 modes 010	2 0.0 2.0	1 1.0 0.0
 color_largest_first	color_saturation_largest_first	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	0 0.0 1.0	0 0.0 1.0
 color_saturation_largest_first	color_saturation_whole_degree	3 directed 0-1 1-2	2 1.0 0.0	2 1.0 0.0
 color_saturation_largest_first	concor	3 directed 2-0:0.745133	1 0.0 3.0	1 0.0 1.0
 color_saturation_largest_first	concor_missing	3 undirected 0-1:2.945741 modes 010	2 0.0 2.0	1 1.0 0.0
-components_strong	nx_louvain_seeded	6 directed 0-1 2-5 3-0 4-0 1-3 0-4 4-3	5 2.0 1.0	5 2.0 1.0
-components_weak	voronoi_membership_all	7 directed 0-2:0.158069 0-3:3.029754 1-3:-0.643184 1-6:-0.616557 2-0:-1.610392 2-1:-0.509047 3-4:-0.62359 3-5:-0.171844 4-0:0.670248 4-2:2.925903 4-3:0.813397 4-5:1.41344 5-6:-1.455009 6-1:-1.818041	1 0.0 1.0	1 0.0 1.0
-conn_attracting	nx_louvain_seeded	6 directed 0-1 2-5 3-0 4-0 1-3 0-4 4-3	2 nan 1.0	2 nan 1.0
-conn_condensation_input	nx_louvain_seeded	6 directed 0-1 2-5 3-0 4-0 1-3 0-4 4-3	2 2.0 1.0	5 2.0 1.0
-conn_condensation_sorted	nx_louvain_seeded	6 directed 0-1 2-5 3-0 4-0 1-3 0-4 4-3	2 2.0 1.0	5 2.0 1.0
 conn_k_edge_components_2	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
 conn_k_edge_components_3	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
-conn_strong_partition	nx_louvain_seeded	6 directed 0-1 2-5 3-0 4-0 1-3 0-4 4-3	5 2.0 1.0	5 2.0 1.0
 css_consensus_central	css_consensus_romney_batchelder	3 directed 2-0:0.745133	5 0.0 1.0	5 0.0 1.0
 cx_reaching_local_weighted	regular_equivalence_weighted	3 directed 2-0:0.745133	2 0.5 2.0	1 0.0 1.0
 ergm_terms_change_sums_bipartite	ergm_terms_change_sums_bipartite_as_ergm	3 undirected 0-1:2.945741 modes 010	length 116 117	length 116 117
@@ -43,22 +32,16 @@ ergm_terms_stats_directed	ergm_terms_stats_directed_as_ergm	3 directed 2-0:0.745
 factions_errors_k2	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 1.0 0.745133	0 1.0 0.745133
 factions_errors_k3	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 1.0 0.745133	0 1.0 0.745133
 fast_greedy	louvain_modularity	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.26 0.3	0 0.26 0.3
-fast_greedy_membership	nx_label_propagation	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	1 1.0 0.0
 fast_greedy_weighted	optimal_modularity_weighted	6 undirected 2-1:0.435319 3-1:0.261396 4-2:4.184049 0-5:1.024419 5-1:2.865033 5-5:4.914346 4-1:4.461115 3-2:2.719824 0-4:0.084217 0-4:2.405704 0-2:2.486602 5-4:0.498668 5-2:0.363852	0 0.21899551535298914 0.22440399641324757	0 0.21899551535298914 0.22440399641324757
 gb_broadcast_time	pl_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
 gb_broadcast_time	st_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
 gb_edge_disjoint	gb_edge_disjoint_as_networkx	4 undirected 0-2:1.0 3-0:5.0 3-0:3.0 0-1:3.0	0 2.0 1.0	0 2.0 1.0
 gb_k_edge_subgraphs	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
 ged	ged_node_labels	3 undirected 0-1:2.945741 modes 010	0 2.0 3.0	0 2.0 3.0
-girvan_newman_membership	nx_label_propagation	7 undirected 5-2:0.5 3-6:0.5 4-6:1.5 6-5:2.5 3-1:2.5 1-2:0.5 4-1:1.5 3-2:1.5 4-3:0.5 2-5:0.5	5 2.0 1.0	5 2.0 1.0
 group_closeness_weighted	louvain_modularity_resolution	3 undirected 2-1:1.0 1-0:6.0	0 0.15384615384615385 0.5	0 0.15384615384615385 0.5
 gt_is_clique_even	gt_is_clique_even_mutual	3 directed 2-0:0.745133	0 1.0 0.0	0 1.0 0.0
 gt_tsp_christofides_tour	pl_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
 gt_tsp_christofides_tour	st_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
-label_prop_semisync	nx_label_propagation	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	1 1.0 0.0
-label_prop_semisync	nx_louvain_seeded	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	1 1.0 0.0
-leading_eigen_membership	nx_label_propagation	3 undirected 0-1:2.945741 modes 010	2 0.0 1.0	2 0.0 1.0
-leading_eigen_membership	nx_louvain_seeded	3 undirected 0-1:2.945741 modes 010	2 0.0 1.0	2 0.0 1.0
 leiden_cpm	leiden_cpm_quality	8 undirected 5-1:4.0 5-3:6.0 3-2:2.0 5-4:6.0 2-0:2.0 5-6:2.0 5-7:9.0	0 0.6142857142857143 0.5992857142857142	0 0.6142857142857143 0.5992857142857142
 leiden_modularity	leiden_quality	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.3 0.26	0 0.3 0.26
 leiden_modularity	louvain_modularity	7 undirected 6-3:1.0 0-3:7.0 5-3:5.0 5-6:2.0 2-3:8.0 2-5:3.0 4-3:6.0 4-0:6.0 1-6:2.0 1-4:2.0	0 0.155 0.125	0 0.155 0.125
@@ -71,32 +54,9 @@ louvain_modularity	louvain_quality	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 
 louvain_modularity	optimal_modularity	7 undirected 6-3:1.0 0-3:7.0 5-3:5.0 5-6:2.0 2-3:8.0 2-5:3.0 4-3:6.0 4-0:6.0 1-6:2.0 1-4:2.0	0 0.125 0.155	0 0.125 0.155
 louvain_modularity	spinglass_quality	8 undirected 0-1 0-5 1-2 1-3 3-4 4-7 5-6 6-2 2-7	0 0.19135802469135801 0.2222222222222222	0 0.19135802469135801 0.2222222222222222
 louvain_quality_weighted	optimal_modularity_weighted	3 undirected 2-0:1.0 0-1:-1.0	0 0.0 nan	0 0.0 nan
-nx_edge_betweenness_partition	nx_label_propagation	3 directed 2-0:0.745133	2 2.0 0.0	2 2.0 0.0
-nx_edge_betweenness_partition	nx_louvain_seeded	3 undirected 0-1:2.945741 modes 010	1 1.0 0.0	1 1.0 0.0
 nx_edge_betweenness_partition	voronoi_membership	3 undirected 0-2 1-2 1-0	2 2.0 0.0	2 2.0 0.0
-nx_edge_current_flow_partition	nx_label_propagation	3 directed 2-0:0.745133	2 2.0 0.0	2 2.0 0.0
-nx_edge_current_flow_partition	nx_louvain_seeded	3 undirected 0-1:2.945741 modes 010	1 1.0 0.0	1 1.0 0.0
 nx_edge_current_flow_partition	voronoi_membership	3 undirected 0-2 1-2 1-0	2 2.0 0.0	2 2.0 0.0
 nx_eppstein	regular_equivalence_seed	3 undirected 0-1:2.945741 modes 010	length 8 3	length 2 3
-nx_greedy_modularity	nx_label_propagation	5 undirected 0-1:1.0 1-3:3.0 4-4:-1.0 3-4:3.0 2-3:-2.0 1-2:3.0 1-4:3.0 2-4:2.0 4-4:-2.0	2 1.0 0.0	2 1.0 0.0
-nx_greedy_modularity	nx_louvain_seeded	6 directed 0-1 2-1 1-2 3-2 5-4	2 1.0 0.0	2 1.0 0.0
-nx_greedy_modularity	voronoi_membership_all	6 directed 0-1 0-2 0-3 1-3 2-0 2-1 3-1 3-2 4-2 4-5 5-2 5-4	3 0.0 3.0	3 0.0 3.0
-nx_greedy_modularity_res	nx_label_propagation	7 directed 0-1 0-2 0-3 0-4 1-0 1-3 1-4 1-6 2-0 2-1 2-3 2-4 2-6 3-0 3-1 3-4 4-0 4-1 4-2 4-3 5-6 6-5	5 1.0 0.0	5 1.0 0.0
-nx_greedy_modularity_res	nx_louvain_seeded	10 directed 0-1 1-2 2-0 3-4 4-5 5-3 2-3 3-2 6-7 6-8 6-9 7-8 7-9 8-9 7-6 8-6 9-6 8-7 9-7 9-8 2-0 1-2 1-2 4-5	3 1.0 0.0	3 1.0 0.0
-nx_greedy_modularity_res	voronoi_membership_all	7 directed 0-2:0.158069 0-3:3.029754 1-3:-0.643184 1-6:-0.616557 2-0:-1.610392 2-1:-0.509047 3-4:-0.62359 3-5:-0.171844 4-0:0.670248 4-2:2.925903 4-3:0.813397 4-5:1.41344 5-6:-1.455009 6-1:-1.818041	1 0.0 1.0	1 0.0 1.0
-nx_label_propagation	nx_naive_greedy_exact	4 directed 1-0:1.0 2-1:0.0 3-1:3.0 3-2:3.0	2 0.0 1.0	2 0.0 1.0
-nx_label_propagation	reach_weighted_strength	3 directed 2-0:0.745133	1 1.0 0.0	1 1.0 0.0
-nx_label_propagation	voronoi_all_radius1	7 directed 2-5:2.5 2-4:0.5 0-0:2.5 3-5:1.5 3-6:2.5 6-2:0.5 5-2:2.5 6-3:2.5 2-6:2.5 0-0:0.5 4-1:1.5 5-4:0.5 4-5:1.5 6-4:0.5 3-2:0.5 1-1:2.5 1-1:2.5	2 1.0 2.0	2 1.0 2.0
-nx_label_propagation	voronoi_membership	3 undirected 0-0 0-2 0-1 1-2 2-2	2 0.0 2.0	2 0.0 2.0
-nx_label_propagation	voronoi_membership_all	8 directed 0-2 0-6 1-4 1-6 2-4 2-5 3-0 3-2 3-7 4-0 4-3 4-6 5-1 5-2 5-3 5-4 6-1 7-1 7-2 7-4 7-5	7 0.0 4.0	7 0.0 4.0
-nx_label_propagation	voronoi_radius1	4 directed 0-3 1-3 2-0 2-1 3-1 3-2	1 0.0 1.0	1 0.0 1.0
-nx_label_propagation	walktrap_membership	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 0.0 1.0	1 0.0 1.0
-nx_louvain_seeded	nx_naive_greedy_exact	6 directed 0-1 2-1 1-2 3-2 5-4	2 0.0 1.0	2 0.0 1.0
-nx_louvain_seeded	voronoi_all_radius1	8 directed 4-2:7.0 2-0:4.0 0-3:8.0 6-1:3.0 1-7:8.0 7-5:7.0	2 0.0 2.0	2 0.0 2.0
-nx_louvain_seeded	voronoi_membership	3 undirected 0-0 0-2 0-1 1-2 2-2	2 0.0 2.0	2 0.0 2.0
-nx_louvain_seeded	voronoi_membership_all	10 directed 0-1 1-2 2-0 3-4 4-5 5-3 2-3 3-2 6-7 6-8 6-9 7-8 7-9 8-9 7-6 8-6 9-6 8-7 9-7 9-8 2-0 1-2 1-2 4-5	3 0.0 1.0	3 0.0 1.0
-nx_louvain_seeded	walktrap_membership	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 0.0 1.0	1 0.0 1.0
-nx_naive_greedy_exact	voronoi_membership_all	6 directed 0-1 0-2 0-3 1-3 2-0 2-1 3-1 3-2 4-2 4-5 5-2 5-4	3 0.0 3.0	3 0.0 3.0
 nxp_hits	nxp_hits_as_networkx	8 undirected 0-1 0-5 1-2 1-3 3-4 4-7 5-6 6-2 2-7	13 0.0982787968721308 0.09827879731385579	13 0.0982787968721308 0.09827879731385579
 nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_none	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
 nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_original	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
@@ -113,4 +73,3 @@ small_world_omega	twomode_density	5 undirected 4-2:2.0 3-0:1.0 3-1:2.0 3-2:1.0 4
 swap_double	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0
 tree_min_arborescence	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 nan 0.745133	0 nan 0.745133
 tree_minimal_branching	tree_minimal_branching_as_networkx	4 directed 3-3:2.12875e-05 2-1:1.08489 2-3:0.0178173 0-2:0.00125884 2-3:0.389484 1-1:1.48336e-06 2-1:397087.0	0 1.1039661399999998 1.1039661400718614	0 1.1039661399999998 1.1039661400718614
-voronoi_all_radius1	voronoi_membership_all	7 directed 0-2:0.158069 0-3:3.029754 1-3:-0.643184 1-6:-0.616557 2-0:-1.610392 2-1:-0.509047 3-4:-0.62359 3-5:-0.171844 4-0:0.670248 4-2:2.925903 4-3:0.813397 4-5:1.41344 5-6:-1.455009 6-1:-1.818041	5 4.0 0.0	5 4.0 0.0

@@ -9,7 +9,7 @@
   vector of its space with the entry's scale is an answer.
 - eigenpairs (runner/eigen_space.py): the references write NA for the vector of a repeated eigenvalue,
   and every vector of its space, in the place of the NA, is an answer (BESIDE, `written`).
-- girvan_newman (runner/equal_divisions.py): several partitions of the run have exactly the highest
+- girvan_newman (runner/equal_divisions.py): edges tie, or partitions of the run have exactly the highest
   modularity, and each is an answer. The references state one, the first, so this kind is asked for only
   where a value differs from its reference (BESIDE).
 
@@ -28,7 +28,7 @@ PASSED = {"hits": "in the leading singular subspace",
           eigen_space.PAIRS: "a vector of the space of the repeated eigenvalue",
           eigen_space.KIND: "in the eigenspace of the leading eigenvalue",
           leading_eigen.KIND: "a division the nodes of zero component allow",
-          equal_divisions.KIND: "a partition of the run with exactly the highest modularity"}
+          equal_divisions.KIND: "the answer of a run of the division, whichever of the tied edges goes first"}
 
 
 def _kind(spec: dict) -> str | None:

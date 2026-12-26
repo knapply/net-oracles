@@ -67,4 +67,6 @@
 # 96 to 93 (fuzz-areas): the change sums of ergm's directed terms are held to a reading, and two lines were left over whose
 # sides declare no difference any more (flow_betweenness_capacity of sna, leiden_quality of NetworkX).
 # 93 to 92: the prominent group of NetworkX is held to what every right answer has.
-unchecked = 92
+# 92 to 90: igraph's order of tied edges in Girvan and Newman's division is judged as a run of the division
+# (uniqueness: girvan_newman), no longer declared.
+unchecked = 90
