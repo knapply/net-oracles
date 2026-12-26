@@ -748,6 +748,38 @@ class NamedWithinRounding(unittest.TestCase):
         self.assertGreater(max(abs(x - y) / y for x, y in zip(tool, walk)), 2e-11)
 
 
+    def test_the_stopping_rule_beside_the_walk_with_a_loop_once(self):
+        """m013_messy of seed 20261225000: NetworkX counts a loop once and stops at a step of n tol, 2.5e-12 from its own
+        reading, over the reading's flat tolerance."""
+        import networkx as nx
+        sys.path[:0] = [str(ROOT / d) for d in ("fuzz", "harness", "harness/oracles")]
+        import common
+        import generators
+        import readings_definition_oracle as readings
+        drawn = generators.draw(20261225013, "medium", "messy")
+        n, edges = drawn.n, [(a, b, w) for (a, b), w in zip(drawn.edges, drawn.weights)]
+        self.assertEqual((n, len(edges)), (195, 349))
+        fx = common.Fixture("messy", n, False, True, [], *([e[k] for e in edges] for k in range(3)))
+        reading = readings.networkx_ppr(fx, {"of": "walks_ppr_push"})
+        g = nx.MultiGraph()
+        g.add_nodes_from(range(n))
+        g.add_edges_from(e[:2] for e in edges)
+        rank = nx.pagerank(g, alpha=0.85, personalization={0: 2, n - 1: 1}, tol=1e-14, max_iter=100000, weight=None)
+        tool, a = [rank[v] for v in range(n)], np.zeros((n, n))
+        for u, v, _w in edges:                                    # graph-tool: a loop twice in the degree
+            a[u, v] += 1
+            a[v, u] += 1
+        y = np.zeros(n)
+        y[0], y[n - 1] = 2 / 3, 1 / 3
+        out = a.sum(axis=1)
+        walk = np.where(out[:, None] > 0, a / np.maximum(out, 1)[:, None], y)
+        twice = [float(x) for x in np.linalg.solve(np.eye(n) - 0.85 * walk.T, 0.15 * y)]
+        named = {"walks_ppr_push_as_networkx": {"definition": reading}}
+        for off, status in ((0.0, None), (1e-9, "unknown")):
+            got = committed("walks_ppr_push", {"graphtool": twice, "networkx": [tool[0] + off, *tool[1:]]}, edges, n, named,
+                            tags=("undirected", "loops", "weighted"))
+            self.assertEqual(got.get(("graphtool", "networkx")), status, off)
+
     def test_a_reading_is_bounded_on_its_own_graph(self):
         """graphblas-algorithms' HITS keeps one of two parallel edges and stops at a step of n tol: its value is the entry's on that
         graph within what the rule leaves there (a gap of 1e-3 between the singular values), far above the flat tolerance."""

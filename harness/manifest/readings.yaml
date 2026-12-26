@@ -1359,6 +1359,7 @@ diameter_weighted_as_networkit:
 
 walks_ppr_push_as_networkx:
   params: {fn: reading, of: walks_ppr_push, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 5.0e-10, abs: 5.0e-13}
   oracles:
@@ -1369,6 +1370,7 @@ walks_ppr_push_as_networkx:
 
 walks_ppr_push_weighted_as_networkx:
   params: {fn: reading, of: walks_ppr_push_weighted, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   requires_weights: true
   tolerance: {rel: 2.0e-9, abs: 5.0e-12}
@@ -1382,6 +1384,7 @@ walks_ppr_push_weighted_as_networkx:
 
 walks_ppr_exact_as_networkx:
   params: {fn: reading, of: walks_ppr_exact, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 2.0e-12}
   oracles:
