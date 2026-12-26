@@ -423,3 +423,10 @@ kind = "in_house"
 reason = """On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes
 the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here.
 The other exact fits, where ergm converges, are checked against ergm's estimate."""
+
+[[entry]]
+entry = "st_tsp"
+kind = "one_of_many"
+reason = """The walks that meet every node, by Christofides' method and by the nearest neighbour, with and without the
+way back. Where one starts and which way round it goes is open, and only NetworkX returns such walks over the edges of a
+network; st_tsp_valid checks what every right answer has: each step an edge, every node met, the stated length."""

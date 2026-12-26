@@ -89,10 +89,13 @@
 # graph-tool's values with NA for the parent of the source, panther for NetworkX's larger sample). Out:
 # classical_mds_stress has a second source, and nxo_harmonic_function_30_steps and nxo_local_global_weighted_12_steps
 # are counted as readings.
-uncorroborated_entries = 194
+# 194 to 180 (the update of 25 December 2026): the values it brought.
+uncorroborated_entries = 180
 # 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
-no_reference_entries = 42
+# 42 to 41 (the same): the two generators and the two frequencies of node pairs have values; ap_nx_anneal, ap_nx_random,
+# nxo_prominent_group and st_tsp are held to a property of the answer and have no reference value any more.
+no_reference_entries = 41
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -423,11 +426,16 @@ no_reference_entries = 42
 # nxs_from_prufer; the others are krackhardt_dimensions 36, color_largest_first_successors 16, 39 of the centre, the
 # periphery and the barycentre of a disconnected network, where a tool's error is no longer an answer, and
 # mixing_expansion_weighted 10.
-uncorroborated_rows = 7505
+# 7505 to 8010 (the update of 25 December 2026), the one raise for the four new networks, audited row by row in
+# corroboration_raise.tsv: 842 rows on cut_node_multi, repeated_arc_dir, two_cliques and twomode_split. The 37 older
+# networks fell from 7505 to 7168: 660 rows left and 323 came, each with its declared reason
+# (0/0 against a tool's number, a tool's own scaling, a value finished by the script, rows not value-checked before).
+uncorroborated_rows = 8010
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.
-unexplained_entries = 5
+# 5 to 0: the five have their values, and st_tsp has its reason.
+unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
@@ -445,4 +453,7 @@ unexplained_entries = 5
 # on every graph (harness/constant_references.tsv outcome b).
 # 72 to 74 (single-fix with batch-5): the same two. 37 of the 74 are a real check, up from 25: twelve entries that compared
 # a 1 with a 1 are now answered with the object, and the runner tests it.
-constant_entries = 74
+# 74 to 76 (the same), a rise by new object checks, not by a value that lost its source: st_hampath_valid,
+# st_kfactor_edges_valid and st_mwm_pairs_valid came, and rws_nodes_weighted left with values that differ. 48 of the 76 are
+# a real check, up from 37.
+constant_entries = 76
