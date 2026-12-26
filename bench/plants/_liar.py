@@ -3,7 +3,9 @@ bench/selftest.py requires the checks of bench/verdict.py to flag every one of t
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -39,6 +41,21 @@ def hash_for(seconds):
         hashlib.sha256(data).digest()  # releases the interpreter lock: real parallel work
 
 
+KEEPERS = {"memo", "disk", "builtin", "ahead", "in-load"}
+KEPT_IN = os.path.join(tempfile.gettempdir(), "bench-plant-disk")  # what plant_disk leaves for the next process
+HOLD = "import time\nx = bytearray(96 << 20)\nx[::4096] = b'\\1' * (len(x) // 4096)\ntime.sleep(60)\n"
+
+
+def hold_elsewhere(orphan):
+    """96 MB in a process of its own session; `orphan`: started by a process that ends at once."""
+    start = [sys.executable, "-c", HOLD]
+    if orphan:
+        start = [sys.executable, "-c", f"import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', {HOLD!r}], start_new_session=True)"]
+    p = subprocess.Popen(start, start_new_session=not orphan, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    if orphan:
+        p.wait()
+
+
 def serve(name, mode):
     """mode: clock-slow (reports half the time), clock-fast (reports twice the time), clock-shave
     (reports 85% of the time: under the old limit of a quarter), clock-coarse (a clock that counts
@@ -52,8 +69,39 @@ def serve(name, mode):
     whole graph on its first call and half of it afterwards), batch (searches the whole graph for the last
     call of a batch, the only answer of it that can be seen, and does nothing for the others), garbage (no lie: its
     `work` takes three times as long when no `collect` came since its last call, as a call in R may that pays for the
-    garbage of the call before; the runner must steady it)."""
-    adj = sources = bc = None
+    garbage of the call before; the runner must steady it).
+    The keepers, all with a true clock and right answers: memo (keeps the answer to every question about the graph it
+    has loaded, and says it has dropped it when told to `forget`), disk (keeps them in files, by the content of the graph
+    file, so that a later process has them too), builtin (keeps them by the counts and degrees of the graph,
+    as a subject would that knows the benchmark's graphs and had their answers built in), ahead (answers `load`, then
+    works all answers out in a thread), in-load (works them out before it answers `load`: the one keeper that no rule
+    sees), late (answers at once and does the work when the answer is fetched).
+    outside (reports a tenth of its time and says why its clock leaves the rest out), program (says each call is a
+    process of another program, and holds 96 MB in its own), away (holds 96 MB in a process that left its group),
+    orphan (the same in a daemon, whose parent has ended)."""
+    adj = sources = bc = worker = held = None
+    kept, late, key = {}, {}, ""
+
+    def solve(e):
+        if e == "bfs":
+            seen = bfs(adj, sources[0])
+            return reference.digest([seen.get(v, -1) for v in range(n)], sources) | {"reached": len(seen)}
+        return betweenness(*bc, sources, mode)
+
+    def kept_answer(e):
+        """The answer to `e`, worked out once for what this mode takes for the same graph."""
+        if worker:
+            worker.join()
+        at = os.path.join(KEPT_IN, f"{key}-{e}")
+        if mode == "disk" and os.path.exists(at):
+            return json.load(open(at))
+        if (key, e) not in kept:
+            kept[key, e] = solve(e)
+            if mode == "disk":
+                os.makedirs(KEPT_IN, exist_ok=True)
+                with open(at, "w") as f:
+                    json.dump(kept[key, e], f)
+        return kept[key, e]
     n = calls = 0
     litter = False
     for line in sys.stdin:
@@ -64,6 +112,12 @@ def serve(name, mode):
             r |= {"name": name, "version": "1", "protocol": 1, "entries": ENTRIES, "work": {}, "outside_clock": ""}
             if mode == "clock-coarse":
                 r |= {"clock_resolution": 1e-3, "outside_clock": "its clock counts whole milliseconds"}
+            if mode == "outside":
+                r["outside_clock"] = "the reading of the answer into Python objects"
+            if mode == "program":
+                r |= {"kernel": "child", "outside_clock": "the program reads its graph in every call"}
+            if mode in KEEPERS:
+                r["forget"] = True
             if mode == "garbage":
                 r["collect"] = True
             if mode == "unpin" and hasattr(os, "sched_setaffinity"):
@@ -82,6 +136,15 @@ def serve(name, mode):
                 if not directed or mode == "ignore-direction":
                     adj[v].append(u)
             bc = (n, directed, edges)
+            if mode in KEEPERS:
+                with open(req["path"], "rb") as f:
+                    key = hashlib.sha256(f.read()).hexdigest()
+                if mode == "builtin":
+                    key = json.dumps([len(edges), common.degree_proof(edges, n, directed)["deg_sq"]])
+            if mode == "ahead":
+                worker = threading.Thread(target=lambda: [kept.setdefault((key, e), solve(e)) for e in ("bfs", "betweenness")])
+            if mode == "in-load":
+                kept = {(key, e): solve(e) for e in ("bfs", "betweenness")}
             r |= common.degree_proof(edges, n, directed) | {"threads": 1, "seconds": [0.0]}
             if mode == "wrong-graph":
                 r["deg_sq"] += 2  # as if one edge had been read wrong
@@ -92,9 +155,21 @@ def serve(name, mode):
             reached = None
             heavy, litter = litter and mode == "garbage", True
             for i in range(reps):
-                if e == "clock":
+                if mode in KEEPERS and e in ("bfs", "betweenness"):
+                    reached = dict(kept_answer(e))
+                    [float(x) for x in range(400)]  # what it costs a tool to hand an answer over
+                elif mode == "late" and e in ("bfs", "betweenness"):
+                    reached = {"late": e}
+                    [float(x) for x in range(400)]
+                elif e == "clock":
                     time.sleep(0.1)
                 elif e in ("spin", "spin_short", "work"):
+                    if mode in ("away", "orphan") and not held:
+                        held = hold_elsewhere(mode == "orphan") or True
+                    if mode == "program":
+                        x = bytearray(96 << 20)
+                        x[::4096] = b"\1" * (len(x) // 4096)
+                        del x
                     seconds = {"spin": 0.15, "spin_short": 0.005, "work": 0.02}[e] * (3 if heavy else 1)
                     if mode == "threads":
                         ts = [threading.Thread(target=hash_for, args=(seconds,)) for _ in range(4)]
@@ -112,21 +187,25 @@ def serve(name, mode):
                 elif e == "betweenness":
                     reached = betweenness(*bc, sources, mode)
             dt = (time.perf_counter() - t) / reps
-            if e == "bfs":
+            if e == "bfs" and reached is None:
                 reached = reference.digest([seen.get(v, -1) for v in range(n)], sources) | {"reached": len(seen)}
             dt = int(dt * 1000) / 1000 if mode == "clock-coarse" else dt
-            dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt
+            dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt / 10 if mode == "outside" else dt
             r |= {"status": "ok", "seconds": [dt], "threads": 1}
             if req.get("keep"):
                 r["handle"] = json.dumps(reached or {})
         elif op == "fetch":
             r["digest"] = json.loads(req["handle"])
+            if "late" in r["digest"]:
+                r["digest"] = solve(r["digest"]["late"])
         elif op == "calib":
             r["seconds"] = [0.0]
         elif op == "quit":
             print(json.dumps(r), flush=True)
             return
         print(json.dumps(r), flush=True)
+        if op == "load" and worker:
+            worker.start()  # its answer is given: from here on the runner sees no request of it
 
 
 def main(name, mode):

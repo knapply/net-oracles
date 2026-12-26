@@ -29,6 +29,11 @@ timing_exclude: [network, ergm, latentnet, tergm, rsiena]
 # their times hold a conversion in every call, which no other tool's do (flag `conversion-in-call`).
 # nx-parallel's conversion is a wrapper around the same graph and takes no time either way.
 conversion: [graphblas]
+# Adapters whose every request starts a program that is not theirs, and why its own clock is taken. Only these may leave
+# more than a few ms out of their time, or have the memory of a process of their own counted apart (bench/PROTOCOL.md): the
+# word of any other subject for it changes nothing. The runner checks that clock with its own (`marginal`).
+kernel_programs:
+  gapbs: "the suite's binary reads its serialized graph in every request, before the clock it prints starts; every other tool keeps its graph in memory"
 measures:
   load:
     label: "load (build the graph from arrays in memory; memory = resident graph)"

@@ -29,6 +29,11 @@ so that zeroing, scaling, exchanging or replacing the values is seen, not only a
   u + v and of u * v.
 - triad_census: the 16 counts, from the listed triangles, the arcs at each node and the number of nodes.
 
+The names of the nodes. bench/rounds.py also asks every subject for the answer on the same graph under other names
+(`rename`), which it cannot have ready. `renamed` gives the reference there without computing the measure again:
+the sum weighted by node id is another, and `id_bits` holds what it takes to know it (`sum` and the values at the
+sources stay; of the components, whose values are ids, all three are worked out from the parts).
+
 Rounding. Whole numbers are compared exactly. The others are sums of products and quotients of numbers that
 are never negative, so nothing cancels, each rounding adds at most 2^-53 of relative error, and `rtol` is a
 bound on their number, for both sides together:
@@ -74,6 +79,52 @@ def digest(values, sources):
     x = x.astype(np.int64 if x.dtype.kind in "iub" else np.float64)
     ids = np.arange(len(x), dtype=x.dtype)
     return {"sum": x.sum().item(), "id_sum": (x * ids).sum().item(), "at_sources": [x[s].item() for s in sources]}
+
+
+def id_width(n):
+    """The largest k with 2^k <= n: renaming (`rename`) moves the nodes below 2^k and leaves the others."""
+    return max(int(n).bit_length() - 1, 0)
+
+
+def rename(nodes, mask, n):
+    """The other names of `nodes` in a renamed graph: v becomes v xor mask, for v below 2^k (id_width), mask below it too.
+    A block of 2^j neighbouring ids stays one, so the layout of the graph in memory, and with it the time of a
+    search, stays what it was, while every answer that holds a node's id is another."""
+    v = np.asarray(nodes)
+    return np.where(v < (1 << id_width(n)), v ^ v.dtype.type(mask), v)
+
+
+def held(values, sources):
+    """`digest`, and with it what gives the id_sum under any other names (`renamed_id_sum`): `id_bits`, the sum of the
+    values of the nodes below 2^k, then for every bit of an id the sum over those that have it."""
+    x, k = np.asarray(values), id_width(len(values))
+    x = x.astype(np.int64 if x.dtype.kind in "iub" else np.float64)[:1 << k]
+    ids = np.arange(len(x))
+    return digest(values, sources) | {"id_bits": [x.sum().item()] + [x[(ids >> b) & 1 == 1].sum().item() for b in range(k)]}
+
+
+def renamed_id_sum(d, mask):
+    """The id_sum of the renamed graph: a node without bit b of the mask gains 2^b, one with it loses as much."""
+    low, bits = d["id_bits"][0], d["id_bits"][1:]
+    return d["id_sum"] + sum((low - 2 * x) * (1 << b) for b, x in enumerate(bits) if mask >> b & 1)
+
+
+def renamed(references, mask, labels=None, sources=()):
+    """{measure: {form: what is another number on the renamed graph}}: `sum`, the values at the (renamed) sources, counts
+    and a census stay. `labels`: component_labels of the graph with these `sources`; the smallest id of a part is another
+    node's now, so all three numbers are."""
+    out = {}
+    for m, forms in references.items():
+        for f, d in (forms or {}).items():
+            if m == "components" and "id_sum" in d:
+                new = rename(np.arange(len(labels)), mask, len(labels))
+                least = np.full(len(labels), len(labels), dtype=np.int64)
+                np.minimum.at(least, labels, new)
+                x = least[labels]
+                out.setdefault(m, {})[f] = {"sum": x.sum().item(), "id_sum": (x * new).sum().item(), "at_sources": [x[s].item() for s in sources]}
+            elif "id_bits" in d:
+                out.setdefault(m, {})[f] = {"id_sum": renamed_id_sum(d, mask)}
+    return out
 
 
 class Graph:
@@ -123,7 +174,7 @@ def depths(first, head, s):
 
 def bfs(g):
     d = depths(g.first, g.head, g.sources[0])
-    return {"depths": {"rtol": 0, "reached": int((d >= 0).sum())} | digest(d, g.sources)}
+    return {"depths": {"rtol": 0, "reached": int((d >= 0).sum())} | held(d, g.sources)}
 
 
 def component_labels(g):
@@ -180,7 +231,7 @@ def triangles(g):
             t += np.bincount(x, minlength=g.n)
     d = np.diff(g.skeleton[0])
     c = np.where(d > 1, 2 * t / np.maximum(d * (d - 1), 1), 0.0)
-    return {"counts": {"rtol": 0} | digest(t, g.sources), "clustering": {"rtol": rounding(g.n, 0)} | digest(c, g.sources),
+    return {"counts": {"rtol": 0} | held(t, g.sources), "clustering": {"rtol": rounding(g.n, 0)} | held(c, g.sources),
             "total": {"rtol": 0, "triangles": int(t.sum()) // 3}}
 
 
@@ -247,7 +298,7 @@ def closeness(g):
     reach = r / some
     forms = {"reachable": reach, "wasserman-faust": r / max(g.n - 1, 1) * reach,
              "freeman": np.where(r == g.n - 1, (g.n - 1) / some, 0.0)}
-    return {k: {"rtol": rounding(g.n, 0)} | digest(x, g.sources) for k, x in forms.items()}
+    return {k: {"rtol": rounding(g.n, 0)} | held(x, g.sources) for k, x in forms.items()}
 
 
 def pagerank(g):
@@ -263,12 +314,12 @@ def pagerank(g):
         y = step(x)
         change, x = np.abs(y - x).sum(), y
         if found is None and change < n * TOL:
-            found = {"rtol": steps * rounding(n, len(g.head)), "steps": steps} | digest(x, g.sources)
+            found = {"rtol": steps * rounding(n, len(g.head)), "steps": steps} | held(x, g.sources)
         if steps == STEPS and found is None:
             found = {}  # the iteration does not converge in the steps allowed: no answer to hold it to
         if change < 1e-15 and found is not None:
             break
-    solved = {"rtol": 0, "atol": {"sum": SOLVED, "id_sum": n * SOLVED, "at_sources": SOLVED}} | digest(x, g.sources)
+    solved = {"rtol": 0, "atol": {"sum": SOLVED, "id_sum": n * SOLVED, "at_sources": SOLVED}} | held(x, g.sources)
     return {"solved": solved} | ({"iterated": found} if found else {})
 
 
@@ -304,7 +355,7 @@ def betweenness(g):
     with np.errstate(all="ignore"):
         values, pairs = accumulate(g)
     rtol = rounding(g.n, len(g.head))
-    got = digest(values, g.sources)
+    got = held(values, g.sources)
     if not abs(got["sum"] - pairs) <= rtol * pairs:  # also when not a number
         return None
     return {"pairs": got | {"sum": pairs, "rtol": rtol}}

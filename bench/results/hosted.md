@@ -62,6 +62,8 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 
 **The first call is not in these records** in a form that can be shown: what an earlier measure had kept was not dropped before it.
 
+**These records do not show that every timed answer was worked out**: they were made before the runner asked each tool for a first call on a graph it had not seen (`bench/PROTOCOL.md`, *An answer has to be worked out*).
+
 The commit of the adapters and the runner that made the records: not in them (run 51388136035 was made at `ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d`, says the workflow).
 
 Some timed cells keep their times and get no ratio (`work-unproven`): nothing in their records proves that the tool did the same work as the others. Every value a tool returns is held to what the graph itself says (`bench/reference.py`); records made before that hold less, a count or a sum rounded to six digits. What each is missing (`digest`: the numbers computed from the result):

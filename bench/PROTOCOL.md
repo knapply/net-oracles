@@ -38,7 +38,7 @@ The memory before the graph is read after the subject was primed: it loads a gra
 the real one is) and makes each of its calls three times, then drops the graph's
 leftovers (`forget`). What a subject imports, compiles or starts on first use is thus in no memory figure, for
 every subject alike (`primed`). A subject whose kernel is a process of its own (`kernel: child` in its
-`hello`) is sampled every 2 ms, over a request of a whole batch where a call is short (a sample taken while the process starts is not its peak), and
+`hello`, and named under `kernel_programs` in `measures.yaml`) is sampled every 2 ms, over a request of a whole batch where a call is short (a sample taken while the process starts is not its peak), and
 its record says whether a sample saw such a process (`kernel_seen`); without one there is no figure. That process
 reads the graph itself, so both of its figures are the peak above the memory before the call, less what
 the same program holds on the 40-node graph (`image_mb`); the wrapper's memory is not the tool's.
@@ -63,7 +63,7 @@ the next subject's time.
 
 | Request | Fields | Answer |
 |---|---|---|
-| `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything), `clock_resolution` (optional: the step of the subject's clock in seconds when it is coarse; a call shorter than 20 steps is flagged, not compared), `conversion` (optional: `cached` when the graph is converted for the engine on the first call and kept), `keeps` (optional: what calls keep beyond the converted graph and use again, in words), `forget` (optional: true when the subject answers `forget`), `collect` (optional: true when the subject answers `collect`), `kernel` (optional: `child` when each call runs in a process of another program) |
+| `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything; a note for the reader that lifts no check), `clock_resolution` (optional: the step of the subject's clock in seconds when it is coarse; a call shorter than 20 steps is flagged, not compared), `conversion` (optional: `cached` when the graph is converted for the engine on the first call and kept), `keeps` (optional: what calls keep beyond the converted graph and use again, in words; never an answer), `forget` (optional: true when the subject answers `forget`), `collect` (optional: true when the subject answers `collect`), `kernel` (optional: `child` when each call runs in a process of another program; believed only of the adapters under `kernel_programs` in `measures.yaml`) |
 | `forget` | `only` (optional: `derived`, sent only to subjects that name something in `keeps`: drop that and nothing else) | `ok`: the subject has dropped what earlier calls kept with the graph and freed their memory; the next call is a first call on this graph. Asked only of subjects that say `forget`; the first call of the others is not published |
 | `collect` | none | `ok`: the runtime has collected its garbage. Sent before every timed request, outside the clock, to subjects that say `collect`: a runtime that collects when its heap is full (R) otherwise makes some calls pay for the garbage of earlier ones. What a call collects while it runs stays in its time. The record holds how long it took (`collect`), and the page says so |
 | `load` (may come again with another graph: the first is dropped) | `path`, `format` (`netedge1`), `n`, `m`, `directed` (the edge file's own flag), `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `directed` (optional), on a directed graph `out_sq` (sum over nodes of the squared out-degree), `threads` used, `seconds` (build time) |
@@ -108,6 +108,60 @@ the measure's work class says otherwise; measures with `applies_to: directed` in
 (the triad census) are asked on directed graphs only. Edge files are `NETEDGE1` (see `bench/README.md`) with
 `PATH.sources`, the 16 seeded search sources every subject uses.
 
+## An answer has to be worked out
+
+A timed call repeats a call the subject has already answered. The digest shows that the answer is right, not that it was worked out again,
+and a subject that hands out its first answer got a ratio of 1/75 and no flag under the rules before 26 December 2026. So after the rounds of a
+cell the runner has each subject, in the same session, load the same graph under other node names (node v becomes v xor a random mask, below the largest power of two that fits;
+the sources move with their nodes, the file keeps its name) and sends one call as soon as the load is answered. This is done for up to 3 copies or 2 seconds. The masks are
+drawn anew for each cell of each run. The work is the same, imports and compiled code are warm, and no answer can be at hand. What the digest must
+be follows exactly from the first graph's reference. Two things are read from it:
+
+- the answer: one that belongs to another graph is `unequal-work (on the same graph under other names: ...)`;
+- the time: F, the shortest of these calls, against S, a call alone on the graph it knew. `kept-answer` when F - S is over 4 S + 3 ms, or over
+  both 20 S and 1 ms.
+
+The first call on the graph itself (`first`) cannot serve for this. In the committed records it took up to 238 times a timed call in honest tools
+(a process pool starting, SciPy being imported). On renamed copies, measured on graphs of 256 to 4,096 nodes (337 cells in mode `one`, 93 in mode `all`) with 9 tools and the
+example candidate (on a loaded machine, so the limits have room), no honest cell comes near the limits: the largest differences were 6.9 ms on a call of
+2.5 ms (the example candidate's search) and 4.6 ms on 2.3 ms (weak components in R), 1.1 ms on 0.6 ms for calls under 1 ms, and 0.5 ms on
+33 us. For calls over 5 ms F was at most 2.2 S. An instant answer to a call worth more than about 1 ms is over the second limit; what gains less than that
+is left to the rule below on `faster`.
+
+What a subject may keep. Structure of the graph may be kept between calls, but a subject builds it in `load`, or pays for it in F.
+One backend converts the graph on its first call and is named for it (`conversion` in `measures.yaml`). It took up to 47 S and
+86 ms, in the same runs in which its load took 55 to 180 ms, and its F may exceed S by as much as its load took, and the limit
+above. A word in `keeps` or `conversion` of the `hello` buys nothing. Under these limits a subject could still
+keep something and gain: `faster` and `slower` are therefore said only where F of the two tools agrees with them, and the ratio is `unresolved` otherwise (not asked of the named backend, whose F is a conversion).
+
+The clock is the runner's to check. A subject's own time may not leave out more than 3 ms or 5% of a request (`time-outside-clock`), whatever `outside_clock` says. The one adapter
+that must leave more out is `gapbs`: its program reads its graph file in every request, up to 54 ms in the committed records, against kernels of 10 us and more. It is
+named under `kernel_programs`, and its clock is held to the runner's in another way: requests of r and 2 r repeats are sent in turn, start and reading cancel, and one
+more call may not cost the runner more than 1.15 times what the program reports, plus one step of its clock (`clock-short`). Measured: 0.51 to 1.04 for kernels of 40 us and more.
+
+| What a subject might do | What sees it |
+|---|---|
+| keep its answers, also across `forget` | `kept-answer` |
+| keep them across processes, in files or a daemon | `kept-answer`: the masks are new in every run |
+| know the benchmark's graphs and hold their answers | `unequal-work` on the copy, or `kept-answer` if it falls back to working |
+| work ahead after its answer to `load`, while the clock is off | `kept-answer`: on the copy the call follows the load at once |
+| work when the digest is fetched | `late-work`: over 5 ms and 4 us per node (honest adapters: at most 0.8 ms on 256 nodes and 4.6 ms on 4,096) |
+| hold memory in a child process | counted, with the group |
+| hold it in a process that left the group, or a daemon it starts | `left-group` |
+| call itself a wrapper, so that its own memory is left out | not believed outside `kernel_programs` |
+| free its memory before the reading | the kernel's high-water mark holds the peak of the main process |
+| take memory only after the measured call | no memory figure when the timed calls took over twice as much and 16 MB more (`rounds_mb`) |
+
+What no check here can see:
+
+- a subject that works its answers out during `load`, before it answers. That is time the user waits, and it is recorded: `load` is a measure of its own, and `unseen` holds the load of every copy;
+- a daemon that ran before the job started: it cannot answer faster (above), but its memory is in no figure;
+- memory in a file system held in memory, or in the page cache and not mapped; a memory-mapped file counts as far as it is resident;
+- a peak of under 10 ms in a child process (the kernel's mark is read for the main process only);
+- a subject written against this very check: it could keep the first graph, find from the sources how the names were changed, and rename its old answer. A new graph
+  with another structure would stop that, at the price of another amount of work and a reference to compute for each; a candidate's code has to be read for it;
+- the model fits: they have no renamed copy. Each is the only tool of its measure today and has no ratio.
+
 ## Candidates
 
 A candidate is a directory outside the repository (the example is `bench/example_candidate`, a plain
@@ -134,7 +188,8 @@ round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read b
 (`batched` when a call under 50 ms was repeated within one request to at least 50 ms, so that the
 clock, thread and load checks have something to measure), the warm-up, the digest, `answers_checked` (how many answers of timed requests had their digest taken) and
 `other_digests` (those that are not the first call's to the last digit), `single` (after the rounds, the time of a
-call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `memory` and a
+call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `unseen` (the calls on renamed copies: `mask`, `load`, `outer`, `seconds`, the digest and the
+`reference` numbers that differ), `marginal` (only for `kernel_programs`), `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
 note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the

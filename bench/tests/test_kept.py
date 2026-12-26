@@ -1,0 +1,169 @@
+"""An answer has to be worked out (bench/PROTOCOL.md): the rules against a subject that keeps its answers, and the tools they must
+leave alone. bench/selftest.py runs the planted subjects through the runner; here the rules are asked one by one."""
+import os
+import sys
+import tempfile
+import time
+import unittest
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BENCH = os.path.dirname(HERE)
+sys.path[:0] = [BENCH, HERE]
+import common  # noqa: E402
+import reference as REF  # noqa: E402
+import rounds  # noqa: E402
+import session  # noqa: E402
+import verdict as V  # noqa: E402
+from test_fairness import cell  # noqa: E402
+
+MEAS = {"conversion": ["graphblas"], "kernel_programs": {"gapbs": "reads its graph"},
+        "measures": {"bfs": {"label": "bfs", "work": {"default": "one search", "reference": {"depths": {"keys": ["reached", "sum", "id_sum", "at_sources"]}}}}}}
+SEEN = {"reached": 4, "sum": 6, "id_sum": 14}
+OTHER = {"reached": 4, "sum": 6, "id_sum": 9}      # the same path with other names
+
+
+def asked(first, load=0.05, digest=None, **kw):
+    """The record of three copies, the shortest call `first`."""
+    return [{"mask": m, "load": load, "outer": first * f, "seconds": first * f, "digest": digest or OTHER, "reference": {"depths": {"id_sum": 9}}} | kw
+            for m, f in ((1, 1.3), (2, 1.0), (3, 2.0))]
+
+
+def flags(c):
+    V.flag_cells({}, [c], MEAS)
+    return [f.split(" ")[0] for f in c["flags"]]
+
+
+class Kept(unittest.TestCase):
+    def test_a_kept_answer(self):
+        for role in ("tool", "candidate"):
+            self.assertEqual(flags(cell(inner=1e-5, reps=5000, single=1.5e-5, role=role, unseen=asked(0.044))), ["kept-answer"])  # 44 ms, then 10 us
+            self.assertEqual(flags(cell(inner=1e-5, reps=5000, single=1.5e-5, role=role, unseen=asked(0.0015))), ["kept-answer"])
+        self.assertEqual(flags(cell(inner=0.1, unseen=asked(0.51))), ["kept-answer"])
+
+    def test_honest_calls_find_cold_caches(self):
+        """The largest differences of the honest tools, measured with bench/rounds.py (bench/PROTOCOL.md)."""
+        for again, first in ((1.7e-5, 1.4e-4), (3.3e-5, 5.6e-4), (6.3e-4, 1.73e-3), (2.5e-3, 9.4e-3), (0.39, 0.59)):
+            self.assertEqual(flags(cell(inner=again, reps=rounds.batch_repeats(again), single=again, unseen=asked(first))), [], (again, first))
+
+    def test_a_call_alone_that_reads_0_is_no_kept_answer(self):
+        """networkit's components on 256 nodes: 20 us, less than the noise of an empty request."""
+        self.assertEqual(flags(cell(inner=2e-5, reps=2500, single=0.0, unseen=asked(0.0012, load=0.001))), ["kept-answer"])
+        c = cell(inner=7e-5, reps=700, single=0.0, unseen=asked(0.0012))
+        self.assertEqual(flags(c), [])
+        self.assertAlmostEqual(V.unseen_times(c)[1], 7e-5, 5)
+
+    def test_a_registered_conversion_is_bounded_by_the_load(self):
+        for name, role, first, want in (("graphblas", "tool", 0.063, []), ("graphblas", "tool", 0.3, ["kept-answer"]), ("other", "tool", 0.063, ["kept-answer"]),
+                                        ("graphblas", "candidate", 0.063, ["kept-answer"])):
+            c = cell(name, inner=0.0014, reps=36, single=0.0014, role=role, unseen=asked(first, load=0.18))
+            c["subject"] |= {"conversion": "cached", "keeps": "everything"}  # nobody's word counts
+            self.assertEqual(flags(c), want, (name, role, first))
+
+    def test_a_wrong_answer_on_the_copy(self):
+        self.assertEqual(flags(cell(unseen=asked(0.1, digest=SEEN))), ["unequal-work"])     # the answer to the graph it knew
+        self.assertEqual(flags(cell(unseen=asked(0.1, digest={"reached": 4}))), ["work-unproven"])
+
+    def test_no_answer_on_the_copy_is_no_pass(self):
+        self.assertEqual(flags(cell(unseen=[{"mask": 1, "load": 0.1, "note": "load: error"}])), ["unseen-unchecked"])
+        self.assertEqual(flags(cell(unseen=[])), ["unseen-unchecked"])
+        self.assertEqual(flags(cell(role="candidate")), ["unseen-unchecked"])
+        self.assertEqual(flags(cell()), [])      # a record of a tool from before the check: the page says that it was not made
+
+    def test_a_verdict_must_hold_on_the_graph_neither_had_seen(self):
+        def said(first, ref_first=0.0020, name="b"):
+            cells = [cell("pyigraph", inner=0.002, reps=25, mode="one", single=0.002, unseen=asked(ref_first)),
+                     cell(name, inner=0.0008, reps=63, mode="one", single=0.0008, unseen=asked(first))]
+            row = next(r for r in V.analyse({}, cells, MEAS)[1] if r["subject"] == name)
+            return row["flags"], row["verdict"], row["joint_verdict"]
+        self.assertEqual(said(0.0009), ("", "faster", "faster"))
+        self.assertEqual(said(0.0021), ("", V.NOT_BORNE_OUT, V.NOT_BORNE_OUT))  # 2.5 times faster by what it kept, under the limit of the flag
+        ref, conv = (cell(t, inner=x, single=x, unseen=asked(0.0021)) for t, x in (("pyigraph", 0.002), ("graphblas", 0.0008)))
+        self.assertEqual(V.borne_out("faster", conv, ref, MEAS), "faster")         # its first call converts, as the page shows
+        cells = [cell("pyigraph", inner=0.0008, reps=63, mode="one", single=0.0008, unseen=asked(0.0021)), cell("b", inner=0.002, reps=25, mode="one", single=0.002, unseen=asked(0.002))]
+        self.assertEqual(next(r for r in V.analyse({}, cells, MEAS)[1] if r["subject"] == "b")["verdict"], V.NOT_BORNE_OUT)  # and the reference keeps nothing either
+
+    def test_work_done_while_the_answer_is_fetched(self):
+        c = cell(fetch=0.03)
+        c["graph"]["n"] = 1024
+        self.assertEqual(flags(c), ["late-work"])
+        c["graph"]["n"] = 65536         # 0.5 us per node
+        self.assertEqual(flags(c), [])
+
+    def test_the_flags_leave_no_ratio(self):
+        self.assertLessEqual({"kept-answer", "unseen-unchecked", "late-work", "left-group", "clock-short"}, set(V.HARD))
+        self.assertEqual(flags(cell(left_group=1)), ["left-group"])
+
+    def test_memory_that_the_measured_call_did_not_take(self):
+        m = {"primed": True, "kernel_seen": True, "above_preload_mb": 5.0, "call_mb": 1.0}
+        self.assertTrue(V.memory_of(cell(memory=m | {"rounds_mb": 12.0})))
+        self.assertEqual(V.memory_of(cell(memory=m | {"rounds_mb": 96.0})), {})
+
+
+class Renamed(unittest.TestCase):
+    def test_the_reference_of_the_renamed_graph_is_what_the_renamed_graph_says(self):
+        rng = np.random.default_rng(3)
+        for directed in (False, True):
+            for n in (37, 64):      # with nodes that keep their names, and without
+                edges = rng.integers(0, n, (2 * n, 2))
+                src = [int(x) for x in rng.choice(n, 5, replace=False)]
+                g = REF.Graph(n, directed, edges, src)
+                measures = ["bfs", "components", "triangles", "closeness", "pagerank", "betweenness"] + ["triad_census"] * directed
+                known = {m: REF.reference(m, g) for m in measures}
+                for mask in (1, 6, (1 << REF.id_width(n)) - 1):
+                    h = REF.Graph(n, directed, REF.rename(edges, mask, n), [int(REF.rename(s, mask, n)) for s in src])
+                    new = REF.renamed(known, mask, REF.component_labels(g), src)
+                    self.assertNotEqual(new["bfs"]["depths"]["id_sum"], known["bfs"]["depths"]["id_sum"])
+                    for m in measures:
+                        for form, want in REF.reference(m, h).items():
+                            got = known[m][form] | new.get(m, {}).get(form, {})
+                            for k in set(want) - {"rtol", "atol", "id_bits", "steps"}:
+                                for a, b in zip(*(x if isinstance(x, list) else [x] for x in (got[k], want[k]))):
+                                    self.assertTrue(V.within(a, b, want["rtol"], (want.get("atol") or {}).get(k, 0)), (m, form, k, a, b))
+
+    def test_the_copies_are_the_same_graph_and_new_in_every_cell(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "g.edges")
+            rng = np.random.default_rng(1)
+            edges = rng.integers(0, 300, (900, 2))
+            common.write_edges(path, 300, True, edges[:, 0], edges[:, 1])
+            with open(path + ".sources", "w") as f:
+                f.write("3\n299\n7\n")
+            proof, seen = session.graph_proof(path), []
+            for _ in range(2):
+                copies = rounds.Copies(path, d, 300)
+                for mask, p in copies:
+                    self.assertEqual((os.path.basename(p), session.graph_proof(p)), ("g.edges", proof))   # nothing says that it is a copy
+                    with open(p + ".sources") as f:
+                        self.assertEqual([int(x) for x in f.read().split()], [3 ^ mask, 299, 7 ^ mask])
+                    self.assertFalse(np.array_equal(common.read_edges(p)[2], edges))
+                    seen.append(mask)
+                copies.drop()
+            self.assertEqual(len(seen), 2 * rounds.UNSEEN)
+            self.assertGreater(len(set(seen)), rounds.UNSEEN)
+            self.assertEqual(sorted(os.listdir(d)), ["g.edges", "g.edges.sources"])
+
+
+@unittest.skipUnless(session.HAS_CHILDREN, "needs the kernel's lists of children")
+class Strays(unittest.TestCase):
+    def test_a_process_that_leaves_the_group_is_found_and_ended(self):
+        session.adopt_orphans()
+        sleeper = "import subprocess, sys\nsubprocess.Popen(['sleep', '50'], start_new_session={new})\n"
+        answer = "for line in sys.stdin:\n    print('{\"ok\": true}', flush=True)\n"
+        orphan = f"import subprocess, sys\nsubprocess.run([sys.executable, '-c', {sleeper.format(new=True)!r}])\n"
+        for code, want in ((sleeper.format(new=False), 0), (sleeper.format(new=True), 1), (orphan, 1)):
+            s = session.Session([sys.executable, "-c", code + answer])
+            s.request({"op": "hello"}, 30)
+            got = set(s.strays())
+            s.close()
+            self.assertEqual(len(got), want, code)
+            for pid in got:
+                end = time.monotonic() + 10     # the kill is sent; the kernel takes a moment
+                while os.path.exists(f"/proc/{pid}") and session._stat(pid)[0] not in "ZX" and time.monotonic() < end:
+                    time.sleep(0.01)
+                self.assertTrue(not os.path.exists(f"/proc/{pid}") or session._stat(pid)[0] in "ZX", code)
+
+
+if __name__ == "__main__":
+    unittest.main()

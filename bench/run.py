@@ -340,7 +340,8 @@ def main():
 
 def apply_overlays(dirs, meas):
     """An adapters directory may hold measures.overlay.yaml: `calls: {measure_id: {tool: text}}` documents the
-    calls of its tools, and `statnet_tools: [names]` adds them to the suites that list their own tools.
+    calls of its tools, `statnet_tools: [names]` adds them to the suites that list their own tools, and
+    `kernel_programs: {tool: why}` says which of them start another program for each call (measures.yaml).
     Returns the added tool names."""
     added = []
     for d in dirs:
@@ -352,6 +353,7 @@ def apply_overlays(dirs, meas):
         for mid, calls in (ov.get("calls") or {}).items():
             meas["measures"][mid].setdefault("calls", {}).update(calls)
         added += ov.get("suite_tools") or []
+        meas.setdefault("kernel_programs", {}).update(ov.get("kernel_programs") or {})
     return added
 
 
