@@ -2243,7 +2243,6 @@ items = [
   "fuzz/rejudge.py: outcome(): does 5bf9437ab600 -> 934cb0e313ef",
   "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 02a43e36d3bc",
   "fuzz/triage.py: failing(): does 0ffc1b83db83 -> e9f7fcb82630",
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> caf12a73e233",
   "fuzz/triage.py: main(): does 1dd9adb11f28 -> 323de9d8b2c5",
   "fuzz/triage.py: open_lines(): does 9b1a9e50b895 -> d0e04bfe78f0",
   "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> c7e006bf2d57",
@@ -2251,15 +2250,6 @@ items = [
   "fuzz/triage.py: subspace_pair(): does 988e4dd7f2fe -> 3fed45d11c54",
   "fuzz/triage.py: triage(): does 2cfcd206d22d -> c1a5c18b793b",
   "scripts/fuzzpack.py: triage_of(): does b389b6a2141a -> fd1c4f8c945d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A definition that nothing else on the graph judges is held to its formula worked out a second time where the runner has it (runner/tool_rules.py AGAIN): the pair passed as unjudged before, and now a value off the formula by more than 1e-12 differs (runner/tests/test_tool_rules.py and fuzz/tests/test_open_pairs.py plant one)."
-items = [
-  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 0d8ec6b9f8de",
-  "fuzz/triage.py: prover(): does 357d506b73dc -> 2245ec62269e",
 ]
 
 [[loosened]]
@@ -2356,6 +2346,31 @@ from = "item"
 why = "The number of nodes up to which the bound of a power iteration is computed from all eigenvalues, so that the Minnesota roads (2,642 nodes) have one. Above it there is no bound, and values past the tolerance differ."
 items = [
   "fuzz/compare.py: EIGEN_MAX_NODES: 2500 -> 3000",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference)."
+items = [
+  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> ba43ea47fbd5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A value that nothing else on the graph judges, the definition's or a tool's, is held to its formula worked out a second time (runner/again.py): the pair passed as unjudged before, and now a definition off the formula differs, and so does a tool that documents no difference there. A side that the formula finds right counts as judged, so the wrong one beside it is no longer let pass for it (runner/tests/test_again.py and fuzz/tests/test_open_pairs.py plant wrong values on both)."
+items = [
+  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 4ac5d75e339e",
+  "fuzz/triage.py: prover(): does 357d506b73dc -> eb0d26e31ce2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted, and one that fuzz/known/open_pairs.tsv does not name fails the night. A tool whose value the formula finds wrong beside another tool, a pair that passed as unjudged before, now differs, and only where a known key covers its difference from the definition on that graph does it have that key; a fault beyond the key, or without the definition beside it, is unknown (fuzz/tests/test_open_pairs.py plants both)."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 84e0368e7c32",
 ]
 
 [[loosened]]

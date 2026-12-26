@@ -54,6 +54,7 @@ on:
       - "runner/objects.py"
       - "runner/optima.py"
       - "runner/tool_rules.py"
+      - "runner/again.py"
       - "runner/ranges.py"
       - "runner/references.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
