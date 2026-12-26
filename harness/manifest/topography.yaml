@@ -1455,10 +1455,13 @@ eigenvector_sna:
         TRUE) for undirected ones, with the sign chosen so the scores sum to
         a positive number (sna leaves the sign of the eigenvector
         arbitrary), at unit length
-      undefined_on: [empty, pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        sna returns missing values when the leading eigenvector is
-        undefined.
+        sna returns missing values on a directed network when the leading eigenvector is
+        undefined. On an undirected network without edges it returns the eigenvector that R's eigen()
+        lists first for the zero matrix, 1 for the last node and 0 for the others: any vector would do
+        there, so it is no value of the measure.
         glottolog_chibchan and go_slim are directed acyclic graphs (a classification tree and an
         ontology hierarchy): the adjacency matrix is nilpotent, every eigenvalue is 0, and there is
         no leading eigenvector; sna returns missing values and the script writes nothing.

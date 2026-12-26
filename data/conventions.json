@@ -9562,7 +9562,8 @@
   "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in + out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "null_graph"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -10618,7 +10619,9 @@
    "edgeless",
    "loops"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults"
@@ -11542,7 +11545,9 @@
   "call": "Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map); the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_cycle"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "senate_month: every negative edge of an undirected network is a negative cycle, so shortest paths are not defined (as for the definition); BGL's Floyd-Warshall returns values below -1e20 on every pair (most -1.6e21) instead of reporting the cycle.",
@@ -14065,10 +14070,11 @@
   "call": "sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks; sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for undirected ones, with the sign chosen so the scores sum to a positive number (sna leaves the sign of the eigenvector arbitrary), at unit length",
   "outcome": "differs",
   "differs_when": [
-   "disconnected",
-   "edge_case"
+   "disconnected"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults",
@@ -14084,7 +14090,6 @@
    "real_small_osm_village"
   ],
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "real_small_glottolog_chibchan",
    "real_small_go_slim"
@@ -26669,7 +26674,9 @@
    "directed",
    "isolates"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults",

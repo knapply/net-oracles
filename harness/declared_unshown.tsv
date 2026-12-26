@@ -25,6 +25,7 @@ cx_reaching_global_weighted	networkx	nowhere	no
 cx_reaching_local_weighted	networkx	nowhere	no
 dm_barycenter_weighted	networkx	agrees	yes
 dm_periphery_weighted	networkx	agrees	yes
+edge_betweenness_normalized	graphtool	agrees	yes
 ei_index_node_homophily	homophily	agrees	yes
 eigenvector	graphtool	agrees	yes
 eigenvector	igraph	agrees	yes
