@@ -52,6 +52,13 @@ swap_connected:
       call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; NA on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
     networkx:
       call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)"
+      expect: [{same_as: definition/swap_connected_as_networkx}]
+      witness: [swap_connected--networkx--7ee7d050]
+      differs_when: [loops]
+      reason: >-
+        NetworkX swaps two loops, u - u and x - x, for u - x twice, one edge in a simple graph: an edge and two
+        degrees are lost (F461, a defect, as F363 in its double_edge_swap). Where it then has to take such a swap back it
+        removes that edge twice and stops with an error, which is no value.
 
 swap_directed:
   non_numbers: [NA]

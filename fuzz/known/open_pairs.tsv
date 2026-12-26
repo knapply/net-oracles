@@ -170,10 +170,12 @@ dm_periphery_weighted	graphtool	*	untested	633	the reading has no value on a net
 dm_periphery_weighted	graphtool	networkx	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 eccentricity	boost	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
+edge_betweenness	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	rustworkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_normalized	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
+edge_betweenness_normalized	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness_normalized	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
 effective_size	definition	manynet	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
@@ -197,6 +199,7 @@ eigenvector	graphtool	*	words	0	the block has no form: the manifest gives the re
 eigenvector	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 eigenvector	igraph	pyigraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
 eigenvector	networkit	graphtool	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
+eigenvector	networkit	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	pyigraph	gephi	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
 eigenvector	pyigraph	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
 eigenvector	pyigraph	igraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number

@@ -117,7 +117,7 @@ class Again(unittest.TestCase):
         self.assertEqual(rule(g, [0.0, 0.998, 0.0], 0.0, 0.005), "")
 
     def test_a_network_beyond_the_rule_is_left_open(self):
-        n = 3000
+        n = 4000
         g = objects.Graph(n, False, [(i, i + 1, 1.0) for i in range(n - 1)])
         for entry in ("betweenness_normalized", "walktrap", "fast_greedy", "ged", "eig_laplacian_smallest"):
             self.assertIsNone(again.AGAIN[entry](g, [0.0] * n), entry)

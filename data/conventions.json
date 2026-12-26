@@ -30921,12 +30921,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX swaps two loops, u - u and x - x, for u - x twice, one edge in a simple graph: an edge and two degrees are lost (F461, a defect, as F363 in its double_edge_swap). Where it then has to take such a swap back it removes that edge twice and stops with an error, which is no value.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

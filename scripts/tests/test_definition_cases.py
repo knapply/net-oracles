@@ -92,6 +92,19 @@ class SwapsOfLoops(unittest.TestCase):
         fx = graph(6, [(0, 1), (2, 3), (4, 5), (1, 2)])
         self.assertEqual(reading(fx, {}), [(1, 1, 4)])
 
+    def test_two_loops_become_one_edge_in_a_connected_graph(self):
+        # The path of 4 nodes with a loop at each end: NetworkX makes 0 - 3 of the two loops (F461), and on 7 nodes with five
+        # loops it takes such a swap back and stops with an error.
+        path = [(0, 1), (1, 2), (2, 3)]
+        fx = graph(4, [*path, (0, 0), (3, 3)])
+        self.assertEqual(cell("rewiring_definition_oracle", "swap_connected", fx), [(1, 1, 5)])
+        self.assertEqual(cell("readings_definition_oracle", "swap_connected_as_networkx", fx), [(0, 1, 4)])
+        self.assertEqual(cell("readings_definition_oracle", "swap_connected_as_networkx", graph(4, [*path, (0, 0)])), [(1, 1, 4)])
+        self.assertEqual(cell("readings_definition_oracle", "swap_connected_as_networkx", graph(4, path[:2])), [common.NA])
+        fx = graph(7, [(1, 0), (2, 0), (3, 2), (4, 2), (5, 2), (6, 1), (0, 0), (1, 1), (2, 2), (4, 4), (6, 6)])
+        with self.assertRaises(unit.Declined):
+            cell("readings_definition_oracle", "swap_connected_as_networkx", fx)
+
 
 class PairwiseDistances(unittest.TestCase):
     def test_only_the_pairs_that_can_go_round_a_negative_cycle_have_no_distance(self):

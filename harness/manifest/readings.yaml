@@ -1168,6 +1168,18 @@ swap_double_as_networkx:
         No swap exists on these two (the definition of swap_double tries every pair of edges), and NetworkX, which this
         reading follows, ends in an error there.
 
+swap_connected_as_networkx:
+  params: {fn: reading, of: swap_connected, tool: networkx, rule: networkx_connected_swap}
+  applies_to: undirected
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's connected_double_edge_swap (algorithms/swap.py, BSD) with the entry's seed and 20 tries: a swap that
+        makes one edge of two loops (F461) goes ahead; NA on fewer than four nodes or a disconnected network.
+        (entry swap_connected)
+
 tree_minimal_branching_as_networkx:
   params: {fn: reading, of: tree_minimal_branching, tool: networkx, rule: networkx_minimal_branching}
   applies_to: directed

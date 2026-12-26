@@ -560,6 +560,27 @@ class DigitsOfASpanningTree(unittest.TestCase):
                 self.assertEqual(self.outcome(entry, want, bad, edges, g.n)[0][:2], ("differs", "unknown"))
 
 
+class Mappings(unittest.TestCase):
+    ARCS = [(4, 0), (4, 5), (3, 7), (3, 0), (5, 6), (2, 5), (7, 2), (1, 5), (4, 8), (0, 7), (7, 6), (6, 4), (1, 1), (0, 4), (3, 1), (2, 2), (8, 2),
+            (3, 4), (5, 0), (8, 0), (6, 7), (5, 8), (8, 7), (0, 5), (6, 0), (4, 6), (2, 7), (6, 5), (4, 3), (0, 8), (8, 5), (1, 3), (0, 3), (4, 2),
+            (6, 2), (7, 0), (0, 6), (2, 8), (3, 8), (5, 7), (2, 6), (8, 4), (7, 5), (5, 4), (7, 8), (5, 1), (2, 4), (7, 3), (5, 2), (8, 3)]
+
+    def test_a_network_of_nine_nodes(self):
+        """s082_mutual of seed 20270124777: two of the 9! permutations carry the arcs to the copy, and VF2++ gives one (F119)."""
+        edges = [(*a, 1.0) for a in self.ARCS]
+        self.assertTrue(holds("fewer_mappings", 9, edges, [(1.0, 1.0)], [(2.0, 1.0)], True))
+        for t, o in (((2.0, 1.0), (1.0, 1.0)), ((1.0, 1.0), (3.0, 1.0)), ((1.0, 0.0), (2.0, 1.0)), ((3.0, 1.0), (2.0, 1.0))):
+            self.assertFalse(holds("fewer_mappings", 9, edges, [t], [o], True), (t, o))
+        plain = [e for e in edges if e[0] != e[1]]
+        self.assertFalse(holds("fewer_mappings", 9, plain, [(1.0, 1.0)], [(4.0, 1.0)], True))        # no loop, no F119
+
+    def test_the_count_stops(self):
+        every = tuple((u, v) for u in range(12) for v in range(12))
+        self.assertEqual(causes._reversals(12, every, False), 5000)                 # the entry's cap
+        ring = tuple((i, (i + 1) % 400) for i in range(400))
+        self.assertIn(causes._reversals(400, ring, False), (None, 400))
+
+
 class Divisions(unittest.TestCase):
     # 2 7 8 9 3 and five isolates: 2 8 9 and 3 7 (modularity 1/9), or the five nodes together (0)
     HOUSE = [(2, 7, 1.0), (2, 8, 1.0), (2, 9, 2.0), (7, 3, 1.0), (8, 9, 2.0), (9, 3, 2.0)]
@@ -632,6 +653,21 @@ class Divisions(unittest.TestCase):
         self.assertFalse(holds("one_iteration_of_leiden", 30, edges, other, tool))
         self.assertFalse(holds("one_iteration_of_leiden", 30, edges, [(tool[0][0], tool[0][1] + 1), *tool[1:]], other))
         self.assertFalse(holds("one_iteration_of_leiden", 30, edges, [tool[-1], *tool[1:-1], (tool[0][0] - 0.01, tool[0][1])], other))
+
+
+    def test_one_iteration_with_the_higher_mean(self):
+        """m005_gnp_sparse of seed 20270124777: NetworkX's one iteration ends at 0.5542 on 4 of 200 seeds, a division that
+        a further iteration improves, and yet more often at the better of the two stable ones than python-igraph."""
+        pairs = [(1, 9), (11, 3), (15, 3), (17, 3), (3, 22), (11, 5), (10, 6), (12, 6), (6, 15), (18, 6), (19, 7), (9, 12)]
+        edges, name = [(*e, 1.0) for e in pairs], "one_iteration_beside_stable"
+        tool = list(leiden_runs.networkx_rows(23, tuple((*e, 1) for e in pairs), ("cpm", 0.1), 200))
+        low, high, short = (0.5625, 12.0), (0.5708333333333333, 13.0), (0.5541666666666667, 13.0)
+        other = [low] * 140 + [high] * 60
+        self.assertGreater(sum(q for q, _k in tool), sum(q for q, _k in other))
+        self.assertTrue(holds(name, 23, edges, tool, other))
+        self.assertFalse(holds(name, 23, edges, tool, [short, *other[1:]]))      # the other side is not stable either
+        self.assertFalse(holds(name, 23, edges, other, tool))
+        self.assertFalse(holds(name, 23, edges, [low, *tool[1:-1], high] if tool[0] != low else [high, *tool[1:]], other))
 
 
 class Vectors(unittest.TestCase):
@@ -1069,7 +1105,9 @@ def saved_case(name):
 
 class RoundOfSeed20270110222(unittest.TestCase):
     def test_voronoi_cells_with_the_arcs_of_a_pair_apart(self):
-        """Every partition of the six nodes on either side: the definition's own alone, and those that some radius gives and no end of the search betters."""
+        """Every partition of the six nodes on either side: the definition's own alone, and those that some radius gives and no end of the search betters.
+        Of 2,000 calls python-igraph gave {0, 1, 3, 4}, {2, 5} in 495, {0, 3, 4}, {1, 2, 5} in 465 and `igraph` in 1,040: it draws
+        where a node is as near to two generators."""
         n, edges, directed = saved_case("voronoi_membership--pyigraph--3e03fd5d")
         held = lambda t, o: causes.holds("arcs_both_ways_searched", n, edges, directed,          # noqa: E731
                                          [(float(x),) for x in t], [(float(x),) for x in o])
@@ -1078,7 +1116,7 @@ class RoundOfSeed20270110222(unittest.TestCase):
         every = sorted({causes._labels(p) for p in itertools.product(range(n), repeat=n)})
         self.assertEqual(len(every), 203)
         self.assertEqual([p for p in every if held(igraph, p)], [causes._labels(right)])
-        self.assertEqual([p for p in every if held(p, right)], [(0, 1, 1, 0, 0, 1), igraph, causes._labels(right)])
+        self.assertEqual([p for p in every if held(p, right)], [(0, 0, 2, 0, 0, 2), (0, 1, 1, 0, 0, 1), igraph, causes._labels(right)])
         self.assertFalse(held(igraph, [math.nan] * n) or held([math.nan] * n, right) or held(igraph[:-1], right))
 
     def test_a_node_held_by_an_arc_of_weight_0(self):
