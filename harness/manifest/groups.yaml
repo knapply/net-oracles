@@ -891,7 +891,7 @@ core_periphery_minres:
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_dir, multi_loops_und, pair, path10, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
-        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_small_osm_village, real_small_state_migration,
         real_weights_dir, real_weights_und, southern_women, two_triangles_isolate, twomode_random,
         twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
@@ -901,6 +901,12 @@ core_periphery_minres:
         answer is not settled (over the seven scalings it stops between 235.126 and 236.683 on
         activsg200 and between 55.5003 and 55.5649 on glottolog_chibchan). On generated graphs
         psych is not run: its stops short of the minimum are not triaged there yet.
+        On senate_month psych::fa ends with "error code 1 from Lapack routine 'dsyevr'" at one or more of the
+        seven scalings. The input is in order: the scaled ties are finite and symmetric, and with the
+        reference LAPACK and BLAS all seven scalings give 1389.3290, the definition's value. Many nodes
+        have the same ties there (9 different rows among 130), so many eigenvalues coincide, and with
+        OpenBLAS the eigenvalue routine that psych calls fails at scalings that depend on the processor
+        (4 and 8 with one kernel, 4, 16 and 32 with another). The best of seven is then not known.
       expect: [{ge: true}]
       differs_on: [path10, real_small_go_slim]
       reason: >-
@@ -977,14 +983,15 @@ core_periphery_minres_coreness:
       only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, real_small_bea_use71, real_small_borders_africa,
-        real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_small_borders_europe, real_small_osm_village, real_small_state_migration,
         real_weights_dir, real_weights_und, southern_women, two_triangles_isolate,
         twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         As for core_periphery_minres, less the fixtures where the coreness is not unique or
         psych stops above the minimum: pair (only the product c_1 c_2 is determined), empty
         (every c with at most one positive entry fits), path10
-        and go_slim (psych's residual is not the minimum there, see core_periphery_minres).
+        and go_slim (psych's residual is not the minimum there, see core_periphery_minres), and
+        senate_month (psych ends with an error there, see core_periphery_minres).
 
 core_periphery_correlation:
   non_numbers: [nan]
