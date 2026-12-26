@@ -66,4 +66,5 @@
 # random searches), and python-igraph's two Leiden outcomes to a band that holds each of its own 200 runs.
 # 96 to 93 (fuzz-areas): the change sums of ergm's directed terms are held to a reading, and two lines were left over whose
 # sides declare no difference any more (flow_betweenness_capacity of sna, leiden_quality of NetworkX).
-unchecked = 93
+# 93 to 92: the prominent group of NetworkX is held to what every right answer has.
+unchecked = 92

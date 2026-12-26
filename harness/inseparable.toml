@@ -491,6 +491,22 @@ reason = "The nonnegative eigenvector of the largest eigenvalue of the transpose
 entries = ["assort_degree_weighted_as_pyigraph", "assortativity_degree_weighted_as_pyigraph"]
 reason = "One rule, igraph's coefficient of the strengths, read under the names of two entries."
 
+[[equal]]
+entries = ["gm_modularity_as_graphtool", "gm_modularity_as_pyigraph"]
+reason = "The readings of two tools that take the same rule: an undirected loop entered twice."
+
+[[equal]]
+entries = ["gm_modularity_weighted_as_graphtool", "gm_modularity_weighted_as_pyigraph"]
+reason = "The readings of two tools that take the same rule: an undirected loop entered twice."
+
+[[equal]]
+entries = ["nx_greedy_modularity", "nx_naive_greedy_exact"]
+reason = "One rule, the merge that raises modularity most: joining two communities without an edge between them never raises it, so leaving such pairs out changes nothing. Each has a reference only where the order of equal merges does not matter."
+
+[[equal]]
+entries = ["pl_embedding", "pl_embedding_smallest", "st_embedding"]
+reason = "The rings of one planar embedding. They differ in the neighbour that a ring is written from, and the first and the third have a reference only where no node has two neighbours, or where the network is not planar."
+
 # ------------------------------------------------------------------ open: a network can part them
 
 [[open]]
@@ -506,7 +522,8 @@ entries = ["rws_nodes", "rws_nodes_weighted"]
 reason = "The weighted walk follows arcs of positive weight alone: a network where an edge of weight 0 is the only way to a node, with fewer than five nodes within reach."
 
 [[open]]
-entries = ["cx_cbc", "automorphism_orbits"]
+entries = ["automorphism_orbits"]
+with = ["cx_cbc", "cx_cbc_as_graphtool"]
 reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
 
 [[open]]
@@ -619,17 +636,12 @@ reason = "The search meets the same cycle whichever way the arcs are read and wh
 
 [[open]]
 entries = ["pagerank_weighted_as_networkit"]
-with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
+with = ["pagerank_weighted_as_graphblas", "pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
 reason = "They part where a node without edges loses its rank: a weighted undirected network with such a node."
 
 [[open]]
 entries = ["small_world_omega", "twomode_density"]
 reason = "Two unrelated numbers that lie within the wide tolerance of a mean over random draws on the one network both cover: a further connected two-mode network on which the first has a reference."
-
-[[open]]
-entries = ["assort_degree_weighted_as_pyigraph", "assortativity_degree_weighted_as_pyigraph"]
-with = ["assort_degree_weighted", "assortativity_degree_weighted"]
-reason = "The reading differs where every arc starts or ends at one strength, 0 / 0 in the definition and a quotient of rounding errors in igraph: a weighted network without loops where all nodes have one strength in rounded sums."
 
 [[open]]
 entries = ["tree_minimal_branching_as_networkx"]
@@ -693,3 +705,58 @@ reason = "The tool's iteration stops in a mixture where the two leading singular
 entries = ["tree_minimal_branching_as_networkx"]
 with = ["factions_errors_k2", "factions_errors_k3"]
 reason = "A count of ties out of place and a sum of weights: a second directed network that both cover."
+
+[[open]]
+entries = ["nx_label_propagation"]
+with = ["avg_nbr_deg_weighted", "avg_nbr_deg_weighted_as_networkx", "components_weak", "fast_greedy_membership", "girvan_newman_membership", "label_prop_semisync", "leading_eigen_membership", "nx_edge_betweenness_partition", "nx_edge_current_flow_partition", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_louvain_seeded", "nx_naive_greedy_exact", "reach_weighted_strength", "voronoi_all_radius1", "voronoi_membership", "voronoi_membership_all", "voronoi_radius1", "walktrap_membership"]
+reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
+
+[[open]]
+entries = ["nx_louvain_seeded"]
+with = ["components_strong", "components_weak", "conn_attracting", "conn_condensation_input", "conn_condensation_sorted", "conn_strong_partition", "girvan_newman_membership", "label_prop_semisync", "leading_eigen_membership", "nx_edge_betweenness_partition", "nx_edge_current_flow_partition", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_naive_greedy_exact", "voronoi_all_radius1", "voronoi_membership", "voronoi_membership_all", "walktrap_membership"]
+reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
+
+[[open]]
+entries = ["voronoi_membership_all"]
+with = ["nx_greedy_modularity", "nx_greedy_modularity_res", "nx_naive_greedy_exact"]
+reason = "Both have a reference only where the method meets no tie, on one or two directed networks that both leave whole: a directed network without a tie that the two split differently."
+
+[[open]]
+entries = ["nx_eppstein"]
+with = ["automorphism_orbits_colored", "conn_k_edge_components_2", "conn_k_edge_components_3", "gb_k_edge_subgraphs", "regular_equivalence_seed"]
+reason = "A matching has a reference only where it is the one maximum matching, on a path of ten nodes, where every node stands on a line of its own, as it does in a partition into single nodes: a two-mode network with one maximum matching on which the partition has a class of two nodes."
+
+[[open]]
+entries = ["gb_broadcast_time", "gt_tsp_christofides_tour"]
+with = ["pl_embedding", "st_embedding"]
+reason = "Neither has a value on the networks both cover (no tree, not connected, not planar): a network of separate edges, whose embedding is forced while no broadcast and no tour exists."
+
+[[open]]
+entries = ["st_asteroidal", "st_tsp"]
+reason = "Neither has a value on the two networks both cover: a network that is not connected with an asteroidal triple that is the only one."
+
+[[open]]
+entries = ["pagerank_weighted_as_graphblas"]
+with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
+reason = "One rule, an undirected loop counted once, but graphblas-algorithms gives 0 to every node of a network without edges: a weighted network without edges."
+
+[[open]]
+entries = ["ergm_terms_change_sums_bipartite", "ergm_terms_change_sums_bipartite_as_ergm"]
+reason = "The reading has one 0 for the term coincidence where the second mode has one node, and the definition has nothing there: a two-mode network with one node in its second mode."
+
+[[open]]
+entries = ["ergm_terms_stats_bipartite", "ergm_terms_stats_bipartite_as_ergm"]
+reason = "The reading has one 0 for the term coincidence where the second mode has one node, and the definition has nothing there: a two-mode network with one node in its second mode."
+
+[[open]]
+entries = ["ergm_terms_stats_directed", "ergm_terms_stats_directed_as_ergm"]
+reason = "The reading leaves out the statistic of a cycle longer than there are nodes: a directed network of three nodes, for the cycle of four."
+
+[[open]]
+entries = ["st_tsp"]
+with = ["centralization_closeness", "cx_kemeny_weighted", "cx_kemeny_weighted_as_graphtool", "gb_stoer_wagner", "gm_fiedler_vector", "gm_fiedler_vector_normalized", "gt_tsp_christofides_ratio", "gt_tsp_christofides_tour", "gt_tsp_exact_length", "gt_tsp_heuristics_bound", "gt_tsp_nn_tour", "swap_connected"]
+reason = "Where a walk exists its start is open, so the first has a reference only on a network that is not connected, where the others have no value either: no network with a reference for both can part them, and st_tsp_valid judges the walks."
+
+[[open]]
+entries = ["max_cliques", "st_chordal_order"]
+reason = "The second is a set of cliques as NetworkX's procedure for chordal networks writes it, and it has a reference on chordal networks only, where its cliques are the maximal ones: no network with a reference for both can part them."

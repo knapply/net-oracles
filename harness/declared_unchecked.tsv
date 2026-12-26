@@ -80,7 +80,6 @@ mixing_matrix_nodes	homophily	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
 nxo_prominent_greedy	networkx	tags+fixtures
-nxo_prominent_group	networkx	tags
 nxo_prominent_group_members	networkx	tags
 nxo_prominent_value_options	networkx	tags
 paths_goldberg_radzik_shift	networkx	tags

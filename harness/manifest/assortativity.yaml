@@ -229,7 +229,6 @@ assort_degree_weighted:
     pyigraph:
       call: "Graph.assortativity(out-strength, in-strength, directed) with igraph's own strengths as the values, every edge counted once whatever its weight"
       expect: [{same_as: definition/assort_degree_weighted_as_pyigraph}]
-      witness: [assort_degree_weighted--pyigraph--36a355cb]
       differs_when: [fractional_weights, loops]
       reason: >-
         Where every arc starts, or every arc ends, at one strength the coefficient is 0/0 and has no value.
