@@ -52,7 +52,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Information centrality {#information_centrality}
 
-**One source on some networks:** `information_centrality` on 6 of 41, `information_centrality_weighted` on 1 of 13.
+**One source on some networks:** `information_centrality` on 8 of 41, `information_centrality_weighted` on 1 of 13.
 
 Measure id: `information_centrality`. Original family: Centrality.
 

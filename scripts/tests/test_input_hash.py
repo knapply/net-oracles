@@ -235,3 +235,20 @@ class ManifestPart(unittest.TestCase):
                 b["differs_on"] = ["another"]
         self.assertTrue(self.moved("groups_networkx_oracle.py", differs))
         self.assertFalse(self.moved("css_definition_oracle.py", differs))
+
+    def test_the_check_an_object_entry_names_is_an_input(self):
+        """The plant: another check of `nxo_biconnected`'s answers. Both scripts name their entries in a header line and
+        write what that check finds (objects.of_fixture); their records stayed as they were."""
+        def another(spec):
+            if (spec.get("object") or {}).get("check") == "biconnected_components":
+                spec["object"]["check"] = "articulation_points"
+        for s in ("relations_pyigraph_oracle.py", "nx_shims_definition_oracle.py"):
+            self.assertTrue(self.moved(s, another), s)
+        self.assertFalse(self.moved("graphtool_centrality_oracle.py", another))
+
+    def test_every_script_that_names_its_entries_takes_the_keys_it_names(self):
+        """A key of the entry that a script or a helper names is an input under the header rule as well."""
+        for s in sorted(ro.ORACLES.glob("*_oracle.py")):
+            if not ro.ENTRIES_RE.search("\n".join(s.read_text().splitlines()[:30])) or '"object"' not in s.read_text():
+                continue
+            self.assertIn("object", ro._asked_keys([s])({"object": {}, "params": {}}), s.name)

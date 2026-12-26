@@ -116,7 +116,9 @@ second published tool offers, and is welcome beside a tool. Each family has:
   checker evaluates: `"2/3 + log2(3)"`), the `derivation` in prose a reader can check by hand, and
   at least one `[[case.plant]]`: a plausible wrong value (another convention's answer, a common
   mistake) with why. A case may speak for part of a long vector (`first`, `positions`); it is then
-  checked and planted but does not corroborate the row, which it covers only in part.
+  checked and planted but does not corroborate the row, which it covers only in part. A case whose value the
+  formula does not give, only a convention of this harness's own manifest, says so under `convention`: it is
+  checked and planted too, and is no source, for it repeats what the definition's script chose.
 
 Every check compares the case with every side of its row. A case that contradicts a side of class
 `value` fails `check`: the case, the golden or the definition is wrong, and the disagreement is to

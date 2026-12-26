@@ -104,6 +104,19 @@ class FloatVectorsElementwise(unittest.TestCase):
         self.assertTrue(self.agree(self.x))
         self.assertTrue(self.agree([v * (1 + 5e-10) for v in self.x]))
 
+    def test_what_one_unsampled_value_must_be_off_by_to_show(self):
+        """The figures of runner/JUDGE_YOUR_LIBRARY.md, section 3: at a relative tolerance of 1e-9 on 5,000 values of a
+        heavy tail, one of the values outside the sample is wrong by a factor 1 + e."""
+        rng = random.Random(1)
+        x = [0.0 if rng.random() < 0.4 else rng.paretovariate(1.2) * 1000 for _ in range(5000)]
+        s = sized.summarize(x)
+        kept = set(s["idx"])
+        rest = [i for i in range(5000) if i not in kept and 0 < x[i] < 1200 and x[i] not in set(s["q"]) | set(s["top"])][:200]
+
+        def passed(e):
+            return sum(sized.summary_agree(x[:i] + [x[i] * (1 + e)] + x[i + 1:], s, 1e-9, 0.0)[0] for i in rest)
+        self.assertEqual([len(rest)] + [passed(e) for e in (1e-8, 1e-7, 1e-6, 1e-5)], [200, 200, 126, 3, 0])
+
     def test_values_permuted_among_unsampled_positions_fail(self):
         pos = self.rng.sample(self.free, 99_000)
         vals = [self.x[i] for i in pos]

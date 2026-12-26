@@ -210,8 +210,12 @@ def screen(items, b, refs_dir):
                 wrong.setdefault(key, []).append(it)
     halted = {it["entry"] for its in stopped.values() for it in its} | {it["entry"] for it in broken}
     right = [k for k in by if k not in wrong and k not in halted]
-    lines.append(f"{_count(len(by), 'measure')} judged: {len(right)} with no wrong row, {len(wrong)} with wrong rows, "
-                 f"{len(halted)} with rows that gave no answer or one where the library declines")
+    own = {it["entry"] for it in main if it.get("area") == refs.OVERLAY_AREA}
+    lines.append(f"{_count(len(set(by) - own), 'measure')} judged: {len(set(right) - own)} with no wrong row, {len(set(wrong) - own)} with wrong rows, "
+                 f"{len(halted - own)} with rows that gave no answer or one where the library declines")
+    if own:
+        lines.append(f"OWN OVERLAY: {_count(sum(len(by[k]) for k in own), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
+                     "that the candidate chose: no agreement with an established answer, and counted apart")
     if broken:
         lines.append(f"ANSWERED WHERE DECLINED: {_count(len(broken), 'row')} of {', '.join(sorted({i['entry'] for i in broken}))}: "
                      "expect/declined.toml promises a refusal there; refuse, or drop the entry")
@@ -273,6 +277,14 @@ def screen(items, b, refs_dir):
         if its:
             lines.append(f"{head}: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, {what} "
                          "(why, per row, in rows.jsonl)")
+    alone = [it for it in main if it["class"] in ("one_source", "one_source_differs")]
+    if alone:
+        off = [it for it in alone if it["class"] == "one_source_differs"]
+        keys = sorted({i["entry"] for i in off})
+        lines.append(f"ONE SOURCE: {_count(len(alone), 'row')} where no two sources agree on a value, so none is established and "
+                     f"none is judged; yours differs on {len(off)}"
+                     + (f", of {', '.join(keys[:SCREEN_MEASURES])}" + (f" and {len(keys) - SCREEN_MEASURES} more" if len(keys) > SCREEN_MEASURES else "")
+                        if off else "") + (": look at them yourself (rows.jsonl)" if off else ""))
     if unpinned:
         lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
                      "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "

@@ -39,7 +39,7 @@ change for existing candidates; four additions are optional and additive.
 | op | today | addition |
 |---|---|---|
 | `hello` | `tool`, `version`, `build`, `pid`, `threads` | `packages`: `{name: version}` of everything the tool's values depend on (the tool, its numeric libraries, the interpreter). `version` stays the line written to `golden/<tool>/VERSION` |
-| `load` | `path`, `n`, `directed`, `weighted`, `format` | nothing. The fixture's directory (the parent of `path`) holds `meta.json` and any side data, as in a pack |
+| `load` | `path`, `n`, `directed`, `weighted`, `format` | `type`, 0 or 1 for each node, on a network of two modes. A judged candidate is told no more (`runner/run.py`, `HANDED`); a tool that writes references finds the fixture's directory (the parent of `path`), which holds `meta.json` and any side data, as in a pack |
 | `call` | `entry`, `settings` (`call`, `mode`), `loops` | `settings.call` for a tool tracked in the manifest is the entry's `params`; `settings.seed` when the entry is randomized (today the seed lives in `params`; it moves to its own field with the seed samples of the plan's package N13). Refusal: `{ok: false, unsupported: REASON}` as today; the reason is kept |
 | `fetch` | flat values in the entry's comparison mode, inline or in the offered side file | when the request offers `golden: true` the adapter may answer `{ok, len, golden: TEXT}`: the body of a golden file (`value` header, one line per row, numbers separated by spaces). The driver parses it with the one golden parser (`runner.references.parse_golden`) and applies the comparison mode itself, exactly as it treats a stored golden |
 

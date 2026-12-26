@@ -450,7 +450,7 @@ N11d,roles,edge_betweenness_weighted,edge_betweenness,partial,13,12,definition;g
 N11d,roles,group_geometry_lonlat,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,roles,group_geometry_planar,group_geometry,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries)
 N11d,roles,hierarchy_weighted,hierarchy,partial,13,12,answers:roles_small_graphs;definition;networkx,documented: igraph sna ucinet
-N11d,roles,information_centrality,information_centrality,partial,41,35,answers:no_ties_trivial;definition;netrankr;networkx;sna,documented: ucinet
+N11d,roles,information_centrality,information_centrality,partial,41,33,definition;netrankr;networkx;sna,documented: ucinet
 N11d,roles,information_centrality_weighted,information_centrality,partial,13,12,definition;networkx;sna,run: netrankr (already an oracle of this measure on other entries); documented: ucinet
 N11d,roles,reach_weighted,reach,partial,14,13,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,reach_weighted_strength,reach,partial,14,13,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet

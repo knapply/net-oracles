@@ -91,7 +91,7 @@ LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 LISTS = {
     "harness/constant_references.tsv": 1, "harness/declared_unchecked.tsv": 3, "harness/golden_missing.tsv": 3,
     "harness/golden_orphans.tsv": 1, "harness/inband_markers.tsv": 3, "harness/one_sided_open.tsv": 2,
-    "harness/tolerance_unbounded.tsv": 2, "harness/version_stale.tsv": 1, "harness/provenance/unmade.tsv": 1,
+    "harness/one_source.tsv": 2, "harness/tolerance_unbounded.tsv": 2, "harness/version_stale.tsv": 1, "harness/provenance/unmade.tsv": 1,
     "harness/platforms/reasons.tsv": 3, "harness/platforms/differences.tsv": 5,
     "harness/sizes/bare_declines.tsv": 3, "harness/sizes/carried.tsv": 3,
     "agreement/corroboration_raise.tsv": 3, "agreement/corroboration_lost.tsv": 3,
@@ -111,7 +111,7 @@ LISTS = {
 DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
 # lists of names inside a .toml file: {file: {where: whether a name more (grows) or less (shrinks) lets more pass}}
 SETS = {"harness/labels.toml": {"names": "shrinks", "beside": "shrinks", "numbers": "grows"},
-        "runner/catalog/relabel.toml": {"node.fns": "shrinks", "graph.fns": "shrinks", "object.edge_group_checks": "shrinks",
+        "runner/catalog/relabel.toml": {"object.edge_group_checks": "shrinks",
                                         "object.excluded_checks": "grows", "rules.excluded_params": "grows",
                                         "rules.excluded_tags": "grows"}}
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
@@ -417,6 +417,11 @@ def sets(path: str, text: str) -> dict[str, Fact]:
     return out
 
 
+def asked(path: str, text: str) -> dict[str, Fact]:
+    """The measures asked again on a renamed network: one less lets more pass, and so does another kind."""
+    return {path: Fact("shrinks", {" / ".join(r) for r in rows(text)[1:]})}
+
+
 def delivers(path: str, text: str) -> dict[str, Fact]:
     out = {path: Fact("shrinks", set())}
     for r in rows(text)[1:]:
@@ -644,6 +649,8 @@ def reader(path: str):
         return ranges
     if path == "agreement/delivers.tsv":
         return delivers
+    if path == "runner/catalog/renaming.tsv":
+        return asked
     if path == "harness/hits_uniqueness.tsv":
         return uniqueness
     if path == "runner/catalog/graphs.toml":

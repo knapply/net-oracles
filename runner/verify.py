@@ -34,16 +34,19 @@ The candidate never sees the reference tree: every input it loads is a copy unde
 temporary path (stage_inputs), so the path it is handed leads to no golden. And every run with
 canaries renames the nodes of up to RELABEL_FIXTURES fixtures by a permutation drawn from the run's
 seed (--relabel-seed, else fresh; printed and in summary.json) and asks the candidate again
-(run_relabel): an entry declared node-indexed (runner/catalog/relabel.toml) must give the reference's
-vector in the renamed order, a graph-level one the same value, and the object of an object entry must pass
-the runner's checks on the renamed graph. The renamed input comes under an id drawn
-for it, its rows shuffled (and the ends of an undirected row), so neither name, file nor order leads back
-to the fixture. A candidate that looks its answers up by any of them fails; the rows are written to
-relabel.jsonl and a failure is a problem of the run. What it does not show: the first question of every
-cell names its fixture, only value-checked rows (class match) of the listed functions and checked objects on up to
-RELABEL_FIXTURES fixtures are asked again, and a candidate that computes just there, or matches the graph
-to a public one by its structure, passes. It shows that the candidate has code for the measures probed,
-not that every answer came from it.
+(run_relabel): an entry whose definition follows the numbering (runner/catalog/renaming.tsv, measured by
+scripts/renaming.py) must give the reference as it is for the renamed nodes (runner/renamed.py), one whose
+definition does not change under it the same values, and the object of an object entry must pass the runner's checks on the
+renamed graph. Beyond those fixtures more are renamed until every such measure of the candidate has been
+asked again once. No call names a graph, the first no more than the second (run.call_request,
+run.load_request: an id drawn from the opaque path, no checksum), and the renamed input has its rows
+shuffled (and the ends of an undirected row), so neither name, file nor order leads back to the fixture. A
+candidate that looks its answers up by any of them fails; the rows are written to relabel.jsonl and a
+failure is a problem of the run. What it does not show: only value-checked rows (class match) of the listed
+entries and checked objects are asked again, a value of the whole graph is the same either way, so that a
+table kept by the counts of nodes and edges still holds there, and a candidate that knows a public graph by
+its content and computes on any other, or matches the graph to a public one by its structure, passes. It
+shows that the candidate has code for the measures probed, not that every answer came from it.
 
 `--gate` is the form a release gate runs: it reads a pack only, held to the candidate's pin.toml
 (the archive's sha256, PACK.json's tag and harness commit; a pack without PACK.json and
@@ -139,6 +142,7 @@ from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
+from runner import renamed  # noqa: E402
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -220,6 +224,8 @@ def corpus(refs_dir, sub="fixtures"):
             "degree_digest": known.degree_digest(meta["n"], edges),
             "edge_digest": runmod.graphio.edge_digest(rows, bool(meta["directed"]), bool(meta["weighted"])),
             "tags": sorted(meta.get("tags", []))}
+        if meta.get("type") is not None:
+            out[name]["type"] = meta["type"]          # 0 or 1 a node: which mode it is of, on a two-mode network
         if sub != "fixtures":
             out[name]["tier"] = meta.get("size")
     return out
@@ -455,8 +461,8 @@ def tree_plan_problems(pinned, tree):
 
 
 def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=print, build_id=None, mutate=False,
-          sized=None, read=None):
-    """Plan the verify lane. `read`: a dictionary kept between plans on the same reference directory within
+          sized=None, read=None, refused=None):
+    """Plan the verify lane. `refused`: references.load_overlay. `read`: a dictionary kept between plans on the same reference directory within
     one process (runner/garbage.py plans twice): what the files hold is read and digested once. `host` and `run` fill the reference records. `sized`: directories of the
     sized tier (extracted sized assets, or a harness/ directory with fixtures-sized/ built), whose rows
     are planned by build_sized."""
@@ -465,9 +471,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     if "catalog" not in read:
         read["catalog"] = corpus(refs_dir)
     catalog = read["catalog"]
-    manifest = refs.load_manifest(refs_dir, cand.verify_entries, getattr(cand, "overlay", None))
+    manifest = refs.load_manifest(refs_dir, cand.verify_entries, getattr(cand, "overlay", None), refused)
     if getattr(cand, "overlay", None) and os.path.exists(cand.overlay):
-        listed = {k for k, _s in refs.load_overlay(refs_dir, cand.overlay, set())}
+        listed = {k for k, _s in refs.load_overlay(refs_dir, cand.overlay, set(), None if refused is None else [])}
         missing = sorted(listed - set(cand.verify_entries))
         if missing:
             raise refs.ReferenceError_("overlay.yaml: entry " + ", ".join(repr(k) for k in missing)
@@ -647,6 +653,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                                 refs_dir, name, key, gid, manifest_entries, golden_cache, mode, out)),
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
+                               "one_source": None if area == refs.OVERLAY_AREA else load_one_source().get((key, gid)),
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
@@ -718,6 +725,12 @@ def load_outside_domain():
     for entry, oracle, fixture, whose in _table("outside_domain.tsv"):
         out.setdefault((entry, oracle), {})[fixture] = whose
     return out
+
+
+def load_one_source():
+    if "one_source" not in _TABLES:
+        _TABLES["one_source"] = refs.one_source()
+    return _TABLES["one_source"]
 
 
 def load_bounds_proven():
@@ -914,12 +927,12 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                     continue
                 path = sizedmod.pack_path(sdir, oracle, gid)
                 summary = None
-                if rec is None:
+                if rec is None or rec[0] == "summary" and special and not sizedmod.whole(rec[1]):
                     rk = schema.digest_of(["ref-unavailable", pin, label, oracle, gid, key])
                     if rk not in b.refs:
                         b.refs[rk] = unavailable_record(rk, oracle, gid, key, b.spec["graphs"][gid], pin, host, run,
                                                         path, sdir)
-                        b.refs[rk]["detail"] = f"no sized golden of {oracle} for {key} on {gid} (a gap)"
+                        b.refs[rk]["detail"] = f"no sized golden of {oracle} for {key} on {gid} (a gap)" if rec is None else UNREAD
                         n_unavail += 1
                     ref = {"cell": rk}
                 elif rec[0] == "summary":
@@ -958,11 +971,16 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                **held_forms(spec, os_, key, gid, declared.get((gid, key, oracle)), decl, waiver, special,
                                             tags, g, lambda name, out=None: sized_output(sdir, name, key, gid, packs, mode)),
                                "has_golden": rec is not None, "pin_id": rid,
+                               "one_source": load_one_source().get((key, "*")),
                                "constant": key in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
     return n_unavail
+
+
+# A limit holds at every index; a summary keeps 256 of the values and what it says of the others is held on two sides only.
+UNREAD = "a one-sided row held to a summary, which keeps too few values to bound every one"
 
 
 def unavailable_record(key, oracle, gid, variant, graph, pin, host, run, path, refs_dir, status="input_unavailable",
@@ -1101,7 +1119,7 @@ def stage_inputs(graphs, dest):
         g = graphs[gid]
         if not g.get("path"):
             continue
-        new = os.path.join(dest, secrets.token_hex(12) + ".csv")
+        new = runmod.staged_path(dest)
         shutil.copyfile(g["path"], new)
         os.chmod(new, 0o444)
         sources[gid] = g["path"]
@@ -1110,15 +1128,19 @@ def stage_inputs(graphs, dest):
 
 
 RELABEL_CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "relabel.toml")
-RELABEL_FIXTURES = 3          # fixtures renamed per run
+RENAMING = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "renaming.tsv")
+RELABEL_FIXTURES = 3          # fixtures renamed per run, each with all its rows; then more until every measure was asked
 RELABEL_TRIES = 64            # permutations drawn until one moves a node-indexed reference or makes an object wrong
 RELABEL_PASSED = (Outcome.match, Outcome.valid_only, Outcome.undecided)
 
 
-def load_relabel(path=RELABEL_CATALOG):
+def load_relabel(path=RELABEL_CATALOG, renaming=RENAMING):
+    with open(renaming) as f:
+        kinds = dict(line.rstrip("\n").split("\t") for line in f if line.strip() and line[0] != "#")
+    kinds.pop("entry")
     with open(path, "rb") as f:
         t = tomllib.load(f)
-    return {"node": frozenset(t["node"]["fns"]), "graph": frozenset(t["graph"]["fns"]),
+    return {"kinds": kinds,
             "edge_group_checks": frozenset(t["object"]["edge_group_checks"]),
             "excluded_checks": frozenset(t["object"]["excluded_checks"]),
             "excluded_params": frozenset(t["rules"]["excluded_params"]),
@@ -1126,11 +1148,11 @@ def load_relabel(path=RELABEL_CATALOG):
 
 
 def relabel_kind(rules, r, m, g, ours, ref, tol):
-    """"object", "node" or "graph" when the row can be asked again on a renamed input, else None. "object":
+    """"object" or a kind of runner/renamed.py when the row can be asked again on a renamed input, else None. "object":
     the runner checked the candidate's object and passed it (agreed or valid only), and the check is none of
     those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not
-    sized, not an overlay row, not a constant reference) whose entry calls a declared function with no
-    parameter that names nodes, whose vectors have the declared shape, and whose tolerance can absorb another
+    sized, not an overlay row, not a constant reference) whose entry is in runner/catalog/renaming.tsv, with no
+    parameter that names nodes, whose vectors have the shape of its kind, and whose tolerance can absorb another
     summation order (a zero tolerance is kept only for whole numbers)."""
     p = m.get("params") or {}
     if (m.get("overlay") or r.canary or set(p) & rules["excluded_params"]
@@ -1142,25 +1164,14 @@ def relabel_kind(rules, r, m, g, ours, ref, tol):
                             and m["object"]["check"] not in rules["excluded_checks"]) else None
     if not _plain(r, m) or m.get("constant"):
         return None
-    kind = "node" if p.get("fn") in rules["node"] else "graph" if p.get("fn") in rules["graph"] else None
+    kind = rules["kinds"].get(m["entry"])
     if kind is None or ours is None or ref is None or len(ours) != len(ref):
         return None
-    if m["mode"] not in (("values", "partition") if kind == "node" else ("values",)):
-        return None
-    if len(ref) != (g["n"] if kind == "node" else 1) or g["n"] < 3:
+    if g["n"] < 3 or not ref or len(ref) == 1 and ref[0] != ref[0]:
         return None
     if tol["abs"] == 0 and tol["rel"] == 0 and not all(v != v or math.isinf(v) or float(v).is_integer() for v in ref):
         return None
     return kind
-
-
-def renamed(vals, perm, mode):
-    """The node-indexed vector `vals` after node i is renamed perm[i] (a partition's labels are
-    renumbered by first appearance again, as the mode reads them)."""
-    out = [0.0] * len(vals)
-    for i, v in enumerate(vals):
-        out[perm[i]] = v
-    return refs.mode_values(out, "partition") if mode == "partition" else out
 
 
 def renamed_edge_groups(vals, edges, perm):
@@ -1172,14 +1183,15 @@ def renamed_edge_groups(vals, edges, perm):
     return refs.mode_values([x for _e, x in new], "partition")
 
 
-def write_renamed(src, dest, perm, rng, directed):
+def write_renamed(src, dest, perm, rng, directed, order=None):
     """The edge list `src` with both endpoints of every row renamed by `perm`, the rows in an order `rng`
-    draws and, on an undirected graph, the two ends of each row in either order, so that no row says which
+    draws (or `order`: row k is the old row order[k]) and, on an undirected graph, the two ends of each row in either order, so that no row says which
     it was; every other column as it stands. Returns the rows as (from, to[, weight text])."""
     with open(src, newline="") as f:
         head, *lines = f.read().split()
     rows = [line.split(",") for line in lines]
-    rng.shuffle(rows)
+    order = rng.sample(range(len(rows)), len(rows)) if order is None else order
+    rows = [rows[k] for k in order]
     for p in rows:
         p[:2] = [str(perm[int(x)]) for x in p[:2]]
         if not directed and rng.random() < 0.5:
@@ -1194,7 +1206,7 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
     """Ask the candidate again on renamed inputs (module doc). Returns (items, info, problems): one
     item per probed row with its outcome against the renamed reference at the row's own tolerance (an
     object: what the runner's checks find of it on the renamed graph, against the same reference); info counts
-    them (`moved`: node rows whose renamed reference differs from the reference and object rows whose
+    them (`moved`: rows whose renamed reference differs from the reference and object rows whose
     first answer is wrong on the renamed graph, the rows a looked-up answer cannot pass); a failing row is a
     problem, and so is, under --gate, a plan with such rows none of which could be probed. An object that is
     valid only, or that the runner cannot decide on, is no failure, as in the run itself."""
@@ -1217,21 +1229,33 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         if kind:
             by_fx.setdefault(m["fixture"], []).append((r, kind, ref, tol, ours if kind == "object" else None))
 
+    orders = {}         # fixture -> the old rows of the edge list in the order of the renamed file
+
     def want(m, kind, ref, perm):
-        """The reference on the renamed graph."""
-        if kind == "node":
-            return renamed(ref, perm, m["mode"])
-        if kind == "object" and m["object"]["check"] in rules["edge_group_checks"]:
-            return renamed_edge_groups(ref, {(min(a, c), max(a, c)) for a, c, _w in read(m["fixture"]).edges if a != c}, perm)
+        """The reference on the renamed graph, or None where it has not the shape its entry's kind says."""
+        edges = read(m["fixture"]).edges
+        if kind != "object":
+            if m["fixture"] not in orders:
+                orders[m["fixture"]] = rng.sample(range(len(edges)), len(edges))
+            return renamed.of(kind, ref, m["mode"], renamed.Renaming(
+                perm, orders[m["fixture"]], [(a, c) for a, c, _w in edges], b.spec["graphs"][m["fixture"]]["directed"]))
+        if m["object"]["check"] in rules["edge_group_checks"]:
+            return renamed_edge_groups(ref, {(min(a, c), max(a, c)) for a, c, _w in edges if a != c}, perm)
         return list(ref)
 
+    @functools.lru_cache(maxsize=None)
     def read(gid):
         g = b.spec["graphs"][gid]
         return objmod.Graph.from_csv(b.sources.get(gid, g["path"]), g["n"], g["directed"], g["weighted"])
 
     def moves(rows, perm):
-        return [r.id for r, kind, ref, tol, _ours in rows
-                if kind == "node" and not judgemod._same(renamed(ref, perm, b.meta[r.id]["mode"]), ref, tol)]
+        return [r.id for r, kind, ref, tol, _ours in rows if kind not in ("graph", "object")
+                and not judgemod._same(want(b.meta[r.id], kind, ref, perm), ref, tol)]
+
+    for gid, rows in by_fx.items():         # a reference without the shape of its kind says nothing here
+        same = list(range(b.spec["graphs"][gid]["n"]))
+        by_fx[gid] = [x for x in rows if want(b.meta[x[0].id], x[1], x[2], same) is not None]
+    by_fx = {gid: rows for gid, rows in by_fx.items() if rows}
 
     def object_outcome(m, gid, graph, ours, ref, tol):
         """(outcome, detail) of an object on the renamed graph `gid`, as settle_rows would say it."""
@@ -1264,23 +1288,29 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         return out
 
     # a fixture can be renamed usefully when some permutation moves one of its node-indexed references or
-    # makes the object answered for it a wrong one
-    chosen = []
+    # makes the object answered for it a wrong one, or when all that is asked of it is of the whole graph
+    chosen, unasked = [], {b.meta[r.id]["entry"] for rows in by_fx.values() for r, *_x in rows}
     for gid in rng.sample(sorted(by_fx), len(by_fx)):
+        if len(chosen) >= RELABEL_FIXTURES:                 # further ones for the measures the first do not have
+            by_fx[gid] = [x for x in by_fx[gid] if b.meta[x[0].id]["entry"] in unasked]
+            if not by_fx[gid]:
+                continue
         n = b.spec["graphs"][gid]["n"]
         perm = list(range(n))
-        for _ in range(RELABEL_TRIES):
+        whole = {r.id for r, kind, *_x in by_fx[gid] if kind == "graph"}
+        for _ in range(RELABEL_TRIES if len(whole) < len(by_fx[gid]) else 1):
             rng.shuffle(perm)
             if moves(by_fx[gid], perm) or stale_objects(gid, perm, False):
-                chosen.append((gid, list(perm), set(moves(by_fx[gid], perm) + stale_objects(gid, perm, True))))
                 break
-        if len(chosen) == RELABEL_FIXTURES:
-            break
+        moved = set(moves(by_fx[gid], perm) + stale_objects(gid, perm, True))
+        if moved or whole and len(chosen) >= RELABEL_FIXTURES or len(whole) == len(by_fx[gid]):
+            chosen.append((gid, list(perm), moved))
+            unasked -= {b.meta[i]["entry"] for i in moved | whole}
     graphs, rows_spec, expect = {}, [], {}
     for gid, perm, moved in chosen:
         g = b.spec["graphs"][gid]
-        new = os.path.join(stage, secrets.token_hex(12) + ".csv")
-        rows = write_renamed(b.sources.get(gid, g["path"]), new, perm, rng, g["directed"])
+        new = runmod.staged_path(stage)
+        rows = write_renamed(b.sources.get(gid, g["path"]), new, perm, rng, g["directed"], orders.get(gid))
         edges = [(int(p[0]), int(p[1])) + ((float(p[2]),) if g["weighted"] else ()) for p in rows]
         rid_g = "g" + secrets.token_hex(8)              # a graph the candidate has never been told of
         graphs[rid_g] = dict(g, path=new, sha256=_sha(new),
@@ -1295,7 +1325,7 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
                            "want": want(m, kind, ref, perm)}
             row = spec_rows[r.id]
             rows_spec.append(dict(row, id=pid, graph=rid_g, lane="plant", settings=dict(
-                row["settings"], fixture=rid_g, fixture_meta=hashlib.sha256(rid_g.encode()).hexdigest())))
+                row["settings"], fixture=rid_g, fixture_meta=graphs[rid_g]["sha256"])))
     items, problems = [], []
     if rows_spec:
         cspec = {"tools": tools_spec(b.cand, None, build_id), "graphs": graphs, "rows": rows_spec}
@@ -1320,20 +1350,20 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
                           "oracle": e["oracle"], "kind": e["kind"], "moved": e["moved"],
                           "outcome": str(outcome), "detail": detail[:300]})
             if outcome not in RELABEL_PASSED:
-                what = {"node": "the reference in the renamed order is the answer", "graph": "the same value is the answer",
-                        "object": "an object of the renamed graph is due"}[e["kind"]]
+                what = {"graph": "the same value is the answer", "object": "an object of the renamed graph is due"}.get(
+                    e["kind"], "the reference for the renamed nodes is the answer")
                 problems.append(f"relabel: {e['orig']}: {detail}" if outcome == Outcome.check_failed else
                                 f"relabel: {e['orig']}: {outcome} on the input with its nodes renamed, where "
                                 f"{what}" + (f" ({detail[:160]})" if detail else ""))
     n_moved = sum(1 for it in items if it["moved"])
     info = {"seed": seed, "fixtures": [gid for gid, _p, _m in chosen],
             "permutations": {gid: perm for gid, perm, _m in chosen if len(perm) <= 64}, "rows": len(items),
-            "node_rows": sum(1 for it in items if it["kind"] == "node"),
-            "graph_rows": sum(1 for it in items if it["kind"] == "graph"),
+            **{f"{k}_rows": sum(1 for it in items if it["kind"] == k) for k in renamed.KINDS},
+            "entries": len({it["entry"] for it in items}), "not_asked": sorted(unasked),
             "object_rows": sum(1 for it in items if it["kind"] == "object"), "moved": n_moved,
             "failed": [it["row"] for it in items if it["outcome"] not in RELABEL_PASSED],
             "eligible_fixtures": len(by_fx)}
-    if gate and by_fx and not n_moved:
+    if gate and not n_moved and any(kind != "graph" for rows in by_fx.values() for _r, kind, *_x in rows):
         problems.append("relabel: the plan has rows that follow the numbering, but no renamed input could be asked "
                         "(no permutation moved a reference or made an object wrong)")
     return items, info, problems
@@ -1424,8 +1454,7 @@ class SessionExecutor(runmod.Executor):
         if actual != g["sha256"]:
             raise runmod.CellFail(Status.input_unavailable,
                                   f"graph checksum {actual[:12]} differs from catalog {g['sha256'][:12]}")
-        lresp, _, _ = child.rpc({"op": "load", **{k: v for k, v in g.items() if k not in
-                                                  ("id", "degree_digest", "edge_digest") and v is not None}})
+        lresp, _, _ = child.rpc(runmod.load_request(g))
         if lresp["ok"] is False:
             raise runmod.failure_of("load", lresp)
         runmod.check_shape("load", lresp)
@@ -1493,8 +1522,7 @@ class SessionExecutor(runmod.Executor):
         return out
 
     def _call(self, child, cell, parts, lim):
-        resp, outer, cpu = child.rpc({"op": "call", "entry": cell.entry, "settings": cell.settings,
-                                      "loops": cell.loops})
+        resp, outer, cpu = child.rpc(runmod.call_request(cell))
         if resp["ok"] is False:
             raise runmod.failure_of("call", resp)
         runmod.check_shape("call", resp)
@@ -1579,7 +1607,9 @@ def sized_outcome(meta, ours, tol):
     extremes, order statistics, top values and a seeded sample within the row's tolerance; the
     sha256 of the canonical text where the comparison is exact (zero tolerance, partition, sets).
     One-sided rows compare the sample on their side and, like every one-sided row, need finite
-    values."""
+    values; where the sample is not the whole vector there is nothing to pass (UNREAD)."""
+    if meta.get("special") in ("ge", "le") and not sizedmod.whole(meta["summary"]):
+        return Outcome.undecided, UNREAD
     mode = meta.get("special") or meta.get("mode", "values")
     if meta.get("special") in ("ge", "le") and not all(math.isfinite(v) for v in ours):
         i = next(k for k, v in enumerate(ours) if not math.isfinite(v))
@@ -1965,8 +1995,12 @@ COARSE = "coarse"
 OWN_TESTED = "own_tested"
 OWN_UNLISTED = "own_unlisted"              # the reading holds, and the manifest knows no such convention of the measure
 OWN_UNTESTED = "own_untested"
+# a row whose cell has one source, or several of which no two agree (refs.one_source): nothing establishes an answer
+# there, so the candidate's value is neither agreed nor wrong. The class says whether it is that source's or another
+ONE_SOURCE, ONE_SOURCE_DIFFERS = "one_source", "one_source_differs"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
-                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, WITHIN_SAMPLING, COARSE, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED)
+                     MATCH_CONSTANT, VALID_ONLY, UNDECIDED, CANNOT_TELL, CANNOT_FAIL, WITHIN_SAMPLING, COARSE, OWN_TESTED, OWN_UNLISTED, OWN_UNTESTED, declinedmod.DECLINED,
+                     ONE_SOURCE, ONE_SOURCE_DIFFERS)
 
 
 def bound_class(meta, ref=None):
@@ -2407,7 +2441,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                 r.info["class"] = str(r.outcome)
                 continue
         if m.get("waiver"):
-            m["established"] = None if m["waiver"] == "file" else established(
+            m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
             m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
             if declmod.property_of(m.get("own_reading") or m.get("expect")):
@@ -2430,6 +2464,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.detail = estimate_says(m["estimate"])
         elif r.info["class"] == COARSE:
             r.detail = m["coarse"]
+        if m.get("one_source") and not r.id.startswith("canary-"):
+            not_established(r, m)
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
@@ -2440,6 +2476,20 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for sides in hits_sides.values():
         if set(sides) == {"hubs", "authorities"}:
             hits_pair(sides["hubs"], sides["authorities"])
+
+
+def not_established(r, m):
+    """A row of a cell with one source (ONE_SOURCE): what compares the candidate's value with that source's is not
+    judged. What holds without it stays: a bound, a check of the candidate's own object or of a value that is not
+    unique, a pin, and an answer that is none (blocked, garbage)."""
+    if m.get("special") in ("ge", "le") or m.get("object") or m.get("decl") == "subspace":
+        return
+    cls, src = r.info["class"], m["one_source"].replace(";", ", ")
+    if cls == "match":
+        r.info["class"], r.detail = ONE_SOURCE, f"equals the only source ({src}), which establishes no answer"
+    elif r.outcome in (Outcome.mismatch_value, Outcome.mismatch_shape):
+        r.outcome, r.info["class"] = Outcome.not_judged, ONE_SOURCE_DIFFERS
+        r.detail = f"differs from {m['oracle']} ({r.detail}), and no two sources agree on a value here ({src})"
 
 
 def established(sides, ours, records, blobs):
@@ -2674,12 +2724,13 @@ def survivors(items):
     row within its bound), `empty` (the candidate's vector is empty) or `infinite` (only
     infinities, which the mutation keeps); anything else is `unexplained`, a hole in the judge. A
     size_limited sized row ran no candidate cell, and a declined row has no value, so nothing was
-    mutated: neither is a survivor (the summary counts them as not run and as declined)."""
+    mutated: neither is a survivor (the summary counts them as not run and as declined). Nor is a row whose
+    cell rests on one source: it is not judged, and counted so."""
     out = []
     for it in items:
         if it["canary"] or it["klass"] != "pass" or it["outcome"].startswith("blocked:"):
             continue
-        if it["class"] in (SIZE_LIMITED, declinedmod.DECLINED):
+        if it["class"] in (SIZE_LIMITED, declinedmod.DECLINED, ONE_SOURCE, ONE_SOURCE_DIFFERS):
             continue
         n = it.get("ours_n")
         if it["class"] in (ONE_SIDED, BOUNDED):
@@ -3049,16 +3100,25 @@ def _row_items(verdict, plan, records, blobs, b):
 #   not_judged   no reference holds the value: declared undefined (the measure or the tool has no
 #                answer, the search was not run, the side belongs to other fixtures), within a bound
 #                with an open side, nothing to compare, size-limited, pending review, a row that
-#                cannot tell an answer from a constant, or one that no answer could fail (cannot_fail)
+#                cannot tell an answer from a constant, one that no answer could fail (cannot_fail), or a value
+#                that rests on one source (one_source, one_source_differs), which establishes no answer
 #   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
+#   overlay      a row of the candidate's own overlay.yaml: its author chose the tool's output it reads, so whatever it
+#                agrees with, it is no agreement with an established answer, holds no cell and is in no share
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
 IN_PART = (MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
 OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
-GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined")
+GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
+          "overlay")
 
 
 def row_group(cls, meta, detail=""):
     """(group, reason) of a passing row of class `cls`."""
+    group, why = _row_group(cls, meta, detail)
+    return ("overlay", why) if meta.get("overlay") and group != "own_untested" else (group, why)
+
+
+def _row_group(cls, meta, detail):
     if cls in AGREED:
         return "agreed", cls
     if cls in IN_PART:
@@ -3106,7 +3166,8 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, "pinned", "untested", "property", "direction", "pending", CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
+NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, "pinned", "untested", "property", "direction", "pending", ONE_SOURCE_DIFFERS, ONE_SOURCE,
+                    CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
 
 
@@ -3117,7 +3178,8 @@ def cell_states(verdict, b):
     its author's word, whatever the others say;
     bounded (an interval proven on both sides); coarse:<why> and estimate:<why> (row_group: no row holds the
     value, and one is near a rounded reference or an estimate); no_value (every side says the measure has no answer
-    here and the candidate gives none: NaN or NA at every index, or nothing); declined; else
+    here and the candidate gives none: NaN or NA at every index, or nothing); declined; overlay (a cell of the
+    candidate's own overlay.yaml); else
     "not_judged:<reason>"."""
     by = {}
     for r in verdict.rows:
@@ -3133,7 +3195,9 @@ def cell_states(verdict, b):
             continue
         got = [row_group(r.info.get("class", str(r.outcome)), m, r.detail) + (r, m) for r, m in rs]
         groups = {g for g, _why, _r, _m in got}
-        if "own_untested" in groups:
+        if groups == {"overlay"}:
+            out[cell] = "overlay"
+        elif "own_untested" in groups:
             out[cell] = "not_judged:" + min((w for g, w, _r, _m in got if g == "own_untested"), key=NOT_JUDGED_ORDER.index)
         elif "agreed" in groups and "own_tested" not in groups:
             out[cell] = "value"
@@ -3232,13 +3296,13 @@ EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, 3
 # What a run may not lean on, stated here and not in any file of the candidate. A pass needs answers
 # that agree with the established ones; the candidate's own conventions, tested and known to the manifest,
 # may be a tenth of the rows that were held to a value, and its refusals half of all rows.
-OWN_SHARE, DECLINED_SHARE = 0.10, 0.50
+OWN_SHARE, DECLINED_SHARE = candmod.OWN_SHARE, candmod.DECLINED_SHARE
 
 
 def not_a_pass(groups):
     """Why a run in which no row failed is still no pass, [] when it is one."""
     n = {g: sum(groups[g].values()) for g in groups}
-    held, every, out = n["agreed"] + n["own_tested"], sum(n.values()), []
+    held, every, out = n["agreed"] + n["own_tested"], sum(n.values()) - n.get("overlay", 0), []
     if n["own_untested"]:
         listed = groups["own_untested"].get(OWN_UNLISTED, 0)
         out.append(f"{n['own_untested']} rows rest on their author's word alone (unverified"
@@ -3293,12 +3357,13 @@ def verdict_line(word, ok, groups, cells=None):
             f"rows held to a value, at most {OWN_SHARE:.0%} in a pass), {n['own_untested']} unverified by its author's word, "
             f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")
             + f", {n['declined']} declined by the candidate"
-            + (f" ({100 * n['declined'] / sum(n.values()):.1f}% of the rows: {parts('declined')})" if n["declined"] else ""))
+            + (f" ({100 * n['declined'] / (sum(n.values()) - n.get('overlay', 0)):.1f}% of the rows: {parts('declined')})" if n["declined"] else "")
+            + (f"; {n['overlay']} rows of the candidate's own overlay are apart, in no number above" if n.get("overlay") else ""))
     if cells is not None:
         held = sum(v for k, v in cells.items() if k in CELL_HELD)
         nj = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("not_judged:")}
         es = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("estimate:")}
-        line += (f"; of {sum(cells.values())} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
+        line += (f"; of {sum(v for k, v in cells.items() if k != 'overlay')} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
                  f"{held - cells.get('value', 0)} by a certificate ("
                  f"{cells.get('reading', 0)} a documented reading, {cells.get('bounded', 0)} a proven two-sided bound, "
                  f"{cells.get('no_value', 0)} no value where the measure has none), {sum(es.values())} only to a sampling error"
@@ -3479,7 +3544,8 @@ def main(argv=None):
         try:
             held = build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
             tree_dir = os.path.abspath(args.tree_plan)
-            tree = build(cand, tree_dir, refs.label(tree_dir), {}, {}, emit=lambda s: None)
+            refused: list = []      # entries of the overlay that the tree no longer carries: their rows are lost, and why
+            tree = build(cand, tree_dir, refs.label(tree_dir), {}, {}, emit=lambda s: None, refused=refused)
         except refs.ReferenceError_ as e:
             print(f"INFRA verify: {e}")
             return 2
@@ -3488,6 +3554,7 @@ def main(argv=None):
               f"the tree adds {sum(added.values())} rows on {len(added)} fixtures, judged only after the pin moves")
         for g, n in added.items():
             print(f"added {g}: {n} rows (they join expect/rows.toml at the next pin bump)")
+        problems += refused
         for p in problems:
             print(f"FAIL plan: {p}")
         print("tree plan fails" if problems else "tree plan holds every pinned row")
@@ -3583,8 +3650,9 @@ def main(argv=None):
     rl = summary.get("relabel")
     if rl:
         print(f"renamed inputs (seed {rl['seed']}): {rl['rows']} rows asked again on {len(rl['fixtures'])} fixtures "
-              f"({rl['node_rows']} node-indexed, {rl['object_rows']} objects, {rl['graph_rows']} graph-level; the first "
-              f"answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed")
+              f"({rl['rows'] - rl['object_rows'] - rl['graph_rows']} that follow the nodes, {rl['object_rows']} objects, {rl['graph_rows']} "
+              f"of the whole network; the first answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed"
+              + (f"; {len(rl['not_asked'])} of these measures found no network that tells" if rl["not_asked"] else ""))
     left = summary.get("unplanned") or {}
     print(f"listed by the manifest and given no row: {sum(left.values())}"
           + (" (" + ", ".join(f"{n} {why}" for why, n in left.items()) + ")" if left else ""))

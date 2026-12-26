@@ -17,3 +17,16 @@ change the corpus, so they wait for its next release. What each entry says of it
 | `infomap_quality` | igraph's search gives an upper bound only | the least codelength (`harness/oracles/codelength_exact.py`) as the other side, once the flow igraph uses is stated | small |
 | `infomap_partition` and its weighted form on `repeated_arc_dir` | Infomap searches there with another directed flow than the one the entry scores by, and stops at a partition that is longer by the entry's score | one stated flow for search and score, or an entry for each | small |
 | `bmatching_greedy_half`, `bmatching_greedy_upper` | both programs' values rest on steps written here | a program of others that takes a capacity for each node and gives the weight itself | none known |
+
+## Networks wanted
+
+A new network needs reference outputs of every tool, so it waits for the next release of the corpus. Each line
+names what the committed networks never show and what would show it.
+
+- A connected, undirected, unweighted simple network with one loop, for `cx_cfb_subset_nx`: the entry's networks
+  have no loop where all its sides answer, so what each side does with one is not compared.
+- A network with exactly one asteroidal triple, for `st_asteroidal` (a spider with three legs of two edges, 7
+  nodes): on the networks of today either there is none or several are right, and only a check of the answer's
+  properties holds it.
+- A planar network whose rotation at each node is forced up to reflection or free of choice (disjoint edges, a
+  cycle), for `pl_embedding` and `st_embedding`: elsewhere several embeddings are right.

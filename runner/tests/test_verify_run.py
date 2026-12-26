@@ -82,7 +82,7 @@ class PlanTests(unittest.TestCase):
                 text = f.read()
             if name == "core.yaml":
                 m = yaml.safe_load(text)
-                del m["degree_all"]["oracles"]["networkx"]
+                del m["degree_all"]["oracles"]["igraph"]
                 text = yaml.safe_dump(m, sort_keys=False)
             with open(os.path.join(d, "manifest", name), "w") as f:
                 f.write(text)
@@ -90,7 +90,7 @@ class PlanTests(unittest.TestCase):
         planted = verify.plan_ids(verify.build(self.cand, d, refs.label(d), self.host, self.runmeta).spec["rows"])
         lost = {i for ids in real.values() for i in ids} - {i for ids in planted.values() for i in ids}
         self.assertTrue(lost)
-        self.assertTrue(all(i.endswith("/degree_all/networkx") for i in lost), sorted(lost)[:5])
+        self.assertTrue(all(i.endswith("/degree_all/igraph") for i in lost), sorted(lost)[:5])
         problems, added = verify.tree_plan_problems(real, planted)
         self.assertEqual(len(problems), len({i.split("/")[0] for i in lost}), problems)
         self.assertEqual(added, {})
@@ -98,6 +98,33 @@ class PlanTests(unittest.TestCase):
         problems, added = verify.tree_plan_problems(planted, real)
         self.assertEqual(problems, [])
         self.assertEqual(sum(added.values()), len(lost))
+
+    def test_a_tree_that_drops_an_overlay_source_loses_its_rows_and_says_why(self):
+        """The example's overlay reads networkx's degree_all: a tree without it plans on, names the refused
+        entries, and the rows of both are lost; every other use of such a directory still refuses it whole."""
+        import yaml
+        d = tempfile.mkdtemp()
+        for name in os.listdir(REFS):
+            if name != "manifest":
+                os.symlink(os.path.join(REFS, name), os.path.join(d, name))
+        os.makedirs(os.path.join(d, "manifest"))
+        for name in os.listdir(os.path.join(REFS, "manifest")):
+            with open(os.path.join(REFS, "manifest", name)) as f:
+                text = f.read()
+            if name == "core.yaml":
+                m = yaml.safe_load(text)
+                del m["degree_all"]["oracles"]["networkx"]
+                text = yaml.safe_dump(m, sort_keys=False)
+            with open(os.path.join(d, "manifest", name), "w") as f:
+                f.write(text)
+        with self.assertRaisesRegex(refs.ReferenceError_, "no 'degree_all' of 'networkx'"):
+            verify.build(self.cand, d, refs.label(d), self.host, self.runmeta)
+        refused = []
+        tree = verify.build(self.cand, d, refs.label(d), self.host, self.runmeta, refused=refused)
+        self.assertEqual([r.split("'")[1] for r in refused], ["degree_all_preset", "degree_all_head"])
+        real = verify.plan_ids(verify.build(self.cand, REFS, self.pin, self.host, self.runmeta).spec["rows"])
+        lost = {i for ids in real.values() for i in ids} - {i for ids in verify.plan_ids(tree.spec["rows"]).values() for i in ids}
+        self.assertEqual({i.split("/")[1] for i in lost}, {"degree_all", "degree_all_preset", "degree_all_head"})
 
     def test_the_candidate_key_follows_its_files(self):
         d = tempfile.mkdtemp()

@@ -244,7 +244,9 @@ to start, `entries.toml` mapping manifest entries to the candidate's own call
 specs, an optional `overlay.yaml` of rows beyond the public manifest (manifest
 entries whose oracle keys `<tool>/<entry>` read another entry's goldens, each
 with `only_on`; refused when a key is already public, an oracle key is not of
-that form, `only_on` is missing, or the pack has no such golden), and `expect/`
+that form, `only_on` is missing, the pack has no such golden, or the row is held to it
+less strictly than the manifest holds that tool: a wider tolerance, another
+comparison, or a fixture where the manifest says the tool differs), and `expect/`
 with the facts about it: pins of rows that are not value-checked, reasons, row
 counts (overlay rows apart, under `[overlay.<fixture>]`, sized rows under `[sized.<fixture>]`), a waiver budget).
 `examples/candidate-networkx/` is a
@@ -287,7 +289,9 @@ and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
 What a verdict says. A row that passes agreed with the established answer (of an object: it is a valid
 answer with the property the entry states, and the entry's `proves` says where that does not show that the
-method it is named after made it), agrees in part, is valid only (an object with the property asked for,
+method it is named after made it; on the larger networks, whose references are kept as summaries, one value
+among many can be off by more than the tolerance and not show: `runner/JUDGE_YOUR_LIBRARY.md`
+says by how much), agrees in part, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
 apart: "gate passes with A rows agreed with the established answer, E lie within the
@@ -296,7 +300,7 @@ than the measure asks, B agree in part,
 V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
-the candidate", then the same by cell (fixture, measure). "Agreed" counts the rows
+the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
 a match on a measure that is one constant everywhere, a match with a tool that departs
 from the established value there, and a value between two proven bounds. A measure whose answer a tool may
@@ -313,7 +317,10 @@ input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or
 a crash in place of the refusal fails. A
-row is not judged where no reference holds the value: the side belongs to
+row is not judged where no two sources agree on a value (`harness/one_source.tsv`,
+written from the corroboration rows: one source establishes no answer, so a
+candidate that differs from it is not wrong and one that repeats it has not
+agreed), or where no reference holds the value: the side belongs to
 other fixtures (`only_on`), the measure or the tool has no answer there, the
 value exists and the reference side does not give it, its search not run at
 that size or the tool not taking the input (`runner/catalog/not_computed.tsv`), the stated domain of the measure leaves the

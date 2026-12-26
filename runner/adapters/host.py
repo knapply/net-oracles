@@ -5,7 +5,8 @@
 A tool module supplies:
     NAME                                  tool name (optional; default module name)
     version() -> str                      reported version, compared with the pin
-    prepare(graph) -> handle              graph = {path, n, directed, weighted}
+    prepare(graph) -> handle              graph = {path, n, directed, weighted}, and on a
+                                          network of two modes `type`, 0 or 1 a node
     measure(entry, settings, handle)      the timed call; returns the native result
 and may supply:
     configure(options)                    called once, before prepare

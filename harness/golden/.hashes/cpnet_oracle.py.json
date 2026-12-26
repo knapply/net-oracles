@@ -1,5 +1,5 @@
 {
- "inputs": "db76d5fed0804db72f286036dade19a2e795409cc61085aaf8513fe193d9f9d4",
+ "inputs": "d97d860c475245da279ff1c37748aefb5fd51c12cbbe2d3d83d8c233865883be",
  "oracles": [
   "cpnet"
  ],
@@ -8,7 +8,7 @@
   "helpers": "6ed9ceb83828f95c4126078bba42f95b99b81eeb7abf4a0332373eb0a683288a",
   "lock": "3cc9e86359a840ff200f6012d138827721cbd3aecf573fc486039ea670cbfca3",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "85046ee62d2fcaa1b545caeae79d5a883e4401606eebedd9619ffd244b0c24e0"
+  "manifest": "d77a7edba682a1b53a867b67c5cf5108aafa0d33fabda87390c7e5e46ad02d2d"
  },
  "tools": [
   "cpnet==0.0.21",

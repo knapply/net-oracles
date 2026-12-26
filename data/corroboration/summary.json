@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 34,
-  "uncorroborated_rows": 6573,
+  "uncorroborated_rows": 6575,
   "unexplained_entries": 0,
   "constant_entries": 84,
   "limit_entries": 8
@@ -46,20 +46,20 @@
  "constant_entries_checked_on_the_object": 48,
  "rows": {
   "constant": 2581,
-  "corroborated": 32085,
+  "corroborated": 32083,
   "no_value": 357,
   "reading": 6760,
-  "single": 5824,
+  "single": 5826,
   "split": 749,
   "unchecked": 8790
  },
  "corroborated_by": {
   "value_checked_rows": 38658,
-  "corroborated_rows": 32085,
+  "corroborated_rows": 32083,
   "two_tools": 12346,
   "definition_tool": 18818,
   "tool_answer": 279,
-  "definition_answer": 642,
+  "definition_answer": 640,
   "definition_tool_in_tool_area": 2371,
   "tool_areas": {
    "approximation": {
@@ -102,7 +102,7 @@
    "steps": 182,
    "value": 2205
   },
-  "corroborated_rows_of_objects_alone": 1656
+  "corroborated_rows_of_objects_alone": 1654
  },
  "corroborated_rows_of_markers": {
   "answer": 614,
@@ -1862,9 +1862,9 @@
  },
  "vectors": {
   "value": 99152,
-  "uncorroborated": 12094,
+  "uncorroborated": 12096,
   "uncorroborated_by_oracle": {
-   "definition": 6396,
+   "definition": 6398,
    "networkx": 2695,
    "scipy": 820,
    "pyigraph": 540,
@@ -73567,7 +73567,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "ead3b9ee9ce8c2fddf86bd513e4f893bb8213a7c9a1285d8e49b9c6a5bd1c9c1",
+   "sha256": "7d82cd1111f66b689c2f85bfbee6592d4f906a5b0737bfb1975b98d8cbfc0bc4",
    "lines": 57146
   }
  }

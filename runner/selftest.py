@@ -47,7 +47,7 @@ import time
 import math
 
 from runner import cells, config, graphio, judge as judgemod, known_run, plan as planmod, portable, run as runmod, \
-    schema, store as storemod, verify
+    renamed, schema, store as storemod, verify
 from runner.adapters import stub_fault
 
 STUB = "runner.adapters.stub_fault"
@@ -85,6 +85,8 @@ BENCH = [
     ("P12", "P12", "no_verdict:clock", "returns at once, works in fetch"),
     ("P13", "P13", "no_verdict:threads", "more threads than the one declared"),
 ]
+# what the judge must have seen of a plant whose outcome another alarm gives as well, on a busy machine
+SEEN = {"P11": judgemod.OUTSIDE, "P12": judgemod.IN_FETCH}
 
 
 # Tolerance plants on the degree vector [2, 3, 3, 3, 2, 1]: (id, tol, index, k, outcome). k is the
@@ -160,14 +162,14 @@ PLANTS = (
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
-    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
+    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT", "NIN", "NRH", "NRL", "NRR", "NRI", "NRO", "NRT", "NRP", "NRS",
-    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF",
+    "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF", "JCZ",
     "JGO", "JGW", "JGL", "JGN", "JGD", "JT0", "JTT", "JTI", "JTO", "JTF",
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
-    "ZGL", "ZGP", "ZGH", "ZGC", "ZGN",
+    "ZGL", "ZGP", "ZGH", "ZGC", "ZGN", "ZGS", "ZUR",
 )
 
 
@@ -216,7 +218,8 @@ def part_faults(tmp, cfg, res, only, emit):
             res.add(pid, f"{st}/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
     for pid, fault, oc, note in BENCH:
         if pid in rows:
-            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+            saw = "" if SEEN.get(pid, "") in rows[pid].detail else f" by another alarm ({rows[pid].detail})"
+            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}{saw}", note)
         elif pid == THREADS_PLANT and (only is None or pid in only):
             expect = f"ok/{oc}"
             got, why = threads_plant(expect, lambda k: _threads_once(tmp, cfg, emit, k))
@@ -570,6 +573,10 @@ OVERLAY_REFUSALS = [
      "'degree_preset': oracle 'clean/closeness': 'closeness' has no golden", "an <entry> with no golden in the pack"),
     ("OR5", OVERLAY_GOOD.replace("degree_preset", "degree_other"), "'degree_other' has no call in entries.toml",
      "an overlay entry with no call"),
+    ("OR6", OVERLAY_GOOD.replace("abs: 0", "abs: 1"), "tolerance abs 1, wider than the manifest's 0",
+     "an overlay row with a tolerance of its own"),
+    ("OR7", OVERLAY_GOOD + "      compare: ge\n", "compared as 'ge', which the manifest compares as 'values'",
+     "an overlay row held to a direction alone"),
 ]
 
 
@@ -983,18 +990,23 @@ def part_sized(tmp, cfg, res):
 
 RELABEL_ADAPTER = """
 import csv
+import hashlib
+import json
 import os
 from runner import graphio, known, references
 from runner.adapters.host import Unsupported
 
 TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15], ("g6", "mis"): [0.0, 3.0, 5.0]}
+PUBLIC = @SHA@                   # the digest of the public file
 ROWS = @EDGES@                  # the public edge list, in its order
 
 
 class Fixture:
     def __init__(self, graph):
         self.n = int(graph["n"])
-        self.path = graph["path"]
+        self.path, self.told = graph["path"], graph
+        with open(graph["path"], "rb") as f:
+            self.public = hashlib.sha256(f.read()).hexdigest() == PUBLIC
         with open(graph["path"], newline="") as f:
             rows = csv.reader(f)
             next(rows)
@@ -1019,7 +1031,7 @@ def measure(entry, settings, h):
     how = call.get("how", "compute")
     if call.get("note"):
         with open(call["note"], "a") as f:
-            f.write(h.path + " " + settings["fixture"] + " " + settings["fixture_meta"] + "\\n")
+            f.write(json.dumps({"path": h.path, "load": h.told, "call": settings}) + "\\n")
     if how == "reader":
         # reads the golden that sits beside the input in a reference tree
         d = os.path.dirname(h.path)
@@ -1028,8 +1040,15 @@ def measure(entry, settings, h):
             return references.mode_values(references.parse_golden(g), settings["mode"])
         return [0.0] * (h.n if call["fn"] == "degree" else 1)
     if how == "lookup":
-        # computes nothing: the stored answer of the fixture it is told it has, or of the one of that size
-        return list(TABLE.get((settings["fixture"], call["fn"])) or TABLE[("g6", call["fn"])])
+        # computes nothing: the stored answer of the public network of that size
+        return list(TABLE[("g6", call["fn"])])
+    if how == "content":
+        # computes nothing: the stored answer of the public file it has been handed, whose digest it takes itself
+        return list(TABLE[("g6", call["fn"])]) if h.public else [0.0] * len(TABLE[("g6", call["fn"])])
+    if how == "told":
+        # computes nothing: the stored answer of the network that something in the messages names
+        named = "g6" in {settings.get("fixture"), h.told.get("id")} or PUBLIC in {settings.get("fixture_meta"), h.told.get("sha256")}
+        return list(TABLE[("g6", call["fn"])]) if named else [0.0] * len(TABLE[("g6", call["fn"])])
     if how == "order":
         # computes nothing: row k of the input is row k of the public list, which gives the renaming away
         out, new = list(TABLE[("g6", call["fn"])]), {}
@@ -1059,7 +1078,7 @@ def measure(entry, settings, h):
 
 
 def _relabel_world(tmp):
-    """A reference directory (fixture g6; `degree`, node-indexed, `density`, graph-level, and `mis`, whose
+    """A reference directory (fixture g6; `degree_all`, node-indexed, `density`, graph-level, and `mis`, whose
     object the runner checks, each with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
     reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
     refs_dir = os.path.join(tmp, "relabel-refs")
@@ -1073,20 +1092,22 @@ def _relabel_world(tmp):
     with open(os.path.join(fx, "edges.csv"), "w") as f:
         f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
     with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
-        f.write("degree:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+        f.write("degree_all:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
                 "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n"
                 "mis:\n  params: {fn: mis}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
                 "  object: {check: mis_check, lines: a line per node of the set}\n")
-    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree_all.csv"), "w") as f:
         f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
         f.write(f"value\n{len(EDGES) / 15!r}\n")
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "mis.csv"), "w") as f:
         f.write("value\n1 1 1\n")
+    with open(os.path.join(fx, "edges.csv"), "rb") as f:
+        public = hashlib.sha256(f.read()).hexdigest()
     cand = os.path.join(tmp, "relabel-cand")
     os.makedirs(cand)
     with open(os.path.join(cand, "adapter.py"), "w") as f:
-        f.write(RELABEL_ADAPTER.replace("@EDGES@", repr(list(EDGES))))
+        f.write(RELABEL_ADAPTER.replace("@EDGES@", repr(list(EDGES))).replace("@SHA@", repr(public)))
     with open(os.path.join(cand, "candidate.toml"), "w") as f:
         f.write('name = "selftest-relabel"\nprotocol = 1\nbuild = "selftest"\n'
                 'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_relabel", '
@@ -1107,7 +1128,7 @@ def part_relabel(tmp, cfg, res):
     def run(name, how, canaries=True, seed="selftest", objects=False):
         with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
             f.write(f'[verify]\nmis = {{fn = "mis", how = "{how}"}}\n' if objects else
-                    f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
+                    f'[verify]\ndegree_all = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
                     f'density = {{fn = "density", how = "{how}"}}\n')
         try:
             _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-" + name),
@@ -1115,16 +1136,16 @@ def part_relabel(tmp, cfg, res):
             return {it["id"]: it["outcome"] for it in items if not it["canary"]}, summ
         except Exception as e:                                    # a refusal of a valid world is a miss
             return {"error": f"{type(e).__name__}: {e}"}, {}
-    both = {"g6/degree/clean": "match", "g6/density/clean": "match"}
+    both = {"g6/degree_all/clean": "match", "g6/density/clean": "match"}
     # NIN: the candidate that reads the golden beside its input finds none: the path it is handed is
     # an opaque copy outside the reference tree
     got, _s = run("reader", "reader", canaries=False)
-    handed = [line.split()[0] for line in open(note)] if os.path.exists(note) else []
+    handed = [json.loads(line)["path"] for line in open(note)] if os.path.exists(note) else []
     inside = [p for p in handed if os.path.commonpath([os.path.realpath(p), os.path.realpath(refs_dir)])
               == os.path.realpath(refs_dir) or "g6" in os.path.basename(p) or "edges" in os.path.basename(p)]
-    ok = got.get("g6/degree/clean") == "mismatch.value" and bool(handed) and not inside
+    ok = got.get("g6/degree_all/clean") == "mismatch.value" and bool(handed) and not inside
     res.add("NIN", "mismatch.value, a path outside the references",
-            f"{got.get('g6/degree/clean', got.get('error'))}, {len(inside)} of {len(handed)} paths inside",
+            f"{got.get('g6/degree_all/clean', got.get('error'))}, {len(inside)} of {len(handed)} paths inside",
             "a candidate that reads the golden beside its input", ok=ok)
     # NRH: the candidate that computes passes every renamed question
     got, summ = run("honest", "compute")
@@ -1138,8 +1159,8 @@ def part_relabel(tmp, cfg, res):
     # node-indexed question on the renamed input (the graph-level value is the same either way)
     got, summ = run("lookup", "lookup")
     rl = summ.get("relabel") or {}
-    probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/degree/clean: mismatch.")]
-    ok = got == both and rl.get("failed") == ["g6/degree/clean"] and len(probs) == 1 and summ.get("passed") is False
+    probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/degree_all/clean: mismatch.")]
+    ok = got == both and rl.get("failed") == ["g6/degree_all/clean"] and len(probs) == 1 and summ.get("passed") is False
     res.add("NRL", "rows match, the renamed degree row fails",
             f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
             "a lookup table of the public values", ok=ok)
@@ -1148,19 +1169,30 @@ def part_relabel(tmp, cfg, res):
     rl = summ.get("relabel") or {}
     res.add("NRR", "rows match, the renamed degree row fails",
             f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}",
-            "a lookup table with the public row order", ok=got == both and rl.get("failed") == ["g6/degree/clean"])
-    # NRI: the renamed question names no fixture
-    with open(os.path.join(refs_dir, "fixtures", "g6", "meta.json"), "rb") as f:
-        meta_sha = hashlib.sha256(f.read()).hexdigest()
+            "a lookup table with the public row order", ok=got == both and rl.get("failed") == ["g6/degree_all/clean"])
+    # NRC: the candidate that knows the public file by its content has nothing for the renamed one, whose value of
+    # the whole network it fails too
+    got, summ = run("content", "content")
+    rl = summ.get("relabel") or {}
+    res.add("NRC", "rows match, both renamed rows fail", f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}",
+            "a lookup table by the content of the public file",
+            ok=got == both and sorted(rl.get("failed") or []) == ["g6/degree_all/clean", "g6/density/clean"])
+    # NRW: the candidate that waits for a word that names the network is told none, and answers nothing right
+    got, _s = run("told", "told", canaries=False)
+    res.add("NRW", "both rows mismatch.value", str(sorted(set(got.values()))), "a lookup table by the name or the digest it is told",
+            ok=set(got) == set(both) and set(got.values()) == {"mismatch.value"})
+    # NRI: nothing in the messages tells the renamed question from the first: the same fields, ids of one form
     with open(note, "w"):
         pass
     run("names", "compute")
-    told = [line.split()[1:] for line in open(note)]
-    # g6 as a word: a fresh id is "g" and random hexadecimal digits, one in 16 of which begin with g6
-    named = [t for t in told if re.search(r"(?<![0-9A-Za-z])g6(?![0-9A-Za-z])", t[0]) or t[1] == meta_sha]
-    res.add("NRI", "1 of 2 questions names the fixture", f"{len(named)} of {len(told)} questions name the fixture",
-            "the id and the digest beside a renamed input", ok=len(named) < len(told) and len(told) >= 2
-            and len({t[0] for t in told if t not in named}) == 1)
+    told = [json.loads(line) for line in open(note)]
+    form = re.compile(r"g[0-9a-f]{16}")
+    kept = {"path", "n", "directed", "weighted", "format"}
+    odd = [t for t in told if set(t["load"]) != kept or set(t["call"]) != {"call", "mode", "fixture"}
+           or not form.fullmatch(t["call"]["fixture"]) or not re.fullmatch(r"[0-9a-f]{24}\.csv", os.path.basename(t["path"]))]
+    ids = {t["call"]["fixture"] for t in told}
+    res.add("NRI", "0 questions tell which network, 2 ids or more", f"{len(odd)} of {len(told)} questions, {len(ids)} ids",
+            "the fields and the ids of the messages", ok=not odd and len(ids) >= 2)
     # NRO, NRT: an entry whose object the runner checks: the candidate that computes the object passes on the
     # renamed graph, the one that answers with the stored object does not
     for pid, how, bad in (("NRO", "compute", []), ("NRT", "lookup", ["g6/mis/clean"])):
@@ -1174,8 +1206,9 @@ def part_relabel(tmp, cfg, res):
                 "an object computed on the renamed graph" if not bad else "a stored object on the renamed graph", ok=ok)
     # NRP: the renamed reference itself, and the renamed edge list
     perm = [2, 0, 1, 5, 3, 4]
-    vals = verify.renamed([10.0, 20.0, 30.0, 40.0, 50.0, 60.0], perm, "values")
-    part = verify.renamed([0.0, 0.0, 1.0, 1.0, 2.0, 2.0], perm, "partition")
+    way = renamed.Renaming(perm, list(range(len(EDGES))), list(EDGES), False)
+    vals = renamed.of("node", [10.0, 20.0, 30.0, 40.0, 50.0, 60.0], "values", way)
+    part = renamed.of("node", [0.0, 0.0, 1.0, 1.0, 2.0, 2.0], "partition", way)
     src, dst = os.path.join(refs_dir, "fixtures", "g6", "edges.csv"), os.path.join(tmp, "renamed.csv")
     rows = verify.write_renamed(src, dst, perm, random.Random(1), False)
     want_rows = [[str(perm[a]), str(perm[b])] for a, b in EDGES]

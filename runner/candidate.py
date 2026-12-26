@@ -276,6 +276,11 @@ def anchor_diff_text(cand_dir, base_dir):
 BUDGET_FILE = "budget.toml"
 
 
+# The most rows of a pass that may rest on the candidate's own word or value, and that it may decline, as shares of its
+# rows. They stand here and not in a candidate's budget, for `verify --gate` and the known-answer lane alike.
+OWN_SHARE, DECLINED_SHARE = 0.10, 0.50
+
+
 def load_budget(cand):
     """expect/budget.toml as {lane: {class: count}} for the lanes it has a table for, or None when
     there is no file."""

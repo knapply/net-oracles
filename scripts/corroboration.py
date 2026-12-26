@@ -1116,7 +1116,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                 part = side_part(c, s)
                 if part is not None and exact_compare(vc, part, s["row"]):
                     whole = positions_of(c) is None or len(part) == side_size(c, s)
-                    if whole and not open_reading:
+                    if whole and not open_reading and not c.get("convention"):
                         agrees[o].add(cid)
                     hit = hit or o
                     checks.append({"family": f["id"], "fixture": g, "entry": e, "against": o,
@@ -1575,6 +1575,29 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
     return problems
 
 
+ONE_SOURCE = HARNESS / "one_source.tsv"
+ONE_SOURCE_HEAD = """\
+# The cells whose value rests on one source (scripts/corroboration.py count writes this from its rows; never by hand).
+# `single`: one lineage gives a value there. `split`: several do and no two agree. One source establishes no answer, so
+# the runner does not judge a candidate by such a value (runner/verify.py ONE_SOURCE): it is neither agreed nor wrong.
+# `*` beside an entry: none of its cells is corroborated, so its sized references establish nothing either.
+entry\tstatus\tsources\tnetworks
+"""
+
+
+def one_source_text(table: list[dict]) -> str:
+    """harness/one_source.tsv: the uncorroborated rows, by entry, status and sources."""
+    by: dict = {}
+    for t in table:
+        if t["status"] in ("single", "split"):
+            by.setdefault((t["entry"], t["status"], t["lineages"]), set()).add(t["fixture"])
+    held = {t["entry"] for t in table if t["status"] not in ("single", "split", "unchecked", "no_value")}
+    for e, s, li in sorted(by):
+        if e not in held:
+            by[e, s, li].add("*")
+    return ONE_SOURCE_HEAD + "".join(f"{e}\t{s}\t{li}\t{' '.join(sorted(gs))}\n" for (e, s, li), gs in sorted(by.items()))
+
+
 def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tuple[dict, dict, dict, list[str]]:
     ent = res["entries"]
     table = res["table"]
@@ -1715,7 +1738,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         "tables": {n: {"sha256": hashlib.sha256(t.encode()).hexdigest(), "lines": t.count("\n") - 1}
                    for n, t in tables.items()},
     }
-    files = {OUT / "summary.json": json.dumps(summary, indent=1) + "\n",
+    files = {ONE_SOURCE: one_source_text(table), OUT / "summary.json": json.dumps(summary, indent=1) + "\n",
              LANES_MD: lanes_md(res["lanes"], summary, reasons),
              OUT / "entries.csv": csv_text(ecols, erows),
              OUT / "measures.json": json.dumps(measure_states(

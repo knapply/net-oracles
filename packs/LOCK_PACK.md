@@ -8,7 +8,7 @@ A pack is cut from a commit C, and the pins that name it come in the next commit
 So the lock is two commits: C, whose `harness/` is final, and P, right after it, which moves the pins and
 regenerates what is judged from them. P changes nothing under `harness/`, and
 `scripts/pins.py check --lock` proves that. The records of why a rule or a pin changed stand in `ledgers/`,
-which P does change (step 6 moves the pins of the corroboration count); no judge reads them
+which P may change (a pin it moves has its line there); no judge reads them
 (`scripts/tests/test_ledgers.py`).
 
 C has to be in the history of `main` when the pack is released (`scripts/release_gate.py` refuses it
@@ -23,6 +23,16 @@ steps are taken in order.
    changes `harness/` is waiting, `harness/golden_missing.tsv` lists nothing (from 2026.12.6 on the build
    refuses a pack in which a value, bound or documented row has no reference output), and the version of
    the tag is YYYY.MM.N with N one above the last release.
+   Then count, and commit what the count writes as part of C, before anything is judged:
+
+       python3 scripts/corroboration.py count
+       python3 scripts/corroboration.py check
+
+   It writes `harness/one_source.tsv`, the cells whose value rests on one source, which the runner reads: it judges no
+   candidate by them. The count depends on the values, the manifest and the lineage alone, none of which P
+   changes, so the file is final in C and `scripts/pins.py check --lock` holds P to it. A change of
+   `agreement/lineage.toml`, `agreement/delivers.tsv` or `answers/` after C moves the count and with it that
+   file: it asks for a new C.
 2. Verify C. The release gate wants a run of the `oracles` workflow on C itself in which every group of the
    small corpus and the `unwritten` audit succeeded. A push to `main` that touches `harness/` starts one;
    otherwise dispatch it with mode `verify` on a ref that points at C. The gate says whether C has one:
@@ -88,13 +98,4 @@ Between packs a branch may add a network to `harness/fixtures`. `scripts/pins.py
 
 ## Networks wanted in the next corpus
 
-A new network needs reference outputs of every tool, so it waits for the next release of the corpus. Each line
-names what the committed networks never show and what would show it.
-
-- A connected, undirected, unweighted simple network with one loop, for `cx_cfb_subset_nx`: the entry's networks
-  have no loop where all its sides answer, so what each side does with one is not compared.
-- A network with exactly one asteroidal triple, for `st_asteroidal` (a spider with three legs of two edges, 7
-  nodes): on the networks of today either there is none or several are right, and only a check of the answer's
-  properties holds it.
-- A planar network whose rotation at each node is forced up to reflection or free of choice (disjoint edges, a
-  cycle), for `pl_embedding` and `st_embedding`: elsewhere several embeddings are right.
+They stand in `NEXT_CORPUS.md`, with the entries that wait for one.
