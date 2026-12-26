@@ -24,8 +24,8 @@
   "sides": {
    "value": 105003,
    "bound": 1143,
-   "tested": 4613,
-   "untested": 741,
+   "tested": 4627,
+   "untested": 727,
    "missing": 0,
    "not_computed": 2608,
    "outside": 299,
