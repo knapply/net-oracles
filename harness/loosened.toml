@@ -2568,6 +2568,7 @@ items = [
   "label_prop_fixed_point_semisync/definition: undefined_when: + null_graph",
   "label_prop_fixed_point_weighted/definition: undefined_when: + null_graph",
   "label_prop_semisync/networkx: differs_on: + cut_node_multi, davis_twomode, florentine, gnp_und_sparse, karate, les_miserables and 10 more (b57ff41d28)",
+  "label_prop_semisync/networkx: differs_when: + undirected",
   "latapy_clustering_dot/definition: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "latapy_clustering_dot/definition: undefined_when: + loops",
   "latapy_clustering_dot/networkx: differs_when: + undirected",
@@ -2995,4 +2996,14 @@ items = [
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A match on nx_label_propagation, nx_louvain_seeded, st_asteroidal, st_tsp, voronoi_membership_all and five entries with a value on one node only was counted as a checked value and is now counted as none. An entry whose reference is a trivial answer, such as the components, on every network that has one is no check of a candidate (harness/trivial_references.tsv), so its matches are classed with those of a constant reference and it is not established. graph-tool's oracle script gains the betweenness from sampled sources and changes nothing it answered before."
+items = [
+  "harness/oracles/graphtool_centrality_oracle.py: the file: does aa4d07dcbd12 -> 9edcbe9b3a24",
+  "runner/references.py: classed_constant(): does 6ed6f5b2b30e -> 5377e9511b40",
+  "scripts/corroboration.py: constant_lines(): does c5bfc0876d4f -> 57f7ea8a0453",
 ]
