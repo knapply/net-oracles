@@ -210,8 +210,12 @@ def screen(items, b, refs_dir):
                 wrong.setdefault(key, []).append(it)
     halted = {it["entry"] for its in stopped.values() for it in its} | {it["entry"] for it in broken}
     right = [k for k in by if k not in wrong and k not in halted]
-    lines.append(f"{_count(len(by), 'measure')} judged: {len(right)} with no wrong row, {len(wrong)} with wrong rows, "
-                 f"{len(halted)} with rows that gave no answer or one where the library declines")
+    own = {it["entry"] for it in main if it.get("area") == refs.OVERLAY_AREA}
+    lines.append(f"{_count(len(set(by) - own), 'measure')} judged: {len(set(right) - own)} with no wrong row, {len(set(wrong) - own)} with wrong rows, "
+                 f"{len(halted - own)} with rows that gave no answer or one where the library declines")
+    if own:
+        lines.append(f"OWN OVERLAY: {_count(sum(len(by[k]) for k in own), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
+                     "that the candidate chose: no agreement with an established answer, and counted apart")
     if broken:
         lines.append(f"ANSWERED WHERE DECLINED: {_count(len(broken), 'row')} of {', '.join(sorted({i['entry'] for i in broken}))}: "
                      "expect/declined.toml promises a refusal there; refuse, or drop the entry")

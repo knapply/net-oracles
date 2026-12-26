@@ -3042,14 +3042,22 @@ def _row_items(verdict, plan, records, blobs, b):
 #                with an open side, nothing to compare, size-limited, pending review, a row that
 #                cannot tell an answer from a constant, or one that no answer could fail (cannot_fail)
 #   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
+#   overlay      a row of the candidate's own overlay.yaml: its author chose the tool's output it reads, so whatever it
+#                agrees with, it is no agreement with an established answer, holds no cell and is in no share
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
 IN_PART = (MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
 OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
-GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined")
+GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
+          "overlay")
 
 
 def row_group(cls, meta, detail=""):
     """(group, reason) of a passing row of class `cls`."""
+    group, why = _row_group(cls, meta, detail)
+    return ("overlay", why) if meta.get("overlay") and group != "own_untested" else (group, why)
+
+
+def _row_group(cls, meta, detail):
     if cls in AGREED:
         return "agreed", cls
     if cls in IN_PART:
@@ -3108,7 +3116,8 @@ def cell_states(verdict, b):
     its author's word, whatever the others say;
     bounded (an interval proven on both sides); coarse:<why> and estimate:<why> (row_group: no row holds the
     value, and one is near a rounded reference or an estimate); no_value (every side says the measure has no answer
-    here and the candidate gives none: NaN or NA at every index, or nothing); declined; else
+    here and the candidate gives none: NaN or NA at every index, or nothing); declined; overlay (a cell of the
+    candidate's own overlay.yaml); else
     "not_judged:<reason>"."""
     by = {}
     for r in verdict.rows:
@@ -3124,7 +3133,9 @@ def cell_states(verdict, b):
             continue
         got = [row_group(r.info.get("class", str(r.outcome)), m, r.detail) + (r, m) for r, m in rs]
         groups = {g for g, _why, _r, _m in got}
-        if "own_untested" in groups:
+        if groups == {"overlay"}:
+            out[cell] = "overlay"
+        elif "own_untested" in groups:
             out[cell] = "not_judged:" + min((w for g, w, _r, _m in got if g == "own_untested"), key=NOT_JUDGED_ORDER.index)
         elif "agreed" in groups and "own_tested" not in groups:
             out[cell] = "value"
@@ -3229,7 +3240,7 @@ OWN_SHARE, DECLINED_SHARE = candmod.OWN_SHARE, candmod.DECLINED_SHARE
 def not_a_pass(groups):
     """Why a run in which no row failed is still no pass, [] when it is one."""
     n = {g: sum(groups[g].values()) for g in groups}
-    held, every, out = n["agreed"] + n["own_tested"], sum(n.values()), []
+    held, every, out = n["agreed"] + n["own_tested"], sum(n.values()) - n.get("overlay", 0), []
     if n["own_untested"]:
         listed = groups["own_untested"].get(OWN_UNLISTED, 0)
         out.append(f"{n['own_untested']} rows rest on their author's word alone (unverified"
@@ -3284,12 +3295,13 @@ def verdict_line(word, ok, groups, cells=None):
             f"rows held to a value, at most {OWN_SHARE:.0%} in a pass), {n['own_untested']} unverified by its author's word, "
             f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")
             + f", {n['declined']} declined by the candidate"
-            + (f" ({100 * n['declined'] / sum(n.values()):.1f}% of the rows: {parts('declined')})" if n["declined"] else ""))
+            + (f" ({100 * n['declined'] / (sum(n.values()) - n.get('overlay', 0)):.1f}% of the rows: {parts('declined')})" if n["declined"] else "")
+            + (f"; {n['overlay']} rows of the candidate's own overlay are apart, in no number above" if n.get("overlay") else ""))
     if cells is not None:
         held = sum(v for k, v in cells.items() if k in CELL_HELD)
         nj = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("not_judged:")}
         es = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("estimate:")}
-        line += (f"; of {sum(cells.values())} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
+        line += (f"; of {sum(v for k, v in cells.items() if k != 'overlay')} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
                  f"{held - cells.get('value', 0)} by a certificate ("
                  f"{cells.get('reading', 0)} a documented reading, {cells.get('bounded', 0)} a proven two-sided bound, "
                  f"{cells.get('no_value', 0)} no value where the measure has none), {sum(es.values())} only to a sampling error"

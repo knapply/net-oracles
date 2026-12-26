@@ -240,7 +240,9 @@ to start, `entries.toml` mapping manifest entries to the candidate's own call
 specs, an optional `overlay.yaml` of rows beyond the public manifest (manifest
 entries whose oracle keys `<tool>/<entry>` read another entry's goldens, each
 with `only_on`; refused when a key is already public, an oracle key is not of
-that form, `only_on` is missing, or the pack has no such golden), and `expect/`
+that form, `only_on` is missing, the pack has no such golden, or the row is held to it
+less strictly than the manifest holds that tool: a wider tolerance, another
+comparison, or a fixture where the manifest says the tool differs), and `expect/`
 with the facts about it: pins of rows that are not value-checked, reasons, row
 counts (overlay rows apart, under `[overlay.<fixture>]`, sized rows under `[sized.<fixture>]`), a waiver budget).
 `examples/candidate-networkx/` is a
@@ -292,7 +294,7 @@ than the measure asks, B agree in part,
 V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
-the candidate", then the same by cell (fixture, measure). "Agreed" counts the rows
+the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
 a match on a measure that is one constant everywhere, a match with a tool that departs
 from the established value there, and a value between two proven bounds. A measure whose answer a tool may

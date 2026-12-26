@@ -207,7 +207,7 @@ def load_manifest(refs, keys=None, overlay=None):
     the entries a candidate implements. A key may appear once. `overlay`: the path of a
     candidate's overlay.yaml (entries beyond the public manifest, appended under the stem
     `overlay`; see load_overlay), or None."""
-    out, seen = [], set()
+    out, seen = [], {}
     mdir = os.path.join(refs, "manifest")
     for name in sorted(os.listdir(mdir)):
         if not name.endswith(".yaml"):
@@ -216,7 +216,7 @@ def load_manifest(refs, keys=None, overlay=None):
             for key, spec in (yaml_load(f) or {}).items():
                 if key in seen:
                     raise ReferenceError_(f"manifest entry {key!r} is defined twice")
-                seen.add(key)
+                seen[key] = spec
                 if keys is None or key in keys:
                     out.append((name[:-5], key, spec))
     if overlay is not None and os.path.exists(overlay):
@@ -229,12 +229,47 @@ def load_manifest(refs, keys=None, overlay=None):
 OVERLAY_AREA = "overlay"
 
 
+def overlay_problem(refs, spec, block, tool, entry, source):
+    """Why an overlay's row may not read `tool`'s output of the manifest entry `source`, or None."""
+    from runner import declared
+    side = ((source or {}).get("oracles") or {}).get(tool)
+    if source is None or tool not in source["oracles"]:
+        return f"the manifest has no {entry!r} of {tool!r}, so nothing says how near an answer must come"
+    side = side or {}
+    kept = lambda s, b, key, none: b.get(key, s.get(key, none))
+    mine, theirs = kept(spec, block, "compare", "values"), kept(source, side, "compare", "values")
+    if mine != theirs:
+        return f"compared as {mine!r}, which the manifest compares as {theirs!r}"
+    if block.get("partial") and not side.get("partial"):
+        return "`partial`, which the manifest does not say of it"
+    mine, theirs = kept(spec, block, "tolerance", {}), kept(source, side, "tolerance", {})
+    for k in ("rel", "abs"):
+        if not float(mine.get(k, 0)) <= float(theirs.get(k, 0)):
+            return f"tolerance {k} {float(mine.get(k, 0)):g}, wider than the manifest's {float(theirs.get(k, 0)):g}"
+    left = set(block.get("undefined_on", []))
+    for fx in block["only_on"]:
+        with open(os.path.join(refs, "fixtures", str(fx), "meta.json")) as f:
+            meta = json.load(f)
+        tags = set(meta.get("tags", [])) | {"directed" if meta["directed"] else "undirected"}
+        if fx in side.get("differs_on", []) or tags & declared.difference_tags(side, fx):
+            return f"on {fx!r} the manifest says that {tool} differs from the established value"
+        if fx in side.get("pending_on", []):
+            return f"on {fx!r} the manifest has {tool}'s value under review"
+        if fx not in left and (fx in side.get("undefined_on", []) or tags & set(side.get("undefined_when", []))
+                               or fx not in side.get("only_on", [fx])):
+            return f"on {fx!r} the manifest says that {tool} gives no value"
+    return None
+
+
 def load_overlay(refs, path, public):
     """The entries of a candidate's overlay.yaml [(key, spec)]: rows beyond the public manifest,
     written as manifest entries, each of whose oracles reads another entry's goldens. Refused,
     naming the key: a key of the public manifest (`public`), an oracle key not of the form
     `<tool>/<entry>`, an oracle without `only_on`, and an `<entry>` with no golden in the pack
-    on a fixture of its `only_on`."""
+    on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
+    the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
+    no other comparison, and no fixture where the manifest says that the tool differs or has no
+    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone."""
     import yaml
     with open(path) as f:
         try:
@@ -269,6 +304,10 @@ def load_overlay(refs, path, public):
                 if fx not in undefined and not os.path.isfile(golden_path(refs, tool, str(fx), entry)):
                     raise ReferenceError_(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} "
                                           f"on {fx!r} in the pack")
+            if isinstance(public, dict):
+                bad = overlay_problem(refs, spec, os_, tool, entry, public.get(entry))
+                if bad:
+                    raise ReferenceError_(f"{where}: oracle {oracle!r}: {bad}")
         out.append((key, spec))
     return out
 

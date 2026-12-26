@@ -337,6 +337,8 @@ MUTATIONS = [
      ("OR4",), "an overlay source with no reference file"),
     ("overlay-call", "verify.py", "        if missing:\n            raise refs.ReferenceError_(\"overlay.yaml: entry", "        if False:\n            raise refs.ReferenceError_(\"overlay.yaml: entry",
      ("OR5",), "an overlay entry with no call"),
+    ("overlay-strict", "references.py", "                bad = overlay_problem(refs, spec, os_, tool, entry, public.get(entry))", "                bad = None",
+     ("OR6", "OR7"), "an overlay row held less strictly than the manifest holds its tool"),
     ("overlay-anchor", "candidate.py", 'ANCHORED = ("pin.toml", "entries.toml", OVERLAY, "expect")', 'ANCHORED = ("pin.toml", "entries.toml", "expect")',
      ("OA", "OAN"), "an overlay changed without a review"),
     # ---- the sized tier through a whole run

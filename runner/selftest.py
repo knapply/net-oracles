@@ -570,6 +570,10 @@ OVERLAY_REFUSALS = [
      "'degree_preset': oracle 'clean/closeness': 'closeness' has no golden", "an <entry> with no golden in the pack"),
     ("OR5", OVERLAY_GOOD.replace("degree_preset", "degree_other"), "'degree_other' has no call in entries.toml",
      "an overlay entry with no call"),
+    ("OR6", OVERLAY_GOOD.replace("abs: 0", "abs: 1"), "tolerance abs 1, wider than the manifest's 0",
+     "an overlay row with a tolerance of its own"),
+    ("OR7", OVERLAY_GOOD + "      compare: ge\n", "compared as 'ge', which the manifest compares as 'values'",
+     "an overlay row held to a direction alone"),
 ]
 
 
