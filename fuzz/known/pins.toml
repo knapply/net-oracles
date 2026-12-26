@@ -38,7 +38,9 @@ toothless_keys = 3
 # 29 to 28: a centralization beside a repeated leading eigenvalue is judged as the number of a vector of the space, and H4 excuses
 # nothing there any more
 loose_keys = 28
-# pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the nights of
-# seeds 20261224000 and 20261225000 (estimates-held)
+# pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
+# seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
-open_pairs = 426
+# 426 to 274: values worked out a second time (runner/again.py); a line for each reading without a value on large networks
+# in place of one for all
+open_pairs = 274
