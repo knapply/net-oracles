@@ -16,7 +16,7 @@
 #   flow_betweenness  node-level flow betweenness
 #
 # The definition oracle evaluates every set by brute force and is limited
-# to fixtures small enough for that: KPP-Neg optima to n <= 40 nodes, and
+# to networks small enough for that: KPP-Neg optima to n <= 200 nodes, and
 # flow betweenness (one maximum flow per pair and removed node, in exact
 # integer arithmetic) to n <= 25.
 

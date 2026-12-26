@@ -1679,14 +1679,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "The key player measures and the group betweenness are answered on networks they were left out of: optima beyond 40 nodes, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity."
-items = [
-  "harness/oracles/resilience_definition_oracle.py: the file: does 95cd161c6d91 -> 982ee0d7b701",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks."
 items = [
@@ -1898,6 +1890,21 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The network has edges of negative weight without directions, which are cycles of negative length by themselves; the computed tag that says so stands beside the old ones, and none is gone."
+items = [
+  "harness/fixtures/real_small_senate_month: tags: [\"bipartite\", \"integer_weights\", \"negative_weights\", \"symmetric_nodes\"... (488576581f) -> [\"bipartite\", \"integer_weights\", \"negative_cycle\", \"negative_weights\",... (6aa1090874)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The key player measures and the group betweenness are answered on networks they were left out of: optima on up to 200 nodes, where 40 was the limit, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity."
+items = [
+  "harness/oracles/resilience_definition_oracle.py: the file: does 95cd161c6d91 -> ed09c0ce06e2",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -1911,13 +1918,6 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
-]
-
-[[loosened]]
-from = "item"
-why = "The network has edges of negative weight without directions, which are cycles of negative length by themselves; the computed tag that says so stands beside the old ones, and none is gone."
-items = [
-  "harness/fixtures/real_small_senate_month: tags: [\"bipartite\", \"integer_weights\", \"negative_weights\", \"symmetric_nodes\"... (488576581f) -> [\"bipartite\", \"integer_weights\", \"negative_cycle\", \"negative_weights\",... (6aa1090874)",
 ]
 
 [[loosened]]

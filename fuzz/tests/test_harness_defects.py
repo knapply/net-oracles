@@ -360,8 +360,8 @@ class EnumerationNodeCaps(unittest.TestCase):
             g.weighted, g.weights = True, [1.0] * (n - 1)
             return g
         for e, cap in (("flow_betweenness", 25), ("flow_betweenness_capacity", 25),
-                       ("kpp_fragmentation_optimum_k2", 40),
-                       ("kpp_distance_fragmentation_optimum_k2", 40)):
+                       ("kpp_fragmentation_optimum_k2", 200),
+                       ("kpp_distance_fragmentation_optimum_k2", 200)):
             with self.subTest(entry=e):
                 self.assertTrue(no_value(lambda: rs.cell(e, self.manifest[e], path(cap + 1))))
                 self.assertIsNotNone(rs.cell(e, self.manifest[e], path(5)))
@@ -478,8 +478,9 @@ class NonPositivePathLengths(unittest.TestCase):
     path lengths without asking whether they are positive: an edge of weight 0 put two
     nodes at distance 0 and the reciprocal raised ZeroDivisionError (kpp distance
     fragmentation and reach), and a negative or zero length broke the path counts of
-    group betweenness (Fraction(0, 0)), so the oracle run stopped. Such lengths are
-    outside these measures; they now give no value. Group closeness keeps lengths of 0."""
+    group betweenness (Fraction(0, 0)), so the oracle run stopped. A distance of 0 has no
+    reciprocal, and a cycle of negative length leaves no shortest path: there these measures give no
+    value. Group closeness keeps lengths of 0, and group betweenness lists the paths one by one."""
 
     def setUp(self):
         import common
@@ -493,9 +494,9 @@ class NonPositivePathLengths(unittest.TestCase):
         return g
 
     def test_zero_and_negative(self):
-        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
-                  "group_betweenness_weighted"):
-            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0]):
+        between = "group_betweenness_weighted"
+        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted", between):
+            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0])[e == between:]:
                 with self.subTest(entry=e, weights=w):
                     self.assertTrue(no_value(lambda: self.rs.cell(e, self.manifest[e], self.path(w))))
             self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.5, 1.0])))
@@ -1032,6 +1033,9 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         for case in (self.PATH, self.LOOP):
             for entry in self.NUMBERS:
                 got = self.run_entry(entry, case)
+                if entry == "edge_betweenness_weighted_strength":
+                    self.assertIsNone(got, case)            # 1 / w is a length for strengths above 0 alone
+                    continue
                 self.assertTrue(got and all(math.isnan(x) for x in got), (entry, case, got))
         for entry in ("gt_tsp_exact_length", "gt_tsp_heuristics_bound", "gt_tsp_christofides_ratio"):
             got = self.run_entry(entry, self.PATH)

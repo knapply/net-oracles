@@ -194,6 +194,7 @@ def kpp_single(fx, spec):
 
 
 FLOW_MAX_NODES = 25
+OPTIMUM_MAX_NODES = 200         # every pair taken out in turn: half a minute on 150 nodes, by the third power and more beyond
 
 
 def balls(succ, out=(), last=None):
@@ -469,10 +470,12 @@ def cell(variant, spec, fx):
         return None
     e = spec["params"]
     fn = e["fn"]
-    # The manifest's size limit for the brute-force entry, applied to every
-    # network (a generated one is in no undefined_on list).
+    # The size limits of the brute-force entries, applied to every network (a generated one is in no
+    # undefined_on list); the corpus has 200 nodes at most.
     if fn == "flow_betweenness":
         unit.within(fx.n, FLOW_MAX_NODES)
+    if fn == "kpp_optimum":
+        unit.within(fx.n, OPTIMUM_MAX_NODES)
     if e.get("weighted") and fn != "flow_betweenness" and not lengths_defined(fx, e):
         raise unit.Declined("no shortest paths, or two nodes at distance 0")
     if fn == "kpp_single":

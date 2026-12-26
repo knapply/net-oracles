@@ -294,6 +294,8 @@ networkit_oracle.py	^declined: edge ids are ambiguous with parallel edges or loo
 networkit_oracle.py	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 networkit_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 nx_order_definition_oracle.py	^declined: a negative weight: a negative product has no real geometric mean$		0	the formula divides by the value or takes a shortest path that does not exist
+nx_order_definition_oracle.py	^declined: a cycle of negative length: no shortest paths$	negative_cycle	0	the formula divides by the value or takes a shortest path that does not exist
+nx_order_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$		0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
 nx_order_definition_oracle.py	^declined: every weight 0: no largest one to share by$		0	the formula divides by the value or takes a shortest path that does not exist
 nx_order_definition_oracle.py	^declined: parallel edges, or a weight of 0 or below$		0	the formula divides by the value or takes a shortest path that does not exist
 nx_order_definition_oracle.py	^declined: the arcs weigh 0 together: a share of nothing$		0	the formula divides by the value or takes a shortest path that does not exist
@@ -340,9 +342,11 @@ r_topography.R	^declined: fewer than two nodes$		0	the measure is of what the gr
 r_topography.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_topography.R	^declined: sna gives NA or zeros: no leading eigenvector$		0	the tool has no value
 r_twomode.R	^declined: the measure needs two node sets, and the graph has no node types$		0	the entry is of networks with two node sets, and most graphs of the lane have one
-resilience_definition_oracle.py	^declined: a weight of 0 or below is no length here$		0	the formula divides by the value or takes a shortest path that does not exist
+resilience_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$		0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
+resilience_definition_oracle.py	^declined: no shortest paths, or two nodes at distance 0$		0	the formula divides by the value or takes a shortest path that does not exist
+resilience_definition_oracle.py	^declined: two nodes at distance 0$		0	the formula divides by the value or takes a shortest path that does not exist
 resilience_definition_oracle.py	^declined: more than 25 nodes$		26	size limit of the script: a maximum flow for each pair of nodes, and again without each node
-resilience_definition_oracle.py	^declined: more than 40 nodes$		41	size limit of the script: every pair of nodes is taken out in turn
+resilience_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: every pair of nodes is taken out in turn
 roles_definition_oracle.py	^declined: an eigenvalue of the scaling is repeated: the axes are not unique$		0	the definition leaves several answers, and the tools choose by their own order
 roles_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
 roles_definition_oracle.py	^declined: edges of length 0 or below tie more shortest paths than are listed$		0	the paths are counted one by one, up to the limit in the script
@@ -479,7 +483,7 @@ steiner_definition_oracle.py	^refused: no single answer: a disconnected network,
 trees_random_definition_oracle.py	^refused: a disconnected network has no spanning tree$		0	the measure is not defined on such a graph, and the definition says so
 flow_networkx_oracle.py	^ValueError: min\(\) iterable argument is empty|^IndexError: list index out of range	directed,fractional_weights	5	NetworkX's preflow_push is left with an excess that is rounding alone and has no arc to push it on (F351)
 centrality_extra_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
-core_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
+core_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$		0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
 centrality_extra_definition_oracle.py	^declined: lengths of 0 in a cycle of predecessors, which NetworkX's split walks without an end$	zero_weights	0	the reading of NetworkX's equal split has no answer to work out where its walk does not end
 centrality_extra_definition_oracle.py	^declined: a cycle of length 0: the load passed from predecessor to predecessor has no end$	zero_weights	0	arcs of length 0 close a cycle of shortest-path arcs
 connectivity_definition_oracle.py	^declined: more than 5000 edges$		0	size limit of the script: the k-components are found by cuts, each a flow computation
