@@ -189,7 +189,7 @@ def serve(name, mode):
                     seconds = {"spin": 0.15, "spin_short": 0.005, "work": 0.02}[e] * (3 if heavy else 1)
                     if mode == "clock-warm":
                         works += 1
-                        seconds = 0.06 if works <= 5 else 0.0025  # three calls on the priming graph, the warm-up and the one that sizes the batch
+                        seconds = 0.06 if works <= 6 else 0.0025  # three calls on the priming graph, the warm-up and the two that size the batch
                     if mode == "threads":
                         ts = [threading.Thread(target=hash_for, args=(seconds,)) for _ in range(4)]
                         for x in ts:
@@ -209,7 +209,7 @@ def serve(name, mode):
             if e == "bfs" and reached is None:
                 reached = reference.digest([seen.get(v, -1) for v in range(n)], sources) | {"reached": len(seen)}
             dt = int(dt * 1000) / 1000 if mode == "clock-coarse" else dt
-            dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt / 10 if mode == "outside" or (mode == "clock-warm" and works > 5) else dt
+            dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt / 10 if mode == "outside" or (mode == "clock-warm" and works > 6) else dt
             r |= {"status": "ok", "seconds": [dt], "threads": 1}
             if req.get("keep"):
                 r["handle"] = json.dumps(reached or {})

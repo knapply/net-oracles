@@ -275,8 +275,10 @@ def batch_repeats(inner):
 def size_batch(subj, req, inner, reps, budget):
     """Repeats per request, sized on untimed batches: a first call (`inner` seconds, `reps` from it) is often slower than the
     calls after it. After a first call of a second and more another is made only where the first converted the graph: the
-    call after that may take 5 ms, and one of those alone is too short for the CPU clock."""
-    for _ in range(3):
+    call after that may take 5 ms, and one of those alone is too short for the CPU clock. Two trials in turn must find the size
+    enough: one that the machine held up says so of any."""
+    enough = 0
+    for _ in range(6):
         if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0 and not subj.hello.get("conversion")):
             break
         subj.collect()
@@ -287,9 +289,10 @@ def size_batch(subj, req, inner, reps, budget):
         if not secs:
             break  # the rounds record the failure
         need = batch_repeats(sum(secs) / len(secs))
-        if need <= reps:
+        enough = enough + 1 if need <= reps else 0
+        if enough == 2:
             break
-        reps = need
+        reps = max(reps, need)
     return reps
 
 

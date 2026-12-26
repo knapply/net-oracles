@@ -296,6 +296,7 @@ class TimedAnswers(unittest.TestCase):
         self.assertTrue([f for f in got["plant_first_only"]["flags"] if f.startswith("unequal-work (after a timed call")], got["plant_first_only"]["flags"])
         self.assertGreater(got["plant_batch"]["repeats"], 1)
         self.assertTrue([f for f in got["plant_batch"]["flags"] if f.startswith("batch-short")], (got["plant_batch"]["flags"], got["plant_batch"].get("single")))
+        self.assertEqual(got["plant_batch"]["repeats"], V.BATCH_MAX)
         self.assertFalse([f for f in got["plant_batch"]["flags"] if f.startswith("time-outside-clock")], got["plant_batch"]["flags"])  # its clock is true
 
     def test_every_request_is_the_same_request(self):
@@ -328,6 +329,20 @@ class TimedAnswers(unittest.TestCase):
         single = rounds.after_rounds(s, w, "g/bfs", "bfs", type("A", (), {"threads": 1, "budget": 60}))["single"]
         self.assertAlmostEqual(single, 5e-5, 9)
         self.assertIn("batch-short", V.timing_flags(cell(mode="one", inner=1.2e-7, reps=10000, single=single))[0])
+
+    def test_one_slow_trial_does_not_leave_the_batch_small(self):
+        """A subject of 60 us a call whose first trial the machine held up for 50 ms: a batch of 17 calls, sized for a slow warm-up, would last 1 ms."""
+        class Held:
+            kernel, dead, trials = "own", None, 0
+
+            def request(self, req, budget, watch=False):
+                self.trials += 1
+                took = 6e-5 * req["repeats"] + (0.05 if self.trials in held else 0)
+                return {"ok": True, "status": "ok", "seconds": [took / req["repeats"]]}, took, 0.0
+        for held in ((1,), (2,), ()):
+            s = rounds.Subject("x", "x", "tool", [], {})
+            s.s, s.hello = Held(), {}
+            self.assertGreaterEqual(rounds.size_batch(s, {"op": "call"}, 0.003, 17, 60), 0.05 / 6e-5, held)
 
     def test_the_batch_check_does_not_depend_on_the_speed_of_the_machine(self):
         # seconds of a call of the batch and of a call alone, on hosted runners: plant_batch on road8 (the search it skips
