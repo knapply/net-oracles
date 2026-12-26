@@ -1239,7 +1239,7 @@ def not_judged_reason(k, cnt, where) -> dict:
         short = short or "Not judged: it is documented to differ, and what would test the difference is missing."
     if cnt[pmod.AGREE_NO_VALUE] or cnt[pmod.NO_VALUE]:
         where[NONE] = where[pmod.AGREE_NO_VALUE] + where[pmod.NO_VALUE]
-        bits.append(f"On {on(NONE)} it gives no value, as the source it is compared with, which says nothing of the values it gives.")
+        bits.append(f"On {on(NONE)} neither it nor the side it is compared with has a value, so none of its values is tested there.")
         short = short or "Not judged: it agrees only where neither side has a value."
     if cnt["constant"]:
         bits.append(f"It agrees on {on('constant')}, but the reference value is the same number on every network, so "

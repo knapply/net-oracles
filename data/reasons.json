@@ -3652,7 +3652,7 @@
   },
   "beside": {
    "state": "not-judged",
-   "why": "It is documented to differ on real_weights_dir, and no other source can confirm its value there. On empty, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan and 1 more it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+   "why": "It is documented to differ on real_weights_dir, and no other source can confirm its value there. On empty, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there.",
    "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -3660,7 +3660,7 @@
     "agreeing": 71,
     "differing": 0
    },
-   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_weights_dir, and no other source can confirm its value there. On empty, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan and 1 more it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 71 comparisons with the reference value 71 agree and 0 differ."
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_weights_dir, and no other source can confirm its value there. On empty, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there. Of 71 comparisons with the reference value 71 agree and 0 differ."
   }
  },
  {
@@ -3753,7 +3753,7 @@
   "measure": "bridging_coefficient",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -3761,7 +3761,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "bridging_coefficient",
@@ -17319,7 +17319,7 @@
   "measure": "constraint",
   "tool": "manynet",
   "state": "not-judged",
-  "why": "It is documented to differ on empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, single_node and 1 more, and no other source can confirm its value there. On empty and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, single_node and 1 more, and no other source can confirm its value there. On empty and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
@@ -17327,7 +17327,7 @@
    "agreeing": 39,
    "differing": 0
   },
-  "reason": "manynet 2.5.0 (netrics 1.2.0) was run, but no comparison settles whether its value is right. It is documented to differ on empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, single_node and 1 more, and no other source can confirm its value there. On empty and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 39 comparisons with the reference value 39 agree and 0 differ."
+  "reason": "manynet 2.5.0 (netrics 1.2.0) was run, but no comparison settles whether its value is right. It is documented to differ on empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, single_node and 1 more, and no other source can confirm its value there. On empty and single_node neither it nor the side it is compared with has a value, so none of its values is tested there. Of 39 comparisons with the reference value 39 agree and 0 differ."
  },
  {
   "measure": "constraint",
@@ -23823,7 +23823,7 @@
   "measure": "ei_index",
   "tool": "graphtool",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "4.6",
@@ -23831,7 +23831,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty and single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "ei_index",
@@ -25477,7 +25477,7 @@
   "measure": "find_cycle",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, pair, path10, real_small_glottolog_chibchan, real_small_go_slim, single_node and 1 more it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, pair, path10, real_small_glottolog_chibchan, real_small_go_slim, single_node and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25485,7 +25485,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, pair, path10, real_small_glottolog_chibchan, real_small_go_slim, single_node and 1 more it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, pair, path10, real_small_glottolog_chibchan, real_small_go_slim, single_node and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "find_cycle",
@@ -25588,7 +25588,7 @@
   "measure": "gb_d_separated",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "On complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 8 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on empty, real_small_glottolog_chibchan and real_small_go_slim, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 8 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on empty, real_small_glottolog_chibchan and real_small_go_slim, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25596,7 +25596,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 8 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on empty, real_small_glottolog_chibchan and real_small_go_slim, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 8 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on empty, real_small_glottolog_chibchan and real_small_go_slim, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "gb_dedensify",
@@ -25632,7 +25632,7 @@
   "measure": "gb_disjoint_paths",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_go_slim, repeated_arc_dir and twomode_split, and no other source can confirm its value there. On single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_go_slim, repeated_arc_dir and twomode_split, and no other source can confirm its value there. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25640,7 +25640,7 @@
    "agreeing": 80,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_go_slim, repeated_arc_dir and twomode_split, and no other source can confirm its value there. On single_node it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 80 comparisons with the reference value 80 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_go_slim, repeated_arc_dir and twomode_split, and no other source can confirm its value there. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there. Of 80 comparisons with the reference value 80 agree and 0 differ."
  },
  {
   "measure": "gb_isolates",
@@ -30679,7 +30679,7 @@
   "measure": "is_outerplanar",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, pair, path10, real_small_glottolog_chibchan and 6 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 23 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, pair, path10, real_small_glottolog_chibchan and 6 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 23 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -30687,7 +30687,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, pair, path10, real_small_glottolog_chibchan and 6 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 23 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, pair, path10, real_small_glottolog_chibchan and 6 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 23 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "k_components",
@@ -31179,7 +31179,7 @@
   "measure": "kpp_optimum:distance_fragmentation",
   "tool": "pyigraph",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -31187,7 +31187,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "kpp_optimum:distance_reach",
@@ -31207,7 +31207,7 @@
   "measure": "kpp_optimum:distance_reach",
   "tool": "pyigraph",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 34 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 34 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -31215,13 +31215,13 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 34 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 34 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "kpp_optimum:fragmentation",
   "tool": "sna",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -31229,7 +31229,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "kpp_optimum:fragmentation",
@@ -31259,7 +31259,7 @@
   "measure": "kpp_optimum:m_reach",
   "tool": "pyigraph",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -31267,7 +31267,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 33 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "kpp_single:fragmentation",
@@ -35605,7 +35605,7 @@
   "measure": "nx_hk_mates",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more. On single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -35613,7 +35613,7 @@
    "agreeing": 1,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more. On single_node it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 1 comparison with the reference value 1 agrees and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "nxo_biconnected",
@@ -38301,7 +38301,7 @@
   "measure": "paths_negative",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und and real_small_state_migration, and no other source can confirm its value there. On complete5_dir, complete6, cut_node_multi, davis_twomode, florentine, gnp_dir_dense and 23 more it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und and real_small_state_migration, and no other source can confirm its value there. On complete5_dir, complete6, cut_node_multi, davis_twomode, florentine, gnp_dir_dense and 23 more neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -38309,7 +38309,7 @@
    "agreeing": 52,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und and real_small_state_migration, and no other source can confirm its value there. On complete5_dir, complete6, cut_node_multi, davis_twomode, florentine, gnp_dir_dense and 23 more it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 52 comparisons with the reference value 52 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, multi_loops_dir, multi_loops_und and real_small_state_migration, and no other source can confirm its value there. On complete5_dir, complete6, cut_node_multi, davis_twomode, florentine, gnp_dir_dense and 23 more neither it nor the side it is compared with has a value, so none of its values is tested there. Of 52 comparisons with the reference value 52 agree and 0 differ."
  },
  {
   "measure": "paths_negative_cycle",
@@ -38562,7 +38562,7 @@
   "measure": "planarity",
   "tool": "boost",
   "state": "not-judged",
-  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -38570,7 +38570,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "planarity",
@@ -38596,7 +38596,7 @@
   "measure": "planarity",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -38604,7 +38604,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, path10 and 7 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "pn_centrality",
@@ -40470,7 +40470,7 @@
   "measure": "small_world",
   "tool": "pyigraph",
   "state": "not-judged",
-  "why": "It is documented to differ on davis_twomode, gnp_und_dense, les_miserables, real_weights_und, southern_women, twomode_random and 3 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real_small_senate_month. On path10 it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on davis_twomode, gnp_und_dense, les_miserables, real_weights_und, southern_women, twomode_random and 3 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real_small_senate_month. On path10 neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -40478,7 +40478,7 @@
    "agreeing": 6,
    "differing": 0
   },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, gnp_und_dense, les_miserables, real_weights_und, southern_women, twomode_random and 3 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real_small_senate_month. On path10 it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 6 comparisons with the reference value 6 agree and 0 differ."
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, gnp_und_dense, les_miserables, real_weights_und, southern_women, twomode_random and 3 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real_small_senate_month. On path10 neither it nor the side it is compared with has a value, so none of its values is tested there. Of 6 comparisons with the reference value 6 agree and 0 differ."
  },
  {
   "measure": "small_world_observed",
@@ -40808,7 +40808,7 @@
   "measure": "st_asteroidal",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more. On complete6, cut_node_multi, path10, real_small_senate_month, single_node, star8 and 3 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more. On complete6, cut_node_multi, path10, real_small_senate_month, single_node, star8 and 3 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -40816,13 +40816,13 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more. On complete6, cut_node_multi, path10, real_small_senate_month, single_node, star8 and 3 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more. On complete6, cut_node_multi, path10, real_small_senate_month, single_node, star8 and 3 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_cds",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -40830,7 +40830,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "st_chordal",
@@ -40884,7 +40884,7 @@
   "measure": "st_counterexample",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -40892,13 +40892,13 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "st_embedding",
   "tool": "boost",
   "state": "not-judged",
-  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -40906,13 +40906,13 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_embedding",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "It is documented to differ on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -40920,13 +40920,13 @@
    "agreeing": 12,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 12 comparisons with the reference value 12 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 12 comparisons with the reference value 12 agree and 0 differ."
  },
  {
   "measure": "st_embedding_euler",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -40934,7 +40934,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_fill",
@@ -40983,7 +40983,7 @@
   },
   "beside": {
    "state": "not-judged",
-   "why": "It is documented to differ on complete6, cut_node_multi, davis_twomode, gnp_und_sparse, karate, kite and 11 more, and no other source can confirm its value there. On cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+   "why": "It is documented to differ on complete6, cut_node_multi, davis_twomode, gnp_und_sparse, karate, kite and 11 more, and no other source can confirm its value there. On cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more neither it nor the side it is compared with has a value, so none of its values is tested there.",
    "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -40991,7 +40991,7 @@
     "agreeing": 1,
     "differing": 0
    },
-   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut_node_multi, davis_twomode, gnp_und_sparse, karate, kite and 11 more, and no other source can confirm its value there. On cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 1 comparison with the reference value 1 agrees and 0 differ."
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut_node_multi, davis_twomode, gnp_und_sparse, karate, kite and 11 more, and no other source can confirm its value there. On cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more neither it nor the side it is compared with has a value, so none of its values is tested there. Of 1 comparison with the reference value 1 agrees and 0 differ."
   }
  },
  {
@@ -41012,7 +41012,7 @@
   "measure": "st_kfactor_edges",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more. On davis_twomode, empty, florentine, gnp_und_sparse, karate, les_miserables and 15 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, gnp_dir_dense, gnp_dir_sparse and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "It is documented to differ on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more. On davis_twomode, empty, florentine, gnp_und_sparse, karate, les_miserables and 15 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, gnp_dir_dense, gnp_dir_sparse and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -41020,7 +41020,7 @@
    "agreeing": 3,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more. On davis_twomode, empty, florentine, gnp_und_sparse, karate, les_miserables and 15 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, gnp_dir_dense, gnp_dir_sparse and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 3 comparisons with the reference value 3 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 9 more. On davis_twomode, empty, florentine, gnp_und_sparse, karate, les_miserables and 15 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, gnp_dir_dense, gnp_dir_sparse and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 3 comparisons with the reference value 3 agree and 0 differ."
  },
  {
   "measure": "st_kl",
@@ -41139,7 +41139,7 @@
   "measure": "st_kuratowski",
   "tool": "boost",
   "state": "not-judged",
-  "why": "On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -41147,13 +41147,13 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "Boost Graph Library 1.92 was run, but no comparison settles whether its value is right. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_kuratowski",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it agrees only where neither side has a value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -41161,7 +41161,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_mwm_pairs",
@@ -41248,7 +41248,7 @@
   "measure": "st_tsp",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more. On gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate and twomode_split it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more. On gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -41256,7 +41256,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more. On gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate and twomode_split it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more. On gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "steiner_tree",
@@ -41698,7 +41698,7 @@
   "measure": "swap_contract",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on cut_node_multi and multi_loops_und, and no other source can confirm its value there. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 17 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate and 1 more it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on cut_node_multi and multi_loops_und, and no other source can confirm its value there. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 17 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -41706,7 +41706,7 @@
    "agreeing": 32,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi and multi_loops_und, and no other source can confirm its value there. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 17 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate and 1 more it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 32 comparisons with the reference value 32 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi and multi_loops_und, and no other source can confirm its value there. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 17 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On empty, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate and 1 more neither it nor the side it is compared with has a value, so none of its values is tested there. Of 32 comparisons with the reference value 32 agree and 0 differ."
  },
  {
   "measure": "swap_contract",
@@ -42015,7 +42015,7 @@
   "measure": "temporal_closeness",
   "tool": "tsna",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 32 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty, pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 32 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty, pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "0.3.6",
@@ -42023,7 +42023,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 32 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty, pair and single_node it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 32 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. On empty, pair and single_node neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "temporal_inter_event",
@@ -42817,7 +42817,7 @@
   "measure": "tsp",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split it gives no value, as the source it is compared with, which says nothing of the values it gives.",
+  "why": "It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -42825,7 +42825,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split it gives no value, as the source it is compared with, which says nothing of the values it gives."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "twomode:betweenness",

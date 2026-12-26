@@ -58,7 +58,7 @@ Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gb_d_separated-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5\_dir, cycle7\_dir, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir, pair and 8 more it gives no value, as the source it is compared with, which says nothing of the values it gives. It agrees on empty, real\_small\_glottolog\_chibchan and real\_small\_go\_slim, but the reference value is the same number on every network, so agreeing with it says nothing.
+- <a id="why-gb_d_separated-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5\_dir, cycle7\_dir, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir, pair and 8 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on empty, real\_small\_glottolog\_chibchan and real\_small\_go\_slim, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -93,7 +93,7 @@ Measure id: `gb_disjoint_paths`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gb_disjoint_paths-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut\_node\_multi, multi\_loops\_dir, multi\_loops\_und, real\_small\_go\_slim, repeated\_arc\_dir and twomode\_split, and no other source can confirm its value there. On single\_node it gives no value, as the source it is compared with, which says nothing of the values it gives. Of 80 comparisons with the reference value 80 agree and 0 differ.
+- <a id="why-gb_disjoint_paths-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut\_node\_multi, multi\_loops\_dir, multi\_loops\_und, real\_small\_go\_slim, repeated\_arc\_dir and twomode\_split, and no other source can confirm its value there. On single\_node neither it nor the side it is compared with has a value, so none of its values is tested there. Of 80 comparisons with the reference value 80 agree and 0 differ.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
