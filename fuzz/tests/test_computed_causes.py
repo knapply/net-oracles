@@ -403,6 +403,68 @@ class StopByRounding(unittest.TestCase):
         self.assertFalse(both(tool, rows(tool)))                                               # the other side is not it
 
 
+class SignOfAnEigenvector(unittest.TestCase):
+    """The end of a power iteration from equal numbers on a digraph with negative weights (fuzz.md, C54): s077_gnm of seed
+    20270107999, values of graphblas-algorithms and of the definition."""
+    EDGES = [(1, 0, -0.233176), (2, 0, -1.165077), (0, 2, 3.753143), (2, 1, -1.502294), (1, 2, -1.999633), (0, 1, 0.518825)]
+    TOOL = [-0.32413705833739426, -0.83366560245205479, 0.44714296449864144]
+    RIGHT = [0.32413705833739376, 0.83366560245204935, -0.44714296449865204]
+
+    def said(self, tool, right, edges=None, directed=True):
+        return holds("iteration_ends_at_the_negative", 3, edges or self.EDGES, [(v,) for v in tool], [(v,) for v in right], directed)
+
+    def test_the_sign(self):
+        self.assertTrue(self.said(self.TOOL, self.RIGHT))
+        off = lambda v, i, by: [x + by * (i == k) for k, x in enumerate(v)]          # noqa: E731
+        for i in range(3):
+            self.assertFalse(self.said(off(self.TOOL, i, 1e-9), self.RIGHT))                   # not where the iteration stops
+            self.assertFalse(self.said(self.TOOL, off(self.RIGHT, i, 1e-11)))                  # not what a solver leaves
+        self.assertFalse(self.said(self.RIGHT, self.TOOL))                                     # the sides exchanged
+        self.assertFalse(self.said(self.TOOL, self.TOOL))
+        self.assertFalse(self.said([math.nan, *self.TOOL[1:]], self.RIGHT))
+        self.assertFalse(self.said(self.TOOL, [math.nan, *self.RIGHT[1:]]))
+
+    def test_where_the_iteration_has_the_sum_s_sign(self):
+        """With arcs both ways of one weight the matrix is symmetric, and with weights above 0 the vector has one sign."""
+        import numpy as np
+        for edges in ([(u, v, w) for a, b, w in ((0, 1, 2.0), (1, 2, -1.0), (0, 2, 0.5)) for u, v in ((a, b), (b, a))],
+                      [(u, v, abs(w)) for u, v, w in self.EDGES]):
+            a = causes._matrix(causes.Case(3, edges, True, [], []), True)
+            x, s, _own, _stopped = causes._signs_of_leading(a)
+            self.assertEqual(s, 1.0)
+            self.assertFalse(self.said(-x, x, edges))
+            y = np.ones(3)
+            for _ in range(500):
+                y = a.T @ y + y
+                y /= np.linalg.norm(y)
+            self.assertLess(abs(y - x).max(), 1e-12)
+
+    def test_the_iteration_itself(self):
+        import numpy as np
+        a = causes._matrix(causes.Case(3, self.EDGES, True, [], []), True)
+        y = np.ones(3)
+        for _ in range(500):
+            y = a.T @ y + y
+            y /= np.linalg.norm(y)
+        self.assertTrue(self.said(y, self.RIGHT))
+        self.assertAlmostEqual(causes.leading_vector_top(3, True, self.EDGES), 0.8336656024520, places=11)
+
+
+class TwoSteinerTrees(unittest.TestCase):
+    """Mehlhorn's tree under two orders of its ties (fuzz.md, C9): the square 0-1-3-2 with its terminals 0 and 3."""
+    EDGES = [(0, 1, 1.0), (1, 3, 1.0), (0, 2, 1.0), (2, 3, 1.0), (0, 3, 5.0)]
+
+    def test_both_lists(self):
+        name = "two_steiner_trees_weighted"
+        one, two = [(0.0,), (1.0,)], [(2.0,), (3.0,)]
+        self.assertTrue(holds(name, 4, self.EDGES, one, two))
+        for bad in ([(4.0,)], [(0.0,), (1.0,), (2.0,)], [(0.0,)], [(1.0,), (0.0,)], [(math.nan,), (1.0,)], [], [(0.0,), (9.0,)]):
+            self.assertFalse(holds(name, 4, self.EDGES, bad, two), bad)          # too long (5 for 2), a loose end, no tree, no list
+            self.assertFalse(holds(name, 4, self.EDGES, one, bad), bad)
+        self.assertTrue(holds("two_steiner_trees", 4, self.EDGES, [(4.0,)], [(4.0,)]))
+        self.assertFalse(holds("two_steiner_trees", 4, self.EDGES, one, [(4.0,)]))
+
+
 class PairsOfEnds(unittest.TestCase):
     """The assortativity coefficient of a nearly regular network in NetworkX's sums (fuzz.md, H1)."""
     EDGES = [(u, v, 1.0) for u in range(60) for v in range(u)] + [(1, 3, 1.0), (4, 9, 1.0), (4, 11, 1.0), (6, 6, 1.0)]

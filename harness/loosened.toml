@@ -2391,3 +2391,10 @@ items = [
   "mean_distance_weighted/pyigraph: distance_offset: none -> 1",
   "mean_distance_weighted: conditioned: none -> path_sums",
 ]
+
+[[loosened]]
+from = "item"
+why = "The sign of the vector is nobody's document where weights are negative; the key works out from the matrix with which sign the tool's iteration ends, wants the entry's own on the other side, and holds each side to its own bound, so a wrong value on either side stays unknown (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key eigenvector_weighted_networkx/graphblas/C54: + known",
+]

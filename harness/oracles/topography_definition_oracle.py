@@ -491,8 +491,8 @@ def eigenvector(fx, e):
     else:
         # Unit norm, the sum positive. NetworkX documents nonnegative values, which fixes the sign of a vector without
         # entries of both signs; for one with both (negative weights) no document names a sign, and the sum decides, as in
-        # NetworkX's code (norm = sign(sum) * ||x||) and in every power iteration from a vector of equal numbers. Where
-        # the sum is 0 to the rounding of an eigensolver nothing fixes the sign: no value (the edge 0 - 1 of weight -0.15:
+        # NetworkX's code (norm = sign(sum) * ||x||) and in a power iteration from equal numbers on a symmetric matrix; on a
+        # digraph such an iteration can end at the negative (fuzz.md, C54). Where the sum is 0 to the rounding of an eigensolver nothing fixes the sign: no value (the edge 0 - 1 of weight -0.15:
         # (1, -1) / sqrt(2) or its negative). A power iteration from equal numbers misses the vector there (F381).
         x = x / np.linalg.norm(x)
         if (x < 0).any() and abs(x.sum()) <= n * 1e-13 + 2 * math.sqrt(n) * angle(m, undirected):

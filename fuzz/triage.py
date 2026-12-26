@@ -60,6 +60,8 @@ explains, so that one that grows past the size recorded is no longer known:
                "tool" (the blamed one), "other" or "any"; without a size beside it, the numbers
                of the two agree within the pair's own tolerance
     shape      true: lists of another length, or labels and groups, whose difference has no size
+    labels     true (alone, on a key with a `cause`): the numbers are positions in a list, names and not
+               sizes, so the difference has none, of any length; the cause has to judge both lists whole
     fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
                some of the other side's and holds nothing that is not there
 
@@ -236,7 +238,7 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: class {r.get('class')!r}")
             if not isinstance(r.get("when", []), list):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `when` is not a list")
-            bad = bad_within(r.get("within"))
+            bad = bad_within(r.get("within")) or ("has labels and no cause to judge the lists" if r["within"].get("labels") and not r.get("cause") else "")
             if bad and bounded:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` {bad}")
             if "alone" in r and (r["tool"] == ANY or not isinstance(r["alone"], list) or not r["alone"]
@@ -343,8 +345,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer"}:
+    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer", "labels"}:
         return "has an unknown part"
+    if "labels" in w and w != {"labels": True}:
+        return "has labels that is not true, or stands beside another bound"
     if "fewer" in w and w != {"fewer": True}:
         return "has fewer that is not true, or stands beside another bound"
     if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
@@ -1124,6 +1128,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         # a key of missing numbers alone names no size: beside them the numbers agree as any two values must
         bare = "derived" not in w and not any(k in w for k in SIZES)
         rel = tol[0] if bare else float(w.get("rel", 0))
+        if w.get("labels"):
+            return not any(difference(va, vb, mode, pa, pb)["nonfinite"])
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
         d = sizes[rel]

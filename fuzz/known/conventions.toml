@@ -504,7 +504,7 @@ class = "convention"
 group = "C9"
 against = ["networkx"]
 alone = ["networkx"]
-within = {peak = 0.37, shape = true}
+within = {labels = true}
 cause = "two_steiner_trees_weighted"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
@@ -572,7 +572,7 @@ class = "convention"
 group = "C9"
 against = ["networkx"]
 alone = ["networkx"]
-within = {peak = 1.3, shape = true}
+within = {labels = true}
 cause = "two_steiner_trees"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
@@ -1145,3 +1145,15 @@ group = "C34"
 within = {derived = "group_number_span"}
 cause = "one_iteration_among_stable"
 what = "NetworkX makes one iteration (O42), and on a tree of 8 nodes and 7 edges it ends in one of the two stable divisions for every seed: the lesser one, 0.5714 for 0.6143, in 36 of 200, leidenalg's in 12 and python-igraph's in 3"
+
+# Found by a deep fuzz of seed 20270107999 (s077_gnm); fuzz.md, C54.
+[[key]]
+entry = "eigenvector_weighted_networkx"
+tool = "graphblas"
+class = "convention"
+group = "C54"
+against = ["definition", "graphtool", "networkx", "rustworkx"]
+when = ["negative_weights"]
+within = {derived = "leading_vector_top"}
+cause = "iteration_ends_at_the_negative"
+what = "The sign of the leading eigenvector where negative weights give it entries of both signs. The entry takes the sign that makes the sum positive, as NetworkX's eigenvector_centrality_numpy does; graphblas-algorithms runs NetworkX's other function, eigenvector_centrality, a power iteration from equal numbers, which on a digraph can end at the negative (-0.3241, -0.8337, 0.4471 for 0.3241, 0.8337, -0.4471 on three nodes). No document names a sign"
