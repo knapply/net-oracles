@@ -107,7 +107,7 @@ dm_center_reachable_weighted:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     pyigraph:
-      call: "nodes v of least max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within 1e-12)"
+      call: "nodes v of least max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within the rounding of a sum of lengths, 2 n u)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
@@ -227,7 +227,7 @@ dm_periphery_reachable_weighted:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     pyigraph:
-      call: "nodes v of largest max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within 1e-12)"
+      call: "nodes v of largest max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within the rounding of a sum of lengths, 2 n u)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
