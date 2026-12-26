@@ -23,7 +23,41 @@ DATA = os.path.join(ROOT, "data")
 HARNESS = os.path.join(ROOT, "harness")  # optional; links are emitted only when it exists
 
 
+# The outcomes of scripts/agreement.py under which a fixture of an entry was not compared, columns of agreement/states.csv.
+UNCOMPARED = ("alone", "unconfirmed", "constant", "vacuous", "bound", "undefined", "notrun", "outside", "known_bug", "excluded",
+              "untested", "agree_no_value", "no_value")
+# The columns that the pages count or name, by file of data/. One that is not there is a page that would say 0.
+NEEDED = {"agreement/states.csv": ("measure", "tool", "state", "agree", *UNCOMPARED),
+          "agreement/outside.csv": ("measure", "tool", "networks"),
+          "agreement/unjudged.csv": ("entry", "side", "judged_on", "unjudged_on", "networks")}
+
+
 # ---------------------------------------------------------------- validation
+def absent(data=None):
+    """What the pages need of data/ and do not find: a file of NEEDED or a column of it. Nothing missing is read as 0."""
+    errs = []
+    for f, cols in NEEDED.items():
+        fp = os.path.join(data or DATA, f)
+        if not os.path.exists(fp):
+            errs.append("data/%s is not there: a page needs it (python3 scripts/agreement.py judge writes it)" % f)
+            continue
+        with open(fp, newline="", encoding="utf-8") as h: head = next(csv.reader(h), [])
+        lost = [c for c in cols if c not in head]
+        if lost: errs.append("data/%s has no column %s: a page counts it (python3 scripts/agreement.py judge writes it)" % (f, ", ".join(lost)))
+    return errs
+
+
+def not_there(page, data=None):
+    """The files that the page of data files names in its first column and that are not in data/."""
+    errs = []
+    for cell in re.findall(r"<tr><td><code>data/([^<]+)</code>", page):
+        names = cell.split(", ")
+        at = os.path.dirname(names[0])
+        for n in [names[0]] + [os.path.join(at, x) for x in names[1:]]:
+            if not glob.glob(os.path.join(data or DATA, re.sub(r"<[^>]*>|&lt;.*?&gt;", "*", n))): errs.append("data.md names data/%s, which is not there" % n)
+    return errs
+
+
 class Invalid(Exception):
     pass
 
@@ -1089,11 +1123,10 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         sec.append("### %s {#state-%s}\n\n%s %s\n\n%s\n\nEntries with this state: **%d**.\n" % (STATE_TXT[k][0].upper() + STATE_TXT[k][1:], k, state_tag(k), code(k), text, ncap[k]))
     st_rows = load_csv("agreement/states.csv")
     ag = [r for r in st_rows if r["state"] == "checked-agrees"]
-    UNCOMPARED = ("alone", "unconfirmed", "constant", "vacuous", "bound", "undefined", "notrun", "outside", "known_bug", "excluded",
-                  "untested", "agree_no_value", "no_value")
-    n_unc = sum(1 for r in ag if any(int(r.get(c) or 0) for c in UNCOMPARED))
+    counted = [c for c in UNCOMPARED if not st_rows or c in st_rows[0]]       # all of them: main refuses to go on without (absent)
+    n_unc = sum(1 for r in ag if any(int(r[c]) for c in counted))
     n_alone = sum(1 for r in ag if int(r["alone"]))
-    n_few = sum(1 for r in ag if int(r["agree"]) < sum(int(r.get(c) or 0) for c in UNCOMPARED))
+    n_few = sum(1 for r in ag if int(r["agree"]) < sum(int(r[c]) for c in counted))
     state_sec("checked-agrees", "The tool was run, and on **every** fixture where its value was compared it equals the reference value within the tolerance recorded for the measure: exactly for integers, sets and discrete labels (partitions up to relabelling), within the absolute and relative tolerances for floating-point values, by seed or by distribution for random and approximate algorithms. The state needs at least two agreeing comparisons and none that differs. A fixture is compared where an independent value exists on it (the direct evaluation of the definition, or another tool of another library); the fixtures of an entry that were not compared are counted by cause in `data/agreement/states.csv` (`alone`: the tool answered and nothing else did; `unconfirmed`: it differs only from a side that is itself documented to differ; `constant`, `vacuous`, `bound`: nothing that tells a value apart; `agree_no_value`, `no_value`: both sides say that there is no value; `untested`: what would test its documented difference is missing; `undefined`, `notrun`: no value on one side; `outside`: a larger network, on which no state rests). A tool that is documented to differ on such a larger network keeps this state, and the network is named beside the entry. Of the %d entries with this state, %d have at least one fixture that was not compared, %d of them one where the tool answered alone, and in %d the fixtures not compared outnumber the agreeing ones. The tool's default behaviour is compared as it is, apart from the fixed [steps](#steps) that stand beside the entry (*checked, agrees after a step*, `step` in `data/entries.csv`): **no other convention is mapped for this state**, no input is left out because the tool disagrees, and no tolerance is widened to make the entry agree. Inputs the tool does not accept are not comparisons (see [the inputs](#inputs)). `comparisons_agreeing` counts the agreeing comparisons (variant by fixture) and `comparisons_differing` is 0. Agreement is a statement about the compared fixtures and the tool version tested, not a proof for all graphs." % (len(ag), n_unc, n_alone, n_few))
     state_sec("checked-convention", "The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (for example normalization, direction, self-loops, parallel edges, which of several valid answers is returned, or what is returned where the quantity is undefined). Conventions are mapped before comparing **only for this state**: where the manifest states the difference in a form that can be tested (`expect`: a factor, another source's output, a set of constants, a direction; `harness/declared.md`), the tool's value is held to that form on exactly the inputs where the difference occurs, and a value that fits neither the reference nor the form fails. A declaration without such a form is listed in `harness/declared_unchecked.tsv`: its difference is recorded with its reason and is not tested. The reason names the convention, says what the tool and the reference value each do, and gives the exact relation between the two where it is known (for example a constant factor), the version that was run and the networks. The tolerances are in the table of each measure. `comparisons_differing` counts the differing comparisons.")
     state_sec("checked-defect", "The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.")
@@ -1369,6 +1402,11 @@ def main(argv):
     ap = argparse.ArgumentParser(description="Write the pages from data/, or check that they are current.", allow_abbrev=False)
     ap.add_argument("--check", action="store_true", help="write nothing; fail when the data is not valid or a page is not current")
     check = ap.parse_args(argv).check
+    errs = absent()
+    if errs:
+        print("data/ lacks what the pages need:")
+        for e in errs: print("  " + e)
+        return 1
     d = load_all()
     errs = check_data(d)
     if errs:
@@ -1377,7 +1415,7 @@ def main(argv):
         if len(errs) > 50: print("  ... %d more" % (len(errs) - 50))
         return 1
     files = build(d)
-    perrs = check_pages(d, files) + check_open(d, files) + check_steps(d, files)
+    perrs = check_pages(d, files) + check_open(d, files) + check_steps(d, files) + not_there(files["data.md"])
     perrs += left_out_rows.unprinted(left_out_rows.rows(Path(ROOT)), files, code, esc)
     if perrs:
         print("page validation failed:")
