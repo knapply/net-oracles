@@ -54,8 +54,11 @@ walktrap:
         {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every
         way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact
         ties between pairs of groups occur during the merges, which the definition oracle
-        breaks by group names and igraph by a rule of its own; with self-loops or parallel edges
-        how igraph treats them in the walk was not found and its result is its own, which
+        breaks by group names and igraph by a rule of its own. With self-loops igraph's run is
+        another: in its walk a loop counts as two ties of its node (F472), where the definition
+        counts one, and it chooses the level by a modularity that leaves the loops out of the
+        groups and the degrees (F471). Parallel edges add up, as in the definition, and
+        change nothing but the ties and F010. Its result
         on multi_loops_und is the definition's partition (best level of modularity 0.35388, the
         same two groups at the cut)
       undefined_on: [large_gnm_und_300k, large_plc_und_300k]
@@ -117,8 +120,8 @@ walktrap_merges:
         2.3.4 on macOS (arm64) forms 15 of the 199 groups with a leaf exchanged for its twin (75 for
         77 on node 74, 67 for 69 on node 65, 166 for 164 on node 162), merge numbers up to 4 apart,
         the same hierarchy up to an automorphism (platforms run 49483039874)
-        By tag, no reference output is kept either: how igraph treats self-loops and parallel
-        edges in the walk was not found, and on a disconnected network the merges inside
+        By tag, no reference output is kept either: igraph counts a self-loop as two ties of its
+        node in the walk (F472), parallel edges bring exact ties and F010, and on a disconnected network the merges inside
         different components are independent and igraph lists them in its own order, so the numbers
         of the groups formed differ and the two lists are neither equal nor a reordering of each
         other (on two_triangles_isolate 3 with 4 first, where the definition merges 0 with 1; on
@@ -142,9 +145,11 @@ walktrap_steps2:
         best level however exact ties are broken: on davis_twomode and
         southern_women 8 with 24 at merge 3, on twomode_weighted 14 with
         {1, 7, 11} at merge 4. Elsewhere exact ties are broken differently; with
-        self-loops or parallel edges how igraph treats them in the walk was
-        not found and its result is its own (on multi_loops_und a best
-        level of modularity 0.33169, where the definition's is 0.35619)
+        self-loops igraph's walk counts a loop as two ties of its node (F472)
+        and its choice of the level leaves them out (F471): on multi_loops_und
+        every one of its merges is a best one in exact arithmetic with loops
+        of two ties, and its best level has modularity 0.33169, where the
+        definition's is 0.35619
 
 walktrap_weighted:
   non_numbers: [nan]
@@ -184,7 +189,7 @@ walktrap_cut2:
       differs_when: [symmetric_nodes, loops, multi_edges, disconnected]
       differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: >-
-        ties and igraph's own treatment of self-loops and parallel edges as for
+        exact ties, F010 and a self-loop that counts as two ties (F472), as for
         walktrap (on multi_loops_und the same two groups as the definition); on
         a disconnected network the dendrogram has too few merges for two
         groups: igraph's cut_at() returns the fewest groups the merges reach,

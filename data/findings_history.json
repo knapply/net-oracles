@@ -1110,5 +1110,15 @@
    "observed": "Hubs (1, 0) and authorities (0, 0) on 1 -> 0. On 0 -> 1 both are right, and so is every one-arc digraph of three or four nodes that was tried. R igraph gives hub 1 and authority NaN at node 0 on the same graph.",
    "expected": "Hubs (0, 1) and authorities (1, 0): node 1 has the only link and node 0 receives it. A = [[0, 0], [1, 0]] has the single nonzero singular value 1, so the vectors are unique."
   }
+ },
+ {
+  "id": "F039",
+  "until": "2026-12-26",
+  "was": {
+   "title": "Triad census counts a doubled arc as a mutual tie",
+   "observed": "type 102 (one mutual dyad) for three nodes with the arc 1 -> 2 given twice",
+   "expected": "type 012 (one asymmetric dyad): no arc runs from 2 to 1",
+   "evidence": "igraph's triad census is defined for graphs without parallel arcs, and it does not refuse one that has them."
+  }
  }
 ]

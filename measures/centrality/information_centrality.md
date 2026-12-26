@@ -89,7 +89,7 @@ Measure id: `information_centrality`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f041">F041</a></td><td>sna</td><td>limitation</td><td>Information centrality stops on a disconnected network</td></tr><tr><td><a href="../../findings.html#f080">F080</a></td><td>netrankr</td><td>convention</td><td>dist_resist with invsum is the standard value divided by n</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f041">F041</a></td><td>sna</td><td>limitation</td><td>Information centrality stops on a disconnected network</td></tr><tr><td><a href="../../findings.html#f080">F080</a></td><td>netrankr</td><td>convention</td><td>dist_resist with invsum is the standard value divided by n</td></tr><tr><td><a href="../../findings.html#f473">F473</a></td><td>sna</td><td>convention</td><td>Information centrality divides by the number of all nodes, isolates included</td></tr></tbody></table></div>
 
 **Left out of the network before the tool was asked**
 
