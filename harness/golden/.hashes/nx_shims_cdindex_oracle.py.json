@@ -1,5 +1,5 @@
 {
- "inputs": "a6f9697d02ee68ee3d946c837ddb6b79d2f69ac8114f14881ca46708004c7f85",
+ "inputs": "24cd560f14b2d92f66a75786f3489549e023e5fb15029509a0aed7c4de0b484a",
  "oracles": [
   "cdindex"
  ],
@@ -8,7 +8,7 @@
   "helpers": "8e2925e36edcf14bb04a77898044b790423209a753a6b7e0652b4e28ba6bcdcd",
   "lock": "5d3b6930ea28164529729f458d73727943153b40c12f2311e325c0cdf2686f49",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "fedb746a2e9a77d680ca89bcdc85ffaea81b15c45cb442cca74fb8290c78aee6"
+  "manifest": "095ae2eb7b33ab02858cddd56f8b8664a04164fc7befa8960235f22f80e92b43"
  },
  "tools": [
   "cdindex==1.0.20"
