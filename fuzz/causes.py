@@ -1569,7 +1569,7 @@ def other_is_perron_weighted(c) -> bool:
     return _is_perron(_matrix(c, True), c.o)
 
 
-def _of_another_eigenvalue(a, rows) -> bool:
+def _of_another_eigenvalue(a, rows, near=1e-9) -> bool:
     """Whether the rows are, at length 1 (NetworkX divides the real part by its own length) and up to a rounding, the real part of an eigenvector of a^T whose eigenvalue z
     is not the leading (Perron) root r: x satisfies a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0. The Perron vector leaves
     |r - z|^2 x there, so an eigenvalue too near r to tell the two apart is not looked at."""
@@ -1581,7 +1581,7 @@ def _of_another_eigenvalue(a, rows) -> bool:
     root = max(y.real for y in z)
     size = max(1.0, abs(z).max() ** 2)
     one, two = a.T @ x, a.T @ (a.T @ x)
-    return any(np.abs(two - 2 * y.real * one + abs(y) ** 2 * x).max() <= 1e-9 * size * abs(x).max()
+    return any(np.abs(two - 2 * y.real * one + abs(y) ** 2 * x).max() <= near * size * abs(x).max()
                for y in z if abs(y - root) ** 2 > 1e-5 * size)
 
 
@@ -1702,6 +1702,66 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
     if u * np.linalg.norm(m, 2) <= 1e-9 * got[1] * sum(a * b for a, b in zip(left[0], got[0])):
         return False
     return min(_backward_error(m, x)) <= u
+
+
+def _missed_leading(c, weighted) -> bool:
+    """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
+    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, the real part of
+    an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
+    x a^T x is r within a thousandth (1.00003 for 1)."""
+    import numpy as np
+    x, a = np.array(c.flat(c.t), dtype=float), _matrix(c, weighted)
+    if not c.directed or len(x) != c.n or not np.isfinite(x).all() or not a.any() or not _leading_verdict(weighted, c, c.t):
+        return False
+    z = _spectrum(a)
+    size, root = np.sort(abs(z)), max(z.real)
+    if not x.any():
+        return len(z) > 1 and size[-2] >= 0.95 * size[-1] > 1e-9 * abs(a).max()
+    x = x / np.linalg.norm(x)
+    if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
+        return bool(abs(x @ a.T @ x - root) <= 1e-3 * max(1.0, size[-1]))
+    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3)
+
+
+def _leading_verdict(weighted, c, rows) -> str | None:
+    """What the rule of runner/in_words.py says of the rows as a leading eigenvector with the largest number 1."""
+    from runner import in_words
+    return in_words.leading_eigenvector(weighted, loops=2, scale="max")(c, c.flat(rows))
+
+
+@cause
+def missed_leading_vector(c) -> bool:
+    """The tool's vector is not of the leading eigenvalue of the adjacency matrix (_missed_leading)."""
+    return _missed_leading(c, False)
+
+
+@cause
+def missed_leading_vector_weighted(c) -> bool:
+    """As missed_leading_vector, of the weight matrix."""
+    return _missed_leading(c, True)
+
+
+@cause
+def only_zero_ties_close_cycles(c) -> bool:
+    """A digraph without weights below 0 has a cycle, and none whose ties all have a weight above 0."""
+    def cyclic(ties):
+        left = {v for u, v, _w in ties} & {u for u, v, _w in ties}
+        while ends := {u for u in left if not any(a == u and b in left for a, b, _w in ties)}:
+            left -= ends
+        return bool(left)
+    return c.directed and all(w >= 0 for *_e, w in c.edges) and cyclic(c.edges) and not cyclic([e for e in c.edges if e[2] > 0])
+
+
+@cause
+def other_is_leading_vector(c) -> bool:
+    """The other side's vector is of the leading eigenspace of the adjacency matrix (runner/in_words.py)."""
+    return _leading_verdict(False, c, c.o) == ""
+
+
+@cause
+def other_is_leading_vector_weighted(c) -> bool:
+    """As other_is_leading_vector, of the weight matrix."""
+    return _leading_verdict(True, c, c.o) == ""
 
 
 @cause
@@ -5622,22 +5682,47 @@ def _walktrap_run(c, weighted):
 @cause
 def new_group_passed_over(c) -> bool:
     """The merges of Walktrap: the other side's are those of the published rule, the tool's a run that joins groups with a
-    tie between them and passes over a pair of a smaller delta sigma at least once, each such pair holding a group made by
-    a merge (F010); so no merge costs more than one of two nodes not merged yet."""
+    tie between them and passes over a pair of a smaller delta sigma at least once. When two groups join, the new one's pair
+    with a neighbour takes the place in igraph's queue of the old pair (the higher of two) and may stay there where its own
+    delta sigma is lower, and a pair that moves up to such a place has it from then on (F010; fitted: in 31,188 merges of 2,500
+    random networks 310 pairs were passed over, no merge cost more than the old place of one, and in the merges of one fixture
+    more than that of the pair but not of another): so no merge that passes one over costs more than the highest place left."""
     right, walk = _walktrap_run(c, False), _walk_positions(c, False)
     if right is None or c.o != [tuple(map(float, x)) for x in right[0]] or len(c.t) != len(c.o):
         return False
-    run, passed = _Merges(c.n, walk), False
+    run, passed, place, highest = _Merges(c.n, walk), False, {}, 0.0
     for a, b in c.t:
         cost = run.cost.get((a, b))
         if cost is None:
             return False
         less = [p for p, x in run.cost.items() if x < cost * (1 - 1e-9) - 1e-18]
-        if any(max(p) < c.n for p in less):
+        if less and highest < cost * (1 - 1e-9) - 1e-18:
             return False
-        passed = passed or bool(less)
+        passed, before = passed or bool(less), dict(run.cost)
         run.merge(int(a), int(b))
+        new = max(run.at)
+        for x in run.nbrs[new]:
+            place[x, new] = max(max(before[p], place.get(p, 0.0)) for p in ((min(x, y), max(x, y)) for y in (int(a), int(b))) if p in before)
+            if place[x, new] > run.cost[x, new]:
+                highest = max(highest, place[x, new])
     return passed
+
+
+def _pair_at_its_old_place(name, entry):
+    """Walktrap: the tool's answer is that of no run of the published method but of one with igraph's fault F010, a pair of a
+    new group left at the place of an old one (runner/in_words.py), and the other side's is the definition's (runner/again.py)."""
+    def rule(c) -> bool:
+        from runner import again, in_words
+        return again.AGAIN[entry](c, c.flat(c.o)) == "" and in_words.OWN[entry, "igraph"](c, c.flat(c.t)) == in_words.STALE
+    rule.__name__ = name
+    return both(rule)
+
+
+pair_at_its_old_place = _pair_at_its_old_place("pair_at_its_old_place", "walktrap")
+pair_at_its_old_place_two_steps = _pair_at_its_old_place("pair_at_its_old_place_two_steps", "walktrap_steps2")
+pair_at_its_old_place_weighted = _pair_at_its_old_place("pair_at_its_old_place_weighted", "walktrap_weighted")
+pair_at_its_old_place_groups = _pair_at_its_old_place("pair_at_its_old_place_groups", "walktrap_membership")
+pair_at_its_old_place_two_groups = _pair_at_its_old_place("pair_at_its_old_place_two_groups", "walktrap_cut2")
 
 
 def _from_the_first(labels) -> list:

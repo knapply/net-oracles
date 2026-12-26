@@ -185,7 +185,8 @@ vector of the space of the leading eigenvalue; with `uniqueness: eigenpairs` a v
 of a repeated eigenvalue's space counts as the NA that the references write for it.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
-keys and failed cases; `unknown` adds new keys, `open` pairs that passed unjudged and are not listed).
+keys and failed cases; `unknown` adds new keys, `open` pairs that passed unjudged and are not listed),
+and always when a rule of the triage itself broke (BROKEN).
 """
 from __future__ import annotations
 
@@ -213,7 +214,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
 import causes as cmod  # noqa: E402
 from harness.common import all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, judge as judgemod, not_unique  # noqa: E402
+from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -514,11 +515,23 @@ def flat_values(values, mode: str):
     return out, shape
 
 
-def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str):
+def unbroken(broken: list, asked: tuple[str, str], rule, *args) -> str | None:
+    """What a rule of runner/again.py or runner/in_words.py says of `asked` (entry, side). One that breaks finds nothing
+    right and goes to `broken`: the other graphs of the night are judged, and the night fails whatever a key or
+    --fail-on allows (`failing`), for the fault is the triage's own."""
+    try:
+        return rule(*args)
+    except Exception as e:                          # noqa: BLE001
+        broken.append((*asked, f"{type(e).__name__}: {e}"[:200]))
+        return f"{BROKE}{type(e).__name__}: {e}"[:200]
+
+
+def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, entry: str = ""):
     """prove(name): a function of an object check's name giving (holds, detail) of the check on that side's answer
     (runner/declared.py has_property), each asked once. A check that breaks says nothing of the answer: it does not
-    hold, so that the pair is reported."""
+    hold, so that the pair is reported. `cache["broken"]`: the rules that broke on the graph (unbroken)."""
     done: dict = {}
+    broken = cache.setdefault("broken", [])
 
     def network():
         if "objects graph" not in cache:
@@ -545,9 +558,18 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str):
         if rule is None or got is None:
             return None
         got = [math.nan if x is None or isinstance(x, str) else x for x in got]
-        wrong = rule(network(), got, rel, abs_)
+        wrong = unbroken(broken, (entry, "a second time"), rule, network(), got, rel, abs_)
         return f"{SECOND}{wrong}" if wrong else wrong
     prove.again = again
+
+    def own(side: str) -> str | None:
+        """What is wrong with the answer of a side that declares its difference in words, beside what the words say
+        (runner/in_words.py OWN); empty: nothing; None: not decided, or no rule."""
+        if side not in owned:
+            owned[side] = unbroken(broken, (entry, side), in_words.verdict, entry, side, network(), st[side]) if isinstance(st[side], list) else None
+        return owned[side]
+    owned: dict = {}
+    prove.own = own
     return prove
 
 
@@ -559,7 +581,8 @@ UNREAD = "its form is not compared (an answer in part, or no numbers)"
 def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=None, prove=None) -> tuple[bool | None, str]:
     """Whether a pair that differs, with a side whose block documents a difference on the graph,
     differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
-    documenting side without an `expect` is taken at its word (the blocks without one
+    documenting side without an `expect` is held to what its words say where a rule tells (`prove.own(name)`,
+    runner/in_words.py), else taken at its word (the blocks without one
     are listed in harness/declared_unchecked.tsv), and `why` says so: WORDS, or UNREAD where the form cannot be laid
     beside the answer. Where every documenting side has one, the pair
     is documented only when the values fit: the other side's value in a declared form, or the
@@ -570,8 +593,16 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     base_mode = "values" if mode in BOUNDS else mode
     docs = {n: dict(o, expect=dmod.forms_on(o["expect"], graph)) if "expect" in o else o
             for n, o, _v in (side_a, side_b) if documented(o, graph, tags)}
-    if any("expect" not in o or graph in o.get("pending_on", []) for o in docs.values()):
+    said = {n: prove.own(n) if hasattr(prove, "own") and graph not in o.get("pending_on", []) else None
+            for n, o in docs.items() if "expect" not in o or graph in o.get("pending_on", [])}
+    if None in said.values():
         return True, WORDS
+    wrong = "; ".join(f"{n} gives {why}" for n, why in said.items() if why)
+    if wrong and len(said) == len(docs):
+        return False, wrong
+    if said and not wrong:
+        return True, ""
+    docs = {n: o for n, o in docs.items() if n not in said}
     flats = {n: flat_values(v, base_mode) for n, _o, v in (side_a, side_b)}
     if any(f is None for f in flats.values()) or side_a[1].get("partial") or side_b[1].get("partial"):
         return True, UNREAD
@@ -614,15 +645,20 @@ UNDOCUMENTED = ("differs_when", "differs_on", "pending_on")
 
 
 SECOND = "worked out a second time from the formula: "
+BROKE = "an answer whose rule broke, so that nothing says it is right: "
 
 
-def beside_definition(detail: str, outcomes: dict) -> tuple[str, str] | None:
-    """The pair of the definition and the tool whose value the formula worked out a second time found wrong, where they
-    differ: the fault of a value is the same whichever other tool it is met by, so its key is."""
-    side, said, _ = detail.partition(f" {SECOND}")
-    if not said or side == DEFINITION:
-        return None
-    return next((k for k in ((DEFINITION, side), (side, DEFINITION)) if outcomes.get(k, ("",))[0] == "differs"), None)
+ALONE = "is at fault alone: "
+
+
+def beside_others(detail: str, outcomes: dict) -> list[tuple[str, str]]:
+    """The other pairs that differ of a tool whose value was found wrong by itself (by the formula worked out a second time,
+    by what its words say, or as no answer where several are right), the one with the definition first: the fault of a
+    value is the same whichever other tool it is met by, so its key is."""
+    side = next((x for mark in (SECOND, ALONE) for x, said, _ in [detail.partition(f" {mark}")] if said), None)
+    if side is None or side == DEFINITION:
+        return []
+    return sorted((k for k, v in outcomes.items() if side in k and v[0] == "differs"), key=lambda k: (DEFINITION not in k, k))
 
 
 def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None, prove=None, entry="") -> dict:
@@ -654,12 +690,16 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
     ocs, worked = {k: v[0] for k, v in out.items()}, {}
 
     def again(s: str) -> str | None:
-        """As prover's `again`. A side that declares a difference of its own here is not wrong for differing."""
+        """As prover's `again`, and `own` where that does not reach. A side that declares a difference of its own here is
+        not wrong for differing from the formula, but it is where it is not what its words say."""
         if s not in worked:
             o = spec["oracles"][s] or {}
             room = (0.0, 0.0) if s == DEFINITION else pair_tolerance(spec, {}, {k: v for k, v in o.items() if k not in UNDOCUMENTED})
             wrong = prove.again(entry, st[s], *room)
             worked[s] = None if wrong and s != DEFINITION and documented(o, graph, tags) else wrong
+            if worked[s] is None and hasattr(prove, "own"):
+                said = prove.own(s)
+                worked[s] = f"{ALONE}{said}" if said else said
         return worked[s]
     open_ = pmod.judge_others(ocs, reads, one_library)
     if open_ and hasattr(prove, "again"):
@@ -672,26 +712,33 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
     return out
 
 
-def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=None) -> tuple[str, str]:
+def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=None,
+                  prove=None) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
     compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
     subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
     difference) or `differs`, naming the side whose value is no answer. `other(name)`: the oracle's other
     HITS vector on the graph (other_vector), with which its value must be one answer. `own(block)`: the
-    freedom on the graph as the oracle reads it (own_free), `sp` without it."""
-    bad, known = [], True
+    freedom on the graph as the oracle reads it (own_free), `sp` without it. A side whose answer is valid excuses
+    nothing: only the documentation of the sides at fault counts, held to `prove.own` (as_declared) where it is words; none where the
+    side was read by its `convention`."""
+    bad, known, words, told = [], True, True, True
     for name, o, v in ((a, oa, va), (b, ob, vb)):
         ok, why = subspace_valid(spec, o, own(o) if own is not None else sp, v, other(name) if other is not None else None)
         if not ok:
             bad.append(f"{name} {why}")
-            known = known and not_unique.known_apart(o, why)
+            apart = not_unique.known_apart(o, why)
+            known = known and apart
+            said = prove.own(name) if hasattr(prove, "own") and "expect" not in o else None
+            words = words and (apart or documented(o, graph, tags) and not said and "convention" not in o)
+            told = told and said == ""
     if not bad:
         return "subspace", ""
-    detail = ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
+    detail = (f"{a if bad[0].startswith(a) else b} {ALONE}" if len(bad) == 1 else "") + ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
     if known:
         return "documented", detail
-    if documented(oa, graph, tags) or documented(ob, graph, tags):
-        return "documented", f"{WORDS}; {detail}"
+    if words:
+        return "documented", detail if told else f"{WORDS}; {detail}"
     return "differs", detail
 
 
@@ -946,7 +993,7 @@ class Judged:
 
     def __init__(self):
         self.counts, self.sides, self.subspace = defaultdict(int), defaultdict(int), defaultdict(int)
-        self.rows, self.quiet, self.wrote, self.states, self.spent = [], [], set(), {}, {}
+        self.rows, self.quiet, self.wrote, self.states, self.spent, self.broken = [], [], set(), {}, {}, []
 
 
 def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law_alpha: float, named_laws: set,
@@ -991,14 +1038,14 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         outcomes = {}
         named = named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks), files)
         rng = range_fn(gdir / g, meta, entry, blocks)
-        prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"))
+        prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"), entry)
         for i, a in enumerate(have):
             for b in have[i + 1:]:
                 oa = (spec["oracles"][a] or {})
                 ob = (spec["oracles"][b] or {})
                 if sub is not None:
                     outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
-                                                     other, own_free(gdir / g, meta, spec, blocks, sub))
+                                                     other, own_free(gdir / g, meta, spec, blocks, sub), prove)
                 else:
                     outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                     cond_of(gdir / g, meta, spec, blocks), named,
@@ -1033,8 +1080,10 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                      lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
                                      equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks)  # noqa: B023
                 status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
-                if status == "unknown" and (beside := beside_definition(detail, outcomes)):
-                    status, recs = resolve(known, entry, *beside, outcomes, st, tags, size(*beside), size)
+                for k in beside_others(detail, outcomes) if status == "unknown" else ():
+                    status, recs = resolve(known, entry, *k, outcomes, st, tags, size(*k), size)
+                    if status != "unknown":
+                        break
                 if status == "unknown":
                     lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
                     if lost:
@@ -1044,6 +1093,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                 row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
                 row["blamed"] = sorted({r["tool"] for r in recs})
             out.rows.append(row)
+    out.broken = sorted({(g, *x) for x in blocks.get("broken", [])})
     out.spent = {**SPENT, f"graph {g}": time.perf_counter() - began}
     return out
 
@@ -1103,7 +1153,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     asked = asked_of(graphs, manifest)      # every value of every case graph took over 5 GB (run 51696132126)
     subspace: dict[tuple[str, str], int] = defaultdict(int)
     metas: dict[str, dict] = {}
-    quiet, wrote = [], set()
+    quiet, wrote, broken = [], set(), []
     for g in graphs:
         metas[g] = json.loads((gdir / g / "meta.json").read_text())
     for g, j in zip(graphs, judge_graphs(graphs, gdir, jobs, vdir, manifest, known, law_alpha, named_laws, asked)):
@@ -1113,6 +1163,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                 total[k] = total.get(k, 0) + v
         quiet += j.quiet
         wrote |= j.wrote
+        broken += j.broken
         states.update(j.states)
         rows += j.rows
         per_graph[g] += j.rows
@@ -1136,6 +1187,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         k.update(k.pop("_seen")[k["key_status"]])
     return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
+            "broken": [dict(zip(("graph", "entry", "side", "error"), x)) for x in broken],
             "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
                                                 {e: tolerance(s, {}) for e, s in manifest.items()})
             + check_witnesses(graphs, per_graph, manifest, states),
@@ -1211,14 +1263,17 @@ def pairs_written(spec, st: dict, slots, graph: str = "", tags=(), named=None) -
 
 def own_free(gpath: Path, meta: dict, spec: dict, cache: dict, sub):
     """own(block): `sub`, the entry's freedom on the graph (free_of), or for an oracle whose `convention` keeps
-    one of the parallel edges (`parallel: once`) the leading subspace of the graph without the others: its
-    vector is an answer there, and none of the graph that counts them. Computed once per graph and rule."""
+    one of the parallel edges (`parallel: once`), or reads loops in another way than the entry, the leading subspace of
+    the graph read so: its vector is an answer there, and none of the graph as the entry has it. Computed once per graph
+    and rule."""
     def own(block):
         conv = (block or {}).get("convention") or {}
-        if spec["uniqueness"] != "hits" or conv.get("parallel", "each") == "each":
-            return sub
         params = dict(spec.get("params") or {}, **conv)
-        kind = ("uniqueness", "hits", params.get("loops", "twice"), "parallel once")
+        loops = params.get("loops", "twice")
+        many = conv.get("parallel", "each") == "each"
+        if spec["uniqueness"] != "hits" or many and loops == (spec.get("params") or {}).get("loops", "twice"):
+            return sub
+        kind = ("uniqueness", "hits", loops, "parallel each" if many else "parallel once")
         if kind not in cache:
             rows = weighted_edges((gpath / "edges.csv").read_text())
             cache[kind] = hits_spectrum.spectrum_of(meta["n"], meta["directed"], [(a, b) for a, b, _w in rows], params,
@@ -1751,6 +1806,7 @@ def summary(res: dict) -> str:
         if c["result"] != "reproduced":
             lines.append(f"CASE {c['case']}: {c['result']}")
     lines += open_lines(res)
+    lines += [f"BROKEN {b['entry']} | {b['side']} on {b['graph']}: {b['error']}" for b in res.get("broken", [])]
     return "\n".join(lines)
 
 
@@ -1825,8 +1881,8 @@ def open_lines(res: dict) -> list[str]:
 
 
 def failing(res: dict, on: set) -> bool:
-    """Whether the triage holds something of the kinds `on` (unknown, changed, cases, open)."""
-    return (("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
+    """Whether the triage holds something of the kinds `on` (unknown, changed, cases, open), or a rule of its own broke."""
+    return (bool(res.get("broken")) or ("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
             or ("changed" in on and any(k["key_status"] == "changed" for k in res["keys"]))
             or ("unknown" in on and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
             or ("open" in on and any(x["new"] for x in res["open"]))

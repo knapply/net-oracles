@@ -318,7 +318,7 @@ def outcome(spec, g: Graph, sides: dict, a: str, b: str) -> tuple:
     return triage.pair_outcome(
         spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, sides[a], sides[b], g.name, g.tags, a, b, between,
         triage.cond_of(g.path, g.meta, spec, g.cache), lambda name: sides.get(name, g.named.get(name)),
-        rng=lambda: g.range(spec["entry"]), prove=triage.prover(g.path, g.meta, spec.get("params"), g.cache, sides, mode))
+        rng=lambda: g.range(spec["entry"]), prove=triage.prover(g.path, g.meta, spec.get("params"), g.cache, sides, mode, spec["entry"]))
 
 
 def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list[dict]]:
@@ -364,6 +364,8 @@ def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[i
         for name, w in plants(sides[side], mode, g.range(r["entry"]), allowed(r, g, top, peak)) + small_plants(sides[side], mode):
             if name in SMALL and outcome(spec, g, {side: w, o if side == x else x: sides[side]}, *sorted((x, o)))[0] == "agree":
                 continue        # below the tolerance of the pair: no error
+            if same(*(named_by_first(v) for v in (w, sides[side])) if mode == "partition" else (w, sides[side])):
+                continue        # what the side gives already: on a graph that shows the defect, the defect's own value
             for left, how in ((sides, "all"), ({x: sides[x], o: sides[o]}, "pair")):
                 if how == "pair" and len(sides) == 2:
                     continue

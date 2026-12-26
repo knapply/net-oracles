@@ -12,6 +12,7 @@ followed. None is never a pass: the pair stays unjudged and is counted so.
 The rules are held to the committed values of the definitions on every network they reach, and each to wrong values
 (runner/tests/test_again.py).
 """
+import functools
 import heapq
 import itertools
 import math
@@ -495,9 +496,39 @@ def communicability_betweenness(g):
     return out
 
 
-def hierarchy(g):
+def burt_constraint(weighted):
+    """Burt (1992), Structural Holes, chapter 2: the sum over a node's contacts j of (p_ij + sum over q of p_iq
+    p_qj)^2, p_ij the share of i's ties that lie with j, both directions and parallel edges added up, loops left out.
+    A node without contacts has no value."""
+    def rule(g):
+        if any(w < 0 for _a, _b, w in g.edges) and weighted:
+            return None
+        ties = [{} for _ in range(g.n)]
+        for a, b, w in g.edges:
+            w = w if weighted else 1.0
+            if a != b and w:
+                ties[a].setdefault(b, []).append(w)
+                ties[b].setdefault(a, []).append(w)
+        share = []
+        for t in ties:
+            all_ = math.fsum(w for ws in t.values() for w in ws)
+            share.append({j: math.fsum(ws) / all_ for j, ws in t.items()})
+        out = []
+        for i, mine in enumerate(share):
+            through = {j: [p] for j, p in mine.items()}
+            for q, p in mine.items():
+                for j, x in share[q].items():
+                    if j in mine:
+                        through[j].append(p * x)
+            out.append(math.fsum(math.fsum(x) ** 2 for x in through.values()) if mine else NAN)
+        return out
+    return rule
+
+
+def hierarchy(g, every=False):
     """Burt (1992): the Coleman-Theil index of concentration of a node's constraints c over its contacts, no value with
-    fewer than two. A contact is a node whose ties to it do not add up to 0."""
+    fewer than two. A contact is a node whose ties to it do not add up to 0, or with `every` any that a tie leads to; each
+    share of a node whose ties all add up to 0 is then 0 (NetworkX, normalized_mutual_weight), and its index 0/0."""
     z = [defaultdict(Fraction) for _ in range(g.n)]
     for a, b, w in g.edges:
         if w < 0:
@@ -505,7 +536,7 @@ def hierarchy(g):
         if a != b:
             for x, y in ((a, b), (b, a)):
                 z[x][y] += written(w)
-    share = [{j: float(w / sum(x.values())) for j, w in x.items() if w} for x in z]
+    share = [{j: float(w / sum(x.values())) if w else 0.0 for j, w in x.items() if every or w} for x in z]
     out = []
     for mine in share:
         if len(mine) < 2:
@@ -513,15 +544,15 @@ def hierarchy(g):
             continue
         c = [math.fsum([p, *(mine[q] * share[q][j] for q in mine if q != j and j in share[q])]) ** 2 for j, p in mine.items()]
         mean = math.fsum(c) / len(c)
-        out.append(math.fsum(x / mean * math.log(x / mean) for x in c) / (len(c) * math.log(len(c))))
+        out.append(math.fsum(x / mean * math.log(x / mean) for x in c if x) / (len(c) * math.log(len(c))) if mean else NAN)
     return out
 
 
-def laplacian_pairs(weighted, kind="laplacian", count=3, last=False):
+def laplacian_pairs(weighted, kind="laplacian", count=3, last=False, drops=False):
     """The three least eigenvalues of D - A (of A, a loop once on its diagonal; `last`: the largest first), for each a
     1 where it is simple, and its vector: length 1, its largest number (the first of those within 1e-6 of it) above 0
     and |L x - t x| no more than rounding, no value where the eigenvalue is repeated. A gap close to 1e-8 of the
-    matrix is left alone."""
+    matrix is left alone. `drops`: a repeated eigenvalue may be given fewer times than it is there, but once at least."""
     def rule(g, v, rel=0.0, abs_=0.0):
         import numpy as np
         n = g.n
@@ -544,10 +575,18 @@ def laplacian_pairs(weighted, kind="laplacian", count=3, last=False):
         room = max(1e-9, rel, abs_) * size
         if len(v) != 2 * k + k * n:
             return f"{2 * k + k * n} numbers are due, not {len(v)}"
+        if drops:
+            kept: list = []
+            for x in due:
+                if len(kept) == k or not kept or abs(x - kept[-1]) > room or abs(v[len(kept)] - x) <= room:
+                    kept.append(x)
+            due, all_ = np.array((kept + [math.nan] * k)[:k]), due
+        else:
+            all_ = due
         for i in range(k):
             if not abs(v[i] - due[i]) <= room:
                 return f"index {i}: the eigenvalue {float(due[i])!r} is due"
-            gap = min((abs(due[j] - due[i]) for j in range(n) if j != i), default=math.inf) / size
+            gap = min(sorted(abs(x - due[i]) for x in all_)[1:2], default=math.inf) / size
             if 1e-10 < gap < 1e-6:
                 return None
             if v[k + i] != (gap >= 1e-6):
@@ -867,76 +906,98 @@ def greedy(weighted=False, groups=False):
     return rule
 
 
+def walk_sums(g, steps, weighted=False, loops=1):
+    """Of each node i of Walktrap's network the numbers a_ij = P^(2t)_ij / d_j as whole numbers {j: c a_ij} with one common c,
+    and the neighbours of each node. The squared distance of two nodes, the sum over k of (P^t_ik - P^t_jk)^2 / d_k, is a_ii
+    + a_jj - 2 a_ij (the walk is reversible), and that of two groups follows from the sums of a over their pairs. Each node
+    steps to itself with the mean weight of its ties (1 where it has none), on top of a loop. `loops`: 2 where a loop
+    counts as two ties of its node, in its strength and in that mean."""
+    n, ends = g.n, whole(g, weighted)
+    if ends is None or n > 500:
+        raise TooLarge
+    near, count = [Counter() for _ in range(n)], [0] * n
+    for a, b, w in ends:
+        near[a][b] += w * (loops if a == b else 1)
+        if a != b:
+            near[b][a] += w
+        if a != b or loops == 2:
+            count[a] += 1
+            count[b] += 1
+    unit = math.lcm(1, *(c for c in count if c))
+    step = [{j: w * unit for j, w in x.items()} for x in near]
+    for v in range(n):
+        mean = sum(w for j, w in near[v].items() if j != v or loops == 2) * unit // count[v] if count[v] else unit
+        step[v][v] = step[v].get(v, 0) + mean
+    d = [sum(x.values()) for x in step]
+    if not all(d):
+        raise TooLarge
+    # P^(2t) D^-1 in whole numbers: every step times the common multiple of the degrees
+    common = math.lcm(1, *d)
+    if common.bit_length() > 600:
+        raise TooLarge
+    rows = []
+    for i in range(n):
+        x = {i: 1}
+        for _ in range(2 * steps):
+            y: dict = defaultdict(int)
+            for j, p in x.items():
+                q = p * (common // d[j])
+                for k, w in step[j].items():
+                    y[k] += q * w
+            x = y
+        rows.append(Counter({j: p * (common // d[j]) for j, p in x.items()}))
+    return rows, [{j for j in step[v] if j != v} for v in range(n)]
+
+
+def merge_cost(x, y, aa, bb, ab):
+    """The rise of the summed squared distances, by a common factor, when groups of x and y nodes join."""
+    return Fraction(y * y * aa + x * x * bb - 2 * x * y * ab, x * y * (x + y))
+
+
+@functools.lru_cache(maxsize=16)
+def walktrap_levels(n, edges, steps, weighted):
+    """The groups of Pons and Latapy (2006) after each merger, from walk_sums. Of equally good mergers that of the least names
+    is taken, new groups named after all older ones. The levels of the last networks are kept: the same are asked for several times."""
+    rows, near = walk_sums(Graph(n, False, edges, True), steps, weighted)
+    sums = dict(enumerate(rows))
+    size = dict.fromkeys(range(n), 1)
+    joined = dict(enumerate(near))
+
+    def cost(a, b):
+        return merge_cost(size[a], size[b], sums[a][a], sums[b][b], sums[a][b])
+    costs = {(a, b): cost(a, b) for a in joined for b in joined[a] if a < b}
+    lab = list(range(n))
+    levels = [tuple(lab)]
+    while costs:
+        a, b = min(costs, key=lambda p: (costs[p], p))
+        new = n + len(levels) - 1
+        total = sums[a] + sums[b]
+        total[new] = sums[a][a] + sums[b][b] + 2 * sums[a][b]
+        for x in sums:
+            if x not in (a, b):
+                sums[x][new] = total[x]
+        sums[new], size[new] = total, size[a] + size[b]
+        joined[new] = (joined[a] | joined[b]) - {a, b}
+        costs = {p: c for p, c in costs.items() if a not in p and b not in p}
+        for x in joined[new]:
+            joined[x] = joined[x] - {a, b} | {new}
+            costs[x, new] = cost(x, new)
+        for x in (a, b):
+            del sums[x], joined[x]
+        lab = [new if x in (a, b) else x for x in lab]
+        levels.append(tuple(lab))
+    return levels
+
+
 def walktrap(steps, output, weighted=False):
-    """Pons and Latapy (2006). The squared distance of two nodes, the sum over k of (P^t_ik - P^t_jk)^2 / d_k, is a_ii
-    + a_jj - 2 a_ij with a_ij = P^(2t)_ij / d_j (the walk is reversible), and that of two groups follows from the sums
-    of a over their pairs. Each node steps to itself with the mean weight of its ties (1 where it has none), on top of
-    a loop. Of equally good mergers that of the least names is taken, new groups named after all older ones; the first
-    best level."""
+    """The first best level of walktrap_levels, its modularity, or the level of two groups."""
     def value(g):
         n, ends = g.n, whole(g, weighted)
         if ends is None or n > 500:
             raise TooLarge
         if not g.edges and output == "modularity":
             return [NAN]
-        near, count = [Counter() for _ in range(n)], [0] * n
-        for a, b, w in ends:
-            near[a][b] += w
-            if a != b:
-                near[b][a] += w
-                count[a] += 1
-                count[b] += 1
-        unit = math.lcm(1, *(c for c in count if c))
-        step = [{j: w * unit for j, w in x.items()} for x in near]
-        for v in range(n):
-            mean = sum(w for j, w in near[v].items() if j != v) * unit // count[v] if count[v] else unit
-            step[v][v] = step[v].get(v, 0) + mean
-        d = [sum(x.values()) for x in step]
-        if not all(d):
-            raise TooLarge
-        # P^(2t) D^-1 in whole numbers: every step times the common multiple of the degrees
-        common = math.lcm(1, *d)
-        if common.bit_length() > 600:
-            raise TooLarge
-        rows = []
-        for i in range(n):
-            x = {i: 1}
-            for _ in range(2 * steps):
-                y: dict = defaultdict(int)
-                for j, p in x.items():
-                    q = p * (common // d[j])
-                    for k, w in step[j].items():
-                        y[k] += q * w
-                x = y
-            rows.append(Counter({j: p * (common // d[j]) for j, p in x.items()}))
-        sums = dict(enumerate(rows))
-        size = dict.fromkeys(range(n), 1)
-        joined = {v: {j for j in step[v] if j != v} for v in range(n)}
-
-        def cost(a, b):
-            x, y = size[a], size[b]
-            return Fraction(y * y * sums[a][a] + x * x * sums[b][b] - 2 * x * y * sums[a][b], x * y * (x + y))
-        costs = {(a, b): cost(a, b) for a in joined for b in joined[a] if a < b}
-        lab = list(range(n))
-        levels = [tuple(lab)]
-        while costs:
-            a, b = min(costs, key=lambda p: (costs[p], p))
-            new = n + len(levels) - 1
-            total = sums[a] + sums[b]
-            total[new] = sums[a][a] + sums[b][b] + 2 * sums[a][b]
-            for x in sums:
-                if x not in (a, b):
-                    sums[x][new] = total[x]
-            sums[new], size[new] = total, size[a] + size[b]
-            joined[new] = (joined[a] | joined[b]) - {a, b}
-            costs = {p: c for p, c in costs.items() if a not in p and b not in p}
-            for x in joined[new]:
-                joined[x] = joined[x] - {a, b} | {new}
-                costs[x, new] = cost(x, new)
-            for x in (a, b):
-                del sums[x], joined[x]
-            lab = [new if x in (a, b) else x for x in lab]
-            levels.append(tuple(lab))
+        levels = walktrap_levels(n, tuple(g.edges), steps, weighted)
         if output == "cut":
             two = next((x for x in levels if len(set(x)) == 2), None)
             return [NAN] * n if two is None else list(two)
