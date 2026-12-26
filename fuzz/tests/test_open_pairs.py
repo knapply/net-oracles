@@ -2,6 +2,7 @@
 fuzz/known/open_pairs.tsv does not name fails the night. The values are those of fuzz/known/teeth.json, graphs of
 runs, with a wrong value planted on one side."""
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -13,7 +14,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(HERE.parents[1]), str(ROOT)]
 import key_teeth as kt  # noqa: E402
 import triage  # noqa: E402
-from runner import tool_rules  # noqa: E402
+from runner import again  # noqa: E402
 
 LISTED = triage.load_open()
 GARBAGE = lambda v: [abs(x) * 1.5 + 7 if x == x else 7.0 for x in v]  # noqa: E731
@@ -56,7 +57,7 @@ class Night(unittest.TestCase):
             res = self.night("constraint_weighted", "15dd86211a99", wrong)
             self.assertEqual(res["pairs"], {"agree": 3, "differs": 3}, f)
             self.assertTrue(triage.failing(res, {"unknown"}))
-            with mock.patch.dict(tool_rules.AGAIN, clear=True):
+            with mock.patch.dict(again.AGAIN, clear=True):
                 self.assertEqual(self.night("constraint_weighted", "15dd86211a99", wrong)["pairs"], {"agree": 3, "other_unjudged": 3})
             res = self.night("constraint_weighted", "15dd86211a99", wrong, without=readings)      # as it was
             self.assertEqual(res["pairs"], {"agree": 3, "untested": 3}, f)
@@ -65,18 +66,22 @@ class Night(unittest.TestCase):
             self.assertIn("NEWOPEN constraint_weighted | ", triage.summary(res))
 
     def test_plant_a_value_that_nothing_judges(self):
-        """bb_disparity_kept on d37a7740493d: the definition's values reversed pass beside backbone's own reading. The
-        pair may, by the list; a pair that the list does not name is red."""
+        """bb_disparity_kept on d37a7740493d: the definition's values reversed fail by the rule worked out a second time.
+        Without the rule they pass beside backbone's own reading, where the list names the pair; one that it does not is red."""
         right = kt.decode(self.teeth["values"]["d37a7740493d"]["bb_disparity_kept"]["definition"])
         wrong = {"definition": [1 - x for x in right]}
         res = self.night("bb_disparity_kept", "d37a7740493d", wrong)
-        self.assertEqual(self.said(res), {("definition", "backbone", "unjudged"): 0})
-        self.assertFalse(triage.failing(res, {"open"}))
-        self.assertIn("  bb_disparity_kept: unjudged 1", triage.summary(res))
-        fewer = [r for r in LISTED if r["entry"] != "bb_disparity_kept"]
-        res = self.night("bb_disparity_kept", "d37a7740493d", wrong, fewer)
-        self.assertTrue(triage.failing(res, {"open"}))
-        self.assertFalse(triage.failing(res, {"changed", "cases", "unknown"}))
+        self.assertEqual(self.said(res), {})
+        self.assertTrue(triage.failing(res, {"unknown"}))
+        line = dict(entry="bb_disparity_kept", side="definition", against="backbone", kind="unjudged", min_n="0", reason="-")
+        with mock.patch.dict(again.AGAIN, clear=True):
+            res = self.night("bb_disparity_kept", "d37a7740493d", wrong, [line])
+            self.assertEqual(self.said(res), {("definition", "backbone", "unjudged"): 0})
+            self.assertFalse(triage.failing(res, {"open"}))
+            self.assertIn("  bb_disparity_kept: unjudged 1", triage.summary(res))
+            res = self.night("bb_disparity_kept", "d37a7740493d", wrong, [])
+            self.assertTrue(triage.failing(res, {"open"}))
+            self.assertFalse(triage.failing(res, {"changed", "cases", "unknown"}))
 
     def test_plant_words_alone_are_listed_or_red(self):
         spec = json.loads(json.dumps(self.manifest["bb_disparity_kept"]))
@@ -107,6 +112,48 @@ class Night(unittest.TestCase):
                 self.assertTrue(triage.failing(res, {"unknown"}), (entry, side, g))
                 seen.add((entry, side))
         self.assertGreaterEqual(len(seen), 4)
+
+
+class WorkedOutAgain(unittest.TestCase):
+    """judge_cell with sides that nothing else judges, on an entry whose value the runner works out a second time: a path of
+    three nodes, 1 at the middle one."""
+
+    def outcome(self, st, sides, outcomes, entry="betweenness_normalized"):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "edges.csv").write_text("from,to,weight\n0,1,1.0\n1,2,1.0\n")
+            meta = {"n": 3, "directed": False, "weighted": False}
+            prove = triage.prover(Path(tmp), meta, None, {}, st, "values")
+            spec = {"tolerance": {"rel": 1e-9, "abs": 1e-9}, "oracles": sides}
+            got = triage.judge_cell(spec, st, {k: (v, "") for k, v in outcomes.items()}, "g", {"undirected"}, None, None, prove, entry)
+            return {k: v[0] for k, v in got.items()}
+
+    def test_plant_a_wrong_value_on_a_side_that_only_a_declared_difference_meets(self):
+        right, own = [0.0, 1.0, 0.0], {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+        for side in ("definition", "igraph"):
+            sides, pair = {side: {}, "sna": own}, {(side, "sna"): "documented"}
+            for v, due in ((right, "documented"), ([0.0, 1.1, 0.0], "differs"), ([math.nan] * 3, "differs"), ([0.0, 1.0], "differs")):
+                self.assertEqual(self.outcome({side: v, "sna": [0.0] * 3}, sides, pair), {(side, "sna"): due}, (side, v))
+            # without the rule each of them stays open
+            for v in (right, [0.0, 1.1, 0.0]):
+                self.assertEqual(self.outcome({side: v, "sna": [0.0] * 3}, sides, pair, "an entry without one"), {(side, "sna"): "other_unjudged"})
+
+    def test_a_tool_is_held_with_the_room_of_its_own_tolerance(self):
+        own = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+        for tol, due in (({}, "differs"), ({"tolerance": {"rel": 0, "abs": 0.005}}, "documented")):
+            self.assertEqual(self.outcome({"igraph": [0.0, 0.998, 0.0], "sna": [0.0] * 3}, {"igraph": tol, "sna": own},
+                                          {("igraph", "sna"): "documented"}), {("igraph", "sna"): due})
+
+    def test_a_right_side_does_not_hide_the_other_that_nothing_judges(self):
+        """igraph right, python-igraph wrong, both beside the constant of sna alone: only the first pair is judged. A
+        side that declares a difference of its own in words is not wrong for differing."""
+        own = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+        st = {"igraph": [0.0, 1.0, 0.0], "networkit": [0.0, 1.2, 0.0], "sna": [0.0] * 3}
+        got = self.outcome(st, {"igraph": {}, "networkit": {}, "sna": own},
+                           {("igraph", "sna"): "documented", ("networkit", "sna"): "documented"})
+        self.assertEqual(got, {("igraph", "sna"): "documented", ("networkit", "sna"): "differs"})
+        got = self.outcome(st, {"igraph": {}, "networkit": {"differs_when": ["undirected"]}, "sna": own},
+                           {("igraph", "networkit"): "documented"})
+        self.assertEqual(got, {("igraph", "networkit"): "documented"})
 
 
 class TheList(unittest.TestCase):

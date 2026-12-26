@@ -64,18 +64,6 @@ class Rules(unittest.TestCase):
         with self.assertRaises(objects.NotDecided):
             verdict("communicability_centiserve", network(n, "0,1,1"), [0.0] * n)
 
-    def test_burts_constraint_by_hand(self):
-        """A triangle: two contacts of share 1/2 each, one more path of 1/4 to either: 2 (3/4)^2. A pair: 1. Weights 1 and
-        3 at node 0 of a path: 1/16 + 9/16. A node with a loop alone has no contact. Formula and script agree on the
-        committed networks and on 82 of two nights."""
-        full, plain = (tool_rules.AGAIN[k] for k in ("constraint_weighted", "constraint"))
-        self.assertEqual(plain(network(3, "0,1,5 1,2,1 2,0,1")), [1.125] * 3)
-        self.assertEqual(full(network(3, "0,1,1 0,2,3")), [0.625, 1.0, 1.0])
-        got = plain(network(3, "0,1,1 0,1,1 2,2,1"))
-        self.assertEqual(got[:2], [1.0, 1.0])
-        self.assertTrue(math.isnan(got[2]))
-        self.assertIsNone(full(network(2, "0,1,-1")))
-
 
 if __name__ == "__main__":
     unittest.main()

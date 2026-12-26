@@ -1,0 +1,124 @@
+"""The values worked out a second time (runner/again.py): each rule against the definition's committed values on every network
+it reaches, and against wrong ones planted in them."""
+import json
+import math
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
+import triage  # noqa: E402
+from runner import again, objects  # noqa: E402
+
+MOST_NODES = 60
+# Entries whose definition has no committed value that the rule reaches: held to the tools' instead.
+NO_DEFINITION = {"bcapprox_all_weighted": "pyigraph", "conn_node_cut_networkx": "networkx", "louvain_quality": None, "louvain_quality_weighted": None,
+                 "vf2pp_iso_labels": None}
+
+
+def numbers(values):
+    return [x if isinstance(x, (int, float)) and x is not None else math.nan for x in triage.flat(values)]
+
+
+def network(name):
+    d = ROOT / "harness/fixtures" / name
+    meta = json.loads((d / "meta.json").read_text())
+    g = objects.Graph.from_csv(d / "edges.csv", meta["n"], meta["directed"], meta["weighted"])
+    g.types = meta.get("type")
+    return g
+
+
+NETWORKS = {p.parent.name: network(p.parent.name) for p in sorted((ROOT / "harness/fixtures").glob("*/meta.json"))
+            if json.loads(p.read_text())["n"] <= MOST_NODES}
+
+
+def committed(entry, side="definition"):
+    """{network: the side's committed values}."""
+    out = {}
+    for name in NETWORKS:
+        p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
+        if p.exists():
+            out[name] = numbers(triage.read_values(p))
+    return out
+
+
+def planted(v):
+    """Wrong answers made of a right one: a number moved, one lost, one too many, no value where there is one, a value
+    where there is none."""
+    yield [*v, 0.0]
+    if v:
+        yield v[:-1]
+    for i in sorted({0, len(v) // 2, len(v) - 1} & set(range(len(v)))):
+        x = v[i]
+        for y in ([0.0] if x != x else [math.nan, x + 1, x * 1.001 + 0.01] if not math.isinf(x) else [0.0]):
+            yield [*v[:i], y, *v[i + 1:]]
+
+
+class Again(unittest.TestCase):
+    def test_every_rule_gives_the_definitions_value_and_no_wrong_one(self):
+        """A group of a partition may have any name: x + 1 can name the node's own group, or one that is as good."""
+        for entry, rule in again.AGAIN.items():
+            side = NO_DEFINITION.get(entry, "definition")
+            if side is None:
+                continue
+            with self.subTest(entry):
+                right = wrong = 0
+                for name, v in committed(entry, side).items():
+                    got = rule(NETWORKS[name], v)
+                    self.assertIn(got, ("", None), (entry, name))
+                    if got is None:
+                        continue
+                    right += 1
+                    if len(NETWORKS[name].edges) > 80:
+                        continue
+                    for w in planted(v):
+                        said = rule(NETWORKS[name], w)
+                        if entry.endswith(("membership", "cut2")) and len(w) == len(v) and not any(x != x for x in w):
+                            continue
+                        self.assertNotEqual(said, "", (entry, name, w[:9]))
+                        wrong += bool(said)
+                self.assertGreater(right, 0)
+                self.assertGreater(wrong, 0)
+
+    def test_the_entries_are_the_manifests(self):
+        self.assertLessEqual(set(again.AGAIN), set(triage.load_manifest(ROOT / "harness/manifest")))
+
+    def test_groups_that_no_merger_ends_in(self):
+        """Two triangles and a tie: the triangles are the groups, by either method. All in one is none."""
+        g = objects.Graph(6, False, [(0, 1, 1), (1, 2, 1), (0, 2, 1), (3, 4, 1), (4, 5, 1), (3, 5, 1), (2, 3, 1)])
+        for entry in ("fast_greedy_membership", "walktrap_membership", "walktrap_cut2"):
+            rule = again.AGAIN[entry]
+            self.assertEqual(rule(g, [0, 0, 0, 1, 1, 1]), "")
+            self.assertEqual(rule(g, [1, 1, 1, 0, 0, 0]), "")
+            for bad in ([0] * 6, [0, 0, 1, 1, 1, 1], [0, 1, 2, 3, 4, 5], [0, 0, 0, 1, 1]):
+                self.assertTrue(rule(g, bad), (entry, bad))
+
+    def test_the_room_of_a_tool_is_its_own(self):
+        g = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
+        rule = again.AGAIN["betweenness_normalized"]
+        self.assertTrue(rule(g, [0.0, 0.998, 0.0]))
+        self.assertEqual(rule(g, [0.0, 0.998, 0.0], 0.0, 0.005), "")
+
+    def test_a_network_beyond_the_rule_is_left_open(self):
+        n = 3000
+        g = objects.Graph(n, False, [(i, i + 1, 1.0) for i in range(n - 1)])
+        for entry in ("betweenness_normalized", "walktrap", "fast_greedy", "ged", "eig_laplacian_smallest"):
+            self.assertIsNone(again.AGAIN[entry](g, [0.0] * n), entry)
+
+    def test_burts_constraint_by_hand(self):
+        """A triangle: two contacts of share 1/2 each, one more path of 1/4 to either: 2 (3/4)^2. A pair: 1. Weights 1 and
+        3 at node 0 of a path: 1/16 + 9/16. A node with a loop alone has no contact."""
+        def net(n, *es):
+            return objects.Graph(n, False, es)
+        full, plain = again.burt_constraint(True), again.burt_constraint(False)
+        self.assertEqual(plain(net(3, (0, 1, 5), (1, 2, 1), (2, 0, 1))), [1.125] * 3)
+        self.assertEqual(full(net(3, (0, 1, 1), (0, 2, 3))), [0.625, 1.0, 1.0])
+        got = plain(net(3, (0, 1, 1), (0, 1, 1), (2, 2, 1)))
+        self.assertEqual(got[:2], [1.0, 1.0])
+        self.assertTrue(math.isnan(got[2]))
+        self.assertIsNone(full(net(2, (0, 1, -1))))
+
+
+if __name__ == "__main__":
+    unittest.main()
