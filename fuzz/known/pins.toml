@@ -29,4 +29,6 @@ toothless_keys = 3
 # holds for G_pq below the error of the exponential, as for the two tools listed before it
 # 23 to 35 (judge-holes): the check plants small errors too, on both sides (one NaN, the mean, n / (n - 1), 1e-6, 1% at one
 # node, two values exchanged); the twelve keys that excuse one of the blamed tool's came to the list, with their reasons
-loose_keys = 35
+# 35 to 27 (estimates-held): NetworkX's residue of 0/0 is computed (O1, O11: eight keys) and its vector of another eigenvalue
+# has length 1 (O20: two); the check plants 0.5, 0.9 and 0.99 of the value now, and two keys came for half a value
+loose_keys = 27

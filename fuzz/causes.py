@@ -1176,12 +1176,7 @@ def strength_variance_zero(c) -> bool:
         out[u] += w
         into[v] += w
     d = (lambda v, end: (out, into)[end][v]) if c.directed else (lambda v, _end: out[v] + into[v])
-    if not c.edges or not _constant_ends(c, d):
-        return False
-    arcs = [(d(u, 0), d(v, 1)) for u, v, _w in c.edges]
-    if not c.directed:
-        arcs += [(y, x) for x, y in arcs]
-    return _rounding_of_nothing(c, _residue_most(arcs, len({d(v, end) for v in range(c.n) for end in (0, 1)})))
+    return bool(c.edges) and _constant_ends(c, d) and _residue_over_nothing(c, *_strength_arcs(c), constant=True)
 
 
 def _networkx_mixing(arcs, x) -> float:
@@ -1225,15 +1220,32 @@ def _degree_arcs(c, start="out", end="in", step=1):
         list(set.union(*held) if c.directed else held[0])
 
 
-def _residue_over_nothing(c, arcs, values) -> bool:
-    """Whether every arc starts, or every arc ends, at one value, so that the assortativity coefficient is 0/0, and the
-    tool's number is what NetworkX's formula leaves of it (_networkx_mixing). Where that is an infinity the tool has this
-    infinity; where it is a number, the tool's is one near 0; where it is nan, there is no such difference."""
-    if not arcs or not any(len(set(x)) == 1 for x in zip(*arcs)) \
+def _strength_arcs(c):
+    """As _degree_arcs with the weights. The float sums decide which strengths are one value and the order of their set, so
+    each is taken as NetworkX takes it: `sum` (compensated since Python 3.12) over the node's neighbours in the order they
+    first come up and over the edges to each, a loop's second end added last."""
+    ends = {k: [defaultdict(list) for _ in range(c.n)] for k in ("out", "in")}
+    for u, v, w in c.edges:
+        ends["out"][u][v].append(w)
+        if c.directed or u != v:
+            ends["in" if c.directed else "out"][v][u].append(w)
+    d = {k: [sum(w for near in x.values() for w in near) for x in xs] for k, xs in ends.items()}
+    if not c.directed:
+        d["out"] = d["in"] = [x + sum(ends["out"][v].get(v, [])) for v, x in enumerate(d["out"])]
+    arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges if u != v])
+    held = [{x for x in d[k]} for k in ("in", "out")]
+    return [(d["out"][u], d["in"][v]) for u, v in arcs], list(set.union(*held) if c.directed else held[1])
+
+
+def _residue_over_nothing(c, arcs, values, constant=False) -> bool:
+    """Whether every arc starts, or every arc ends, at one value (`constant`: the caller has seen so), so that the
+    assortativity coefficient is 0/0, and the tool's number is what NetworkX's formula leaves of it: _networkx_mixing's
+    number to 1e-9 of itself, its infinity, or its 0. Where that is nan, there is no such difference."""
+    if not arcs or not (constant or any(len(set(x)) == 1 for x in zip(*arcs))) \
             or not _rounding_of_nothing(c, _residue_most(arcs, len(values))) or len(c.t) != 1:
         return False
     want, got = _networkx_mixing(arcs, values), c.t[0][0]
-    return got == want if math.isinf(want) else math.isfinite(want) and math.isfinite(got)
+    return got == want or math.isfinite(want) and abs(got - want) <= 1e-9 * abs(want)
 
 
 def _cancellation(c, arcs, values, counted=None) -> bool:
@@ -1601,12 +1613,12 @@ def other_is_perron_weighted(c) -> bool:
 
 
 def _of_another_eigenvalue(a, rows) -> bool:
-    """Whether the rows are, at length at most 1 and up to a rounding, the real part of an eigenvector of a^T whose eigenvalue z
+    """Whether the rows are, at length 1 (NetworkX divides the real part by its own length) and up to a rounding, the real part of an eigenvector of a^T whose eigenvalue z
     is not the leading (Perron) root r: x satisfies a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0. The Perron vector leaves
     |r - z|^2 x there, so an eigenvalue too near r to tell the two apart is not looked at."""
     import numpy as np
     x = np.array([r[0] for r in rows])
-    if len(x) != len(a) or not np.isfinite(x).all() or not 0 < np.linalg.norm(x) <= 1 + 1e-6 or x.sum() < -1e-6 or abs(x).max() < 1 / len(x):
+    if len(x) != len(a) or not np.isfinite(x).all() or abs(np.linalg.norm(x) - 1) > 1e-9 or x.sum() < -1e-6 or abs(x).max() < 1 / len(x):
         return False
     z = _spectrum(a)
     root = max(y.real for y in z)
@@ -4752,12 +4764,12 @@ def cutoff_by_gap_below(c) -> bool:
 @cause
 def gap_below_the_degrees(c) -> bool:
     """The tool's distance of the power law fitted to the degrees from 2 on is the largest gap just below an observed
-    degree, and the other side's the largest one below or at them (F108), each to 1e-5."""
+    degree, and the other side's the largest one below or at them (F108), each to 1e-5 and half a percent of itself."""
     values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
     if len(t) != 1 or len(o) != 1 or not values or values[-1] <= 2:
         return False
     below, both = _power_law_distances(values, 2)
-    return abs(t[0] - below) <= 1e-5 and abs(o[0] - both) <= 1e-5
+    return abs(t[0] - below) <= min(1e-5, 0.005 * below) and abs(o[0] - both) <= min(1e-5, 0.005 * both)
 
 
 @cause
