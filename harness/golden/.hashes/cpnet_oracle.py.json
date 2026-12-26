@@ -1,6 +1,19 @@
 {
- "inputs": "945bf2fb34b2d3949185fe2ecae8ba796a0fd6c5a6adda995e7c6a29eac5e815",
+ "inputs": "7b0167fae922e76fe71475613182c4a1c174618a6b164e6b41b4cb70b0039d68",
  "oracles": [
   "cpnet"
+ ],
+ "parts": {
+  "script": "409564c791f596b98bb471f5b7e0fe426733c81c8e24aab47bc2d57517e40a91",
+  "helpers": "109f1338aa7cb9ed3f030cc6e94b489922d0cf70561567048182cb72854b5f38",
+  "lock": "3cc9e86359a840ff200f6012d138827721cbd3aecf573fc486039ea670cbfca3",
+  "fixtures": "b1b4db96fcbcc9717aa5093bd0e32b290fbab92df2a7a1fd8b83dfa42b37e7a3",
+  "manifest": "85046ee62d2fcaa1b545caeae79d5a883e4401606eebedd9619ffd244b0c24e0"
+ },
+ "tools": [
+  "cpnet==0.0.21",
+  "networkx==3.7",
+  "numba==0.68.1",
+  "numpy==2.5.5"
  ]
 }
