@@ -2116,42 +2116,57 @@ def other_is_current_flow(c) -> bool:
     return _other_is(c, _current_flow(c), 1e-12)
 
 
+def _node_closeness(c) -> list[float] | None:
+    got = _resistances(c)
+    return None if got is None else [float(1 / sum(r)) for r in got[1]]
+
+
 @cause
 def other_is_current_flow_closeness(c) -> bool:
     """The other side is 1 over the sum of the resistances of a node, weights conductances, computed in 60 digits."""
+    return _other_is(c, _node_closeness(c))
+
+
+def _node_information(c) -> list[float] | None:
     got = _resistances(c)
-    return got is not None and _other_is(c, [float(1 / sum(r)) for r in got[1]])
+    return None if got is None else [float(c.n / sum(r)) for r in got[1]]
 
 
 @cause
 def other_is_information_centrality(c) -> bool:
     """The other side is n over the sum of the resistances of a node, weights conductances, computed in 60 digits."""
-    got = _resistances(c)
-    return got is not None and _other_is(c, [float(c.n / sum(r)) for r in got[1]])
+    return _other_is(c, _node_information(c))
+
+
+def _all_resistances(c) -> list[float] | None:
+    got = None if c.directed else _resistances(c, True)
+    return None if got is None else [float(x) if i != j else 0.0 for i, r in enumerate(got[1]) for j, x in enumerate(r)]
 
 
 @cause
 def other_is_resistance(c) -> bool:
     """The other side is the resistance between every two nodes, the weights resistances, computed in 60 digits."""
+    return _other_is(c, _all_resistances(c))
+
+
+def _total_resistance(c) -> list[float] | None:
     got = None if c.directed else _resistances(c, True)
-    return got is not None and _other_is(c, [float(x) for r in got[1] for x in r])
+    return None if got is None else [float(sum(x for r in got[1] for x in r) / 2)]
 
 
 @cause
 def other_is_total_resistance(c) -> bool:
     """The other side is the sum of the resistances of all pairs of nodes, the weights resistances, computed in 60 digits."""
-    got = None if c.directed else _resistances(c, True)
-    return got is not None and _other_is(c, [float(sum(x for r in got[1] for x in r) / 2)])
+    return _other_is(c, _total_resistance(c))
 
 
-@cause
-def other_is_second_order(c) -> bool:
-    """The other side is the standard deviation of the time a walk takes to return, its tie weights raised by loops to the
+def _second_order(c) -> list[float] | None:
+    """The standard deviation of the time a walk takes to return, its tie weights raised by loops to the
     largest weight at a node, d: with R the resistances and S_i their sums the mean time from s to i is h = d / 2 (n R_si + S_i
     - S_s), n from i itself, and the variance 2 sum h - n (n + 1), computed in 60 digits."""
     got = None if c.directed else _resistances(c)
     if got is None:
-        return False
+        return None
     (a, r), n = got, c.n
     with localcontext() as ctx:
         ctx.prec = 60
@@ -2160,7 +2175,13 @@ def other_is_second_order(c) -> bool:
         for i in range(n):
             h = sum(d / 2 * (n * r[s, i] + sums[i] - sums[s]) for s in range(n) if s != i) + n
             out.append(float(max(2 * h - n * (n + 1), Decimal(0)).sqrt()))
-    return _other_is(c, out)
+    return out
+
+
+@cause
+def other_is_second_order(c) -> bool:
+    """The other side is the standard deviation of the time a walk takes to return, computed in 60 digits (_second_order)."""
+    return _other_is(c, _second_order(c))
 
 
 @cause
@@ -4928,26 +4949,127 @@ def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int,
     return float((2 * eta / (pairs - eta)).sum()) / ((n - 1) * (n - 2))
 
 
-def _digits_lost(kind, fn):
+def _grounded_in_doubles(a):
+    """The inverse of the Laplacian without its first node, that node's row and column 0, and the resistances it gives."""
+    import numpy as np
+    g = np.zeros(a.shape)
+    g[1:, 1:] = np.linalg.inv((np.diag(a.sum(axis=1)) - a)[1:, 1:])
+    d = np.diag(g)
+    return g, d[:, None] + d[None, :] - g - g.T
+
+
+def _flow_in_doubles(a):
+    import numpy as np
+    n, g = len(a), _grounded_in_doubles(a)[0]
+    through = np.zeros(n)
+    for u, v in zip(*np.nonzero(np.triu(a, 1))):
+        x = a[u, v] * (g[u] - g[v])
+        far = np.abs(x[:, None] - x[None, :])
+        for y in (u, v):
+            through[y] += far.sum() - 2 * far[y].sum()
+    return through / (2 * (n - 1) * (n - 2))
+
+
+def _return_in_doubles(a):
+    """The solves of NetworkX's second_order_centrality (BSD, read): (I - P_i) h = 1, P_i the walk with column i zero."""
+    import numpy as np
+    n, p = len(a), a.copy()
+    p[np.diag_indices(n)] += a.sum(axis=1).max() - a.sum(axis=1)
+    p /= p.sum(axis=1)[:, None]
+    out = np.zeros(n)
+    for i in range(n):
+        m = np.eye(n) - p
+        m[:, i] = np.eye(n)[:, i]
+        out[i] = 2 * np.linalg.solve(m, np.ones(n)).sum() - n * (n + 1)
+    return np.sqrt(np.maximum(out, 0.0))
+
+
+def _spectral_in_doubles(a):
+    import numpy as np
+    y = np.linalg.pinv(np.diag(a.sum(axis=1)) - a, hermitian=True)
+    return np.diag(y)[:, None] + np.diag(y)[None, :] - y - y.T
+
+
+def _spectrum_in_doubles(a):
+    import numpy as np
+    return np.array([len(a) * (1 / np.linalg.eigvalsh(np.diag(a.sum(axis=1)) - a)[1:]).sum()])
+
+
+# the methods of the tools, in double precision: (from the strengths, whether they are 1 / w, the right values)
+IN_DOUBLES = {
+    "current_flow": (_flow_in_doubles, False, lambda c: _current_flow(c)),
+    "closeness": (lambda a: 1 / _grounded_in_doubles(a)[1].sum(axis=1), False, lambda c: _node_closeness(c)),
+    "information": (lambda a: len(a) / _grounded_in_doubles(a)[1].sum(axis=1), False, lambda c: _node_information(c)),
+    "second_order": (_return_in_doubles, False, lambda c: _second_order(c)),
+    "resistance": (_spectral_in_doubles, True, lambda c: _all_resistances(c)),
+    "kirchhoff": (_spectrum_in_doubles, True, lambda c: _total_resistance(c)),
+    "resistance_grounded": (lambda a: _grounded_in_doubles(a)[1], True, lambda c: _all_resistances(c)),
+    "kirchhoff_grounded": (lambda a: _grounded_in_doubles(a)[1].sum(keepdims=True).ravel() / 2, True, lambda c: _total_resistance(c)),
+}
+NUMBERINGS, NUMBERING_ROOM, MOST_LOST = 32, 2, 0.05
+
+
+def lost_in_doubles(method: str, n: int, directed: bool, edges) -> float:
+    """What a tool's method loses on this network in double precision, measured: NUMBERING_ROOM times its largest
+    distance from the values in 60 digits over NUMBERINGS numberings of the nodes, the rounding being another in each. For
+    the networks whose condition number leaves no worst-case bound (n u kappa of 1/2 and more) or one of the size of the
+    values, while the loss itself is of the order of u kappa. 0, nothing excused, where the room is above MOST_LOST of the largest value."""
+    import numpy as np
+    from fuzz import compare
+    if directed or not 2 < n <= compare.EXACT_INVERSE:
+        return 0.0
+    run, lengths, right = IN_DOUBLES[method]
+    c = Case(n, edges, directed, [], [])
+    want = right(c)
+    if want is None:
+        return 0.0
+    a, want = _strengths(c, lengths).astype(float), np.array(want)
+    if method != "second_order":
+        np.fill_diagonal(a, 0.0)
+    order, worst = np.random.default_rng(n), 0.0
+    for k in range(NUMBERINGS):
+        p = order.permutation(n) if k else np.arange(n)
+        try:
+            got = run(a[np.ix_(p, p)])
+        except np.linalg.LinAlgError:
+            return 0.0
+        back = np.argsort(p)
+        got = got[np.ix_(back, back)].ravel() if got.ndim == 2 else got[back] if len(got) == n else got
+        worst = max(worst, float(np.abs(got - want).max()))
+    room = NUMBERING_ROOM * worst
+    return room if room <= MOST_LOST * float(np.abs(want).max()) else 0.0
+
+
+def _largest(method: str, n: int, directed: bool, edges) -> float:
+    """The largest value of the measure; infinite where it has none or is 0 throughout."""
+    return max(IN_DOUBLES[method][2](Case(n, edges, directed, [], [])) or [0.0]) or math.inf
+
+
+def _digits_lost(kind, fn, method=None):
     """The conditioned bound `kind` (fuzz/compare.py) without its cap, where the cap refuses it: the largest element.
-    0 where the graph is well enough conditioned for the comparison itself to allow the rounding, or too badly for
-    any bound. `whole`: the same whether the comparison allows it or not, for the other side of a pair."""
+    0 where the graph is well enough conditioned for the comparison itself to allow the rounding; where it is too badly
+    for any bound, or for one below MOST_LOST of the largest value, what the tool's `method` loses (lost_in_doubles). `whole`: the same whether the comparison allows it
+    or not, for the other side of a pair."""
     def bound(n: int, directed: bool, edges, whole=False) -> float:
         from fuzz import compare
         params = {"fn": fn, "weighted": True}
         if not whole and compare.conditioned_bound(kind, n, edges, directed, params) is not None:
             return 0.0
         b = compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf)
-        return max((float(x) for r in b or [] for x in (r if isinstance(r, tuple) else (r,))), default=0.0)
+        most = max((float(x) for r in b or [] for x in (r if isinstance(r, tuple) else (r,))), default=0.0)
+        if method and (b is None or most > MOST_LOST * _largest(method, n, directed, edges)):
+            return lost_in_doubles(method, n, directed, edges)
+        return most
     bound.whole = lambda *graph: bound(*graph, whole=True)
     return bound
 
 
-_information_digits = _digits_lost("closeness", "information_centrality")
+_information_digits = _digits_lost("closeness", "information_centrality")       # sna's, by another method
 
 
 def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
-    """information_digits, and where the condition number leaves none, on a tree, a bound from its ties. NetworkX grounds a
+    """information_digits, and where the condition number leaves none what the method loses (lost_in_doubles), but on a
+    tree a bound from its ties. NetworkX grounds a
     node g and solves with the Laplacian of the others. The matrix has no positive element off its diagonal and no row
     whose sum is negative, so elimination that takes a tie once cancels nothing but what the ties themselves do: its errors, and
     those of the solves and of the sums on the diagonal, are elements E_kl with row sums e_k = 8 (q_k + 2) u d_k, q_k the
@@ -4964,8 +5086,10 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     if compare.conditioned_bound("closeness", n, edges, directed, params) is not None:
         return 0.0
     c = compare._closeness_conductances(n, edges, directed, params)
-    if c is None or max(compare._labels(c)) or (c > 0).sum() != 2 * (n - 1):
+    if c is None or max(compare._labels(c)):
         return 0.0
+    if (c > 0).sum() != 2 * (n - 1):
+        return lost_in_doubles("information", n, directed, edges)
     y = compare._exact_pseudo_inverse(c)
     r = np.maximum(np.diag(y)[:, None] + np.diag(y)[None, :] - y - y.T, 0.0)
     e = 8 * compare.U * ((c > 0).sum(axis=1) + 2) * c.sum(axis=1)
@@ -5253,13 +5377,15 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
            "shifted_weight_digits": shifted_weight_digits, "sna_load_gap": sna_load_gap,
            "loop_current_gap": loop_current_gap,
-           "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
-           "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
+           "current_flow_digits": _digits_lost("current_flow", "cx_current_flow", "current_flow"),
+           "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness", "closeness"),
            "information_digits": _information_digits,
            "information_digits_of_a_tree": information_digits_of_a_tree,
-           "resistance_digits": _digits_lost("resistance", "cx_resistance"),
+           "resistance_digits": _digits_lost("resistance", "cx_resistance", "resistance"),
+           "resistance_digits_grounded": _digits_lost("resistance", "cx_resistance", "resistance_grounded"),
            "inverted_zero_digits": inverted_zero_digits,
-           "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
+           "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance", "kirchhoff"),
+           "effective_resistance_digits_grounded": _digits_lost("kirchhoff", "cx_effective_resistance", "kirchhoff_grounded"),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
            "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
            "trophic_digits": trophic_digits,
@@ -5269,7 +5395,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "infinite_length_tally_edges": infinite_length_tally(True),
            "kemeny_digits": _digits_lost("kemeny", "cx_kemeny"),
            "communicability_leak": communicability_leak, "second_order_digits_loops_lost": second_order_digits_loops_lost,
-           "second_order_digits": _digits_lost("second_order", "cx_second_order")}
+           "second_order_digits": _digits_lost("second_order", "cx_second_order", "second_order")}
 
 
 WHOLE = ":whole"             # after a name of DERIVED: the bound also where the comparison itself allows for the rounding

@@ -661,7 +661,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
-within = {derived = "resistance_digits"}
+within = {derived = "resistance_digits_grounded"}
 cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
@@ -681,7 +681,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
-within = {derived = "effective_resistance_digits"}
+within = {derived = "effective_resistance_digits_grounded"}
 cause = "other_is_total_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 

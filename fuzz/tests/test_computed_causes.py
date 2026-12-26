@@ -136,6 +136,75 @@ class DigitsOfATree(unittest.TestCase):
         self.assertEqual(causes.derived("information_digits_of_a_tree", 4, [(0, 1, 1.0), (1, 2, 2.0), (2, 3, 3.0)], False), 0.0)
 
 
+class DigitsOfACycle(unittest.TestCase):
+    """Conductances over twelve orders of magnitude on a cycle and a path, where the condition number leaves no worst-case
+    bound: seed 20270112444's m002_cycle and seed 20270113555's m001_path in small. On a cycle R = d (L - d) / L, d and
+    L - d the two ways round."""
+    N = 100
+
+    def graphs(self):
+        import random
+        rng = random.Random(4)
+        path = [(i, i + 1, 10 ** rng.uniform(-6, 6)) for i in range(self.N - 1)]
+        return {"path": path, "cycle": [*path, (0, self.N - 1, 10 ** rng.uniform(-6, 6))]}
+
+    def resistances(self, edges, lengths):
+        from fractions import Fraction
+        long = [Fraction(w) if lengths else 1 / Fraction(w) for _u, _v, w in edges]
+        at, whole = [sum(long[:i]) for i in range(self.N)], sum(long) if len(edges) == self.N else None
+        d = [[abs(x - y) for y in at] for x in at]
+        return d if whole is None else [[x * (whole - x) / whole for x in row] for row in d]
+
+    def test_every_measure_from_the_laplacian(self):
+        import numpy as np
+        one = lambda g: [v for _, v in sorted(g.items())]  # noqa: E731
+        for shape, edges in self.graphs().items():
+            g = nx.Graph()
+            g.add_weighted_edges_from(edges)
+            r, s = self.resistances(edges, True), [sum(row) for row in self.resistances(edges, False)]
+            n, room = self.N, {}
+            for name, cause, tool, right in (
+                    ("current_flow_closeness_digits", "other_is_current_flow_closeness",
+                     one(nx.current_flow_closeness_centrality(g, weight="weight")), [float(1 / x) for x in s]),
+                    ("resistance_digits", "other_is_resistance",
+                     [d[j] for _, d in sorted(nx.resistance_distance(g, weight="weight").items()) for j in range(n)],
+                     [float(x) for row in r for x in row]),
+                    ("effective_resistance_digits", "other_is_total_resistance",
+                     [nx.effective_graph_resistance(g, weight="weight")], [float(sum(map(sum, r)) / 2)]),
+                    ("second_order_digits", "other_is_second_order",
+                     one(nx.second_order_centrality(g, weight="weight")), None),
+                    ("current_flow_digits", "other_is_current_flow",
+                     one(nx.current_flow_betweenness_centrality(g, weight="weight")), None)):
+                if right is None:
+                    right = causes.IN_DOUBLES[name.removesuffix("_digits")][2](causes.Case(n, edges, False, [], []))
+                right, b = np.array(right), causes.derived(name, n, edges, False)
+                off = np.abs(np.array(tool) - right).max()
+                with self.subTest(shape=shape, measure=name):
+                    self.assertGreater(off, 1e-9 * right.max())     # over the entry's tolerance
+                    self.assertLess(off, b)
+                    self.assertLessEqual(b, 0.05 * right.max())
+                    self.assertTrue(causes.holds(cause, n, edges, False, tool, right, 1e-9))
+                    wrong = right.copy()
+                    wrong[-2 if len(wrong) > 1 else 0] *= 1 + 1e-6      # the right value is judged too
+                    self.assertFalse(causes.holds(cause, n, edges, False, tool, wrong, 1e-9))
+                    self.assertFalse(causes.holds(cause, n, edges, False, tool, right * np.nan, 1e-9))
+            self.assertLess(causes.derived("resistance_digits_grounded", n, edges, False), 0.05 * float(max(map(max, r))))
+
+    def test_known_within_the_loss_and_unknown_beyond_it(self):
+        from fuzz.tests.test_triage import committed
+        edges, n = self.graphs()["cycle"], self.N
+        right = [float(1 / sum(row)) for row in self.resistances(edges, False)]
+        b = causes.derived("current_flow_closeness_digits", n, edges, False)
+        for off, moved, want in ((0.5 * b, 1, "known"), (1.5 * b, 1, "unknown"), (0.5 * b, 1 + 1e-6, "unknown")):
+            got = committed("cx_cfc_weighted", {"definition": [x * moved for x in right],
+                                                "networkx": [right[0] + off, *right[1:]]}, edges, n)
+            self.assertEqual(got[("definition", "networkx")], want, (off, moved))
+
+    def test_nothing_where_the_loss_is_the_size_of_the_value(self):
+        edges = [(0, 1, 1e-9), (1, 2, 1e9), (2, 3, 1e-9), (3, 4, 1e9), (0, 4, 1e9)]
+        self.assertEqual(causes.lost_in_doubles("resistance", 5, False, [(u, v, 1 / w) for u, v, w in edges]), 0.0)
+
+
 class Divisions(unittest.TestCase):
     # 2 7 8 9 3 and five isolates: 2 8 9 and 3 7 (modularity 1/9), or the five nodes together (0)
     HOUSE = [(2, 7, 1.0), (2, 8, 1.0), (2, 9, 2.0), (7, 3, 1.0), (8, 9, 2.0), (9, 3, 2.0)]
