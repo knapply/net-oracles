@@ -693,6 +693,7 @@ def discrete_cp(fx, links, weighted):
     return [math.nan if best == -np.inf else float(best)]
 
 
+SETTLED = 1e-12     # the last round of steps, relative to the largest c
 APART = 1e-4        # two unit-length corenesses this far apart at an element are two
 
 
@@ -753,22 +754,25 @@ def minres_cp(fx, weighted, output):
                 c[i] = new
             if change < 1e-15:
                 break
-        return c
+        return c, change <= SETTLED * float(c.max(initial=0.0))
 
     def unit_length(c):
         norm = np.linalg.norm(c)
         return c / norm if norm > 0 else np.full(fx.n, math.nan)
-    c = polished(best.x)
+    c, settled = polished(best.x)
     least, out = float(objective(c)[0]), unit_length(c)
     if output == "residual":
         return [least]
+    if not settled:
+        # A star has no minimizer (the hub's c grows without end, the residual falls to 0): where the steps stop is no value.
+        raise unit.Declined("the search for the coreness does not settle: there may be no minimizer")
     # Another start may end at another point of the same residual (a mirror image, where the minimizer has not the
     # network's symmetry). Which of the two came first was decided by the rounding of the search: there is no one
     # coreness, and the value is nan, as for the networks above.
     room = 1e-12 * float(x @ x)
     for res in ends:
         if res.fun <= least + 1e-7 * float(x @ x) and np.abs(unit_length(res.x) - out).max() > APART:
-            other = polished(res.x)
+            other, _ = polished(res.x)
             if abs(float(objective(other)[0]) - least) <= room and np.abs(unit_length(other) - out).max() > APART:
                 return [math.nan] * fx.n
     return list(out)

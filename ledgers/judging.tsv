@@ -912,7 +912,7 @@ harness/derived/models.py	the file	32542cc55193
 harness/derived/nx_shims.py	the file	297ac43a6691
 harness/derived/rem.py	the file	be60697c3569
 harness/derived/temporal.py	the file	3c2e8e85e174
-harness/eigen_check.py	the file	804c3f361b92
+harness/eigen_check.py	the file	bc4f4d43e82b
 harness/exact_lengths.py	the file	2b52ce61f7a3
 harness/forced.py	the file	97e361cc3ea1
 harness/laplacian.py	the file	e9944061895d
@@ -1004,7 +1004,7 @@ harness/oracles/graphtool_more_oracle.py	the file	874d0a572ed5
 harness/oracles/graphtool_oracle.py	the file	aa46225644d2
 harness/oracles/graphtool_search_oracle.py	the file	8f5ccb7da97a
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	ea9cc82817ff
+harness/oracles/groups_definition_oracle.py	the file	02a9f637e84f
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
@@ -1040,7 +1040,7 @@ harness/oracles/nauty_oracle.py	the file	9b2db9e3d659
 harness/oracles/networkit_oracle.py	the file	c83e99034754
 harness/oracles/nx_order_definition_oracle.py	the file	db35ea771cca
 harness/oracles/nx_order_networkx_oracle.py	the file	d9ba611fd743
-harness/oracles/nx_power_definition_oracle.py	the file	d9ebf9e51b40
+harness/oracles/nx_power_definition_oracle.py	the file	80702ad33e4a
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
 harness/oracles/nx_shims_definition_oracle.py	the file	5b736f6d28f3
@@ -3228,6 +3228,22 @@ scripts/golden_audit.py	unanswered()	88ce5e6db092
 scripts/golden_audit.py	unanswered_problems()	38d22668d8f6
 scripts/golden_audit.py	unchanged_serves()	a72b8819890f
 scripts/golden_audit.py	unwritten()	cbde1e73fe5d
+scripts/kernels.py	(MOVES, ABSOLUTE)	10d9335310ea
+scripts/kernels.py	JUDGE	685c53570488
+scripts/kernels.py	KERNELS	597fa543020f
+scripts/kernels.py	LATE	447e48191bde
+scripts/kernels.py	ROOT	105d73ed2ade
+scripts/kernels.py	_timed()	9dbb4cede037
+scripts/kernels.py	available()	9bb2bd6c5254
+scripts/kernels.py	class Late	3e6ee6011b5e
+scripts/kernels.py	differences()	7d5239e65803
+scripts/kernels.py	freedom()	59b437e48998
+scripts/kernels.py	main()	8ff90aa4765b
+scripts/kernels.py	moved()	879c339cf6b0
+scripts/kernels.py	run()	29328d79ddf5
+scripts/kernels.py	scripts()	bc298ae9921d
+scripts/kernels.py	the lines outside every function	e3e8158c5b6c
+scripts/kernels.py	worker()	b0cbb5abe336
 scripts/key_teeth.py	BENEATH	75420e843034
 scripts/key_teeth.py	BIG	2263d100aecd
 scripts/key_teeth.py	COLS	983e973623d5

@@ -2617,9 +2617,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision."
 items = [
-  "harness/eigen_check.py: the file: does 88742ebe1fae -> 804c3f361b92",
+  "harness/eigen_check.py: the file: does 88742ebe1fae -> bc4f4d43e82b",
   "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> 73fd4915fc88",
   "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 52c739410062",
 ]
@@ -3038,7 +3038,7 @@ items = [
   "constraint_weighted/pyigraph: undefined_when: + negative_weights",
   "core_corona_k1/networkx: differs_when: + directed",
   "core_corona_k2/networkx: differs_when: + directed",
-  "core_periphery_minres_coreness/definition: undefined_on: + empty, single_node",
+  "core_periphery_minres_coreness/definition: undefined_on: + empty, single_node, two_triangles_isolate",
   "core_periphery_minres_coreness/definition: undefined_when: + two_nodes",
   "core_periphery_minres_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, real_small_state_migration",
   "core_periphery_minres_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node",
@@ -4039,4 +4039,13 @@ items = [
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py)."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 02a9f637e84f",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 80702ad33e4a",
 ]
