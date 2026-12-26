@@ -147,11 +147,13 @@ def shown(script: Path, networks: tuple[str, ...] = NETWORKS, cmd: list[str] | N
             and not (as_is.get(f) != again.get(f) and step(as_is.get(f), changed.get(f)) <= STEP)]
     own = [f for f in values if f in changed and as_is[f] != changed[f] and as_is[f] != again.get(f)]
     ran = {f.split("/")[-1][:-4] for f in values}
-    of = f" of {len(entries_of(script) | ran)}" if script.parent == ro.ORACLES else ""
+    every = entries_of(script) | ran if script.parent == ro.ORACLES else ran
+    of, none = f" of {len(every)}", ", ".join(sorted(every - ran))
     return bad, (f"{len(values)} values of {len(ran)}{of} entries on "
                  f"{len({f.split('/')[1] for f in values})} networks the same with other text under {', '.join(sorted(left))}"
                  + (f"; {len(own)} of them move from run to run by themselves, here by at most "
-                    f"{max(step(as_is[f], changed[f]) for f in own):.1g}" if own else ""))
+                    f"{max(step(as_is[f], changed[f]) for f in own):.1g}" if own else "")
+                 + (f"; no value on these networks: {none}" if none else ""))
 
 
 def main(argv: list[str]) -> int:
