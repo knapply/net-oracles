@@ -82,7 +82,7 @@ trav_edge_bfs:
 trav_edge_bfs_source:
   params: {fn: trav_edge_bfs, orientation: none, source: 0}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "the edges in the order a breadth-first search from node 0 meets them, each once, along the arcs of a directed network, a node's edges in NetworkX's adjacency order (traversal_definition_oracle.py)"

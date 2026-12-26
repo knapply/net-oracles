@@ -32,7 +32,7 @@ edges = [                       # positions in the edge file, or pairs and tripl
   "nxs_v_structures_set", "simmelian_ties", "steiner_kou", "steiner_kou_weighted", "steiner_mehlhorn",
   "steiner_mehlhorn_weighted", "temporal_active", "temporal_windows_sliding", "temporal_windows_tumbling",
   "trav_beam", "trav_bfs_edges", "trav_bfs_labeled", "trav_dfs_events", "trav_edge_bfs", "trav_edge_bfs_ignore",
-  "trav_edge_bfs_reverse", "trav_edge_dfs", "trav_edge_dfs_ignore", "trav_edge_dfs_reverse", "walktrap_merges",
+  "trav_edge_bfs_reverse", "trav_edge_bfs_source", "trav_edge_dfs", "trav_edge_dfs_ignore", "trav_edge_dfs_reverse", "walktrap_merges",
 ]
 groups = [                      # numbers of groups, components and colours, in an order the entry states
   "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_independent_set", "color_largest_first",
