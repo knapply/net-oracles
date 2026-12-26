@@ -1,5 +1,5 @@
 {
- "inputs": "5f1cb19ff4d8d3c549f28bbd873fa7790472c61e681f0e96a6ddf54b73f8b952",
+ "inputs": "704ac550393cd2f8b43651b4084913a28903f5b0d23187d38893340175567718",
  "oracles": [
   "graspologic"
  ],
@@ -8,7 +8,7 @@
   "helpers": "53d65aa6a713f74e653c6d2289266f0525d64cfcdda1c8af545cf064e340bef0",
   "lock": "5bf052c5389c459050f94cb246dc0b81245f06ff6f77c1301591b8fd6bca9e26",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "ed49cca4ce5cf7c306e928ed2ab0d5e7bb8b44bddca7d3d24cd961b52e32b2d6"
+  "manifest": "208bb655316afdb5d5798260d9b46dd32d8c1e8a80b7436964acb2b9b8d731a3"
  },
  "tools": [
   "graspologic==3.4.4",

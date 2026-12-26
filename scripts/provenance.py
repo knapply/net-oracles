@@ -7,6 +7,7 @@ changed without the run that would have written it.
     python3 scripts/provenance.py machine GROUP --out DIR      # a hosted job records itself
     python3 scripts/provenance.py record --artifacts DIR --groups JSON   # the update job, after apply
     python3 scripts/provenance.py list                  # relist the tree, only while an update is pending
+    python3 scripts/provenance.py convert COMMIT        # the input records, after the rule of the hash changed
     python3 scripts/provenance.py generated [--write]   # the networks sizes/gen.py makes, against their lock
 
 Files, all under harness/provenance/ (a reference pack and a sized asset carry them):
@@ -33,7 +34,8 @@ Files, all under harness/provenance/ (a reference pack and a sized asset carry t
 - a value has no run (`made` and `rerun` both `-`) and is not in unmade.tsv (waits: `values`), or names a
   run no file describes;
 - an input record (harness/golden/.hashes/SCRIPT.json) is not the one the tree gives: the script, its
-  helpers, its lock, the fixtures or the manifest changed since the values were computed, or a recorded
+  helpers, its lock, the fixtures or what it can read of the manifest (run_oracles.py JUDGED_KEYS says what is
+  left out) changed since the values were computed, or a recorded
   tool version is not the locked one (waits: `inputs`, for the scripts it names);
 - a network of sizes/gen.py is not the one of sizes/generated.lock.tsv (a changed seed, size or
   generator), or a sized pack was computed on another network than the lock's (a pack that does not say
@@ -385,6 +387,64 @@ def input_problems(root: Path) -> list[tuple[str, str]]:
         ro.source_bytes = real
 
 
+# Run in an exported tree by its own run_oracles.py: the hashes of every script's inputs. The tools' versions are those
+# the record states, so no tool is needed.
+INPUTS_OF = """
+import json, sys
+sys.path[:0] = ["harness", "harness/tools", "scripts"]
+import run_oracles as ro
+real, seen = ro.source_bytes, {}
+ro.source_bytes = lambda p: seen[p] if p in seen else seen.setdefault(p, real(p))
+tools = json.load(open(sys.argv[1]))
+ro.tool_versions = lambda script, cmd: "".join(t + "\\n" for t in tools[script.name])
+out = {}
+for s in sorted(ro.ORACLES.glob("*_oracle.py")) + sorted(ro.ORACLES.glob("*.R")):
+    if s.name in tools:
+        got = ro.inputs_of(s, ["-"])
+        out[s.name] = {"inputs": got["inputs"], "parts": got["parts"]}
+json.dump(out, sys.stdout)
+"""
+RULE = ("harness/run_oracles.py", "harness/manifest_reads.py")      # what decides how an input record is hashed
+
+
+def convert(root: Path, commit: str) -> tuple[int, list[str]]:
+    """After a change to the rule by which inputs are hashed: writes every input record by the present rule, without
+    running a tool and without taking anything on trust. COMMIT is the tree the records were made on. Under that tree's
+    own rule each record must be, hash for hash, the one the tree gives; only then the present rule is applied to that
+    same tree (never to the present one) and its result written. A record that does not match stays as it is, and `check`
+    calls it stale. Returns (records written, what did not match)."""
+    import io
+    import subprocess
+    import tarfile
+    ro = harness_modules(root)
+    records = {f.name[:-5]: json.loads(f.read_text()) for f in sorted(ro.HASHES.glob("*.json"))}
+
+    def ask(tree: Path, listing: Path) -> dict:
+        return json.loads(subprocess.run([sys.executable, "-c", INPUTS_OF, str(listing)], cwd=tree, check=True,
+                                         stdout=subprocess.PIPE, text=True).stdout)
+    with tempfile.TemporaryDirectory(prefix="convert-") as tmp:
+        tree, listing = Path(tmp) / "tree", Path(tmp) / "tools.json"
+        tar = subprocess.run(["git", "archive", commit, "harness", "runner", "scripts", ":(exclude)harness/golden",
+                              ":(exclude)harness/golden-sized", ":(exclude)harness/provenance"],
+                             cwd=root, check=True, stdout=subprocess.PIPE).stdout
+        tarfile.open(fileobj=io.BytesIO(tar)).extractall(tree, filter="data")
+        del tar
+        listing.write_text(json.dumps({k: r.get("tools", []) for k, r in records.items()}))
+        then = ask(tree, listing)
+        for f in RULE:
+            (tree / f).write_bytes((root / f).read_bytes())
+        now = ask(tree, listing)
+    done, bad = 0, []
+    for name, rec in records.items():
+        if then.get(name) != {"inputs": rec.get("inputs"), "parts": rec.get("parts")}:
+            bad.append(f"{name}: its record is not the one {commit[:9]} gives under its own rule: left as it is")
+            continue
+        ro.record_path(ro.ORACLES / name).write_text(
+            ro.record_text(now[name]["inputs"], rec["oracles"], {"parts": now[name]["parts"], "tools": rec["tools"]}), newline="")
+        done += 1
+    return done, bad
+
+
 # ------------------------------------------------------------- generated networks
 
 def generated_lock(root: Path) -> Path:
@@ -523,6 +583,7 @@ def main(argv=None) -> int:
     r = sub.add_parser("record")
     r.add_argument("--artifacts", required=True, type=Path)
     r.add_argument("--groups", required=True)
+    sub.add_parser("convert").add_argument("commit", help="the tree the records were made on")
     g = sub.add_parser("generated")
     g.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
@@ -546,6 +607,10 @@ def main(argv=None) -> int:
         write_listing(ROOT, {p: old[p] if p in old and old[p][0] == s else (s, "-", "-") for p, s in tree.items()})
         print(f"{len(tree)} value files listed, {sum(old.get(p, ('',))[0] != s for p, s in tree.items())} of them new or changed")
         return 0
+    if a.cmd == "convert":
+        done, bad = convert(ROOT, a.commit)
+        print("\n".join([*bad, f"{done} input records written by the present rule, {len(bad)} left as they are"]))
+        return 1 if bad else 0
     if a.cmd == "generated":
         have = generated(ROOT)
         if a.write:

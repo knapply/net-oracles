@@ -1,5 +1,5 @@
 {
- "inputs": "8c537eb267d1e995039546becf7e9d3508ece56fe271d632582c2642e61f00cf",
+ "inputs": "536070dcd387e2b3d0802d9bf89c1b7eb618cb501741996e08222a3677d9756e",
  "oracles": [
   "graphtool"
  ],
@@ -8,7 +8,7 @@
   "helpers": "c4c4caf5472fe431f78ef23cea22e2add418ed4142b81d196b2829c6a675f25f",
   "lock": "16d7d0b043ed6d78ecb16ff9eadc09fc6d9f720ea87a0b7baced8a5478f3dc3b",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "b132b8093f59d0a4c8142691291231a03a44a2862b86ff8c89427184292b7a4f"
+  "manifest": "ae6c8fb6f7d1183b5f2f08d33329c1266b33073906900e8a8197464f409b02ec"
  },
  "tools": [
   "numpy==2.5.5"

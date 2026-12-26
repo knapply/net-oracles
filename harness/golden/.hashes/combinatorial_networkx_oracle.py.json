@@ -1,5 +1,5 @@
 {
- "inputs": "bdd8db7ee089dd8bd7b24a99bae130fc92eb5894ea1771c9e1a7edf7dc31ceb8",
+ "inputs": "0adf05c21bf81c913450fc3eafbfee733969503ab374966b8ea9e9665d65b3d7",
  "oracles": [
   "networkx"
  ],
@@ -8,7 +8,7 @@
   "helpers": "8e2925e36edcf14bb04a77898044b790423209a753a6b7e0652b4e28ba6bcdcd",
   "lock": "eb9e9556d08a88fe02f196d962997a51b140f4a1b3738b437996a3f04c88ad63",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "e0272fc427cdb0c572b27de258ac6e6ab4acc4ee4f88e2a3e2d2ccabe33cc60a"
+  "manifest": "ddc2af6663c2c8f1595736ab9ee3bc6e42edd2bb67121fec1708435d5c546994"
  },
  "tools": [
   "networkx==3.7"

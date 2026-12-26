@@ -1,5 +1,5 @@
 {
- "inputs": "7e168b99bf9667db5dd9eb4cdc07f77db736fde54b6bf0fe1028db359a7693eb",
+ "inputs": "d289d301a10c1a6d9ca39802c113b0ccc2dcc8eeb2b6defee88c4fd9976b41d2",
  "oracles": [
   "bctpy"
  ],
@@ -8,7 +8,7 @@
   "helpers": "53d65aa6a713f74e653c6d2289266f0525d64cfcdda1c8af545cf064e340bef0",
   "lock": "8f38169d3425c614358d184cb4f43891b92f80ba4bdf56391ee690addf618914",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "b4d2514cb95beb64c8c9f4f1aa948ee27018a24b03de840da510f902a3e32efc"
+  "manifest": "18b7454815ecc24fe122fbec79ab98a8f4477b5a25658760ef8463fca58d9670"
  },
  "tools": [
   "bctpy==0.6.1",

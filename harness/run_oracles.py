@@ -16,9 +16,9 @@ environment's oracles/envs/NAME.txt or the conda lock, tools/locks/r.txt, or
 tools/oracle_env.sh and its explicit lock tools/locks/system-linux-64.conda.lock for the native
 tools: a lock also moves what no script imports
 directly, such as NumPy under NetworkX), the fixtures and derived data, its area's
-manifest file (or every manifest file for a script not named after an
-area), and the installed versions of the packages the script imports
-(read in the interpreter that runs it), so an upgraded tool reruns too. The hash of those inputs and the oracles the
+manifest entries (or every entry for a script not named after an area; without the keys that say why and
+how a difference is judged, JUDGED_KEYS, unless the script or a helper may read them), and the installed
+versions of the packages the script imports (read in the interpreter that runs it), so an upgraded tool reruns too. The hash of those inputs and the oracles the
 script declares (declared_oracles: ORACLE of a unit, the run_oracle calls of an R script) are kept
 in golden/.hashes/<script>.json (one small committed file per script), with the hash of each part (the
 script, its helpers, its lock, the fixtures, the manifest) and the tools' versions, by which
@@ -65,6 +65,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE
+sys.path.insert(0, str(HERE))
+import manifest_reads  # noqa: E402
+
 ORACLES = HERE / "oracles"
 GOLDEN = HERE / "golden"
 HASHES = GOLDEN / ".hashes"
@@ -107,6 +110,8 @@ PY_IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
 PKG_FROM_RE = re.compile(r"^\s*from\s+(\.*)([A-Za-z_][\w.]*)?\s+import\s+(\([^)]*\)|[^\n#]+)", re.M)
 PKG_IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z_]\w*\.[A-Za-z_]\w*)", re.M)
 R_SOURCE_RE = re.compile(r'^\s*source\(file\.path\(root((?:,\s*"[^"]+")+)\)', re.M)
+# unit.R sources its two helpers in one call: `for (f in c("declared.R", "pair.R")) sys.source(file.path(lib, f), ...)`
+R_LIB_RE = re.compile(r'^\s*for \(f in c\(((?:"[^"]+"(?:,\s*)?)+)\)\) sys\.source\(file\.path\(lib, f\)', re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
 LOCAL_MODULES = {"common", "fixtures", "unit"}
 
@@ -213,8 +218,9 @@ def r_sources(script: Path) -> list[Path]:
     found: dict[Path, None] = {}
     todo = [script]
     while todo:
-        for parts in R_SOURCE_RE.findall(todo.pop().read_text()):
-            p = HERE.joinpath(*re.findall(r'"([^"]+)"', parts))
+        text = todo.pop().read_text()
+        for p in ([HERE.joinpath(*re.findall(r'"([^"]+)"', parts)) for parts in R_SOURCE_RE.findall(text)]
+                  + [ORACLES / "r_lib" / f for names in R_LIB_RE.findall(text) for f in re.findall(r'"([^"]+)"', names)]):
             if p not in found:
                 found[p] = None
                 todo.append(p)
@@ -244,6 +250,46 @@ def source_bytes(path: Path) -> bytes:
 
 
 PARTS = ("script", "helpers", "lock", "fixtures", "manifest")     # what a record keeps apart, so that a check names what moved
+
+
+# The keys of an entry and of its tool blocks that say in words what was called and why a value differs, or how the judge
+# takes a difference. A script that asks for none of them computes the same value whatever they say, so a sentence put
+# right makes no value stale. Such a key is left out of a script's inputs only when manifest_reads.py can follow the
+# entries through its source (else the whole entry is an input) and neither the script nor a helper names the key
+# (as a string, or after R's `$`): groups_networkx_oracle.py asks `differs_on`, which stays. No other key is ever left out.
+# scripts/unread_keys.py shows it by running: with other text under these keys the script writes the same bytes.
+JUDGED_KEYS = ("call", "differs_on", "differs_when", "everywhere", "expect", "note", "reason", "rerun_reason",
+               "size_reason", "tolerance", "undefined_reason", "witness")
+
+
+@functools.lru_cache(maxsize=None)
+def _unread_keys(paths: tuple[Path, ...], texts: tuple[str, ...]) -> frozenset[str]:
+    if manifest_reads.reads_whole([p for p in paths if p.suffix in (".py", ".R")]):
+        return frozenset()
+    return frozenset(JUDGED_KEYS).difference(*(manifest_reads.names(p, JUDGED_KEYS) for p in paths))
+
+
+def unread_keys(paths: list[Path]) -> frozenset[str]:
+    """The JUDGED_KEYS that a script does not read: `paths` are its file and those of its helpers."""
+    paths = sorted(paths)
+    return _unread_keys(tuple(paths), tuple(p.read_text(errors="replace") for p in paths))
+
+
+def left_out(script: Path) -> frozenset[str]:
+    """The keys of its manifest entries that a script's input record leaves out."""
+    return inputs_of(script, None)["left_out"]
+
+
+def _input_block(block, left: frozenset[str]):
+    return {k: v for k, v in block.items() if k not in left} if isinstance(block, dict) else block
+
+
+def entry_inputs(spec: dict, left: frozenset[str]) -> dict:
+    """An entry as an input of a script: without the keys the script does not read, at the entry and in its tool blocks."""
+    out = _input_block(spec, left)
+    if isinstance(out.get("oracles"), dict):
+        out["oracles"] = {o: _input_block(b, left) for o, b in out["oracles"].items()}
+    return out
 
 
 def input_hash(script: Path, cmd: list[str]) -> str:
@@ -304,6 +350,7 @@ def inputs_of(script: Path, cmd: list[str] | None) -> dict:
         for p in local_modules(script):
             if p not in added:
                 add(p)
+    left = unread_keys(list(added))
     part = "lock"
     lock = lock_of(script)
     if lock is not None:
@@ -341,13 +388,15 @@ def inputs_of(script: Path, cmd: list[str] | None) -> dict:
             for key, spec in _parsed(p.read_text()).items():
                 if name in spec.get("oracles", {}):
                     call = {k: spec.get(k) for k in ("params", "applies_to", "requires_weights")}
-                    call["oracle"] = spec["oracles"][name]
+                    call["oracle"] = _input_block(spec["oracles"][name], left)
                     feed(json.dumps([key, call], sort_keys=True).encode() + b"\0")
     else:
         area = area_of(script, [p.stem for p in manifests])
         for p in manifests:
             if area is None or p.stem == area:
-                add(p)
+                feed(p.stem.encode() + b"\0")
+                for key, spec in _parsed(p.read_text()).items():        # as read: in file order, numbers as they parse
+                    feed(repr([key, entry_inputs(spec, left)]).encode() + b"\0")
         if area == "readings":
             # a reading evaluates another entry (`of`) under that entry's parameters
             specs = {k: v for p in manifests for k, v in _parsed(p.read_text()).items()}
@@ -355,7 +404,7 @@ def inputs_of(script: Path, cmd: list[str] | None) -> dict:
             feed(json.dumps([[k, specs[k].get("params")] for k in sorted(of)], sort_keys=True).encode() + b"\0")
     kernel = json.dumps(KERNEL, sort_keys=True).encode()
     parts["lock"].update(kernel)
-    out = {"parts": {k: v.hexdigest() for k, v in parts.items()}}
+    out = {"parts": {k: v.hexdigest() for k, v in parts.items()}, "left_out": left}
     if cmd is not None:
         tools = tool_versions(script, cmd)
         h.update(tools.encode())

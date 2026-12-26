@@ -16,7 +16,6 @@ color_saturation_largest_first	definition	nowhere	no
 constraint	igraph	agrees	yes
 constraint	manynet	agrees	yes
 constraint	pyigraph	agrees	yes
-cx_cfb_subset	graphtool	agrees	no
 cx_dispersion	networkx	nowhere	no
 cx_dispersion_params	networkx	nowhere	no
 cx_dispersion_raw	networkx	nowhere	no

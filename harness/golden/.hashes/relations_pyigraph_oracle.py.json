@@ -1,5 +1,5 @@
 {
- "inputs": "b6baab7705c195804e844f2f610067fcf5c6e755d6825caebbb5c3863bfc44c5",
+ "inputs": "b4f1a250a1dfbdcb7768938de9fac2cafb34fa1252887580cadf83f49f7846ea",
  "oracles": [
   "pyigraph"
  ],
@@ -8,7 +8,7 @@
   "helpers": "e02a45ed8065c35f925620bb008a11c8fcb6b3b19e5923506a203fbc0f8260b0",
   "lock": "e3438cce7f9332b0ac621a3cd9205b1014f7c7a715972d8ec2a54a03af76dcd1",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "c394723101cf1f0b716fae97f97e4fe90e5fcf6013f24b9add2caf42ad62c66d"
+  "manifest": "e97b6f84bae9df61a918c18782f47e5340c87a3d0cffb9ae1a03f1820db5a16d"
  },
  "tools": [
   "igraph==1.0.0",
