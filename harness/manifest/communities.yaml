@@ -225,6 +225,8 @@ label_prop_semisync:
     networkx:
       call: "nx.community.label_propagation_communities(G)"
       expect: [{property: label_prop_fixed_point}]
+      everywhere: "no definition singles out one answer (entry nx_label_propagation has the networks where the method leaves no choice); differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
         multi_loops_und, path10, cut_node_multi, twomode_split, real_small_activsg200,
         real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
@@ -236,8 +238,10 @@ label_prop_semisync:
         own procedure, run on the same graph with its nodes renamed and its answer mapped back,
         gives another answer (scripts/order_dependence.py names the renaming), so several
         answers fit the procedure and none may stand as the reference. On the fixtures not
-        listed no renaming changed it. label_prop_fixed_point_semisync checks the share of nodes
-        that hold a dominant label in a candidate's partition.
+        listed no renaming changed it, which does not make it the only answer: another colouring
+        ends on kite with one label, where NetworkX has two groups, and one label for each
+        connected part is always a right answer (entry nx_label_propagation). label_prop_fixed_point_semisync
+        checks the share of nodes that hold a dominant label in a candidate's partition.
 
 label_prop_fixed_point:
   params: {fn: label_propagation, variant: dominance, output: fixed_point}

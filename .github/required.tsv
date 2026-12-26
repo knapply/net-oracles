@@ -77,6 +77,7 @@ checks.yml	checks	push,workflow_dispatch	python scripts/unsaid.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/version_lock.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/workflow_shape.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/zero_division.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/trivial_references.py check
 checks.yml	definitions	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	definitions	push,workflow_dispatch	python scripts/definitions_hold.py check
 checks.yml	loosening	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
