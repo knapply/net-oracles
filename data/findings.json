@@ -738,17 +738,17 @@
   "measure": "triad_census",
   "kind": "limitation",
   "status": "reproduced",
-  "title": "Triad census counts a doubled arc as a mutual tie",
-  "reproduction": "library(igraph)\ncensus <- function(edges) triad_census(make_graph(edges, n = 3))\ntypes <- c(\"003\", \"012\", \"102\", \"021D\", \"021U\", \"021C\", \"111D\", \"111U\", \"030T\", \"030C\", \"201\", \"120D\", \"120U\", \"120C\",\n           \"210\", \"300\")\ncat(\"one arc:\", types[census(c(1, 2)) > 0], \"\\n\")\ncat(\"the arc twice:\", types[census(c(1, 2, 1, 2)) > 0], \"\\n\")",
+  "title": "Triad census counts a doubled arc as a mutual tie, and a doubled undirected edge as none, where the third node has no tie to either end",
+  "reproduction": "library(igraph)\ncensus <- function(edges, n = 3, directed = TRUE)\n  suppressWarnings(triad_census(make_graph(edges, n = n, directed = directed)))      # it warns of an undirected graph\ntypes <- c(\"003\", \"012\", \"102\", \"021D\", \"021U\", \"021C\", \"111D\", \"111U\", \"030T\", \"030C\", \"201\", \"120D\", \"120U\", \"120C\",\n           \"210\", \"300\")\ncat(\"one arc:\", types[census(c(1, 2)) > 0], \"\\n\")\ncat(\"the arc twice:\", types[census(c(1, 2, 1, 2)) > 0], \"\\n\")\ncat(\"the arc twice, and one to the third node:\", types[census(c(1, 2, 1, 2, 2, 3)) > 0], \"\\n\")\ncat(\"one edge:\", types[census(c(1, 2), directed = FALSE) > 0], \"\\n\")\ncat(\"the edge twice:\", types[census(c(1, 2, 1, 2), directed = FALSE) > 0], \"\\n\")",
   "reproduction_env": "r",
-  "reproduction_output": "one arc: 012 \nthe arc twice: 102",
-  "observed": "type 102 (one mutual dyad) for three nodes with the arc 1 -> 2 given twice",
-  "expected": "type 012 (one asymmetric dyad): no arc runs from 2 to 1",
-  "evidence": "igraph's triad census is defined for graphs without parallel arcs, and it does not refuse one that has them.",
+  "reproduction_output": "one arc: 012\nthe arc twice: 102\nthe arc twice, and one to the third node: 021C\none edge: 102\nthe edge twice: 003",
+  "observed": "Type 102 (one mutual dyad) for three nodes with the arc 1 -> 2 given twice, without a message; with an arc from 2 to the third node beside it, 021C, the right type. For an undirected edge given twice, type 003 (no tie).",
+  "expected": "Type 012 (one asymmetric dyad): no arc runs from 2 to 1. For the undirected edge type 102, as for the edge given once.",
+  "evidence": "The census is defined for networks without parallel ties, and igraph's page neither says so nor is the input refused. Only the triads that hold the two ends and a node joined to neither are concerned, so in one network the same doubled arc counts as asymmetric in some triads and as mutual in others; all other counts are those of the network without its parallel ties, and an arc each way is mutual however often each is given. That rule gives the census of 2,000 random networks of 3 to 9 nodes, directed and undirected, without an exception. Of an undirected graph the page says \"An undirected graph results a warning, and undefined results\"; the warning says \"All connections will be treated as mutual\", which holds without parallel ties. simplify() before the call gives the right census. Versions 1.6.0 and 2.1.4 and python-igraph 1.0.0 do the same.",
   "references": [],
   "last_tested": {
    "version": "2.3.4",
-   "date": "2026-12-24"
+   "date": "2026-12-26"
   }
  },
  {
@@ -2001,7 +2001,7 @@
   "reproduction_output": "0 0 0 0 0 0 0 \n0.604642 0.848409 0.382995 1.000000 0.602716 0.600595 0.899925 ",
   "observed": "0 at all seven nodes, without a warning.",
   "expected": "The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999. The weighted adjacency matrix of a directed cycle is irreducible, so this vector is unique; python-igraph 1.0.0 and a dense eigendecomposition give it.",
-  "evidence": "Every eigenvalue of such a matrix has the same modulus, so an iterative solver cannot separate the positive one. It happens on a real network: a street network of 106 nodes, strongly connected, whose directed cycles all have even length, gets 0 at every node. igraph 1.6.0 stops with an ARPACK error on the seven-node cycle. F121 is the same difficulty in the Python package.",
+  "evidence": "Every eigenvalue of such a matrix has the same modulus, so an iterative solver cannot separate the positive one. It happens on a real network: a street network of 106 nodes, strongly connected, whose directed cycles all have even length, gets 0 at every node. igraph 1.6.0 stops with an ARPACK error on the seven-node cycle. F121 is the same difficulty in the Python package; F470 is another, on networks where one eigenvalue leads.",
   "references": [],
   "last_tested": {
    "version": "2.3.4",
@@ -4556,6 +4556,92 @@
   "references": [],
   "last_tested": {
    "version": "3.7",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F470",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "eigen_centrality of a directed network returns 0 at every node, or another vector from call to call, where the leading eigenvector is unique",
+  "affected_if": "you use eigen_centrality of R igraph with directed = TRUE, on a sparse network above all (one to two ties a node)",
+  "reproduction": "library(igraph)\nwarned <- 0\nscore <- function(g) withCallingHandlers(eigen_centrality(g, directed = TRUE, weights = NA)$vector,\n                                         warning = function(w) warned <<- warned + 1)\nright <- function(g) {      # the vector of the largest eigenvalue, and how far the next one is below it in size\n  e <- eigen(t(as_adjacency_matrix(g, sparse = FALSE)))\n  k <- which.max(Re(e$values))\n  v <- abs(Re(e$vectors[, k]))\n  cat(sprintf(\"largest eigenvalue %.4f, the next in size %.4f\\n\", Re(e$values[k]), max(Mod(e$values[-k]))))\n  v / max(v)\n}\nfive <- make_graph(c(1,2, 1,5, 2,3, 3,2, 3,4, 4,5, 5,1))\ncat(\"strongly connected:\", is_connected(five, mode = \"strong\"), \"\\n\")\nx <- right(five)\ncat(\"igraph:\", round(score(five), 4), \"\\nexact: \", round(x, 4), \"\\n\")\neight <- make_graph(c(1,2, 2,3, 2,6, 3,4, 4,5, 5,6, 6,4, 6,7, 7,8, 8,1))\ncat(\"strongly connected:\", is_connected(eight, mode = \"strong\"), \"\\n\")\nx <- right(eight)\ncalls <- replicate(1000, score(eight))\noff <- apply(abs(calls - x), 2, max)\ncat(\"1000 calls, some right:\", any(off < 1e-9), \"- some off by more than 0.9:\", any(off > 0.9),\n    \"- 0 at a node:\", any(calls == 0), \"\\n\")\ncat(\"warnings:\", warned, \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "strongly connected: TRUE\nlargest eigenvalue 1.3626, the next in size 1.2078\nigraph: 0 0 0 0 0\nexact:  0.6287 1 0.7339 0.5386 0.8567\nstrongly connected: TRUE\nlargest eigenvalue 1.2521, the next in size 1.1778\n1000 calls, some right: TRUE - some off by more than 0.9: TRUE - 0 at a node: TRUE\nwarnings: 0",
+  "observed": "On five nodes and seven arcs, strongly connected, 0 at every node in every call. On eight nodes and ten arcs the right vector in 10 of 400 calls, and in the others a vector with 0 at five nodes and 1 at a node whose score is 0.307, beside the value 0.5856, the real part of a complex eigenvalue. The error is as large as it can be: on the scale from 0 to 1, up to 1 at a node. No call gives a warning or an error, and the ARPACK information returned says that it converged (info 0, nconv 1).",
+  "expected": "The documentation: the scores \"correspond to the values of the principal eigenvector of the graph's adjacency matrix\", and the measure \"is meaningful only for (strongly) connected graphs\", which both are. Their largest eigenvalue, 1.3626 and 1.2521, is simple and the next in size is 11% and 6% below it, so the vector is unique and positive at every node: (0.6287, 1, 0.7339, 0.5386, 0.8567) on the five nodes, by a dense eigendecomposition.",
+  "evidence": "No smaller network without loops and parallel arcs shows it: of the strongly connected ones whose leading eigenvalue no other shares in size, all 1,498 of three and four nodes and all 480 of five nodes with six arcs are right, and 240 of the 5,460 of five nodes with seven arcs get 0 at every node. Among the largest strong components of random networks of 10 to 200 nodes it met 13 of 438 with 1.5 arcs a node, 4 of 676 with two and none of 719 with three (only those whose next eigenvalue is at least 5% smaller were counted). The documentation offers a check for networks without cycles, \"whether the eigenvalue is very close to zero\": it finds the vectors of zeros, whose value is 0, and not the others. The start of the iteration is drawn from R's random numbers, so set.seed makes a call repeat its answer, right or wrong. F104 is the case where all eigenvalues share one size, which an iteration cannot separate; here nothing is shared. Version 2.1.4 gives the same on both networks; 1.6.0 and python-igraph 1.0.0 are right on them. The cause is not known: the tool was run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "2.3.4",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F471",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "walktrap",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees",
+  "affected_if": "you use cluster_walktrap on a network with self-loops: the modularity it writes is wrong, and the groups may be those of a worse level",
+  "reproduction": "library(igraph)\ng <- make_graph(c(1,2, 1,1, 2,2), directed = FALSE)      # one edge, and a loop at each end\nw <- cluster_walktrap(g)\ncat(\"written by cluster_walktrap: apart\", w$modularity[1], \"together\", w$modularity[2], \"\\n\")\ncat(\"modularity() of the same:    apart\", modularity(g, c(1, 2)), \"together\", modularity(g, c(1, 1)), \"\\n\")\ncat(\"groups:\", membership(w), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "written by cluster_walktrap: apart -0.05555556 together 0.2222222\nmodularity() of the same:    apart 0.1666667 together 0\ngroups: 1 1",
+  "observed": "On two nodes joined by an edge, each with a loop, cluster_walktrap writes the modularity -0.056 for the two nodes apart and 0.222 for both in one group, and returns the one group.",
+  "expected": "0.1667 apart and 0 together, which is what igraph's own modularity() gives for the same groups: one group of all nodes has modularity 0 whatever the network is. The documentation calls `modularity` \"the vector of the modularity scores\" and the membership that of \"the split corresponding to the highest modularity value\", which here is the two nodes apart.",
+  "evidence": "What it writes is (2 e - (sum of k)^2 / 2m) / 2m summed over the groups, with the loops in the number of ties m but neither in the ties e within a group nor in the degrees k; it is that number for every level on all 5,346 networks of up to four nodes with at most two loops a node and no parallel edges. On 4,405 of them the level chosen has a lower modularity than another level of the same run. On Zachary's karate club with a loop at every node it returns 3 groups and writes 0.367; their modularity is 0.459, and 6 groups of the same run have 0.513. Of 500 random networks of 30 nodes, 60 edges and 6 loops, 167 got a level that is not the best, by up to 0.060. The level can be chosen again from the merges with cut_at() and modularity(). Networks without loops are not concerned. Versions 1.6.0 and 2.1.4 and python-igraph 1.0.0 write the same numbers.",
+  "references": [
+   "pons2006computing"
+  ],
+  "last_tested": {
+   "version": "2.3.4",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F472",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "walktrap",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "Walktrap counts a self-loop as two ties of its node",
+  "reproduction": "library(igraph)\ne <- rbind(c(1, 2), c(1, 3), c(1, 4), c(2, 3), c(2, 4), c(2, 2), c(2, 2))      # two loops at node 2\nfirst <- cluster_walktrap(graph_from_edgelist(e, directed = FALSE), steps = 4)$merges[1, ]\ncat(\"igraph joins\", first, \"first\\n\")\n# delta sigma (Pons and Latapy 2006), four steps, each node with the loop that the method adds\nn <- 4\ndelta <- function(a, b, loop) {\n  A <- diag(n)\n  for (k in seq_len(nrow(e))) {\n    i <- e[k, 1]; j <- e[k, 2]\n    if (i == j) A[i, i] <- A[i, i] + loop else A[i, j] <- A[j, i] <- A[i, j] + 1\n  }\n  d <- rowSums(A)\n  P <- A / d; P <- P %*% P; P <- P %*% P\n  sum((P[a, ] - P[b, ])^2 / d) / 2 / n\n}\nfor (loop in 1:2) cat(sprintf(\"a loop as %d: delta sigma of {1, 2} %.7f, of {1, 4} %.7f\\n\",\n                              loop, delta(1, 2, loop), delta(1, 4, loop)))",
+  "reproduction_env": "r",
+  "reproduction_output": "igraph joins 1 4 first\na loop as 1: delta sigma of {1, 2} 0.0000002, of {1, 4} 0.0000032\na loop as 2: delta sigma of {1, 2} 0.0000052, of {1, 4} 0.0000033",
+  "observed": "On four nodes with two loops at node 2 it joins 1 and 4 first, which is the pair of smallest delta sigma where each loop counts as two ties of node 2.",
+  "expected": "Counted as one tie each, the loops make 1 and 2 the best pair, by a factor of 17. Pons and Latapy (2006) say nothing of loops in the network, and neither does the page of cluster_walktrap; two is what a loop counts for in igraph's degrees and in its modularity.",
+  "evidence": "Every merge on the 997 networks of up to four nodes with at most one loop a node was compared with exact arithmetic: with loops of two ties 996 runs take a pair of smallest delta sigma at every step, with loops of one tie 954; the last one passes over a pair as in F010. The loop that the method itself adds to every node counts once, with the mean weight of the node's ties. Parallel edges add up: on 4,090 networks of up to four nodes with up to three edges a pair all but 21 runs are the published method's, and those 21 pass over a pair that holds the group just made (F010). Whichever way a loop is counted in the walk, the modularity written beside the merges is another matter (F471).",
+  "references": [
+   "pons2006computing"
+  ],
+  "last_tested": {
+   "version": "2.3.4",
+   "date": "2026-12-26"
+  }
+ },
+ {
+  "id": "F473",
+  "tool": "sna",
+  "version": "2.8",
+  "measure": "information_centrality",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "Information centrality divides by the number of all nodes, isolates included",
+  "reproduction": "path <- matrix(0, 3, 3)\npath[cbind(c(1, 2, 2, 3), c(2, 1, 3, 2))] <- 1\nbeside <- matrix(0, 4, 4)\nbeside[1:3, 1:3] <- path      # the same path and a node without a tie\ncat(\"path of three:    \", sna::infocent(path, gmode = \"graph\"), \"\\n\")\ncat(\"and an isolate:   \", sna::infocent(beside, gmode = \"graph\"), \"\\n\")\nC <- solve(diag(rowSums(path)) + 1 - path)\nfor (n in 3:4) cat(\"formula with n =\", n, \"\", 1 / (diag(C) + (sum(diag(C)) - 2 * rowSums(C)) / n), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "path of three:     1 1.5 1\nand an isolate:    1.090909 1.714286 1.090909 0\nformula with n = 3  1 1.5 1\nformula with n = 4  1.090909 1.714286 1.090909",
+  "observed": "1.0909, 1.7143, 1.0909 on a path of three nodes beside an isolate, where the path alone has 1, 1.5, 1: a node without a tie changes the scores of all the others.",
+  "expected": "The help page of infocent removes \"all isolates (whose information centralities are zero in any event)\" and then divides by |V(G)|, the nodes of the whole network, which is what it computes. Stephenson and Zelen (1989) define the measure on a connected network, where the two counts are the same. With the number of nodes that have a tie the path keeps 1, 1.5, 1.",
+  "evidence": "The formula of the page, 1 / (c_ii + (T - 2 R) / n) with n the number of all nodes, gives the tool's scores to 2.3e-16 on three networks of 20 to 80 nodes with 1 to 5 isolates; with n the nodes that have a tie the largest difference at a node is 0.019 to 0.087. With more than one component that has ties the matrix is singular (F041). Scores of networks with different numbers of isolates cannot be compared; leaving the isolates out before the call gives the scores of the rest alone.",
+  "references": [],
+  "last_tested": {
+   "version": "2.8",
    "date": "2026-12-26"
   }
  }

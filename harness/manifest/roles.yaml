@@ -417,8 +417,10 @@ information_centrality:
         0 or within 6e-15 of it. The script declines there.
       differs_when: [disconnected]
       reason: >-
-        On networks with more than one component sna's results differ from Stephenson and
-        Zelen's formula as evaluated exactly by the definition oracle.
+        sna solves on the nodes that have a tie and divides the last term of the formula by the number
+        of all nodes, isolates included, as its help page says (F473); the definition divides by the
+        nodes that have a tie. That formula gives sna's values on gnp_und_sparse, multi_loops_und and
+        borders_africa to 2.3e-16.
     netrankr:
       call: >-
         n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives
@@ -474,7 +476,7 @@ information_centrality_weighted:
         and state_migration to 3e-15 (on the first three the entry information_centrality; state_migration
         has 254 arcs of weight 0, which make no tie).
         Isolates: sna solves on the nodes that have a tie and divides the last term of the formula by the
-        number of all nodes, so an isolate changes the others' scores (24/7 in place of 4 for the ends of one
+        number of all nodes (F473), so an isolate changes the others' scores (24/7 in place of 4 for the ends of one
         tie of weight 2 beside an isolate). More than one component with ties: its matrix is singular and
         its scores are rounding. On connected undirected valued networks the two agree.
 # ---- Bridging and hierarchy ------------------------------------------------

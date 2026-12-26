@@ -1026,7 +1026,9 @@ eigenvector:
         and the split between the components depends on the starting vector and the library version.
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs show those of F121 (long directed cycles) and F430 (two nodes) alone. What had been declared: When
+        established value, and the fuzz runs show those of F104, F121 (directed cycles), F430 (two nodes) and F470 alone: on
+        some sparse directed networks igraph misses a leading eigenvector that is unique, gives 0 at
+        every node or another vector from call to call, and says nothing. What had been declared: When
         several components (strong components of a digraph) share the largest eigenvalue the
         principal eigenvector is not unique, and the split between them depends on the starting
         vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is
@@ -1200,7 +1202,8 @@ eigenvector_weighted:
         When several components (strong components of a digraph) share the largest
         eigenvalue the principal eigenvector is not unique, and the split between them
         depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where
-        the leading eigenvalue is simple must match. On osm_village, strongly connected but
+        the leading eigenvalue is simple must match, and where igraph misses the vector there it is wrong
+        (F470: 0 at every node, or another vector from call to call, without a warning). On osm_village, strongly connected but
         with eigenvalues 72.34 and -72.34, igraph returns 0 at every node (F104);
         python-igraph gives the Perron vector. Where only arcs of weight 0 close the cycles
         igraph also returns 0 at every node, as python-igraph does (F113).
