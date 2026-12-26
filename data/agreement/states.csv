@@ -201,6 +201,7 @@ cnx_partition_counts,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cnx_seeded_labels,networkx,not-judged,0,0,0,0,0,0,0,37,0,37,0,0,0,0,0,0
 cocitation,igraph,checked-agrees,65,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0
 cocitation,networkx,checked-agrees,65,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0
+compactness,bctpy,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 compactness,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,46,0,3,0,0,0
 compactness,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,46,0,3,0,0,0
 compare_partitions,cdlib,checked-convention,184,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -856,6 +857,7 @@ sbm_move_delta,graphtool,checked-agrees,144,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 sbm_sample_posterior,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+simmelian,manynet,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 simmelian,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 simple_cycles,networkx,checked-agrees,73,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0
 simple_cycles,pyigraph,checked-defect,36,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0

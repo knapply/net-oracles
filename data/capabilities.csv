@@ -1288,6 +1288,7 @@ cocitation,igraph,checked-agrees,bibcoupling; cocitation,65,0,
 cocitation,networkx,checked-agrees,,65,0,
 cocitation,pyigraph,reported-in-docs,bibcoupling; cocitation,0,0,API listing
 cohesive_blocking,igraph,reported-in-docs,,0,0,documentation
+compactness,bctpy,not-judged,,0,0,
 compactness,igraph,not-judged,,0,0,
 compactness,networkx,not-judged,,0,0,
 compactness,ucinet,reported-in-docs,,0,0,published documentation
@@ -2494,6 +2495,7 @@ semiconnected,graphtool,not-judged,,0,0,
 semiconnected,networkx,checked-agrees,is_semiconnected,16,0,
 signed_balance,signnet,reported-in-docs,,0,0,documentation
 simmelian,ergm,reported-in-docs,simmelian,0,0,API listing
+simmelian,manynet,not-judged,,0,0,
 simmelian,networkx,not-judged,,0,0,
 simmelian,sna,reported-in-docs,simmelian,0,0,API listing
 simmelian,ucinet,reported-in-docs,bowtie,0,0,API listing

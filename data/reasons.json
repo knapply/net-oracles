@@ -15354,6 +15354,20 @@
  },
  {
   "measure": "compactness",
+  "tool": "bctpy",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.6.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "compactness",
   "tool": "igraph",
   "state": "not-judged",
   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
@@ -34465,6 +34479,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "network, ergm and tergm exported functions and help titles; ergm term list from search.ergmTerms()"
+ },
+ {
+  "measure": "simmelian",
+  "tool": "manynet",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "manynet 2.5.0 (netrics 1.2.0) was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "simmelian",
