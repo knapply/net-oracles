@@ -1962,7 +1962,6 @@ lets_pass = "more"
 why = "What a Laplacian method loses in double precision is measured where the worst-case bound is none, or one of more than 5% of the values: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5%. NetworkX on cycles and paths with weights over twelve orders of magnitude passes by it. The other side has to be the exact value, and a bound of the size of the value excuses nothing any more; errors past the bound and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle)."
 items = [
   "fuzz/causes.py: _digits_lost(): does 0cda990361f0 -> a5f2b02203da",
-  "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> 2662c00ba5b7",
 ]
 
 [[loosened]]
@@ -2449,6 +2448,14 @@ lets_pass = "the same"
 why = "The tree of the values gets this tree's second file of the rule too (harness/manifest_reads.py, which run_oracles.py imports), or no tree from before it could be read. The files it compares are the same ones (fuzz/tests/test_rejudge.py plants such a tree)."
 items = [
   "fuzz/rejudge.py: export(): does 62bfe338799d -> c272e7722ca1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "What NetworkX's information centrality loses in double precision is measured where the condition number leaves no worst-case bound: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5% of the largest value. A directed network was given nothing; it has the room of the matrix both sides invert now, the larger direction of each pair (seed 20270118111, a ring of 102 arcs). The other side has to be the exact value; errors past the room and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle)."
+items = [
+  "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> f5e4757172f1",
 ]
 
 [[loosened]]

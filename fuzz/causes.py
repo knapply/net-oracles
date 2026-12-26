@@ -5366,7 +5366,8 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     if c is None or max(compare._labels(c)):
         return 0.0
     if (c > 0).sum() != 2 * (n - 1):
-        return lost_in_doubles("information", n, directed, edges)
+        # on a directed network the larger direction of each pair, the matrix that both sides invert: undirected as it stands
+        return lost_in_doubles("information", n, False, [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))])
     y = compare._exact_pseudo_inverse(c)
     r = np.maximum(np.diag(y)[:, None] + np.diag(y)[None, :] - y - y.T, 0.0)
     e = 8 * compare.U * ((c > 0).sum(axis=1) + 2) * c.sum(axis=1)

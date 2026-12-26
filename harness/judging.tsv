@@ -266,7 +266,7 @@ fuzz/causes.py	igraph_cancellation_even()	16993401a950
 fuzz/causes.py	infinite_length_tally()	abbb23728806
 fuzz/causes.py	infinite_lengths()	b22f92777f5c
 fuzz/causes.py	infinite_lengths_edges()	56ebc60f7b38
-fuzz/causes.py	information_digits_of_a_tree()	2662c00ba5b7
+fuzz/causes.py	information_digits_of_a_tree()	f5e4757172f1
 fuzz/causes.py	information_of_part()	50d378b8ca59
 fuzz/causes.py	information_of_parts()	ebdafd464af7
 fuzz/causes.py	inverted_zero_digits()	20b57c7a3e64

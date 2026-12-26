@@ -325,6 +325,25 @@ class DigitsOfACycle(unittest.TestCase):
         d = [[abs(x - y) for y in at] for x in at]
         return d if whole is None else [[x * (whole - x) / whole for x in row] for row in d]
 
+    def test_information_on_a_directed_cycle(self):
+        """The larger direction of each pair counts, so the room is that of the undirected network (seed 20270118111, m002_cycle:
+        102 arcs in a ring, NetworkX up to 3.4e-5 of the value off, and no room was given to a directed network)."""
+        n, edges = self.N, self.graphs()["cycle"]
+        arcs = [*edges, *((v, u, w / 3) for u, v, w in edges[::2])]
+        g = nx.Graph()
+        g.add_weighted_edges_from(edges)
+        right = [float(n / sum(row)) for row in self.resistances(edges, False)]
+        got = [n * x for _, x in sorted(nx.information_centrality(g, weight="weight").items())]
+        room = causes.derived("information_digits_of_a_tree", n, arcs, True)
+        self.assertEqual(room, causes.derived("information_digits_of_a_tree", n, edges, False))
+        off = max(abs(x - y) for x, y in zip(got, right))
+        self.assertTrue(1e-12 * max(right) < off <= room <= 100 * off, (off, room))
+        self.assertLess(room, 1e-2 * max(right))
+        case = lambda other: causes.Case(n, arcs, True, got, other, 1e-12, 1e-14)  # noqa: E731
+        self.assertTrue(causes.CAUSES["other_is_information_centrality"](case(right)))
+        self.assertFalse(causes.CAUSES["other_is_information_centrality"](case([right[0] * (1 + 1e-6), *right[1:]])))
+        self.assertEqual(causes.derived("information_digits_of_a_tree", n, [(u, v, 1.0) for u, v, _w in arcs], True), 0.0)
+
     def test_every_measure_from_the_laplacian(self):
         import numpy as np
         one = lambda g: [v for _, v in sorted(g.items())]  # noqa: E731
