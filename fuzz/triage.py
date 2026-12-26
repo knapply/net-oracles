@@ -538,7 +538,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str):
             return None
         got = [math.nan if x is None or isinstance(x, str) else x for x in got]
         wrong = rule(network(), got, rel, abs_)
-        return f"worked out a second time from the formula: {wrong}" if wrong else wrong
+        return f"{SECOND}{wrong}" if wrong else wrong
     prove.again = again
     return prove
 
@@ -603,6 +603,18 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
 
 
 UNDOCUMENTED = ("differs_when", "differs_on", "pending_on")
+
+
+SECOND = "worked out a second time from the formula: "
+
+
+def beside_definition(detail: str, outcomes: dict) -> tuple[str, str] | None:
+    """The pair of the definition and the tool whose value the formula worked out a second time found wrong, where they
+    differ: the fault of a value is the same whichever other tool it is met by, so its key is."""
+    side, said, _ = detail.partition(f" {SECOND}")
+    if not said or side == DEFINITION:
+        return None
+    return next((k for k in ((DEFINITION, side), (side, DEFINITION)) if outcomes.get(k, ("",))[0] == "differs"), None)
 
 
 def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None, prove=None, entry="") -> dict:
@@ -1008,6 +1020,8 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                      lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
                                      equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks)  # noqa: B023
                 status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
+                if status == "unknown" and (beside := beside_definition(detail, outcomes)):
+                    status, recs = resolve(known, entry, *beside, outcomes, st, tags, size(*beside), size)
                 if status == "unknown":
                     lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
                     if lost:

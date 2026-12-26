@@ -155,6 +155,33 @@ class WorkedOutAgain(unittest.TestCase):
                            {("igraph", "networkit"): "documented"})
         self.assertEqual(got, {("igraph", "networkit"): "documented"})
 
+    def statuses(self, values):
+        """{pair: status} on that path; boost has a key of 0.2 beside any side, sna declares the constant it gives."""
+        spec = {"tolerance": {"rel": 1e-9, "abs": 1e-9},
+                "oracles": {"definition": {"call": "-"}, "boost": {"call": "-"},
+                            "sna": {"call": "-", "differs_when": ["undirected"], "expect": [{"values": [0]}]}}}
+        key = {"entry": "betweenness_normalized", "tool": "boost", "class": "oracle_bug", "group": "O0", "within": {"abs": 0.2}}
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "graphs" / "g"
+            d.mkdir(parents=True)
+            (d / "meta.json").write_text(json.dumps({"n": 3, "directed": False, "weighted": False, "tags": ["undirected"]}))
+            (d / "edges.csv").write_text("from,to,weight\n0,1,1.0\n1,2,1.0\n")
+            for o, v in values.items():
+                (Path(tmp) / "values" / o / "g").mkdir(parents=True)
+                (Path(tmp) / "values" / o / "g" / "betweenness_normalized.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+            res = triage.triage(Path(tmp), {"betweenness_normalized": spec}, {("betweenness_normalized", "boost"): [key]})
+        return {(r["a"], r["b"]): (r["status"], r["group"]) for r in res["rows"] if r["outcome"] == "differs"}
+
+    def test_a_wrong_value_has_the_key_it_has_beside_the_definition(self):
+        right, sna = [0.0, 1.0, 0.0], [0.0] * 3
+        known, unknown = ("known", "O0"), ("unknown", "-")
+        self.assertEqual(self.statuses({"definition": right, "boost": [0.0, 1.1, 0.0], "sna": sna}),
+                         {("boost", "definition"): known, ("boost", "sna"): known})
+        # planted: a fault beyond the key is unknown beside both, and so is one that no definition stands beside
+        self.assertEqual(self.statuses({"definition": right, "boost": [0.0, 1.5, 0.0], "sna": sna}),
+                         {("boost", "definition"): unknown, ("boost", "sna"): unknown})
+        self.assertEqual(self.statuses({"boost": [0.0, 1.1, 0.0], "sna": sna}), {("boost", "sna"): unknown})
+
 
 class TheList(unittest.TestCase):
     def test_the_sides_in_words_are_the_blocks_without_a_form(self):

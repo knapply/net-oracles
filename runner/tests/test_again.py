@@ -12,9 +12,19 @@ import triage  # noqa: E402
 from runner import again, objects  # noqa: E402
 
 MOST_NODES = 60
-# Entries whose definition has no committed value that the rule reaches: held to the tools' instead.
-NO_DEFINITION = {"bcapprox_all_weighted": "pyigraph", "conn_node_cut_networkx": "networkx", "louvain_quality": None, "louvain_quality_weighted": None,
-                 "vf2pp_iso_labels": None}
+# Entries whose definition has no committed value that the rule reaches: held to that of the tool, or by hand below.
+OF_A_TOOL = {"bcapprox_all_weighted": "pyigraph", "conn_node_cut_networkx": "networkx"}
+# (nodes, ties, value due) where the formula is 0 / 0: no committed network has it.
+BY_HAND = {
+    "cx_cfb_approx": (2, [(0, 1, 1.0)], [math.nan] * 2),
+    "cx_cfc_weighted": (1, [], [math.nan]),
+    "modularity_weighted": (3, [(0, 1, 2.0), (0, 2, -2.0)], [math.nan]),
+    "louvain_quality": (3, [], [math.nan]),
+    "louvain_quality_weighted": (3, [], [math.nan]),
+    "vf2pp_iso_labels": (0, [], [1.0, 1.0]),
+    **{e: (0, [], [math.nan]) for e in ("dm_schultz", "dm_schultz_weighted", "dm_gutman", "dm_gutman_weighted", "dm_hyper_wiener",
+                                        "dm_global_efficiency_weighted")},
+}
 
 
 def numbers(values):
@@ -59,12 +69,11 @@ class Again(unittest.TestCase):
     def test_every_rule_gives_the_definitions_value_and_no_wrong_one(self):
         """A group of a partition may have any name: x + 1 can name the node's own group, or one that is as good."""
         for entry, rule in again.AGAIN.items():
-            side = NO_DEFINITION.get(entry, "definition")
-            if side is None:
+            if entry in BY_HAND:
                 continue
             with self.subTest(entry):
                 right = wrong = 0
-                for name, v in committed(entry, side).items():
+                for name, v in committed(entry, OF_A_TOOL.get(entry, "definition")).items():
                     got = rule(NETWORKS[name], v)
                     self.assertIn(got, ("", None), (entry, name))
                     if got is None:
@@ -80,6 +89,14 @@ class Again(unittest.TestCase):
                         wrong += bool(said)
                 self.assertGreater(right, 0)
                 self.assertGreater(wrong, 0)
+
+    def test_the_rules_of_0_over_0(self):
+        for entry, (n, ties, due) in BY_HAND.items():
+            g, rule = objects.Graph(n, False, ties), again.AGAIN[entry]
+            self.assertEqual(rule(g, due), "", entry)
+            for w in planted(due):
+                self.assertTrue(rule(g, w), (entry, w))
+            self.assertIsNone(rule(objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0)]), [0.5]), entry)
 
     def test_the_entries_are_the_manifests(self):
         self.assertLessEqual(set(again.AGAIN), set(triage.load_manifest(ROOT / "harness/manifest")))
@@ -105,6 +122,22 @@ class Again(unittest.TestCase):
         g = objects.Graph(n, False, [(i, i + 1, 1.0) for i in range(n - 1)])
         for entry in ("betweenness_normalized", "walktrap", "fast_greedy", "ged", "eig_laplacian_smallest"):
             self.assertIsNone(again.AGAIN[entry](g, [0.0] * n), entry)
+
+    def test_a_complex_pair_at_the_top_has_no_vector(self):
+        """The eigenvalues are -2.578, -0.989 +- 2.671i and 2.278 +- 0.598i: no real vector is due, whatever a tool gives."""
+        rows = {0: (0, -2, 2, 2, -2), 1: (3, 0, 2, -2, 2), 2: (2, 3, 0, -2, 3), 3: (3, -2, 1, 0, 2), 4: (2, -2, -2, 2, 0)}
+        import numpy as np
+        a = np.array([rows[i] for i in range(5)], float)
+        self.assertGreater(abs(max(np.linalg.eigvals(a), key=lambda x: x.real).imag), 0.1)
+        g = objects.Graph(5, True, [(i, j, float(rows[i][j])) for i in range(5) for j in range(5) if i != j])
+        self.assertIsNone(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.52, 0.8, -0.35, 0.32]))
+        g = objects.Graph(3, True, [(0, 1, 2.0), (1, 2, 2.0), (2, 0, 2.0), (0, 2, -0.5)])
+        self.assertTrue(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.1, 0.8]))
+
+    def test_no_nodes_have_no_wiener_index(self):
+        for entry in ("dm_wiener", "dm_wiener_weighted", "dm_wiener_strength"):
+            self.assertEqual(again.AGAIN[entry](objects.Graph(0, False, []), [math.nan]), "")
+            self.assertTrue(again.AGAIN[entry](objects.Graph(0, False, []), [0.0]))
 
     def test_burts_constraint_by_hand(self):
         """A triangle: two contacts of share 1/2 each, one more path of 1/4 to either: 2 (3/4)^2. A pair: 1. Weights 1 and

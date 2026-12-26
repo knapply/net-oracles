@@ -319,6 +319,9 @@ def node_ei(g):
     return [ratio(sum(x) - 2 * x[v % 3], sum(x)) for v, x in enumerate(ties_by_group(g))]
 
 
+TRIADS = "003 012 102 021D 021U 021C 111D 111U 030T 030C 201 120D 120U 120C 210 300".split()
+
+
 def triads(g):
     """Holland and Leinhardt (1970): the 16 types of three nodes. A type is told by its mutual, asymmetric and empty
     pairs and, where these leave a choice, by where the asymmetric arcs begin and end."""
@@ -327,7 +330,6 @@ def triads(g):
     near = near_of(g)
     if sum(len(x) for x in near) * n > 2 * WORK:
         raise TooLarge
-    names = "003 012 102 021D 021U 021C 111D 111U 030T 030C 201 120D 120U 120C 210 300".split()
     got = Counter()
     for u in range(n):
         for v in near[u]:
@@ -351,7 +353,7 @@ def triads(g):
                     name += "C" if len(starts) == 3 else "T"
                 got[name] += 1
     got["003"] = math.comb(n, 3) - sum(got.values())
-    return [got[x] for x in names]
+    return [got[x] for x in TRIADS]
 
 
 def krackhardt(g):
@@ -406,29 +408,42 @@ def barrat(g):
 
 # ------------------------------------------------------------------ linear algebra
 
-def information(g, ties=None):
-    """Stephenson and Zelen (1989) through the resistance distances R of the ties as unit resistors: n over the sum of a
-    node's R. Nodes without a tie have 0; no value where the others are not in one piece."""
-    import numpy as np
-    near = near_of(g)
-    some = [v for v in range(g.n) if near[v]]
-    if not some:
-        return [0.0] * g.n
-    if len(reached(near, some[0])) < len(some):
-        return [NAN if near[v] else 0.0 for v in range(g.n)]
-    if len(some) > 400:
-        raise TooLarge
-    at = {v: i for i, v in enumerate(some)}
-    lap = np.zeros((len(some),) * 2)
-    for v in some:
-        lap[at[v], at[v]] = len(near[v])
-        for w in near[v]:
-            lap[at[v], at[w]] = -1
-    x = np.zeros_like(lap)
-    x[1:, 1:] = np.linalg.inv(lap[1:, 1:])          # the first node grounded
-    d = np.diag(x)
-    far = (d[:, None] + d[None, :] - 2 * x).sum(axis=1)
-    return [len(some) / far[at[v]] if v in at else 0.0 for v in range(g.n)]
+def information(weighted=False):
+    """Stephenson and Zelen (1989) through the resistance distances R of the ties as resistors of 1 / a, a the weight of a pair, in
+    a directed network the larger of its two directions: n over the sum of a node's R. Nodes without a tie have 0; no
+    value where the others are not in one piece."""
+    def value(g):
+        import numpy as np
+        n = g.n
+        a = np.zeros((n, n))
+        for x, y, w in g.edges:
+            if weighted and w < 0:
+                return None
+            if x != y:
+                a[x, y] += w if weighted else 1
+                if not g.directed:
+                    a[y, x] += w if weighted else 1
+        a = np.maximum(a, a.T) if weighted else np.minimum(a + a.T, 1)
+        some = [v for v in range(n) if a[v].any()]
+        if not some:
+            return [0.0] * n
+        near = [set(np.flatnonzero(x)) for x in a]
+        if len(reached(near, some[0])) < len(some):
+            return [NAN if v in some else 0.0 for v in range(n)]
+        if len(some) > 400:
+            raise TooLarge
+        a = a[np.ix_(some, some)]
+        lap = np.diag(a.sum(axis=1)) - a
+        if np.linalg.cond(lap[1:, 1:]) > 1e6:
+            return None
+        x = np.zeros_like(lap)
+        x[1:, 1:] = np.linalg.inv(lap[1:, 1:])          # the first node grounded
+        d = np.diag(x)
+        out = [0.0] * n
+        for v, r in zip(some, (d[:, None] + d[None, :] - 2 * x).sum(axis=1)):
+            out[v] = float(len(some) / r)
+        return out
+    return value
 
 
 def _exponential(a):
@@ -437,12 +452,28 @@ def _exponential(a):
     return (vec * np.exp(x)) @ vec.T
 
 
+def communicability(g):
+    """Estrada and Hatano (2008): the exponential of the 0/1 matrix of the ties, a loop once, through its eigenvectors; only where
+    no number is a rounding error of the largest."""
+    import numpy as np
+    if g.n > 120:
+        raise TooLarge
+    a = np.zeros((g.n, g.n))
+    for x, y, _w in g.edges:
+        a[x, y] = a[y, x] = 1
+    full, piece = _exponential(a), {v: i for i, c in enumerate(components(g)) for v in c}
+    if full.max() > 1e7 * min(full[p, q] for p in range(g.n) for q in range(g.n) if piece[p] == piece[q]):
+        raise TooLarge
+    return [float(x) for x in full.ravel()]
+
+
 def communicability_betweenness(g):
     """Estrada, Higham and Hatano (2009), equation 9, by the difference of two matrix exponentials: only where that keeps
-    its digits, on networks of 40 nodes at most."""
+    its digits, on networks of 120 nodes at most whose least count of walks is no rounding error of the
+    largest."""
     import numpy as np
     n = g.n
-    if n > 40:
+    if n > 120:
         raise TooLarge
     a = np.zeros((n, n))
     for x, y, _w in g.edges:
@@ -451,7 +482,7 @@ def communicability_betweenness(g):
         return None
     full = _exponential(a)
     piece = {v: i for i, c in enumerate(components(g)) for v in c}
-    if full.max() > 1e4:
+    if full.max() > 1e4 or full.max() > 1e7 * min(full[p, q] for p in range(n) for q in range(n) if piece[p] == piece[q]):
         raise TooLarge
     out = []
     for r in range(n):
@@ -570,7 +601,7 @@ def fiedler_of_two(g, v, rel=0.0, abs_=0.0):
 def leading_vector(weighted, loops, into, simple=False):
     """An eigenvector of the largest eigenvalue, its largest number 1 or its length 1: the residual is rounding, and no
     number is below 0 where no weight is, their sum where one is. Not where that eigenvalue is
-    repeated, nor in a network without a cycle, all of whose eigenvalues are 0."""
+    repeated or one of a complex pair (weights below 0), which has no real vector, nor in a network without a cycle, all of whose eigenvalues are 0."""
     def rule(g, v, _rel=0.0, _abs=0.0):
         import numpy as np
         if g.n > 300 or not g.n or len(v) != g.n:
@@ -597,7 +628,7 @@ def leading_vector(weighted, loops, into, simple=False):
         top = max(values.real)
         if top <= 1e-9:
             return None
-        if sum(abs(values - top) < 1e-5 * max(1.0, abs(values).max())) > 1:
+        if sum(abs(values - top) < 1e-5 * max(1.0, abs(values).max())) != 1:
             return None
         below = (a < 0).any()
         size = x.max() if into else np.linalg.norm(x)
@@ -1091,6 +1122,7 @@ def mean_distance(kind=None):
 
 
 def wiener_of(g, kind):
+    """The distances added up, inf where a node does not reach another; of a network without nodes there is none."""
     p, scale = lengths_of(g, kind)
     d = [p.distances(s) for s in range(g.n)]
     if any(len(x) < g.n for x in d):
@@ -1099,7 +1131,7 @@ def wiener_of(g, kind):
 
 
 def wiener(kind=None):
-    return lambda g: [float(wiener_of(g, kind))]
+    return lambda g: [float(wiener_of(g, kind)) if g.n else NAN]
 
 
 def without(g, v):
@@ -1109,10 +1141,12 @@ def without(g, v):
 
 
 def vitality(kind=None):
-    """The sum of the distances less that without the node."""
+    """The sum of the distances less that without the node; none for a single node, without which there is no network."""
     def value(g):
-        if g.n * g.n * (len(g.edges) + 1) > WORK or g.n == 1:
+        if g.n * g.n * (len(g.edges) + 1) > WORK:
             raise TooLarge
+        if g.n == 1:
+            return [NAN]
         all_ = wiener_of(g, kind)
         out = []
         for v in range(g.n):
@@ -1132,6 +1166,22 @@ def reach_over_distance(g):
         d = reached(near, v)
         out.append(ratio(len(d) - 1, sum(d.values())))
     return out
+
+
+def last_steps(g):
+    """For each node its predecessors: the tails u of the arcs that end a shortest path from the first node, one that does
+    not pass the node before. A pair is written v (n + 1) + u, u = n where v has none."""
+    p = Paths(g, "weights", distinct=False)
+    if not g.n:
+        return None
+    before: list = [set() for _ in range(g.n)]
+    if p.zero:
+        for t, ps in p.each(0)[1].items():
+            before[t] = {path[-2] for path, _es in ps}
+    else:
+        for t, us in p.counts(0)[3].items():
+            before[t] = {u for u, _e in us}
+    return [v * (g.n + 1) + u for v, us in enumerate(before) for u in sorted(us) or [g.n]]
 
 
 def bridging(g):
@@ -1201,12 +1251,22 @@ def average_connectivity(g):
 
 
 def least_cut(g):
-    """Menger: the fewest nodes that part two others, n - 1 where all are joined; 1: they do."""
-    if g.n > 40 or g.n < 2:
+    """The fewest nodes that part two others (Menger), n - 1 where all are joined; 1: they do. Of one node more than there
+    are in a least cut one lies outside it (Even 1975), so the pairs of the first nodes will do."""
+    if g.n < 2:
         raise TooLarge
-    near = near_of(g, "out")
-    return [min((disjoint_paths(near, s, t) for s in range(g.n) for t in range(g.n) if s != t and t not in near[s]),
-                default=g.n - 1), 1]
+    out, into = near_of(g, "out"), near_of(g, "in")
+    least = min(map(len, out + into))
+    if (least + 1) * g.n * (len(g.edges) + g.n) * max(1, least) > WORK:
+        raise TooLarge
+    v = 0
+    while v <= min(least, g.n - 1):
+        for u in range(g.n):
+            for s, t in ((v, u), (u, v)) if g.directed else ((v, u),):
+                if u != v and t not in out[s]:
+                    least = min(least, disjoint_paths(out, s, t))
+        v += 1
+    return [least, 1]
 
 
 def autocorrelation(kind, mode):
@@ -1339,6 +1399,28 @@ def nominal(subset):
     return value
 
 
+def degrees_at_the_ends(kind="all", weighted=False):
+    """Pearson's correlation, in exact numbers, of the out-degree of the tail and the in-degree of the head over the arcs: an
+    undirected tie both ways, a loop as one arc that adds 2 to its node. `kind` even: the arcs that leave an even node."""
+    def value(g):
+        if weighted and any(w != w or abs(w) == math.inf for *_e, w in g.edges):
+            raise TooLarge
+        gone, come, arcs = [Fraction(0)] * g.n, [Fraction(0)] * g.n, []
+        for a, b, w in g.edges:
+            w = written(w) if weighted else 1
+            for x, y in ((a, b),) if g.directed else ((a, b), (b, a)):
+                gone[x] += w
+                come[y] += w
+            arcs += [(a, b)] if g.directed or a == b else [(a, b), (b, a)]
+        ends = [(gone[a], come[b]) for a, b in arcs if kind == "all" or a % 2 == 0]
+        if not ends:
+            return [NAN]
+        mx, my = (sum(x[i] for x in ends) / len(ends) for i in (0, 1))
+        xx, yy = sum((x - mx) ** 2 for x, _y in ends), sum((y - my) ** 2 for _x, y in ends)
+        return [float(sum((x - mx) * (y - my) for x, y in ends)) / math.sqrt(xx * yy) if xx * yy else NAN]
+    return value
+
+
 def group_shares(g):
     out = []
     for c in range(min(3, g.n)):
@@ -1427,8 +1509,6 @@ def latapy(size):
 
 def jaccard(non_edges):
     def value(g):
-        if g.directed:
-            return None
         near: list = [set() for _ in range(g.n)]
         for a, b, _w in g.edges:
             near[a].add(b)
@@ -1444,23 +1524,91 @@ def triangle_share(g):
 
 
 def effective(weighted=False, share=False):
-    """Burt (1992): over the contacts j of a node, 1 less the sum over its other contacts q of p_iq m_jq, m the tie of
-    j and q over the strongest of j; `share`: over the number of contacts."""
+    """Burt (1992): over the contacts j of a node, 1 less the sum over its other contacts q of p_iq m_jq, m the tie of j
+    and q over the strongest of j; `share`: over the number of contacts."""
     def value(g):
         z: list = [Counter() for _ in range(g.n)]
         for a, b, w in g.edges:
-            if w < 0:
+            if weighted and w < 0:
                 return None
             if a != b:
                 for x, y in ((a, b), (b, a)):
-                    z[x][y] += written(w) if weighted else Fraction(1)
-        z = [Counter({j: w for j, w in x.items() if w}) for x in z]
+                    z[x][y] += w if weighted else 1.0
+        z = [{j: w for j, w in x.items() if w} for x in z]
+        if sum(len(x) ** 2 for x in z) > WORK:
+            raise TooLarge
+        most = [max(x.values(), default=0) for x in z]
         out = []
         for x in z:
-            s = sum(x.values())
-            lost = sum(x[q] / s * z[j][q] / max(z[j].values()) for j in x for q in x if q in z[j])
-            out.append(float((len(x) - lost) / (len(x) if share else 1)) if x else NAN)
+            s = math.fsum(x.values())
+            lost = math.fsum(x[q] / s * z[j][q] / most[j] for j in x for q in x if q in z[j])
+            out.append((len(x) - lost) / (len(x) if share else 1) if x else NAN)
         return out
+    return value
+
+
+# ------------------------------------------------------------------ streams of events
+
+def recency(g):
+    """The events of the catalogue's stream (tie e gives 1 + (7e + 3) mod 3 of them, loops none, put in order by a hash, two to
+    a time): for each event 1 / (1 + the time since the last earlier event of a dyad) of its own dyad, and that added up over all
+    dyads, and its square."""
+    events = sorted((((131 * e + 71 * j + 17) * 2654435761) % 2 ** 32, e, j, *((b, a) if (5 * e + 3 * j) % 4 == 3 else (a, b)))
+                    for e, (a, b, _w) in enumerate(g.edges) if a != b for j in range(1 + (7 * e + 3) % 3))
+    if len(events) ** 2 > WORK:
+        raise TooLarge
+    out, last, waiting = [], {}, []
+    for k, (*_order, s, r) in enumerate(events):
+        t = k // 2 + 1
+        if k % 2 == 0:
+            last.update(waiting)
+            waiting = []
+        now = {d: 1 / (1 + t - u) for d, u in last.items()}
+        out += [now.get((s, r), 0.0), math.fsum(now.values()), math.fsum(x * x for x in now.values())]
+        waiting.append(((s, r), t))
+    return out
+
+
+# ------------------------------------------------------------------ statistics of networks of ties, and their changes
+
+def ranges(near):
+    """The range of 7 v mod 11 over the neighbours of each node, added up."""
+    return sum(max(7 * u % 11 for u in x) - min(7 * u % 11 for u in x) for x in near if x)
+
+
+def triad_statistics(g):
+    """The triads of the types 120D, 030T, 120U and 300, those of 111D, 201, 111U, 021C and 030C, and the ranges above."""
+    got = dict(zip(TRIADS, triads(g)))
+    return [sum(got[x] for x in ("120D", "030T", "120U", "300")), sum(got[x] for x in ("111D", "201", "111U", "021C", "030C")),
+            ranges(near_of(g))]
+
+
+def degree_statistics(g):
+    """The correlation of the degrees at the two ends of a tie, the mean of their product over the ties by 2, and the
+    pairs of ties at a node that no third closes."""
+    near = near_of(g)
+    ends = [(len(near[u]), len(near[v])) for u in range(g.n) for v in near[u]]
+    open_ = sum(v not in near[u] for x in near for u, v in itertools.combinations(x, 2))
+    if not ends:
+        return [NAN, NAN, 0]
+    m = len(ends)
+    mean = Fraction(sum(x for x, _y in ends), m)
+    square = sum((x - mean) ** 2 for x, _y in ends)
+    return [float(sum((x - mean) * (y - mean) for x, y in ends) / square) if square else NAN,
+            float(Fraction(sum(x * y for x, y in ends), 2 * m)), open_]
+
+
+def of_change(statistics):
+    """The sum over the pairs of nodes of the statistics with a tie there less those without it."""
+    def value(g):
+        if g.n > 12:
+            raise TooLarge
+        ties = {(a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges if a != b}
+        got = []
+        for p in (itertools.permutations if g.directed else itertools.combinations)(range(g.n), 2):
+            more, less = (statistics(Graph(g.n, g.directed, [(*e, 1.0) for e in es])) for es in (ties | {p}, ties - {p}))
+            got.append([x - y for x, y in zip(more, less)])
+        return [math.fsum(x) if all(y == y for y in x) else NAN for x in zip(*got)] or None
     return value
 
 
@@ -1827,7 +1975,7 @@ def least_basis(weighted):
     """The weights of a least cycle basis, sorted: the cycles through each tie and a shortest path tree (Horton 1987),
     taken from the lightest on while independent modulo 2."""
     def value(g):
-        if g.n * len(g.edges) > 20_000 or any(w < 0 for *_e, w in g.edges):
+        if g.n * len(g.edges) > 60_000 or weighted and any(w < 0 for *_e, w in g.edges):
             raise TooLarge
         if g.directed:
             return None
@@ -1870,6 +2018,10 @@ def only(when, due):
     return held(lambda g: due(g) if when(g) else None)
 
 
+def no_nodes(g):
+    return not g.n
+
+
 def no_ties(g):
     return not g.edges
 
@@ -1902,7 +2054,7 @@ AGAIN = {
     "krackhardt_dimensions": held(krackhardt),
     "bb_disparity": held(disparity),
     "clustering_barrat": held(barrat),
-    "information_centrality": held(information, 1e-8),
+    "information_centrality": held(information(), 1e-8),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "hierarchy_weighted": held(hierarchy),
     "eig_laplacian_smallest": laplacian_pairs(False),
@@ -1932,7 +2084,7 @@ AGAIN = {
     "paths_goldberg_radzik_shift": held(shifted_distances),
     "dm_periphery_weighted": held(eccentric(max, "weights")),
     "compare_adjusted_rand": only(lambda g: g.n < 4, lambda g: [NAN]),
-    "centralization_eigenvector": only(lambda g: g.n == 2, lambda g: [NAN]),
+    "centralization_eigenvector": only(lambda g: g.n == 2 or no_ties(g), lambda g: [NAN]),
     "hits_authorities": only(no_ties, lambda g: [NAN] * g.n),
     "hits_hubs": only(no_ties, lambda g: [NAN] * g.n),
     "louvain_quality": only(no_ties, lambda g: [NAN]),
@@ -2040,4 +2192,26 @@ AGAIN = {
     "cyc_min_basis_weights": held(least_basis(False), order=True),
     "cyc_min_basis_weights_weighted": held(least_basis(True), order=True),
     "nx_kernighan_lin_valid": held(lambda g: [1, 1, 1]),
+    "information_centrality_weighted": held(information(True), 1e-8),
+    "paths_predecessors_weighted": held(last_steps, order=True),
+    "ergm_terms_stats_directed_contested": held(triad_statistics),
+    "ergm_terms_change_sums_directed_contested": held(of_change(triad_statistics)),
+    "ergm_terms_change_sums_undirected_contested": held(of_change(degree_statistics)),
+    "modularity_weighted": only(lambda g: not sum(written(w) for *_e, w in g.edges), lambda g: [NAN]),
+    "cx_cfc": only(lambda g: g.n == 1, lambda g: [NAN]),
+    "cx_cfc_weighted": only(lambda g: g.n == 1, lambda g: [NAN]),
+    "cx_cfb_approx": only(lambda g: g.n == 2, lambda g: [NAN] * 2),
+    "dm_schultz": only(no_nodes, lambda g: [NAN]),
+    "dm_schultz_weighted": only(no_nodes, lambda g: [NAN]),
+    "dm_gutman": only(no_nodes, lambda g: [NAN]),
+    "dm_gutman_weighted": only(no_nodes, lambda g: [NAN]),
+    "dm_hyper_wiener": only(no_nodes, lambda g: [NAN]),
+    "dm_global_efficiency_weighted": only(lambda g: g.n < 2, lambda g: [NAN]),
+    "cx_communicability": held(communicability, 1e-9, 1e-9),
+    "rem_recency_dyad_ties": held(recency),
+    "assort_degree": held(degrees_at_the_ends()),
+    "assort_degree_subset": held(degrees_at_the_ends("even")),
+    "assort_degree_weighted": held(degrees_at_the_ends(weighted=True)),
+    "assortativity_degree_networkx": held(degrees_at_the_ends()),
+    "assortativity_degree_weighted": held(degrees_at_the_ends(weighted=True)),
 }
