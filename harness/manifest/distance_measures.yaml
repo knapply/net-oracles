@@ -15,7 +15,7 @@
 dm_center:
   params: {fn: dm_center}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "nodes of smallest eccentricity from exact distances; empty unless strongly connected"
@@ -40,7 +40,7 @@ dm_center_weighted:
   params: {fn: dm_center, weighted: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "as dm_center with weighted lengths"
@@ -82,7 +82,7 @@ dm_center_weighted:
 dm_center_reachable:
   params: {fn: dm_center, reachable: ignore}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "smallest eccentricity over the nodes each node reaches"
@@ -97,7 +97,7 @@ dm_center_reachable_weighted:
   params: {fn: dm_center, weighted: true, reachable: ignore}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "as dm_center_reachable with weighted lengths"
@@ -124,7 +124,7 @@ dm_center_reachable_weighted:
 dm_periphery:
   params: {fn: dm_periphery}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "nodes of largest eccentricity; empty unless strongly connected"
@@ -149,7 +149,7 @@ dm_periphery_weighted:
   params: {fn: dm_periphery, weighted: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "as dm_periphery with weighted lengths"
@@ -202,7 +202,7 @@ dm_periphery_weighted:
 dm_periphery_reachable:
   params: {fn: dm_periphery, reachable: ignore}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "largest eccentricity over the nodes each node reaches"
@@ -217,7 +217,7 @@ dm_periphery_reachable_weighted:
   params: {fn: dm_periphery, weighted: true, reachable: ignore}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "as dm_periphery_reachable with weighted lengths"
@@ -244,7 +244,7 @@ dm_periphery_reachable_weighted:
 dm_barycenter:
   params: {fn: dm_barycenter, tie: exact}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "nodes of smallest total distance; empty unless strongly connected"
@@ -270,7 +270,7 @@ dm_barycenter_weighted:
   params: {fn: dm_barycenter, tie: exact, weighted: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "as dm_barycenter with weighted lengths"

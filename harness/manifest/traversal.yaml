@@ -14,7 +14,7 @@
 trav_bfs_edges:
   params: {fn: trav_bfs_edges}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -26,7 +26,7 @@ trav_bfs_edges:
 trav_bfs_layers:
   params: {fn: trav_bfs_layers}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -38,7 +38,7 @@ trav_bfs_layers:
 trav_bfs_labeled:
   params: {fn: trav_bfs_labeled}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -50,7 +50,7 @@ trav_bfs_labeled:
 trav_dfs_events:
   params: {fn: trav_dfs_events}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -62,7 +62,7 @@ trav_dfs_events:
 trav_beam:
   params: {fn: trav_beam, width: 2}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -72,7 +72,7 @@ trav_beam:
 trav_edge_bfs:
   params: {fn: trav_edge_bfs, orientation: none}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -82,7 +82,7 @@ trav_edge_bfs:
 trav_edge_dfs:
   params: {fn: trav_edge_dfs, orientation: none}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -98,7 +98,7 @@ trav_edge_dfs:
 trav_edge_bfs_reverse:
   params: {fn: trav_edge_bfs, orientation: reverse}
   applies_to: directed
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -108,7 +108,7 @@ trav_edge_bfs_reverse:
 trav_edge_dfs_reverse:
   params: {fn: trav_edge_dfs, orientation: reverse}
   applies_to: directed
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -120,7 +120,7 @@ trav_edge_dfs_reverse:
 trav_edge_bfs_ignore:
   params: {fn: trav_edge_bfs, orientation: ignore}
   applies_to: directed
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -130,7 +130,7 @@ trav_edge_bfs_ignore:
 trav_edge_dfs_ignore:
   params: {fn: trav_edge_dfs, orientation: ignore}
   applies_to: directed
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -192,7 +192,7 @@ ord_dijkstra_weighted:
 ord_dijkstra_preds:
   params: {fn: ord_dijkstra, weighted: true, preds: true}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -230,7 +230,7 @@ ord_dijkstra_preds:
 ord_bfs_preds:
   params: {fn: ord_dijkstra, weighted: false, preds: true}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -280,7 +280,7 @@ ord_bidir_bfs:
   non_numbers: [NA]
   params: {fn: ord_bidir_bfs}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -302,7 +302,7 @@ ord_bidir_dijkstra:
   non_numbers: [inf, NA]
   params: {fn: ord_bidir_dijkstra}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
@@ -341,7 +341,7 @@ ord_astar:
   non_numbers: [NA]
   params: {fn: ord_astar}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 0}
+  tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"

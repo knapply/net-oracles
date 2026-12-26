@@ -2156,7 +2156,7 @@ def least_sum_picks(c) -> bool:
 
     def run(rows):
         picks = [r[0] for r in rows]
-        if any(x != int(x) or not 0 <= x < c.n for x in picks if math.isfinite(x)) or not all(map(math.isfinite, picks)):
+        if any(len(r) != 1 for r in rows) or any(x not in range(c.n) for x in picks):
             return False
         near, taken = [math.inf] * c.n, set()
         for p in map(int, picks):
@@ -2448,6 +2448,46 @@ def two_nodes_or_no_ties(c) -> bool:
     return c.n <= 2 or not c.ties
 
 
+def _third_path_missed(adj, s, t, budget=5000) -> bool:
+    """Whether two shortest paths taken one after another, each out of the network when it is found, can leave no path from
+    s to t; not past `budget` paths tried."""
+    tried = [0]
+
+    def shortest(gone):
+        """The shortest paths without the arcs `gone`, as lists of arcs; none where t is out of reach."""
+        far, order = {s: 0}, [s]
+        for u in order:
+            for v in adj[u]:
+                if v not in far and (u, v) not in gone:
+                    far[v] = far[u] + 1
+                    order.append(v)
+        if t not in far:
+            return
+
+        def back(v):
+            if v == s:
+                yield []
+            for u in far:
+                if far[u] == far[v] - 1 and v in adj[u] and (u, v) not in gone:
+                    for head in back(u):
+                        yield [*head, (u, v)]
+        yield from back(t)
+
+    def without(gone, path, both):
+        return gone | set(path) | ({(v, u) for u, v in path} if both else set())
+
+    both = all(u in adj[v] for u, a in enumerate(adj) for v in a)       # an edge without direction goes both ways
+    for first in shortest(frozenset()):
+        left = without(set(), first, both)
+        for second in shortest(left):
+            tried[0] += 1
+            if tried[0] > budget:
+                return False
+            if next(shortest(without(left, second, both)), None) is None:
+                return True
+    return False
+
+
 @cause
 def locally_connected_any_length(c) -> bool:
     """Per edge, for l = 2 and 3: the tool keeps it only where its ends are joined by l edge-disjoint paths of any
@@ -2485,7 +2525,8 @@ def locally_connected_any_length(c) -> bool:
         return False
     for r, (u, v) in zip(c.t, edges):
         k = flow(u, v, 3)
-        if len(r) != 2 or r[0] != float(k >= 2) or r[1] not in ((0.0, 1.0) if k >= 3 else (0.0,)):
+        if len(r) != 2 or r[0] != float(k >= 2) or r[1] not in ((0.0, 1.0) if k >= 3 else (0.0,)) or \
+                k >= 3 and not r[1] and not _third_path_missed(adj, u, v):
             return False
     return len(c.o) == len(edges) and all(
         [r[i] for r in c.o] == [float(e in kept) for e in edges]
@@ -3215,8 +3256,8 @@ def _chordless_of_networkx(c, bound, digest) -> bool:
     if not _parallel(c):
         return False
     got = _chords_unseen(c, bound)
-    if got is None:
-        return parallel_on_cycle(c) and (not digest or c.flat(c.t)[0] > c.flat(c.o)[0])
+    if got is None:                 # too many cycles to list: a digest cannot be held to anything, and is not known
+        return not digest and parallel_on_cycle(c)
     right, may, does = got
     if not digest:
         def sets(rows):
@@ -3224,14 +3265,15 @@ def _chordless_of_networkx(c, bound, digest) -> bool:
         t, o = sets(c.t), sets(c.o)
         more = t - o
         return o == sets(right) and bool(more) and not o - t and (more == sets(does) or c.n > 8 and not more - sets(may))
-    if not _is(c, _digest(right), c.o) or not c.flat(c.t):
+    t = c.flat(c.t)                 # hashes are equal or not, never near
+    if c.flat(c.o) != _digest(right) or not t:
         return False
-    if does and _is(c, _digest(right + does)):
+    if does and t == _digest(right + does):
         return True
-    k = c.flat(c.t)[0] - len(right)
+    k = t[0] - len(right)
     if c.n <= 8 or k != k // 1 or not 1 <= k <= len(may) or math.comb(len(may), int(k)) > 5000:
         return False
-    return any(_is(c, _digest(right + list(x))) for x in itertools.combinations(may, int(k)))
+    return any(t == _digest(right + list(x)) for x in itertools.combinations(may, int(k)))
 
 
 @cause
@@ -3592,10 +3634,11 @@ def seed_laws_near(c) -> bool:
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
 
 
-def _cut_tie_lost(c, sources, sinks) -> bool:
-    """The two sides are source sides of cuts whose capacities, summed exactly with each capacity the decimal it is written
-    as, are equal or no further apart than a flow in double precision can tell (m sums, each rounded by u of the
-    capacity of all arcs)."""
+def _cut_tie_lost(c, sources, sinks, smallest) -> bool:
+    """Each side is the source side of a cut whose capacity, summed exactly with each capacity the decimal it is written
+    as, is the least one or no further from it than a flow in double precision can tell (m sums, each rounded by u of
+    the capacity of all arcs). One of the two is the source side the entry asks for, the smallest or the largest
+    of a least cut, exactly."""
     t, o = c.flat(c.t), c.flat(c.o)
     if len(t) != c.n or len(o) != c.n or not {*t, *o} <= {0.0, 1.0} or any(w < 0 for *_e, w in c.ties):
         return False
@@ -3609,19 +3652,65 @@ def _cut_tie_lost(c, sources, sinks) -> bool:
     def capacity(side):
         return sum((x for x, (u, v, _w) in zip(exact, c.ties)
                     if side[u] > side[v] or not c.directed and side[u] != side[v]), Fraction(0))
-    return abs(capacity(t) - capacity(o)) <= 2 * len(exact) * Fraction(2) ** -53 * sum(exact)
+    least, *sides = _least_cut(c, exact, sources, sinks)
+    room = least + 2 * len(exact) * Fraction(2) ** -53 * sum(exact)
+    return capacity(t) <= room and capacity(o) <= room and sides[0 if smallest else 1] in (t, o)
+
+
+def _least_cut(c, capacities, sources, sinks) -> tuple[Fraction, list, list]:
+    """The least capacity of a cut between two sets of nodes, and the marks of the smallest and of the largest of its
+    source sides: the largest flow, by shortest augmenting paths in whole numbers."""
+    unit = math.lcm(*(x.denominator for x in capacities)) if capacities else 1
+    left: list[dict] = [defaultdict(int) for _ in range(c.n)]
+    for x, (u, v, _w) in zip(capacities, c.ties):
+        left[u][v] += int(x * unit)
+        left[v][u] += 0 if c.directed else int(x * unit)
+    total = 0
+    while True:
+        prev, order, end = dict.fromkeys(sources), list(sources), None
+        for u in order:
+            if u in sinks:
+                end = u
+                break
+            for v, x in left[u].items():
+                if x > 0 and v not in prev:
+                    prev[v] = u
+                    order.append(v)
+        if end is None:
+            ahead, reach = list(sinks), set(sinks)
+            for v in ahead:                     # the nodes that still reach a sink lie outside the largest side
+                for u in range(c.n):
+                    if u not in reach and left[u].get(v, 0) > 0:
+                        reach.add(u)
+                        ahead.append(u)
+            return Fraction(total, unit), [float(v in prev) for v in range(c.n)], [float(v not in reach) for v in range(c.n)]
+        path = []
+        while prev[end] is not None:
+            path.append((prev[end], end))
+            end = prev[end]
+        push = min(left[u][v] for u, v in path)
+        for u, v in path:
+            left[u][v] -= push
+            left[v][u] += push
+        total += push
 
 
 @cause
 def cut_tie_lost(c) -> bool:
-    """_cut_tie_lost between node 0 and the last node."""
-    return c.n >= 2 and _cut_tie_lost(c, (0,), (c.n - 1,))
+    """_cut_tie_lost between node 0 and the last node, the largest source side."""
+    return c.n >= 2 and _cut_tie_lost(c, (0,), (c.n - 1,), False)
+
+
+@cause
+def cut_tie_lost_smallest(c) -> bool:
+    """_cut_tie_lost between node 0 and the last node, the smallest source side."""
+    return c.n >= 2 and _cut_tie_lost(c, (0,), (c.n - 1,), True)
 
 
 @cause
 def cut_tie_lost_multi(c) -> bool:
     """_cut_tie_lost between nodes 0 and 1 and the last two."""
-    return c.n >= 4 and _cut_tie_lost(c, (0, 1), (c.n - 2, c.n - 1))
+    return c.n >= 4 and _cut_tie_lost(c, (0, 1), (c.n - 2, c.n - 1), False)
 
 
 def _plain_edges(c):
@@ -4925,25 +5014,9 @@ def group_updated_twice(c) -> bool:
     k = len(o) - 1
     if not c.directed or k < 1 or c.n < k + 2 or len(t) != k + 1:
         return False
+    if any(v not in range(c.n) for v in t[1:]):
+        return False
     div = (c.n - k) * (c.n - k - 1)
     named, true = _greedy_by_networkx(c, k, [int(v) for v in t[1:]]), _greedy(c, k)
-    return named is not None and true is not None and true[0] == [int(v) for v in o[1:]] \
+    return named is not None and true is not None and true[0] == o[1:] \
         and abs(t[0] - named[1] / div) <= 0.005 + 1e-9 and abs(o[0] - true[1] / div) <= 1e-9
-
-
-def greedy_group_gap(n: int, directed: bool, edges) -> float:
-    """The largest difference, over the value and the three members, between the greedy prominent group and NetworkX's,
-    both computed here, and the half hundredth the tool's rounding may add; 0 where one of them has none, any member where a tie of
-    NetworkX's sums decides its group (the cause holds the value of the group it names)."""
-    c = Case(n, edges, directed, [], [], 0.0, 0.0)
-    if not directed or n < 5:
-        return 0.0
-    a, b, div = _greedy(c, 3), _greedy_by_networkx(c, 3), (n - 3) * (n - 4)
-    if a is None or b is None:
-        return 0.0
-    if b[2]:
-        return float(n - 1)
-    return max([abs(a[1] - b[1]) / div + 0.005 + 1e-9] + [float(abs(x - y)) for x, y in zip(a[0], b[0])])
-
-
-DERIVED["greedy_group_gap"] = greedy_group_gap

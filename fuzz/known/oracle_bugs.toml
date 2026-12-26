@@ -247,7 +247,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O14"
 against = ["definition"]
-within = {abs = 2.0}
+within = {labels = true}
 cause = "locally_connected_any_length"
 what = "NetworkX's kl_connected_subgraph ignores the path length bound k: it counts paths of any length, found in the whole input graph, so a 4-cycle is kept whole at l = 2 (F097)"
 
@@ -438,7 +438,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O23"
 when = ["directed"]
-within = {derived = "greedy_group_gap"}
+within = {labels = true}
 cause = "group_updated_twice"
 what = "As for nxo_prominent_value_options (F115), with greedy = True: the greedy search updates the path betweenness after each member with the same guard, so on directed graphs the value it reports for its group is too large; on s031_mutual (11 nodes, 44 arcs) NetworkX reports 0.47 for the group [0, 5, 2], whose exact group betweenness (group_betweenness_centrality, NetworkX's own) is 24.714 over 8 * 7 ordered pairs, 0.44, the definition oracle's value"
 
@@ -898,8 +898,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O38"
 against = ["definition", "graphtool"]
-# the list is longer; its picks are held one by one to the rounds of the graph
-within = {peak = 1.2, shape = true}
+within = {labels = true}
 cause = "votes_of_rounding"
 what = "NetworkX elects nodes that have no vote, though its documentation returns only nodes with a positive number of votes: each elected neighbour takes 1 / <k> off a voting ability in double precision, 1 less 1/3 three times is 1.1e-16 and not 0, and a score of such rests counts as votes (F261): 9 nodes against 7 on a 12-node graph"
 
@@ -1139,8 +1138,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O47"
 against = ["definition", "networkx"]
-# a list of node numbers
-within = {nodes = 1, shape = true}
+within = {labels = true}
 cause = "least_within_epsilon"
 what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
 
@@ -1150,8 +1148,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O47"
 against = ["definition", "networkx"]
-# a list of node numbers
-within = {nodes = 1, shape = true}
+within = {labels = true}
 cause = "largest_within_epsilon"
 what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
 
@@ -1161,8 +1158,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O47"
 against = ["definition", "pyigraph"]
-# a list of node numbers
-within = {nodes = 1, shape = true}
+within = {labels = true}
 cause = "least_within_epsilon"
 what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
 
@@ -1172,8 +1168,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O47"
 against = ["definition", "pyigraph"]
-# a list of node numbers
-within = {nodes = 1, shape = true}
+within = {labels = true}
 cause = "largest_within_epsilon"
 what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
 
@@ -1297,7 +1292,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O51"
 when = ["multi_edges"]
-within = {peak = 1.7}
+within = {labels = true}
 cause = "chord_beside_start_digest"
 what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
 
@@ -1308,6 +1303,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O51"
 when = ["multi_edges"]
-within = {peak = 1.7}
+within = {labels = true}
 cause = "chord_beside_start_digest_five"
 what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"

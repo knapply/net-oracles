@@ -304,6 +304,8 @@ def load_explained(path: Path = EXPLAINED) -> list[dict]:
         if not isinstance(w, dict) or not w or set(w) - {"abs", "rel"} or \
                 not all(isinstance(v, (int, float)) and 0 < v < math.inf for v in w.values()) or w.get("rel", 0) >= 1:
             raise SystemExit(f"{path}: {r['entry']}: needs within = {{abs, rel}}, the size of the difference it explains")
+        if r["entry"] in {*ag.fuzz_triage().labels()["names"], *ag.fuzz_triage().labels()["beside"]}:
+            raise SystemExit(f"{path}: {r['entry']}: its values are names (harness/labels.toml), and a difference of names has no size")
         if r.get("direction") not in DIRECTIONS:
             raise SystemExit(f"{path}: {r['entry']}: needs direction, one of {', '.join(DIRECTIONS)}: where the first of "
                              "`tools` lies against the other side")

@@ -220,6 +220,17 @@ class Within(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no cause to judge the lists"):
                 triage.load_known(Path(d))
 
+    def test_a_size_given_to_names_is_refused(self):
+        """An entry of harness/labels.toml takes no key with a size, whatever the size is made of."""
+        with tempfile.TemporaryDirectory() as d:
+            for entry in ("cx_voterank", "nxo_prominent_greedy"):
+                for within in ("peak = 1.2, shape = true", "abs = 0.5", "nodes = 1", 'derived = "degree_span"'):
+                    (Path(d) / "conventions.toml").write_text(
+                        f'[[key]]\nentry = "{entry}"\ntool = "networkx"\nclass = "convention"\ngroup = "C9"\n'
+                        f'within = {{{within}}}\ncause = "equal_votes"\nwhat = "w"\n')
+                    with self.assertRaisesRegex(ValueError, "gives a size to names", msg=(entry, within)):
+                        triage.load_known(Path(d))
+
     def test_jgrapht_scores_of_the_first_step(self):
         """O34, O35: the values JGraphT 1.5.2 gave (F202, F203); any other score, or a NaN elsewhere, is no
         known one."""

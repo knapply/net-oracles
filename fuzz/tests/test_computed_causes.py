@@ -312,10 +312,49 @@ class Bounds(unittest.TestCase):
         self.assertAlmostEqual(value, 0.42, delta=0.005)
         true, tool = (value, 4, 2, 6), (0.48, 4, 2, 7)
         self.assertTrue(held(tool, true))
-        self.assertEqual(causes.derived("greedy_group_gap", 9, edges, True), 1.0)
         for t, o in ((true, true), (tool[:1] + true[1:], true), (true[:1] + tool[1:], true), ((0.49, 4, 2, 7), true),
-                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
+                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6)),
+                     ((0.48, 4, 2, 7.5), true), (tool, (value, 4, 2, 6.5)), ((0.48, 4, 2, 9), true)):
             self.assertFalse(held(t, o), (t, o))
+
+
+class NamesInLists(unittest.TestCase):
+    """Rules that judge lists of names: each side is held to what its names stand for, one wrong name in either is refused."""
+
+    def test_a_cut_tie_lost(self):
+        """0.1 + 0.2 = 0.3 in decimals and not in doubles: 0 - 1, 0 - 2 against 3 - 4, by way of 3."""
+        edges = [(0, 1, 0.1), (0, 2, 0.2), (1, 3, 0.7), (2, 3, 0.7), (3, 4, 0.3)]
+        small, large = [1, 0, 0, 0, 0], [1, 1, 1, 1, 0]
+        held = lambda name, t, o: causes.holds(name, 5, edges, False, t, o)  # noqa: E731
+        self.assertTrue(held("cut_tie_lost", small, large))
+        self.assertTrue(held("cut_tie_lost_smallest", large, small))
+        self.assertFalse(held("cut_tie_lost_smallest", large, [1, 0, 1, 0, 0]))
+        for i in range(5):
+            for name, t, o in (("cut_tie_lost", small, large), ("cut_tie_lost_smallest", large, small)):
+                flip = lambda v: [1 - x if j == i else x for j, x in enumerate(v)]  # noqa: E731,B023
+                self.assertFalse(held(name, flip(t), o), (name, i))
+                self.assertFalse(held(name, t, flip(o)), (name, i))
+
+    def test_a_third_path_can_be_missed_only_where_a_choice_of_paths_misses_it(self):
+        """Between 0 and 1 of four nodes all joined every choice finds the three; in the second network the shortest path
+        through 2 and 5 takes an edge of each of two others."""
+        k4 = [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (1, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0)]
+        right = [(1.0, 1.0)] * 6
+        self.assertFalse(causes.holds("locally_connected_any_length", 4, k4, False, [(1.0, 0.0)] + right[1:], right))
+        self.assertFalse(causes._third_path_missed([[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]], 0, 1))
+        pairs = [(0, 1), (0, 2), (2, 5), (5, 1), (2, 6), (6, 7), (7, 8), (8, 1), (0, 3), (3, 4), (4, 9), (9, 5)]
+        adj = [sorted({b for a, b in pairs if a == v} | {a for a, b in pairs if b == v}) for v in range(10)]
+        self.assertTrue(causes._third_path_missed(adj, 0, 1))
+        self.assertFalse(causes._third_path_missed(adj, 0, 1, budget=0))
+
+    def test_a_hash_is_equal_or_wrong(self):
+        """A digest one off in one of its nine numbers, which nine digits would let pass."""
+        edges = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (0, 3, 1.0), (1, 3, 1.0), (1, 3, 1.0)]
+        t, o = causes._digest([(1, 3), (0, 1, 2, 3)]), causes._digest([(1, 3)])
+        self.assertTrue(causes.holds("chord_beside_start_digest", 4, edges, False, t, o))
+        for i in range(9):
+            self.assertFalse(causes.holds("chord_beside_start_digest", 4, edges, False, [x + (j == i) for j, x in enumerate(t)], o))
+            self.assertFalse(causes.holds("chord_beside_start_digest", 4, edges, False, t, [x + (j == i) for j, x in enumerate(o)]))
 
 
 class OtherSide(unittest.TestCase):
