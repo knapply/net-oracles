@@ -1490,6 +1490,82 @@
    "references": [
     "burt1992structural"
    ]
+  },
+  "blockmodel_fit": {
+   "status": "partial",
+   "note": "The comparison names no source for the squared correlation as a measure of fit, and none was found. The block densities are those of the block density page.",
+   "notation": [
+    {
+     "symbol": "x_{ij}",
+     "meaning": "1 if there is a tie from \\(i\\) to \\(j\\), else 0"
+    },
+    {
+     "symbol": "b(i)",
+     "meaning": "block of node \\(i\\)"
+    },
+    {
+     "symbol": "d_{rs}",
+     "meaning": "density of the ties from block \\(r\\) to block \\(s\\) over pairs of distinct nodes"
+    },
+    {
+     "symbol": "\\bar x,\\ \\bar d",
+     "meaning": "means of \\(x_{ij}\\) and of \\(d_{b(i)b(j)}\\) over all ordered pairs \\(i\\ne j\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Density of the network",
+     "latex": "\\bar x=\\frac{1}{n(n-1)}\\sum_{i\\ne j}x_{ij}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Reported beside the fit. Defined for \\(n\\ge2\\)."
+    },
+    {
+     "name": "Fit",
+     "latex": "R^2=\\frac{\\Bigl(\\sum_{i\\ne j}(x_{ij}-\\bar x)(d_{b(i)b(j)}-\\bar d)\\Bigr)^2}{\\sum_{i\\ne j}(x_{ij}-\\bar x)^2\\ \\sum_{i\\ne j}(d_{b(i)b(j)}-\\bar d)^2}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "From 0 to 1; 1 when every block is full or empty. Defined when both the ties and the block densities vary."
+    }
+   ],
+   "variants": {
+    "block_fit": "The density of the network and the squared correlation, for a partition of the nodes that is given."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "There is no pair of distinct nodes: neither value is defined."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Density 0; the ties do not vary, so \\(R^2\\) is 0/0: not defined."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "Density 1; the ties do not vary: \\(R^2\\) is not defined."
+    },
+    {
+     "case": "group_input",
+     "definition_gives": "If all blocks have the same density, as with a single block, the densities do not vary and \\(R^2\\) is 0/0, although the ties may vary."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "Loops are left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Parallel edges count as one tie."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "An undirected tie is counted in both directions, which changes neither value."
+    }
+   ],
+   "references": [
+    "white1976social"
+   ]
   }
  }
 }

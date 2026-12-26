@@ -47,6 +47,10 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Ergm statistics {#ergm_statistics}
 
+**Not established for every form.** `ergm_terms_stats_bipartite`, `ergm_terms_stats_directed`, `ergm_terms_stats_undirected`: the reading or the scale is ergm (statnet)'s own, which the reference restates.
+
+**One source on some networks:** `ergm_terms_stats_directed_contested` on 12 of 16.
+
 Measure id: `ergm_statistics`. Original family: Statistical fitting.
 
 <p><strong>Definition.</strong> The value of \(g(y)\) for the listed statistics of an observed network (the sums in the second and third formulas); the attribute-based terms use the node index attributes of the comparison.</p>

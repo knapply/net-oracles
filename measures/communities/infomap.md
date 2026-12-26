@@ -43,6 +43,8 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 **Not established for every form.** `infomap_native`, `infomap_native_weighted`, `infomap_partition`, `infomap_partition_weighted`, `infomap_quality`: only a limit is compared, not a value. `infomap_codelength`: the value is one random run of a single tool, which no other run repeats.
 
+**One source on some networks:** `map_equation` on 2 of 37.
+
 Measure id: `infomap`. Original family: Communities.
 
 <p><strong>Definition.</strong> The partition of minimum map-equation codelength (in bits), found by a stochastic search from several trials; the walk may include or exclude self-links.</p>

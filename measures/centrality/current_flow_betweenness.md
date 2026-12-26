@@ -86,7 +86,7 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 ## Current flow subset {#cx_current_flow_subset}
 
-**Not established for every form.** `cx_cfb_subset_nx`, `cx_ecfb_subset_nx`: the reading or the scale is NetworkX's own, which the reference restates.
+**Not established for every form.** `cx_cfb_subset_nx`: the reading or the scale is NetworkX's own, which the reference restates.
 
 **One source on some networks:** `cx_cfb_subset` on 1 of 21.
 

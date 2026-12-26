@@ -41,7 +41,7 @@
     },
     {
      "name": "Continuous time",
-     "latex": "v:\\ S\\to I\\ \\text{at rate}\\ \\beta\\,m_v,\\qquad I\\to R\\ \\text{at rate}\\ \\gamma",
+     "latex": "v:\\ S\\to I\\ \\text{at rate}\\ \\beta\\,m_v,\\qquad I\\to R\\ \\text{(SIR) or}\\ I\\to S\\ \\text{(SIS) at rate}\\ \\gamma",
      "applies_to": [
       "any"
      ],
@@ -50,7 +50,8 @@
    ],
    "variants": {
     "cat_sir": "SIR in continuous time, from a node drawn at random: the mean infected and recovered shares at given times and the mean final recovered share.",
-    "cat_epidemic_seir_simulation": "SEIR in discrete steps: the mean share of nodes in each of the four states after each step."
+    "cat_epidemic_seir_simulation": "SEIR in discrete steps: the mean share of nodes in each of the four states after each step.",
+    "epidemic_sis_simulation": "SIS in continuous time with \\(\\beta=\\tfrac12\\), \\(\\gamma=1\\), from a given node: the mean infected share at given times. No node is ever in \\(R\\), so the recovered shares reported beside it are 0."
    },
    "edge_cases": [
     {
@@ -60,6 +61,14 @@
     {
      "case": "disconnected",
      "definition_gives": "The infection stays in the part of the network that the first node reaches."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Only the first node is ever infected; in continuous time its expected share is \\(e^{-\\gamma t}/n\\)."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A loop changes nothing: a node does not infect itself."
     }
    ],
    "references": [
@@ -522,6 +531,511 @@
   "activity_duration": {
    "status": "name_only",
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+  },
+  "temporal_closeness": {
+   "status": "partial",
+   "note": "The paper by Pan and Saramaki (2011) could not be read here. The formulas are those the comparison computes, which name its Eq. 1 (average temporal distance) and Eq. 2 (closeness); that the window repeats after its end is taken over in the same way and was not checked against the text.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "t_0,t_1",
+     "meaning": "the observation window: unless given, from the first start to the last arrival"
+    },
+    {
+     "symbol": "A_{ij}(t)",
+     "meaning": "earliest arrival at \\(j\\) over time-respecting paths that leave \\(i\\) at or after \\(t\\) and arrive by \\(t_1\\); \\(\\infty\\) if there is none"
+    },
+    {
+     "symbol": "\\lambda_{ij}(t)",
+     "meaning": "latency: how long the first path from \\(i\\) to \\(j\\) takes for someone who starts waiting at time \\(t\\)"
+    },
+    {
+     "symbol": "\\tau_{ij}",
+     "meaning": "average temporal distance from \\(i\\) to \\(j\\)"
+    },
+    {
+     "symbol": "n",
+     "meaning": "number of nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Latency from a starting time",
+     "latex": "\\lambda_{ij}(t)=\\begin{cases}A_{ij}(t)-t&A_{ij}(t)<\\infty\\\\ A_{ij}(t_0)+(t_1-t_0)-t&\\text{otherwise}\\end{cases}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "After the last departure that still reaches \\(j\\), the first path of the next period is taken, as if the window repeated. If no path reaches \\(j\\) at all, \\(\\lambda_{ij}=\\infty\\)."
+    },
+    {
+     "name": "Average temporal distance (Pan and Saramaki 2011)",
+     "latex": "\\tau_{ij}=\\frac1{t_1-t_0}\\int_{t_0}^{t_1}\\lambda_{ij}(t)\\,dt",
+     "applies_to": [
+      "any"
+     ],
+     "where": "\\(\\lambda_{ij}(t)+t\\) changes only at the departure times of \\(i\\), so the integral is a finite sum: on a piece \\((x,y]\\) between two such times it is \\((y-x)\\bigl(A-\\tfrac{x+y}2\\bigr)\\) with \\(A=\\lambda_{ij}(t)+t\\). Defined for \\(t_1>t_0\\); \\(\\tau_{ii}=0\\)."
+    },
+    {
+     "name": "Temporal closeness (Pan and Saramaki 2011)",
+     "latex": "C_i=\\frac1{n-1}\\sum_{j\\ne i}\\frac1{\\tau_{ij}}\\qquad\\Bigl(\\tfrac1\\infty=0\\Bigr)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Defined for \\(n\\ge2\\) and \\(t_1>t_0\\)."
+    }
+   ],
+   "variants": {
+    "temporal_closeness": "The formula above under three path rules: contacts take no time and may follow each other at the same time; each contact starts after the one before it has ended (strict, contacts take their duration); and the wait at a node is at most a given length, in a given window."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "One node: the sum is empty and \\(n-1=0\\), so 0/0: not defined."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "No contact: the default window has no length, \\(t_1-t_0=0\\): not defined."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without contacts has \\(\\tau_{ij}=\\infty\\) to all others: 0, where the window has a length."
+    },
+    {
+     "case": "directed_unreachable",
+     "definition_gives": "\\(\\tau_{ij}=\\infty\\) adds 0 to the sum; \\(n-1\\) stays."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "An undirected contact can be used both ways, a directed one from source to target only."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A contact of a node with itself is on no path between two nodes and changes nothing, except that its times count towards the default window."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Contacts that start at the same time can follow each other (a wait of 0) unless the path rule is strict. A strict rule gives larger distances."
+    }
+   ],
+   "references": [
+    "pan2011path"
+   ]
+  },
+  "temporal_average_distance": {
+   "status": "partial",
+   "note": "The paper by Pan and Saramaki (2011) could not be read here. The formulas are those the comparison computes, which name its Eq. 1 (average temporal distance) and Eq. 2 (closeness); that the window repeats after its end is taken over in the same way and was not checked against the text.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "t_0,t_1",
+     "meaning": "the observation window: unless given, from the first start to the last arrival"
+    },
+    {
+     "symbol": "A_{ij}(t)",
+     "meaning": "earliest arrival at \\(j\\) over time-respecting paths that leave \\(i\\) at or after \\(t\\) and arrive by \\(t_1\\); \\(\\infty\\) if there is none"
+    },
+    {
+     "symbol": "\\lambda_{ij}(t)",
+     "meaning": "latency: how long the first path from \\(i\\) to \\(j\\) takes for someone who starts waiting at time \\(t\\)"
+    },
+    {
+     "symbol": "\\tau_{ij}",
+     "meaning": "average temporal distance from \\(i\\) to \\(j\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Latency from a starting time",
+     "latex": "\\lambda_{ij}(t)=\\begin{cases}A_{ij}(t)-t&A_{ij}(t)<\\infty\\\\ A_{ij}(t_0)+(t_1-t_0)-t&\\text{otherwise}\\end{cases}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "After the last departure that still reaches \\(j\\), the first path of the next period is taken, as if the window repeated. If no path reaches \\(j\\) at all, \\(\\lambda_{ij}=\\infty\\)."
+    },
+    {
+     "name": "Average temporal distance (Pan and Saramaki 2011)",
+     "latex": "\\tau_{ij}=\\frac1{t_1-t_0}\\int_{t_0}^{t_1}\\lambda_{ij}(t)\\,dt",
+     "applies_to": [
+      "any"
+     ],
+     "where": "\\(\\lambda_{ij}(t)+t\\) changes only at the departure times of \\(i\\), so the integral is a finite sum: on a piece \\((x,y]\\) between two such times it is \\((y-x)\\bigl(A-\\tfrac{x+y}2\\bigr)\\) with \\(A=\\lambda_{ij}(t)+t\\). Defined for \\(t_1>t_0\\); \\(\\tau_{ii}=0\\)."
+    }
+   ],
+   "variants": {
+    "temporal_average_distance": "The matrix \\((\\tau_{ij})\\) for all ordered pairs, contacts taking no time and simultaneous contacts allowed to follow each other."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "One node: there is no pair, only \\(\\tau_{ii}=0\\)."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "No contact: \\(t_1-t_0=0\\), so \\(\\tau_{ij}\\) is not defined for \\(i\\ne j\\); \\(\\tau_{ii}=0\\)."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "\\(\\tau=\\infty\\) to and from a node without contacts."
+    },
+    {
+     "case": "directed_unreachable",
+     "definition_gives": "\\(\\tau_{ij}=\\infty\\) where no path leads from \\(i\\) to \\(j\\); \\(\\tau_{ij}\\) and \\(\\tau_{ji}\\) differ in general, also for undirected contacts, because time has a direction."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "An undirected contact can be used both ways, a directed one from source to target only."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A contact of a node with itself is on no path between two nodes and changes nothing, except that its times count towards the default window."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Contacts that start at the same time can follow each other (a wait of 0) unless the path rule is strict. A strict rule gives larger distances."
+    }
+   ],
+   "references": [
+    "pan2011path"
+   ]
+  },
+  "temporal_reachability_ratio": {
+   "status": "partial",
+   "note": "The paper by Holme (2005) could not be read here. The formula is the one the comparison computes and names after it.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "t_0,t_1",
+     "meaning": "the observation window: unless given, from the first start to the last arrival"
+    },
+    {
+     "symbol": "R(i)",
+     "meaning": "number of nodes other than \\(i\\) that a time-respecting path from \\(i\\) reaches in the window"
+    },
+    {
+     "symbol": "n",
+     "meaning": "number of nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Reachability ratio (Holme 2005)",
+     "latex": "f=\\frac{1}{n(n-1)}\\sum_i R(i)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The mean size of the forward reachable set over its largest possible size. Defined for \\(n\\ge2\\)."
+    }
+   ],
+   "variants": {
+    "temporal_reachability_ratio": "One number for the network, contacts taking no time and simultaneous contacts allowed to follow each other."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "One node: 0/0, not defined."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "\\(R(i)=0\\) for every node: 0 for \\(n\\ge2\\)."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without contacts adds 0 above and \\(2(n-1)\\) ordered pairs below."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "Every pair has a contact of its own: 1, whatever the times."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "An undirected contact can be used both ways, a directed one from source to target only."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A contact of a node with itself reaches no other node and changes nothing."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Contacts that start at the same time can follow each other, unless the path rule is strict, which can only lower the share."
+    }
+   ],
+   "references": [
+    "holme2005network"
+   ]
+  },
+  "temporal_active": {
+   "status": "partial",
+   "note": "No original source is named: the rule is the half-open reading of a time interval that the comparison states, and other readings (a contact still active at its end) give other sets.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "[a,b)",
+     "meaning": "a window: from \\(a\\) up to but not including \\(b\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Active at a time",
+     "latex": "\\mathcal A(t)=\\{(u,v,s,e):\\ s\\le t<e\\ \\text{ or }\\ s=t=e\\}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "An instantaneous contact is active at its one moment. A contact that lasts is no longer active at its end."
+    },
+    {
+     "name": "Active in a window",
+     "latex": "\\mathcal A[a,b)=\\{(u,v,s,e):\\ s<b\\ \\text{and}\\ e>a\\}\\ \\cup\\ \\{(u,v,s,e):\\ s=e,\\ a\\le s<b\\}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The contacts active at some time of the window."
+    },
+    {
+     "name": "Series of windows",
+     "latex": "[a_k,a_k+w),\\qquad a_k=s_{\\min}+k\\,h,\\qquad k=0,1,\\dots\\ \\text{while } a_k\\le e_{\\max}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Width \\(w\\) and step \\(h\\), from the first start \\(s_{\\min}\\) as long as a window begins no later than the last end \\(e_{\\max}\\). Windows overlap for \\(h<w\\) (sliding) and follow each other for \\(h=w\\) (tumbling)."
+    }
+   ],
+   "variants": {
+    "temporal_active": "The contacts active at each of a series of times: every half unit from one unit before the first start to one unit after the last end.",
+    "temporal_windows": "The contacts active in each window of a sliding (width 3, step 1) or tumbling (width 2, step 2) series."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "No contact is active at any time, and there is no first start, so no window."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Every contact is listed for itself, also several between the same two nodes."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A contact of a node with itself is a contact like any other."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "A contact that ends at \\(a\\) is not in \\([a,b)\\) unless it is instantaneous; one that starts at \\(b\\) is not either."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Direction plays no part."
+    }
+   ],
+   "references": [
+    "holme2012temporal"
+   ]
+  },
+  "temporal_aggregate": {
+   "status": "partial",
+   "note": "No original source is named: the sums are those the comparison states. The review by Holme and Saramaki (2012) is cited for the notion of a temporal network.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "\\mathcal C_{uv}",
+     "meaning": "the contacts of the pair: from \\(u\\) to \\(v\\), or between them when undirected; with a window, only those active in it"
+    },
+    {
+     "symbol": "[a,b)",
+     "meaning": "the window, if one is given"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Whole range",
+     "latex": "c_{uv}=|\\mathcal C_{uv}|,\\quad D_{uv}=\\sum_{\\mathcal C_{uv}}(e-s),\\quad \\min_{\\mathcal C_{uv}}s,\\quad \\max_{\\mathcal C_{uv}}e",
+     "applies_to": [
+      "any"
+     ],
+     "where": "One row for each pair with a contact."
+    },
+    {
+     "name": "In a window",
+     "latex": "D_{uv}=\\sum_{\\mathcal C_{uv}}\\max\\bigl(0,\\ \\min(e,b)-\\max(s,a)\\bigr)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Only the durations are cut to the window. The first start and the last end are those of the whole contacts and can lie outside it."
+    }
+   ],
+   "variants": {
+    "temporal_aggregate": "A table (from, to, count, total duration, first start, last end) over the whole range, or over the contacts active in \\([1,4)\\). An undirected pair is written as the first of the contacts counted names it."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "No pair has a contact: an empty table."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Several contacts of one pair are what the counts and sums add up."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The contacts of a node with itself are a pair of their own."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Directed: \\((u,v)\\) and \\((v,u)\\) are two pairs. Undirected: they are one."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without contacts is in no row."
+    }
+   ],
+   "references": [
+    "holme2012temporal"
+   ]
+  },
+  "temporal_burstiness": {
+   "status": "partial",
+   "note": "The paper by Goh and Barabasi (2008) could not be read here. The formulas are those the comparison computes, which name its Eqs. 1 and 4; that a single time between events gives no burstiness is the comparison's own rule.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "t_1\\le t_2\\le\\dots\\le t_k",
+     "meaning": "the start times of the contacts of a node or of a pair, in order: its events"
+    },
+    {
+     "symbol": "\\tau_i=t_{i+1}-t_i",
+     "meaning": "the \\(i\\)-th of the \\(k-1\\) times between events"
+    },
+    {
+     "symbol": "m_\\tau,\\ \\sigma_\\tau",
+     "meaning": "mean and standard deviation (divisor: the number of values) of the times between events"
+    },
+    {
+     "symbol": "m_1,\\sigma_1;\\ m_2,\\sigma_2",
+     "meaning": "the same for \\(\\tau_1,\\dots,\\tau_{k-2}\\) and for \\(\\tau_2,\\dots,\\tau_{k-1}\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Burstiness (Goh and Barabasi 2008)",
+     "latex": "B=\\frac{\\sigma_\\tau-m_\\tau}{\\sigma_\\tau+m_\\tau}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "From \\(-1\\) (all times between events equal and not 0) towards 1. Used for at least two times between events, with \\(\\sigma_\\tau+m_\\tau>0\\)."
+    },
+    {
+     "name": "Memory coefficient (Goh and Barabasi 2008)",
+     "latex": "M=\\frac1{k-2}\\sum_{i=1}^{k-2}\\frac{(\\tau_i-m_1)(\\tau_{i+1}-m_2)}{\\sigma_1\\sigma_2}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Pearson's correlation of consecutive times between events. Defined for \\(\\sigma_1>0\\) and \\(\\sigma_2>0\\), which needs at least three of them."
+    }
+   ],
+   "variants": {
+    "temporal_burstiness": "\\((k,B,M)\\) for every node, from all its contacts or from those it sends, or for every pair of nodes that has a contact."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "No events: \\(k=0\\), and neither \\(B\\) nor \\(M\\) is defined."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "\\(k=0\\) for that node, with no \\(B\\) and no \\(M\\)."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Events at the same time have a time of 0 between them. If all are 0, \\(\\sigma_\\tau+m_\\tau=0\\) and \\(B\\) is 0/0: not defined. If all are equal and positive, \\(B=-1\\) and \\(M\\) is 0/0."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A contact of a node with itself is one event of that node, not two."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Directed contacts can be counted for both ends, or for the source only; a directed pair is ordered."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Every contact is an event of its own."
+    }
+   ],
+   "references": [
+    "goh2008burstiness"
+   ]
+  },
+  "temporal_inter_event": {
+   "status": "partial",
+   "note": "The paper by Goh and Barabasi (2008), which the comparison follows for these times, could not be read here.",
+   "notation": [
+    {
+     "symbol": "(u,v,s,e)",
+     "meaning": "a contact from \\(u\\) to \\(v\\) (either way when undirected) that starts at time \\(s\\) and ends at \\(e\\ge s\\); instantaneous when \\(e=s\\)"
+    },
+    {
+     "symbol": "t_1\\le t_2\\le\\dots\\le t_k",
+     "meaning": "the start times of the contacts of a node or of a pair, in order: its events"
+    },
+    {
+     "symbol": "\\tau_i=t_{i+1}-t_i",
+     "meaning": "the \\(i\\)-th of the \\(k-1\\) times between events"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Inter-event times",
+     "latex": "\\tau_i=t_{i+1}-t_i,\\qquad i=1,\\dots,k-1",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Only the starts of the contacts count, not their ends. Defined for \\(k\\ge2\\)."
+    }
+   ],
+   "variants": {
+    "temporal_inter_event": "A list (node, time) by node and then in order of time, every contact counted for both of its ends."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "No events: an empty list."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without contacts, or with one, is not in the list."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Two events at the same time have a time of 0 between them, which is listed."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A contact of a node with itself is one event of that node, not two."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Every contact is an event of its own."
+    }
+   ],
+   "references": [
+    "goh2008burstiness"
+   ]
   }
  }
 }

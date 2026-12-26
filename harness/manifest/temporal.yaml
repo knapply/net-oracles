@@ -489,7 +489,7 @@ temporal_closeness:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pan and Saramaki's Eq. 2 with the latency integrated exactly piece by piece over starting times; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
+      call: "Pan and Saramaki's Eq. 2 with the latency integrated exactly piece by piece over starting times; after the last departure that still reaches a node the window repeats: its first walk of the next period is taken; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
     tsna:
       call: "mean over the other nodes of 1 / tau, tau integrated as for temporal_average_distance from tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) for every departure time d of v"
       note: >-
@@ -533,7 +533,7 @@ temporal_average_distance:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pan and Saramaki's average temporal distance (Eq. 1), all pairs, integrated exactly; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
+      call: "Pan and Saramaki's average temporal distance (Eq. 1), all pairs, integrated exactly; after the last departure that still reaches a node the window repeats: its first walk of the next period is taken; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
     tsna:
       call: "tau[i, j] = sum over the pieces (x, y] between departure times of i of (y - x) (f(y) - (x + y) / 2) / (hi - lo), f(y) the arrival at j of tPath(nd, i, 'fwd', 'earliest.arrive', start = y, end, graph.step.time = 0), the next period's first walk where none leaves later"
       note: >-
@@ -549,7 +549,7 @@ temporal_active:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "contacts active at each time on a grid of half units (s <= t < e, or t = s if instantaneous)"
+      call: "contacts active at each time on a grid of half units from the first start minus 1 to the last end plus 1 (s <= t < e, or t = s if instantaneous)"
     tsna:
       call: "networkDynamic::is.active(net, at = t, e = every contact) for every t of the grid"
       note: >-
@@ -563,7 +563,7 @@ temporal_windows_sliding:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "contacts active in each window [a, a + 3), a = first start, first start + 1, ..."
+      call: "contacts active in each window [a, a + 3), a = first start, first start + 1, ... up to the last end"
     tsna:
       call: "networkDynamic::is.active(net, onset = a, terminus = a + 3, rule = 'any', e = every contact) for every window"
       note: >-
@@ -577,7 +577,7 @@ temporal_windows_tumbling:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "contacts active in each window [a, a + 2), a = first start, first start + 2, ..."
+      call: "contacts active in each window [a, a + 2), a = first start, first start + 2, ... up to the last end"
     tsna:
       call: "networkDynamic::is.active(net, onset = a, terminus = a + 2, rule = 'any', e = every contact) for every window"
       note: >-
@@ -605,7 +605,7 @@ temporal_aggregate_window:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "as temporal_aggregate, for contacts active in [1, 4) with durations clipped to it"
+      call: "as temporal_aggregate, for contacts active in [1, 4) with durations clipped to it; the first start and last end are the whole contacts'"
     tsna:
       call: "as.data.frame(net, start = 1, end = 4): the spells that meet [1, 4), censored to it; count and sum of durations per node pair, earliest onset and latest terminus of those contacts"
       note: >-
@@ -618,7 +618,7 @@ temporal_burstiness_nodes:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(events, B, M) per node from Goh and Barabasi's (2008) Eqs. 1 and 4, in exact arithmetic; B and M have no value where there are too few intervals, or they do not vary, for their formulas (0 / 0)"
+      call: "(events, B, M) per node from Goh and Barabasi's (2008) Eqs. 1 and 4, in exact arithmetic; B has no value below two intervals or where all are 0 (0 / 0), and is -1 where all are equal and positive; M has none below three intervals or where those before the last, or those after the first, do not vary (0 / 0)"
     tsna:
       call: "(events, B, M) per node: events from tsna::tDegree(net, cmode = 'freeman') on point spells at the start times; B from stats::sd and mean, M = stats::cor of consecutive gaps"
       note: >-
@@ -631,7 +631,7 @@ temporal_burstiness_nodes_out:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(events, B, M) per node, events the contacts it sends; B and M have no value where there are too few intervals, or they do not vary, for their formulas (0 / 0)"
+      call: "(events, B, M) per node, events the contacts it sends; B has no value below two intervals or where all are 0 (0 / 0), and is -1 where all are equal and positive; M has none below three intervals or where those before the last, or those after the first, do not vary (0 / 0)"
     tsna:
       call: "as temporal_burstiness_nodes with tsna::tDegree(net, cmode = 'outdegree')"
       note: >-
@@ -644,7 +644,7 @@ temporal_burstiness_pairs:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(from, to, events, B, M) per node pair, in order of first contact; B and M have no value where there are too few intervals, or they do not vary, for their formulas (0 / 0)"
+      call: "(from, to, events, B, M) per node pair, in order of first contact; B has no value below two intervals or where all are 0 (0 / 0), and is -1 where all are equal and positive; M has none below three intervals or where those before the last, or those after the first, do not vary (0 / 0)"
     tsna:
       call: "(from, to, events, B, M) per node pair: the onsets of its contacts in as.data.frame(net); B from stats::sd and mean, M = stats::cor of consecutive gaps"
       note: >-

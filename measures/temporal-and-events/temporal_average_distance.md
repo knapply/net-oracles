@@ -1,0 +1,72 @@
+---
+title: "Average temporal distance"
+layout: default
+parent: "Temporal and events"
+grand_parent: Measures
+nav_exclude: true
+---
+
+{% raw %}
+
+# Average temporal distance {#concept-top}
+
+Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Concept id: `temporal_average_distance`. 1 measure.
+
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\((u,v,s,e)\)</td><td>a contact from \(u\) to \(v\) (either way when undirected) that starts at time \(s\) and ends at \(e\ge s\); instantaneous when \(e=s\)</td></tr><tr><td>\(t_0,t_1\)</td><td>the observation window: unless given, from the first start to the last arrival</td></tr><tr><td>\(A_{ij}(t)\)</td><td>earliest arrival at \(j\) over time-respecting paths that leave \(i\) at or after \(t\) and arrive by \(t_1\); \(\infty\) if there is none</td></tr><tr><td>\(\lambda_{ij}(t)\)</td><td>latency: how long the first path from \(i\) to \(j\) takes for someone who starts waiting at time \(t\)</td></tr><tr><td>\(\tau_{ij}\)</td><td>average temporal distance from \(i\) to \(j\)</td></tr></tbody></table></div>
+
+## Definition {#concept-definition}
+
+How long the first path from one node to another takes, averaged over all times at which one could start waiting (Pan and Saramaki 2011).
+
+*Definition partly written:* The paper by Pan and Saramaki (2011) could not be read here. The formulas are those the comparison computes, which name its Eq. 1 (average temporal distance) and Eq. 2 (closeness); that the window repeats after its end is taken over in the same way and was not checked against the text.
+
+<div class="formula-block"><p class="formula-name"><strong>Latency from a starting time</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\lambda_{ij}(t)=\begin{cases}A_{ij}(t)-t&amp;A_{ij}(t)&lt;\infty\\ A_{ij}(t_0)+(t_1-t_0)-t&amp;\text{otherwise}\end{cases}\]</div><p class="formula-where">After the last departure that still reaches \(j\), the first path of the next period is taken, as if the window repeated. If no path reaches \(j\) at all, \(\lambda_{ij}=\infty\).</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Average temporal distance (Pan and Saramaki 2011)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\tau_{ij}=\frac1{t_1-t_0}\int_{t_0}^{t_1}\lambda_{ij}(t)\,dt\]</div><p class="formula-where">\(\lambda_{ij}(t)+t\) changes only at the departure times of \(i\), so the integral is a finite sum: on a piece \((x,y]\) between two such times it is \((y-x)\bigl(A-\tfrac{x+y}2\bigr)\) with \(A=\lambda_{ij}(t)+t\). Defined for \(t_1&gt;t_0\); \(\tau_{ii}=0\).</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#temporal_average_distance">Average temporal distance</a></td><td><code>temporal_average_distance</code></td><td>1</td><td>The matrix \((\tau_{ij})\) for all ordered pairs, contacts taking no time and simultaneous contacts allowed to follow each other.</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/tsna.html">tsna / networkDynamic</a></th></tr></thead><tbody><tr><td title="The graph has fewer nodes than a normalizing constant or a term of the formula needs (for example n &lt; 3 when dividing by (n-1)(n-2)), so a division by zero or an empty sum arises."><strong>Too few nodes for the formula</strong></td><td class="def">One node: there is no pair, only \(\tau_{ii}=0\).</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="The graph has nodes but no edges (m = 0)."><strong>Edgeless graph</strong></td><td class="def">No contact: \(t_1-t_0=0\), so \(\tau_{ij}\) is not defined for \(i\ne j\); \(\tau_{ii}=0\).</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="At least one node has no edge to any other node (degree 0), in a graph that has other edges."><strong>Isolated nodes</strong></td><td class="def">\(\tau=\infty\) to and from a node without contacts.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="A directed graph in which some node cannot reach another along edge directions although the graph may be weakly connected (not strongly connected)."><strong>Directed graph, unreachable pairs</strong></td><td class="def">\(\tau_{ij}=\infty\) where no path leads from \(i\) to \(j\); \(\tau_{ij}\) and \(\tau_{ji}\) differ in general, also for undirected contacts, because time has a direction.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="The same measure applied to an undirected graph (each edge usable both ways) and to a directed graph (edges usable from source to target only), including which degree or distance direction is scored."><strong>Undirected versus directed input</strong></td><td class="def">An undirected contact can be used both ways, a directed one from source to target only.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="An edge whose source and target are the same node."><strong>Self-loops</strong></td><td class="def">A contact of a node with itself is on no path between two nodes and changes nothing, except that its times count towards the default window.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="Several shortest paths of equal length, equal scores, or equal eigenvalues, including ties that arise only in floating point (for example equal sums of reciprocals)."><strong>Ties and equal values</strong></td><td class="def">Contacts that start at the same time can follow each other (a wait of 0) unless the path rule is strict. A strict rule gives larger distances.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [pan2011path](../../references.html#pan2011path) Pan, R.K.; Saramäki, J. (2011) Path lengths, correlations, and centrality in temporal networks. *Physical Review E*, 84(1), 016105. doi:10.1103/PhysRevE.84.016105
+
+## Average temporal distance {#temporal_average_distance}
+
+**One source on some networks:** `temporal_average_distance` on 32 of 37.
+
+Measure id: `temporal_average_distance`. Original family: Temporal and events.
+
+**Definition.** The average time of the first path between two nodes over all starting times, for every ordered pair.
+
+<p><strong>What is computed.</strong> The matrix \((\tau_{ij})\) for all ordered pairs, contacts taking no time and simultaneous contacts allowed to follow each other.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-temporal_average_distance-tsna">details</a></td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>tsna / networkDynamic: <code>temporal_average_distance</code></li>
+</ul>
+</details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-temporal_average_distance-tsna"></a>**[tsna / networkDynamic](../../tools/tsna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
+
+**References:** [pan2011path](../../references.html#pan2011path)
+
+**Tools cited:** [handcock2008statnet](../../references.html#handcock2008statnet)
+{% endraw %}

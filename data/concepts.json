@@ -852,6 +852,19 @@
   ]
  },
  {
+  "id": "centrality_worlds",
+  "name": "Centrality of an uncertain network",
+  "family": "Centrality",
+  "subfamily": "Distance-based",
+  "definition": "Centrality when each tie exists only with some probability: the measure is computed in many networks drawn from those probabilities (possible worlds) and summarized for each node.",
+  "references": [
+   "potamias2010nearest",
+   "frantz2009robustness",
+   "smith2013structural",
+   "wasserman1994social"
+  ]
+ },
+ {
   "id": "all_cliques",
   "name": "All cliques (not only maximal)",
   "family": "Cohesion and subgroups",
@@ -4167,6 +4180,16 @@
   "references": []
  },
  {
+  "id": "outerplanarity",
+  "name": "Outerplanarity",
+  "family": "Graph theory and combinatorics",
+  "subfamily": "Planarity",
+  "definition": "Whether a network can be drawn in the plane without crossings and with every node on the outer face (Chartrand and Harary 1967).",
+  "references": [
+   "chartrand1967planar"
+  ]
+ },
+ {
   "id": "anova_density",
   "name": "ANOVA density models",
   "family": "Inference (QAP, null models)",
@@ -4684,6 +4707,14 @@
   "family": "Mixing and assortativity",
   "subfamily": "Segregation and homophily indices",
   "definition": "Spectral segregation index. Entries grouped here: Spectral segregation index (SSI).",
+  "references": []
+ },
+ {
+  "id": "group_shares",
+  "name": "Share of ties inside each group",
+  "family": "Mixing and assortativity",
+  "subfamily": "Segregation and homophily indices",
+  "definition": "For each group the share of its members' ties that stay in the group, beside the share that ties drawn without regard to groups would have.",
   "references": []
  },
  {
@@ -5320,6 +5351,16 @@
   "definition": "Structural holes (Burt). Entries grouped here: Dyconst; Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), \"corrected constraint\" FA.",
   "references": [
    "burt1992structural"
+  ]
+ },
+ {
+  "id": "blockmodel_fit",
+  "name": "Fit of a blockmodel to its network",
+  "family": "Roles and positions",
+  "subfamily": "Blockmodels",
+  "definition": "How much of the pattern of ties the block densities account for: the squared correlation between the ties and the density of the block each of them lies in.",
+  "references": [
+   "white1976social"
   ]
  },
  {
@@ -6075,11 +6116,22 @@
   "references": []
  },
  {
+  "id": "sbm_posterior",
+  "name": "Posterior of a stochastic block model",
+  "family": "Statistical fitting",
+  "subfamily": "Model fitting",
+  "definition": "The probability of every partition of the nodes into blocks given the network, and drawing partitions with that probability instead of taking only the best one (Peixoto 2017).",
+  "references": [
+   "peixoto2017nonparametric",
+   "peixoto2020mergesplit"
+  ]
+ },
+ {
   "id": "epidemic_simulation",
-  "name": "Epidemic simulation (SIR, SEIR)",
+  "name": "Epidemic simulation (SIR, SIS, SEIR)",
   "family": "Temporal and events",
   "subfamily": "Diffusion simulation",
-  "definition": "Epidemic simulation (SIR, SEIR). Entries grouped here: Epidemic Simulation SEIR; Sir.",
+  "definition": "The course of an infection that spreads over the edges of a network from one node, simulated many times: the mean share of nodes in each state over time (Pastor-Satorras et al. 2015).",
   "references": [
    "pastorsatorras2015epidemic"
   ]
@@ -6203,6 +6255,76 @@
   "subfamily": "Temporal descriptives",
   "definition": "Vertex, edge and tie duration. Entries grouped here: Edge Duration; Tied Duration; Vertex Duration.",
   "references": []
+ },
+ {
+  "id": "temporal_closeness",
+  "name": "Temporal closeness",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "How soon a node reaches the others over time: the mean over the other nodes of one over the average temporal distance to them (Pan and Saramaki 2011). A node that is never reached adds 0.",
+  "references": [
+   "pan2011path"
+  ]
+ },
+ {
+  "id": "temporal_average_distance",
+  "name": "Average temporal distance",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "How long the first path from one node to another takes, averaged over all times at which one could start waiting (Pan and Saramaki 2011).",
+  "references": [
+   "pan2011path"
+  ]
+ },
+ {
+  "id": "temporal_reachability_ratio",
+  "name": "Temporal reachability ratio",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "The share of ordered pairs of distinct nodes that are joined by a time-respecting path (Holme 2005).",
+  "references": [
+   "holme2005network"
+  ]
+ },
+ {
+  "id": "temporal_active",
+  "name": "Contacts active at a time or in a window",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "Which contacts are going on at a given time, or at any time in a window. It is the step that cuts a temporal network into static ones.",
+  "references": [
+   "holme2012temporal"
+  ]
+ },
+ {
+  "id": "temporal_aggregate",
+  "name": "Aggregated temporal network",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "The static network that a temporal one adds up to: for every pair of nodes the number of its contacts, their total duration, the first start and the last end.",
+  "references": [
+   "holme2012temporal"
+  ]
+ },
+ {
+  "id": "temporal_burstiness",
+  "name": "Burstiness and memory of event times",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "Burstiness says whether the events of a node or a pair come evenly or in bursts, from the mean and the standard deviation of the times between them. Memory is the correlation of each such time with the next (Goh and Barabasi 2008).",
+  "references": [
+   "goh2008burstiness"
+  ]
+ },
+ {
+  "id": "temporal_inter_event",
+  "name": "Inter-event times",
+  "family": "Temporal and events",
+  "subfamily": "Temporal descriptives",
+  "definition": "The times between consecutive events of a node, an event being the start of one of its contacts.",
+  "references": [
+   "goh2008burstiness"
+  ]
  },
  {
   "id": "all_topological_orders",

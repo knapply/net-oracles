@@ -1832,6 +1832,71 @@
   "saom_unspecified_interaction": {
    "status": "name_only",
    "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+  },
+  "sbm_posterior": {
+   "status": "partial",
+   "note": "The papers by Peixoto (2017, 2020) could not be read here. The description length is that of the block model fit page, whose closed forms are not transcribed; the weight of a partition is the one the comparison enumerates and the sampler documents.",
+   "notation": [
+    {
+     "symbol": "b",
+     "meaning": "a partition of the nodes into blocks that have no names: partitions that differ only in the labels are one"
+    },
+    {
+     "symbol": "\\Sigma(b)",
+     "meaning": "description length of the network with the partition, in nats"
+    },
+    {
+     "symbol": "\\beta",
+     "meaning": "inverse temperature; 1 for the posterior"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Posterior (Peixoto 2017)",
+     "latex": "P_\\beta(b)=\\frac{e^{-\\beta\\Sigma(b)}}{\\sum_{b'}e^{-\\beta\\Sigma(b')}}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The sum runs over all partitions of the node set, so it can be worked out only for a few nodes; a Markov chain draws from \\(P_\\beta\\) without it (Peixoto 2020)."
+    },
+    {
+     "name": "What is compared",
+     "latex": "\\pi_{ij}=\\sum_{b:\\ b_i=b_j}P_\\beta(b),\\qquad P_\\beta(B=k)=\\sum_{b:\\ |b|=k}P_\\beta(b)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The chance that two nodes share a block, and that there are \\(k\\) blocks. Both can be estimated from draws."
+    }
+   ],
+   "variants": {
+    "sbm_sample_posterior": "\\(\\pi_{ij}\\) for all pairs \\(i<j\\), then \\(P_\\beta(B=k)\\) for \\(k=1,\\dots,n\\): without and with degree correction at \\(\\beta=1\\), and without it at \\(\\beta=\\tfrac12\\)."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "One partition, with probability 1."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Defined by the priors alone; not compared."
+    },
+    {
+     "case": "parameter_domain",
+     "definition_gives": "\\(\\beta=0\\) gives every partition the same probability; \\(\\beta\\to\\infty\\) leaves only those of least description length."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Partitions with the same description length have the same probability."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "The model is one of multigraphs: every parallel edge counts."
+    }
+   ],
+   "references": [
+    "peixoto2017nonparametric",
+    "peixoto2020mergesplit"
+   ]
   }
  }
 }

@@ -42,6 +42,8 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `edg
 
 ## Edge lengths {#edge_lengths}
 
+**Not established for every form.** `spatial_edge_lengths_ll2_chord`, `spatial_edge_lengths_ll3_chord`, `spatial_edge_lengths_ll3_surface`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
 Measure id: `edge_lengths`. Original family: Paths and distances.
 
 <p><strong>Definition.</strong> The length of each edge from its endpoints' coordinates: great-circle on a sphere for longitude and latitude, Euclidean for planar coordinates.</p>

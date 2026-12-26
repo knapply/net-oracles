@@ -42,6 +42,8 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Automorphism group, count and canonical form {#automorphisms}
 
+**Not established for every form.** `canonical_relabelings`, `canonical_relabelings_colored`, `canonical_relabelings_multi`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `automorphisms`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The generators of the group, its order, its orbits and a canonical form.</p>

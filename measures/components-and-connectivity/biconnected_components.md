@@ -81,6 +81,8 @@ Measure id: `bicomponents`. Original family: Components and connectivity.
 
 ## Biconnected {#nxo_biconnected}
 
+**Not established for every form.** `nxo_biconnected_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
 Measure id: `nxo_biconnected`. Original family: Components and connectivity.
 
 <p><strong>Definition.</strong> The blocks as lists of edges (the edge partition), compared as a partition; the order in which a search lists them is not determined and is a separate statement about one tool.</p>

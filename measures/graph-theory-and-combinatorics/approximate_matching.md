@@ -38,6 +38,8 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Approximate and b-matching {#matching_approx}
 
+**Not established for every form.** `bmatching_cardinality`, `bmatching_weight`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `gt_match_greedy`: the answer follows JGraphT's own order or tie rule, which the reference restates.
+
 Measure id: `matching_approx`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> Matchings by a greedy rule or by growing paths, which have at least half of the largest weight, and \(b\)-matchings, the largest and the approximate ones.</p>

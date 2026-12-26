@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Simmelian ties {#concept-top}
 
+**Not established: one source.** [Simmelian ties](#simmelian): see the first lines there.
+
 Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and subgroups. Concept id: `simmelian_ties`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -39,6 +41,8 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 - [krackhardt1999ties](../../references.html#krackhardt1999ties) Krackhardt, D. (1999) The Ties That Torture: Simmelian Tie Analysis in Organizations. *Research in the Sociology of Organizations*, 16, 183–210.
 
 ## Simmelian ties {#simmelian}
+
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`simmelian_ties`).
 
 Measure id: `simmelian`. Original family: Cohesion and subgroups.
 

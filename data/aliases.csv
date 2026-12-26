@@ -38,6 +38,7 @@ bipartite_color,bipartite_coloring,Graph theory and combinatorics,Coloring,measu
 bipartite_modularity,bipartite_modularity,Two-mode and bipartite,Bipartite structure,measures/two-mode-and-bipartite/bipartite_modularity.html,bipartite_modularity
 birank,birank,Two-mode and bipartite,Bipartite structure,measures/two-mode-and-bipartite/birank.html,birank
 block_density,block_density,Roles and positions,Blockmodels,measures/roles-and-positions/block_density.html,block_density
+block_fit,blockmodel_fit,Roles and positions,Blockmodels,measures/roles-and-positions/blockmodel_fit.html,block_fit
 blockmodel_search,blockmodel_search,Roles and positions,Blockmodels,measures/roles-and-positions/blockmodel_search.html,blockmodel_search
 bonacich,bonacich_power,Centrality,Spectral and walk-based,measures/centrality/bonacich_power.html,bonacich
 branching,maximum_branching,"Traversal, trees and DAGs",Spanning trees and branchings,measures/traversal-trees-and-dags/maximum_branching.html,branching
@@ -1081,6 +1082,7 @@ cat_xwx1,saom_covariate_effects,Statistical fitting,SAOM effects,measures/statis
 cat_xwx2,saom_covariate_effects,Statistical fitting,SAOM effects,measures/statistical-fitting/saom_covariate_effects.html,cat_xwx2
 cat_xxw,saom_covariate_effects,Statistical fitting,SAOM effects,measures/statistical-fitting/saom_covariate_effects.html,cat_xxw
 centrality_table,centrality_table,Centrality,Centralization and tables,measures/centrality/centrality_table.html,centrality_table
+centrality_worlds,centrality_worlds,Centrality,Distance-based,measures/centrality/centrality_worlds.html,centrality_worlds
 centralization:betweenness,centralization,Centrality,Centralization and tables,measures/centrality/centralization.html,centralization-betweenness
 centralization:closeness,centralization,Centrality,Centralization and tables,measures/centrality/centralization.html,centralization-closeness
 centralization:degree,centralization,Centrality,Centralization and tables,measures/centrality/centralization.html,centralization-degree
@@ -1191,6 +1193,7 @@ ego_summary:ties,ego_ties,Ego networks,Ego measures,measures/ego-networks/ego_ti
 ei_index,ei_index,Mixing and assortativity,Segregation and homophily indices,measures/mixing-and-assortativity/ei_index.html,ei_index
 eigenvector,eigenvector_centrality,Centrality,Spectral and walk-based,measures/centrality/eigenvector_centrality.html,eigenvector
 eigenvectors_matrix,eigenvectors_matrix,Matrices and spectra,Spectra,measures/matrices-and-spectra/eigenvectors_matrix.html,eigenvectors_matrix
+epidemic_sis_simulation,epidemic_simulation,Temporal and events,Diffusion simulation,measures/temporal-and-events/epidemic_simulation.html,epidemic_sis_simulation
 equivalence_extra,structural_equivalence,Roles and positions,Equivalence and clustering,measures/roles-and-positions/structural_equivalence.html,equivalence_extra
 ergm_change_sums,ergm_change_sums,Statistical fitting,Model fitting,measures/statistical-fitting/ergm_change_sums.html,ergm_change_sums
 ergm_mcmle,ergm_mcmle,Statistical fitting,Model fitting,measures/statistical-fitting/ergm_mcmle.html,ergm_mcmle
@@ -1295,6 +1298,7 @@ group:betweenness,group_betweenness,Centrality,"Betweenness, load and flow",meas
 group:closeness,group_closeness,Centrality,Distance-based,measures/centrality/group_closeness.html,group-closeness
 group:degree,group_degree,Centrality,Degree and strength,measures/centrality/group_degree.html,group-degree
 group_geometry,group_geometry,Paths and distances,Geometry,measures/paths-and-distances/group_geometry.html,group_geometry
+group_shares,group_shares,Mixing and assortativity,Segregation and homophily indices,measures/mixing-and-assortativity/group_shares.html,group_shares
 guttman_kmeans,guttman_kmeans,Roles and positions,Scaling and clustering,measures/roles-and-positions/guttman_kmeans.html,guttman_kmeans
 harmonic,harmonic_centrality,Centrality,Distance-based,measures/centrality/harmonic_centrality.html,harmonic
 hierarchy,hierarchy_krackhardt,Roles and positions,Structural holes and brokerage,measures/roles-and-positions/hierarchy_krackhardt.html,hierarchy
@@ -1348,6 +1352,7 @@ io_ucinet_binary,matrix_file_io,Input and output,Matrix and spreadsheet formats,
 io_ucinet_multi,matrix_file_io,Input and output,Matrix and spreadsheet formats,measures/input-and-output/matrix_file_io.html,io_ucinet_multi
 io_xlsx,matrix_file_io,Input and output,Matrix and spreadsheet formats,measures/input-and-output/matrix_file_io.html,io_xlsx
 is_dag,is_dag,"Traversal, trees and DAGs",DAGs and topological order,measures/traversal-trees-and-dags/is_dag.html,is_dag
+is_outerplanar,outerplanarity,Graph theory and combinatorics,Planarity,measures/graph-theory-and-combinatorics/outerplanarity.html,is_outerplanar
 k_components,k_components,Components and connectivity,Connected components,measures/components-and-connectivity/k_components.html,k_components
 k_edge_components,k_edge_components,Components and connectivity,Connected components,measures/components-and-connectivity/k_edge_components.html,k_edge_components
 k_plexes,k_plexes,Cohesion and subgroups,Relaxed cliques and subgroups,measures/cohesion-and-subgroups/k_plexes.html,k_plexes
@@ -1542,6 +1547,7 @@ sbm_description_length,sbm_description_length,Statistical fitting,Model fitting,
 sbm_fit,sbm_fit,Statistical fitting,Model fitting,measures/statistical-fitting/sbm_fit.html,sbm_fit
 sbm_missing,sbm_missing,Statistical fitting,Model fitting,measures/statistical-fitting/sbm_missing.html,sbm_missing
 sbm_move_delta,sbm_move_delta,Statistical fitting,Model fitting,measures/statistical-fitting/sbm_move_delta.html,sbm_move_delta
+sbm_sample_posterior,sbm_posterior,Statistical fitting,Model fitting,measures/statistical-fitting/sbm_posterior.html,sbm_sample_posterior
 seg_freeman,freeman_segregation,Mixing and assortativity,Segregation and homophily indices,measures/mixing-and-assortativity/freeman_segregation.html,seg_freeman
 seg_gamix,gupta_anderson_may,Mixing and assortativity,Segregation and homophily indices,measures/mixing-and-assortativity/gupta_anderson_may.html,seg_gamix
 seg_orwg,orwg,Mixing and assortativity,Segregation and homophily indices,measures/mixing-and-assortativity/orwg.html,seg_orwg
@@ -1597,8 +1603,16 @@ structural_equivalence,structural_equivalence,Roles and positions,Equivalence an
 subgraph_stress_centrality,stress_centrality,Centrality,"Betweenness, load and flow",measures/centrality/stress_centrality.html,subgraph_stress_centrality
 swap_contract,swap_contract,Generators and rewiring,Rewiring and randomization,measures/generators-and-rewiring/swap_contract.html,swap_contract
 symmetrize_methods,symmetrize,Data transforms,Matrix and tie transformations,measures/data-transforms/symmetrize.html,symmetrize_methods
+temporal_active,temporal_active,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_active.html,temporal_active
+temporal_aggregate,temporal_aggregate,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_aggregate.html,temporal_aggregate
+temporal_average_distance,temporal_average_distance,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_average_distance.html,temporal_average_distance
+temporal_burstiness,temporal_burstiness,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_burstiness.html,temporal_burstiness
+temporal_closeness,temporal_closeness,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_closeness.html,temporal_closeness
+temporal_inter_event,temporal_inter_event,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_inter_event.html,temporal_inter_event
 temporal_paths,temporal_paths,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_paths.html,temporal_paths
 temporal_reach,temporal_reach,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_reach.html,temporal_reach
+temporal_reachability_ratio,temporal_reachability_ratio,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_reachability_ratio.html,temporal_reachability_ratio
+temporal_windows,temporal_active,Temporal and events,Temporal descriptives,measures/temporal-and-events/temporal_active.html,temporal_windows
 threshold_graph,threshold_graph,Graph theory and combinatorics,"Chordal, perfect and special graph classes",measures/graph-theory-and-combinatorics/threshold_graph.html,threshold_graph
 topological_sort,topological_sort,"Traversal, trees and DAGs",DAGs and topological order,measures/traversal-trees-and-dags/topological_sort.html,topological_sort
 transitivity,global_transitivity,Descriptive statistics,Clustering and transitivity,measures/descriptive-statistics/global_transitivity.html,transitivity

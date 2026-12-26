@@ -34,7 +34,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence) {#matrix_operators}
 
-**Not established for every form.** `gmx_ihara_bass`, `gmx_non_backtracking`, `gmx_non_backtracking_ones`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**Not established for every form.** `gmx_non_backtracking`, `gmx_non_backtracking_ones`: a value of it is still to be written by the next run of the tools. `gmx_ihara_bass`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
 
 **One source on some networks:** `gmx_incidence` on 4 of 37, `gmx_signless` on 4 of 37, `gmx_signless_weighted` on 2 of 12.
 

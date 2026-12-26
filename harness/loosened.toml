@@ -2384,19 +2384,12 @@ items = [
 from = "item"
 why = "Each line says of which measure a value that was already run and compared is evidence; no value, tolerance or excuse changes. A line can make a judged state rest on more values, never on fewer. scripts/entries.py check fails for a value of a tool with neither a measure nor a reason, and for a line about nothing (scripts/tests/test_entries.py plants each)."
 items = [
-  "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 243 more (e9afc8d140)",
+  "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 246 more (97e80bdc7f)",
 ]
 
 [[loosened]]
 from = "item"
-why = "Values that are run and compared and whose measure data/measures.json does not have: named, so that the page of values without a measure shows them, instead of standing nowhere. No state rests on them, as before."
+why = "Values that are evidence for no measure: the exact optimum used as a bound, a record of terms that are not evaluated, four counts that other tests are worked out from, two checks of a file format. No state rested on them before either, and nothing said so."
 items = [
-  "agreement/map.toml: [[missing]]: + entry=block_fit tool=sna wanted=fit of a blockmodel (squared correlati... (389a746b25), entry=epi_sis_continuous tool=eon wanted=SIS epidemic in continuous ti... (9cdbcd1e4d), entry=group_shares tool=homophily wanted=share of ties inside each gro... (ba96ddfe9b), entry=io_partition_formats tool=networkit wanted=plain partition and c... (3ab6112ef5), entry=io_partition_formats_cover tool=networkit wanted=plain partition... (1001545996), entry=pl_outerplanar tool=networkx wanted=outerplanarity test and 22 more (dc95bfaa08)",
-]
-
-[[loosened]]
-from = "item"
-why = "Values that are evidence for no measure: the exact optimum used as a bound, a record of terms that are not evaluated, four counts that other tests are worked out from. No state rested on them before either, and nothing said so."
-items = [
-  "agreement/map.toml: [[skip]]: + entry=bmatching_greedy_half tool=networkx, entry=bmatching_greedy_upper tool=networkx, entry=ergm_terms_operators tool=ergm, entry=ergm_terms_tergm_undefined tool=ergm, entry=ergm_terms_valued_only tool=ergm, entry=gt_match_half_bound tool=jgrapht and 4 more (e6afb6d6fd)",
+  "agreement/map.toml: [[skip]]: + entry=bmatching_greedy_half tool=networkx, entry=bmatching_greedy_upper tool=networkx, entry=ergm_terms_operators tool=ergm, entry=ergm_terms_tergm_undefined tool=ergm, entry=ergm_terms_valued_only tool=ergm, entry=gt_match_half_bound tool=jgrapht and 6 more (ff9f8d165c)",
 ]

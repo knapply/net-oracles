@@ -55,7 +55,9 @@
  },
  {
   "entry": "block_fit",
-  "measures": [],
+  "measures": [
+   "block_fit"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "sna gives the density of each block; the squared correlation of the ties with it is the script's"
@@ -98,7 +100,9 @@
  },
  {
   "entry": "bmatching_cardinality",
-  "measures": [],
+  "measures": [
+   "matching_approx"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives a maximum matching of the gadget graph; the gadget and the amount taken off are the script's"
@@ -119,7 +123,9 @@
  },
  {
   "entry": "bmatching_weight",
-  "measures": [],
+  "measures": [
+   "matching_approx"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives a maximum matching of the gadget graph; the gadget and the amount taken off are the script's"
@@ -144,21 +150,27 @@
  },
  {
   "entry": "canonical_relabelings",
-  "measures": [],
+  "measures": [
+   "automorphisms"
+  ],
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "8 by theorem on every graph: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs, which compare canonical forms of distinct graphs."
  },
  {
   "entry": "canonical_relabelings_colored",
-  "measures": [],
+  "measures": [
+   "automorphisms"
+  ],
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "8 by theorem on every graph with node colours: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs_colored, which compare canonical forms of distinct graphs."
  },
  {
   "entry": "canonical_relabelings_multi",
-  "measures": [],
+  "measures": [
+   "automorphisms"
+  ],
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "8 by theorem on every graph counting parallel edges: each of 8 relabelings of a graph is isomorphic to it, so a canonical form must agree on all 8; the value states the invariant, it cannot vary. Four lineages (definition, nauty, igraph, NetworkX) agree. The discriminating rows are canonical_pairs_multi, which compare canonical forms of distinct graphs."
@@ -169,8 +181,8 @@
    "centralization:closeness"
   ],
   "state": "one_source",
-  "why": "the reading or the scale is sna's own, which the reference restates",
-  "detail": "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3) What would corroborate it: the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs; graph-tool's closeness now gives the sum"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "centralization_eigenvector",
@@ -179,7 +191,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, a maximum for which Freeman gives no value and which the star does not attain What would corroborate it: the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
+  "detail": "igraph's convention: direction ignored, a loop counted twice, with the divisor n - 2, which is Freeman's general form (the largest value over the networks of n nodes without loops, enumerated on 4 and 5 nodes by scripts/tests/test_centralization_maxima.py; one edge beside isolated nodes attains it, the star does not) What would corroborate it: the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
  },
  {
   "entry": "clapprox_mean",
@@ -376,8 +388,8 @@
    "cx_betweenness_subset"
   ],
   "state": "one_source",
-  "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors What would corroborate it: the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates; igraph's own sources and targets now give the sums (python-igraph, cx_ebc_subset_nx excepted), with the factor applied as documented"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "cx_cfb_approx",
@@ -395,7 +407,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "NetworkX's convention credits each endpoint with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is an artefact of its code and not Brandes and Fleischer (2005), and the definition reproduces it What would corroborate it: the subset current-flow betweenness as Brandes and Fleischer define the throughput (the entry cx_cfb_subset: endpoints excluded, over (n - 1)(n - 2)), with NetworkX's endpoint credit and constant stated as a documented convention on top of it"
+  "detail": "NetworkX credits each end of a pair with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is its code's and not Brandes and Fleischer (2005), and the definition restates it What would corroborate it: nothing needs to: the entry records what the function returns, and cx_cfb_subset is the measure a tool should be held to"
  },
  {
   "entry": "cx_ebc_subset_nx",
@@ -403,8 +415,8 @@
    "cx_betweenness_subset"
   ],
   "state": "one_source",
-  "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors What would corroborate it: the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates; igraph's own sources and targets now give the sums (python-igraph, cx_ebc_subset_nx excepted), with the factor applied as documented"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "cx_ebc_subset_nx_weighted",
@@ -412,17 +424,15 @@
    "cx_betweenness_subset"
   ],
   "state": "one_source",
-  "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors What would corroborate it: the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates; igraph's own sources and targets now give the sums (python-igraph, cx_ebc_subset_nx excepted), with the factor applied as documented"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "cx_ecfb_subset_nx",
-  "measures": [
-   "cx_current_flow_subset"
-  ],
+  "measures": [],
   "state": "one_source",
-  "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "NetworkX's convention credits each endpoint with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is an artefact of its code and not Brandes and Fleischer (2005), and the definition reproduces it What would corroborate it: the subset current-flow betweenness as Brandes and Fleischer define the throughput (the entry cx_cfb_subset: endpoints excluded, over (n - 1)(n - 2)), with NetworkX's endpoint credit and constant stated as a documented convention on top of it"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "cx_second_order_weighted",
@@ -431,7 +441,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights What would corroborate it: nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
+  "detail": "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights What would corroborate it: nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate; graph-tool's second_order_centrality now documents the same extension of the walk to weights and is a second tool for it"
  },
  {
   "entry": "cx_voterank",
@@ -440,7 +450,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated What would corroborate it: the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows"
+  "detail": "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated What would corroborate it: the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows; graph-tool's voterank now documents the same reading of digraphs, self-loops and ties, and keeps the abilities as whole numbers"
  },
  {
   "entry": "cyc_find_cycle",
@@ -561,14 +571,18 @@
  },
  {
   "entry": "eig_normalized_laplacian",
-  "measures": [],
+  "measures": [
+   "eigenvectors_matrix"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do"
  },
  {
   "entry": "eig_normalized_laplacian_lanczos",
-  "measures": [],
+  "measures": [
+   "eigenvectors_matrix"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do"
@@ -582,35 +596,45 @@
  },
  {
   "entry": "ergm_fit_exact5_dir_gwesp",
-  "measures": [],
+  "measures": [
+   "ergm_mcmle"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: both sides are scripts written here",
   "detail": "On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here. The other exact fits, where ergm converges, are checked against ergm's estimate."
  },
  {
   "entry": "ergm_fit_exact5_dir_ttriple",
-  "measures": [],
+  "measures": [
+   "ergm_mcmle"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: both sides are scripts written here",
   "detail": "On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here. The other exact fits, where ergm converges, are checked against ergm's estimate."
  },
  {
   "entry": "ergm_terms_change_sums_bipartite",
-  "measures": [],
+  "measures": [
+   "ergm_change_sums"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is ergm (statnet)'s own, which the reference restates",
   "detail": "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow What would corroborate it: counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
  },
  {
   "entry": "ergm_terms_change_sums_directed",
-  "measures": [],
+  "measures": [
+   "ergm_change_sums"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is ergm (statnet)'s own, which the reference restates",
   "detail": "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow What would corroborate it: counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
  },
  {
   "entry": "ergm_terms_change_sums_undirected",
-  "measures": [],
+  "measures": [
+   "ergm_change_sums"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is ergm (statnet)'s own, which the reference restates",
   "detail": "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow What would corroborate it: counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
@@ -624,21 +648,27 @@
  },
  {
   "entry": "ergm_terms_stats_bipartite",
-  "measures": [],
+  "measures": [
+   "ergm_statistics"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is ergm (statnet)'s own, which the reference restates",
   "detail": "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow What would corroborate it: counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
  },
  {
   "entry": "ergm_terms_stats_directed",
-  "measures": [],
+  "measures": [
+   "ergm_statistics"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is ergm (statnet)'s own, which the reference restates",
   "detail": "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow What would corroborate it: counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
  },
  {
   "entry": "ergm_terms_stats_undirected",
-  "measures": [],
+  "measures": [
+   "ergm_statistics"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is ergm (statnet)'s own, which the reference restates",
   "detail": "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow What would corroborate it: counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
@@ -761,7 +791,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated What would corroborate it: a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
+  "detail": "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated What would corroborate it: a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers); graph-tool's bethe_hessian now documents the same matrix, weighted A and weighted D, and is a second tool for it when it is given the same r"
  },
  {
   "entry": "gmx_ihara_bass",
@@ -778,8 +808,8 @@
    "matrix_operators"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the line graph of the arcs; the pairs that turn back are taken out by the script"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "gmx_non_backtracking_ones",
@@ -787,8 +817,8 @@
    "matrix_operators"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the line graph of the arcs; the pairs that turn back are taken out by the script"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "group_geometry_lonlat",
@@ -810,7 +840,9 @@
  },
  {
   "entry": "group_shares",
-  "measures": [],
+  "measures": [
+   "group_shares"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "homophily gives the mixing matrix; the counts and shares over its rows are the script's"
@@ -826,7 +858,9 @@
  },
  {
   "entry": "gt_match_greedy",
-  "measures": [],
+  "measures": [
+   "matching_approx"
+  ],
   "state": "one_source",
   "why": "the answer follows JGraphT's own order or tie rule, which the reference restates",
   "detail": "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
@@ -847,21 +881,27 @@
  },
  {
   "entry": "gt_plfit_alpha_continuous_small",
-  "measures": [],
+  "measures": [
+   "power_law_fit"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
   "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_alpha_small",
-  "measures": [],
+  "measures": [
+   "power_law_fit"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
   "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_loglik_small",
-  "measures": [],
+  "measures": [
+   "power_law_fit"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
   "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
@@ -882,14 +922,18 @@
  },
  {
   "entry": "gt_tsp_nn_tour",
-  "measures": [],
+  "measures": [
+   "tsp"
+  ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
   "detail": "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 with ties to the first node in NetworkX's order What would corroborate it: the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
  },
  {
   "entry": "gt_voronoi_cells",
-  "measures": [],
+  "measures": [
+   "cat_cells_voronoi"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the cells and the distances; a node equally near to two centres is placed by the script's rule"
@@ -1284,14 +1328,18 @@
  },
  {
   "entry": "nxo_biconnected_order",
-  "measures": [],
+  "measures": [
+   "nxo_biconnected"
+  ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
   "detail": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
  },
  {
   "entry": "nxo_kosaraju_order",
-  "measures": [],
+  "measures": [
+   "nxo_kosaraju"
+  ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
   "detail": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
@@ -1541,28 +1589,36 @@
  },
  {
   "entry": "pl_outerplanar",
-  "measures": [],
+  "measures": [
+   "is_outerplanar"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives planarity of the graph with one more node; the reduction to it is the script's"
  },
  {
   "entry": "pn_centrality_coupled",
-  "measures": [],
+  "measures": [
+   "pn_centrality"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is signnet's own, which the reference restates",
   "detail": "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper What would corroborate it: the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
  },
  {
   "entry": "pn_centrality_signed_coupled",
-  "measures": [],
+  "measures": [
+   "pn_centrality"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is signnet's own, which the reference restates",
   "detail": "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper What would corroborate it: the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
  },
  {
   "entry": "pn_centrality_signed_in_coupled",
-  "measures": [],
+  "measures": [
+   "pn_centrality"
+  ],
   "state": "one_source",
   "why": "the reading or the scale is signnet's own, which the reference restates",
   "detail": "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper What would corroborate it: the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
@@ -1799,196 +1855,252 @@
  },
  {
   "entry": "simmelian_ties",
-  "measures": [],
+  "measures": [
+   "simmelian"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the reciprocal graph and the common neighbours of each pair; the rule for a Simmelian tie is the script's"
  },
  {
   "entry": "spatial_edge_lengths_ll2_chord",
-  "measures": [],
+  "measures": [
+   "edge_lengths"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
  },
  {
   "entry": "spatial_edge_lengths_ll3_chord",
-  "measures": [],
+  "measures": [
+   "edge_lengths"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
  },
  {
   "entry": "spatial_edge_lengths_ll3_surface",
-  "measures": [],
+  "measures": [
+   "edge_lengths"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
  },
  {
   "entry": "spatial_group_geometry_c1",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_c2_p1",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_c2_p1_5",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_c3_manhattan",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_c4_p3",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_c5_chebyshev",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_ll2_chord",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_ll3_chord",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_ll3_surface",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_group_geometry_pl3",
-  "measures": [],
+  "measures": [
+   "group_geometry"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
   "entry": "spatial_knn_c1",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_knn_c2_p1",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_knn_c2_p1_5",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_knn_c3_manhattan",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_knn_c4_p3",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_knn_c5_chebyshev",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_knn_ll2_chord",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
  },
  {
   "entry": "spatial_knn_ll3_chord",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
  },
  {
   "entry": "spatial_knn_ll3_surface",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
  },
  {
   "entry": "spatial_knn_pl3",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
  },
  {
   "entry": "spatial_within_ll2_chord",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
  },
  {
   "entry": "spatial_within_ll3_chord",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
  },
  {
   "entry": "spatial_within_ll3_surface",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
  },
  {
   "entry": "spatial_within_ll3_surface_tie",
-  "measures": [],
+  "measures": [
+   "proximity"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
@@ -2193,7 +2305,9 @@
  },
  {
   "entry": "worlds_closeness_summary",
-  "measures": [],
+  "measures": [
+   "centrality_worlds"
+  ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the closeness of every node in every world; mean, deviation and quantiles over the worlds are the script's (numpy)"

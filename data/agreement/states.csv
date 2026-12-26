@@ -92,6 +92,7 @@ bipartite_modularity,networkx,checked-agrees,21,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 birank,networkx,checked-agrees,20,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 block_density,blockmodeling,checked-agrees,120,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 block_density,sna,not-judged,83,0,0,1,0,0,0,0,0,0,0,0,2,1,0,0
+block_fit,sna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 blockmodel_search,blockmodeling,not-judged,0,0,0,0,0,0,0,108,0,0,0,34,6,0,0,0
 bonacich,igraph,checked-convention,105,30,0,6,0,0,0,6,0,0,30,0,13,0,0,0
 bonacich,sna,checked-agrees,30,0,0,0,0,0,0,0,0,0,30,0,13,0,0,0
@@ -135,6 +136,7 @@ cat_sir,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_sir_state,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_sirs_state,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_sis_state,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+centrality_worlds,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centralization:betweenness,igraph,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centralization:betweenness,sna,checked-convention,35,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0
 centralization:closeness,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -408,6 +410,7 @@ eigenvector,sna,checked-convention,65,2,0,7,0,0,0,1,0,0,0,0,4,2,0,0
 eigenvectors_matrix,networkit,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvectors_matrix,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvectors_matrix,sknetwork,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+epidemic_sis_simulation,eon,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ergm_change_sums,ergm,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 ergm_mcmle,ergm,checked-agrees,10,0,0,0,0,0,0,0,0,0,0,0,32,0,0,0
 ergm_mple,ergm,checked-agrees,15,0,0,0,0,0,0,0,0,0,0,0,22,0,0,0
@@ -559,6 +562,7 @@ io_tsplib,jgrapht,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,36,0,0,0
 is_dag,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 is_dag,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 is_dag,rustworkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,21,0,0,0
+is_outerplanar,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 k_components,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 k_components,networkx,checked-agrees,13,0,0,0,6,0,0,0,1,0,0,0,1,0,0,0
 k_components,pyigraph,checked-defect,13,6,0,0,0,0,0,1,1,0,0,0,0,0,0,0
@@ -849,6 +853,7 @@ saom_sim_mean,rsiena,checked-convention,24,4,0,2,0,0,0,0,0,0,0,0,2,2,0,0
 sbm_description_length,graphtool,checked-agrees,288,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 sbm_fit,graphtool,checked-agrees,12,0,0,0,0,0,0,70,0,0,0,0,66,0,0,0
 sbm_move_delta,graphtool,checked-agrees,144,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+sbm_sample_posterior,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 simmelian,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -926,8 +931,16 @@ swap_contract,networkx,checked-convention,35,2,0,0,0,0,0,0,0,0,61,0,2,0,0,0
 symmetrize_methods,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 symmetrize_methods,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 symmetrize_methods,sna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_active,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_aggregate,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_average_distance,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_burstiness,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_closeness,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_inter_event,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_paths,tsna,checked-agrees,222,0,0,0,0,0,0,0,0,0,148,0,0,0,0,0
 temporal_reach,tsna,checked-agrees,148,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_reachability_ratio,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+temporal_windows,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 threshold_graph,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 topological_sort,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
 topological_sort,rustworkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

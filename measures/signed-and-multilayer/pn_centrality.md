@@ -44,6 +44,8 @@ Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept
 
 **Not established for directed networks.** Two readings of the index exist for directed networks: ours solves one system for the ties sent or the ties received, signnet solves a system that couples the two (F162), and neither has been checked against Everett and Borgatti (2014). What would settle it: the definition for directed networks in the paper itself: Everett and Borgatti (2014), Networks containing negative ties, Social Networks 38, 111-120.
 
+**Not established for every form.** `pn_centrality_coupled`, `pn_centrality_signed_coupled`, `pn_centrality_signed_in_coupled`: the reading or the scale is signnet's own, which the reference restates.
+
 **One source on some networks:** `pn_centrality` on 13 of 36, `pn_centrality_signed` on 13 of 36, `pn_centrality_signed_in` on 13 of 16.
 
 Measure id: `pn_centrality`. Original family: Signed and multilayer.

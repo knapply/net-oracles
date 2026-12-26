@@ -7956,6 +7956,84 @@
   "tce": {
    "status": "name_only",
    "note": "The sources list this entry (TCE) by name only for a documented tool; neither a definition nor a source is stated."
+  },
+  "outerplanarity": {
+   "status": "partial",
+   "note": "The paper by Chartrand and Harary (1967) could not be read here. Both characterisations are those the comparison uses and names after it; it computes the first with two planarity tests that share no code.",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "the network without directions, parallel edges and loops"
+    },
+    {
+     "symbol": "G+z",
+     "meaning": "\\(G\\) with one more node \\(z\\) joined to every node of \\(G\\)"
+    },
+    {
+     "symbol": "K_4,\\ K_{2,3}",
+     "meaning": "the complete graph on four nodes; the complete bipartite graph on two and three nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "By one more node",
+     "latex": "G\\ \\text{outerplanar}\\iff G+z\\ \\text{planar}",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "The new node can be put in the outer face exactly when every node lies on it."
+    },
+    {
+     "name": "By forbidden parts (Chartrand and Harary 1967)",
+     "latex": "G\\ \\text{outerplanar}\\iff G\\ \\text{contains no subdivision of}\\ K_4\\ \\text{or}\\ K_{2,3}",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "A part of \\(G\\) of that kind is a certificate that it is not outerplanar, and can be checked without a planarity test."
+    }
+   ],
+   "variants": {
+    "is_outerplanar": "Yes or no; and, where the answer is no, whether the edges given as a certificate are exactly a subdivision of \\(K_4\\) or \\(K_{2,3}\\)."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "Three nodes or fewer: outerplanar, since both forbidden parts have at least four."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Outerplanar."
+    },
+    {
+     "case": "disconnected",
+     "definition_gives": "Outerplanar exactly when every component is."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "Loops play no part."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Parallel edges play no part."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Directions play no part."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "\\(K_4\\) is planar and not outerplanar; \\(K_n\\) is not for any \\(n\\ge4\\)."
+    },
+    {
+     "case": "star",
+     "definition_gives": "Outerplanar, as every tree."
+    }
+   ],
+   "references": [
+    "chartrand1967planar"
+   ]
   }
  }
 }

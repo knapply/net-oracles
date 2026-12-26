@@ -46,6 +46,8 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Full symmetrize method set and dichotomize by density {#symmetrize_methods}
 
+**One source on some networks:** `dichotomize_density` on 6 of 37, `symmetrize_max` on 1 of 37, `symmetrize_min` on 1 of 37.
+
 Measure id: `symmetrize_methods`. Original family: Data transforms.
 
 <p><strong>Definition.</strong> Collective entry for the full method set of a documented tool, with dichotomization by density.</p>

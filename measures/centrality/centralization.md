@@ -110,9 +110,9 @@ Measure id: `centralization:betweenness`. Original family: Descriptive statistic
 
 ## Centralization / closeness {#centralization-closeness}
 
-**Not established for every form.** `centralization_closeness_sna`: the reading or the scale is sna's own, which the reference restates.
+**Not established for every form.** `centralization_closeness_sna`: a value of it is still to be written by the next run of the tools.
 
-**One source on some networks:** `centralization_closeness` on 35 of 37, `centralization_closeness_ucinet_zero` on 2 of 37.
+**One source on some networks:** `centralization_closeness` on 35 of 37.
 
 Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 

@@ -47,6 +47,10 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Ergm change sums {#ergm_change_sums}
 
+**Not established for every form.** `ergm_terms_change_sums_bipartite`, `ergm_terms_change_sums_directed`, `ergm_terms_change_sums_undirected`: the reading or the scale is ergm (statnet)'s own, which the reference restates.
+
+**One source on some networks:** `ergm_terms_change_sums_directed_contested` on 2 of 4, `ergm_terms_change_sums_undirected_contested` on 6 of 8.
+
 Measure id: `ergm_change_sums`. Original family: Statistical fitting.
 
 <p><strong>Definition.</strong> Column sums of the change-statistic matrix over all dyads for the listed terms, directed or undirected; the terms are those of ergm_statistics.</p>

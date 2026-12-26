@@ -8524,6 +8524,109 @@
     "katz1953new",
     "schoch2018centrality"
    ]
+  },
+  "centrality_worlds": {
+   "status": "partial",
+   "note": "The papers the comparison names for possible worlds (Potamias et al. 2010) and for the effect of missing ties on centrality (Frantz et al. 2009; Smith and Moody 2013) could not be read here. No paper fixes which ties a given seed draws, so the drawn networks are an input that every source shares: what is compared is the value in each of them, not the drawing.",
+   "notation": [
+    {
+     "symbol": "p",
+     "meaning": "probability that an edge exists; each edge is drawn for itself, parallel edges too"
+    },
+    {
+     "symbol": "G_1,\\dots,G_k",
+     "meaning": "the networks drawn"
+    },
+    {
+     "symbol": "d_w(u,v)",
+     "meaning": "number of edges on a shortest path from \\(u\\) to \\(v\\) in \\(G_w\\)"
+    },
+    {
+     "symbol": "r_w(v)",
+     "meaning": "number of nodes other than \\(v\\) from which \\(v\\) is reached in \\(G_w\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Probability of a world",
+     "latex": "P(G_w)=p^{\\,|E_w|}(1-p)^{\\,|E|-|E_w|}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "\\(E_w\\subseteq E\\) are the edges that exist in \\(G_w\\)."
+    },
+    {
+     "name": "Closeness in a world (Wasserman and Faust 1994)",
+     "latex": "C_w(v)=\\frac{r_w(v)}{n-1}\\cdot\\frac{r_w(v)}{\\sum_{u}d_w(u,v)}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The sum is over the nodes that reach \\(v\\). It is 0 where no node reaches \\(v\\), since the first factor is."
+    },
+    {
+     "name": "Harmonic centrality in a world",
+     "latex": "H_w(v)=\\sum_{u\\ne v,\\ d_w(u,v)<\\infty}\\frac1{d_w(u,v)}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Not normalized."
+    },
+    {
+     "name": "Summary over the worlds",
+     "latex": "\\bar C(v)=\\frac1k\\sum_{w}C_w(v),\\qquad s(v)=\\sqrt{\\tfrac1{k-1}\\sum_w\\bigl(C_w(v)-\\bar C(v)\\bigr)^2}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "With the quantiles at 0.05, 0.5 and 0.95, interpolated linearly between the ordered values (Hyndman and Fan's type 7). \\(s\\) is defined for \\(k\\ge2\\)."
+    }
+   ],
+   "variants": {
+    "centrality_worlds": "Closeness, harmonic centrality or the number of nodes \\(r_w(v)\\) that reach \\(v\\), for every node in every world; or the summary of the closeness over the worlds."
+   },
+   "edge_cases": [
+    {
+     "case": "single_node",
+     "definition_gives": "Every value is 0: no other node exists."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Every world is the network itself; every value is 0."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "0 in every world."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Distances into \\(v\\) are used in a directed network."
+    },
+    {
+     "case": "weights",
+     "definition_gives": "Weights are ignored: distances count edges."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Two nodes joined by \\(q\\) parallel edges stay adjacent with probability \\(1-(1-p)^q\\)."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A loop is on no shortest path and changes nothing."
+    },
+    {
+     "case": "disconnected",
+     "definition_gives": "A drawn network is often disconnected even where the network is not, which is why the form of closeness must be stated."
+    },
+    {
+     "case": "parameter_domain",
+     "definition_gives": "\\(p=1\\) gives the centrality of the network itself, \\(p=0\\) gives 0 everywhere."
+    }
+   ],
+   "references": [
+    "potamias2010nearest",
+    "frantz2009robustness",
+    "smith2013structural",
+    "wasserman1994social"
+   ]
   }
  }
 }

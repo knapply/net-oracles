@@ -8,6 +8,9 @@
 # (scripts/entries.py check): a value we compute that no page can show is evidence lost.
 
 map = [
+    { entry = "epi_sis_continuous", tool = "eon", measure = "epidemic_sis_simulation" },
+    { entry = "pl_outerplanar", tool = "networkx", measure = "is_outerplanar" },
+    { entry = "pl_outerplanar_valid", tool = "networkx", measure = "is_outerplanar" },
     # NetworkX's comparison in the first two is the edge frequency of nx.random_spanning_tree, kept as its own measure.
     { entry = "rst_edge_freq_nx", tool = "networkx", measure = "rst_edge_freq" },
     { entry = "rst_edge_freq_nx_weighted", tool = "networkx", measure = "rst_edge_freq" },
@@ -263,6 +266,8 @@ map = [
 ]
 
 skip = [
+    { entry = "io_partition_formats", tool = "networkit", why = "format: partition files written and read back by NetworKit, a check of a file format and not a measure of a network" },
+    { entry = "io_partition_formats_cover", tool = "networkit", why = "format: cover files written and read back by NetworKit, a check of a file format and not a measure of a network" },
     { entry = "bmatching_greedy_half", tool = "networkx", why = "the exact optimum, which this entry takes only as the bound the answer is held against; the tool's optimum itself is in bmatching_weight" },
     { entry = "bmatching_greedy_upper", tool = "networkx", why = "the exact optimum, which this entry takes only as the bound the answer is held against; the tool's optimum itself is in bmatching_weight" },
     { entry = "ergm_terms_valued_only", tool = "ergm", why = "a record of the terms that need a valued network: ergm evaluates nothing here, so there is no value" },
@@ -277,33 +282,4 @@ skip = [
     { entry = "nxs_forest_counts", tool = "networkx", why = "four counts of the network (nodes, edges, components, largest in-degree) that the tree and forest tests are worked out from, not a measure; NetworkX's tests are in nxs_forest_flags" },
 ]
 
-missing = [
-    { entry = "epi_sis_continuous", tool = "eon", wanted = "SIS epidemic in continuous time (the mean course of a stochastic simulation)" },
-    { entry = "io_partition_formats", tool = "networkit", wanted = "plain partition and cover files, read and write (NetworKit PartitionReader, CoverReader)" },
-    { entry = "io_partition_formats_cover", tool = "networkit", wanted = "plain partition and cover files, read and write (NetworKit PartitionReader, CoverReader)" },
-    { entry = "sbm_posterior", tool = "graphtool", wanted = "sampling partitions from the posterior of a block model (graph-tool BlockState.multiflip_mcmc_sweep)" },
-    { entry = "sbm_posterior_dc", tool = "graphtool", wanted = "sampling partitions from the posterior of a block model (graph-tool BlockState.multiflip_mcmc_sweep)" },
-    { entry = "sbm_posterior_tempered", tool = "graphtool", wanted = "sampling partitions from the posterior of a block model (graph-tool BlockState.multiflip_mcmc_sweep)" },
-    { entry = "pl_outerplanar", tool = "networkx", wanted = "outerplanarity test" },
-    { entry = "pl_outerplanar_valid", tool = "networkx", wanted = "outerplanarity test" },
-    { entry = "block_fit", tool = "sna", wanted = "fit of a blockmodel (squared correlation of ties with block densities)" },
-    { entry = "group_shares", tool = "homophily", wanted = "share of ties inside each group, with its baseline" },
-    { entry = "temporal_reachability_ratio", tool = "tsna", wanted = "temporal reachability ratio" },
-    { entry = "temporal_closeness", tool = "tsna", wanted = "temporal closeness" },
-    { entry = "temporal_closeness_pan_saramaki", tool = "reticula", wanted = "temporal closeness" },
-    { entry = "temporal_closeness_max_wait", tool = "reticula", wanted = "temporal closeness" },
-    { entry = "temporal_average_distance", tool = "tsna", wanted = "average temporal distance" },
-    { entry = "temporal_active", tool = "tsna", wanted = "contacts active at a time or in a window" },
-    { entry = "temporal_windows_sliding", tool = "tsna", wanted = "contacts active at a time or in a window" },
-    { entry = "temporal_windows_tumbling", tool = "tsna", wanted = "contacts active at a time or in a window" },
-    { entry = "temporal_aggregate", tool = "tsna", wanted = "aggregated network of a temporal network" },
-    { entry = "temporal_aggregate_window", tool = "tsna", wanted = "aggregated network of a temporal network" },
-    { entry = "temporal_burstiness_nodes", tool = "tsna", wanted = "burstiness and memory of event times" },
-    { entry = "temporal_burstiness_nodes_out", tool = "tsna", wanted = "burstiness and memory of event times" },
-    { entry = "temporal_burstiness_pairs", tool = "tsna", wanted = "burstiness and memory of event times" },
-    { entry = "temporal_inter_event_nodes", tool = "tsna", wanted = "inter-event times" },
-    { entry = "worlds_closeness", tool = "networkx", wanted = "centrality of an uncertain network (over sampled possible worlds)" },
-    { entry = "worlds_harmonic", tool = "networkx", wanted = "centrality of an uncertain network (over sampled possible worlds)" },
-    { entry = "worlds_reach", tool = "networkx", wanted = "centrality of an uncertain network (over sampled possible worlds)" },
-    { entry = "worlds_closeness_summary", tool = "networkx", wanted = "centrality of an uncertain network (over sampled possible worlds)" },
-]
+missing = []

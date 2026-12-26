@@ -947,6 +947,20 @@
   ]
  },
  {
+  "id": "centrality_worlds",
+  "name": "Centrality over sampled possible worlds",
+  "family": "Centrality",
+  "concept": "centrality_worlds",
+  "variant": "Over sampled possible worlds",
+  "definition": "Closeness, harmonic centrality or reach of each node in every drawn network, or their summary.",
+  "references": [
+   "potamias2010nearest",
+   "frantz2009robustness",
+   "smith2013structural",
+   "wasserman1994social"
+  ]
+ },
+ {
   "id": "all_cliques",
   "name": "All cliques",
   "family": "Cohesion and subgroups",
@@ -11145,6 +11159,17 @@
   "references": []
  },
  {
+  "id": "is_outerplanar",
+  "name": "Outerplanarity test",
+  "family": "Graph theory and combinatorics",
+  "concept": "outerplanarity",
+  "variant": "Outerplanarity test",
+  "definition": "Whether every node can lie on the outer face of a drawing without crossings.",
+  "references": [
+   "chartrand1967planar"
+  ]
+ },
+ {
   "id": "anova_density",
   "name": "ANOVA density models (constant/variable homophily, structural blockmodel)",
   "family": "Inference (QAP, null models)",
@@ -12440,6 +12465,15 @@
   "references": []
  },
  {
+  "id": "group_shares",
+  "name": "Share of ties inside each group, with its baseline",
+  "family": "Mixing and assortativity",
+  "concept": "group_shares",
+  "variant": "Observed and baseline share",
+  "definition": "Per group its size, the ties of its members inside and outside it, the share inside, and the share expected from its size.",
+  "references": []
+ },
+ {
   "id": "cat_algebraic_distance_sparsifier",
   "name": "Algebraic Distance Sparsifier",
   "family": "Paths and distances",
@@ -13612,6 +13646,17 @@
   ]
  },
  {
+  "id": "block_fit",
+  "name": "Fit of a blockmodel (squared correlation)",
+  "family": "Roles and positions",
+  "concept": "blockmodel_fit",
+  "variant": "Squared correlation",
+  "definition": "The density of a network and the squared correlation of its ties with the density of their blocks.",
+  "references": [
+   "white1976social"
+  ]
+ },
+ {
   "id": "cat_balance",
   "name": "Balance",
   "family": "Signed and multilayer",
@@ -13900,6 +13945,18 @@
   "references": []
  },
  {
+  "id": "sbm_sample_posterior",
+  "name": "Sampling the posterior of a block model",
+  "family": "Statistical fitting",
+  "concept": "sbm_posterior",
+  "variant": "Posterior sampling",
+  "definition": "Partitions drawn with their posterior probability: how often two nodes share a block, and how many blocks there are.",
+  "references": [
+   "peixoto2017nonparametric",
+   "peixoto2020mergesplit"
+  ]
+ },
+ {
   "id": "cat_degree_dynamic",
   "name": "Dynamic Degree",
   "family": "Temporal and events",
@@ -14006,6 +14063,105 @@
   "variant": "Temporal reach",
   "definition": "Temporal reach.",
   "references": []
+ },
+ {
+  "id": "temporal_closeness",
+  "name": "Temporal closeness",
+  "family": "Temporal and events",
+  "concept": "temporal_closeness",
+  "variant": "Temporal closeness",
+  "definition": "Mean over the other nodes of one over the average temporal distance to them.",
+  "references": [
+   "pan2011path"
+  ]
+ },
+ {
+  "id": "temporal_average_distance",
+  "name": "Average temporal distance",
+  "family": "Temporal and events",
+  "concept": "temporal_average_distance",
+  "variant": "Average temporal distance",
+  "definition": "The average time of the first path between two nodes over all starting times, for every ordered pair.",
+  "references": [
+   "pan2011path"
+  ]
+ },
+ {
+  "id": "temporal_reachability_ratio",
+  "name": "Temporal reachability ratio",
+  "family": "Temporal and events",
+  "concept": "temporal_reachability_ratio",
+  "variant": "Temporal reachability ratio",
+  "definition": "The share of ordered pairs of distinct nodes joined by a time-respecting path.",
+  "references": [
+   "holme2005network"
+  ]
+ },
+ {
+  "id": "temporal_active",
+  "name": "Contacts active at a time",
+  "family": "Temporal and events",
+  "concept": "temporal_active",
+  "variant": "Active at a time",
+  "definition": "The contacts that are going on at each of a series of times.",
+  "references": [
+   "holme2012temporal"
+  ]
+ },
+ {
+  "id": "temporal_windows",
+  "name": "Contacts active in a window",
+  "family": "Temporal and events",
+  "concept": "temporal_active",
+  "variant": "Active in a window",
+  "definition": "The contacts that are going on at some time in each window of a sliding or tumbling series.",
+  "references": [
+   "holme2012temporal"
+  ]
+ },
+ {
+  "id": "temporal_aggregate",
+  "name": "Aggregated temporal network",
+  "family": "Temporal and events",
+  "concept": "temporal_aggregate",
+  "variant": "Aggregated temporal network",
+  "definition": "Per pair of nodes the number of contacts, their total duration, the first start and the last end.",
+  "references": [
+   "holme2012temporal"
+  ]
+ },
+ {
+  "id": "temporal_burstiness",
+  "name": "Burstiness and memory of event times",
+  "family": "Temporal and events",
+  "concept": "temporal_burstiness",
+  "variant": "Burstiness and memory",
+  "definition": "The number of events, the burstiness and the memory coefficient, per node or per pair.",
+  "references": [
+   "goh2008burstiness"
+  ]
+ },
+ {
+  "id": "temporal_inter_event",
+  "name": "Inter-event times",
+  "family": "Temporal and events",
+  "concept": "temporal_inter_event",
+  "variant": "Inter-event times",
+  "definition": "The times between the starts of consecutive contacts of each node.",
+  "references": [
+   "goh2008burstiness"
+  ]
+ },
+ {
+  "id": "epidemic_sis_simulation",
+  "name": "SIS epidemic in continuous time",
+  "family": "Temporal and events",
+  "concept": "epidemic_simulation",
+  "variant": "SIS in continuous time",
+  "definition": "The mean course of an epidemic in which infected nodes become susceptible again, simulated event by event.",
+  "references": [
+   "pastorsatorras2015epidemic"
+  ]
  },
  {
   "id": "all_topological",

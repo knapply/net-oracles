@@ -11,7 +11,7 @@ permalink: /measures/graph-theory-and-combinatorics/
 
 # Graph theory and combinatorics
 
-185 measures in 104 concepts and 17 subfamilies. Each concept page has a section per measure (variant); the anchor of a section is the measure id (characters other than letters, digits, underscore, dot and hyphen become hyphens).
+186 measures in 105 concepts and 17 subfamilies. Each concept page has a section per measure (variant); the anchor of a section is the measure id (characters other than letters, digits, underscore, dot and hyphen become hyphens).
 
 ## Chordal, perfect and special graph classes
 
@@ -59,7 +59,7 @@ permalink: /measures/graph-theory-and-combinatorics/
 
 ## Planarity
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="kuratowski_subgraph.html">Kuratowski subgraph and counterexample</a></td><td>2</td><td>2</td><td>written</td><td></td></tr><tr><td><a href="planar_embedding.html">Planar embedding</a></td><td>2</td><td>2</td><td>written</td><td></td></tr><tr><td><a href="planarity_test.html">Planarity test</a></td><td>2</td><td>5</td><td>written</td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="kuratowski_subgraph.html">Kuratowski subgraph and counterexample</a></td><td>2</td><td>2</td><td>written</td><td></td></tr><tr><td><a href="outerplanarity.html">Outerplanarity</a></td><td>1</td><td>1</td><td>partly written</td><td>Whether a network can be drawn in the plane without crossings and with every node on the outer face (Chartrand and Harary 1967).</td></tr><tr><td><a href="planar_embedding.html">Planar embedding</a></td><td>2</td><td>2</td><td>written</td><td></td></tr><tr><td><a href="planarity_test.html">Planarity test</a></td><td>2</td><td>5</td><td>written</td><td></td></tr></tbody></table></div>
 
 ## Similarity and link prediction
 

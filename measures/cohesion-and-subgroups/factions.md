@@ -38,6 +38,8 @@ Factions: a partition into k groups that best fits the ideal pattern of ties ins
 
 ## Factions {#cat_factions}
 
+**One source on some networks:** `factions_correlation_k2` on 10 of 11.
+
 Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
 <p><strong>Definition.</strong> The partition into \(k\) groups whose ideal pattern, ties inside groups and none between them, has the largest correlation with the ties. UCINET's options are not recorded.</p>

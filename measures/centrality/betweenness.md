@@ -187,7 +187,7 @@ Measure id: `betweenness_simple`. Original family: Centrality.
 
 ## Betweenness subset {#cx_betweenness_subset}
 
-**Not established for every form.** `cx_bc_sampled_endpoints`, `cx_ebc_subset_nx`, `cx_ebc_subset_nx_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+**Not established for every form.** `cx_bc_sampled_endpoints`, `cx_ebc_subset_nx`, `cx_ebc_subset_nx_weighted`: a value of it is still to be written by the next run of the tools.
 
 **One source on some networks:** `cx_bc_all_distinct` on 2 of 37, `cx_ebc_all_distinct` on 2 of 37, `cx_ebc_sampled` on 2 of 37.
 

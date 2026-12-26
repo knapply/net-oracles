@@ -41,6 +41,8 @@ Closeness of a set of nodes taken together, from the distance of every node outs
 
 ## Group / closeness {#group-closeness}
 
+**One source on some networks:** `grpcl_greedy` on 16 of 30.
+
 Measure id: `group:closeness`. Original family: Centrality.
 
 **Definition.** Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).

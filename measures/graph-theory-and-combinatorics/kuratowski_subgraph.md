@@ -40,7 +40,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Planarity. Conc
 
 ## Counterexample {#st_counterexample}
 
-**One source on some networks:** `st_counterexample` on 35 of 37.
+**One source on some networks:** `pl_kuratowski_nx` on 35 of 37, `st_counterexample` on 35 of 37.
 
 Measure id: `st_counterexample`. Original family: Graph theory and combinatorics.
 

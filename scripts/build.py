@@ -1123,7 +1123,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     mtxt = mtxt.replace("{{TOLERANCES}}", "Tolerances of the %d convention records, by size of the larger bound.\n\n" % len(d["conventions"]) + table(["Class", "Records", "Measures", "Range used"], trows))
     mtxt = mtxt.replace("{{EXCUSES}}", excuses_table())
     mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
-             "the one they are evidence for, or they are a bound, a helper or a record without a value.\n\n"
+             "the one they are evidence for, or they are a bound, a helper, a check of a file format or a record without a value.\n\n"
              + page_text.without_measure(placed(), {t["id"]: t["name"] for t in d["tools"]}, table) + "\n")
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
 

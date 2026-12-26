@@ -40,6 +40,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `eig
 
 ## Eigenvectors of graph matrices {#eigenvectors_matrix}
 
+**Not established for every form.** `eig_normalized_laplacian`, `eig_normalized_laplacian_lanczos`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `eig_adjacency_largest` on 1 of 21, `eig_adjacency_largest_lanczos` on 1 of 21, `eig_adjacency_smallest` on 1 of 21, `eig_laplacian_smallest` on 2 of 21, `eig_laplacian_smallest_lanczos` on 2 of 21, `eig_modularity_largest` on 1 of 21, `eig_modularity_largest_lanczos` on 1 of 21, `eig_normalized_embedding` on 3 of 20, `eig_signless_largest` on 19 of 21.
+
 Measure id: `eigenvectors_matrix`. Original family: Matrices and spectra.
 
 <p><strong>Definition.</strong> Eigenvectors of any of the graph matrices; which matrix, how many vectors, the ordering of eigenvalues and the sign rule are properties of the tool.</p>

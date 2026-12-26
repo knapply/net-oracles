@@ -42,6 +42,8 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Crit Fun C {#cat_c_crit_fun}
 
+**One source on some networks:** `blockmodel_criterion_generalized` on 1 of 37, `blockmodel_criterion_regular` on 2 of 37, `blockmodel_criterion_structural` on 3 of 37.
+
 Measure id: `cat_c_crit_fun`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The criterion of a given partition for the block types null and complete (structural equivalence), null and regular (regular equivalence), or these with row-regular and column-regular.</p>

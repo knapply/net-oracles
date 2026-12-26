@@ -96,6 +96,8 @@ Measure id: `cat_bicm`. Original family: Graph theory and combinatorics.
 
 ## Disparity {#cat_disparity}
 
+**One source on some networks:** `bb_disparity_directed` on 1 of 4.
+
 Measure id: `cat_disparity`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The p-value of the disparity filter for every edge, or 1 for the edges below the level and 0 for the others.</p>
@@ -204,6 +206,8 @@ Measure id: `cat_fixedrow`. Original family: Graph theory and combinatorics.
 
 ## Lans {#cat_lans}
 
+**One source on some networks:** `bb_lans_directed` on 1 of 4.
+
 Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The p-value of LANS for every edge.</p>
@@ -229,6 +233,8 @@ Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 **Tools cited:** [tool_backbone](../../references.html#tool_backbone)
 
 ## Mlf {#cat_mlf}
+
+**One source on some networks:** `bb_mlf` on 1 of 4, `bb_mlf_directed` on 1 of 3.
 
 Measure id: `cat_mlf`. Original family: Graph theory and combinatorics.
 

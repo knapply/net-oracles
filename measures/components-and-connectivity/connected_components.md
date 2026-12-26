@@ -118,6 +118,8 @@ Measure id: `cat_component_count`. Original family: Components and connectivity.
 
 ## Kosaraju {#nxo_kosaraju}
 
+**Not established for every form.** `nxo_kosaraju_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
 Measure id: `nxo_kosaraju`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The strong components found by the Kosaraju-Sharir two-pass search; the partition equals the other strong-component outputs. The order in which the search lists them is a separate statement about one tool.</p>

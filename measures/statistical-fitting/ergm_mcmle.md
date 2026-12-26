@@ -49,6 +49,10 @@ Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by 
 
 ## Ergm mcmle {#ergm_mcmle}
 
+**Not established for every form.** `ergm_fit_exact5_dir_gwesp`, `ergm_fit_exact5_dir_ttriple`: no tool returns this value: both sides are scripts written here.
+
+**One source on some networks:** `ergm_fit_exact5_dir_missing` on 1 of 2, `ergm_fit_exact5_dir_stars` on 1 of 2, `ergm_fit_exact6_gwesp` on 2 of 5, `ergm_fit_exact6_missing` on 2 of 4, `ergm_fit_exact6_triangle` on 1 of 5, `ergm_fit_exact7_kstar` on 2 of 4, `ergm_fit_exact7_missing` on 3 of 6, `ergm_fit_exact7_triangle` on 3 of 6.
+
 Measure id: `ergm_mcmle`. Original family: Statistical fitting.
 
 **Definition.** Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by Geyer-Thompson rounds of simulation from the current coefficients, started at the pseudo-likelihood estimate or at given coefficients; returns the coefficients, standard errors from the simulated covariance, the rounds, the convergence and the largest t-ratio. The terms are named from the ERGM vocabulary; the node attributes are the columns of the call.

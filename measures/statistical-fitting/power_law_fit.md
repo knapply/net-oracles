@@ -46,6 +46,10 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Power-law fit of a degree distribution {#power_law_fit}
 
+**Not established for every form.** `gt_plfit_alpha_continuous_small`, `gt_plfit_alpha_small`, `gt_plfit_loglik_small`: the reading or the scale is igraph (R)'s own, which the reference restates.
+
+**One source on some networks:** `gt_plfit_xmin` on 4 of 29.
+
 Measure id: `power_law_fit`. Original family: Statistical fitting.
 
 <p><strong>Definition.</strong> Exponent and cutoff of a power law fitted to the degree distribution by the formulas above (continuous or discrete).</p>

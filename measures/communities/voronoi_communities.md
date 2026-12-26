@@ -96,6 +96,10 @@ Measure id: `voronoi`. Original family: Communities.
 
 ## Voronoi cells {#cat_cells_voronoi}
 
+**Not established for every form.** `gt_voronoi_cells`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `gt_voronoi_distance` on 1 of 36.
+
 Measure id: `cat_cells_voronoi`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> Voronoi cells of given nodes: the nearest of them for every node, and its distance. No radius is chosen and no modularity enters.</p>

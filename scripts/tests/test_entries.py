@@ -27,8 +27,8 @@ class Placed(unittest.TestCase):
     def test_the_tree_places_every_value(self):
         self.assertEqual(entries.current()[1], [])
         placed = tomllib.loads((ROOT / "agreement" / "map.toml").read_text())
-        for kind in ("skip", "missing"):
-            self.assertTrue(placed[kind])
+        self.assertTrue(placed["skip"])
+        self.assertIsInstance(placed["missing"], list)      # empty while the list has every measure a value is evidence for
 
     def test_a_value_with_neither_link_nor_reason_is_named(self):
         self.assertEqual(len(bad({})), 1)

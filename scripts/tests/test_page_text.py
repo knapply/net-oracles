@@ -108,8 +108,8 @@ class EveryValueIsOnAPage(Pages):
         page = next(p for p in self.files if p.endswith("/statistical_backbone.md"))
         cut = dict(self.files, **{page: self.files[page].replace("<code>bb_mlf</code>", "")})
         self.assertIn("the value bb_mlf of backbone is not on it", " ".join(self.errs(cut)))
-        cut = dict(self.files, **{"method.md": self.files["method.md"].replace("<code>pl_outerplanar</code>", "")})
-        self.assertIn("the value pl_outerplanar of networkx is not on it", " ".join(self.errs(cut)))
+        cut = dict(self.files, **{"method.md": self.files["method.md"].replace("<code>bmatching_greedy_half</code>", "")})
+        self.assertIn("the value bmatching_greedy_half of networkx is not on it", " ".join(self.errs(cut)))
 
 
 class Coverage(Pages):

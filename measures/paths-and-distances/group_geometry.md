@@ -40,7 +40,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `gro
 
 ## Group geometry {#group_geometry}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`group_geometry_lonlat`, `group_geometry_planar`).
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`group_geometry_lonlat`, `group_geometry_planar`, `spatial_group_geometry_c1`, `spatial_group_geometry_c2_p1`, `spatial_group_geometry_c2_p1_5`, `spatial_group_geometry_c3_manhattan`, `spatial_group_geometry_c4_p3`, `spatial_group_geometry_c5_chebyshev`, `spatial_group_geometry_ll2_chord`, `spatial_group_geometry_ll3_chord`, `spatial_group_geometry_ll3_surface`, `spatial_group_geometry_pl3`).
 
 Measure id: `group_geometry`. Original family: Paths and distances.
 

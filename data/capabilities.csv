@@ -121,6 +121,7 @@ birank,networkx,checked-agrees,birank,20,0,
 block_density,blockmodeling,checked-agrees,,120,0,
 block_density,sna,not-judged,blockmodel,83,0,
 block_density,ucinet,reported-in-docs,,0,0,published documentation
+block_fit,sna,not-judged,blockmodel; gden,0,0,
 blockmodel_search,blockmodeling,not-judged,optParC; optRandomParC,0,0,
 blockmodel_search,ucinet,reported-in-docs,,0,0,published documentation
 bonacich,igraph,checked-convention,bonpow; power_centrality,105,30,
@@ -1199,6 +1200,7 @@ cat_xwx1,rsiena,reported-in-docs,XWX1,0,0,API listing
 cat_xwx2,rsiena,reported-in-docs,XWX2,0,0,API listing
 cat_xxw,rsiena,reported-in-docs,XXW,0,0,API listing
 centrality_table,ucinet,reported-in-docs,Multiple Measures (one table; no centralization); centrality,0,0,published documentation
+centrality_worlds,networkx,not-judged,closeness_centrality; harmonic_centrality; ancestors; node_connected_component,0,0,
 centralization:betweenness,igraph,checked-agrees,centr_betw,37,0,
 centralization:betweenness,sna,checked-convention,centralization,35,2,
 centralization:betweenness,ucinet,reported-in-docs,,0,0,published documentation
@@ -1586,6 +1588,7 @@ eigenvector,ucinet,reported-in-docs,Eigenvector; symmetrized by max for directed
 eigenvectors_matrix,networkit,not-judged,SpectralCentrality; adjacencyEigenvector; adjacencyEigenvectors; eigenvectors; laplacianEigenvector; laplacianEigenvectors; symmetricEigenvectors,0,0,API listing
 eigenvectors_matrix,networkx,not-judged,,0,0,
 eigenvectors_matrix,sknetwork,not-judged,,0,0,
+epidemic_sis_simulation,eon,not-judged,Gillespie_simple_contagion,0,0,
 equivalence_extra,ucinet,reported-in-docs,,0,0,published documentation
 ergm_change_sums,ergm,checked-agrees,,35,0,
 ergm_mcmle,ergm,checked-agrees,ergm,10,0,
@@ -1957,6 +1960,7 @@ is_dag,networkx,checked-agrees,is_directed_acyclic_graph,37,0,
 is_dag,pyigraph,reported-in-docs,is_acyclic; is_dag,0,0,API listing
 is_dag,rustworkx,checked-agrees,is_directed_acyclic_graph,16,0,
 is_dag,sknetwork,reported-in-docs,is_acyclic,0,0,API listing
+is_outerplanar,networkx,not-judged,is_planar,0,0,
 k_components,graphtool,not-judged,,0,0,
 k_components,networkx,checked-agrees,k_components,13,0,
 k_components,pyigraph,checked-defect,,13,6,
@@ -2480,6 +2484,7 @@ sbm_description_length,graphtool,checked-agrees,BlockState,288,0,
 sbm_fit,graphtool,checked-agrees,minimize_blockmodel_dl,12,0,
 sbm_missing,missSBM,reported-in-docs,SimpleSBM_fit_MNAR; SimpleSBM_fit_noCov; SimpleSBM_fit_withCov; estimateMissSBM,0,0,documentation
 sbm_move_delta,graphtool,checked-agrees,,144,0,
+sbm_sample_posterior,graphtool,not-judged,BlockState.multiflip_mcmc_sweep,0,0,
 seg_freeman,netseg,reported-in-docs,freeman,0,0,documentation
 seg_gamix,netseg,reported-in-docs,gamix,0,0,documentation
 seg_orwg,netseg,reported-in-docs,orwg,0,0,documentation
@@ -2594,8 +2599,16 @@ symmetrize_methods,igraph,not-judged,,0,0,
 symmetrize_methods,networkx,not-judged,,0,0,
 symmetrize_methods,sna,not-judged,symmetrize,0,0,API listing
 symmetrize_methods,ucinet,reported-in-docs,Symmetrize,0,0,published documentation
+temporal_active,tsna,not-judged,is.active,0,0,
+temporal_aggregate,tsna,not-judged,as.data.frame.networkDynamic; edgeDuration,0,0,
+temporal_average_distance,tsna,not-judged,tPath,0,0,
+temporal_burstiness,tsna,not-judged,tDegree; as.data.frame.networkDynamic,0,0,
+temporal_closeness,tsna,not-judged,tPath,0,0,
+temporal_inter_event,tsna,not-judged,tDegree,0,0,
 temporal_paths,tsna,checked-agrees,tPath,222,0,
 temporal_reach,tsna,checked-agrees,forward.reachable; tReach,148,0,
+temporal_reachability_ratio,tsna,not-judged,tPath,0,0,
+temporal_windows,tsna,not-judged,is.active,0,0,
 threshold_graph,netrankr,reported-in-docs,threshold_graph,0,0,API listing
 threshold_graph,networkx,not-judged,find_threshold_graph; is_threshold_graph,0,0,API listing
 topological_sort,boost,reported-in-docs,topological_sort,0,0,API listing

@@ -2651,6 +2651,20 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "block_fit",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "blockmodel_search",
   "tool": "blockmodeling",
   "state": "not-judged",
@@ -13688,6 +13702,20 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "centrality_worlds",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "centralization:betweenness",
   "tool": "sna",
   "state": "checked-convention",
@@ -21385,6 +21413,20 @@
   "reason": "scikit-network 0.33.5 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
+  "measure": "epidemic_sis_simulation",
+  "tool": "eon",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "EoN 2.0 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "equivalence_extra",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -26364,6 +26406,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "scikit-network public classes and functions"
+ },
+ {
+  "measure": "is_outerplanar",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "k_components",
@@ -34313,6 +34369,20 @@
   "documentation": "CRAN reference manual of missSBM 1.1.0: help topics"
  },
  {
+  "measure": "sbm_sample_posterior",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "seg_freeman",
   "tool": "netseg",
   "state": "reported-in-docs",
@@ -35630,6 +35700,118 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "temporal_active",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_aggregate",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_average_distance",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_burstiness",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_closeness",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_inter_event",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_reachability_ratio",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "temporal_windows",
+  "tool": "tsna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.3.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "threshold_graph",
