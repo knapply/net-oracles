@@ -211,6 +211,31 @@ class Audit(unittest.TestCase):
                          {"numbers": ("1.0;1", 3), "marked": ("1", 3), "cell": ("1;2", 3),
                           "few": None, "varies": None, "lengths": None})
 
+    def test_an_answer_without_a_value_everywhere_is_refused(self):
+        """The plants: a candidate that answers NA on every network, against the references that hold an
+        answer on few networks or on none; and the list that says what refuses it, with a line gone, a check
+        named on a network without an answer, and an entry whose references hold one."""
+        _jobs, entries, _fx = ga._live()
+        metas = ga.small_metas(ga.ROOT)
+        text = (ga.ROOT / ga.UNANSWERED).read_text()
+        found = ga.unanswered(ga.ROOT, entries, metas)
+        self.assertEqual(ga.unanswered_problems(entries, metas, text, found), [])
+        self.assertEqual(set(found), {"nxs_cd_index_delta0", "st_asteroidal", "st_tsp"})
+        for k, networks in {"st_asteroidal": ("karate", "davis_twomode"), "st_tsp": ("complete6", "karate"),
+                            "st_embedding": ("florentine", "star8"), "pl_embedding": ("florentine", "star8")}.items():
+            for f in networks:
+                self.assertTrue(ga.marker_refused(ga.ROOT, entries[k], f, metas[f]), (k, f))
+        for k in ("st_embedding", "pl_embedding"):          # and the one network whose rotation is forced
+            self.assertEqual((ga.ROOT / "harness/golden/definition/pair" / f"{k}.csv").read_text().split()[-4:],
+                             ["1", "1", "1", "0"])
+        self.assertEqual(ga.marker_refused(ga.ROOT, entries["st_asteroidal"], "path10", metas["path10"]), "")
+        gone = "".join(ln for ln in text.splitlines(True) if not ln.startswith("st_tsp\t"))
+        for planted, says in ((gone, "st_tsp: none of its"), (text.replace("\tkarate\t", "\tpath10\t"), "no check refuses"),
+                              (text + "degree\ttheorem\t-\tthe degree has no value on any network of the corpus\n",
+                               "a reference of degree holds an answer")):
+            bad = ga.unanswered_problems(entries, metas, planted, found)
+            self.assertEqual((len(bad), says in bad[0]), (1, True), bad)
+
     def test_the_repository_lists_every_constant_reference(self):
         _oj, entries, _ = ga._live()
         objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}

@@ -878,10 +878,11 @@ def strict_eccentricity(fx, e):
     return ecc if base_params(e)["fn"] == "eccentricity" else [min(ecc)]
 
 
-@rule("bct_betweenness", "output")
+@rule("bct_betweenness", "documentation")
 def bct_betweenness(fx, e):
-    """BCT's betweenness_bin on the binary matrix without loops, fitted to its output: the sum over
-    ordered pairs, twice the measure's sum over unordered ones on an undirected network. Weighted (betweenness_wei), the
+    """BCT's betweenness_bin on the binary matrix without loops: the sum over
+    ordered pairs, twice the measure's sum over unordered ones on an undirected network (its help: BC / [(N - 1)(N - 2)]
+    reaches the range [0, 1]). Weighted (betweenness_wei), the
     matrix of lengths holds the shortest of parallel edges, and a length of 0 is no connection."""
     weighted = bool(base_params(e).get("weighted"))
     g = STEPS["least_edge" if weighted else "one_edge"](STEPS["no_loops"](fx))
@@ -1310,9 +1311,10 @@ def networkx_minimal_branching(fx, e):
     return [math.fsum(top + 1 + (top - low) - shifted[k] for k in ids if k >= 0)]
 
 
-@rule("igraph_symmetrize", "output")
+@rule("igraph_symmetrize", "documentation")
 def igraph_symmetrize(fx, e):
-    """igraph's as_undirected on the matrix of summed weights without its diagonal, fitted to its output: only arcs that
+    """igraph's as_undirected on the matrix of summed weights without its diagonal, by the modes and the attribute
+    combination its help states: only arcs that
     are present (weight not 0) are combined. `max` keeps a pair with either arc at the larger weight
     present, `min` (mode mutual) a pair with both arcs at the smaller."""
     method = base_params(e)["method"]
@@ -1861,9 +1863,9 @@ def backbone_disparity_kept(fx, e):
     held = [[w for k, w in tie.items() if v in k and w] for v in range(fx.n)]
     kept = {k for k, w in tie.items() if w and min((1 - w / math.fsum(held[v])) ** (len(held[v]) - 1) for v in k) < alpha}
     return [float(pair(fx, a, b) in kept) for a, b in zip(fx.src, fx.tgt)]
-@rule("sna_information", "output")
+@rule("sna_information", "documentation")
 def sna_information(fx, e):
-    """sna's infocent, fitted to its output: Stephenson and Zelen's formula on the nodes that have a tie, but with the
+    """sna's infocent, as its help page states it: Stephenson and Zelen's formula on the nodes that have a tie, but with the
     number of all nodes as the divisor of the last term; 0 for the others. A directed network is read as the 0/1
     matrix of the pairs joined by a tie of non-zero weight, unless its matrix of tie values (sums in doubles) is
     symmetric: then, as an undirected one, with its tie values. No value where the ties leave more than one component:

@@ -3320,7 +3320,7 @@
       "normalized",
       "directed"
      ],
-     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; 0 when \\(r_v=0\\): the fraction is 0, and the mean distance, 0/0 there, is not needed. That 0 is the convention NetworkX, NetworKit and rustworkx share; the cited page was not read for this case."
+     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; 0 when \\(r_v=0\\): the fraction is 0, and the mean distance, 0/0 there, is not needed. That 0 is the convention NetworkX, NetworKit and rustworkx share; it is not attributed to the book."
     },
     {
      "name": "Residual closeness (Dangalchev 2006)",

@@ -1167,7 +1167,6 @@ from = "item"
 why = "The lock moves graph-tool from 4.1 to 4.6, the newest release on conda-forge: push_relabel_max_flow of 4.1 ended the process on some networks and left cuts that separate nothing (F404, F405), and 4.6 did neither on 2,000 and 9,500 random networks. Every package has its sha256. The 25 sized packs of 4.1 are listed as stale until the hosted update makes them again; then the list is empty."
 items = [
   "harness/tools/locks/graph-tool.conda.lock: contents: 157 lines, sha256 4ed7b30afc87 -> 157 lines, sha256 f9073d47dfac",
-  "harness/version_stale.tsv: rows: + graphtool/mid_dense_und_1000.json.gz, graphtool/mid_gnm_dir_3000.json.gz, graphtool/mid_gnm_dir_real_2500.json.gz, graphtool/mid_gnm_und_2000.json.gz, graphtool/mid_gnm_und_int_2500.json.gz, graphtool/mid_islands_3000.json.gz and 19 more (b27ff6bd0a)",
 ]
 
 [[loosened]]
@@ -1714,7 +1713,7 @@ items = [
   "harmonic_normalized/igraph: differs_when: + one_node",
   "harmonic_normalized/networkit: differs_when: + one_node",
   "harmonic_normalized/pyigraph: differs_when: + one_node",
-  "harness/constant_references.tsv: rows: + ap_nx_anneal_valid, bipartite_color, color_largest_first_valid, color_saturation_largest_first_valid, fluid_groups, gb_d_separated and 28 more (86b1c027ee)",
+  "harness/constant_references.tsv: rows: + ap_nx_anneal_valid, bipartite_color, color_largest_first_valid, color_saturation_largest_first_valid, fluid_groups, gb_d_separated and 31 more (992a5970dd)",
   "harness/platforms/reasons.tsv: rows of windows: + windows / script:graphtool_core_oracle.py / *",
   "hierarchy_weighted/definition: undefined_when: + negative_weights",
   "hierarchy_weighted/networkx: undefined_when: + negative_weights",

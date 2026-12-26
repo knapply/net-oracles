@@ -178,6 +178,10 @@ Measure id: `leading_eigen`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f011">F011</a></td><td>igraph (R)</td><td>limitation</td><td>Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance</td></tr><tr><td><a href="../../findings.html#f110">F110</a></td><td>igraph (R)</td><td>defect</td><td>Leading-eigenvector division never divides a community of two nodes, although dividing it can raise the modularity</td></tr></tbody></table></div>
 
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- igraph (R), <code>leading_eigen_weighted</code>: fitted to the tool's output, <code>leading_eigen_weighted_as_igraph</code>
+
 **References:** [newman2006modularity](../../references.html#newman2006modularity)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph)

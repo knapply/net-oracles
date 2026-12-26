@@ -100,6 +100,10 @@ Measure id: `harmonic`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f190">F190</a></td><td>igraph (Python)</td><td>defect</td><td>Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1</td></tr></tbody></table></div>
 
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- Gephi toolkit, <code>harmonic_normalized</code>: fitted to the tool's output, <code>harmonic_normalized_as_gephi</code>
+
 **References:** [boldi2014axioms](../../references.html#boldi2014axioms), [freeman1978centrality](../../references.html#freeman1978centrality), [marchiori2000harmony](../../references.html#marchiori2000harmony), [rochat2009closeness](../../references.html#rochat2009closeness)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [schoch2018centrality](../../references.html#schoch2018centrality), [staudt2016networkit](../../references.html#staudt2016networkit)

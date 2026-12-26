@@ -153,14 +153,14 @@ class Basis(unittest.TestCase):
     """Where each rule comes from (readings_definition_oracle.BASIS). The rules fitted to a tool's
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
-    FITTED = ["backbone_disparity_kept", "bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bctpy_charpath",
+    FITTED = ["backbone_disparity_kept", "bct_assortativity", "bct_assortativity_weighted", "bctpy_charpath",
               "blockmodeling_sedist", "cdlib_modularity", "gephi_clustering", "gephi_eigenvector",
               "gephi_harmonic", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
               "homophily_assortativity", "homophily_shares", "igraph_constraint", "igraph_pairs_whole",
-              "igraph_powerlaw_cutoff", "igraph_strength_assortativity", "igraph_symmetrize",
+              "igraph_powerlaw_cutoff", "igraph_strength_assortativity",
               "infomap_fixed_partition", "jgrapht_clustering", "jgrapht_transitivity",
               "manynet_effective_size", "manynet_efficiency", "networkit_diameter", "no_single_nodes",
-              "remstats_recency_ties", "sna_information", "sna_lubness", "tnet_strength"]
+              "remstats_recency_ties", "sna_lubness", "tnet_strength"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
         self.assertEqual(set(r.BASIS), set(r.RULES))

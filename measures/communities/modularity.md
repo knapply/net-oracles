@@ -93,6 +93,13 @@ Measure id: `modularity`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f035">F035</a></td><td>NetworkX</td><td>convention</td><td>Returns 0 for modularity, Louvain, density and nominal assortativity on edgeless input</td></tr><tr><td><a href="../../findings.html#f174">F174</a></td><td>NetworKit</td><td>limitation</td><td>Modularity counts only the first of several loops at a node twice</td></tr><tr><td><a href="../../findings.html#f233">F233</a></td><td>NetworKit</td><td>limitation</td><td>Modularity of a directed graph is computed with the undirected formula</td></tr></tbody></table></div>
 
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- cdlib, <code>modularity</code>: fitted to the tool's output, <code>modularity_as_cdlib</code>
+- graspologic, <code>modularity</code>: fitted to the tool's output, <code>modularity_as_graspologic</code>
+- graspologic, <code>modularity_resolution</code>: fitted to the tool's output, <code>modularity_resolution_as_graspologic</code>
+- graspologic, <code>modularity_weighted</code>: fitted to the tool's output, <code>modularity_weighted_as_graspologic</code>
+
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_cdlib](../../references.html#tool_cdlib), [tool_graspologic](../../references.html#tool_graspologic), [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Modularity nx {#cnx_modularity_nx}

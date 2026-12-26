@@ -34,10 +34,13 @@ class Entries:
         self.side = collections.defaultdict(collections.Counter)
         self.entry = {}
         self.run = collections.defaultdict(list)          # (measure, tool or source) -> [entries]
+        self.fitted = collections.defaultdict(list)       # measure -> [(tool, entry, the entry with the fitted rule)]
         for r in rows:
             k = (r["measure"], r["tool"])
             self.run[k].append(r["entry"])
             self.side[k][r["against"]] += 1
+            for x in filter(None, r["fitted"].split("; ")):
+                self.fitted[r["measure"]].append((r["tool"], r["entry"], x))
             if r["step"]:
                 self.step[k].setdefault((r["step"], r["tool_returns"]), []).append(r["entry"])
                 self.entry[(r["entry"], r["tool"])] = r["step"]
@@ -77,6 +80,30 @@ class Entries:
         n = sum(len(self.run[k]) for k in ks)
         return ("\n<details><summary>Values computed here for this measure: %d (entries of the manifest, by tool)</summary>\n<ul>\n%s\n</ul>\n</details>\n"
                 % (n, "\n".join(out)))
+
+
+def fitted_line(tool, entry, rule) -> str:
+    return "- %s, <code>%s</code>: fitted to the tool's output%s" % (tool, entry, "" if rule == entry else ", <code>%s</code>" % rule)
+
+
+def fitted(entries, m) -> str:
+    """The rules fitted to a tool's own output that its values are held to on the page of measure m."""
+    here = entries.fitted.get(m)
+    if not here: return ""
+    return ("\n**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state "
+            "it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a "
+            "definition and no second source.\n\n" + "\n".join(fitted_line(html.escape(entries.names.get(t, t), quote=False), e, x) for t, e, x in here) + "\n")
+
+
+def unfitted(files, entries, page_of) -> list[str]:
+    """The values held to a rule fitted to the tool's output whose measure's page does not say so."""
+    errs = []
+    for m, here in entries.fitted.items():
+        concept, anchor = page_of(m)
+        body = files[concept].split("{#%s}\n" % anchor, 1)[1].split("\n## ", 1)[0]
+        errs += ["page %s: %s of %s does not say that its rule is fitted to the tool's output" % (concept, e, t) for t, e, x in here
+                 if fitted_line(html.escape(entries.names.get(t, t), quote=False), e, x) not in body.split("\n")]
+    return errs
 
 
 def without_measure(placed, names, table) -> str:

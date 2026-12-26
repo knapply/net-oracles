@@ -100,6 +100,10 @@ Measure id: `transitivity`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f053">F053</a></td><td>JGraphT</td><td>limitation</td><td>Transitivity refuses directed input</td></tr><tr><td><a href="../../findings.html#f172">F172</a></td><td>JGraphT</td><td>defect</td><td>ClusteringCoefficient.getGlobalClusteringCoefficient on a multigraph changes when nodes without edges are added</td></tr></tbody></table></div>
 
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- JGraphT, <code>transitivity</code>: fitted to the tool's output, <code>transitivity_as_jgrapht</code>
+
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hunter2008ergm](../../references.html#hunter2008ergm), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 
 ## Weak and strong transitivity; directed and weighted clustering conventions {#sna_transitivity}

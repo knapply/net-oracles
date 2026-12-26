@@ -83,5 +83,9 @@ Measure id: `rem_statistic`. Original family: Temporal and events.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f092">F092</a></td><td>remstats / remify</td><td>defect</td><td>recencyContinue leaves the first time point out of the history when events are simultaneous</td></tr><tr><td><a href="../../findings.html#f107">F107</a></td><td>remstats / remify</td><td>limitation</td><td>Binary closure statistics with decay memory forget events whose decay weight underflows</td></tr></tbody></table></div>
 
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- remstats / remify, <code>rem_recency_dyad_ties</code>: fitted to the tool's output, <code>rem_recency_dyad_ties_as_remstats</code>
+
 **Tools cited:** [arena2026remstats](../../references.html#arena2026remstats)
 {% endraw %}

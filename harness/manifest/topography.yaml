@@ -494,7 +494,7 @@ closeness_wf:
         (reached / sum)(reached / (n - 1)), Wasserman and Faust (1994, p. 201); 0 for a node
         that no other reaches: the share of the others that reach it is 0. The mean distance is 0 / 0
         there, and on one node the share is too; 0 for an empty domain is the convention NetworkX,
-        NetworKit and rustworkx share, and the cited page was not read for this case
+        NetworKit and rustworkx share, and it is not attributed to the book
     networkx:
       call: "nx.closeness_centrality(G) (wf_improved = True, the default)"
     networkit:
