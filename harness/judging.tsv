@@ -3086,7 +3086,7 @@ scripts/separation.py	the lines outside every function	89130dee9ece
 scripts/separation.py	unforced()	7e4b2c8b34c3
 scripts/separation.py	why_not()	42deeabc0b7a
 scripts/separation_witness.py	FIELDS	9669e5345ccb
-scripts/separation_witness.py	HEAD	d61f5fcee1e4
+scripts/separation_witness.py	HEAD	308075bddb9a
 scripts/separation_witness.py	LIST	08324deb13af
 scripts/separation_witness.py	ROOT	aefdfe30bf6e
 scripts/separation_witness.py	TOOLS	3447730abbb9
@@ -3094,8 +3094,8 @@ scripts/separation_witness.py	WRAP	5519cd82ce17
 scripts/separation_witness.py	answers()	a6f02e64cf81
 scripts/separation_witness.py	clear()	8a80b7c351df
 scripts/separation_witness.py	main()	9c5b10b7ac8d
-scripts/separation_witness.py	network()	26cbdccf17fb
-scripts/separation_witness.py	network_text()	6e8ab31f24dc
+scripts/separation_witness.py	network()	6b910653184f
+scripts/separation_witness.py	network_text()	77d29b9e7a19
 scripts/separation_witness.py	open_pairs()	454a5e34f11e
 scripts/separation_witness.py	parts()	10c13eb7e5b8
 scripts/separation_witness.py	place()	0bc97b3c5ac5

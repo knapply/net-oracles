@@ -35,8 +35,8 @@ import separation  # noqa: E402
 LIST = ROOT / "harness" / "inseparable_witnesses.tsv"
 HEAD = """# One network for each open pair of harness/inseparable.toml that tells the two entries apart, none of which is in
 # harness/fixtures (scripts/separation_witness.py, which finds them and works them out again).
-#   network      nodes, `directed` or `undirected`, the edges in order (from-to, or from-to:weight), and where the
-#                network has two modes, the mode of each node
+#   network      nodes, `directed` or `undirected`, the edges in order (from-to, or from-to:weight; `weighted` alone
+#                for a weighted network without edges), and where the network has two modes, the mode of each node
 #   read_as_*    where the two references part when they are compared as that entry is: the position in the
 #                compared numbers, the number of `entry` and the number of `with` (position `length`: how many
 #                numbers each has)
@@ -56,6 +56,8 @@ common._read_manifest_file = free; sys.argv = [{s!r}]; runpy.run_path({s!r}, run
 
 def network_text(g) -> str:
     edges = " ".join(f"{a}-{b}" + ("" if g.weights is None else f":{float(g.weights[i])!r}") for i, (a, b) in enumerate(g.edges))
+    if g.weights is not None and not g.edges:
+        edges = "weighted"
     return f"{g.n} {'directed' if g.directed else 'undirected'} {edges}" + (
         "" if g.types is None else " modes " + "".join(map(str, g.types)))
 
@@ -67,7 +69,8 @@ def network(text: str):
     if kind not in ("directed", "undirected"):
         raise ValueError(f"{kind!r} is neither directed nor undirected")
     pairs, weights = [], []
-    for e in edges:
+    bare = edges == ["weighted"]            # weights asked for, and no edge to carry one
+    for e in [] if bare else edges:
         ends, _, w = e.partition(":")
         a, b = map(int, ends.split("-"))
         if not (0 <= a < int(n) and 0 <= b < int(n)):
@@ -76,7 +79,7 @@ def network(text: str):
         weights += [float(w)] if w else []
     if weights and len(weights) != len(pairs):
         raise ValueError("some edges have a weight and some have none")
-    return FuzzGraph(int(n), pairs, kind == "directed", weights or None, [int(x) for x in modes] or None)
+    return FuzzGraph(int(n), pairs, kind == "directed", [] if bare else weights or None, [int(x) for x in modes] or None)
 
 
 def rows(path: Path | None = None) -> list[dict]:

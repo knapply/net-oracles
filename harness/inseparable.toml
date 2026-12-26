@@ -26,7 +26,9 @@
 # gb_broadcast_time and gt_tsp_christofides_tour with the two planar embeddings, whose drawn answer is no reference where
 # others are right. Five readings of what one tool does (ergm's three lists, graph-tool's betweenness, graphblas-algorithms'
 # PageRank) that part from another entry on an input which no network of the corpus has.
-open_pairs = 106
+# 106 to 108: that PageRank reading with two others of the same rule had been listed as forced. A weighted network without
+# edges parts them.
+open_pairs = 108
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -551,15 +553,20 @@ reason = "The partition into components has no union of two groups that raises m
 [[forced]]
 entries = ["max_cliques", "st_chordal_order"]
 because = "theorem"
-reason = "The second has a reference on chordal networks only, where its answer is the maximal cliques. On other networks it asks for the cliques of a chordal network that contains the given one, and any such network will do."
-
-[[forced]]
-entries = ["pagerank_weighted_as_graphblas"]
-with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
-because = "theorem"
-reason = "One rule on every network with an edge: an undirected loop counted once. They part on a network without edges, where graphblas-algorithms gives 0 to every node."
+reason = """st_chordal_order gives the maximal cliques of a chordal network H that contains the given simple undirected \
+network G. It is assumed of the method that it adds no edge to a network that is chordal already. Then on a chordal G \
+H is G, and the answer is the set of maximal cliques of G, which is max_cliques by definition. \
+If G is not chordal, H has an edge ab that G lacks, and the maximal clique of H that holds a and b is no clique of G, \
+so the answer differs from max_cliques; but which H it is, is a choice of the method, so in general no one answer is \
+right. The entry has a reference only where the answer is settled, on chordal networks (checked by harness/forced.py), \
+and there the two are one set."""
 
 # ------------------------------------------------------------------ open: a network can part them
+
+[[open]]
+entries = ["pagerank_weighted_as_graphblas"]
+with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
+reason = "One rule on every network with an edge, an undirected loop counted once. They part on a weighted network without edges, where graphblas-algorithms gives 0 to every node and the others 1 / n; no network of the corpus is weighted and without edges."
 
 [[open]]
 entries = ["group_closeness_weighted", "louvain_modularity_resolution"]
