@@ -59,8 +59,8 @@
    "block_fit"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the density of each block; the squared correlation of the ties with it is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "blockmodel_search_generalized_k3",
@@ -208,8 +208,8 @@
    "closeness"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the geodesic distances; the replacement of unreachable ones and the quotient are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "color_largest_first",
@@ -503,8 +503,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "degree_distribution_in",
@@ -512,8 +512,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "degree_distribution_noloops",
@@ -521,8 +521,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "degree_distribution_out",
@@ -530,8 +530,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "dm_hyper_wiener_networkx",
@@ -720,8 +720,8 @@
    "fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the component sizes; the index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "fragmentation_strong",
@@ -729,8 +729,8 @@
    "fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the component sizes; the index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "gb_dedensify",
@@ -944,8 +944,8 @@
    "hierarchy"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the local constraint of every pair; the Coleman-Theil index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "hierarchy_weighted",
@@ -953,8 +953,8 @@
    "hierarchy"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the local constraint of every pair; the Coleman-Theil index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "implicit_complete_bipartite_dir",
@@ -1067,7 +1067,7 @@
   ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "keyplayer gives the index of one set of nodes; the search over all the sets is the script's; pyigraph gives the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's"
+  "detail": "keyplayer gives the index of one set of nodes; the search over all the sets is the script's; pyigraph gives the harmonic centralities without the removed nodes, or the distances from the set; the search over the sets is the script's"
  },
  {
   "entry": "kpp_distance_reach_optimum_k2",
@@ -1085,7 +1085,7 @@
   ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+  "detail": "sna gives the density of what is reached without the removed nodes; the search over the pairs is the script's"
  },
  {
   "entry": "kpp_fragmentation_single",
@@ -1093,8 +1093,8 @@
    "kpp_single:fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "kpp_fragmentation_single_all",
@@ -1102,8 +1102,8 @@
    "kpp_single:fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "kpp_m_reach_optimum_k3",
@@ -1129,8 +1129,8 @@
    "lambda_sets"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the edge connectivity of each pair; the classes at every level are the script's; igraph gives the edge connectivity of each pair; the classes at every level are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "latent_fit_d1_check",
@@ -1314,8 +1314,8 @@
    "n_cliques"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "n_cliques_3_min4",
@@ -1323,8 +1323,8 @@
    "n_cliques"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "nxo_biconnected_order",
@@ -1895,8 +1895,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c2_p1",
@@ -1904,8 +1904,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c2_p1_5",
@@ -1913,8 +1913,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c3_manhattan",
@@ -1922,8 +1922,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c4_p3",
@@ -1931,8 +1931,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c5_chebyshev",
@@ -1940,8 +1940,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_ll2_chord",
@@ -1976,8 +1976,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_knn_c1",

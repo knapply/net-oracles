@@ -2060,9 +2060,9 @@ items = [
   "nxo_successor_transitivity/networkx: differs_when: + directed",
   "nxo_triangles_sorted/gephi: differs_when: + loops",
   "nxp_eigenvector/definition: undefined_on: + empty, pair, real_small_glottolog_chibchan, real_small_go_slim, single_node, two_triangles_isolate",
-  "nxp_eigenvector/networkx: undefined_on: + empty, pair, real_mid_fem_mesh2d, real_mid_minnesota, real_mid_us_counties, real_small_activsg200 and 5 more (f2e6ceb5f6)",
+  "nxp_eigenvector/networkx: undefined_on: + empty, pair, real_mid_fem_mesh2d, real_mid_minnesota, real_mid_us_counties, real_small_activsg200 and 6 more (1ce13f2bc2)",
   "nxp_eigenvector_weighted_capped/definition: undefined_when: + negative_weights",
-  "nxp_eigenvector_weighted_capped/networkx: undefined_on: + mid_plc_und_real_3000, real_mid_clics3, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_und and 3 more (8c6e5b6346)",
+  "nxp_eigenvector_weighted_capped/networkx: undefined_on: + cut_node_multi, mid_plc_und_real_3000, real_mid_clics3, real_small_activsg200, real_small_osm_village, real_small_state_migration and 5 more (99a2d2a9fd)",
   "nxp_eigenvector_weighted_capped/networkx: undefined_when: + negative_weights",
   "nxp_hits/definition: undefined_on: + cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women and 5 more (86f43cfa0b)",
   "nxp_hits/networkx: differs_on: + cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women and 5 more (86f43cfa0b)",
@@ -2384,7 +2384,7 @@ items = [
 from = "item"
 why = "Each line says of which measure a value that was already run and compared is evidence; no value, tolerance or excuse changes. A line can make a judged state rest on more values, never on fewer. scripts/entries.py check fails for a value of a tool with neither a measure nor a reason, and for a line about nothing (scripts/tests/test_entries.py plants each)."
 items = [
-  "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 249 more (1e132368ac)",
+  "agreement/map.toml: [[map]]: + entry=ap_node_connectivity_any measure=ap_node_connectivity tool=networkx, entry=ap_node_connectivity_any_networkx measure=ap_node_connectivity tool=networkx, entry=automorphism_count measure=automorphisms tool=igraph, entry=automorphism_count measure=automorphisms tool=nauty, entry=automorphism_count measure=automorphisms tool=networkx, entry=automorphism_count_colored measure=automorphisms tool=igraph and 250 more (ea0adad42a)",
 ]
 
 [[loosened]]

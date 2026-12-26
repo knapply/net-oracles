@@ -266,6 +266,8 @@ fragmentation:
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
         on a 2500-node network).
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'weak')$csize"
+    sna:
+      call: "1 - sna::connectedness(m), m the 0/1 matrix (r_topography.R)"
 
 fragmentation_strong:
   params: {fn: fragmentation, kind: strong}
@@ -281,6 +283,8 @@ fragmentation_strong:
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
         on a 2500-node network).
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'strong')$csize"
+    sna:
+      call: "1 - sna::gden(sna::symmetrize(sna::reachability(m), rule = 'strong')), m the 0/1 matrix (r_topography.R)"
 
 closeness:
   non_numbers: [nan, inf]
@@ -522,7 +526,7 @@ closeness_ucinet:
     definition:
       call: "(n - 1) / sum of distances, unreachable distances set to the largest observed distance plus 1; no value below two nodes (0 / 0)"
     sna:
-      call: "(n - 1) / rowSums(d), d = sna::geodist(m)$gdist with unreachable distances set to the largest finite one plus 1 (r_topography.R)"
+      call: "sna::closeness(m, geodist.precomp = d), d = sna::geodist(m, inf.replace = the largest finite distance plus 1) (r_topography.R)"
       undefined_on: [single_node]
       undefined_reason: The oracle script does not compute it on a network of one node.
 
@@ -534,7 +538,7 @@ closeness_ucinet_in:
     definition:
       call: "as closeness_ucinet, on distances from other nodes"
     sna:
-      call: "(n - 1) / rowSums(d), d = sna::geodist(m)$gdist on the transpose with unreachable distances set to the largest finite one plus 1 (r_topography.R)"
+      call: "sna::closeness(t(m), geodist.precomp = d), d = sna::geodist(t(m), inf.replace = the largest finite distance plus 1) (r_topography.R)"
       undefined_on: [single_node]
       undefined_reason: The oracle script does not compute it on a network of one node.
 

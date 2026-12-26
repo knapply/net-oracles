@@ -146,6 +146,7 @@ centralization:degree,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,53,0,0,0,0,0
 centralization:degree,sna,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centralization_eigenvector,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centralization_eigenvector,igraph,checked-convention,0,1,0,6,0,0,0,0,0,0,36,0,0,0,0,0
+centralization_eigenvector,sna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 check_matching,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,21,0,0,0,0,0
 chordless_cycles,networkx,checked-agrees,130,0,0,0,0,0,0,0,15,0,0,0,3,0,0,0
 classical_mds,pyigraph,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -300,6 +301,7 @@ degree,networkx,checked-agrees,69,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,pyigraph,checked-agrees,106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,sna,checked-convention,90,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,106,0,0,0,0,0
+degree_distribution,networkit,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,106,0,0,0,0,0
 degree_simple,sna,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 density,bct,not-judged,37,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
@@ -426,6 +428,7 @@ flow_betweenness,sna,checked-convention,99,12,0,3,0,0,0,0,0,0,61,0,25,0,0,0
 fluid_communities,networkx,checked-agrees,20,0,0,0,0,0,0,0,0,17,0,0,5,0,0,0
 fluid_communities,pyigraph,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0
 fragmentation,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,53,0,0,0,0,0
+fragmentation,sna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 frontiers,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 frontiers,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_antichain_width,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -939,7 +942,7 @@ temporal_average_distance,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_burstiness,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_closeness,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_inter_event,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-temporal_paths,tsna,checked-agrees,222,0,0,0,0,0,0,0,0,0,148,0,0,0,0,0
+temporal_paths,tsna,checked-defect,222,0,0,0,0,0,0,0,0,0,148,0,0,0,0,0
 temporal_reach,tsna,checked-agrees,148,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_reachability_ratio,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_windows,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -106,6 +106,7 @@ map = [
     { entry = "wl_hash_equal", tool = "networkx", measure = "wl_hash" },
     { entry = "simmelian_ties", tool = "manynet", measure = "simmelian" },
     { entry = "simmelian_ties", tool = "networkx", measure = "simmelian" },
+    { entry = "eig_signless_largest", tool = "networkit", measure = "eigenvectors_matrix" },
     { entry = "eig_laplacian_smallest", tool = "networkit", measure = "eigenvectors_matrix" },
     { entry = "eig_laplacian_smallest_lanczos", tool = "networkit", measure = "eigenvectors_matrix" },
     { entry = "eig_laplacian_weighted", tool = "networkit", measure = "eigenvectors_matrix" },

@@ -49,7 +49,7 @@ Measure id: `temporal_paths`. Original family: Temporal and events.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>temporal_earliest_arrival_strict</code>): half a time step subtracted. tsna / networkDynamic itself returns times on a clock of half steps, with which our script makes each contact take time.</td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: tPath searching backwards misses every path that makes two contacts at the same instant (F433). <a href="#why-temporal_paths-tsna">details</a> Before comparing, our script takes a step (<code>temporal_earliest_arrival_strict</code>): half a time step subtracted. tsna / networkDynamic itself returns times on a clock of half steps, with which our script makes each contact take time. Before comparing, our script takes a step (<code>temporal_latest_departure</code>, <code>temporal_latest_departure_out</code>): subtracted from the first time plus the last. tsna / networkDynamic itself returns the earliest arrival with the time read backwards.</td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 22 (entries of the manifest, by tool)</summary>
 <ul>
@@ -57,6 +57,10 @@ Measure id: `temporal_paths`. Original family: Temporal and events.
 <li>reticula (a second source, not a surveyed tool): <code>temporal_earliest_arrival_duration</code>, <code>temporal_earliest_arrival_max_wait</code>, <code>temporal_earliest_arrival_window</code>, <code>temporal_fastest_duration_strict</code>, <code>temporal_fastest_max_wait</code>, <code>temporal_latest_departure_duration_strict</code>, <code>temporal_latest_departure_max_wait</code>, <code>temporal_shortest</code>, <code>temporal_shortest_in</code>, <code>temporal_shortest_max_wait</code>, <code>temporal_shortest_strict</code>, <code>temporal_shortest_window</code></li>
 </ul>
 </details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-temporal_paths-tsna"></a>**[tsna / networkDynamic](../../tools/tsna.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> tsna / networkDynamic gives a wrong result on some inputs. tPath searching backwards misses every path that makes two contacts at the same instant (F433). Each finding has a program that shows it, with what it prints and the versions it was run on. tsna / networkDynamic 0.3.6 was run for the comparisons. Of 222 comparisons with the reference value 222 agree and 0 differ. The networks compared do not meet the defect. Findings: [F433](../../findings.html#f433).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -67,6 +71,10 @@ Measure id: `temporal_paths`. Original family: Temporal and events.
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>temporal_earliest_arrival_instantaneous</code></td><td>tsna / networkDynamic</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_temporal.R">r_temporal.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/tsna/karate/temporal_earliest_arrival_instantaneous.csv">karate</a></td></tr></tbody></table></div>
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f433">F433</a></td><td>tsna / networkDynamic</td><td>defect</td><td>tPath searching backwards misses every path that makes two contacts at the same instant</td></tr></tbody></table></div>
 
 **Tools cited:** [handcock2008statnet](../../references.html#handcock2008statnet)
 {% endraw %}

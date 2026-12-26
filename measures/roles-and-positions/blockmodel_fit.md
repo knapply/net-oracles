@@ -46,7 +46,7 @@ How much of the pattern of ties the block densities account for: the squared cor
 
 ## Squared correlation {#block_fit}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`block_fit`).
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`block_fit`).
 
 Measure id: `block_fit`. Original family: Roles and positions.
 
@@ -60,9 +60,10 @@ Name: Fit of a blockmodel (squared correlation).
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-block_fit-sna">details</a></td><td><code>blockmodel; gden</code></td><td></td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
 <li>sna: <code>block_fit</code></li>
+<li>stats (a second source, not a surveyed tool): <code>block_fit</code></li>
 </ul>
 </details>
 

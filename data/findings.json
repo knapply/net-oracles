@@ -4329,5 +4329,26 @@
    "version": "3.7",
    "date": "2026-12-26"
   }
+ },
+ {
+  "id": "F433",
+  "tool": "tsna",
+  "version": "0.3.6",
+  "measure": "temporal_paths",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "tPath searching backwards misses every path that makes two contacts at the same instant",
+  "affected_if": "you call tPath(direction = \"bkwd\", type = \"latest.depart\") on contacts recorded as instants or on a coarse clock, where one contact can follow another at the same time",
+  "reproduction": "suppressMessages(library(tsna))\ntwo <- function(t) suppressMessages(networkDynamic::networkDynamic(\n  base.net = network::network.initialize(3), verbose = FALSE,\n  edge.spells = data.frame(onset = t, terminus = t, tail = 1:2, head = 2:3)))\nfrom <- function(nd) is.finite(tPath(nd, 1, start = 0, end = 9)$tdist[3])\ninto <- function(nd) is.finite(tPath(nd, 3, direction = \"bkwd\", type = \"latest.depart\", start = 0, end = 9)$tdist[1])\ncat(\"1 -> 2 at 3, 2 -> 3 at 4: forwards\", from(two(c(3, 4))), \"backwards\", into(two(c(3, 4))), \"\\n\")\ncat(\"both at 3:                forwards\", from(two(c(3, 3))), \"backwards\", into(two(c(3, 3))), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "1 -> 2 at 3, 2 -> 3 at 4: forwards TRUE backwards TRUE \nboth at 3:                forwards TRUE backwards FALSE",
+  "observed": "With 1 -> 2 and 2 -> 3 both at time 3, the forward search from 1 reaches 3 and the backward search from 3 does not find 1.",
+  "expected": "The same pairs from both ends, with latest departure 3 from node 1. The help page says that successive elements of a path have onset times \"greater than or equal than those of the previous\", and that with graph.step.time = 0, the default, \"'transmission' can cross multiple edges in a single instant\".",
+  "evidence": "On 26 of 35 small and real networks with contacts at whole times the latest departures read from the backward search differ from the definition (karate: 62 of its pairs), and on random networks of 3 and 4 nodes with 2 to 4 contacts they differ only where two contacts share a time: with all times different none differed. The forward search is right on all of them, and so is the latest departure taken from it with the time read backwards, which is what the harness compares. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "0.3.6",
+   "date": "2026-12-26"
+  }
  }
 ]

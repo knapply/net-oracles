@@ -233,6 +233,7 @@ block_density_mod2	sna	value	-
 block_density_weighted	blockmodeling	value	-
 block_density_weighted	sna	value	-
 block_fit	sna	steps	the density of each block; the squared correlation of the ties with it is the script's
+block_fit	stats	value	stats::lm
 blockmodel_criterion_generalized	blockmodeling	value	-
 blockmodel_criterion_regular	blockmodeling	value	-
 blockmodel_criterion_structural	blockmodeling	value	-
@@ -303,6 +304,7 @@ centralization_degree_sna	sna	value	-
 centralization_degree_ucinet	sna	value	-
 centralization_eigenvector	graphtool	steps	the centrality of every node; the sum of differences and its divisor are the script's
 centralization_eigenvector	igraph	value	-
+centralization_eigenvector	sna	value	-
 clapprox_all	networkx	value	-
 classical_mds_eigenvalues	stats	value	stats::cmdscale
 classical_mds_gof	stats	value	stats::cmdscale
@@ -343,8 +345,8 @@ closeness_normalized	published	value	-
 closeness_normalized	pyigraph	value	-
 closeness_normalized	sknetwork	value	-
 closeness_sna	sna	value	-
-closeness_ucinet	sna	steps	the geodesic distances; the replacement of unreachable ones and the quotient are the script's
-closeness_ucinet_in	sna	steps	the geodesic distances; the replacement of unreachable ones and the quotient are the script's
+closeness_ucinet	sna	value	-
+closeness_ucinet_in	sna	value	-
 closeness_weighted	graphtool	value	-
 closeness_weighted	igraph	value	-
 closeness_weighted	jgrapht	value	-
@@ -772,12 +774,16 @@ degree_all_noloops	pyigraph	value	-
 degree_all_noloops	sna	value	-
 degree_distribution	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
 degree_distribution_in	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_in	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution_in	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
 degree_distribution_noloops	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_noloops	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution_noloops	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
 degree_distribution_out	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_out	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution_out	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
 degree_in	bct	value	-
 degree_in	gephi	value	-
 degree_in	graphtool	value	-
@@ -1036,6 +1042,7 @@ eig_modularity_largest_lanczos	networkx	value	-
 eig_normalized_embedding	sknetwork	value	-
 eig_normalized_laplacian	networkx	input	the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do
 eig_normalized_laplacian_lanczos	networkx	input	the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do
+eig_signless_largest	networkit	value	-
 eig_signless_largest	networkx	input	the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do
 eigenvector	gephi	value	-
 eigenvector	graphtool	value	-
@@ -1156,7 +1163,9 @@ fluid_groups	networkx	value	-
 fluid_seeds	networkx	value	-
 fluid_seeds	pyigraph	value	-
 fragmentation	igraph	steps	the component sizes; the index over them is the script's
+fragmentation	sna	value	-
 fragmentation_strong	igraph	steps	the component sizes; the index over them is the script's
+fragmentation_strong	sna	value	-
 gb_antichain_width	networkx	value	-
 gb_antichain_width	pyigraph	value	-
 gb_aperiodic	networkx	value	-
@@ -1395,8 +1404,8 @@ harmonic_weighted	networkx	value	-
 harmonic_weighted	pyigraph	value	-
 harmonic_weighted_strength	graphtool	value	-
 harmonic_weighted_strength	networkx	value	-
-hierarchy	networkx	steps	the local constraint of every pair; the Coleman-Theil index over them is the script's
-hierarchy_weighted	networkx	steps	the local constraint of every pair; the Coleman-Theil index over them is the script's
+hierarchy	networkx	value	scipy.stats.entropy of nx.local_constraint against equal shares
+hierarchy_weighted	networkx	value	scipy.stats.entropy of nx.local_constraint against equal shares
 hits_authorities	igraph	value	-
 hits_authorities	pyigraph	value	-
 hits_authorities_networkx	graphblas	value	-
@@ -1487,11 +1496,11 @@ katz_weighted	graphtool	value	-
 katz_weighted	networkx	value	-
 katz_weighted	rustworkx	value	-
 kpp_distance_fragmentation_optimum_k2	keyplayer	steps	the index of one set of nodes; the search over all the sets is the script's
-kpp_distance_fragmentation_optimum_k2	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
+kpp_distance_fragmentation_optimum_k2	pyigraph	steps	the harmonic centralities without the removed nodes, or the distances from the set; the search over the sets is the script's
 kpp_distance_fragmentation_single	keyplayer	value	-
-kpp_distance_fragmentation_single	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
+kpp_distance_fragmentation_single	pyigraph	value	-
 kpp_distance_fragmentation_single_weighted	keyplayer	value	-
-kpp_distance_fragmentation_single_weighted	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
+kpp_distance_fragmentation_single_weighted	pyigraph	value	-
 kpp_distance_reach_optimum_k2	keyplayer	steps	the index of one set of nodes; the search over all the sets is the script's
 kpp_distance_reach_optimum_k2	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_distance_reach_single	keyplayer	value	-
@@ -1500,9 +1509,9 @@ kpp_distance_reach_single_in	keyplayer	value	-
 kpp_distance_reach_single_in	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_distance_reach_single_weighted	keyplayer	value	-
 kpp_distance_reach_single_weighted	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
-kpp_fragmentation_optimum_k2	sna	steps	the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's
-kpp_fragmentation_single	sna	steps	the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's
-kpp_fragmentation_single_all	sna	steps	the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's
+kpp_fragmentation_optimum_k2	sna	steps	the density of what is reached without the removed nodes; the search over the pairs is the script's
+kpp_fragmentation_single	sna	value	-
+kpp_fragmentation_single_all	sna	value	-
 kpp_m_reach_optimum_k3	keyplayer	steps	the index of one set of nodes; the search over all the sets is the script's
 kpp_m_reach_optimum_k3	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_m_reach_single	keyplayer	value	-
@@ -1522,7 +1531,7 @@ label_prop_semisync	networkx	value	-
 lambda_connectivity	igraph	value	-
 lambda_connectivity	networkx	value	-
 lambda_sets	igraph	steps	the edge connectivity of each pair; the classes at every level are the script's
-lambda_sets	networkx	steps	the edge connectivity of each pair; the classes at every level are the script's
+lambda_sets	networkx	value	-
 latapy_clustering_dot	networkx	value	-
 latapy_clustering_max	networkx	value	-
 latapy_clustering_min	networkx	value	-
@@ -1720,9 +1729,9 @@ motif_census_4_directed	igraph	value	-
 motif_census_4_directed	pyigraph	value	-
 n_clans_2	networkx	steps	the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
 n_clans_2	pyigraph	steps	the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
-n_cliques_2	networkx	steps	the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_cliques_2	networkx	value	-
 n_cliques_2	pyigraph	steps	the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
-n_cliques_3_min4	networkx	steps	the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_cliques_3_min4	networkx	value	-
 n_cliques_3_min4	pyigraph	steps	the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
 network_autocorrelation_correlation_sna	sna	value	-
 network_autocorrelation_covariance	sna	value	-
@@ -2240,16 +2249,16 @@ spatial_edge_lengths_ll2_chord	scipy	steps	the straight line between two points;
 spatial_edge_lengths_ll3_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
 spatial_edge_lengths_ll3_surface	scipy	input	the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)
 spatial_edge_lengths_pl3	scipy	value	scipy.spatial
-spatial_group_geometry_c1	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_group_geometry_c2_p1	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_group_geometry_c2_p1_5	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_group_geometry_c3_manhattan	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_group_geometry_c4_p3	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_group_geometry_c5_chebyshev	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
+spatial_group_geometry_c1	scipy	value	scipy.stats.pmean
+spatial_group_geometry_c2_p1	scipy	value	scipy.stats.pmean
+spatial_group_geometry_c2_p1_5	scipy	value	scipy.stats.pmean
+spatial_group_geometry_c3_manhattan	scipy	value	scipy.stats.pmean
+spatial_group_geometry_c4_p3	scipy	value	scipy.stats.pmean
+spatial_group_geometry_c5_chebyshev	scipy	value	scipy.stats.pmean
 spatial_group_geometry_ll2_chord	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
 spatial_group_geometry_ll3_chord	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
 spatial_group_geometry_ll3_surface	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_group_geometry_pl3	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
+spatial_group_geometry_pl3	scipy	value	scipy.stats.pmean
 spatial_knn_c1	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
 spatial_knn_c2_p1	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
 spatial_knn_c2_p1_5	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
@@ -2373,10 +2382,10 @@ temporal_fastest_duration_strict	reticula	steps	the arrivals after one first con
 temporal_fastest_in	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
 temporal_fastest_max_wait	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
 temporal_inter_event_nodes	tsna	input	the number of events of each node at each time; the gaps are the script's
-temporal_latest_departure	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
-temporal_latest_departure_duration_strict	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
-temporal_latest_departure_max_wait	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
-temporal_latest_departure_out	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
+temporal_latest_departure	tsna	value	-
+temporal_latest_departure_duration_strict	reticula	value	-
+temporal_latest_departure_max_wait	reticula	value	-
+temporal_latest_departure_out	tsna	value	-
 temporal_reach_in	tsna	value	-
 temporal_reach_in_duration_strict	reticula	value	-
 temporal_reach_in_instantaneous	tsna	value	-
@@ -2520,7 +2529,7 @@ walktrap_merges	igraph	value	-
 walktrap_steps2	igraph	value	-
 walktrap_weighted	igraph	value	-
 wl_hash	networkx	value	-
-wl_hash_equal	networkx	object	the hashes of six networks; whether two that must be equal, or may, are equal is read off
+wl_hash_equal	networkx	object	the hashes of eight networks; whether two that must be equal, or may, are equal is read off
 wl_hash_both_labels	networkx	value	-
 wl_hash_edge_labels	networkx	value	-
 wl_hash_iter1	networkx	value	-

@@ -46,7 +46,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Hierarchy {#hierarchy}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`hierarchy`, `hierarchy_weighted`).
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`hierarchy`, `hierarchy_weighted`).
 
 Measure id: `hierarchy`. Original family: Roles and positions.
 

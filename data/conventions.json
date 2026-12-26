@@ -15979,18 +15979,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)",
+  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136); parallel edges, which the function does not take, as one edge with their number as its weight",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "edgeless"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the Bethe Hessian for multigraphs.",
+  "dimensions": [],
+  "note": "Without edges the r that is passed to it is 0 / 0, so there is nothing to call it with.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -16003,18 +16000,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": true,
-  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)",
+  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian); parallel edges, which the function does not take, as one edge with the sum of their weights",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "edgeless"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the Bethe Hessian for multigraphs.",
+  "dimensions": [],
+  "note": "Without edges the r that is passed to it is 0 / 0, so there is nothing to call it with.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -16307,17 +16301,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)",
-  "outcome": "no-value-on-some-inputs",
+  "call": "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G); parallel edges, which the function does not take, as one edge with their number as its weight",
+  "outcome": "agrees",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the modularity matrices for multigraphs.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -16330,17 +16320,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.modularity_matrix(G, weight = 'weight') or the directed version",
-  "outcome": "no-value-on-some-inputs",
+  "call": "nx.modularity_matrix(G, weight = 'weight') or the directed version; parallel edges, which the function does not take, as one edge with the sum of their weights",
+  "outcome": "agrees",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the modularity matrices for multigraphs.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -19302,20 +19288,17 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "classes of nx.edge_connectivity >= k with at least two members, for every k >= 1",
-  "outcome": "no-value-on-some-inputs",
+  "call": "nx.k_edge_components(G, k) with at least two members, for every k >= 1 until none is left",
+  "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here.",
+  "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  },
-  "no_value_on_inputs": [
-   "real_small_senate_month"
-  ]
+  }
  },
  {
   "measure": "latapy_clustering",
@@ -19456,11 +19439,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration"
@@ -19485,11 +19465,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_state_migration"
   ]
@@ -19513,11 +19490,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_senate_month",
@@ -19543,12 +19517,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
-   "path10",
    "real_small_activsg200",
    "real_small_bea_use71",
    "real_small_osm_village",
@@ -19575,11 +19545,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration"
@@ -22281,7 +22248,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "2-cliques whose induced subgraph is connected with nx.diameter <= 2",
+  "call": "2-cliques, nx.find_cliques(nx.power(G, 2)), whose induced subgraph is connected with nx.diameter <= 2",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22300,7 +22267,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.find_cliques on the graph joining nodes at distance <= 2 (single_source_shortest_path_length, cutoff 2)",
+  "call": "nx.find_cliques(nx.power(G, 2)), the maximal cliques of the square of the network",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22319,7 +22286,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4",
+  "call": "nx.find_cliques(nx.power(G, 3)), the maximal cliques of the cube of the network, those of at least 4",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -23130,17 +23097,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.eigenvector_centrality(G) (x <- (x + A'x) / ||x + A'x||_2 from uniform until sum |change| < n tol, tol = 1e-6, at most 100 steps)",
+  "call": "nx.eigenvector_centrality(G) (x <- (x + A'x) / ||x + A'x||_2 from uniform until sum |change| < n tol, tol = 1e-6, at most 100 steps); parallel edges, which the function does not take, as one edge with their number as its weight",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement eigenvector_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "On empty, single_node and two_triangles_isolate the vector is not unique (see the definition), and NetworkX's is where its iteration from the uniform start ends. On the fixtures listed its iteration has not met the stopping rule after 100 steps and it raises PowerIterationFailedConvergence: no value from the tool. The vector exists on activsg200, osm_village and senate_month (the definition gives it); pair, glottolog_chibchan and go_slim have none. Our call passes max_iter 100 and tol 1e-6 (NetworkX's defaults). The three mid networks have the vector too: their largest eigenvalue is simple (8.99396 before 8.98490 on fem_mesh2d, 3.23240 before 3.23194 on minnesota, 6.73143 before 6.65743 on us_counties), and the iteration closes gaps this small in more than 100 steps.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -23152,6 +23115,7 @@
    "pair",
    "real_small_activsg200",
    "real_small_glottolog_chibchan",
+   "real_small_go_slim",
    "real_small_osm_village",
    "real_small_senate_month",
    "real_mid_fem_mesh2d",
@@ -23166,23 +23130,22 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight')",
+  "call": "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight'); parallel edges, which the function does not take, as one edge with the sum of their weights",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "negative_weights"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement eigenvector_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "A negative weight leaves no Perron vector. On the fixtures listed its iteration has not met the stopping rule after 21 steps and it raises PowerIterationFailedConvergence: no value from the tool, though the vector exists (the definition gives it). Our call passes max_iter 21 and tol 1e-6. On the two mid networks the largest eigenvalue is simple as well (27.69 before 22.19 on plc_und_real_3000, 124.30 before 119.42 on clics3), so the vector exists there.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
   },
   "no_value_on_inputs": [
+   "cut_node_multi",
+   "twomode_split",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration",
@@ -23300,17 +23263,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.katz_centrality(G, alpha = 0.05) (x <- alpha A'x + 1 from zeros until sum |change| < n tol, tol = 1e-6, at most 1000 steps)",
+  "call": "nx.katz_centrality(G, alpha = 0.05) (x <- alpha A'x + 1 from zeros until sum |change| < n tol, tol = 1e-6, at most 1000 steps); parallel edges, which the function does not take, as one edge with their number as its weight",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement katz_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "On the fixtures listed alpha rho(A) >= 1, the series diverges (the definition reports no value, NA), and NetworkX's iteration runs out of its 1000 steps and raises PowerIterationFailedConvergence: no value from the tool, and no statement from it that none exists. Our call passes alpha 0.05, max_iter 1000 and tol 1e-6; on the mid networks rho(A) is 120.8 (dense_und_1000) and 84.5 (hemibrain_mb), so alpha rho(A) is 6.0 and 4.2.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -23330,18 +23289,15 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.katz_centrality(G, alpha = 0.02, normalized = False, weight = 'weight')",
+  "call": "nx.katz_centrality(G, alpha = 0.02, normalized = False, weight = 'weight'); parallel edges, which the function does not take, as one edge with the sum of their weights",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "negative_weights"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement katz_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "A negative weight leaves no Katz centrality (NetworkX returns numbers on senate_month all the same). On the fixtures listed alpha rho(A) >= 1, the series diverges (the definition reports NA), and NetworkX's iteration runs out of its 1000 steps and raises PowerIterationFailedConvergence: no value from the tool. Our call passes alpha 0.02, max_iter 1000 and tol 1e-6; on the mid networks alpha rho(A) is 1.2 (gnm_und_int_2500), 2.5 (clics3) and 18 (hemibrain_mb).",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -26276,6 +26232,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26321,6 +26278,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26410,6 +26368,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26455,6 +26414,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],

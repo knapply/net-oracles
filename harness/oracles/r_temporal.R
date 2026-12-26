@@ -24,8 +24,9 @@
 # its start and arrive a fixed traversal time later (traversal zero, the
 # default, or a number, given to tPath as graph.step.time) with no waiting
 # rule and the default window: their definition never reads a contact's end
-# time. Latest departure and fastest walks come from one tPath per departure
-# time of each origin (see tsna_paths); strict and bounded waits, windows,
+# time. Fastest walks come from one tPath per departure time of each origin,
+# latest departures from the earliest arrivals with the time read backwards
+# (see tsna_paths); strict and bounded waits, windows,
 # traversal = duration, and the fewest-contacts criterion have no tsna
 # counterpart and are skipped.
 #
@@ -126,30 +127,35 @@ tsna_step <- function(params) {
 # All-pairs matrices (row = origin) by tsna::tPath() with graph.step.time =
 # step, over instantaneous contacts at the start times of derived/temporal.py:
 #   arrival   earliest arrival from the window start (one tPath per origin);
-#   latest    latest departure: for origin v, the largest start time d of a
-#             contact leaving v from which tPath(start = d) still reaches the
-#             node (a walk found from d leaves at d or later, and the latest
-#             walk is found from its own departure time);
 #   fastest   the smallest tdist over the same calls: tPath(start = d) measures
 #             from d, which is the walk's duration when it leaves at d, and
 #             never less than the duration of the walk it finds.
-# Diagonals: the window start (arrival), the window end (latest), 0 (fastest),
-# as in the manifest's conventions. reach = other nodes reached.
-tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
+# Diagonals: the window start (arrival), 0 (fastest), as in the manifest's
+# conventions. reach = other nodes reached.
+#
+# backwards = TRUE gives tsna the contacts of the time read backwards: a contact
+# from a to b at t is one from b to a at first + last - t. The earliest arrival
+# there, turned back, is the latest departure here (latest_departures below).
+tsna_paths <- function(e, meta, step = 0, profiles = FALSE, backwards = FALSE) {
   n <- meta$n
   m <- nrow(e)
   arrival <- matrix(Inf, n, n)
-  latest <- matrix(-Inf, n, n)
   fastest <- matrix(Inf, n, n)
   if (m == 0L) {
     diag(arrival) <- 0
-    diag(latest) <- 0
     diag(fastest) <- 0
-    return(list(arrival = arrival, reach = rep(0, n), latest = latest, fastest = fastest))
+    return(list(arrival = arrival, reach = rep(0, n), fastest = fastest,
+                lo = 0, hi = 0))
   }
   t0 <- contact_starts(m)
   from <- e$from + 1L
   to <- e$to + 1L
+  if (backwards) {
+    t0 <- min(t0) + max(t0) - t0
+    head <- to
+    to <- from
+    from <- head
+  }
   if (!meta$directed) {
     # One undirected edge per unordered pair, whatever the contact's order.
     source <- pmin(from, to)
@@ -193,16 +199,14 @@ tsna_paths <- function(e, meta, step = 0, profiles = FALSE) {
         s <- deps[k]
         ds <- path(v, s)
         ok <- is.finite(ds)
-        latest[v, ok] <- pmax(latest[v, ok], s)
         fastest[v, ok] <- pmin(fastest[v, ok], ds[ok])
         arr[k, ok] <- s + ds[ok]
       }
       profile[[v]] <- list(deps = deps, arrival = arr)
     }
   }
-  diag(latest) <- max(t0) + step
   diag(fastest) <- 0
-  list(arrival = arrival, reach = reach, latest = latest, fastest = fastest,
+  list(arrival = arrival, reach = reach, fastest = fastest,
        profile = profile, lo = start, hi = max(t0) + step)
 }
 
@@ -455,12 +459,19 @@ strict_arrival <- function(a) {
   a
 }
 
+# The latest departure from u that still reaches v: the time read backwards, the earliest arrival at u
+# from v (tsna_paths, backwards = TRUE), turned back by first + last - t. -Inf where v is not reached.
+latest_departures <- function(res) {
+  back <- (res$lo + res$hi) - res$arrival
+  t(back)
+}
+
 tsna_value <- function(res, params, n) {
   fn <- params$fn
   if (fn == "temporal_paths") {
     mat <- switch(params$criterion,
       earliest_arrival = if (isTRUE(params$strict)) strict_arrival(res$arrival) else res$arrival,
-      latest_departure = res$latest,
+      latest_departure = latest_departures(res),
       fastest = res$fastest,
       NULL)
     if (is.null(mat)) return(NULL)
@@ -491,9 +502,9 @@ load_fixture <- function(name) {
 
 # The traversal of one step size for a fixture, computed once: with the
 # departure profiles when any tsna entry of that step on this fixture reads
-# them (latest departure, fastest), as one pass over the fixture's entries would.
-paths_of <- function(fx, step) {
-  key <- format(step, digits = 17)
+# them (fastest), as one pass over the fixture's entries would.
+paths_of <- function(fx, step, backwards = FALSE) {
+  key <- paste(format(step, digits = 17), backwards)
   if (is.null(fx$cache[[key]])) {
     here <- Filter(function(v) {
       sp <- manifest[[v]]
@@ -501,11 +512,11 @@ paths_of <- function(fx, step) {
         !is.null(tsna_step(sp$params)) && tsna_step(sp$params) == step
     }, names(manifest))
     profiles <- any(vapply(here, function(v) {
-      identical(manifest[[v]]$params$criterion, "latest_departure") ||
-        identical(manifest[[v]]$params$criterion, "fastest") ||
+      identical(manifest[[v]]$params$criterion, "fastest") ||
         manifest[[v]]$params$fn %in% c("temporal_closeness", "temporal_average_distance")
     }, TRUE))
-    fx$cache[[key]] <- tsna_paths(fx$e, fx$meta, step = step, profiles = profiles)
+    fx$cache[[key]] <- tsna_paths(fx$e, fx$meta, step = step, profiles = profiles && !backwards,
+                                  backwards = backwards)
   }
   fx$cache[[key]]
 }
@@ -520,5 +531,7 @@ run_oracle("tsna", sprintf("tsna %s; networkDynamic %s", utils::packageVersion("
              if (params$fn %in% EVENTS) return(nd_events(fx$e, fx$meta, params))
              step <- tsna_step(params)
              if (is.null(step)) return(NULL)
-             tsna_value(paths_of(fx, step), params, fx$n)
+             backwards <- identical(params$criterion, "latest_departure")
+             if (backwards && step != 0) return(NULL)
+             tsna_value(paths_of(fx, step, backwards), params, fx$n)
            })

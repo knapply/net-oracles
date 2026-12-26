@@ -192,10 +192,10 @@ gm_bethe_hessian:
     definition:
       call: "(r^2 - 1) I - r A + D (Saade, Krzakala and Zdeborova 2014) at r = sqrt(sum d^2 / sum d - 1), the regularizer of Le and Levina (2015, section 3.2); degrees count a self-loop twice"
     networkx:
-      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)"
-      undefined_when: [multi_edges, edgeless]
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136); parallel edges, which the function does not take, as one edge with their number as its weight"
+      undefined_when: [edgeless]
       undefined_reason: >-
-        NetworkX does not implement the Bethe Hessian for multigraphs. Without edges the r that is
+        Without edges the r that is
         passed to it is 0 / 0, so there is nothing to call it with.
     graphtool:
       call: >-
@@ -217,10 +217,10 @@ gm_bethe_hessian_weighted:
     definition:
       call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (the papers define r for graphs without weights; reading the weights into A and D only is NetworkX's)"
     networkx:
-      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)"
-      undefined_when: [multi_edges, edgeless]
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian); parallel edges, which the function does not take, as one edge with the sum of their weights"
+      undefined_when: [edgeless]
       undefined_reason: >-
-        NetworkX does not implement the Bethe Hessian for multigraphs. Without edges the r that is
+        Without edges the r that is
         passed to it is 0 / 0, so there is nothing to call it with.
     graphtool:
       call: >-
@@ -241,9 +241,7 @@ gm_modularity:
     definition:
       call: "A - k k' / 2m (A - k_out k_in' / m when directed); NaN without edges"
     networkx:
-      call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+      call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G); parallel edges, which the function does not take, as one edge with their number as its weight"
     graphtool:
       call: >-
         graph_tool.spectral.modularity_matrix(g) transposed (graph-tool writes the arc j -> i at row
@@ -277,9 +275,7 @@ gm_modularity_weighted:
     definition:
       call: "as gm_modularity with weights"
     networkx:
-      call: "nx.modularity_matrix(G, weight = 'weight') or the directed version"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+      call: "nx.modularity_matrix(G, weight = 'weight') or the directed version; parallel edges, which the function does not take, as one edge with the sum of their weights"
     graphtool:
       call: >-
         graph_tool.spectral.modularity_matrix(g, weight) transposed (graph-tool writes the arc j ->
