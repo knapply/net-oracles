@@ -1933,14 +1933,6 @@ cx_cfb_subset:
         graph-tool takes the currents of each component on its own, as documented; the entry has no
         value where some pair of nodes is not joined, so graph-tool is not asked there. On one or
         two nodes there is no pair of other nodes to take the mean over.
-      expect: [{within: {rel: 4.8e-12, abs: 1.0e-14}}]
-      differs_on: [real_small_senate_month]
-      reason: >-
-        Rounding: node 0 of senate_month is 2.2e-12 of its value from the definition's, whose digits
-        are checked in the networkx block above. graph-tool inverts the Laplacian with one node
-        removed; the rounding bound of a dense inverse is n x 2.2e-16 x the condition number of that
-        matrix, and the size allowed is the bound for the node whose removal gives the smallest one
-        (166 on senate_month, so 4.8e-12): its documentation does not say which node it removes.
 cx_ecfb_subset:
   non_numbers: [nan]
   params: {fn: cx_current_flow_subset, output: edges}

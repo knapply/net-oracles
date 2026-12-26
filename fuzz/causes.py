@@ -4589,6 +4589,11 @@ def bound_for_no_largest_mean(c) -> bool:
     return _bound_returned(c, -1)
 
 
+def _is_ratio(value: float, due: float) -> bool:
+    """Whether the definition's cycle ratio is the one due, to the bound of its bisection (the tolerance of cycle_ratio.yaml)."""
+    return abs(value - due) <= 1e-10 * abs(due) + 2e-12
+
+
 def _other_is_ratio_of_loop(c, costs, times, least) -> bool:
     """Whether the other side is the least (or largest) ratio where one loop holds all the cost: the loop's own, or
     0 where the other arcs close a cycle; no value without a cycle."""
@@ -4601,7 +4606,7 @@ def _other_is_ratio_of_loop(c, costs, times, least) -> bool:
     o = c.flat(c.o)
     if len(o) != 1 or not found:
         return False
-    return abs(o[0] - (min if least else max)(found)) <= 1e-7
+    return _is_ratio(o[0], (min if least else max)(found))
 
 
 def _pattern(c) -> list[float]:
@@ -4642,7 +4647,7 @@ def _mean_within_slack(c, sign) -> bool:
     most = _least_mean(c.n, [(u, v, -sign * w) for u, v, w in c.edges])
     if math.isfinite(t[0]) and sign * t[0] > near - float(most):
         return False
-    return abs(sign * o[0] - least) <= 10 * near and -near <= far <= howard_slack(c.n, c.directed, c.edges) + near
+    return _is_ratio(sign * o[0], least) and -near <= far <= howard_slack(c.n, c.directed, c.edges) + near
 
 
 @cause

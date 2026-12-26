@@ -205,6 +205,7 @@ from = "item"
 why = "An eigenvalue that is 0 comes back from an eigensolver as rounding of the largest one, n u times it, which no flat tolerance knows. The bound is computed from the matrix of each graph and only where the flat tolerance fails (fuzz.md, conditioned tolerances)."
 items = [
   "classical_mds_points: conditioned: none -> classical_scaling",
+  "gsp_laplacian_weighted: conditioned: none -> spectrum",
 ]
 
 [[loosened]]
@@ -1061,7 +1062,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 6 more (35be617b55)",
+  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 7 more (e2aba04085)",
 ]
 
 [[loosened]]
@@ -2236,15 +2237,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A definition that nothing else on the graph judges is held to its formula worked out a second time where the runner has it (runner/tool_rules.py AGAIN): the pair passed as unjudged before, and now a value off the formula by more than 1e-12 differs (runner/tests/test_tool_rules.py and fuzz/tests/test_open_pairs.py plant one)."
-items = [
-  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 0d8ec6b9f8de",
-  "fuzz/triage.py: prover(): does 357d506b73dc -> 2245ec62269e",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py)."
 items = [
   "runner/candidate.py: Candidate.__init__(): does 74cad71a5006 -> ea937ebcd9d3",
@@ -2285,6 +2277,78 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
+why = "A line of agreement/stale_waivers.toml that no agreeing cell needs fails now, as an agreeing cell without a line did before. The rule moved into a function of its own; what counts as a stale cell is unchanged."
+items = [
+  "scripts/agreement.py: assemble(): does 3c2519691375 -> 6fc0227b0850",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before."
+items = [
+  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> bfe23bda92d7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The asset keeps the bounds it has computed, one for each network, entry and pair of tools. What passes is decided in judge_pair."
+items = [
+  "scripts/sized_agreement.py: Asset.__init__(): does 76568002dece -> 9c47e6a17b57",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two values of an entry that says how a power iteration stops, further apart than the tolerance, agree when they are within the bound that fuzz/compare.py computes for the two stopping rules on that network, as they do in the comparisons with other tools. The bound is worked out from the network and is no number someone chose: on the Minnesota roads it is 6.1e-8 for a difference of 2.2e-9. Without a bound the pair differs as before, and a planted value past the bound must differ."
+items = [
+  "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 648ee59ee6c7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The edges of each network are unpacked beside its description, for the bound that is computed from them. They are held to FILES.sha256 like every other file."
+items = [
+  "scripts/sized_agreement.py: open_asset(): does aa2150a6c64b -> 8bfa97cea5a4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "One more plant: a value further from the other than the computed bound must be called different."
+items = [
+  "scripts/sized_agreement.py: plants(): does 68d083628926 -> f454a9a68e51",
+]
+
+[[loosened]]
+from = "item"
+why = "The number of nodes up to which the bound of a power iteration is computed from all eigenvalues, so that the Minnesota roads (2,642 nodes) have one. Above it there is no bound, and values past the tolerance differ."
+items = [
+  "fuzz/compare.py: EIGEN_MAX_NODES: 2500 -> 3000",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference)."
+items = [
+  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> ba43ea47fbd5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A value that nothing else on the graph judges, the definition's or a tool's, is held to its formula worked out a second time (runner/again.py): the pair passed as unjudged before, and now a definition off the formula differs, and so does a tool that documents no difference there. A side that the formula finds right counts as judged, so the wrong one beside it is no longer let pass for it (runner/tests/test_again.py and fuzz/tests/test_open_pairs.py plant wrong values on both)."
+items = [
+  "fuzz/triage.py: judge_cell(): does 634863646d40 -> 4ac5d75e339e",
+  "fuzz/triage.py: prover(): does 357d506b73dc -> eb0d26e31ce2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
 why = "A key may name in `unjudged` the rule that says where the network leaves the tool's value no bound; a name that is no rule of fuzz/causes.py, on a key of any side or without a computed bound, is refused when the keys are read."
 items = [
   "fuzz/triage.py: load_known(): does 3a750901323e -> 5a9a23c596f6",
@@ -2311,14 +2375,6 @@ from = "item"
 why = "The packs and the runner judge with the NumPy that main.txt installs for the oracles, 2.5.5 in place of 2.5.4. A run that installed both locks had computed its values with 2.5.4, whose eigh loses more digits on a badly conditioned Laplacian (F191); pip_lock.py check now refuses a package at two versions, and a test plants this one."
 items = [
   "lock numpy: 2.5.4 -> 2.5.5 in packs/requirements.txt, runner/requirements.txt",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail. Two entries more pass so, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing or being called known; the definition's value is still held to 60 digits (DigitsOfASpanningTree). Where a tool's vectors are the output that its declared difference names, they are compared as the tool gave them, and no longer with NA for one whose eigenvalue is repeated on the network but not on the one the tool reads: NetworKit's right answer had failed on a complete network with loops and parallel edges; a value off its reading still fails (test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it)."
-items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> fa45727215ce",
 ]
 
 [[loosened]]
@@ -2368,6 +2424,31 @@ lets_pass = "more"
 why = "NetworkX's eigenvector centrality had no bound on a digraph whose matrix is far from symmetric, and the flat tolerance called its 1.2e-5 an error. The part it leaves is computed from the documented iteration on that matrix: uniform start, x <- x + A'x, the first step below n tol; never from a tool's values. Where the bound from the norms holds it is what it was. Planted and failing: the vector one step earlier, a looser rule, another start, one element off by 1e-6 (fuzz/tests/test_conditioned.py, NetworkXEigenvectorFromTheUniformStart)."
 items = [
   "fuzz/compare.py: _nx_power_bound(): does a1acee1c6c46 -> b73b51817370",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night. A tool whose value the formula finds wrong beside another tool, a pair that passed as unjudged before, now differs, and only where a known key covers its difference from the definition on that graph does it have that key; a fault beyond the key, or without the definition beside it, is unknown (fuzz/tests/test_open_pairs.py plants all of these). Two entries more pass unjudged, the spanning-tree probabilities of NetworkX where n u times the condition number is 1/2 and more or a bound is above 0.05: no rule can tell the tool's rounding from an error there, so the pair is counted as judged by nothing instead of failing; the definition's value is still held to 60 digits (DigitsOfASpanningTree). Where a tool's vectors are the output that its declared difference names, they are compared as the tool gave them, and no longer with NA for one whose eigenvalue is repeated on the network but not on the one the tool reads: NetworKit's right answer had failed on a complete network with loops and parallel edges; a value off its reading still fails (test_an_eigenvalue_that_is_repeated_on_the_network_and_once_as_the_tool_reads_it)."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 2927ef22a78b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definition beside Boost must lie within 1e-10 of the ratio due and 2e-12, the tolerance of the entry, where 1e-7 (one loop holds all the cost) or about 1e-8 (the slack of Howard's method) passed: a definition off by a millionth was excused by the key of the tool's defect (scripts/key_teeth.py and fuzz/tests/test_triage.py plant it)."
+items = [
+  "fuzz/causes.py: _mean_within_slack(): does 9c801a649bde -> 3d27fcad7da9",
+  "fuzz/causes.py: _other_is_ratio_of_loop(): does 2c290f891426 -> e74be82b5a9c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The tree of the values gets this tree's second file of the rule too (harness/manifest_reads.py, which run_oracles.py imports), or no tree from before it could be read. The files it compares are the same ones (fuzz/tests/test_rejudge.py plants such a tree)."
+items = [
+  "fuzz/rejudge.py: export(): does 62bfe338799d -> c272e7722ca1",
 ]
 
 [[loosened]]

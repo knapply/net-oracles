@@ -45,6 +45,7 @@ ROOT = HERE.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(HERE), str(ROOT / "harness")]
 
 SAME_VALUES = HERE / "same_values.tsv"
+RULE = ("harness/run_oracles.py", "harness/manifest_reads.py")
 ASKED = ("undefined_on", "undefined_when", "only_on", "size_limit")
 CALL = ("params", "applies_to", "requires_weights", "compare")
 AREA_RE = re.compile(r"^AREA\s*=\s*(.+)$", re.M)
@@ -62,8 +63,8 @@ def blob(data: bytes) -> str:
 # ------------------------------------------------------- the two trees
 
 def export(commit: str, dest: Path) -> Path:
-    """The code of the oracle scripts at the commit (no fixtures, no values), with this tree's
-    run_oracles.py, which says for both by one rule what a script reads."""
+    """The code of the oracle scripts at the commit (no fixtures, no values), with this tree's RULE, which says for
+    both by one rule what a script reads."""
     names = git("ls-tree", "--name-only", commit, "harness/", "runner/").decode().split()
     want = [n for n in names if n.endswith((".py", ".R", ".tsv", ".toml"))
             or n in ("harness/oracles", "harness/tools", "harness/derived", "harness/manifest")]
@@ -72,9 +73,9 @@ def export(commit: str, dest: Path) -> Path:
     with tarfile.open(data) as t:
         t.extractall(dest, filter="data")
     data.unlink()
-    was = dest / "harness" / "run_oracles.py"
-    (dest / "kernel.txt").write_text(kernel_of(was.read_text()))
-    was.write_bytes((ROOT / "harness" / "run_oracles.py").read_bytes())
+    (dest / "kernel.txt").write_text(kernel_of((dest / RULE[0]).read_text()))
+    for f in RULE:
+        (dest / f).write_bytes((ROOT / f).read_bytes())
     return dest
 
 

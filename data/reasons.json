@@ -1860,14 +1860,15 @@
   "measure": "betweenness",
   "tool": "graphtool",
   "state": "checked-defect",
-  "reason": "graph-tool gives a wrong result on some inputs. Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right.",
-  "short": "Wrong on some inputs: Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436).",
+  "reason": "graph-tool gives a wrong result on some inputs. Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436); Weighted betweenness loses or invents ties between paths whose lengths are fractions (F454). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436); Weighted betweenness loses or invents ties between paths whose lengths are fractions (F454).",
   "reason_incomplete": false,
   "tool_version": "4.1",
-  "observed": "F436: On a path of 5 nodes the mean over all 10 samples of 2 pivots is [0, 1.2, 1.6, 1.2, 0] with norm = False, 2/5 of the exact values. With norm = True it equals the exact values.",
-  "expected": "F436: [0, 3, 4, 3, 0], the exact values. The documentation of pivots says of the option, for either value of norm: \"if the vertices are randomly chosen the result will be an unbiased estimator\".",
+  "observed": "F436: On a path of 5 nodes the mean over all 10 samples of 2 pivots is [0, 1.2, 1.6, 1.2, 0] with norm = False, 2/5 of the exact values. With norm = True it equals the exact values. F454: A 6-cycle whose nodes 0 and 3 are joined by two routes of the same three lengths in another order, 0.1, 0.2, 0.3 and 0.3, 0.1, 0.2: 2.25, 2.0, 1.75, 1.75, 2.0, 2.25 at nodes 0 to 5.",
+  "expected": "F436: [0, 3, 4, 3, 0], the exact values. The documentation of pivots says of the option, for either value of norm: \"if the vertices are randomly chosen the result will be an unbiased estimator\". F454: 2.5, 2.0, 1.5, 1.5, 2.0, 2.5, graph-tool's own values with the lengths 1, 2, 3 and 3, 1, 2. The two routes add up the same numbers, so they tie whether the lengths are the decimals or the doubles that stand for them.",
   "findings": [
-   "F436"
+   "F436",
+   "F454"
   ],
   "comparisons": {
    "agreeing": 0,
@@ -17225,51 +17226,68 @@
  {
   "measure": "cx_communicability_betweenness",
   "tool": "networkx",
-  "state": "checked-convention",
-  "reason": "NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). An evaluation with more digits agrees with centiserve there to 1e-10. NetworkX 3.7 was run. Of 17 comparisons with the reference value 16 agree and 1 differs, on real_small_senate_month.",
-  "short": "Different convention (rounding): NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109).",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. Communicability betweenness, subgraph centrality and communicability_exp lose an edge whose weight is 0, though they use no weights; communicability keeps it (F455). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 17 comparisons with the reference value 16 agree and 1 differs.",
+  "short": "Wrong on some inputs: Communicability betweenness, subgraph centrality and communicability_exp lose an edge whose weight is 0, though they use no weights; communicability keeps it (F455).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "variants": [
-   {
-    "variant": "cx_cbc",
-    "outcome": "differs",
-    "reason": "NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126 from the definition's extended-precision series, which centiserve matches to 1e-10 (F109; the definition oracle stops at 80 nodes, so it was run by hand).",
-    "tolerance": {
-     "abs": 1e-11,
-     "rel": 5e-09
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "real_small_senate_month"
-     ]
-    }
-   }
+  "observed": "F455: On the path of 4 nodes, connected, a weight of 0 on the middle edge turns the communicability betweenness of node 1 from 0.7157 into nan and the communicability of nodes 1 and 2 by communicability_exp from 1.5710 into 0, while communicability still gives 1.5710. On a tree of 99 nodes with 26 edges of weight 0 communicability betweenness is nan at every node.",
+  "expected": "F455: The values without weights: the documentation of these functions defines them on the adjacency matrix of a simple network, and an edge with a weight other than 0 counts as 1. communicability and communicability_exp are documented as two ways to one number.",
+  "findings": [
+   "F109",
+   "F455"
   ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "real_small_senate_month"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
    "agreeing": 16,
    "differing": 1
   },
-  "why": "NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). An evaluation with more digits agrees with centiserve there to 1e-10.",
-  "convention": [
-   "rounding"
-  ],
-  "findings": [
-   "F109"
-  ]
+  "beside": {
+   "state": "checked-convention",
+   "reason": "NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). An evaluation with more digits agrees with centiserve there to 1e-10. NetworkX 3.7 was run. Of 17 comparisons with the reference value 16 agree and 1 differs, on real_small_senate_month.",
+   "short": "Different convention (rounding): NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109).",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "variants": [
+    {
+     "variant": "cx_cbc",
+     "outcome": "differs",
+     "reason": "NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126 from the definition's extended-precision series, which centiserve matches to 1e-10 (F109; the definition oracle stops at 80 nodes, so it was run by hand).",
+     "tolerance": {
+      "abs": 1e-11,
+      "rel": 5e-09
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "real_small_senate_month"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "differs": {
+     "tags": [],
+     "named": [
+      "real_small_senate_month"
+     ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
+    }
+   },
+   "comparisons": {
+    "agreeing": 16,
+    "differing": 1
+   },
+   "why": "NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). An evaluation with more digits agrees with centiserve there to 1e-10.",
+   "convention": [
+    "rounding"
+   ],
+   "findings": [
+    "F109"
+   ]
+  }
  },
  {
   "measure": "cx_current_flow",

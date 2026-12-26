@@ -27,6 +27,16 @@ class Pages(unittest.TestCase):
         d = dict(self.d, corroboration=[dict(r, status="corroborated") if r["entry"] == e else r for r in self.d["corroboration"]])
         self.assertTrue(any("is listed and is established" in x for x in b.check_open(d, self.files)))
 
+    def test_plant_a_tool_without_a_state_off_the_list(self):
+        r = next(r for r in self.d["reasons"] if r["state"] == "not-judged")
+        page = self.files["not-established.md"]
+        why = "<td>%s</td></tr>" % b.md_inline(b.esc(r["why"]))
+        self.assertIn(why, page)
+        for wrong in (page.replace(why, "<td></td></tr>"), page.split("<tr><td>")[0]):
+            self.assertTrue(any("%s/" % r["measure"] in x for x in b.check_open(self.d, dict(self.files, **{"not-established.md": wrong}))))
+        dropped = [dict(x, state="checked-agrees") if (x["measure"], x["tool"]) == (r["measure"], r["tool"]) else x for x in self.d["capabilities"]]
+        self.assertTrue(any("are listed as not judged" in x for x in b.check_open(dict(self.d, capabilities=dropped), self.files)))
+
     def page_of(self, m):
         c = next(x["concept"] for x in self.d["measures"] if x["id"] == m)
         return next(p for p in self.files if p.startswith("measures/") and p.endswith(f"/{c}.md"))

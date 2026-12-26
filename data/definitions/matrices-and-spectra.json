@@ -585,9 +585,8 @@
       },
       "graspologic": {
        "status": "differs",
-       "behaviour": "On directed graphs the form I-DAD scales by in-degrees, where the reference scales by out-degrees. On undirected graphs the two agree.",
-       "source": "conventions.json gm_laplacian / gm_normalized_laplacian",
-       "measure": "gm_laplacian",
+       "behaviour": "On directed graphs the form I-DAD scales by in-degrees, where the reference scales by out-degrees. Given the network with every arc reversed, it gives the transposed reference. On undirected graphs the two agree.",
+       "source": "findings.json F072",
        "finding": "F072"
       }
      }

@@ -178,10 +178,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero.",
-       "source": "conventions.json betweenness / betweenness_normalized",
-       "measure": "betweenness"
+       "status": "no_value",
+       "behaviour": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero: igraph gives NaN for the normalized value, as 0/0 is undefined, and 0 for the raw one.",
+       "source": "harness/manifest, betweenness_normalized"
       },
       "pyigraph": {
        "status": "agrees",
@@ -209,10 +208,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
-       "status": "differs",
-       "behaviour": "With fewer than three nodes the normalizing constant is zero.",
-       "source": "conventions.json betweenness / betweenness_normalized",
-       "measure": "betweenness"
+       "status": "no_value",
+       "behaviour": "With fewer than three nodes the normalizing constant is zero: Gephi gives NaN for the normalized value, as 0/0 is undefined, and 0 for the raw one.",
+       "source": "harness/manifest, betweenness_normalized"
       }
      }
     },
@@ -603,8 +601,7 @@
       "netrankr": {
        "status": "no_value",
        "behaviour": "netrankr reads the network as undirected, so a directed one is not compared.",
-       "source": "conventions.json betweenness / betweenness",
-       "measure": "betweenness"
+       "source": "harness/manifest, betweenness"
       }
      }
     },
@@ -1484,8 +1481,7 @@
       "sna": {
        "status": "no_value",
        "behaviour": "No flow passes between pairs of other nodes, so the normalized score is 0/0; the reference reports NaN.",
-       "source": "conventions.json flow_betweenness / flow_betweenness_normalized",
-       "measure": "flow_betweenness"
+       "source": "harness/manifest, flow_betweenness_normalized"
       }
      }
     },
@@ -4871,8 +4867,7 @@
       "keyplayer": {
        "status": "no_value",
        "behaviour": "keyplayer's fragmentation is not directional, so it is compared on undirected networks only. Its formula divides by the largest inverse distance in the residual network (1 on a binary network with any tie left, which makes it Borgatti's DF), so it is undefined when removing a node leaves no ties (the centre of star8) or no pairs (one node).",
-       "source": "conventions.json kpp_single:distance_fragmentation / kpp_distance_fragmentation_single",
-       "measure": "kpp_single:distance_fragmentation"
+       "source": "harness/manifest, kpp_distance_fragmentation_single"
       }
      }
     },
@@ -4894,8 +4889,7 @@
       "keyplayer": {
        "status": "no_value",
        "behaviour": "keyplayer's fragmentation is not directional, so it is compared on undirected networks only.",
-       "source": "conventions.json kpp_single:distance_fragmentation / kpp_distance_fragmentation_single",
-       "measure": "kpp_single:distance_fragmentation"
+       "source": "harness/manifest, kpp_distance_fragmentation_single"
       }
      }
     },

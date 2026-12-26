@@ -249,6 +249,18 @@ class Units(unittest.TestCase):
         self.assertIsNone(state(agreed + [dict(agreed[0], fixture="d", outcome="undefined_valued")]))
 
 
+class StaleWaivers(unittest.TestCase):
+    def test_a_cell_that_agrees_needs_a_line_and_a_line_needs_such_a_cell(self):
+        def unit(g, outcome, waiver="cell"):
+            return {"fixture": g, "entry": "e", "oracle": "o", "against": "definition", "outcome": outcome, "waiver": waiver}
+        units = [unit("g", "agree"), unit("h", "convention"), unit("k", "agree", "tag")]
+        stale, bad = ag.stale_waivers(units, {("g", "e", "o"): "why"})
+        self.assertEqual(([u["fixture"] for u in stale], bad), (["g"], []))
+        self.assertIn("g/e/o is listed in differs_on", ag.stale_waivers(units, {})[1][0])
+        self.assertEqual(ag.stale_waivers(units, {("g", "e", "o"): "why", ("h", "e", "o"): "why"})[1],
+                         ["stale_waivers.toml: h/e/o is no cell that agrees against its listing: drop the line"])
+
+
 class OneSource(unittest.TestCase):
     """Equality with a restatement of the tool, or with our own formula on its output, is no agreement."""
     MANIFEST = {"e": {"oracles": {"definition": None, "networkx": None, "igraph": None}}}

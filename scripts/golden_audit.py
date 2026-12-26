@@ -76,6 +76,10 @@ to differ from the definition (`differs_on`, `differs_when`) and holds a number 
 beyond rounding, is not a value of the measure: the script answered on an input outside its domain,
 and the manifest must decline it there. Every side can agree on such a number, or stand alone with
 it, so no comparison finds it. A side declared to differ may leave the range: that is its reason.
+`ranges` also holds every tolerance to the values it is for: a reference whose every number is smaller than
+the absolute tolerance of its side, and no rounding of 0 (ROUNDING), judges nothing on that fixture, since 0 and
+twice the value would pass. It fails unless another side has exactly 0 there and the tolerance is at most ten
+times the number, so that the number is the error of a calculation whose bound the tolerance is.
 `sized` reads the packs of the sized tier (harness/golden-sized/). A pair without a value must say why: the
 condition the script declined on, the tool's own message, the time or memory limit, or the plan
 (harness/sizes/sized.py SKIP_STATES); one without a reason, and one lost to an error of the script or an
@@ -580,6 +584,45 @@ def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: di
     return problems
 
 
+ROUNDING = 1e-14        # a number up to it is taken for a 0 that a sum of doubles left
+
+
+def finite_numbers(path: Path) -> list[float]:
+    from runner import cells
+    return [abs(x) for v in cells.parse_text(path.read_text(), cells.FORMAT) for x in (v if isinstance(v, tuple) else (v,))
+            if isinstance(x, (int, float)) and math.isfinite(x)]
+
+
+def beneath_problems(root: Path, entries: dict, metas: dict[str, dict], estimates=frozenset()) -> list[str]:
+    """Reference outputs of the small corpus that lie beneath the absolute tolerance they are judged with. `estimates`:
+    the entries with room for a candidate's draws (runner/catalog/sampling.toml), whose tolerance is not one of digits."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    problems = []
+    for k, spec in sorted(entries.items()):
+        if not isinstance(spec, dict) or spec.get("compare", "values") not in ("values", "sorted") or k in estimates:
+            continue
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            own, room = ((x.get("tolerance") or {}).get("abs", 0) for x in (ospec or {}, spec))
+            if float(own) >= 1e-6 and float(own) > float(room):     # judged as coarse, which counts for no value (runner/verify.py)
+                continue
+            room = float(own if (ospec or {}).get("tolerance") else room)
+            if "/" in oracle or room <= ROUNDING:
+                continue
+            for fixture, meta in metas.items():
+                path = root / "harness" / "golden" / oracle / fixture / f"{k}.csv"
+                if not path.exists() or not planned(spec, ospec or {}, fixture, meta):
+                    continue
+                top = max(finite_numbers(path), default=0)
+                others = [root / "harness" / "golden" / o / fixture / f"{k}.csv" for o in spec["oracles"] if o != oracle]
+                bound = room <= 10 * top and any(p.exists() and max(finite_numbers(p), default=1) == 0 for p in others)
+                if ROUNDING < top <= room and not bound:
+                    problems.append(f"harness/golden/{oracle}/{fixture}/{k}.csv: no number above {top:.2g}, and the absolute "
+                                    f"tolerance is {room:g}: 0 would pass; give the entry a relative tolerance or the bound "
+                                    f"of the calculation")
+    return problems
+
+
 def _live():
     sys.path.insert(0, str(ROOT / "scripts"))
     import oracle_jobs
@@ -699,7 +742,10 @@ def main(argv: list[str]) -> int:
         return 1 if bad else 0
     if cmd == "ranges":
         ranges = load_ranges(ROOT / RANGES)
-        bad = range_problems(ROOT, entries, small_metas(ROOT), ranges)
+        metas = small_metas(ROOT)
+        bad = range_problems(ROOT, entries, metas, ranges)
+        from runner import estimates
+        bad += beneath_problems(ROOT, entries, metas, {*estimates.load(), *(e for e, _o in estimates.load_rounded())})
         for b in bad:
             print(b)
         print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")

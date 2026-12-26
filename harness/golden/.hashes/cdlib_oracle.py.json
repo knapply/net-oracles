@@ -1,5 +1,5 @@
 {
- "inputs": "0f0c8a997f8aa6464ee0e6a4959281bc50b2187b0883219663328eef4857b760",
+ "inputs": "999c9a8486f2c2e5e12878c0546763c014846035359f9672ab2dbbfd1ed5456d",
  "oracles": [
   "cdlib"
  ],
@@ -8,7 +8,7 @@
   "helpers": "53d65aa6a713f74e653c6d2289266f0525d64cfcdda1c8af545cf064e340bef0",
   "lock": "2ec046d4cbdd884a22f861d548257c5d6a9838fb8c5469eeae1966e830f03712",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "dced1a3c6f5bd7a982fe707b168d75254c51ed5dca1c4ea7242b0d4a0d9b8461"
+  "manifest": "8edca1e5fafc0304ae0822610f8446e46424bd24d1a1fa393af8aa0b7cb3f777"
  },
  "tools": [
   "cdlib==0.4.1",

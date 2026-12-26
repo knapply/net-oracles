@@ -173,4 +173,5 @@ css_consensus_romney_batchelder:
       undefined_reason: >-
         One informant reports no dyads: the oracle script does not call sna
         on a network of one node. pair: the consensus is not determined (the posterior of dyad
-        (0, 1) is exactly 1/2: the definition's reason); sna answers 0 0 / 0 0 there, which is not kept.
+        (0, 1) is exactly 1/2: the definition's reason); sna answers 0 0 / 0 0
+        there.

@@ -281,6 +281,7 @@ class Within(unittest.TestCase):
             self.assertFalse(holds(3, arcs, .0024, .0025), "below the least mean")
             self.assertFalse(holds(3, arcs, .0041, .0025), "above every mean")
             self.assertFalse(holds(3, arcs, .004, .0026), "the other side is wrong")
+            self.assertFalse(holds(3, arcs, .004, .0025 * (1 + 1e-6)), "the other side is off by a millionth")
             self.assertFalse(holds(3, [(u, v, 1000 * w) for u, v, w in arcs], 4., 2.5), "more than the slack")
             self.assertFalse(holds(3, arcs, nan, .0025), "every node has an arc out")
             self.assertTrue(holds(2, loop, nan, .002))

@@ -7,7 +7,11 @@ without it. This script carries the counted state of every entry (data/corrobora
 measures as they are linked now, by the functions of the count itself, so that a page says that a value rests on
 one source on the day its measure enters the list. No state of an entry is worked out here.
 
-    python3 scripts/standings.py write     # data/corroboration/measures.json and open.json
+A second list says what is missing for another reason: a value that exists and was not computed, because the script did
+not finish, ran out of memory or is not run on networks of that size (data/corroboration/not_computed.json, from the
+reasons and size limits of the manifest).
+
+    python3 scripts/standings.py write     # data/corroboration/measures.json, open.json, not_computed.json
     python3 scripts/standings.py check     # fail when they are not what the count and the links give
     python3 scripts/standings.py list      # the measures without an established value, by what is missing
 """
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,7 +28,47 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import corroboration as cor  # noqa: E402
 
-FILES = ("measures.json", "open.json")
+FILES = ("measures.json", "open.json", "not_computed.json")
+# The sentences of an `undefined_reason` that speak of a computation and not of the measure
+NOT_COMPUTED = re.compile(r"not finish|not computed|(did|does) not end|not run\b|out of memory|of resident memory|used up|limited to|"
+                          r"\brun up to\b|\bcut short\b|over the oracle's budget")
+NO_VALUE = re.compile(r"leave no shortest distance|\bneed(s)? non-negative|have negative weight")        # the value does not exist either
+
+
+def not_computed(manifest: dict) -> list[dict]:
+    """[{entry, tool, networks, why}]: the values the manifest leaves out for the time or the memory they take. The
+    networks are those the sentence names, or all of the block's that no other sentence names."""
+    import common
+    fixtures = [common.load_fixture(n) for n in common.fixture_names()]
+    out = []
+    for entry, spec in sorted(manifest.items()):
+        for tool, block in sorted(spec["oracles"].items()):
+            block = block or {}
+            on, why = block.get("undefined_on", []), []
+            told = [[p.strip() for p in re.split(r"(?<=;) ", x)] for x in
+                    re.split(r"(?<=\.) (?=\S)", " ".join(block.get("undefined_reason", "").split()))]
+            named = lambda text: {n for n in on if re.search(rf"\b{re.escape(n.removeprefix('real_small_'))}\b", text)}  # noqa: E731
+            nets, others = set(), set()
+            for parts in told:
+                for i, x in enumerate(parts):
+                    if not NOT_COMPUTED.search(x) or NO_VALUE.search(x):
+                        others |= named(x)
+                        continue
+                    first = i       # "NETWORK: what the script does; it did not finish": the network stands before
+                    while first and not any(map(named, parts[first:i + 1])):
+                        first -= 1
+                    said = parts[first if named(parts[first]) else i:i + 1]
+                    why += said
+                    nets |= named(" ".join(said))
+            if why:
+                nets = nets or set(on) - others or set(on)
+            big = {f.name for f in fixtures if common.applies(spec, f) and common.size_skip(spec, tool, f)}
+            if big:
+                nets |= big
+                why = [*why, re.sub(r" ?\([^()]*\bverify \d+[^()]*\)", "", " ".join(block.get("size_reason", "").split()))]
+            if why and nets:
+                out.append({"entry": entry, "tool": tool, "networks": sorted(nets), "why": " ".join(why)})
+    return out
 
 
 def counted(out: Path) -> dict:
@@ -63,18 +108,19 @@ def texts(out: Path = cor.OUT, links: dict | None = None) -> dict:
         if o["state"] == "nothing_checked":                  # constant when it was counted, off the list since
             constants.setdefault(o["entry"], ("", o["detail"]))
     dump = lambda x: json.dumps(x, indent=1) + "\n"  # noqa: E731
-    return {"measures.json": dump(cor.measure_states(ent, reasons, lin, links, cor.constant_outcomes())),
+    return {"not_computed.json": dump(not_computed(manifest)),
+            "measures.json": dump(cor.measure_states(ent, reasons, lin, links, cor.constant_outcomes())),
             "open.json": dump(cor.open_entries(ent, reasons, lin, links, constants))}
 
 
 def problems(want: dict, out: Path = cor.OUT) -> list[str]:
     """What the committed files say otherwise, measure by measure and entry by entry."""
     bad = []
-    for name, key in (("measures.json", "measure"), ("open.json", "entry")):
-        text = (out / name).read_text(encoding="utf-8")
+    for name, key in (("measures.json", "measure"), ("open.json", "entry"), ("not_computed.json", None)):
+        text = (out / name).read_text(encoding="utf-8") if (out / name).exists() else "[]\n"
         if text == want[name]:
             continue
-        a, b = ({x[key]: x for x in json.loads(t)} for t in (text, want[name]))
+        a, b = ({x[key] if key else f"{x['entry']}/{x['tool']}": x for x in json.loads(t)} for t in (text, want[name]))
         diff = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
         bad += [f"data/corroboration/{name}: {k}: " + ("is not there" if k not in a else "is there and has no entry" if k not in b
                 else "says otherwise") for k in diff] or [f"data/corroboration/{name}: other order or layout"]

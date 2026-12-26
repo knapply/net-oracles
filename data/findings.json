@@ -4498,6 +4498,27 @@
   }
  },
  {
+  "id": "F454",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "betweenness",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted betweenness loses or invents ties between paths whose lengths are fractions",
+  "affected_if": "you use betweenness of graph-tool with weights that are not whole numbers, on a graph where two paths can tie, a street grid for example",
+  "reproduction": "import graph_tool.all as gt\nfor s in (10, 1):  # the same graph with lengths in tenths and in whole numbers\n    g = gt.Graph(directed=False)\n    w = g.new_edge_property('double')\n    for u, v, x in [(0, 1, 1), (1, 2, 2), (2, 3, 3), (0, 5, 3), (5, 4, 1), (4, 3, 2)]:\n        w[g.add_edge(u, v)] = x / s\n    print([float(x) for x in gt.betweenness(g, weight=w, norm=False)[0].a])",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "[2.25, 2.0, 1.75, 1.75, 2.0, 2.25]\n[2.5, 2.0, 1.5, 1.5, 2.0, 2.5]",
+  "observed": "A 6-cycle whose nodes 0 and 3 are joined by two routes of the same three lengths in another order, 0.1, 0.2, 0.3 and 0.3, 0.1, 0.2: 2.25, 2.0, 1.75, 1.75, 2.0, 2.25 at nodes 0 to 5.",
+  "expected": "2.5, 2.0, 1.5, 1.5, 2.0, 2.5, graph-tool's own values with the lengths 1, 2, 3 and 3, 1, 2. The two routes add up the same numbers, so they tie whether the lengths are the decimals or the doubles that stand for them.",
+  "evidence": "One route's sum rounds up on the way and the other's does not, so the pair of nodes counts one shortest path from one end and two from the other. The quarters follow from no reading of the lengths. The documentation of betweenness does not say how path lengths are compared; its epsilon is the error of an estimate from sampled sources. On five networks of 1,394 to 2,919 nodes, with lengths of up to five decimals or 1 / w of whole numbers, igraph gives the values of exact fractions at every place compared (to 1e-12). graph-tool gives neither these nor the values of doubles added without rounding: on a power network of 2,000 nodes one node is off by 75.1 from the first and one by 336.5 from the second. Many of the ties there are ties of the decimals only. NetworkX does the same (F137). Lengths scaled to whole numbers avoid it.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+    "date": "2026-12-26"
+   }
+  },
+  {
   "id": "F455",
   "tool": "networkx",
   "version": "3.7",

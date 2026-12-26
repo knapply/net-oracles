@@ -103,17 +103,34 @@ class Tree(unittest.TestCase):
         with self.assertRaises(SystemExit):
             pins.move(self.dist, self.root)
 
-    def test_the_lock_holds_the_harness_to_the_pinned_commit(self):
-        def git(*a):
-            return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.org", *a],
-                                  check=True, capture_output=True, text=True).stdout.strip()
-        git("init", "-q")
-        git("add", "-A")
-        git("commit", "-qm", "one")
-        commit = git("rev-parse", "HEAD")
+    def git(self, *a):
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.org", *a],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def pinned_to_its_own_commit(self):
+        """The tree committed, then the pins that name that commit."""
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "one")
+        commit = self.git("rev-parse", "HEAD")
         for p in (self.root / "agreement" / "pin.toml", self.root / "examples" / "cand" / "pin.toml"):
             p.write_text(p.read_text().replace("c" * 40, commit))
-        git("commit", "-qam", "pins")
+        self.git("commit", "-qam", "pins")
+
+    def test_a_branch_pins_its_own_commit_and_a_squash_is_caught(self):
+        self.pinned_to_its_own_commit()
+        start = self.git("commit-tree", "HEAD^{tree}", "-m", "another beginning")
+        self.git("checkout", "-q", "-b", "merged", start)
+        self.expect("is not in the history of HEAD")                # what a squash or a rebase leaves
+        self.git("merge", "-q", "--allow-unrelated-histories", "-m", "merge", "main")
+        self.assertEqual(pins.check(self.root), [])
+        for p in (self.root / "agreement" / "pin.toml", self.root / "examples" / "cand" / "pin.toml"):
+            p.write_text(p.read_text().replace(self.git("rev-parse", "main~1"), "d" * 40))
+        self.expect(f"commit {'d' * 40} is not in the history")     # a commit nobody has
+
+    def test_the_lock_holds_the_harness_to_the_pinned_commit(self):
+        git = self.git
+        self.pinned_to_its_own_commit()
         self.assertEqual(pins.check(self.root, lock=True), [])
         (self.root / "harness" / "x.py").write_text("1\n")
         git("add", "-A")

@@ -2,7 +2,6 @@
 # that ships with the version named; no line is written from memory, and none exists for a paper.
 where	says	source	read	how
 *	its documentation does not say so.	attribute_assortativity_coefficient, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
-manifest cx_cfb_subset.oracles.graphtool.reason	its documentation does not say which node it removes	centrality.current_flow_betweenness, graph-tool 4.6	2026-12-25	the docstring printed from the installed package and read whole
 manifest conn_k_components.oracles.pyigraph.reason	which nodes igraph leaves out is not documented	Graph.cohesive_blocks and CohesiveBlocks, python-igraph 1.0.0	2026-12-25	the docstring printed from the installed package and read whole
 *	does not say how labellings are counted	BlockState.mcmc_sweep, graph-tool 4.6	2026-12-25	the docstring printed from the installed package and read whole
 manifest eigenvector_weighted_networkx.oracles.definition.call	whose documentation names no sign	eigenvector_centrality and eigenvector_centrality_numpy, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
@@ -22,3 +21,4 @@ findings F236.evidence	does not speak of negative cycles	floyd_warshall and floy
 findings F241.evidence	states no limit on the sign	distance_wei, bctpy 0.6.1	2026-12-25	the docstring printed from the installed package and read whole
 zero_division unwritten conn_average_node	says nothing of a network without one	average_node_connectivity, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
 zero_division unwritten square_clustering	says nothing of 0 / 0	square_clustering, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
+findings F454.evidence	does not say how path lengths are compared	centrality.betweenness, graph-tool 4.6	2026-12-26	the docstring printed from the installed package and read whole

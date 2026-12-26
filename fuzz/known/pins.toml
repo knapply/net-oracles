@@ -39,11 +39,12 @@ toothless_keys = 3
 # 29 to 28: a centralization beside a repeated leading eigenvalue is judged as the number of a vector of the space, and H4 excuses
 # nothing there any more
 loose_keys = 28
-# pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the nights of
-# seeds 20261224000 and 20261225000 (estimates-held)
+# pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
+# seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
-# 426 to 428: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound: they were unknown,
-# and are neither agreed nor explained there
-# 428 to 429: python-igraph beside NetworkX on the weighted betweenness from a subset, where igraph's rule for equal lengths counts:
-# NetworkX is held to its reading, and python-igraph to its rule in the pair with the definition alone
-open_pairs = 429
+# 426 to 274: values worked out a second time (runner/again.py); a line for each reading without a value on large networks
+# in place of one for all
+# 274 to 277: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound (two): they were
+# unknown, and are neither agreed nor explained there; python-igraph beside NetworkX on the weighted betweenness from a subset, where
+# igraph's rule for equal lengths counts: NetworkX is held to its reading, and python-igraph to its rule beside the definition alone
+open_pairs = 277

@@ -81,6 +81,19 @@ class InputHash(unittest.TestCase):
         helper = next(p for p in ro.r_sources(s) if p.parent == lib)
         self.assertNotEqual(self.digest(s.name), self.digest(s.name, helper))
 
+    def test_the_helpers_unit_r_sources_are_inputs(self):
+        """unit.R sources declared.R and pair.R in a loop of its own; a script that sources only unit.R held neither
+        until 26 December 2026. The plant: a line appended to pair.R."""
+        lib = ro.ORACLES / "r_lib"
+        for s in ("r_css.R", "r_resilience.R"):
+            for f in ("declared.R", "pair.R"):
+                self.assertIn(lib / f, ro.r_sources(ro.ORACLES / s))
+            self.assertNotEqual(self.digest(s), self.digest(s, lib / "pair.R"))
+        for f in [ro.HERE / "unit.R", *sorted(lib.glob("*.R"))]:
+            text = f.read_text()
+            calls = [ln for ln in text.splitlines() if "source(" in ln.split("#")[0]]
+            self.assertEqual([ln for ln in calls if not (ro.R_SOURCE_RE.match(ln) or ro.R_LIB_RE.match(ln))], [], f.name)
+
     def test_every_file_an_r_script_sources_is_found(self):
         """A source() call written another way would be an input no hash holds."""
         for s in sorted(ro.ORACLES.glob("*.R")) + sorted((ro.ORACLES / "r_lib").glob("*.R")):
@@ -171,3 +184,54 @@ class InputHash(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ManifestPart(unittest.TestCase):
+    """What of a manifest entry is an input of a script. The plants: a changed sentence, tolerance, parameter,
+    `undefined_on` and `differs_on`."""
+
+    def moved(self, script, change):
+        """Whether the manifest part of the script's record changes when every entry goes through `change`."""
+        import copy
+        real, script = ro._parsed, ro.ORACLES / script
+        before = ro.inputs_of(script, None)["parts"]
+
+        def changed(text):
+            entries = copy.deepcopy(real(text))
+            for spec in entries.values():
+                change(spec)
+            return entries
+        with mock.patch.object(ro, "_parsed", changed):
+            after = ro.inputs_of(script, None)["parts"]
+        self.assertEqual({k for k in ro.PARTS if before[k] != after[k]} - {"manifest"}, set())
+        return before["manifest"] != after["manifest"]
+
+    def test_a_sentence_or_a_tolerance_makes_no_value_stale(self):
+        def words(spec):
+            spec["note"], spec["tolerance"] = "another", {"rel": 0.1, "abs": 0.1}
+            for b in spec["oracles"].values():
+                b.update(reason="another", undefined_reason="another", call="another", tolerance={"rel": 0.1, "abs": 0.1})
+        for s in ("css_definition_oracle.py", "paths_networkx_oracle.py", "r_css.R", "r_rem.R", "graphtool_centrality_oracle.py"):
+            self.assertFalse(self.moved(s, words), s)
+        self.assertTrue(self.moved("bct_oracle.py", words))     # its entries are not followed: whole
+
+    def test_what_a_script_computes_with_does(self):
+        def params(spec):
+            spec["params"]["another"] = 1
+        def undefined(spec):
+            for b in spec["oracles"].values():
+                b["undefined_on"] = ["another"]
+        def unheard(spec):
+            spec["another_key"] = 1
+        for change in (params, undefined, unheard):
+            for s in ("css_definition_oracle.py", "r_css.R", "graphtool_centrality_oracle.py"):
+                if s.startswith("graphtool") and change is unheard:
+                    continue        # it takes params, applies_to, requires_weights and its tool's block only
+                self.assertTrue(self.moved(s, change), (s, change.__name__))
+
+    def test_a_key_a_script_asks_for_stays(self):
+        def differs(spec):
+            for b in spec["oracles"].values():
+                b["differs_on"] = ["another"]
+        self.assertTrue(self.moved("groups_networkx_oracle.py", differs))
+        self.assertFalse(self.moved("css_definition_oracle.py", differs))

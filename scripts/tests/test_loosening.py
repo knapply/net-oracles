@@ -91,6 +91,9 @@ PLANTS += [
     ("agreement/delivers.tsv", DELIVERS, "steps", "object"),
     ("harness/tool_arithmetic.tsv", "file\tline\tkind\tentries\tw\na.py\tx = 2 * y\tformula\te\tw\n", "formula", "input"),
     ("harness/tool_arithmetic.tsv", "file\tline\tkind\tentries\tw\na.py\tx = 2 * y\tformula\te\tw\n", "e\tw\n", "e\tw\na.py\tz = 3\tinput\te\tw\n"),
+    # a pair more that may pass unjudged, and one that may pass on smaller networks than before
+    ("fuzz/known/open_pairs.tsv", "entry\tside\tagainst\tkind\tmin_n\treason\n", "reason\n", "reason\ne\ta\tb\tunjudged\t100\tw\n"),
+    ("fuzz/known/open_pairs.tsv", "entry\tside\tagainst\tkind\tmin_n\treason\ne\ta\tb\tunjudged\t100\tw\n", "\t100\t", "\t50\t"),
     ("fuzz/same_values.tsv", "path\tbefore\tafter\treason\n", "reason\n", "reason\na.py\t12\t34\tw\n"),
     ("harness/zero_division.tsv", "rule\twhat\twords\twhy\nconvention\te\t0 at a node\tw\n", "0 at a node", "1 at a node"),
     ("harness/hits_uniqueness.tsv", TIED, "kite\tonce\tunique", "kite\tonce\tnot_unique"),

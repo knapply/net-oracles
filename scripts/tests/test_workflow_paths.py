@@ -28,6 +28,7 @@ NOT_READ = {
     ("fuzz.yml", "scripts/reproduce.py"): "the fuzz asks oracle_jobs.py only for its groups",
     ("fuzz.yml", "harness/common.py"): NIGHTLY,
     ("fuzz.yml", "harness/run_oracles.py"): NIGHTLY,
+    ("fuzz.yml", "harness/manifest_reads.py"): NIGHTLY,
     ("fuzz.yml", "harness/unit.py"): NIGHTLY,
     ("fuzz.yml", "harness/oracles/system_run.py"): NIGHTLY,
     ("oracles.yml", "scripts/refpack.py"): "read by the mode reproduce alone, which is dispatched by hand",

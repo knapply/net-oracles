@@ -1,5 +1,5 @@
 {
- "inputs": "6c47cf92cb10b9e76af62260fb24d7db35e873bdce9398269586397c6b475301",
+ "inputs": "0eb71deba35d0cbe740a0fa14fcde2590409f1c83fd342421985f1e752f2fef7",
  "oracles": [
   "centiserve"
  ],
@@ -8,7 +8,7 @@
   "helpers": "b49581bf7665a76b8be3df14fa9c8703cfb2e1603c25435cb5dc2a7a61d541e9",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "391ccd9bdeb4edd365e7d03140a9727dab1922506c6e09dd20d16572b72f6a1a"
+  "manifest": "23bb50bcee66f1ee752ad672769983b5a8fea57dbc2c5e2271b7b7cce4b57714"
  },
  "tools": [
   "--args==missing",

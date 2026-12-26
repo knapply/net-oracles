@@ -54,6 +54,7 @@ on:
       - "runner/objects.py"
       - "runner/optima.py"
       - "runner/tool_rules.py"
+      - "runner/again.py"
       - "runner/ranges.py"
       - "runner/references.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
@@ -125,6 +126,7 @@ jobs:
         run: |
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy scipy networkx
           python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
+          python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna r-cran-yaml
           python scripts/parts.py all fuzz

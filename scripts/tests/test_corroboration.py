@@ -920,6 +920,23 @@ if __name__ == "__main__":
 
 
 class Raise(unittest.TestCase):
+    def test_the_list_of_lost_rows_is_the_counts(self):
+        table = [{"entry": "e", "fixture": "g", "status": "single"}, {"entry": "e", "fixture": "h", "status": "split"},
+                 {"entry": "e", "fixture": "k", "status": "corroborated"}]
+        good = "# lost: 1\n# never: 1\n# ours: 0\nlost\te\tg\twrites 0\nnever\te\th\ta new entry\n"
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "corroboration_lost.tsv"
+
+            def of(text):
+                p.write_text(text)
+                return co.lost_problems(p, table)
+            self.assertEqual(co.lost_problems(p, table), [])
+            self.assertEqual(of(good), [])
+            for wrong, says in ((good.replace("\tg\t", "\tk\t"), "has a second source"), (good.replace("writes 0", ""), "the cause"),
+                                (good.replace("never\te", "gone\te"), "a line is one of"), (good.replace("lost: 1", "lost: 2"), "the head says"),
+                                (good.replace("\th\t", "\tg\t"), "listed 2 times")):
+                self.assertTrue(any(says in x for x in of(wrong)), says)
+
     def test_raise_list_holds_exactly_its_scope(self):
         table = [{"fixture": "new_a", "entry": "e1", "status": "single"},
                  {"fixture": "new_a", "entry": "e2", "status": "corroborated"},

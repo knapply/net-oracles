@@ -213,7 +213,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
 import causes as cmod  # noqa: E402
 from harness.common import all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import declared as dmod, eigen_space, hits_spectrum, judge as judgemod, not_unique, tool_rules  # noqa: E402
+from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, judge as judgemod, not_unique  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -523,6 +523,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str):
     def network():
         if "objects graph" not in cache:
             cache["objects graph"] = objmod.Graph.from_csv(str(gpath / "edges.csv"), meta["n"], meta["directed"], meta["weighted"])
+            cache["objects graph"].types = meta.get("type")
         return cache["objects graph"]
 
     def prove(name: str):
@@ -536,20 +537,16 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str):
             return done[name, check]
         return ask
 
-    def again(entry: str, v) -> str | None:
-        """What is wrong with the definition's value beside the formula worked out a second time (runner/tool_rules.py
-        AGAIN); empty: nothing; None: it is not worked out here."""
-        rule = tool_rules.AGAIN.get(entry)
-        due = rule(network()) if rule else None
+    def again(entry: str, v, rel: float = 0.0, abs_: float = 0.0) -> str | None:
+        """What is wrong with a value beside the formula worked out a second time (runner/again.py); empty: nothing;
+        None: it is not worked out here. `rel` and `abs_`: the room the side's own tolerance adds."""
+        rule = againmod.AGAIN.get(entry)
         got = flat(v) if isinstance(v, list) else None
-        if due is None or got is None:
+        if rule is None or got is None:
             return None
-        tol = {"rel": tool_rules.AGAIN_TOL, "abs": tool_rules.AGAIN_TOL}
-        if judgemod._same(got, due, tol):
-            return ""
-        i = next((i for i, (x, y) in enumerate(zip(got, due)) if not judgemod._eq(x, y, tol)), 0)
-        return f"worked out a second time from the formula: index {i}: {due[i]!r}" if len(got) == len(due) else \
-            f"worked out a second time from the formula: {len(due)} values"
+        got = [math.nan if x is None or isinstance(x, str) else x for x in got]
+        wrong = rule(network(), got, rel, abs_)
+        return f"{SECOND}{wrong}" if wrong else wrong
     prove.again = again
     return prove
 
@@ -616,11 +613,24 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
 UNDOCUMENTED = ("differs_when", "differs_on", "pending_on")
 
 
+SECOND = "worked out a second time from the formula: "
+
+
+def beside_definition(detail: str, outcomes: dict) -> tuple[str, str] | None:
+    """The pair of the definition and the tool whose value the formula worked out a second time found wrong, where they
+    differ: the fault of a value is the same whichever other tool it is met by, so its key is."""
+    side, said, _ = detail.partition(f" {SECOND}")
+    if not said or side == DEFINITION:
+        return None
+    return next((k for k in ((DEFINITION, side), (side, DEFINITION)) if outcomes.get(k, ("",))[0] == "differs"), None)
+
+
 def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None, prove=None, entry="") -> dict:
     """The outcomes of all pairs of one entry on one graph, read together (runner/pairs.py): a pair that differs as
     one side declares is `other_unjudged` where nothing judges the other side's value, and two sides that both say
-    there is no value are `no_value`, or `agree_no_value` where the definition says so. A definition that nothing else
-    judges is held to its formula worked out a second time, where the runner has it (runner/tool_rules.py AGAIN)."""
+    there is no value are `no_value`, or `agree_no_value` where the definition says so. A side that nothing else
+    judges is held to the formula worked out a second time, where the runner has it (runner/again.py): the definition,
+    and a tool's value, which fails for it only where the tool declares no difference on the graph."""
     mode = spec.get("compare", "values")
     none = {n: pmod.says_none(flat(v)) for n, v in st.items() if isinstance(v, list)}
     out = {}
@@ -641,12 +651,24 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
             return bool(ok), pmod.EVERY
         return True, pmod.unread(dmod.forms_on(ot["expect"], graph), fa[0], fb[0], {"rel": rel, "abs": abs_}, mode,
                                  rng() if rng is not None else None)
-    for (a, b), s in pmod.judge_others({k: v[0] for k, v in out.items()}, reads, one_library).items():
-        wrong = prove.again(entry, st[s]) if s == DEFINITION and hasattr(prove, "again") else None
-        if wrong is None:
+    ocs, worked = {k: v[0] for k, v in out.items()}, {}
+
+    def again(s: str) -> str | None:
+        """As prover's `again`. A side that declares a difference of its own here is not wrong for differing."""
+        if s not in worked:
+            o = spec["oracles"][s] or {}
+            room = (0.0, 0.0) if s == DEFINITION else pair_tolerance(spec, {}, {k: v for k, v in o.items() if k not in UNDOCUMENTED})
+            wrong = prove.again(entry, st[s], *room)
+            worked[s] = None if wrong and s != DEFINITION and documented(o, graph, tags) else wrong
+        return worked[s]
+    open_ = pmod.judge_others(ocs, reads, one_library)
+    if open_ and hasattr(prove, "again"):
+        open_ = pmod.judge_others(ocs, reads, one_library, lambda s: [frozenset()] if again(s) == "" else [])
+    for (a, b), s in open_.items():
+        if hasattr(prove, "again") and again(s):
+            out[a, b] = "differs", f"{s} {again(s)}; {out[a, b][1]}"[:400]
+        else:
             out[a, b] = pmod.OTHER_UNJUDGED, f"{UNJUDGED}{s}; {out[a, b][1]}"[:400]
-        elif wrong:
-            out[a, b] = "differs", f"{s} {wrong}; {out[a, b][1]}"[:400]
     return out
 
 
@@ -1011,6 +1033,8 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                      lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
                                      equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks)  # noqa: B023
                 status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
+                if status == "unknown" and (beside := beside_definition(detail, outcomes)):
+                    status, recs = resolve(known, entry, *beside, outcomes, st, tags, size(*beside), size)
                 if status == "unknown":
                     lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
                     if lost:

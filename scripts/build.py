@@ -117,6 +117,7 @@ def load_all():
         "hosted_env": load_json("benchmarks/hosted-environments.json") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted-environments.json")) else [],
         "standing": {x["measure"]: x for x in load_json("corroboration/measures.json")},
         "open": load_json("corroboration/open.json"), "corroboration": load_csv("corroboration/entries.csv"),
+        "not_computed": load_json("corroboration/not_computed.json"),
         "entries": load_csv("entries.csv"), "examples": load_json("examples.json"),
         "reasons": load_json("reasons.json"), "fixtures": load_json("fixtures.json"),
         "imported": load_json("imported.json") if os.path.exists(os.path.join(DATA, "imported.json")) else None,
@@ -466,6 +467,21 @@ def open_page(d, mpath):
         body += table(["Entry", "Measure", "Why", "Detail"], [[
             code(o["entry"]), "; ".join("[%s](%s#%s)" % (esc(m), mpath(m)[0], mpath(m)[1]) for m in o["measures"]) or "none",
             esc(o["why"]), esc(o["detail"])] for o in rows]) + "\n"
+    # the tools whose value no comparison settles, by cause (reasons.json, scripts/agreement.py)
+    tool = {t["id"]: t["name"] for t in d["tools"]}
+    by = collections.defaultdict(list)
+    for r in d["reasons"]:
+        if r["state"] == "not-judged":
+            by[r["short"]].append(r)
+    body += "\n## Tools not judged {#tools-not-judged}\n\nA measure can have an established value while the comparison of one tool settles nothing. These are all the measures and tools of the state [not judged](method.html#state-not-judged), by cause. Entries: **%d**.\n" % sum(map(len, by.values()))
+    for short, rows in sorted(by.items(), key=lambda x: (-len(x[1]), x[0])):
+        body += "\n### %s\n\nEntries: **%d**.\n\n" % (esc(short.removeprefix("Not judged: ").split(". ")[0].rstrip(".")).capitalize(), len(rows))
+        body += table(["Measure", "Tool", "Cause"], [["[%s](%s#%s)" % (esc(r["measure"]), *mpath(r["measure"])[:2]), esc(tool[r["tool"]]), esc(r["why"])]
+                                                    for r in sorted(rows, key=lambda r: (r["measure"], r["tool"]))]) + "\n"
+    rows = d["not_computed"]
+    body += "\n## Not computed {#not-computed}\n\nA value that exists and that our script does not work out on the networks named, for the time or the memory it takes. On these networks a comparison with that side is missing; where the definition is the side, a tool that answers there may stand alone. Entries and sides: **%d**.\n\n" % len(rows)
+    body += table(["Entry", "Side", "Networks", "Why"], [[code(r["entry"]), esc(tool.get(r["tool"], r["tool"])),
+                                                         ", ".join(n.removeprefix("real_small_") for n in r["networks"]), esc(r["why"])] for r in rows]) + "\n"
     return body
 
 
@@ -477,7 +493,22 @@ def check_open(d, files):
     want = {r["entry"] for r in d["corroboration"] if r["status"] not in ("corroborated", "partial", "reading") and r["entry"] not in real}
     got = {o["entry"] for o in d["open"] if md_inline(code(o["entry"])) in files["not-established.md"]}
     return ["page not-established.md: %s is not established and not listed" % e for e in sorted(want - got)] + \
-           ["page not-established.md: %s is listed and is established" % e for e in sorted(got - want)]
+           ["page not-established.md: %s is listed and is established" % e for e in sorted(got - want)] + \
+           not_judged_listed(d, files["not-established.md"])
+
+
+def not_judged_listed(d, text):
+    """Every measure and tool without a judged comparison is on the page once, with its cause."""
+    tool = {t["id"]: t["name"] for t in d["tools"]}
+    why = {(r["measure"], r["tool"]): r["why"] for r in d["reasons"] if r["state"] == "not-judged"}
+    want = {(r["measure"], r["tool"]) for r in d["capabilities"] if r["state"] == "not-judged"}
+    rows = re.findall(r"<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", text.split("{#tools-not-judged}")[-1].split("{#not-computed}")[0])
+    got = {(re.sub("<[^>]*>", "", m), t, w) for m, t, w in rows}
+    out = ["page not-established.md: %s/%s is not judged and not listed with its cause" % k for k in sorted(want)
+           if k not in why or tuple(re.sub("<[^>]*>", "", md_inline(esc(x))) if n == 0 else md_inline(esc(x)) for n, x in enumerate((k[0], tool[k[1]], why[k]))) not in got]
+    if len(rows) != len(want):
+        out.append("page not-established.md: %d tools are listed as not judged, %d are" % (len(rows), len(want)))
+    return out
 
 
 def check_standing(d):
@@ -928,7 +959,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("capabilities.csv", "Measure by tool: state, API names, comparison counts. Join keys: `measure`, `tool`."),
         ("agreement/excuses.json", "How many cells are held to a value, only bounded, excused by a tested or an untested statement, undefined or not computed (`scripts/excuses.py`; [table](method.html#excuses))."),
         ("agreement/states.csv, summary.json, outside.csv, unjudged.csv, followups.csv, platforms.csv", "The cross-tool agreement lane (`scripts/agreement.py`): per measure and tool, the state and the number of its judged units of each outcome (`states.csv`; every checked state of `capabilities.csv` is generated from it); the pinned pack, counts, canaries and the sha256 of the full tables, one judged pair and one unit per line, which the `agreement` workflow publishes as an artifact (`summary.json`); the networks outside those of the pack's small tier on which a tool is documented to differ (`outside.csv`); the entries and sides whose value some network leaves to that side alone, since what another side declares does not read it and no third source gives it (`unjudged.csv`); the `differs_when` tags under which a tool agrees (`followups.csv`); and, per platform, tool and manifest entry, the values a platform does not compute because the tool's script cannot run there, with the reason recorded in `harness/platforms/` (`platforms.csv`)."),
-        ("corroboration/entries.csv, measures.json, open.json", "The second sources (`scripts/corroboration.py`): per entry of the harness how many independent sources agree (`entries.csv`), per measure whether its value is established and what is open (`measures.json`, the first lines of its page), and every entry that is not established (`open.json`, the page [Not established](not-established.html))."),
+        ("corroboration/entries.csv, measures.json, open.json, not_computed.json", "The second sources (`scripts/corroboration.py`): per entry of the harness how many independent sources agree (`entries.csv`), per measure whether its value is established and what is open (`measures.json`, the first lines of its page), and every entry that is not established (`open.json`, the page [Not established](not-established.html)); and which values were not worked out for the time or the memory they take (`not_computed.json`, on the same page)."),
         ("entries.csv", "Per manifest entry and tool: whether its values are compared with the definition or with other tools only (`against`), the step our script takes between the tool's answer and the value compared (`step`), what the tool itself returns there (`tool_returns`), and the rules fitted to the tool's own output that its value is held to (`fitted`: no agreement and no second source). Generated from `harness/manifest/` and `harness/tool_arithmetic.tsv` by `scripts/entries.py`."),
         ("reasons.json", "Per measure and tool, for every entry whose state is not `checked-agrees`: the reason in plain words, a short form, and the fields they are written from (`why`, convention, inputs, findings, variants). The versions and the numbers of comparisons in the texts come from `tools.json` and `capabilities.csv` (`scripts/reasons.py`); `--check` fails when a text is out of date."),
         ("fixtures.json", "The input graphs used for the comparisons: name, tier, nodes, edges, directed, weights, tags, description (with the source) and references."),

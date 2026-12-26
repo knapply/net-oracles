@@ -142,7 +142,11 @@ pack (reproduce, `scripts/reproduce.py`).
 
 A script reruns when its own code, the shared helpers, the test graphs, its
 manifest or the installed version of the tool it calls change; the input hash
-of each script is kept in `golden/.hashes/`. Scripts whose tool is not
+of each script is kept in `golden/.hashes/`. The hash covers what a script can compute with; it leaves out
+the sentences of a manifest entry (`reason`, `note`, `call`, ...), its tolerance and its declared
+differences, unless the script asks for them or its reading of the entries cannot be followed
+(`harness/manifest_reads.py`), and `scripts/unread_keys.py SCRIPT` shows by running it that other text there
+changes no byte. Scripts whose tool is not
 installed are skipped and keep their committed outputs. To compare another
 implementation, compute the same entries on the same graphs and compare with
 `golden/<tool>/` using the tolerances in each manifest entry and the method
@@ -160,7 +164,7 @@ python3 scripts/provenance.py where networkx/karate/betweenness
 ```
 
 `scripts/provenance.py check` runs on every push, without the tools: a value whose bytes are not the
-listed ones, an input record that the tree no longer matches, a generated network that its seed no
+listed ones, an input record that the tree no longer matches (what it covers: above), a generated network that its seed no
 longer gives, or a value without a run fails, unless `harness/provenance/pending.toml` names the hosted
 update that will bring it. Someone who edits a value and its line together passes this check; the line
 then names a run, and rerunning the script is what shows the difference.

@@ -48,6 +48,25 @@ class Standings(unittest.TestCase):
         self.assertEqual(self.state(moved)["gb_dedensify"], "established")
         self.assertIn("measures.json: gb_dedensify: says otherwise", " ".join(standings.problems(standings.texts(links=moved))))
 
+    def test_what_was_not_computed_is_named_with_its_networks(self):
+        have = {(x["entry"], x["tool"]): x for x in json.loads(self.want["not_computed.json"])}
+        x = have["bb_mlf_directed", "definition"]       # the arc of negative weight of bea_use71 has no value: not here
+        self.assertEqual(x["networks"], ["real_small_state_migration"])
+        self.assertIn("did not finish within 900 s", x["why"])
+
+    def test_a_value_that_does_not_exist_is_not_called_not_computed(self):
+        """The plants: a reason that names one network without a value and one the script did not finish on, a reason about
+        the measure alone, and a side over its size limit."""
+        def block(why, on=("real_small_go_slim", "pair"), **more):
+            return {"undefined_on": list(on), "undefined_reason": why, **more}
+        got = standings.not_computed({
+            "a": {"oracles": {"definition": block("pair has no value. go_slim (61 nodes): every set is tried; it did not finish within 9 s."),
+                              "sna": block("The mean over no pairs is 0 / 0.")}},
+            "b": {"oracles": {"r": {"size_limit": {"nodes": 150}, "size_reason": "the matrix takes 20 GB."}, "igraph": None}}})
+        self.assertEqual([(x["entry"], x["tool"], x["networks"]) for x in got],
+                         [("a", "definition", ["real_small_go_slim"]), ("b", "r", ["real_small_activsg200"])])
+        self.assertEqual(got[1]["why"], "the matrix takes 20 GB.")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -125,7 +125,8 @@ The gate (agreement/corroboration_pin.toml) pins the numbers of uncorroborated
 entries, of uncorroborated value-checked rows, of no-reference entries and of
 constant entries: `check` fails when any is above the pin, and also when
 it is below (lower the pin in the same change, so the pin is always the
-count). A raise of the pin is audited: agreement/corroboration_raise.tsv lists
+count). agreement/corroboration_lost.tsv names, by cause, the rows an update left without a second
+source. A raise of the pin is audited: agreement/corroboration_raise.tsv lists
 every uncorroborated row and entry the raise holds and the scope it may hold
 (fixtures and entries a change admitted); `check` fails when a listed row or
 entry gains a second source (it leaves the list and the pin falls) or when an
@@ -1323,6 +1324,35 @@ def load_raise(path: Path) -> dict | None:
     return out
 
 
+LOST_KINDS = ("lost", "never", "ours")
+
+
+def lost_problems(path: Path, table: list[dict]) -> list[str]:
+    """corroboration_lost.tsv names, by cause, the rows that an update left without a second source. Each line is a row that
+    has none, once, of one kind and with its cause, and the numbers in the head are the numbers of lines."""
+    if not path.exists():
+        return []
+    unc = {(t["entry"], t["fixture"]) for t in table if t["status"] in ("single", "split")}
+    head, out, seen = {}, [], collections.Counter()
+    count = collections.Counter()
+    for line in path.read_text().splitlines():
+        m = re.fullmatch(r"# (\w+): (\d+)", line)
+        if m:
+            head[m[1]] = int(m[2])
+        elif line and not line.startswith("#"):
+            kind, e, fx, why = (line.split("\t") + [""] * 4)[:4]
+            count[kind] += 1
+            seen[e, fx] += 1
+            if kind not in LOST_KINDS or not why.strip():
+                out.append(f"{path.name}: {fx}/{e}: a line is one of {', '.join(LOST_KINDS)}, an entry, a network and the cause")
+            if (e, fx) not in unc:
+                out.append(f"{path.name}: {fx}/{e} has a second source, or is not counted: remove the line")
+    out += [f"{path.name}: {fx}/{e} is listed {n} times" for (e, fx), n in seen.items() if n > 1]
+    if head != {k: count[k] for k in LOST_KINDS}:
+        out.append(f"{path.name}: the head says {head}, the lines are {dict(count)}")
+    return out
+
+
 def raise_problems(raised: dict, table: list[dict], ent: dict, where: str) -> list[str]:
     """The raise holds exactly the uncorroborated rows and entries in its scope: one that gained a
     second source leaves the list (and the pin falls with it), and a new one in the scope is a rise
@@ -1512,6 +1542,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     raised = load_raise(raise_path)
     if raised is not None:
         problems += raise_problems(raised, table, ent, raise_path.name)
+    problems += lost_problems(pin_path.with_name("corroboration_lost.tsv"), table)
     for k, v in counts.items():
         if k not in pin:
             problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")

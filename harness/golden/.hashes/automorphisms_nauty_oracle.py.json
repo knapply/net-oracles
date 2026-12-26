@@ -1,5 +1,5 @@
 {
- "inputs": "f977831dae1487b01faf274b6b50980973830e24281a07739d2b5fc93cfbaf2e",
+ "inputs": "2a95b12dd3e1537fabe47a1cef5ade9e067dc2f4a7844c91af8b35eab284017e",
  "oracles": [
   "nauty"
  ],
@@ -8,7 +8,7 @@
   "helpers": "b3cd2d802df0949b334882f63b1032b294a710da9358d5bd2a6de4cbe05e4c8b",
   "lock": "e909baeeaaaa58999d3748deea6eda4a0e754c6531e35e63a218015bbaffb1a1",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "0ef6e7f913847c3bf67b6780a33f23f90480e42bcdcdbcc43f96ebd023a785de"
+  "manifest": "cc6ae957f43e3fb4b6139d7413120136e1d28a511c7713f06b7dec5b8123a231"
  },
  "tools": [
   "pynauty==2.8.8.1"

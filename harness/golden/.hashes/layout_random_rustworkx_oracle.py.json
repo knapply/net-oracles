@@ -1,5 +1,5 @@
 {
- "inputs": "7d5586e33444b39d8cbc5ce558e717bc8cc8888eb5eb24bbd55f3554670bae16",
+ "inputs": "382b0bfdef80fe7427074ff68f7a05f3517d8eec6ffcb94edd1288b34562d6b5",
  "oracles": [
   "rustworkx"
  ],
@@ -8,7 +8,7 @@
   "helpers": "8e2925e36edcf14bb04a77898044b790423209a753a6b7e0652b4e28ba6bcdcd",
   "lock": "d5be42ddc51c9861887ff307d0cbecacc5bfff85644be12f73b3a19ea518a2af",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "b7a651ea91550892c6277e1924210756fa205bad1248042c8a187795a47afc8d"
+  "manifest": "13843fa0a368d3f1adb145b2ae7acac5bcceea86cc6e119934062be31c2909f4"
  },
  "tools": [
   "numpy==2.5.5",
