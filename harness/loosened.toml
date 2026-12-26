@@ -2436,6 +2436,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The tree of the values gets this tree's second file of the rule too (harness/manifest_reads.py, which run_oracles.py imports), or no tree from before it could be read. The files it compares are the same ones (fuzz/tests/test_rejudge.py plants such a tree)."
+items = [
+  "fuzz/rejudge.py: export(): does 62bfe338799d -> c272e7722ca1",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

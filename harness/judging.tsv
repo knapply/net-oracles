@@ -585,11 +585,12 @@ fuzz/rejudge.py	DERIVED	dc60b165018f
 fuzz/rejudge.py	HERE	bf4a0309f6d5
 fuzz/rejudge.py	READS	7dd201c62e6c
 fuzz/rejudge.py	ROOT	f0d444d896d9
+fuzz/rejudge.py	RULE	7018ec4d17b4
 fuzz/rejudge.py	SAME_VALUES	41f59ef67d4f
 fuzz/rejudge.py	blob()	d1d1d7f41380
 fuzz/rejudge.py	changed()	12d5d194546c
 fuzz/rejudge.py	drop_cases()	be1c6d220ec0
-fuzz/rejudge.py	export()	62bfe338799d
+fuzz/rejudge.py	export()	c272e7722ca1
 fuzz/rejudge.py	git()	f8b95d205ef0
 fuzz/rejudge.py	judge()	a42b0a8ffff7
 fuzz/rejudge.py	kernel_of()	ddf71442a444

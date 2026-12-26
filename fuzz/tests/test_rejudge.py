@@ -52,6 +52,17 @@ class Trees(unittest.TestCase):
         self.assertEqual(sorted(self.before), sorted([DEF, NX, R]))
         self.assertEqual(self.after("harness/common.py", lambda s: s), {})
 
+    def test_a_tree_from_before_a_file_of_the_rule(self):
+        """The plant: a commit whose harness has no manifest_reads.py, which this tree's run_oracles.py imports."""
+        ls = rejudge.git
+        lacks = lambda *a: b"\n".join(x for x in ls(*a).splitlines() if not x.endswith(b"manifest_reads.py"))  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+                rejudge, "git", lambda *a: lacks(*a) if a[0] == "ls-tree" else ls(*a)):
+            tree = rejudge.export(head(), Path(tmp).resolve())
+            for f in rejudge.RULE:
+                self.assertEqual((tree / f).read_bytes(), (ROOT / f).read_bytes(), f)
+            self.assertEqual(sorted(rejudge.reads(tree, [DEF, R])), sorted([DEF, R]))
+
     def test_a_script_a_helper_a_lock_and_a_setting_are_seen(self):
         code = lambda s: s + "\nPLANTED = 1\n"      # noqa: E731
         line = lambda s: s + "\n# planted\n"        # noqa: E731
