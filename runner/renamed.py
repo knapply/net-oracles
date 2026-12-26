@@ -41,9 +41,9 @@ def _nodes(xs, n):
 
 def of(kind, flat, mode, r):
     """The flat vector `flat` of the comparison mode on the renamed network, or None where it has not the shape of `kind`.
-    An empty answer and the single "no value" stay as they are."""
+    An empty answer, one on a single node and the single "no value" stay as they are."""
     flat = list(flat)
-    if kind == "graph" or not flat or len(flat) == 1 and flat[0] != flat[0]:
+    if kind == "graph" or not flat or len(r.perm) < 2 or len(flat) == 1 and flat[0] != flat[0]:
         return flat
     n, perm, vals = len(r.perm), r.perm, sizedmod.unflatten(flat, "values")
     rows = all(isinstance(v, tuple) for v in vals)

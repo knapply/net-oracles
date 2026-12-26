@@ -2,7 +2,7 @@
 """How the answer of each manifest entry follows a renaming of the nodes, found by running its definition.
 
     python3 scripts/renaming.py measure SCRIPT... --into DIR     # run these oracle scripts (default: every definition)
-    python3 scripts/renaming.py write --from DIR                 # runner/catalog/renaming.tsv from what they gave
+    python3 scripts/renaming.py write --from DIR...              # runner/catalog/renaming.tsv from what they gave
     python3 scripts/renaming.py check [SCRIPT...]                # scripts run again on a few networks, held to the list
 
 The verify lane asks a candidate again on networks whose nodes it has renamed (runner/verify.py run_relabel), and must know
@@ -11,7 +11,7 @@ RENAMINGS renamings of each (rows in another order, the ends of undirected ties 
 what one of the kinds of runner/renamed.py says (one value per node in the renamed order, a list of the renamed nodes, the
 same value, ...), at the entry's own tolerance. An entry whose values settle a tie by a node's number, name a node or read a list of nodes in
 its parameters does none of it on some network and is left out: nobody has to judge which those are. So is one that gives
-nothing on every network.
+nothing on every network, or a value on fewer than MIN_NETWORKS.
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ NETWORKS = ("karate", "kite", "florentine", "two_cliques", "gnp_und_sparse", "mu
             "real_small_borders_africa")
 FEW = ("karate", "weighted_dir", "cut_node_multi")       # what `check` runs on
 RENAMINGS = 2
+MIN_NETWORKS = 3        # with a value, for an entry to be listed
 LIST = ROOT / "runner" / "catalog" / "renaming.tsv"
 HEAD = """\
 # How the answer of an entry follows a renaming of the nodes (written by scripts/renaming.py from runs of the definitions;
@@ -116,10 +117,16 @@ def definitions() -> list[Path]:
 
 
 def kinds(measured: dict[str, list]) -> dict[str, str]:
-    out = {}
+    """{entry: kind}. A network of one or two nodes shows nothing, and an entry that has a value on fewer than MIN_NETWORKS
+    others is left out: two or three trees do not show that no tie is ever settled by a number."""
+    out, size = {}, {}
     for e, found in measured.items():
-        k = kind_of([set(f) for _g, f in found])
-        if k:
+        for g, _f in found:
+            if g not in size:
+                size[g] = json.loads((ROOT / "harness" / "fixtures" / g / "meta.json").read_text())["n"]
+        found = [(g, set(f)) for g, f in found if size[g] > 2]
+        k = kind_of([f for _g, f in found])
+        if k and len({g for g, f in found if len(f) < len(renamed.KINDS)}) >= MIN_NETWORKS:
             out[e] = k
     return out
 
@@ -135,12 +142,14 @@ def main(argv=None) -> int:
     ap.add_argument("--into", type=Path)
     ap.add_argument("--networks", type=lambda s: tuple(s.split(",")), help="fixtures to run on")
     ap.add_argument("--seconds", type=float, default=600, help="for one run of one script")
-    ap.add_argument("--from", dest="source", type=Path)
+    ap.add_argument("--from", dest="source", type=Path, nargs="+", help="directories of measure --into; an entry's runs count together")
     a = ap.parse_args(argv)
     if a.cmd == "write":
-        found = {}
-        for f in sorted(a.source.glob("*.json")):
-            found.update(kinds(json.loads(f.read_text())))
+        runs: dict[str, list] = {}
+        for f in sorted(f for d in a.source for f in d.glob("*.json")):
+            for e, got in json.loads(f.read_text()).items():
+                runs.setdefault(e, []).extend(got)
+        found = kinds(runs)
         LIST.write_text(HEAD + "".join(f"{e}\t{k}\n" for e, k in sorted(found.items())))
         print(f"{len(found)} entries")
         return 0
