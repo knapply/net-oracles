@@ -2016,7 +2016,7 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Beyond 221 nodes the mean numbers of groups may lie 0.014 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0070 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement, F453)."
+why = "Beyond 206 nodes the mean numbers of groups may lie 0.015 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0075 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement, F453). The rows of the sorted samples, which the key held to 0.052 and 16, are held by the cause to the same or 0.037 a node."
 items = [
   "fuzz/causes.py: stable_cpm_laws(): does d1f8a8561e91 -> 01de0a9b3cb6",
 ]
@@ -2086,6 +2086,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "python-igraph's harmonic centrality, from which the script takes the fragmentation, keeps 1 + d for a distance d (F190); on 4 nodes with lengths of 1e-5 to 1e4 the value is 2.3e-11 off the exact one. The allowance is computed from the network and stands on python-igraph alone; the other sides are allowed their own rounding."
+items = [
+  "kpp_distance_fragmentation_single_weighted/pyigraph: distance_offset: none -> 1",
+  "kpp_distance_fragmentation_single_weighted: conditioned: none -> path_sums",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -2099,14 +2107,6 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
-]
-
-[[loosened]]
-from = "item"
-why = "python-igraph's harmonic centrality, from which the script takes the fragmentation, keeps 1 + d for a distance d (F190); on 4 nodes with lengths of 1e-5 to 1e4 the value is 2.3e-11 off the exact one. The allowance is computed from the network and stands on python-igraph alone; the other sides are allowed their own rounding."
-items = [
-  "kpp_distance_fragmentation_single_weighted/pyigraph: distance_offset: none -> 1",
-  "kpp_distance_fragmentation_single_weighted: conditioned: none -> path_sums",
 ]
 
 [[loosened]]
@@ -2399,6 +2399,7 @@ items = [
   "eigenvector_networkx/rustworkx: undefined_when: + edgeless",
   "eigenvector_sna/definition: undefined_on: + pair, real_small_glottolog_chibchan, real_small_go_slim",
   "eigenvector_sna/definition: undefined_when: + edgeless",
+  "eigenvector_sna/sna: undefined_when: + edgeless",
   "eigenvector_ucinet/definition: undefined_when: + edgeless",
   "eigenvector_undirected/definition: undefined_when: + edgeless",
   "eigenvector_undirected/gephi: differs_when: + directed",

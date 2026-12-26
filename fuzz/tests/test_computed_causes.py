@@ -132,6 +132,9 @@ class WalktrapPassesOver(unittest.TestCase):
     def test_two_groups(self):
         name = "two_groups_of_another_run"
         self.assertTrue(holds(name, 8, self.edges, self.two, self.right_two))
+        as_igraph = lambda c: column([x[0] + 1 for x in c])      # noqa: E731  igraph's cut_at() names its groups 1 and 2
+        self.assertTrue(holds(name, 8, self.edges, as_igraph(self.two), self.right_two))
+        self.assertFalse(holds(name, 8, self.edges, as_igraph(self.right_two), self.right_two))
         self.assertFalse(holds(name, 8, self.edges, self.right_two, self.two))
         self.assertFalse(holds(name, 8, self.edges, self.right_two, self.right_two))
         self.assertFalse(holds(name, 8, self.edges, column([0] * 8), self.right_two))
@@ -191,11 +194,16 @@ class LeidenLaws(unittest.TestCase):
             m, single = n // 2, 2 * k - n
             joined = (n - single) // 2
             return [((2 * joined - (4 * joined + single) / 10) / (2 * m), float(k))] * seeds
-        for n, apart, may in ((100, 1, True), (100, 4, False), (1000, 13, True), (1000, 15, False)):
+        for n, apart, may in ((100, 1, True), (100, 4, False), (1000, 13, True), (1000, 16, False)):
             edges = [(2 * i, 2 * i + 1, 1.0) for i in range(n // 2)]
             a, b = sample(n, n // 2 + 1), sample(n, n // 2 + 1 + apart)
             near = abs(a[0][0] - b[0][0]) <= 0.0081
             self.assertEqual(holds("stable_cpm_laws", n, edges, a, b), may and near, (n, apart))
+        # one row of a hundred far off leaves the means where they are: the rows are held too
+        for n, apart, may in ((100, 15, False), (1000, 25, True), (1000, 40, False)):
+            edges = [(2 * i, 2 * i + 1, 1.0) for i in range(n // 2)]
+            a = sample(n, n // 2 + 1, 100)
+            self.assertEqual(holds("stable_cpm_laws", n, edges, a, [*a[1:], *sample(n, n // 2 + 1 + apart, 1)]), may, (n, apart))
 
 
 class Chords(unittest.TestCase):

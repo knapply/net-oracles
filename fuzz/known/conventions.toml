@@ -681,9 +681,9 @@ tool = "*"
 against = ["leidenalg", "pyigraph"]
 class = "convention"
 group = "C34"
-# (quality, number of groups) row by row, each sample sorted by both: twice the largest seen on the graphs and
-# fixtures where the laws differ (0.026 and 8); the cause holds the means
-within = {abs = [0.052, 16.0]}
+# the cause judges every row, the rows of the sorted samples against each other and the means, by bounds that grow with
+# the network as a number of groups does
+within = {derived = "group_number_span"}
 cause = "stable_cpm_laws"
 what = "The two laws differ and no side is the established one, as for leiden_seeds: on a path of 427 nodes leidenalg's partitions have 98.2 groups in the mean and python-igraph's 96.7 (p 2.7e-8 on seeds 0..199, 1.3e-9 and 6.2e-10 on the next two blocks of 200) at one mean CPM quality to 0.00014, and all are connected, node optimal, gamma-separated and dense"
 

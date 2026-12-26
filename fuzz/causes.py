@@ -4144,12 +4144,16 @@ def stable_cpm_laws(c) -> bool:
     nothing changes. Every row of both is what some division of this graph into that many connected groups can give; the
     mean qualities are at most 0.0081 and the mean numbers of groups at most 3.1 apart, twice the largest of leidenalg and
     python-igraph on 69 graphs (0.0041 and 1.52; the corpus and the cases of the fuzz), or, since a number of groups grows
-    with the network, 0.014 a node, twice the largest on 20 random and regular graphs of 300 and 1,000 nodes (0.0070): the
-    refinement of leidenalg joins a node to a neighbouring part drawn at random, that of igraph to the best one or nearly."""
+    with the network, 0.015 a node, twice the largest on 20 random and regular graphs of 300 and 1,000 nodes (0.0075): the
+    refinement of leidenalg joins a node to a neighbouring part drawn at random, that of igraph to the best one or nearly.
+    Row by row, each sample sorted, the qualities are at most 0.052 and the numbers of groups at most 16 apart, or 0.037 a
+    node, twice the largest there (0.026; 8; 23 on 1,266 nodes)."""
     if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in c.t + c.o) \
             or not c.edges or c.directed:
         return False
-    return all(abs(sum(r[k] for r in c.o) - sum(r[k] for r in c.t)) <= most * len(c.t) for k, most in ((0, 0.0081), (1, max(3.1, 0.014 * c.n)))) \
+    if any(abs(a[0] - b[0]) > 0.052 or abs(a[1] - b[1]) > max(16, 0.037 * c.n) for a, b in zip(sorted(c.t), sorted(c.o))):
+        return False
+    return all(abs(sum(r[k] for r in c.o) - sum(r[k] for r in c.t)) <= most * len(c.t) for k, most in ((0, 0.0081), (1, max(3.1, 0.015 * c.n)))) \
         and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
 
 
@@ -5132,6 +5136,12 @@ def new_group_passed_over(c) -> bool:
     return passed
 
 
+def _from_the_first(labels) -> list:
+    """The labels of a partition numbered in the order in which the nodes show them."""
+    seen: dict = {}
+    return [seen.setdefault(x, float(len(seen))) for x in labels]
+
+
 @cause
 def two_groups_of_another_run(c) -> bool:
     """Walktrap cut at two groups: the other side has those of the published rule; the tool has two groups, each held
@@ -5139,16 +5149,13 @@ def two_groups_of_another_run(c) -> bool:
     delta sigma that holds a group made by a merge. Which pairs the tool passes over is not known, so the groups of its
     run are not computed."""
     right = _walktrap_run(c, False)
-    if right is None or len(right[0]) != c.n - 1 or len(c.t) != c.n or c.t == c.o:
+    if right is None or len(right[0]) != c.n - 1 or len(c.t) != c.n:
         return False
     label: dict = {}
     for i, g in enumerate(sorted(right[1][-2], key=min)):
         label.update(dict.fromkeys(g, float(i)))
-    if c.flat(c.o) != [label[v] for v in range(c.n)]:
-        return False
-    t = c.flat(c.t)
-    first: dict = {}
-    if [first.setdefault(x, float(len(first))) for x in t] != t or len(first) != 2:
+    t, o = _from_the_first(c.flat(c.t)), _from_the_first(c.flat(c.o))       # the entry compares partitions: igraph's groups are 1 and 2
+    if o != [label[v] for v in range(c.n)] or t == o or len(set(t)) != 2:
         return False
     reach = c.reach([e for e in c.ties if t[e[0]] == t[e[1]]], False)
     forced = itertools.takewhile(lambda m: max(m) < c.n, right[0])
