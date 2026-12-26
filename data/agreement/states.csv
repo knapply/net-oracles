@@ -258,7 +258,7 @@ cx_communicability,netrankr,checked-convention,19,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 cx_communicability,networkx,checked-agrees,20,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 cx_communicability_betweenness,centiserve,checked-defect,17,0,0,1,0,0,0,0,0,0,0,0,3,1,0,0
 cx_communicability_betweenness,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-cx_communicability_betweenness,networkx,checked-convention,16,1,0,0,0,0,0,0,0,0,0,0,4,0,0,0
+cx_communicability_betweenness,networkx,checked-defect,16,1,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 cx_current_flow,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cx_current_flow,netrankr,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 cx_current_flow,networkx,checked-convention,39,1,0,2,0,0,0,0,0,0,34,0,17,0,0,0
