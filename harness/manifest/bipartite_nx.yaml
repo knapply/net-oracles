@@ -314,7 +314,13 @@ bipartite_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals; no value without an edge (0 / 0)"
+      call: >-
+        sum over blocks of L_c / m - k_c d_c / m^2 (Barber 2007), exact rationals, on the simple graph:
+        L_c the edges inside block c, k_c and d_c the degree sums of its nodes of the first and of the
+        second mode, m the degree sum of the whole first mode, which is the number of edges where every
+        edge joins the modes. On a network that states no modes the even nodes are the first mode, and an
+        edge inside one side then counts too: once in L_c when its block holds it, between two even nodes twice in k and
+        in m, between two odd ones twice in d. No value where m is 0 (0 / 0)
     networkx:
       call: "nx.bipartite.modularity(G, blocks, top)"
       expect: [{same_as: definition/bipartite_modularity_as_networkx}]

@@ -58,6 +58,16 @@ class Steps(Pages):
         self.assertTrue(any("matrix.md: betweenness/networkit" in e for e in bad), bad)
 
 
+class Fitted(Pages):
+    """A tool that equals a rule fitted to its own output: the page of the measure says what that is worth."""
+    def test_a_page_that_leaves_it_out_is_refused(self):
+        page, line = "measures/inference-qap-null-models/network_autocorrelation.md", "</code>: fitted to the tool's output"
+        bad = build.check_steps(self.d, self.planted(page, line, "</code>"))
+        self.assertEqual(bad, [f"page {page}: network_autocorrelation_correlation_sna of sna does not say that its rule is "
+                               "fitted to the tool's output"])
+        self.assertIn("no second source", self.files[page])
+
+
 class Reference(Pages):
     def test_every_page_says_the_same_of_the_reference_value(self):
         """Two pages said two things: "not another tool's answer", and "the other tools' otherwise"."""

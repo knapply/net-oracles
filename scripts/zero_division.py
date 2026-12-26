@@ -15,6 +15,11 @@ such a branch or writes a nan, there or in its committed reference (harness/gold
 - It gives a number: harness/zero_division.tsv has a row for it that names the rule (`source`: the source
   the text cites fixes the value; `convention`: who shares it, at least two independent tools or a
   written statement), and the text of its definition holds the row's words.
+- A convention is shared only where no independent tool gives something else: where the tools split, whatever their
+  numbers, there is none (rule 2 of method.html). Read from the committed outputs: a row `convention` is refused where
+  a tool of its entry writes no value at a cell that holds the convention's number, and an entry without a value where
+  two independent tools or more give one number (0 or 1) and no other tool gives anything else needs a row
+  `unwritten`: that number is documented by none of them, so rule 2 does not hold.
 - A branch that is no zero divisor (an empty sum, a unit weight) is a row `site` with the reason.
 
 The text of an entry is its definition's `call`, `note` and `undefined_reason`, the entry's `note`, and the definition text of the
@@ -273,6 +278,59 @@ def rows(path: Path = REGISTER) -> list[dict]:
     return [dict(zip(lines[0].split("\t"), x.split("\t"))) for x in lines[1:]]
 
 
+def sides(manifest: dict, lineage, golden: Path = common.GOLDEN):
+    """(entry, network, the definition's cell, {what a tool writes there: the lineages that do}) of every cell of the
+    committed definition outputs that at least one tool fills. `lineage(tool, entry)`: tools of one lineage are one voice."""
+    def read(p):
+        return [None if c.lower() in ("nan", "na") else float(c) if re.fullmatch(r"-?(inf|[\d.]+(e[-+]?\d+)?)", c) else c
+                for c in p.read_text().split("\n", 1)[-1].split()]
+    for e, spec in manifest.items():
+        tools = [o for o in spec["oracles"] if o not in ("definition", "published") and "/" not in o]
+        for p in sorted((golden / "definition").glob(f"*/{e}.csv")):
+            ours = read(p)
+            if not {None, 0.0, 1.0} & set(ours):
+                continue
+            files = {o: golden / o / p.parent.name / p.name for o in tools}
+            theirs = {o: read(f) for o, f in files.items() if f.is_file()}
+            for i, x in enumerate(ours):
+                said = collections.defaultdict(set)
+                for o, xs in theirs.items():
+                    if len(xs) == len(ours):
+                        said[xs[i]].add(lineage(o, e))
+                if said:
+                    yield e, p.parent.name, x, said
+
+
+def votes(cells, ruled: set) -> tuple[dict, dict]:
+    """({entry without a value: (network, number, lineages)} where the tools share a number that nobody contests,
+    {entry of `ruled`: (network, number, lineages)} where a tool gives no value beside the convention's number)."""
+    shared, split = {}, {}
+    for e, network, ours, said in cells:
+        if ours is None and len(said) == 1:
+            (x, who), = said.items()
+            if x in (0.0, 1.0) and len(who) > 1:
+                shared.setdefault(e, (network, x, sorted(who)))
+        elif e in ruled and ours in (0.0, 1.0) and said.get(None):
+            split.setdefault(e, (network, ours, sorted(said[None])))
+    return shared, split
+
+
+def voted(shared: dict, split: dict, listed: list[dict], manifest: dict) -> list[str]:
+    """What the votes of the tools say against the register."""
+    known = {r["what"]: r for r in listed if r["rule"] == "unwritten"}
+    out = [f"{e}: takes {x:g} as a shared convention, and {', '.join(who)} gives no value there ({n}): the tools split, so "
+           "no convention holds" for e, (n, x, who) in sorted(split.items())]
+    out += [f"{e}: has no value where {', '.join(who)} all give {x:g} ({n}) and no tool anything else: a written convention "
+            f"is its value (rule 2), an unwritten one needs a row of {REGISTER.name}"
+            for e, (n, x, who) in sorted(shared.items()) if e not in known]
+    for e, r in known.items():
+        if e not in shared:
+            out.append(f"{REGISTER.name}: {e}: no number is shared and uncontested there: remove the row")
+        elif r["words"] not in text(e, manifest):
+            out.append(f"{e}: its text does not hold {r['words']!r}, the words of its row")
+    return out
+
+
 def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=()) -> list[str]:
     """What is wrong: an entry that says nothing of its nan or its number, and a row nothing needs. `slow` are the
     entries the clock stopped and their scripts."""
@@ -281,8 +339,8 @@ def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=())
     ruled = {r["what"]: r for r in listed if r["rule"] in ("source", "convention")}
     used = set()
     for r in listed:
-        if r["rule"] not in ("site", "source", "convention"):
-            out.append(f"{REGISTER.name}: {r['what']}: rule {r['rule']!r} is not site, source or convention")
+        if r["rule"] not in ("site", "source", "convention", "unwritten"):
+            out.append(f"{REGISTER.name}: {r['what']}: rule {r['rule']!r} is not site, source, convention or unwritten")
         if len(r["why"].split()) < 4:
             out.append(f"{REGISTER.name}: {r['what']}: why must say who gives the value, or what the branch is")
     for e in manifest:
@@ -324,6 +382,14 @@ def untagged(manifest: dict) -> list[str]:
     return out
 
 
+def lineages(areas: dict):
+    """(tool, entry) -> the source its value counts as (agreement/lineage.toml)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import corroboration
+    lin = corroboration.load_lineage()
+    return functools.lru_cache(None)(lambda o, e: corroboration.lineage_of(lin, o, e, areas[e]))
+
+
 def main(command: str) -> int:
     mark_imports()
     by = common.load_manifest_by_area()
@@ -334,7 +400,7 @@ def main(command: str) -> int:
     nan = written_nan()
     listed = rows()
     if command == "list":
-        ruled = {r["what"]: r for r in listed if r["rule"] != "site"}
+        ruled = {r["what"]: r for r in listed if r["rule"] in ("source", "convention")}
         for e in entries:
             if e in ruled:
                 print(e, "gives a number", ruled[e]["rule"], ruled[e]["why"], sep="\t")
@@ -342,6 +408,8 @@ def main(command: str) -> int:
                 print(e, "no value", "", "", sep="\t")
         return 0
     bad = problems(entries, taken, nan, listed, slow | {areas[e] for e in slow}) + untagged(manifest)
+    conventions = {r["what"] for r in listed if r["rule"] == "convention"}
+    bad += voted(*votes(sides(entries, lineages(areas)), conventions), listed, entries)
     for p in bad:
         print(f"::error title=zero division::{p}")
     print(f"{len(entries)} definitions, {len(slow)} stopped after {SECONDS} s, {len(listed)} rows, {len(bad)} problems")

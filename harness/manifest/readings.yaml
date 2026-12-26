@@ -224,9 +224,9 @@ betweenness_as_bct:
     definition:
       call: >-
         BCT's betweenness_bin on the binary matrix without loops: the sum over ordered pairs,
-        twice the measure's sum over unordered ones on an undirected network. Fitted to its output.
-        (entry
-        betweenness)
+        twice the measure's sum over unordered ones on an undirected network, as BCT's help says:
+        the value reaches the range [0, 1] when divided by (N - 1)(N - 2), the number of ordered
+        pairs of the other nodes (entry betweenness)
 
 betweenness_weighted_as_bct:
   params: {fn: reading, of: betweenness_weighted, tool: bct, rule: bct_betweenness}
@@ -238,8 +238,8 @@ betweenness_weighted_as_bct:
       call: >-
         betweenness on weighted shortest paths over the matrix of lengths a BCT call takes: no loops,
         parallel arcs once at the shortest length, a length of 0 no connection; the sum over ordered
-        pairs, twice the measure's on an undirected network. Fitted to its output. (entry
-        betweenness_weighted)
+        pairs, twice the measure's on an undirected network, as BCT's help says: the value reaches
+        the range [0, 1] when divided by (N - 1)(N - 2) (entry betweenness_weighted)
       undefined_when: [negative_weights]
       undefined_reason: >-
         No tool's answer is compared here: the bct side of betweenness_weighted, the only one that
@@ -730,8 +730,9 @@ pagerank_as_graphblas:
   oracles:
     definition:
       call: >-
-        the definition of pagerank on the network as graphblas reads it: an undirected loop
-        counted once; 0 for every node of a network without edges
+        the definition of pagerank on the network as graphblas reads it: an undirected loop counted
+        once, several edges between two nodes one edge that weighs their number; 0 for every node of
+        a network without edges
 
 pagerank_personalized_as_graphblas:
   params: {fn: reading, of: pagerank_personalized, tool: graphblas, with: {loops: once}, edgeless: 0}
@@ -740,8 +741,9 @@ pagerank_personalized_as_graphblas:
   oracles:
     definition:
       call: >-
-        the definition of pagerank_personalized on the network as graphblas reads it: an
-        undirected loop counted once; 0 for every node of a network without edges
+        the definition of pagerank_personalized on the network as graphblas reads it: an undirected
+        loop counted once, several edges between two nodes one edge that weighs their number; 0 for
+        every node of a network without edges
 
 pagerank_weighted_as_graphblas:
   params: {fn: reading, of: pagerank_weighted, tool: graphblas, with: {loops: once}, edgeless: 0}
@@ -751,8 +753,9 @@ pagerank_weighted_as_graphblas:
   oracles:
     definition:
       call: >-
-        the definition of pagerank_weighted on the network as graphblas reads it: an undirected
-        loop counted once; 0 for every node of a network without edges
+        the definition of pagerank_weighted on the network as graphblas reads it: an undirected loop
+        counted once, several edges between two nodes one edge of their summed weight; 0 for every
+        node of a network without edges
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
 
@@ -763,8 +766,9 @@ pagerank_networkx_as_graphblas:
   oracles:
     definition:
       call: >-
-        the definition of pagerank_networkx on the network as graphblas reads it: 0 for every
-        node of a network without edges
+        the definition of pagerank_networkx on the network as graphblas reads it: several edges
+        between two nodes one edge that weighs their number; 0 for every node of a network without
+        edges
 
 pagerank_personalized_networkx_as_graphblas:
   params: {fn: reading, of: pagerank_personalized_networkx, tool: graphblas, edgeless: 0}
@@ -773,8 +777,9 @@ pagerank_personalized_networkx_as_graphblas:
   oracles:
     definition:
       call: >-
-        the definition of pagerank_personalized_networkx on the network as graphblas reads it: 0
-        for every node of a network without edges
+        the definition of pagerank_personalized_networkx on the network as graphblas reads it:
+        several edges between two nodes one edge that weighs their number; 0 for every node of a
+        network without edges
 
 pagerank_uniform_dangling_as_graphblas:
   params: {fn: reading, of: pagerank_uniform_dangling, tool: graphblas, edgeless: 0}
@@ -783,8 +788,9 @@ pagerank_uniform_dangling_as_graphblas:
   oracles:
     definition:
       call: >-
-        the definition of pagerank_uniform_dangling on the network as graphblas reads it: 0 for
-        every node of a network without edges
+        the definition of pagerank_uniform_dangling on the network as graphblas reads it: several
+        edges between two nodes one edge that weighs their number; 0 for every node of a network
+        without edges
 
 hits_hubs_networkx_as_graphblas:
   params: {fn: reading, of: hits_hubs_networkx, tool: graphblas, graph: [one_edge], edgeless: 0}
@@ -871,10 +877,11 @@ information_centrality_weighted_as_sna:
   oracles:
     definition:
       call: >-
-        rule sna_information (readings_definition_oracle.py), fitted to its output: 1 / I_i = C_ii + (T - 2 R) / n
-        with C = (L + J)^-1 on the nodes that have a tie, T its trace and R its row sum, but n the number of all nodes;
-        a directed network counts as the 0/1 matrix of its joined pairs unless its matrix of values is symmetric; no value where the ties leave more than one
-        component
+        rule sna_information (readings_definition_oracle.py), as the help page of infocent states it:
+        1 / I_i = C_ii + (T - 2 R) / n with C = (L + J)^-1 on the nodes that have a tie, T its trace and R
+        its row sum, but n the number of all nodes, and 0 for a node without one; a directed network
+        counts as the 0/1 matrix of its joined pairs (cmode "weak", an OR rule) unless its matrix of
+        values is symmetric; no value where the ties leave more than one component: L + J is singular
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of information_centrality_weighted, whose undefined_reason says why.
 
@@ -1234,9 +1241,8 @@ symmetrize_max_as_igraph:
       call: >-
         igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs
         that are present (weight not 0) are combined. `max` keeps a pair with either arc at the
-        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller. Fitted to its output.
-        (entry
-        symmetrize_max)
+        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller, as igraph's help
+        states the modes and the combination of the weights (entry symmetrize_max)
 
 symmetrize_min_as_igraph:
   params: {fn: reading, of: symmetrize_min, tool: igraph, rule: igraph_symmetrize}
@@ -1247,9 +1253,8 @@ symmetrize_min_as_igraph:
       call: >-
         igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs
         that are present (weight not 0) are combined. `max` keeps a pair with either arc at the
-        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller. Fitted to its output.
-        (entry
-        symmetrize_min)
+        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller, as igraph's help
+        states the modes and the combination of the weights (entry symmetrize_min)
 
 eig_adjacency_largest_as_networkit:
   params: {fn: reading, of: eig_adjacency_largest, tool: networkit, graph: [last_edge]}
@@ -3085,7 +3090,8 @@ gm_normalized_laplacian_as_graphtool:
     definition:
       call: >-
         graph-tool's documented formula: -A_uv / sqrt(d_u d_v) off the diagonal and 1 on it wherever
-        d is not 0, an undirected self-loop twice in A and in d (entry gm_normalized_laplacian)
+        d is not 0, d the out-degree on a directed network, an undirected self-loop twice in A and in d
+        (entry gm_normalized_laplacian)
 
 gm_normalized_laplacian_weighted_as_graphtool:
   params: {fn: reading, of: gm_normalized_laplacian_weighted, tool: graphtool, rule: graphtool_normalized_laplacian}

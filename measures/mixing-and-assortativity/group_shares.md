@@ -61,4 +61,8 @@ Name: Share of ties inside each group, with its baseline.
 <li>homophily (a second source, not a surveyed tool): <code>group_shares</code></li>
 </ul>
 </details>
+
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- homophily, <code>group_shares</code>: fitted to the tool's output, <code>group_shares_as_homophily</code>
 {% endraw %}

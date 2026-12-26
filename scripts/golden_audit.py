@@ -48,6 +48,12 @@ not match the manifest's object declarations fail `constant`. The verify lane cl
 every constant measure without an object check match_constant (not value-checked), and the
 corroboration and agreement lanes count them apart; input_independent rows stay value-checked
 (runner.references.classed_constant).
+`constant` also finds the measures whose references never hold an answer: every reference output that no
+side declares as its own difference is a marker (NA, nan), so a candidate that answers the marker
+everywhere meets no reference that refuses it. harness/unanswered_references.tsv lists them (measure,
+refused, network, why). `refused` is `property` where a side that differs names a check of the answer
+itself (expect: property): `constant` then hands that check the marker on the named network, where there
+is an answer, and fails unless the check refuses it. `theorem`: no network has an answer, and why.
 
 `nonnumbers` holds every reference output that a manifest row reads to the one encoding of the
 values that are not numbers (reference format 2, runner/cells.py; golden/FORMAT must say 2): each
@@ -344,6 +350,74 @@ def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[s
     return problems
 
 
+UNANSWERED = "harness/unanswered_references.tsv"
+UNANSWERED_HEADER = "measure\trefused\tnetwork\twhy"
+
+
+def unanswered(root: Path, entries: dict, metas: dict[str, dict]) -> dict[str, int]:
+    """{measure: files} of the measures whose references a candidate is held to are markers alone: the
+    outputs of every side on the networks where it declares no difference and no missing value."""
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from runner import references
+    out = {}
+    for k, spec in entries.items():
+        n = 0
+        for o, ospec in ((spec or {}).get("oracles") or {}).items():
+            for f, meta in metas.items():
+                p = root / "harness" / "golden" / o / f / f"{k}.csv"
+                if not planned(spec, ospec or {}, f, meta) or declared_differs(ospec or {}, f, meta) or not p.is_file():
+                    continue
+                body = p.read_text().split("\n", 1)[-1].strip()
+                if any(c not in (None, "\n") for c in references._constant_cells(body)):
+                    n = -1
+                    break
+                n += 1
+            if n < 0:
+                break
+        if n > 0:
+            out[k] = n
+    return out
+
+
+def marker_refused(root: Path, spec: dict, fixture: str, meta: dict) -> str:
+    """Why an answer of one marker is refused on the network by the check the measure's differing side
+    names, or "" where it is not."""
+    from runner import cells, declared, objects
+    checks = {declared.property_of((o or {}).get("expect")) for o in spec["oracles"].values()} - {None}
+    marker = cells.NA if "NA" in (spec.get("non_numbers") or []) else float("nan")
+    g = objects.Graph.from_csv(str(root / "harness" / "fixtures" / fixture / "edges.csv"), meta["n"],
+                               bool(meta.get("directed")), bool(meta.get("weighted")))
+    for check in sorted(checks):
+        ok, why = declared.has_property(check, g, spec.get("params"), [marker])
+        if ok is False:
+            return why
+    return ""
+
+
+def unanswered_problems(entries: dict, metas: dict[str, dict], text: str, found: dict[str, int], root: Path = ROOT) -> list[str]:
+    listed, bad = {}, []
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#") and line != UNANSWERED_HEADER:
+            k, refused, network, why = (line.split("\t") + ["", "", ""])[:4]
+            listed[k] = (refused, network, why)
+    bad += [f"{k}: none of its {n} references holds an answer, so a candidate that answers NA or nan everywhere "
+            f"meets none that refuses it; not in {UNANSWERED}" for k, n in sorted(found.items()) if k not in listed]
+    for k, (refused, network, why) in sorted(listed.items()):
+        if k not in found:
+            bad.append(f"{UNANSWERED}: a reference of {k} holds an answer now; remove the line")
+        elif len(why.split()) < 8:
+            bad.append(f"{UNANSWERED}: {k} has no reason")
+        elif refused == "property":
+            if network not in metas:
+                bad.append(f"{UNANSWERED}: {k}: {network!r} is no network of the small corpus")
+            elif not marker_refused(root, entries[k], network, metas[network]):
+                bad.append(f"{UNANSWERED}: {k}: no check refuses an answer without a value on {network}")
+        elif refused != "theorem" or network != "-":
+            bad.append(f"{UNANSWERED}: {k}: `refused` is property with a network, or theorem with `-`")
+    return bad
+
+
 # ------------------------------------------------------------------ non-numbers
 
 INBAND = "harness/inband_markers.tsv"
@@ -605,6 +679,8 @@ def main(argv: list[str]) -> int:
         allow = load_constant(ROOT / CONSTANT)
         objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}
         bad = check_constant(ROOT, allow, objects, entries)
+        metas = small_metas(ROOT)
+        bad += unanswered_problems(entries, metas, (ROOT / UNANSWERED).read_text(), unanswered(ROOT, entries, metas))
         for b in bad:
             print(b)
         by = {o: sum(1 for x, _w in allow.values() if x == o) for o in OUTCOMES}

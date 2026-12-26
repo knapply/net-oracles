@@ -19,6 +19,9 @@ Columns:
                     "nothing" when it has neither
     step            what our script does to the tool's answer before it is compared; empty when nothing
     tool_returns    what the tool itself returns there: a convention of the tool
+    fitted          the entries with a rule that was fitted to this tool's own output (fitted()) and that the
+                    tool's value is held to: this entry itself, or the readings its declared difference names
+                    (`same_as`). Equality with one shows what the tool did, and no source confirms it
 The steps are the `scale` lines of harness/tool_arithmetic.tsv, which scripts/tool_arithmetic.py holds to
 the scripts. A step registered as `formula` (a value computed from several answers) or `input` is not here.
 
@@ -32,6 +35,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -41,7 +45,8 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "harness")]
 import tool_arithmetic  # noqa: E402
 
 OUT = "data/entries.csv"
-COLUMNS = ["measure", "tool", "entry", "against", "step", "tool_returns"]
+COLUMNS = ["measure", "tool", "entry", "against", "step", "tool_returns", "fitted"]
+FITTED = re.compile(r"\bfitted to (its|the tool's) output\b|\bfound from its output\b", re.I)
 
 
 def base(oracle: str) -> str:
@@ -71,6 +76,18 @@ def against(oracles, tool: str, library: dict) -> str:
     return "tools" if any(lib(t) != lib(tool) for t in have - {"NA"}) else "nothing"
 
 
+def fitted(spec: dict) -> bool:
+    """Whether the definition of an entry says that its rule was fitted to a tool's output."""
+    return bool(FITTED.search(" ".join(str(((spec.get("oracles") or {}).get("definition") or {}).get("call") or "").split())))
+
+
+def held_to(manifest: dict, entry: str, tool: str) -> list[str]:
+    """The entries with a fitted rule that the tool's value of `entry` is held to."""
+    sides = [o or {} for k, o in manifest[entry]["oracles"].items() if base(k) == tool]
+    named = [f["same_as"].partition("/")[2] or entry for o in sides for f in o.get("expect") or [] if "same_as" in f]
+    return sorted({e for e in [entry, *named] if e in manifest and fitted(manifest[e])})
+
+
 def rows(root: Path, manifest: dict, links: dict, library: dict) -> list[dict]:
     done = steps(root)
     out = []
@@ -82,7 +99,7 @@ def rows(root: Path, manifest: dict, links: dict, library: dict) -> list[dict]:
         returns = list(dict.fromkeys(r for _, r in s))
         out.append({"measure": measure, "tool": tool, "entry": entry,
                     "against": against(manifest[entry]["oracles"], tool, library),
-                    "step": "; ".join(x for x, _ in s), "tool_returns": "; ".join(returns)})
+                    "step": "; ".join(x for x, _ in s), "tool_returns": "; ".join(returns), "fitted": "; ".join(held_to(manifest, entry, tool))})
     return sorted(out, key=lambda r: (r["measure"], r["tool"], r["entry"]))
 
 

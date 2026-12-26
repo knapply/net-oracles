@@ -101,6 +101,10 @@ Measure id: `eccentricity`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f049">F049</a></td><td>JGraphT</td><td>convention</td><td>Eccentricity, radius and diameter follow edge direction and return Infinity when a node is unreachable</td></tr><tr><td><a href="../../findings.html#f050">F050</a></td><td>Boost Graph Library</td><td>convention</td><td>Eccentricity, radius and diameter return DBL_MAX when a node is unreachable</td></tr><tr><td><a href="../../findings.html#f057">F057</a></td><td>BCT (Octave)</td><td>convention</td><td>charpath takes the longest finite distance; NaN for a node reaching nobody</td></tr></tbody></table></div>
 
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+
+- bctpy, <code>eccentricity</code>: fitted to the tool's output, <code>eccentricity_as_bctpy</code>
+
 **References:** [hage1995eccentricity](../../references.html#hage1995eccentricity)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
