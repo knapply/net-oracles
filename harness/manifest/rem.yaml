@@ -552,7 +552,7 @@ rem_shared_in_window:
 rem_inertia_decay:
   params: {fn: rem_statistic, stat: inertia, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -577,7 +577,7 @@ rem_inertia_decay:
 rem_sender_out_decay:
   params: {fn: rem_statistic, stat: sender_out, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -593,7 +593,7 @@ rem_sender_out_decay:
 rem_receiver_in_decay:
   params: {fn: rem_statistic, stat: receiver_in, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -609,7 +609,7 @@ rem_receiver_in_decay:
 rem_transitive_decay:
   params: {fn: rem_statistic, stat: transitive, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -625,7 +625,7 @@ rem_transitive_decay:
 rem_shared_out_decay:
   params: {fn: rem_statistic, stat: shared_out, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -641,7 +641,7 @@ rem_shared_out_decay:
 rem_transitive_product_decay:
   params: {fn: rem_statistic, stat: transitive, memory: decay, param: 5, triad: product}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -793,7 +793,7 @@ rem_shared_out_weighted_decay:
   params: {fn: rem_statistic, stat: shared_out, weighted: true, memory: decay, param: 5}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"

@@ -127,6 +127,23 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
         self.assertIn("no measure gone", ga.range_problems(self.root, entries, self.METAS, {"gone": (0, 1, "r")})[0])
 
+    def test_a_reference_beneath_its_absolute_tolerance_is_reported(self):
+        """1e-12 judged to 1e-8 lets 0 pass; the error of a calculation whose right value another side has as 0 does not
+        count, nor a rounding of 0, nor a vector with one number above the tolerance."""
+        entries = {"least": {"applies_to": "any", "tolerance": {"rel": 1e-8, "abs": 1e-8}, "oracles": {"definition": {}, "boost": {}}}}
+        d, b = (self.root / "harness" / "golden" / o / "karate" / "least.csv" for o in ("definition", "boost"))
+        for p in (d, b):
+            p.parent.mkdir(parents=True, exist_ok=True)
+        for mine, theirs, found in (("9.8e-13", "9.7e-13", 2), ("9.8e-13", "0", 1), ("2e-9", "0", 0), ("1e-16", "2e-9", 1), ("1e-9\n0.5", "1e-9\n0.5", 0)):
+            d.write_text(f"value\n{mine}\n")
+            b.write_text(f"value\n{theirs}\n")
+            out = ga.beneath_problems(self.root, entries, self.METAS)
+            self.assertEqual(len(out), found, (mine, theirs, out))
+        self.assertEqual(ga.beneath_problems(self.root, entries, self.METAS, {"least"}), [])
+        entries["least"]["tolerance"]["abs"] = 1e-300
+        d.write_text("value\n9.8e-13\n")
+        self.assertEqual(ga.beneath_problems(self.root, entries, self.METAS), [])
+
     def test_a_real_small_network_over_an_oracle_size_limit_is_not_planned(self):
         """size_limit keeps an oracle off a real small network over it (harness/common.py
         size_skip); a network under it, and an older fixture of any size, stay planned."""
@@ -458,7 +475,8 @@ class ExitStatus(unittest.TestCase):
 
     def test_ranges(self):
         for bad in ([], ["a planted value outside its range"]):
-            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad, beneath_problems=lambda *a: []), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: [], beneath_problems=lambda *a: bad), len(bad))
 
     def test_sized(self):
         n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
