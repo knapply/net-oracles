@@ -59,6 +59,12 @@ Measure id: `ergm_mcmle`. Original family: Statistical fitting.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>ergm</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 16 (entries of the manifest, by tool)</summary>
+<ul>
+<li>ergm (statnet): <code>ergm_fit_dyadind_loglik</code>, <code>ergm_fit_dyadind_loglik_directed</code>, <code>ergm_fit_exact5_dir_gwesp</code>, <code>ergm_fit_exact5_dir_missing</code>, <code>ergm_fit_exact5_dir_stars</code>, <code>ergm_fit_exact5_dir_ttriple</code>, <code>ergm_fit_exact6_gwesp</code>, <code>ergm_fit_exact6_missing</code>, <code>ergm_fit_exact6_triangle</code>, <code>ergm_fit_exact7_kstar</code>, <code>ergm_fit_exact7_missing</code>, <code>ergm_fit_exact7_triangle</code>, <code>ergm_fit_mcmle_gwesp</code>, <code>ergm_fit_mcmle_gwesp_directed</code>, <code>ergm_mcmle_dyadind</code>, <code>ergm_mcmle_gwesp</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ergm_mcmle_dyadind</code></td><td>ergm (statnet)</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0.015, rel 0</td><td><code>coef(ergm(nw ~ edges + nodematch("mod3")))</code></td><td>Fixtures where the likelihood has a finite maximum, a selection (ergm fits a dyad-independent model exactly, by MPLE).</td></tr><tr><td><code>ergm_mcmle_gwesp</code></td><td>ergm (statnet)</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0.02, rel 0</td><td><code>coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100), control = control.ergm(seed = 1, MCMC.samplesize = 4096)))</code></td><td>Fitted on two fixtures only, to keep the oracle run short.</td></tr></tbody></table></div>

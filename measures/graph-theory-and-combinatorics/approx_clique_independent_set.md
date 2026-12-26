@@ -58,6 +58,12 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_clique_removal-networkx">details</a></td><td><code>clique_removal</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>ap_clique_removal</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-ap_clique_removal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more.
@@ -88,6 +94,12 @@ Measure id: `ap_large_clique_size`. Original family: Graph theory and combinator
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_large_clique_size-networkx">details</a></td><td><code>large_clique_size</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>ap_large_clique_size</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-ap_large_clique_size-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real\_small\_bea\_use71 and real\_small\_state\_migration.
@@ -117,6 +129,12 @@ Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_nx_ramsey-networkx">details</a></td><td><code>ramsey_R2</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>ap_nx_ramsey</code>, <code>ap_nx_ramsey_valid</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

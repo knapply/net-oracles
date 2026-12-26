@@ -96,6 +96,13 @@ Measure id: `io_mtx`. Original family: Input and output.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is only one comparison, and it agrees. <a href="#why-io_mtx-networkit">details</a></td><td><code>MTXGraphReader</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworKit: <code>io_mtx_coordinate</code></li>
+<li>scipy (a second source, not a surveyed tool): <code>io_mtx</code>, <code>io_mtx_coordinate</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-io_mtx-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ.

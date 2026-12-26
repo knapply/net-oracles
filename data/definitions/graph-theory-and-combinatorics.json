@@ -600,7 +600,7 @@
   },
   "threshold_graph": {
    "status": "partial",
-   "note": "Defined by the standard construction from general knowledge (Chvatal and Hammer 1977, not read); the two documented entries are not specified further.",
+   "note": "Defined by the standard construction from general knowledge (Chvatal and Hammer 1977, not read); the constructions are not specified further.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -626,7 +626,7 @@
     }
    ],
    "variants": {
-    "threshold_graph": "Tests for, or constructions of, threshold graphs; documented only."
+    "threshold_graph": "Whether the network is a threshold graph, and an order of creation that builds it."
    },
    "edge_cases": [
     {
@@ -2163,7 +2163,7 @@
   },
   "feedback_sets": {
    "status": "partial",
-   "note": "Defined from the textbook problem without a cited primary source; the three documented entries are not specified further (exact or approximate, arcs or nodes).",
+   "note": "Defined from the textbook problem without a cited primary source; whether a tool finds the smallest set or an approximation is said at its entry.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -2194,7 +2194,7 @@
    ],
    "variants": {
     "cat_break_cycle": "Cycle breaking by removing arcs; documented only.",
-    "feedback_sets": "Feedback arc and vertex sets; documented only."
+    "feedback_sets": "The size of a smallest feedback arc set or vertex set, whether the set a tool returns leaves no cycle, and the bound of the approximation by Eades, Lin and Smyth."
    },
    "edge_cases": [
     {
@@ -2730,7 +2730,7 @@
     }
    ],
    "variants": {
-    "cat_complete_is": "The yes/no test; documented only."
+    "cat_complete_is": "The yes/no test."
    },
    "edge_cases": [
     {
@@ -3017,7 +3017,7 @@
    ],
    "variants": {
     "nxs_degree_sequence_test": "Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.",
-    "cat_graphical_is": "Is the sequence graphical; documented only.",
+    "cat_graphical_is": "Whether a sequence is the degree sequence of a simple graph, or a pair of sequences the in- and out-degrees of a simple digraph.",
     "cat_degseq_is": "Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.",
     "cat_bigraphical_is": "Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only."
    },
@@ -5623,7 +5623,7 @@
   },
   "approximate_matching": {
    "status": "partial",
-   "note": "Defined from the textbook notions without a cited primary source; the two documented entries are not specified further (which approximation, which \\(b\\)).",
+   "note": "Defined from the textbook notions without a cited primary source; which approximation and which \\(b\\) a tool uses is said at its entry.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -5653,7 +5653,7 @@
     }
    ],
    "variants": {
-    "matching_approx": "Approximate matching and \\(b\\)-matching; documented only."
+    "matching_approx": "Matchings by a greedy rule or by growing paths, which have at least half of the largest weight, and \\(b\\)-matchings, the largest and the approximate ones."
    },
    "edge_cases": [
     {

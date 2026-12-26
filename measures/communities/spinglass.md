@@ -55,6 +55,13 @@ Measure id: `spinglass`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>nothing else</td><td>Wrong on some inputs: cluster_spinglass reports a modularity that is not that of its partition (F400). <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes. <a href="#why-spinglass-pyigraph">details</a> Before comparing, our script takes a step (<code>spinglass_energy_of_partition</code>): the energy computed as -(m Q + sum of k^2 / 4m). igraph (Python) itself returns the modularity Q of the partition, not its energy.</td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>spinglass_quality</code></li>
+<li>igraph (Python): <code>spinglass_energy</code>, <code>spinglass_energy_of_partition</code>, <code>spinglass_energy_simple</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-spinglass-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> igraph (R) gives a wrong result on some inputs. cluster\_spinglass reports a modularity that is not that of its partition (F400). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F400](../../findings.html#f400). **State by the comparisons alone** (not judged): igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more.

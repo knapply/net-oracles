@@ -50,6 +50,13 @@ Measure id: `efficiency`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops): NetworkX counts a self-loop in a node's ties when it computes the effective size; the reference value leaves loops out. <a href="#why-efficiency-networkx">details</a> Before comparing, our script takes a step (<code>efficiency</code>): divided by the number of the node's distinct neighbours. NetworkX itself returns the effective size: NetworkX has no function for the efficiency.</td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-efficiency-ucinet">details</a></td><td></td><td>published documentation</td></tr><tr><td><a href="../../tools/manynet.html">manynet</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. <a href="#why-efficiency-manynet">details</a></td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>manynet: <code>efficiency</code></li>
+<li>NetworkX: <code>efficiency</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-efficiency-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX counts a self-loop in a node's ties when it computes the effective size; the reference value leaves loops out. NetworkX 3.7 was run. Of 37 comparisons with the reference value 33 agree and 4 differ, on multi\_loops\_dir, multi\_loops\_und, real\_small\_bea\_use71 and real\_small\_state\_migration.

@@ -48,6 +48,13 @@ Measure id: `cx_laplacian`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>laplacian_centrality</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Normalized Laplacian centrality exceeds 1 on a graph with self-loops (F231). <a href="#why-cx_laplacian-networkit">details</a></td><td><code>LaplacianCentrality</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworKit: <code>cx_laplacian</code>, <code>cx_laplacian_raw</code>, <code>cx_laplacian_weighted</code></li>
+<li>NetworkX: <code>cx_laplacian</code>, <code>cx_laplacian_raw</code>, <code>cx_laplacian_weighted</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-cx_laplacian-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworKit gives a wrong result on some inputs. Normalized Laplacian centrality exceeds 1 on a graph with self-loops (F231). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworKit 11.3 was run for the comparisons. Of 40 comparisons with the reference value 40 agree and 0 differ. The networks compared do not meet the defect. Findings: [F231](../../findings.html#f231).

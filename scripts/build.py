@@ -6,7 +6,7 @@
 
 Standard library only.
 """
-import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html, hashlib
+import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html, hashlib, tomllib
 
 from pathlib import Path
 import defects
@@ -181,7 +181,7 @@ def check_data(d):
     errs += check_reasons(d)
     errs += reason_text.problems(d["reasons"], {t["id"]: t for t in d["tools"]})
     if not errs:
-        errs += ["data/%s: the states do not follow from the findings (run: python3 scripts/defects.py write)" % p for p in defects.stale(Path(DATA))]
+        errs += ["data/%s: the states do not follow from the findings and the entries that are run (run: python3 scripts/defects.py write)" % p for p in defects.stale(Path(DATA))]
     errs += check_definitions(d)
     errs += check_imports(d)
     return errs
@@ -616,7 +616,7 @@ STATE_DEF = {
     "checked-convention": "The tool was run and on some fixtures its value differs from the reference value because it follows a different, documented convention. The entry names the convention and says what the tool and the reference value each do.",
     "checked-defect": "The tool was run and on some inputs its value is wrong under the published definition. The entry states what is wrong, on which inputs, observed against expected, the tool version and the finding.",
     "checked-no-value": "The tool was run but gave no value on the compared inputs, so no comparison could be made. The entry states on which inputs and why.",
-    "not-judged": "The tool was run, but no comparison settles whether its value is right: no other source has a value, the only equal value is not an independent one (one source), a documented difference cannot be confirmed, or a difference has not been explained yet. The entry states which.",
+    "not-judged": "The tool was run, but no comparison settles whether its value is right: no other source has a value, the only equal value is not an independent one (one source), a documented difference cannot be confirmed, a difference has not been explained yet, or the comparison has not been made yet. The entry states which.",
     "reported-in-docs": "The tool lists the capability in its documentation or public API, but it was not run for this measure. The entry states why and the documentation source.",
 }
 
@@ -1018,6 +1018,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
             if not page_text.defined(m, dent): body += "\n**Not written out:** this measure is known only by its name in the documentation of the tools below.\n"
             body += "\n**Implementations**\n\n" + table(["Tool", "State", "Compared with", "Why, if not agrees, and any step before the comparison", "API names", "Source"], [
                 ["[%s](../../tools/%s.html)" % (esc(tid[r["tool"]]["name"]), r["tool"]), tag_of(r["state"], m["id"], r["tool"], "../../"), ent.against(m["id"], r["tool"]) if r["state"] != "reported-in-docs" else "", why_cell(m["id"], r["tool"], None), code(r["api_names"]) if r["api_names"] else "", esc(r["source"])] for r in cs_]) + "\n"
+            body += ent.listed(m["id"])
             ws = [r for r in cs_ if (m["id"], r["tool"]) in rsn]
             if ws:
                 body += "\n**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).\n\n"
@@ -1095,8 +1096,8 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     state_sec("checked-convention", "The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (for example normalization, direction, self-loops, parallel edges, which of several valid answers is returned, or what is returned where the quantity is undefined). Conventions are mapped before comparing **only for this state**: where the manifest states the difference in a form that can be tested (`expect`: a factor, another source's output, a set of constants, a direction; `harness/declared.md`), the tool's value is held to that form on exactly the inputs where the difference occurs, and a value that fits neither the reference nor the form fails. A declaration without such a form is listed in `harness/declared_unchecked.tsv`: its difference is recorded with its reason and is not tested. The reason names the convention, says what the tool and the reference value each do, and gives the exact relation between the two where it is known (for example a constant factor), the version that was run and the networks. The tolerances are in the table of each measure. `comparisons_differing` counts the differing comparisons.")
     state_sec("checked-defect", "The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.")
     state_sec("checked-no-value", "The tool was run for the measure but gave no value on the compared inputs, so no comparison could be made: it raised an error, returned an undefined marker, does not support the type of input, did not finish within the time limit, or its run was declined. The reason states on which inputs and why, with the error text where the sources record it. A tool that gives no value on *some* inputs but values on others is not in this state: its entry is `checked-agrees` or `checked-convention` according to the comparisons made, and the inputs without value are listed in `data/reasons.json` (`inputs.no_value`) and in `data/conventions.json` (`no_value_on_inputs`).")
-    state_sec("not-judged", "The tool was run, but no comparison settles whether its value is right. Four cases occur: no other tool and no independent evaluation of the definition has a value to compare it with; the only equal value is not an independent one (a reference that restates the tool's own procedure, or our own formula on the tool's output: one source, `one_source` in `data/agreement/states.csv`); the tool is documented to differ on some of the compared networks and no other source can confirm what it gives there; or it differs from the others and nobody has explained why yet. The reason says which, with the names of the networks. `comparisons_agreeing` still counts the comparisons that agree. (The states are worked out from the comparisons by `scripts/agreement.py`; see [how](#agreement-lane).)")
-    state_sec("reported-in-docs", "The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not compared yet* (%d entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (%d entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (%d entries: UCINET is proprietary Windows software that was never run here; it is never described as checked)." % (nwhy["not-yet-wired"], nwhy["documented-only-tool"], nwhy["commercial-closed-source"]))
+    state_sec("not-judged", "The tool was run, but no comparison settles whether its value is right. Five cases occur: no other tool and no independent evaluation of the definition has a value to compare it with; the only equal value is not an independent one (a reference that restates the tool's own procedure, or our own formula on the tool's output: one source, `one_source` in `data/agreement/states.csv`); the tool is documented to differ on some of the compared networks and no other source can confirm what it gives there; it differs from the others and nobody has explained why yet; or its values are computed and the comparison has not been made since the entry was added. The reason says which, with the names of the networks. `comparisons_agreeing` still counts the comparisons that agree. (The states are worked out from the comparisons by `scripts/agreement.py`; see [how](#agreement-lane).)")
+    state_sec("reported-in-docs", "The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. Whether a tool was run follows from the entries of the manifest (`data/entries.csv`) and is written by nobody: with an entry the state is another one. The reason says why it was not run and gives the documentation source. Three reasons occur: *not compared yet* (%d entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (%d entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (%d entries: UCINET is proprietary Windows software that was never run here; it is never described as checked)." % (nwhy["not-yet-wired"], nwhy["documented-only-tool"], nwhy["commercial-closed-source"]))
     sec.append("### Blank\n\nA blank cell in the matrix, or an absent row in `data/capabilities.csv`, means the tool is not known to implement the measure. It says nothing about whether it does.\n")
     stepped = [r["state"] for r in d["capabilities"] if ent.changed(r["measure"], r["tool"]) and r["state"] != "reported-in-docs"]
     n_step = stepped.count("checked-agrees")
@@ -1121,6 +1122,9 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     trows = [[tnames[k], len(tc[k]), len({c["measure"] for c in tc[k]}), ("abs %g to %g, rel %g to %g" % (min(c["tolerance"]["abs"] for c in tc[k]), max(c["tolerance"]["abs"] for c in tc[k]), min(c["tolerance"]["rel"] for c in tc[k]), max(c["tolerance"]["rel"] for c in tc[k]))) if tc[k] else ""] for k in range(5)]
     mtxt = mtxt.replace("{{TOLERANCES}}", "Tolerances of the %d convention records, by size of the larger bound.\n\n" % len(d["conventions"]) + table(["Class", "Records", "Measures", "Range used"], trows))
     mtxt = mtxt.replace("{{EXCUSES}}", excuses_table())
+    mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
+             "the one they are evidence for, or they are a bound, a helper or a record without a value.\n\n"
+             + page_text.without_measure(placed(), {t["id"]: t["name"] for t in d["tools"]}, table) + "\n")
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
 
     # findings
@@ -1298,12 +1302,18 @@ def check_pages(d, files):
     return errs
 
 
+def placed():
+    """agreement/map.toml: the links of entries to measures, and the entries without one (scripts/entries.py)."""
+    with open(os.path.join(ROOT, "agreement", "map.toml"), "rb") as f: return tomllib.load(f)
+
+
 def check_steps(d, files):
-    """No page shows the state of an entry whose value our script changed first without the step."""
+    """No page shows the state of an entry whose value our script changed first without the step, and every
+    value that is computed stands on a page."""
     al = {r["measure"]: r for r in csv.DictReader(io.StringIO(files["data/aliases.csv"]))}
-    return page_text.unsaid(files, page_text.Entries(d["entries"], {t["id"]: t["name"] for t in d["tools"]}),
-                            {(r["measure"], r["tool"]): r["state"] for r in d["capabilities"]},
-                            lambda m: (al[m]["page"][:-5] + ".md", al[m]["anchor"]))
+    ent, page_of = page_text.Entries(d["entries"], {t["id"]: t["name"] for t in d["tools"]}), lambda m: (al[m]["page"][:-5] + ".md", al[m]["anchor"])
+    return (page_text.unsaid(files, ent, {(r["measure"], r["tool"]): r["state"] for r in d["capabilities"]}, page_of)
+            + page_text.unshown(files, ent, placed(), page_of))
 
 
 def load_ratios():

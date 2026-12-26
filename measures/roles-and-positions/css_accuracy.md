@@ -58,6 +58,12 @@ Measure id: `css_accuracy`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>consensus</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-css_accuracy-ucinet">details</a></td><td><code>Zegers CLI, cultural consonance model, CSS (cognitive social structures) with accuracy measures</code></td><td>published documentation</td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
+<ul>
+<li>sna: <code>css_accuracy_central</code>, <code>css_accuracy_las_intersection</code>, <code>css_consensus_central</code>, <code>css_consensus_las_intersection</code>, <code>css_consensus_las_union</code>, <code>css_consensus_or_col</code>, <code>css_consensus_or_row</code>, <code>css_consensus_romney_batchelder</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-css_accuracy-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.

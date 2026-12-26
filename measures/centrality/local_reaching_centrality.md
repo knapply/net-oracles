@@ -55,6 +55,12 @@ Measure id: `cx_reaching`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_reaching-networkx">details</a></td><td><code>global_reaching_centrality; local_reaching_centrality</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cx_reaching_global</code>, <code>cx_reaching_global_weighted</code>, <code>cx_reaching_local</code>, <code>cx_reaching_local_weighted</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-cx_reaching-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on les\_miserables, real\_small\_bea\_use71, real\_small\_osm\_village, real\_small\_senate\_month, real\_small\_state\_migration, twomode\_weighted and 2 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on les\_miserables, real\_small\_activsg200, real\_small\_bea\_use71, real\_small\_osm\_village, real\_small\_senate\_month, real\_small\_state\_migration and 6 more. Of 74 comparisons with the reference value 74 agree and 0 differ.

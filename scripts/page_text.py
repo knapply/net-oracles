@@ -6,6 +6,7 @@ Standard library only.
 from __future__ import annotations
 
 import collections
+import html
 import json
 import re
 
@@ -32,8 +33,10 @@ class Entries:
         self.step = collections.defaultdict(dict)         # (measure, tool) -> {(step, returns): [entries]}
         self.side = collections.defaultdict(collections.Counter)
         self.entry = {}
+        self.run = collections.defaultdict(list)          # (measure, tool or source) -> [entries]
         for r in rows:
             k = (r["measure"], r["tool"])
+            self.run[k].append(r["entry"])
             self.side[k][r["against"]] += 1
             if r["step"]:
                 self.step[k].setdefault((r["step"], r["tool_returns"]), []).append(r["entry"])
@@ -63,6 +66,43 @@ class Entries:
         return "; ".join("%s (%d of %d entries)" % (w, n, sum(c.values())) for n, w in said)
 
 
+    def listed(self, m) -> str:
+        """Every value computed for the measure, by tool and then by the sources that are no surveyed tool."""
+        ks = sorted((k for k in self.run if k[0] == m), key=lambda k: (k[1] not in self.names, k[1]))
+        if not ks: return ""
+        out = []
+        for _, t in ks:
+            who = html.escape(self.names[t] if t in self.names else "%s (a second source, not a surveyed tool)" % t)
+            out.append("<li>%s: %s</li>" % (who, ", ".join("<code>%s</code>" % e for e in sorted(self.run[(m, t)]))))
+        n = sum(len(self.run[k]) for k in ks)
+        return ("\n<details><summary>Values computed here for this measure: %d (entries of the manifest, by tool)</summary>\n<ul>\n%s\n</ul>\n</details>\n"
+                % (n, "\n".join(out)))
+
+
+def without_measure(placed, names, table) -> str:
+    """The values of agreement/map.toml that no page of a measure can show, each with its reason."""
+    out = []
+    for kind, key in (("missing", "wanted"), ("skip", "why")):
+        by = collections.OrderedDict()
+        for x in placed.get(kind, []): by.setdefault((x[key], x["tool"]), []).append(x["entry"])
+        out += [["A measure that the list lacks: " + html.escape(w, quote=False) if kind == "missing" else "No measure: " + html.escape(w, quote=False),
+                 html.escape(names.get(t, t), quote=False), ", ".join("<code>%s</code>" % e for e in es)] for (w, t), es in by.items()]
+    return table(["What the value is", "Tool", "Entries"], out)
+
+
+def unshown(files, entries, placed, page_of) -> list[str]:
+    """The values that no page shows: each stands on the page of its measure or in the table of those without one."""
+    errs = []
+    for (m, t), es in entries.run.items():
+        concept, anchor = page_of(m)
+        body = files[concept].split("{#%s}\n" % anchor, 1)[1].split("\n## ", 1)[0]
+        errs += ["page %s: the value %s of %s is not on it" % (concept, e, t) for e in es if "<code>%s</code>" % e not in body]
+    for kind in ("missing", "skip"):
+        errs += ["page method.md: the value %s of %s is not on it" % (x["entry"], x["tool"]) for x in placed.get(kind, [])
+                 if "<code>%s</code>" % x["entry"] not in files["method.md"]]
+    return errs
+
+
 def unsaid(files, entries, states, page_of) -> list[str]:
     """Pages that show a state of an entry whose value was changed first and do not give the step: the concept
     page, the tool's page, the matrix and the findings. `page_of(measure)` is (page, anchor)."""
@@ -87,13 +127,17 @@ def _plain(s) -> str:
     return re.sub(r"\s+", " ", s.replace("\\_", "_").replace("\\*", "*").replace("&lt;", "<").replace("&gt;", ">"))
 
 
+NOT_RUN = re.compile(r"[Dd]ocumented[- ]only|never run|not run|\bDocumented (?:for|as)\b")
+
+
 def untrue_notes(cid, entry, ran, members, documented) -> list[str]:
     """A definition's status and note against what was run: a concept with an entry that was run has a written
     definition, and a sentence that says "never run" is about measures that were not. `ran` is the set of
     (measure, tool) of the concept that were run, `members` its measures, `documented` the names of the tools
     that are documented only."""
     if not ran: return []
-    errs = []
+    errs = ["%s: %s was run, with %s, and the text of the variant says %r" % (cid, m, t, NOT_RUN.search(said).group(0))
+            for m, t in sorted(ran) for said in [(entry or {}).get("variants", {}).get(m, "")] if NOT_RUN.search(said)]
     if entry is None or entry["status"] == "name_only":
         errs.append("%s: %s was run and judged, and the page has no written definition to judge it by" % (cid, "/".join(sorted(ran)[0])))
     for s in re.split(r"(?<=\.)\s+", (entry or {}).get("note", "")):

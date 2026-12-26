@@ -50,6 +50,14 @@ Measure id: `group_geometry`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/s2.html">s2 (sphere geometry)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-group_geometry-s2">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/sf.html">sf (planar geometry)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-group_geometry-sf">details</a></td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 12 (entries of the manifest, by tool)</summary>
+<ul>
+<li>s2 (sphere geometry): <code>group_geometry_lonlat</code></li>
+<li>sf (planar geometry): <code>group_geometry_planar</code></li>
+<li>scipy (a second source, not a surveyed tool): <code>spatial_group_geometry_c1</code>, <code>spatial_group_geometry_c2_p1</code>, <code>spatial_group_geometry_c2_p1_5</code>, <code>spatial_group_geometry_c3_manhattan</code>, <code>spatial_group_geometry_c4_p3</code>, <code>spatial_group_geometry_c5_chebyshev</code>, <code>spatial_group_geometry_ll2_chord</code>, <code>spatial_group_geometry_ll3_chord</code>, <code>spatial_group_geometry_ll3_surface</code>, <code>spatial_group_geometry_pl3</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-group_geometry-s2"></a>**[s2 (sphere geometry)](../../tools/s2.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> s2 (sphere geometry) 1.1.13 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.

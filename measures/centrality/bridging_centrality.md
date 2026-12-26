@@ -26,7 +26,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#bridging_centrality">Bridging centrality</a></td><td><code>bridging_centrality</code></td><td>2</td><td>The product above (documented in the tool; not run).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#bridging_centrality">Bridging centrality</a></td><td><code>bridging_centrality</code></td><td>2</td><td>The product above.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -46,11 +46,17 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 Measure id: `bridging_centrality`. Original family: Roles and positions.
 
-<p><strong>Definition.</strong> The product above (documented in the tool; not run).</p>
+<p><strong>Definition.</strong> The product above.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges): NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own. <a href="#why-bridging_centrality-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-bridging_centrality-ucinet">details</a></td><td><code>Bridging measures (6.843); bridging</code></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>bridging_centrality</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

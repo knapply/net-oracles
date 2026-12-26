@@ -12,45 +12,80 @@ nav_exclude: true
 
 Family: [Temporal and events](index.html). Subfamily: Diffusion simulation. Concept id: `epidemic_simulation`. 2 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(G=(V,E)\)</td><td>network with node set \(V\), \(n=|V|\), and edge set \(E\)</td></tr><tr><td>\(S,E,I,R\)</td><td>the states: susceptible, exposed (infected and not yet infectious), infectious, recovered</td></tr><tr><td>\(\beta\)</td><td>chance of infection over one edge in one step (discrete time) or rate over one edge (continuous time)</td></tr><tr><td>\(\gamma\)</td><td>chance or rate of leaving \(I\)</td></tr><tr><td>\(\mu,\ \sigma,\ r\)</td><td>chances of returning from \(R\) to \(S\), of passing from \(E\) to \(I\), and of infection without a contact</td></tr><tr><td>\(m_v\)</td><td>number of edges into \(v\) from infectious nodes</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Note:* The models are those of the review by Pastor-Satorras et al. (2015). What is compared is the expected share of nodes in each state at given times or after given steps, from one infected node: exactly from the chain over all joint states on small networks, from many runs elsewhere.
+
+<div class="formula-block"><p class="formula-name"><strong>One step in discrete time</strong> <span class="applies">applies to: any</span></p><div class="formula">\[P(v\ \text{is infected})=1-(1-r)(1-\beta)^{m_v}\]</div><p class="formula-where">Every node moves at the same time, given the states before the step. An infectious node leaves \(I\) with chance \(\gamma\): to \(S\) in SIS, to \(R\) in SIR, SIRS and SEIR, never in SI. In SIRS a recovered node returns to \(S\) with chance \(\mu\); in SEIR an infected node waits in \(E\) and passes to \(I\) with chance \(\sigma\).</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Continuous time</strong> <span class="applies">applies to: any</span></p><div class="formula">\[v:\ S\to I\ \text{at rate}\ \beta\,m_v,\qquad I\to R\ \text{at rate}\ \gamma\]</div><p class="formula-where">The waiting times are exponential and independent; the states change one node at a time.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_epidemic_seir_simulation">Epidemic Simulation SEIR</a></td><td><code>cat_epidemic_seir_simulation</code></td><td>1</td></tr><tr><td><a href="#cat_sir">Sir</a></td><td><code>cat_sir</code></td><td>1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_epidemic_seir_simulation">Epidemic Simulation SEIR</a></td><td><code>cat_epidemic_seir_simulation</code></td><td>2</td><td>SEIR in discrete steps: the mean share of nodes in each of the four states after each step.</td></tr><tr><td><a href="#cat_sir">Sir</a></td><td><code>cat_sir</code></td><td>2</td><td>SIR in continuous time, from a node drawn at random: the mean infected and recovered shares at given times and the mean final recovered share.</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/igraph.html">igraph (R)</a></th><th><a href="../../tools/graphtool.html">graph-tool</a></th><th><a href="../../tools/networkit.html">NetworKit</a></th><th><a href="../../tools/eon.html">EoN</a></th></tr></thead><tbody><tr><td title="Several edges with the same source and target (same endpoints, for undirected edges)."><strong>Parallel edges</strong></td><td class="def">Each parallel edge is a separate chance of infection.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="An undirected graph with more than one connected component, or a directed graph that is not weakly connected: some pairs of nodes have no path."><strong>Disconnected graph</strong></td><td class="def">The infection stays in the part of the network that the first node reaches.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [pastorsatorras2015epidemic](../../references.html#pastorsatorras2015epidemic) Pastor-Satorras, R.; Castellano, C.; Van Mieghem, P.; Vespignani, A. (2015) Epidemic Processes in Complex Networks. *Reviews of Modern Physics*, 87(3), 925–979. doi:10.1103/RevModPhys.87.925
 
 ## Epidemic Simulation SEIR {#cat_epidemic_seir_simulation}
 
 Measure id: `cat_epidemic_seir_simulation`. Original family: Graph theory and combinatorics.
 
-**Not written out:** this measure is known only by its name in the documentation of the tools below.
+<p><strong>Definition.</strong> SEIR in discrete steps: the mean share of nodes in each of the four states after each step.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_epidemic_seir_simulation-networkit">details</a></td><td><code>EpidemicSimulationSEIR</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-cat_epidemic_seir_simulation-graphtool">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_epidemic_seir_simulation-networkit">details</a></td><td><code>EpidemicSimulationSEIR</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>epi_seir_discrete</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-cat_epidemic_seir_simulation-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 - <a id="why-cat_epidemic_seir_simulation-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
 
-**Tools cited:** [staudt2016networkit](../../references.html#staudt2016networkit)
+**Tools cited:** [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [staudt2016networkit](../../references.html#staudt2016networkit)
 
 ## Sir {#cat_sir}
 
 Measure id: `cat_sir`. Original family: Graph theory and combinatorics.
 
-**Not written out:** this measure is known only by its name in the documentation of the tools below.
+<p><strong>Definition.</strong> SIR in continuous time, from a node drawn at random: the mean infected and recovered shares at given times and the mean final recovered share.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_sir-igraph">details</a></td><td><code>sir</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-cat_sir-igraph">details</a></td><td><code>sir</code></td><td>API listing</td></tr><tr><td><a href="../../tools/eon.html">EoN</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-cat_sir-eon">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>EoN: <code>epi_sir_continuous</code></li>
+<li>igraph (R): <code>epi_sir_continuous</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_sir-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
+- <a id="why-cat_sir-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
+- <a id="why-cat_sir-eon"></a>**[EoN](../../tools/eon.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> EoN 2.0 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
-**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph)
+**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [tool_eon](../../references.html#tool_eon)
 {% endraw %}

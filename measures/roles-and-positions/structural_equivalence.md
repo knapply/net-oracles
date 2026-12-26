@@ -70,6 +70,14 @@ Measure id: `structural_equivalence`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>sedist</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-structural_equivalence-ucinet">details</a></td><td><code>SE</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/blockmodeling.html">blockmodeling</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction): On a network that is not symmetric blockmodeling also compares the entries of the two nodes themselves; the reference value, like sna, leaves them out. <a href="#why-structural_equivalence-blockmodeling">details</a></td><td><code>sedist</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 7 (entries of the manifest, by tool)</summary>
+<ul>
+<li>blockmodeling: <code>structural_equivalence_euclidean</code>, <code>structural_equivalence_euclidean_weighted</code></li>
+<li>sna: <code>structural_equivalence_correlation</code>, <code>structural_equivalence_euclidean</code>, <code>structural_equivalence_euclidean_weighted</code>, <code>structural_equivalence_hamming</code></li>
+<li>stats (a second source, not a surveyed tool): <code>structural_equivalence_correlation</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-structural_equivalence-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.

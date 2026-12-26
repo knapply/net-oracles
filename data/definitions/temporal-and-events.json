@@ -2,8 +2,69 @@
  "family": "Temporal and events",
  "concepts": {
   "epidemic_simulation": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "complete",
+   "note": "The models are those of the review by Pastor-Satorras et al. (2015). What is compared is the expected share of nodes in each state at given times or after given steps, from one infected node: exactly from the chain over all joint states on small networks, from many runs elsewhere.",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "S,E,I,R",
+     "meaning": "the states: susceptible, exposed (infected and not yet infectious), infectious, recovered"
+    },
+    {
+     "symbol": "\\beta",
+     "meaning": "chance of infection over one edge in one step (discrete time) or rate over one edge (continuous time)"
+    },
+    {
+     "symbol": "\\gamma",
+     "meaning": "chance or rate of leaving \\(I\\)"
+    },
+    {
+     "symbol": "\\mu,\\ \\sigma,\\ r",
+     "meaning": "chances of returning from \\(R\\) to \\(S\\), of passing from \\(E\\) to \\(I\\), and of infection without a contact"
+    },
+    {
+     "symbol": "m_v",
+     "meaning": "number of edges into \\(v\\) from infectious nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "One step in discrete time",
+     "latex": "P(v\\ \\text{is infected})=1-(1-r)(1-\\beta)^{m_v}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Every node moves at the same time, given the states before the step. An infectious node leaves \\(I\\) with chance \\(\\gamma\\): to \\(S\\) in SIS, to \\(R\\) in SIR, SIRS and SEIR, never in SI. In SIRS a recovered node returns to \\(S\\) with chance \\(\\mu\\); in SEIR an infected node waits in \\(E\\) and passes to \\(I\\) with chance \\(\\sigma\\)."
+    },
+    {
+     "name": "Continuous time",
+     "latex": "v:\\ S\\to I\\ \\text{at rate}\\ \\beta\\,m_v,\\qquad I\\to R\\ \\text{at rate}\\ \\gamma",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The waiting times are exponential and independent; the states change one node at a time."
+    }
+   ],
+   "variants": {
+    "cat_sir": "SIR in continuous time, from a node drawn at random: the mean infected and recovered shares at given times and the mean final recovered share.",
+    "cat_epidemic_seir_simulation": "SEIR in discrete steps: the mean share of nodes in each of the four states after each step."
+   },
+   "edge_cases": [
+    {
+     "case": "multi_edges",
+     "definition_gives": "Each parallel edge is a separate chance of infection."
+    },
+    {
+     "case": "disconnected",
+     "definition_gives": "The infection stays in the part of the network that the first node reaches."
+    }
+   ],
+   "references": [
+    "pastorsatorras2015epidemic"
+   ]
   },
   "rem_fit": {
    "status": "complete",

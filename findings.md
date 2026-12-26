@@ -4189,7 +4189,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.6. Kind: limitation. Status: reproduc
 
 Last tested: 4.6, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Mean distance](measures/paths-and-distances/mean_distance.html#mean_distance) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged yet: the tool is run for this measure, and its values are still to be judged. [Full reason](measures/paths-and-distances/mean_distance.html#why-mean_distance-graphtool).
 
 **Observed:** no return (the call has to be killed)
 
@@ -4233,7 +4233,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.6. Kind: defect. Status: reproduced.
 
 Last tested: 4.6, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Distances](measures/paths-and-distances/geodesic_distances.html#distances) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: All-pairs weighted shortest distance writes the largest double, not inf, for an unreachable pair (F124). [Full reason](measures/paths-and-distances/geodesic_distances.html#why-distances-graphtool).
 
 **Observed:** 1.7976931348623157e+308 (DBL\_MAX) for the unreachable pair
 
@@ -4270,7 +4270,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.1. Kind: defect. Status: reproduced.
 
 Last tested: 4.6, 2026-12-25. **Fixed in 4.6:** the program prints minimized: False, and so did every one of 1,885 random undirected graphs with a negative edge that the source reaches, where 4.1 said True on 183 of 382; graph-tool 4.2 to 4.5 were not run, so the repair may be older.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Paths negative](measures/paths-and-distances/shortest_paths.html#paths_negative) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Bellman-Ford search reports an undirected graph with a negative edge as minimized (F125, fixed in 4.6). [Full reason](measures/paths-and-distances/shortest_paths.html#why-paths_negative-graphtool).
 
 **Observed:** minimized = True, with distances that are neither shortest-path lengths nor stable
 
@@ -4362,7 +4362,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.6. Kind: limitation. Status: reproduc
 
 Last tested: 4.6, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Index](measures/paths-and-distances/wiener_index.html#dm_index) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged yet: the tool is run for this measure, and its values are still to be judged. [Full reason](measures/paths-and-distances/wiener_index.html#why-dm_index-graphtool).
 
 **Observed:** unbounded memory use, then std::bad\_alloc and abort (not a Python exception)
 
@@ -4914,7 +4914,7 @@ Tool: [concorR](tools/concorr.html) 0.2.1. Kind: defect. Status: reproduced.
 
 Last tested: 0.2.1, 2026-12-24.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Concor](measures/roles-and-positions/concor.html#concor) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: concor returns no block for the nodes whose correlation with the first node is missing (F160). [Full reason](measures/roles-and-positions/concor.html#why-concor-concorr).
 
 **Observed:** on the 4-node path the result has six rows for four nodes, b and c listed as NA in both blocks; on a complete network every vertex is NA in both blocks, and nsplit = 2 stops with 'subscript out of bounds'
 
@@ -4951,7 +4951,7 @@ Tool: [concorR](tools/concorr.html) 0.2.1. Kind: convention. Status: reproduced.
 
 Last tested: 0.2.1, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Concor](measures/roles-and-positions/concor.html#concor) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: concor returns no block for the nodes whose correlation with the first node is missing (F160). [Full reason](measures/roles-and-positions/concor.html#why-concor-concorr).
 
 **Observed:** against the definition of concor (such a correlation taken as 0, nodes with a constant profile set apart): different blocks on multi\_loops\_dir and real\_small\_glottolog\_chibchan at depth 1 and on those two, real\_small\_borders\_europe and real\_small\_go\_slim at depth 2; the same blocks on the 27 and 24 other fixtures where concorR has an answer
 
@@ -7157,7 +7157,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.6. Kind: defect. Status: reproduced.
 
 Last tested: 4.6, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Center](measures/paths-and-distances/graph_center.html#dm_center) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted center and periphery return nodes that are not the center or the periphery when the lengths differ by eight orders of magnitude (F372). [Full reason](measures/paths-and-distances/graph_center.html#why-dm_center-graphtool).
 
 **Observed:** Node 1 as the center of the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9, and node 5 as its periphery.
 
@@ -7382,7 +7382,7 @@ Tool: [bctpy](tools/bctpy.html) 0.6.1. Kind: defect. Status: reproduced.
 
 Last tested: 0.6.1, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Assortativity degree](measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Degree assortativity of a directed network is not the correlation its help names (F401). [Full reason](measures/mixing-and-assortativity/assortativity_coefficient.html#why-assortativity_degree-bctpy).
 
 **Observed:** -0.666667 for the arcs 0 -&gt; 1, 0 -&gt; 2, 0 -&gt; 3, 1 -&gt; 2 with flag 1.
 
@@ -7683,7 +7683,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.6. Kind: defect. Status: reproduced.
 
 Last tested: 4.6, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Bethe hessian](measures/matrices-and-spectra/bethe_hessian.html#gm_bethe_hessian) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: The default regularizer of the Bethe Hessian is 1 where the documented formula gives less (F408). [Full reason](measures/matrices-and-spectra/bethe_hessian.html#why-gm_bethe_hessian-graphtool).
 
 **Observed:** the matrix for r = 1, the Laplacian
 
@@ -7724,7 +7724,7 @@ Tool: [graph-tool](tools/graphtool.html) 4.6. Kind: defect. Status: reproduced.
 
 Last tested: 4.6, 2026-12-25.
 
-**Entry:** none. The matrix has no entry for this measure and tool.
+**Entry:** [Communicability betweenness](measures/centrality/communicability_betweenness.html#cx_communicability_betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart (F409). [Full reason](measures/centrality/communicability_betweenness.html#why-cx_communicability_betweenness-graphtool).
 
 **Observed:** -0.0373 at the end node of the undirected path of 24 nodes and 0.0953 at its neighbour: a share of walks below 0
 

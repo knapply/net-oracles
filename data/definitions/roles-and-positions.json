@@ -142,7 +142,7 @@
   },
   "concor": {
    "status": "partial",
-   "note": "Documented only (UCINET), never run; the stopping rule, the treatment of the diagonal and the handling of several relations in its implementation are not recorded in the sources.",
+   "note": "UCINET's CONCOR was never run: the stopping rule, the treatment of the diagonal and the handling of several relations in its implementation are not recorded in the sources.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -819,7 +819,7 @@
   },
   "multidimensional_scaling": {
    "status": "complete",
-   "note": "Both measures are documented only (UCINET) and were never run; the formulas are those of the original papers, not a record of UCINET's options.",
+   "note": "UCINET's scaling was never run: the formulas are those of the original papers, not a record of its options.",
    "notation": [
     {
      "symbol": "D=(d_{ij})",

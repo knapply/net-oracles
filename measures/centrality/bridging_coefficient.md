@@ -26,7 +26,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#bridging_coefficient">Bridging coefficient</a></td><td><code>bridging_coefficient</code></td><td>2</td><td>The formula above (documented in the tool; not run).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#bridging_coefficient">Bridging coefficient</a></td><td><code>bridging_coefficient</code></td><td>2</td><td>The formula above.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -46,11 +46,17 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 Measure id: `bridging_coefficient`. Original family: Roles and positions.
 
-<p><strong>Definition.</strong> The formula above (documented in the tool; not run).</p>
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-bridging_coefficient-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-bridging_coefficient-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>bridging_coefficient</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

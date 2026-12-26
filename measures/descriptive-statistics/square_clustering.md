@@ -54,6 +54,13 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-square_clustering-networkx">details</a></td><td><code>square_clustering</code></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges and self-loops): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. <a href="#why-square_clustering-graphblas">details</a></td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>GraphBLAS algorithms: <code>square_clustering</code></li>
+<li>NetworkX: <code>square_clustering</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-square_clustering-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, cycle7\_dir, empty, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, cycle7\_dir, empty, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir and 10 more. Of 21 comparisons with the reference value 21 agree and 0 differ.

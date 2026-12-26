@@ -4747,7 +4747,7 @@
     }
    ],
    "variants": {
-    "kpp_optimum:fragmentation": "Fragmentation criterion (documented in the tool; not run).",
+    "kpp_optimum:fragmentation": "Fragmentation criterion.",
     "kpp_optimum:distance_fragmentation": "Distance-weighted fragmentation criterion.",
     "kpp_optimum:m_reach": "m-reach criterion.",
     "kpp_optimum:distance_reach": "Distance-weighted reach criterion.",
@@ -4843,7 +4843,7 @@
     }
    ],
    "variants": {
-    "kpp_single:fragmentation": "Fragmentation of a given set (documented in the tool; not run).",
+    "kpp_single:fragmentation": "Fragmentation of a given set.",
     "kpp_single:distance_fragmentation": "Distance-weighted fragmentation of a given set.",
     "kpp_single:m_reach": "m-reach of a given set.",
     "kpp_single:distance_reach": "Distance-weighted reach of a given set."
@@ -5024,7 +5024,7 @@
     }
    ],
    "variants": {
-    "bridging_centrality": "The product above (documented in the tool; not run)."
+    "bridging_centrality": "The product above."
    },
    "edge_cases": [
     {
@@ -5075,7 +5075,7 @@
     }
    ],
    "variants": {
-    "bridging_coefficient": "The formula above (documented in the tool; not run)."
+    "bridging_coefficient": "The formula above."
    },
    "edge_cases": [
     {

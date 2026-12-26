@@ -51,6 +51,13 @@ Measure id: `temporal_paths`. Original family: Temporal and events.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/tsna.html">tsna / networkDynamic</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>temporal_earliest_arrival_strict</code>): half a time step subtracted. tsna / networkDynamic itself returns times on a clock of half steps, with which our script makes each contact take time.</td><td><code>tPath</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 22 (entries of the manifest, by tool)</summary>
+<ul>
+<li>tsna / networkDynamic: <code>temporal_earliest_arrival</code>, <code>temporal_earliest_arrival_delay</code>, <code>temporal_earliest_arrival_in</code>, <code>temporal_earliest_arrival_instantaneous</code>, <code>temporal_earliest_arrival_instantaneous_traversal1</code>, <code>temporal_earliest_arrival_strict</code>, <code>temporal_fastest</code>, <code>temporal_fastest_in</code>, <code>temporal_latest_departure</code>, <code>temporal_latest_departure_out</code></li>
+<li>reticula (a second source, not a surveyed tool): <code>temporal_earliest_arrival_duration</code>, <code>temporal_earliest_arrival_max_wait</code>, <code>temporal_earliest_arrival_window</code>, <code>temporal_fastest_duration_strict</code>, <code>temporal_fastest_max_wait</code>, <code>temporal_latest_departure_duration_strict</code>, <code>temporal_latest_departure_max_wait</code>, <code>temporal_shortest</code>, <code>temporal_shortest_in</code>, <code>temporal_shortest_max_wait</code>, <code>temporal_shortest_strict</code>, <code>temporal_shortest_window</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>temporal_earliest_arrival_instantaneous</code></td><td>tsna / networkDynamic</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0)$tdist for every v</code></td><td></td></tr></tbody></table></div>

@@ -28,7 +28,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxs_degree_sequence_test">Degree sequence test</a></td><td><code>nxs_degree_sequence_test</code></td><td>1</td><td>Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.</td></tr><tr><td><a href="#cat_bigraphical_is">Is bigraphical</a></td><td><code>cat_bigraphical_is</code></td><td>1</td><td>Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only.</td></tr><tr><td><a href="#cat_degseq_is">Is degseq</a></td><td><code>cat_degseq_is</code></td><td>1</td><td>Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.</td></tr><tr><td><a href="#cat_graphical_is">Is graphical</a></td><td><code>cat_graphical_is</code></td><td>2</td><td>Is the sequence graphical; documented only.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxs_degree_sequence_test">Degree sequence test</a></td><td><code>nxs_degree_sequence_test</code></td><td>1</td><td>Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.</td></tr><tr><td><a href="#cat_bigraphical_is">Is bigraphical</a></td><td><code>cat_bigraphical_is</code></td><td>1</td><td>Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only.</td></tr><tr><td><a href="#cat_degseq_is">Is degseq</a></td><td><code>cat_degseq_is</code></td><td>1</td><td>Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.</td></tr><tr><td><a href="#cat_graphical_is">Is graphical</a></td><td><code>cat_graphical_is</code></td><td>2</td><td>Whether a sequence is the degree sequence of a simple graph, or a pair of sequences the in- and out-degrees of a simple digraph.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -53,6 +53,12 @@ Measure id: `nxs_degree_sequence_test`. Original family: Graph theory and combin
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 5 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_digraphical</code>, <code>nxs_graphical_eg</code>, <code>nxs_graphical_hh</code>, <code>nxs_multigraphical</code>, <code>nxs_pseudographical</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -102,11 +108,17 @@ Measure id: `cat_degseq_is`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_graphical_is`. Original family: Graph theory and combinatorics.
 
-<p><strong>Definition.</strong> Is the sequence graphical; documented only.</p>
+<p><strong>Definition.</strong> Whether a sequence is the degree sequence of a simple graph, or a pair of sequences the in- and out-degrees of a simple digraph.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphical_is-igraph">details</a></td><td><code>is_graphical</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_graphical_is-pyigraph">details</a></td><td><code>is_graphical</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>gen_digraphical</code>, <code>gen_graphical</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

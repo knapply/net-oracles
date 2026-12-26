@@ -15,7 +15,7 @@ permalink: /measures/temporal-and-events/
 
 ## Diffusion simulation
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="epidemic_simulation.html">Epidemic simulation (SIR, SEIR)</a></td><td>2</td><td>2</td><td>not yet written</td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="epidemic_simulation.html">Epidemic simulation (SIR, SEIR)</a></td><td>2</td><td>4</td><td>written</td><td></td></tr></tbody></table></div>
 
 ## Relational event models
 

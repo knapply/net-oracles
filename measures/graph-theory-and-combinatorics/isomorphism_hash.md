@@ -28,7 +28,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Weisfeiler-Lehman graph hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Weisfeiler-Lehman subgraph hashes</a></td><td><code>wl_subgraph</code></td><td>1</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Weisfeiler-Lehman graph hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Weisfeiler-Lehman subgraph hashes</a></td><td><code>wl_subgraph</code></td><td>2</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -53,6 +53,12 @@ Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_hash-networkx">details</a></td><td><code>weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-sknetwork">details</a></td><td><code>color_weisfeiler_lehman; weisfeiler_lehman_coloring</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-wl_hash-jgrapht">details</a></td><td><code>ColorRefinementAlgorithm</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>wl_hash</code>, <code>wl_hash_both_labels</code>, <code>wl_hash_edge_labels</code>, <code>wl_hash_iter1</code>, <code>wl_hash_iter5_digest8</code>, <code>wl_hash_node_labels</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -82,11 +88,19 @@ Measure id: `wl_subgraph`. Original family: Graph theory and combinatorics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_subgraph-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-wl_subgraph-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-wl_subgraph-sknetwork">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>wl_subgraph</code>, <code>wl_subgraph_classes</code>, <code>wl_subgraph_edge_labels</code>, <code>wl_subgraph_initial</code>, <code>wl_subgraph_node_labels</code></li>
+<li>scikit-network: <code>wl_subgraph_classes</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-wl_subgraph-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
+- <a id="why-wl_subgraph-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> scikit-network 0.33.5 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -102,5 +116,5 @@ Measure id: `wl_subgraph`. Original family: Graph theory and combinatorics.
 
 - NetworkX, `wl_subgraph_classes`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
 
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_sknetwork](../../references.html#tool_sknetwork)
 {% endraw %}

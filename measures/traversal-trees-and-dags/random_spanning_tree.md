@@ -57,6 +57,12 @@ Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-random_spanning_tree-networkx">details</a> Before comparing, our script takes a step (<code>rst_pair_freq_nx</code>, <code>rst_pair_freq_nx_weighted</code>): the share of 2000 draws that hold both edges. NetworkX itself returns one spanning tree per call, not a share.</td><td><code>random_spanning_tree</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-igraph">details</a></td><td><code>sample_spanning_tree</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-graphtool">details</a></td><td><code>random_spanning_tree</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-random_spanning_tree-boost">details</a></td><td><code>random_spanning_tree</code></td><td>API listing</td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>rst_edge_freq</code>, <code>rst_edge_freq_weighted</code>, <code>rst_pair_freq</code>, <code>rst_pair_freq_nx</code>, <code>rst_pair_freq_nx_weighted</code>, <code>rst_pair_freq_weighted</code>, <code>rst_valid</code>, <code>rst_valid_weighted</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-random_spanning_tree-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. It agrees on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 10 more, but the reference value is the same number on every network, so agreeing with it says nothing.
@@ -83,6 +89,12 @@ Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>rst_edge_freq_nx</code>, <code>rst_edge_freq_nx_weighted</code>): the share of 2000 draws that hold the edge. NetworkX itself returns one spanning tree per call, not a share.</td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>rst_edge_freq_nx</code>, <code>rst_edge_freq_nx_weighted</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

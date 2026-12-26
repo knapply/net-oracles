@@ -55,6 +55,12 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). <a href="#why-cx_trophic-networkx">details</a></td><td><code>trophic_differences; trophic_incoherence_parameter; trophic_levels</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 5 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cx_trophic_differences</code>, <code>cx_trophic_incoherence</code>, <code>cx_trophic_incoherence_cannibalism</code>, <code>cx_trophic_levels</code>, <code>cx_trophic_levels_weighted</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-cx_trophic-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. trophic\_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 61 comparisons with the reference value 61 agree and 0 differ. The networks compared do not meet the defect. Findings: [F221](../../findings.html#f221).

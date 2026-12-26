@@ -46,6 +46,13 @@ Measure id: `generalized_degree`. Original family: Graph theory and combinatoric
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>generalized_degree</code></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-generalized_degree-graphblas">details</a></td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>GraphBLAS algorithms: <code>generalized_degree</code></li>
+<li>NetworkX: <code>generalized_degree</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-generalized_degree-graphblas"></a>**[GraphBLAS algorithms](../../tools/graphblas.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_und, and no other source can confirm its value there. Of 21 comparisons with the reference value 21 agree and 0 differ.

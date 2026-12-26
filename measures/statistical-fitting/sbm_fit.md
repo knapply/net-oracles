@@ -59,6 +59,12 @@ Measure id: `sbm_fit`. Original family: Statistical fitting.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>sbm_fit_dc_optimum</code>, <code>sbm_fit_dc_vs_graphtool</code>, <code>sbm_fit_optimum</code>, <code>sbm_fit_vs_graphtool</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>sbm_fit_dc_vs_graphtool</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs (a limit: at most the reference value, the other side is not judged)</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = True)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py</code></td><td>The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.</td></tr><tr><td><code>sbm_fit_vs_graphtool</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs (a limit: at most the reference value, the other side is not judged)</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = False)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py</code></td><td>The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.</td></tr></tbody></table></div>

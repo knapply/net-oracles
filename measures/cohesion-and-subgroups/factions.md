@@ -20,13 +20,13 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 Factions: a partition into k groups that best fits the ideal pattern of ties inside groups only, by tabu search from random starts.
 
-*Definition partly written:* Both measures are documented only (UCINET) and were never run; the objective below is from the measure description (a partition into k groups fitting the ideal pattern of ties inside groups only, by tabu search from random starts) and no verified primary source is available, so no citation is given. The correlation form of the fit and UCINET's options are not recorded.
+*Definition partly written:* UCINET's factions were never run; the objective below is from the measure description (a partition into k groups fitting the ideal pattern of ties inside groups only, by tabu search from random starts) and no verified primary source is available, so no citation is given. UCINET's options are not recorded.
 
 <div class="formula-block"><p class="formula-name"><strong>Factions error count</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[E(p)=\sum_{i&lt;j,\ p_i\ne p_j}a_{ij}+\sum_{i&lt;j,\ p_i=p_j}(1-a_{ij})\]</div><p class="formula-where">Ties between groups plus missing ties within groups: the deviations from the ideal pattern of complete groups with no ties between them. The best partition minimizes \(E\) for the given \(k\); found by a heuristic search, so not guaranteed optimal and not unique.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_factions">Factions</a></td><td><code>cat_factions</code></td><td>1</td><td>The factions partition as documented for UCINET; the options are not recorded.</td></tr><tr><td><a href="#factions_errors">Factions errors</a></td><td><code>factions_errors</code></td><td>1</td><td>The partition into \(k\) groups with the fewest errors \(E(p)\) against the ideal pattern of ties inside groups only, by tabu search from random starts.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_factions">Factions</a></td><td><code>cat_factions</code></td><td>1</td><td>The partition into \(k\) groups whose ideal pattern, ties inside groups and none between them, has the largest correlation with the ties. UCINET's options are not recorded.</td></tr><tr><td><a href="#factions_errors">Factions errors</a></td><td><code>factions_errors</code></td><td>1</td><td>The partition into \(k\) groups with the fewest errors \(E(p)\) against the ideal pattern of ties inside groups only, by tabu search from random starts.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,11 +40,17 @@ Factions: a partition into k groups that best fits the ideal pattern of ties ins
 
 Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
-<p><strong>Definition.</strong> The factions partition as documented for UCINET; the options are not recorded.</p>
+<p><strong>Definition.</strong> The partition into \(k\) groups whose ideal pattern, ties inside groups and none between them, has the largest correlation with the ties. UCINET's options are not recorded.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cat_factions-ucinet">details</a></td><td><code>factions</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>stats (a second source, not a surveyed tool): <code>factions_correlation_k2</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -65,6 +71,12 @@ Measure id: `factions_errors`. Original family: Cohesion and subgroups.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-factions_errors-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>stats (a second source, not a surveyed tool): <code>factions_errors_k2</code>, <code>factions_errors_k3</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

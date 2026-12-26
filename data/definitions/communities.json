@@ -1683,7 +1683,7 @@
   },
   "voronoi_communities": {
    "status": "partial",
-   "note": "cat_community_voronoi (python-igraph) and cat_cells_voronoi (igraph, NetworkX) are documented only and were never run; their generator choice and tie handling are not recorded in the sources. The checked entry's radius selection is described under its variant.",
+   "note": "cat_community_voronoi (python-igraph) was never run, and its choice of generators is not recorded in the sources. The checked entry's radius selection is described under its variant.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -1715,7 +1715,7 @@
    "variants": {
     "voronoi": "Voronoi communities: generators chosen by local relative density, cells by nearest generator, radius chosen to maximize modularity (the reference tries every distinct distance; a tool may use a local optimizer).",
     "cat_community_voronoi": "Documented for python-igraph as Voronoi communities; not recorded in detail.",
-    "cat_cells_voronoi": "Documented for igraph and NetworkX as Voronoi cells of given generators; not recorded in detail."
+    "cat_cells_voronoi": "Voronoi cells of given nodes: the nearest of them for every node, and its distance. No radius is chosen and no modularity enters."
    },
    "edge_cases": [
     {

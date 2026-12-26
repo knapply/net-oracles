@@ -31,5 +31,5 @@ permalink: /measures/input-and-output/
 
 ## Partition and cover formats
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="partition_cover_io.html">Partition and cover file formats</a></td><td>5</td><td>1</td><td>not yet written</td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="partition_cover_io.html">Partition and cover file formats</a></td><td>5</td><td>1</td><td>partly written</td><td></td></tr></tbody></table></div>
 {% endraw %}

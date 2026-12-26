@@ -1071,7 +1071,9 @@
   "family": "Cohesion and subgroups",
   "subfamily": "Relaxed cliques and subgroups",
   "definition": "Simmelian ties. Entries grouped here: Simmelian ties.",
-  "references": []
+  "references": [
+   "krackhardt1999ties"
+  ]
  },
  {
   "id": "cocitation_coupling",
@@ -2143,7 +2145,11 @@
   "family": "Data transforms",
   "subfamily": "Sparsification and backbones",
   "definition": "Statistical backbone extraction. Entries grouped here: Backbone; Backbone extraction (SDSM/BiCM, FDSM, fixed-row/column/fill); Bicm; Disparity; Fastball; Fdsm; and 6 more.",
-  "references": []
+  "references": [
+   "dianati2016unwinding",
+   "foti2011nonparametric",
+   "serrano2009extracting"
+  ]
  },
  {
   "id": "global_transitivity",
@@ -2276,7 +2282,9 @@
   "family": "Descriptive statistics",
   "subfamily": "Density and degree distribution",
   "definition": "Diversity index. Entries grouped here: Diversity.",
-  "references": []
+  "references": [
+   "eagle2010network"
+  ]
  },
  {
   "id": "edge_average",
@@ -5393,7 +5401,9 @@
   "family": "Statistical fitting",
   "subfamily": "Dynamics states",
   "definition": "Epidemic dynamics states (SI, SIS, SIR, SIRS). Entries grouped here: SIRSState; SIRState; SISState; SIState.",
-  "references": []
+  "references": [
+   "pastorsatorras2015epidemic"
+  ]
  },
  {
   "id": "spin_dynamics_state",
@@ -5417,7 +5427,9 @@
   "family": "Statistical fitting",
   "subfamily": "ERGM terms",
   "definition": "Balance term. Entries grouped here: Balance.",
-  "references": []
+  "references": [
+   "cartwright1956structural"
+  ]
  },
  {
   "id": "ergm_bipartite_terms",
@@ -6068,7 +6080,9 @@
   "family": "Temporal and events",
   "subfamily": "Diffusion simulation",
   "definition": "Epidemic simulation (SIR, SEIR). Entries grouped here: Epidemic Simulation SEIR; Sir.",
-  "references": []
+  "references": [
+   "pastorsatorras2015epidemic"
+  ]
  },
  {
   "id": "rem_fit",

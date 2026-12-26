@@ -52,6 +52,12 @@ Measure id: `st_kl`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: kl_connected_subgraph ignores the path length bound k it documents (F097). <a href="#why-st_kl-networkx">details</a></td><td><code>kl_connected_subgraph</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>st_kl</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-st_kl-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. kl\_connected\_subgraph ignores the path length bound k it documents (F097). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 31 comparisons with the reference value 9 agree and 22 differ. Findings: [F097](../../findings.html#f097). **State by the comparisons alone** (checked, differs by convention): kl\_connected\_subgraph documents paths of length at most k but counts paths of any length, found in the whole network (F097), so it keeps edges whose ends have no short second path. Under that rule the reference value is NetworkX's. NetworkX 3.7 was run. Of 31 comparisons with the reference value 9 agree and 22 differ, on davis\_twomode, florentine, gnp\_dir\_sparse, gnp\_und\_sparse, karate, kite and 16 more.

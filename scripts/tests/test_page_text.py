@@ -31,7 +31,7 @@ class Steps(Pages):
     PAGE = "measures/centrality/betweenness.md"
 
     def test_the_file_is_current(self):
-        self.assertEqual((ROOT / entries.OUT).read_text(), entries.current())
+        self.assertEqual((ROOT / entries.OUT).read_text(), entries.current()[0])
 
     def test_what_an_entry_is_compared_with(self):
         lib = {"igraph": "igraph", "pyigraph": "igraph", "networkx": "networkx"}
@@ -90,6 +90,26 @@ class Definitions(unittest.TestCase):
         self.assertIn("was never run, and it was", self.bad(note="cycle_ratio (Boost) was never run.")[0])
         self.assertIn("of the whole concept", self.bad(note="Documented only (Boost), never run.")[0])
         self.assertEqual(self.bad(note="cat_other (JGraphT) was never run. UCINET's form is documented only, never run."), [])
+
+    def test_the_words_of_a_variant_do_not_say_that_it_was_not_run(self):
+        entry = lambda said: {"status": "complete", "variants": {"cycle_ratio": said, "cat_other": "documented only."}}
+        bad = lambda said: page_text.untrue_notes("cycle_ratio", entry(said), {("cycle_ratio", "boost")}, {"cycle_ratio", "cat_other"}, [])
+        self.assertIn("was run, with boost", bad("The largest ratio; documented only.")[0])
+        self.assertEqual(bad("The largest ratio."), [])
+
+
+class EveryValueIsOnAPage(Pages):
+    def errs(self, files):
+        self.d["entries"] or self.fail("no entries")
+        return build.check_steps(self.d, files)
+
+    def test_a_value_taken_off_its_page_is_missed(self):
+        self.assertEqual(self.errs(self.files), [])
+        page = next(p for p in self.files if p.endswith("/statistical_backbone.md"))
+        cut = dict(self.files, **{page: self.files[page].replace("<code>bb_mlf</code>", "")})
+        self.assertIn("the value bb_mlf of backbone is not on it", " ".join(self.errs(cut)))
+        cut = dict(self.files, **{"method.md": self.files["method.md"].replace("<code>pl_outerplanar</code>", "")})
+        self.assertIn("the value pl_outerplanar of networkx is not on it", " ".join(self.errs(cut)))
 
 
 class Coverage(Pages):

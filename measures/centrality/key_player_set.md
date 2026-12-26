@@ -26,7 +26,7 @@ The set of k key players that best satisfies a key player criterion (Borgatti's 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#kpp_optimum-distance_fragmentation">Best key player set by distance-weighted fragmentation</a></td><td><code>kpp_optimum:distance_fragmentation</code></td><td>2</td><td>Distance-weighted fragmentation criterion.</td></tr><tr><td><a href="#kpp_optimum-distance_reach">Best key player set by distance-weighted reach</a></td><td><code>kpp_optimum:distance_reach</code></td><td>2</td><td>Distance-weighted reach criterion.</td></tr><tr><td><a href="#kpp_optimum-fragmentation">Best key player set by fragmentation</a></td><td><code>kpp_optimum:fragmentation</code></td><td>2</td><td>Fragmentation criterion (documented in the tool; not run).</td></tr><tr><td><a href="#kpp_optimum-m_reach">Best key player set by reach within m steps</a></td><td><code>kpp_optimum:m_reach</code></td><td>2</td><td>m-reach criterion.</td></tr><tr><td><a href="#cat_kpset">Kpset</a></td><td><code>cat_kpset</code></td><td>1</td><td>The search procedure of one tool with a choice of criteria (degree, closeness, betweenness, eigenvector, m-reach, fragmentation, diffusion).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#kpp_optimum-distance_fragmentation">Best key player set by distance-weighted fragmentation</a></td><td><code>kpp_optimum:distance_fragmentation</code></td><td>2</td><td>Distance-weighted fragmentation criterion.</td></tr><tr><td><a href="#kpp_optimum-distance_reach">Best key player set by distance-weighted reach</a></td><td><code>kpp_optimum:distance_reach</code></td><td>2</td><td>Distance-weighted reach criterion.</td></tr><tr><td><a href="#kpp_optimum-fragmentation">Best key player set by fragmentation</a></td><td><code>kpp_optimum:fragmentation</code></td><td>2</td><td>Fragmentation criterion.</td></tr><tr><td><a href="#kpp_optimum-m_reach">Best key player set by reach within m steps</a></td><td><code>kpp_optimum:m_reach</code></td><td>2</td><td>m-reach criterion.</td></tr><tr><td><a href="#cat_kpset">Kpset</a></td><td><code>cat_kpset</code></td><td>1</td><td>The search procedure of one tool with a choice of criteria (degree, closeness, betweenness, eigenvector, m-reach, fragmentation, diffusion).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -54,6 +54,13 @@ Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_fragmentation-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_fragmentation-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>keyplayer: <code>kpp_distance_fragmentation_optimum_k2</code></li>
+<li>igraph (Python): <code>kpp_distance_fragmentation_optimum_k2</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -88,6 +95,13 @@ Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_reach-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_reach-keyplayer">details</a> Before comparing, our script takes a step (<code>kpp_distance_reach_optimum_k2</code>): the group's own nodes added and the sum divided by n. keyplayer itself returns the mean of 1/d over the nodes outside the group, without the group itself.</td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>keyplayer: <code>kpp_distance_reach_optimum_k2</code></li>
+<li>igraph (Python): <code>kpp_distance_reach_optimum_k2</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-kpp_optimum-distance_reach-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
@@ -119,11 +133,17 @@ Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
-<p><strong>What is computed.</strong> Fragmentation criterion (documented in the tool; not run).</p>
+<p><strong>What is computed.</strong> Fragmentation criterion.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-fragmentation-sna">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-kpp_optimum-fragmentation-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>sna: <code>kpp_fragmentation_optimum_k2</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -147,6 +167,13 @@ Measure id: `kpp_optimum:m_reach`. Original family: Centrality.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-m_reach-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-m_reach-keyplayer">details</a></td><td><code>kpcent</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>keyplayer: <code>kpp_m_reach_optimum_k3</code></li>
+<li>igraph (Python): <code>kpp_m_reach_optimum_k3</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

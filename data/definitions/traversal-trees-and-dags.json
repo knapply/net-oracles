@@ -2858,7 +2858,7 @@
     }
    ],
    "variants": {
-    "cat_binomial_tree": "The binomial tree \\(B_k\\) as a generated graph; documented only."
+    "cat_binomial_tree": "The binomial tree \\(B_k\\) as a generated graph."
    },
    "edge_cases": [
     {

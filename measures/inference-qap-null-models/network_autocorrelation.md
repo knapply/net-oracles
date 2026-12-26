@@ -54,9 +54,19 @@ Measure id: `network_autocorrelation`. Original family: Inference (QAP, null mod
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>lnam; nacf</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-network_autocorrelation-ucinet">details</a></td><td><code>Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr</code></td><td>published documentation</td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 11 (entries of the manifest, by tool)</summary>
+<ul>
+<li>sna: <code>network_autocorrelation_correlation_sna</code>, <code>network_autocorrelation_covariance</code>, <code>network_autocorrelation_geary</code>, <code>network_autocorrelation_geary_exact</code>, <code>network_autocorrelation_geary_total</code>, <code>network_autocorrelation_moran</code>, <code>network_autocorrelation_moran_exact</code>, <code>network_autocorrelation_moran_in</code>, <code>network_error_model</code>, <code>network_lag_model</code>, <code>network_lag_model_weighted</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-network_autocorrelation-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
+
+**Left out of the network before the tool was asked**
+
+- sna, `network_lag_model`, `network_lag_model_weighted`, `network_error_model`: The weight matrix is that of ties between distinct nodes: the script sets its diagonal to 0 before it asks; lnam uses the diagonal it is given and answers otherwise with one.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna)
 {% endraw %}

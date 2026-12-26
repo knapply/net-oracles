@@ -20,13 +20,13 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 
 
-*Definition partly written:* Defined from the textbook problem without a cited primary source; the three documented entries are not specified further (exact or approximate, arcs or nodes).
+*Definition partly written:* Defined from the textbook problem without a cited primary source; whether a tool finds the smallest set or an approximation is said at its entry.
 
 <div class="formula-block"><p class="formula-name"><strong>Feedback arc set and feedback vertex set</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[G-F\ \text{acyclic},\qquad \mathrm{fas}(G)=\min|F|\ (F\subseteq E),\quad \mathrm{fvs}(G)=\min|F|\ (F\subseteq V)\]</div><p class="formula-where">The fewest arcs (nodes) whose removal leaves a DAG; both are NP-hard. A loop must be removed (or its node). Equivalent to the least number of arcs to reverse to obtain a DAG.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#feedback_sets">Feedback arc and vertex sets</a></td><td><code>feedback_sets</code></td><td>1</td><td>Feedback arc and vertex sets; documented only.</td></tr><tr><td><a href="#cat_break_cycle">Break cycles</a></td><td><code>cat_break_cycle</code></td><td>1</td><td>Cycle breaking by removing arcs; documented only.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#feedback_sets">Feedback arc and vertex sets</a></td><td><code>feedback_sets</code></td><td>1</td><td>The size of a smallest feedback arc set or vertex set, whether the set a tool returns leaves no cycle, and the bound of the approximation by Eades, Lin and Smyth.</td></tr><tr><td><a href="#cat_break_cycle">Break cycles</a></td><td><code>cat_break_cycle</code></td><td>1</td><td>Cycle breaking by removing arcs; documented only.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,16 +40,22 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
-<p><strong>Definition.</strong> Feedback arc and vertex sets; documented only.</p>
+<p><strong>Definition.</strong> The size of a smallest feedback arc set or vertex set, whether the set a tool returns leaves no cycle, and the bound of the approximation by Eades, Lin and Smyth.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-feedback_sets-igraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td></td><td>Wrong on some inputs: feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). <a href="#why-feedback_sets-pyigraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-feedback_sets-igraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). <a href="#why-feedback_sets-pyigraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (Python): <code>gt_fas_eades_bound</code>, <code>gt_fas_eades_valid</code>, <code>gt_fas_size</code>, <code>gt_fas_valid</code>, <code>gt_fvs_size</code>, <code>gt_fvs_valid</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-feedback_sets-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
-- <a id="why-feedback_sets-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> igraph (Python) gives a wrong result on some inputs. feedback\_arc\_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value. Findings: [F350](../../findings.html#f350). **State by the comparisons alone** (reported in docs): Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.
+- <a id="why-feedback_sets-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> igraph (Python) gives a wrong result on some inputs. feedback\_arc\_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F350](../../findings.html#f350). **State by the comparisons alone** (not judged): igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Findings**
 

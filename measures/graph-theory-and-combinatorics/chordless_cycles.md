@@ -50,6 +50,12 @@ Measure id: `chordless_cycles`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>chordless_cycles</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cyc_chordless</code>, <code>cyc_chordless_bound5</code>, <code>cyc_chordless_bound5_digest</code>, <code>cyc_chordless_digest</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cyc_chordless</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.chordless_cycles(M)</code></td><td>Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large to ship in a small tier: 186 307 lines (33 MB) on activsg200 and 1 831 655 lines (25 MB) on senate_month (measured). cyc_chordless_digest holds the same collection exactly on every fixture, these included: its count and the sha256 of its canonical <code>sets</code> text.</td></tr><tr><td><code>cyc_chordless_bound5</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.chordless_cycles(M, length_bound = 5)</code></td><td>Size skip, no loss of coverage. The golden lists every cycle, one per line, and is too large to ship in a small tier: 1 831 655 lines (25 MB) on senate_month (measured). cyc_chordless_bound5_digest holds the same collection exactly on every fixture, these included: its count and the sha256 of its canonical <code>sets</code> text.</td></tr></tbody></table></div>

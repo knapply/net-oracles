@@ -34,7 +34,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#girvan_newman">Girvan newman</a></td><td><code>girvan_newman</code></td><td>4</td><td>Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</td></tr><tr><td><a href="#girvan_newman_cut">Girvan newman cut</a></td><td><code>girvan_newman_cut</code></td><td>2</td><td>The same dendrogram cut at a requested number of groups.</td></tr><tr><td><a href="#cnx_girvan_newman">Levels of the Girvan-Newman method</a></td><td><code>cnx_girvan_newman</code></td><td>1</td><td>The sequence of partitions as edges are removed (each level of the dendrogram).</td></tr><tr><td><a href="#cnx_edge_betweenness">Partition by edge betweenness</a></td><td><code>cnx_edge_betweenness</code></td><td>1</td><td>Component labels after removing the most central edges one at a time until at least \(k\) components exist.</td></tr><tr><td><a href="#cnx_current_flow">Partition by edge current-flow betweenness</a></td><td><code>cnx_current_flow</code></td><td>1</td><td>Component labels after removing the edges of largest current-flow betweenness until at least \(k\) components exist.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#girvan_newman">Girvan newman</a></td><td><code>girvan_newman</code></td><td>4</td><td>Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</td></tr><tr><td><a href="#girvan_newman_cut">Girvan newman cut</a></td><td><code>girvan_newman_cut</code></td><td>2</td><td>The same dendrogram cut at a requested number of groups.</td></tr><tr><td><a href="#cnx_girvan_newman">Levels of the Girvan-Newman method</a></td><td><code>cnx_girvan_newman</code></td><td>2</td><td>The sequence of partitions as edges are removed (each level of the dendrogram).</td></tr><tr><td><a href="#cnx_edge_betweenness">Partition by edge betweenness</a></td><td><code>cnx_edge_betweenness</code></td><td>2</td><td>Component labels after removing the most central edges one at a time until at least \(k\) components exist.</td></tr><tr><td><a href="#cnx_current_flow">Partition by edge current-flow betweenness</a></td><td><code>cnx_current_flow</code></td><td>1</td><td>Component labels after removing the edges of largest current-flow betweenness until at least \(k\) components exist.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -64,6 +64,13 @@ Measure id: `girvan_newman`. Original family: Communities.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (defaults): On a network without edges there is nothing to remove: NetworkX yields no level at all, the reference value the level in which each node is a group of its own. <a href="#why-girvan_newman-networkx">details</a></td><td><code>edge_betweenness_partition; girvan_newman</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girvan_newman-igraph">details</a></td><td><code>cluster_edge_betweenness</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-girvan_newman-pyigraph">details</a></td><td><code>community_edge_betweenness</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-girvan_newman-jgrapht">details</a></td><td><code>GirvanNewmanClustering</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-girvan_newman-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>girvan_newman</code>, <code>girvan_newman_membership</code></li>
+<li>NetworkX: <code>girvan_newman</code>, <code>girvan_newman_membership</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
@@ -97,6 +104,13 @@ Measure id: `girvan_newman_cut`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>other tools only</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girvan_newman_cut-igraph">details</a></td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>girvan_newman_cut3</code></li>
+<li>NetworkX: <code>girvan_newman_cut3</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-girvan_newman_cut-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on gnp\_und\_sparse, multi\_loops\_und and two\_triangles\_isolate, and no other source can confirm its value there. Of 17 comparisons with the reference value 17 agree and 0 differ.
@@ -121,7 +135,18 @@ Measure id: `cnx_girvan_newman`. Original family: Communities.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-cnx_girvan_newman-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_girvan_newman</code>, <code>nx_girvan_newman_lawful</code></li>
+<li>igraph (Python): <code>nx_girvan_newman</code>, <code>nx_girvan_newman_lawful</code></li>
+</ul>
+</details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-cnx_girvan_newman-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -133,7 +158,7 @@ Measure id: `cnx_girvan_newman`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_girvan_newman</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/community_nx_networkx_oracle.py">community_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nx_girvan_newman.csv">karate</a></td></tr></tbody></table></div>
 
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Partition by edge betweenness {#cnx_edge_betweenness}
 
@@ -145,7 +170,18 @@ Measure id: `cnx_edge_betweenness`. Original family: Communities.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="#why-cnx_edge_betweenness-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_edge_betweenness_partition</code>, <code>nx_edge_betweenness_partition_lawful</code></li>
+<li>igraph (Python): <code>nx_edge_betweenness_partition</code>, <code>nx_edge_betweenness_partition_lawful</code></li>
+</ul>
+</details>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-cnx_edge_betweenness-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -159,7 +195,7 @@ Measure id: `cnx_edge_betweenness`. Original family: Communities.
 
 **References:** [brandes2001faster](../../references.html#brandes2001faster), [girvan2002community](../../references.html#girvan2002community)
 
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Partition by edge current-flow betweenness {#cnx_current_flow}
 
@@ -172,6 +208,12 @@ Measure id: `cnx_current_flow`. Original family: Communities.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several valid answers): Edges in symmetric positions have exactly equal current-flow betweenness, and which of them is removed first is open: NetworkX removes the one its rounding puts first, the reference value the first in the order of the edges. <a href="#why-cnx_current_flow-networkx">details</a></td><td><code>edge_current_flow_betweenness_partition</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_edge_current_flow_partition</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 

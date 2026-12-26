@@ -15,7 +15,7 @@ permalink: /measures/roles-and-positions/
 
 ## Blockmodels
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="block_density.html">Block density</a></td><td>1</td><td>3</td><td>written</td><td></td></tr><tr><td><a href="blockmodel_criterion.html">Blockmodel criterion function</a></td><td>1</td><td>1</td><td>written</td><td></td></tr><tr><td><a href="blockmodel_from_partition.html">Blockmodel from a partition</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr><tr><td><a href="concor.html">CONCOR</a></td><td>1</td><td>1</td><td>partly written</td><td>CONCOR blocks: repeated splits of the nodes by iterated correlation of their correlation matrix, numbered from 1.</td></tr><tr><td><a href="blockmodel_search.html">Direct blockmodel search</a></td><td>1</td><td>2</td><td>partly written</td><td></td></tr><tr><td><a href="blockmodel_description_length.html">Nested blockmodel description length</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="block_density.html">Block density</a></td><td>1</td><td>3</td><td>written</td><td></td></tr><tr><td><a href="blockmodel_criterion.html">Blockmodel criterion function</a></td><td>1</td><td>1</td><td>written</td><td></td></tr><tr><td><a href="blockmodel_from_partition.html">Blockmodel from a partition</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr><tr><td><a href="concor.html">CONCOR</a></td><td>1</td><td>2</td><td>partly written</td><td>CONCOR blocks: repeated splits of the nodes by iterated correlation of their correlation matrix, numbered from 1.</td></tr><tr><td><a href="blockmodel_search.html">Direct blockmodel search</a></td><td>1</td><td>2</td><td>partly written</td><td></td></tr><tr><td><a href="blockmodel_description_length.html">Nested blockmodel description length</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr></tbody></table></div>
 
 ## Core-periphery
 
@@ -31,7 +31,7 @@ permalink: /measures/roles-and-positions/
 
 ## Scaling and clustering
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="css_accuracy.html">Cognitive social structures with accuracy</a></td><td>1</td><td>2</td><td>written</td><td></td></tr><tr><td><a href="guttman_kmeans.html">Guttman scaling, K-means and quick clustering</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr><tr><td><a href="multidimensional_scaling.html">Multidimensional scaling</a></td><td>2</td><td>1</td><td>written</td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="css_accuracy.html">Cognitive social structures with accuracy</a></td><td>1</td><td>2</td><td>written</td><td></td></tr><tr><td><a href="guttman_kmeans.html">Guttman scaling, K-means and quick clustering</a></td><td>1</td><td>1</td><td>not yet written</td><td></td></tr><tr><td><a href="multidimensional_scaling.html">Multidimensional scaling</a></td><td>2</td><td>2</td><td>written</td><td></td></tr></tbody></table></div>
 
 ## Structural holes and brokerage
 

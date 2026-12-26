@@ -52,6 +52,12 @@ Measure id: `find_cycle`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-find_cycle-networkx">details</a></td><td><code>find_cycle</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-igraph">details</a></td><td><code>find_cycle</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-rustworkx">details</a></td><td><code>digraph_find_cycle</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-sknetwork">details</a></td><td><code>get_cycles</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-find_cycle-jgrapht">details</a></td><td><code>CycleDetector</code></td><td>API listing</td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cyc_find_cycle</code>, <code>cyc_find_cycle_ignore</code>, <code>cyc_find_cycle_reverse</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-find_cycle-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
@@ -83,6 +89,12 @@ Measure id: `nxs_find_cycle`. Original family: Graph theory and combinatorics.
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 14 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_find_cycle_check_ignore</code>, <code>nxs_find_cycle_check_ignore_source</code>, <code>nxs_find_cycle_check_none</code>, <code>nxs_find_cycle_check_none_source</code>, <code>nxs_find_cycle_check_original</code>, <code>nxs_find_cycle_check_reverse</code>, <code>nxs_find_cycle_check_reverse_source</code>, <code>nxs_find_cycle_ignore</code>, <code>nxs_find_cycle_ignore_source</code>, <code>nxs_find_cycle_none</code>, <code>nxs_find_cycle_none_source</code>, <code>nxs_find_cycle_original</code>, <code>nxs_find_cycle_reverse</code>, <code>nxs_find_cycle_reverse_source</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

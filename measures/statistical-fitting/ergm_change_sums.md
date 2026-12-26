@@ -55,6 +55,12 @@ Measure id: `ergm_change_sums`. Original family: Statistical fitting.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 7 (entries of the manifest, by tool)</summary>
+<ul>
+<li>ergm (statnet): <code>ergm_change_sums_directed</code>, <code>ergm_change_sums_undirected</code>, <code>ergm_terms_change_sums_bipartite</code>, <code>ergm_terms_change_sums_directed</code>, <code>ergm_terms_change_sums_directed_contested</code>, <code>ergm_terms_change_sums_undirected</code>, <code>ergm_terms_change_sums_undirected_contested</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ergm_change_sums_directed</code></td><td>ergm (statnet)</td><td>directed</td><td>no-value-on-some-inputs</td><td>(no value) null_graph, (no value) one_node, (no value) two_nodes</td><td>direction, normalization</td><td>abs 1e-14, rel 1e-12</td><td><code>mple &lt;- ergmMPLE(nw ~ &lt;the terms of ergm_stats_directed&gt;, output = "matrix"); colSums(mple$predictor * mple$weights)</code></td><td>nodefactor() gives one statistic on two nodes (see ergm_stats_directed).</td></tr><tr><td><code>ergm_change_sums_undirected</code></td><td>ergm (statnet)</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) null_graph, (no value) one_node, (no value) two_nodes</td><td>direction, normalization</td><td>abs 1e-14, rel 1e-12</td><td><code>mple &lt;- ergmMPLE(nw ~ &lt;the terms of ergm_stats_undirected&gt;, output = "matrix"); colSums(mple$predictor * mple$weights)</code></td><td>A network of one node has no dyads, and nodefactor() has no level left (see ergm_stats_undirected).</td></tr></tbody></table></div>

@@ -14,6 +14,16 @@ parent: Tools
 
 Called from Python on NetworkX graphs (harness/oracles/epidemics\_eon\_oracle.py), its random generator wrapped (finding F300).
 
+## Coverage
+
+<div class="table-wrapper"><table><thead><tr><th>State</th><th>Measures</th></tr></thead><tbody><tr><td><a class="st st-t st-nj" href="../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>1</td></tr></tbody></table></div>
+
+Every state other than checked, agrees has a reason, shown in the last column and in full on the measure's page. The states are defined on [How entries are labelled](../method.html).
+
+## Measures
+
+<div class="table-wrapper"><table><thead><tr><th>Family</th><th>Subfamily</th><th>Concept</th><th>Measure (variant)</th><th>State</th><th>API names</th><th>Why, if not agrees, and any step before the comparison</th></tr></thead><tbody><tr><td>Temporal and events</td><td>Diffusion simulation</td><td><a href="../measures/temporal-and-events/epidemic_simulation.html">Epidemic simulation (SIR, SEIR)</a></td><td><a href="../measures/temporal-and-events/epidemic_simulation.html#cat_sir">Sir</a></td><td><a class="st st-t st-nj" href="../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td></td><td>Not judged yet: the tool is run for this measure, and its values are still to be judged. <a href="../measures/temporal-and-events/epidemic_simulation.html#why-cat_sir-eon">details</a></td></tr></tbody></table></div>
+
 ## Findings
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f300">F300</a></td><td>defect</td><td>Gillespie_simple_contagion fails with TypeError as soon as the transmission carries a weight</td></tr></tbody></table></div>

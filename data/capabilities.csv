@@ -1,5 +1,6 @@
 measure,tool,state,api_names,comparisons_agreeing,comparisons_differing,source
 all_cliques,networkx,checked-agrees,,21,0,
+all_pairs_node,graphtool,not-judged,,0,0,
 all_pairs_node,networkx,checked-agrees,,37,0,
 all_pairs_node,pyigraph,checked-agrees,,37,0,
 all_topological,networkx,not-judged,all_topological_sorts,0,0,
@@ -21,43 +22,55 @@ ap_vertex_cover,networkx,not-judged,,0,0,
 assort,bctpy,checked-convention,,26,2,
 assort,netseg,reported-in-docs,assort,0,0,API listing
 assort,networkx,checked-agrees,degree_pearson_correlation_coefficient,297,0,
+assort,pyigraph,not-judged,,0,0,
 assortativity_degree,bct,checked-defect,,25,12,
+assortativity_degree,bctpy,checked-defect,,0,0,
+assortativity_degree,graphtool,not-judged,,0,0,
 assortativity_degree,igraph,checked-agrees,,53,0,
+assortativity_degree,networkit,not-judged,,0,0,
 assortativity_degree,networkx,checked-agrees,,37,0,
 assortativity_degree,pyigraph,checked-defect,,53,0,
+assortativity_nominal,graphtool,not-judged,,0,0,
 assortativity_nominal,igraph,checked-agrees,,111,0,
 assortativity_nominal,networkx,checked-convention,,35,2,
 assortativity_nominal,pyigraph,checked-defect,,74,0,
 assortativity_nominal,ucinet,reported-in-docs,categonethomophily; homophily,0,0,API listing
 assortativity_values,bct,reported-in-docs,assortativity_bin; assortativity_wei,0,0,API listing
-assortativity_values,graphtool,reported-in-docs,assortativity; scalar_assortativity,0,0,API listing
+assortativity_values,graphtool,not-judged,assortativity; scalar_assortativity,0,0,API listing
 assortativity_values,igraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,90,0,
 assortativity_values,networkit,checked-defect,Assortativity,0,0,API listing
 assortativity_values,networkx,checked-defect,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,37,0,
 assortativity_values,pyigraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,90,0,
+attracting,graphtool,not-judged,,0,0,
 attracting,networkx,not-judged,attracting_components,0,0,
+attracting_flags,graphtool,not-judged,,0,0,
 attracting_flags,networkx,checked-agrees,,16,0,
 attribute_matrix,ucinet,reported-in-docs,"Node attribute editor, attribute to matrix (att2mat: same, difference, etc.)",0,0,published documentation
 automorphic_equivalence,nauty,checked-agrees,,33,0,
 automorphic_equivalence,pyigraph,checked-agrees,,33,0,
 automorphic_equivalence,ucinet,reported-in-docs,orbits,0,0,published documentation
-automorphisms,igraph,reported-in-docs,automorphism_group; automorphisms; canonical_permutation; count_automorphisms,0,0,API listing
+automorphisms,igraph,not-judged,automorphism_group; automorphisms; canonical_permutation; count_automorphisms,0,0,API listing
+automorphisms,nauty,not-judged,,0,0,
+automorphisms,networkx,not-judged,,0,0,
 automorphisms,pyigraph,reported-in-docs,automorphism_group; canonical_permutation; count_automorphisms,0,0,API listing
 average_clustering,bct,checked-convention,,27,10,
 average_clustering,bctpy,checked-agrees,,44,0,
 average_clustering,boost,checked-convention,,20,1,
 average_clustering,gephi,checked-convention,,33,4,
 average_clustering,graphblas,checked-agrees,,37,0,
+average_clustering,graphtool,not-judged,,0,0,
 average_clustering,igraph,checked-agrees,,74,0,
 average_clustering,jgrapht,checked-convention,,25,12,
 average_clustering,networkit,checked-agrees,,37,0,
 average_clustering,networkx,checked-agrees,average_clustering,44,0,
 average_clustering,pyigraph,checked-agrees,transitivity_avglocal_undirected,74,0,
 average_clustering,ucinet,reported-in-docs,,0,0,published documentation
-average_node,graphtool,reported-in-docs,vertex_average,0,0,API listing
+average_node,graphtool,not-judged,vertex_average,0,0,API listing
 average_node,networkx,checked-agrees,,37,0,
 average_node,pyigraph,checked-agrees,,36,0,
+avg_deg_conn,graphtool,not-judged,,0,0,
 avg_deg_conn,networkx,checked-defect,average_degree_connectivity,111,7,
+avg_nbr_deg,graphtool,not-judged,,0,0,
 avg_nbr_deg,networkx,checked-defect,average_neighbor_degree,125,9,
 backbone_extraction,backbone,reported-in-docs,,0,0,documentation
 basis,networkx,checked-convention,,20,1,
@@ -65,7 +78,7 @@ betweenness,bct,checked-convention,betweenness_bin; betweenness_wei,21,25,
 betweenness,bctpy,checked-convention,,44,2,
 betweenness,boost,checked-convention,brandes_betweenness_centrality,69,14,
 betweenness,gephi,checked-convention,,72,2,
-betweenness,graphtool,reported-in-docs,betweenness,0,0,API listing
+betweenness,graphtool,not-judged,betweenness,0,0,API listing
 betweenness,igraph,checked-convention,betweenness,91,2,
 betweenness,jgrapht,checked-convention,BetweennessCentrality,65,18,
 betweenness,netrankr,checked-convention,aggregate_positions,19,1,
@@ -100,7 +113,7 @@ bipartite_color,boost,reported-in-docs,is_bipartite,0,0,API listing
 bipartite_color,graphtool,reported-in-docs,is_bipartite,0,0,API listing
 bipartite_color,igraph,reported-in-docs,bipartite_mapping; is_bipartite,0,0,API listing
 bipartite_color,networkx,checked-agrees,is_bipartite,37,0,
-bipartite_color,pyigraph,reported-in-docs,is_bipartite,0,0,API listing
+bipartite_color,pyigraph,not-judged,is_bipartite,0,0,API listing
 bipartite_color,rustworkx,reported-in-docs,digraph_is_bipartite; digraph_two_color; graph_is_bipartite; graph_two_color; is_bipartite; two_color,0,0,API listing
 bipartite_color,sknetwork,reported-in-docs,is_bipartite,0,0,API listing
 bipartite_modularity,networkx,checked-agrees,,21,0,
@@ -114,6 +127,7 @@ bonacich,igraph,checked-convention,bonpow; power_centrality,105,30,
 bonacich,sna,checked-agrees,bonpow,30,0,
 bonacich,ucinet,reported-in-docs,Bonacich power / beta centrality; betacent; bonamat,0,0,published documentation
 branching,networkx,checked-defect,maximum_branching; maximum_spanning_arborescence; minimal_branching; minimum_branching; minimum_spanning_arborescence,80,0,
+bridges,graphtool,not-judged,,0,0,
 bridges,igraph,checked-agrees,bridges,13,0,
 bridges,networkx,checked-agrees,bridges; has_bridges; local_bridges,17,0,
 bridges,pyigraph,reported-in-docs,bridges,0,0,API listing
@@ -330,7 +344,7 @@ cat_b2starmix,ergm,reported-in-docs,b2starmix,0,0,API listing
 cat_b2twostar,ergm,reported-in-docs,b2twostar,0,0,API listing
 cat_backbone,bct,reported-in-docs,backbone_wu,0,0,API listing
 cat_backbone_layout,graphlayouts,reported-in-docs,layout_backbone,0,0,API listing
-cat_balance,ergm,reported-in-docs,balance,0,0,API listing
+cat_balance,ergm,not-judged,balance,0,0,API listing
 cat_balance,rsiena,reported-in-docs,balance,0,0,API listing
 cat_barbell,networkx,not-judged,barbell_graph,1,0,
 cat_barbell,rustworkx,reported-in-docs,barbell_graph,0,0,API listing
@@ -414,7 +428,7 @@ cat_bridge_component@connectivity,networkx,reported-in-docs,bridge_components,0,
 cat_broadcast_center_tree,networkx,reported-in-docs,tree_broadcast_center,0,0,API listing
 cat_bter_replicator,networkit,reported-in-docs,BTERReplicator,0,0,API listing
 cat_builder,netrankr,reported-in-docs,index_builder,0,0,API listing
-cat_c_crit_fun,blockmodeling,reported-in-docs,critFunC,0,0,API listing
+cat_c_crit_fun,blockmodeling,not-judged,critFunC,0,0,API listing
 cat_c_glauber_ising_state,graphtool,reported-in-docs,CIsingGlauberState,0,0,API listing
 cat_c_out_pop,rsiena,reported-in-docs,outPop.c,0,0,API listing
 cat_c_path_r_shortest,boost,reported-in-docs,r_c_shortest_paths,0,0,API listing
@@ -429,7 +443,7 @@ cat_caveman,networkx,reported-in-docs,caveman_graph,0,0,API listing
 cat_caveman_connected,networkx,reported-in-docs,connected_caveman_graph,0,0,API listing
 cat_caveman_relaxed,networkx,reported-in-docs,relaxed_caveman_graph,0,0,API listing
 cat_cells_voronoi,igraph,reported-in-docs,voronoi_cells,0,0,API listing
-cat_cells_voronoi,networkx,reported-in-docs,voronoi_cells,0,0,API listing
+cat_cells_voronoi,networkx,not-judged,voronoi_cells,0,0,API listing
 cat_census_clique,sna,reported-in-docs,clique.census,0,0,API listing
 cat_census_kcycle,sna,reported-in-docs,kcycle.census,0,0,API listing
 cat_census_kpath,sna,reported-in-docs,kpath.census,0,0,API listing
@@ -463,7 +477,7 @@ cat_clique_community,bct,reported-in-docs,clique_communities,0,0,API listing
 cat_clique_count_max,igraph,reported-in-docs,count_max_cliques,0,0,API listing
 cat_clique_detect,networkit,reported-in-docs,CliqueDetect,0,0,API listing
 cat_clique_is,igraph,reported-in-docs,is_clique,0,0,API listing
-cat_clique_is,pyigraph,reported-in-docs,is_clique,0,0,API listing
+cat_clique_is,pyigraph,not-judged,is_clique,0,0,API listing
 cat_clique_largest_weighted,igraph,reported-in-docs,largest_weighted_cliques,0,0,API listing
 cat_clique_make_max,networkx,reported-in-docs,make_max_clique_graph,0,0,API listing
 cat_clique_ring,networkx,reported-in-docs,ring_of_cliques,0,0,API listing
@@ -515,7 +529,7 @@ cat_comparable_pairs,netrankr,reported-in-docs,comparable_pairs,0,0,API listing
 cat_compare_ranks,netrankr,reported-in-docs,compare_ranks,0,0,API listing
 cat_comparison_ground_scd_truth,networkit,reported-in-docs,SCDGroundTruthComparison,0,0,API listing
 cat_complete_is,igraph,reported-in-docs,is_complete,0,0,API listing
-cat_complete_is,pyigraph,reported-in-docs,is_complete,0,0,API listing
+cat_complete_is,pyigraph,not-judged,is_complete,0,0,API listing
 cat_complex_path,networkit,reported-in-docs,ComplexPaths,0,0,API listing
 cat_component_connected_parallel,networkit,reported-in-docs,ParallelConnectedComponents,0,0,API listing
 cat_component_count,igraph,reported-in-docs,count_components,0,0,API listing
@@ -632,6 +646,7 @@ cat_di_matcher_multi,networkx,reported-in-docs,MultiDiGraphMatcher,0,0,API listi
 cat_di_matcher_respecting_time,networkx,reported-in-docs,TimeRespectingDiGraphMatcher,0,0,API listing
 cat_dice_pairwise,bct,reported-in-docs,dice_pairwise_und,0,0,API listing
 cat_dichotomise,tnet,reported-in-docs,dichotomise_tm; dichotomise_w,0,0,API listing
+cat_dichotomize,sna,not-judged,,0,0,
 cat_dichotomize,ucinet,reported-in-docs,Dichotomize,0,0,API listing
 cat_diff_ego_x,rsiena,reported-in-docs,egoDiffX,0,0,API listing
 cat_diff_pop_x,rsiena,reported-in-docs,diffXInPop,0,0,API listing
@@ -644,7 +659,8 @@ cat_diffusion,keyplayer,reported-in-docs,diffusion,0,0,API listing
 cat_diffusion,sknetwork,reported-in-docs,Diffusion; diffusion,0,0,API listing
 cat_diffusion_efficiency,bct,reported-in-docs,diffusion_efficiency,0,0,API listing
 cat_dirichlet,sknetwork,reported-in-docs,Dirichlet,0,0,API listing
-cat_disparity,backbone,reported-in-docs,disparity,0,0,API listing
+cat_disparity,backbone,not-judged,disparity,0,0,API listing
+cat_disparity,networkit,not-judged,,0,0,
 cat_dissolution_edge_t,tsna,reported-in-docs,tEdgeDissolution,0,0,API listing
 cat_dist2_ego_same,rsiena,reported-in-docs,sameEgoDist2; sameEgoInDist2,0,0,API listing
 cat_dist2_ego_sim,rsiena,reported-in-docs,simEgoDist2; simEgoInDist2,0,0,API listing
@@ -665,7 +681,7 @@ cat_div_ego_out,rsiena,reported-in-docs,divOut_ego,0,0,API listing
 cat_divergence_duplication,networkx,reported-in-docs,duplication_divergence_graph,0,0,API listing
 cat_divergence_sampling_tree,sknetwork,reported-in-docs,tree_sampling_divergence,0,0,API listing
 cat_diversity,igraph,reported-in-docs,diversity,0,0,API listing
-cat_diversity,pyigraph,reported-in-docs,diversity,0,0,API listing
+cat_diversity,pyigraph,not-judged,diversity,0,0,API listing
 cat_dlbet,ucinet,reported-in-docs,dlbet,0,0,API listing
 cat_dmnc,centiserve,reported-in-docs,dmnc,0,0,API listing
 cat_dnsp,ergm,reported-in-docs,dnsp,0,0,API listing
@@ -723,6 +739,7 @@ cat_entropy_mf,graphtool,reported-in-docs,mf_entropy,0,0,API listing
 cat_entropy_microstate,graphtool,reported-in-docs,microstate_entropy,0,0,API listing
 cat_entropy_partition,graphtool,reported-in-docs,partition_entropy,0,0,API listing
 cat_epc,centiserve,reported-in-docs,epc,0,0,API listing
+cat_epidemic_seir_simulation,graphtool,not-judged,,0,0,
 cat_epidemic_seir_simulation,networkit,reported-in-docs,EpidemicSimulationSEIR,0,0,API listing
 cat_eq_struct,rsiena,reported-in-docs,inStructEq,0,0,API listing
 cat_equilibrate_mcmc,graphtool,reported-in-docs,mcmc_equilibrate,0,0,API listing
@@ -908,7 +925,7 @@ cat_kuramoto_state,graphtool,reported-in-docs,KuramotoState,0,0,API listing
 cat_l_mutual,ergm,reported-in-docs,mutualL,0,0,API listing
 cat_l_twostar,ergm,reported-in-docs,twostarL,0,0,API listing
 cat_labeling_landmark_pruned,networkit,reported-in-docs,PrunedLandmarkLabeling,0,0,API listing
-cat_lans,backbone,reported-in-docs,lans,0,0,API listing
+cat_lans,backbone,not-judged,lans,0,0,API listing
 cat_laplacian_magnetic_matrix,networkx,reported-in-docs,magnetic_laplacian_matrix,0,0,API listing
 cat_latent_multigraph,graphtool,reported-in-docs,latent_multigraph,0,0,API listing
 cat_lattice_triangular,networkx,not-judged,triangular_lattice_graph,0,0,
@@ -970,7 +987,7 @@ cat_mesh,rustworkx,reported-in-docs,directed_mesh_graph; mesh_graph,0,0,API list
 cat_metric_s,networkx,reported-in-docs,s_metric,0,0,API listing
 cat_metropolis_potts_state,graphtool,reported-in-docs,PottsMetropolisState,0,0,API listing
 cat_mincuts_st,igraph,reported-in-docs,stMincuts,0,0,API listing
-cat_mlf,backbone,reported-in-docs,mlf,0,0,API listing
+cat_mlf,backbone,not-judged,mlf,0,0,API listing
 cat_mm,ergm,reported-in-docs,mm,0,0,API listing
 cat_mnc,centiserve,reported-in-docs,mnc,0,0,API listing
 cat_mode_partition_state,graphtool,reported-in-docs,PartitionModeState,0,0,API listing
@@ -1117,16 +1134,17 @@ cat_semilocal,centiserve,reported-in-docs,semilocal,0,0,API listing
 cat_sender,ergm,reported-in-docs,sender,0,0,API listing
 cat_sequence,networkx,reported-in-docs,score_sequence,0,0,API listing
 cat_sfigality,networkit,reported-in-docs,Sfigality,0,0,API listing
-cat_si_state,graphtool,reported-in-docs,SIState,0,0,API listing
+cat_si_state,graphtool,not-judged,SIState,0,0,API listing
 cat_sim_tot,rsiena,reported-in-docs,totInSim; totSim,0,0,API listing
 cat_sim_tot_w,rsiena,reported-in-docs,totSimW,0,0,API listing
 cat_sim_trans_trip_x,rsiena,reported-in-docs,simXTransTrip,0,0,API listing
 cat_sim_x,rsiena,reported-in-docs,simX,0,0,API listing
 cat_simmelianties,ergm,reported-in-docs,simmelianties,0,0,API listing
-cat_sir,igraph,reported-in-docs,sir,0,0,API listing
-cat_sir_state,graphtool,reported-in-docs,SIRState,0,0,API listing
-cat_sirs_state,graphtool,reported-in-docs,SIRSState,0,0,API listing
-cat_sis_state,graphtool,reported-in-docs,SISState,0,0,API listing
+cat_sir,eon,not-judged,,0,0,
+cat_sir,igraph,not-judged,sir,0,0,API listing
+cat_sir_state,graphtool,not-judged,SIRState,0,0,API listing
+cat_sirs_state,graphtool,not-judged,SIRSState,0,0,API listing
+cat_sis_state,graphtool,not-judged,SISState,0,0,API listing
 cat_smalldiff,ergm,reported-in-docs,smalldiff,0,0,API listing
 cat_sna_stats_t,tsna,reported-in-docs,tSnaStats,0,0,API listing
 cat_sociality,ergm,reported-in-docs,sociality,0,0,API listing
@@ -1184,12 +1202,14 @@ centrality_table,ucinet,reported-in-docs,Multiple Measures (one table; no centra
 centralization:betweenness,igraph,checked-agrees,centr_betw,37,0,
 centralization:betweenness,sna,checked-convention,centralization,35,2,
 centralization:betweenness,ucinet,reported-in-docs,,0,0,published documentation
+centralization:closeness,graphtool,not-judged,,0,0,
 centralization:closeness,igraph,checked-agrees,centr_clo,2,0,
 centralization:closeness,sna,not-judged,,23,0,
 centralization:closeness,ucinet,reported-in-docs,,0,0,published documentation
 centralization:degree,igraph,not-judged,centr_degree,0,0,
 centralization:degree,sna,checked-agrees,,74,0,
 centralization:degree,ucinet,reported-in-docs,,0,0,published documentation
+centralization_eigenvector,graphtool,not-judged,,0,0,
 centralization_eigenvector,igraph,checked-convention,centr_eigen,0,1,
 centralization_eigenvector,ucinet,reported-in-docs,,0,0,published documentation
 centralization_tmax,igraph,reported-in-docs,centr_betw_tmax; centr_clo_tmax; centr_degree_tmax; centr_eigen_tmax,0,0,API listing
@@ -1199,7 +1219,9 @@ check_matching,networkx,checked-agrees,is_matching; is_maximal_matching; is_perf
 check_matching,rustworkx,reported-in-docs,is_matching; is_maximal_matching,0,0,API listing
 chordal,jgrapht,reported-in-docs,ChordalGraphIndependentSetFinder; ChordalGraphMaxCliqueFinder; ChordalGraphMinimalVertexSeparatorFinder; ChordalityInspector; CliqueMinimalSeparatorDecomposition; WeakChordalityInspector,0,0,API listing
 chordless_cycles,networkx,checked-agrees,chordless_cycles,130,0,
+classical_mds,pyigraph,not-judged,,0,0,
 classical_mds,ucinet,reported-in-docs,"MDS (metric, classic, non-metric), Guttman scaling (6.831), correspondence analysis, factor analysis; classicmds",0,0,published documentation
+clique_number,graphtool,not-judged,,0,0,
 clique_number,igraph,checked-agrees,clique_num; weighted_clique_num,37,0,
 clique_number,jgrapht,not-judged,,20,0,
 clique_number,networkit,checked-agrees,,37,0,
@@ -1209,7 +1231,7 @@ clique_overlap,ucinet,reported-in-docs,,0,0,published documentation
 closeness,boost,checked-convention,closeness_centrality,23,14,
 closeness,centiserve,reported-in-docs,closeness.freeman,0,0,API listing
 closeness,gephi,checked-convention,,37,16,
-closeness,graphtool,reported-in-docs,closeness,0,0,API listing
+closeness,graphtool,not-judged,closeness,0,0,API listing
 closeness,igraph,checked-agrees,closeness,125,0,
 closeness,jgrapht,checked-convention,ClosenessCentrality,61,38,
 closeness,netrankr,checked-convention,,17,3,
@@ -1224,7 +1246,7 @@ closeness,ucinet,reported-in-docs,"Closeness: Freeman (inverse of total distance
 closeness_approx,networkit,reported-in-docs,ApproxCloseness; DynTopHarmonicCloseness; GroupClosenessGrowShrink; GroupClosenessLocalSearch; GroupClosenessLocalSwaps; GroupHarmonicCloseness; TopCloseness,0,0,API listing
 closeness_approx,networkx,checked-agrees,,37,0,
 closure,boost,reported-in-docs,transitive_closure,0,0,API listing
-closure,graphtool,reported-in-docs,transitive_closure,0,0,API listing
+closure,graphtool,not-judged,transitive_closure,0,0,API listing
 closure,igraph,reported-in-docs,transitive_closure,0,0,API listing
 closure,jgrapht,reported-in-docs,TransitiveClosure,0,0,API listing
 closure,networkx,checked-agrees,transitive_closure; transitive_closure_dag,46,0,
@@ -1233,7 +1255,7 @@ clustering,bctpy,checked-agrees,,44,0,
 clustering,boost,checked-convention,clustering_coefficient,20,1,
 clustering,gephi,checked-defect,ClusteringCoefficient,33,4,
 clustering,graphblas,not-judged,,37,0,
-clustering,graphtool,reported-in-docs,local_clustering,0,0,API listing
+clustering,graphtool,not-judged,local_clustering,0,0,API listing
 clustering,igraph,checked-agrees,,81,0,
 clustering,jgrapht,checked-convention,ClusteringCoefficient,25,12,
 clustering,networkit,checked-agrees,ClusteringCoefficient; LocalClusteringCoefficient; clustering,74,0,
@@ -1244,7 +1266,9 @@ clustering,tnet,checked-agrees,clustering_local_tm; clustering_local_w; clusteri
 clustering,ucinet,reported-in-docs,"Clustering coefficient (ClusteringCoefficient, nordcp, fagiolocc, oldcc CLI)",0,0,published documentation
 cnx_current_flow,networkx,checked-convention,edge_current_flow_betweenness_partition,0,1,
 cnx_edge_betweenness,networkx,checked-agrees,,37,0,
+cnx_edge_betweenness,pyigraph,not-judged,,0,0,
 cnx_girvan_newman,networkx,checked-agrees,,37,0,
+cnx_girvan_newman,pyigraph,not-judged,,0,0,
 cnx_greedy_modularity,jgrapht,reported-in-docs,GreedyModularityAlgorithm,0,0,API listing
 cnx_greedy_modularity,networkx,not-judged,,0,0,
 cnx_k_clique,networkx,checked-agrees,k_clique_communities,23,0,
@@ -1272,7 +1296,7 @@ compare_partitions,pyigraph,reported-in-docs,compare_communities; split_join_dis
 components,bct,reported-in-docs,get_components; number_of_components,0,0,API listing
 components,boost,reported-in-docs,connected_components; incremental_components; st_connected; strong_components,0,0,API listing
 components,gephi,checked-agrees,ConnectedComponents,74,0,
-components,graphtool,reported-in-docs,extract_largest_component; label_components; label_largest_component; label_out_component,0,0,API listing
+components,graphtool,not-judged,extract_largest_component; label_components; label_largest_component; label_out_component,0,0,API listing
 components,igraph,checked-agrees,clusters; component_distribution; components; decompose; is_biconnected; is_connected; largest_component; subcomponent,74,0,
 components,jgrapht,reported-in-docs,ConnectivityInspector,0,0,API listing
 components,networkit,checked-agrees,ConnectedComponents; StronglyConnectedComponents; WeaklyConnectedComponents,74,0,
@@ -1282,12 +1306,14 @@ components,rustworkx,checked-agrees,connected_components; connected_subgraphs; i
 components,sknetwork,checked-agrees,get_connected_components; get_largest_connected_component; is_connected,70,0,
 components,sna,reported-in-docs,component.dist; component.largest; component.size.byvertex; components; is.connected,0,0,API listing
 components,ucinet,reported-in-docs,component; numcomp,0,0,API listing
+concor,concorr,checked-defect,,0,0,
 concor,ucinet,reported-in-docs,"CONCOR, hierarchical clustering, blockmodels, optimization; ccsplit",0,0,published documentation
 condensation,boost,reported-in-docs,create_condensation_graph,0,0,API listing
-condensation,graphtool,reported-in-docs,condensation_graph,0,0,API listing
+condensation,graphtool,not-judged,condensation_graph,0,0,API listing
 condensation,networkx,not-judged,condensation,0,0,
 condensation,rustworkx,reported-in-docs,condensation; digraph_condensation; graph_condensation,0,0,API listing
 connectivity,boost,reported-in-docs,edge_connectivity,0,0,API listing
+connectivity,graphtool,not-judged,,0,0,
 connectivity,igraph,reported-in-docs,adhesion; cohesion; edge_connectivity; vertex_connectivity,0,0,API listing
 connectivity,networkx,checked-agrees,average_node_connectivity; edge_connectivity; is_k_edge_connected; local_edge_connectivity; local_node_connectivity; node_connectivity,74,0,
 connectivity,pyigraph,checked-agrees,adhesion; cohesion,74,0,
@@ -1303,11 +1329,12 @@ core_periphery,ucinet,reported-in-docs,"Core/periphery: categorical (Borgatti-Ev
 core_periphery_continuous,cpnet,not-judged,,0,0,
 core_periphery_continuous,ucinet,reported-in-docs,contcp,0,0,published documentation
 core_periphery_en,ucinet,reported-in-docs,enordcp,0,0,published documentation
+core_subset,graphtool,not-judged,,0,0,
 core_subset,networkx,checked-convention,,157,10,
 coreness,bct,checked-convention,kcore_bd; kcore_bu; kcoreness_centrality_bd; kcoreness_centrality_bu,20,1,
 coreness,bctpy,checked-convention,,25,12,
 coreness,boost,reported-in-docs,core_numbers,0,0,API listing
-coreness,graphtool,reported-in-docs,kcore_decomposition,0,0,API listing
+coreness,graphtool,not-judged,kcore_decomposition,0,0,API listing
 coreness,igraph,checked-agrees,coreness,69,0,
 coreness,jgrapht,checked-agrees,Coreness,20,0,
 coreness,networkit,checked-agrees,CoreDecomposition,20,0,
@@ -1319,12 +1346,14 @@ coreness,sna,reported-in-docs,kcores,0,0,API listing
 coreness,ucinet,reported-in-docs,"Cohesion: k-cores, lambda sets, bicomponents, cut points, n-cliques, n-clans, k-plexes, cliques, factions; kcorelev",0,0,published documentation
 correlation_histograms,graphtool,reported-in-docs,avg_combined_corr; avg_neighbor_corr; combined_corr_hist; corr_hist; edge_hist; vertex_hist,0,0,API listing
 could_be_iso,networkx,not-judged,,0,0,
+could_be_iso,pyigraph,not-judged,,0,0,
 css_accuracy,sna,checked-agrees,consensus,180,0,
 css_accuracy,ucinet,reported-in-docs,"Zegers CLI, cultural consonance model, CSS (cognitive social structures) with accuracy measures",0,0,published documentation
 cug_null_models,sna,reported-in-docs,cug.test; cugtest,0,0,documentation
 cug_null_models,ucinet,reported-in-docs,"Conditional uniform graph tests, TERGM/ERGM are not UCINET",0,0,API listing
 cut_measures,networkx,checked-agrees,,86,0,
 cut_points,boost,checked-agrees,articulation_points,11,0,
+cut_points,graphtool,not-judged,,0,0,
 cut_points,igraph,checked-agrees,articulation_points,18,0,
 cut_points,networkx,checked-agrees,articulation_points,18,0,
 cut_points,pyigraph,checked-agrees,articulation_points,18,0,
@@ -1336,21 +1365,28 @@ cut_quality,networkx,reported-in-docs,boundary_expansion; conductance; cut_size;
 cx_betweenness_subset,networkx,checked-defect,betweenness_centrality_subset; edge_betweenness_centrality_subset,77,4,
 cx_betweenness_subset,pyigraph,checked-agrees,,35,0,
 cx_communicability,bct,reported-in-docs,subgraph_centrality,0,0,API listing
+cx_communicability,graphtool,not-judged,,0,0,
 cx_communicability,igraph,reported-in-docs,subgraph_centrality,0,0,API listing
 cx_communicability,netrankr,checked-convention,indirect_relations,19,1,
 cx_communicability,networkx,checked-agrees,communicability; communicability_exp; subgraph_centrality; subgraph_centrality_exp,20,0,
 cx_communicability_betweenness,centiserve,checked-defect,communibet,17,0,
+cx_communicability_betweenness,graphtool,checked-defect,,0,0,
 cx_communicability_betweenness,networkx,checked-convention,communicability_betweenness_centrality,16,1,
+cx_current_flow,graphtool,not-judged,,0,0,
 cx_current_flow,netrankr,checked-agrees,,17,0,
 cx_current_flow,networkx,checked-convention,current_flow_betweenness_centrality; edge_current_flow_betweenness_centrality,39,1,
 cx_current_flow_approx,networkx,not-judged,approximate_current_flow_betweenness_centrality,0,0,
 cx_current_flow_closeness,centiserve,reported-in-docs,closeness.currentflow,0,0,API listing
+cx_current_flow_closeness,graphtool,not-judged,,0,0,
 cx_current_flow_closeness,netrankr,checked-agrees,,17,0,
 cx_current_flow_closeness,networkx,checked-agrees,current_flow_closeness_centrality,23,0,
+cx_current_flow_subset,graphtool,not-judged,,0,0,
 cx_current_flow_subset,networkx,checked-defect,current_flow_betweenness_centrality_subset; edge_current_flow_betweenness_centrality_subset,34,0,
 cx_dispersion,networkx,not-judged,dispersion,57,0,
 cx_edge_load,networkx,not-judged,edge_load_centrality,0,0,
+cx_effective_resistance,graphtool,not-judged,,0,0,
 cx_effective_resistance,networkx,checked-agrees,effective_graph_resistance,27,0,
+cx_kemeny,graphtool,not-judged,,0,0,
 cx_kemeny,networkx,checked-agrees,kemeny_constant,24,0,
 cx_laplacian,networkit,checked-defect,LaplacianCentrality,40,0,
 cx_laplacian,networkx,checked-agrees,laplacian_centrality,48,0,
@@ -1360,13 +1396,17 @@ cx_load,sna,checked-defect,,1,4,
 cx_percolation,graphtool,reported-in-docs,vertex_percolation,0,0,API listing
 cx_percolation,networkx,checked-agrees,percolation_centrality,45,0,
 cx_reaching,networkx,not-judged,global_reaching_centrality; local_reaching_centrality,74,0,
+cx_resistance,graphtool,not-judged,,0,0,
 cx_resistance,netrankr,checked-agrees,,17,0,
 cx_resistance,networkx,checked-defect,resistance_distance,24,0,
+cx_second_order,graphtool,not-judged,,0,0,
 cx_second_order,networkx,checked-agrees,second_order_centrality,17,0,
 cx_trophic,networkx,checked-defect,trophic_differences; trophic_incoherence_parameter; trophic_levels,61,0,
+cx_voterank,graphtool,not-judged,,0,0,
 cx_voterank,networkx,checked-defect,voterank,0,2,
 cycle_basis,jgrapht,reported-in-docs,PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis,0,0,API listing
 cycle_basis,networkx,not-judged,cycle_basis,18,0,
+cycle_basis,pyigraph,not-judged,,0,0,
 cycle_basis,rustworkx,reported-in-docs,cycle_basis,0,0,API listing
 cycle_ratio,boost,checked-defect,howard_cycle_ratio; maximum_cycle_ratio; minimum_cycle_ratio,74,0,
 cycle_ratio,jgrapht,reported-in-docs,HowardMinimumMeanCycle,0,0,API listing
@@ -1376,6 +1416,7 @@ degree,bct,checked-convention,degrees_dir; degrees_und; strengths_dir; strengths
 degree,boost,reported-in-docs,degree_centrality,0,0,API listing
 degree,ergm,reported-in-docs,degree,0,0,API listing
 degree,gephi,checked-agrees,Degree,69,0,
+degree,graphtool,not-judged,,0,0,
 degree,igraph,checked-agrees,degree; degree_distribution,106,0,
 degree,networkit,checked-agrees,DegreeCentrality; degreeDistribution,104,0,
 degree,networkx,checked-agrees,degree_centrality; degrees; in_degree_centrality; out_degree_centrality,69,0,
@@ -1410,13 +1451,14 @@ diameter,bct,checked-convention,charpath,35,2,
 diameter,bctpy,checked-defect,,31,1,
 diameter,boost,checked-convention,,24,13,
 diameter,gephi,checked-agrees,,53,0,
-diameter,graphtool,reported-in-docs,pseudo_diameter,0,0,API listing
+diameter,graphtool,not-judged,pseudo_diameter,0,0,API listing
 diameter,igraph,checked-agrees,diameter; get_diameter,100,0,
 diameter,jgrapht,checked-convention,,24,13,
 diameter,networkit,checked-defect,Diameter; DiameterAlgo; EffectiveDiameter,21,0,
 diameter,networkx,checked-agrees,diameter; harmonic_diameter,73,0,
 diameter,pyigraph,checked-agrees,diameter; get_diameter,100,0,
 diameter,ucinet,reported-in-docs,,0,0,published documentation
+disjoint_paths,graphtool,not-judged,,0,0,
 disjoint_paths,igraph,reported-in-docs,edge_disjoint_paths; vertex_disjoint_paths,0,0,API listing
 disjoint_paths,jgrapht,reported-in-docs,BhandariKDisjointShortestPaths; SuurballeKDisjointShortestPaths,0,0,API listing
 disjoint_paths,networkx,checked-agrees,edge_disjoint_paths; node_disjoint_paths,74,0,
@@ -1426,6 +1468,7 @@ distances,bctpy,checked-convention,,46,1,
 distances,boost,checked-agrees,geodesic_distance,48,0,
 distances,gephi,reported-in-docs,GraphDistance,0,0,API listing
 distances,graphblas,checked-agrees,,37,0,
+distances,graphtool,checked-defect,,0,0,
 distances,igraph,checked-agrees,distances,91,0,
 distances,jgrapht,checked-agrees,,47,0,
 distances,networkit,checked-agrees,GraphDistance,64,0,
@@ -1437,18 +1480,24 @@ distances,sna,checked-agrees,geodist,37,0,
 distances,tnet,reported-in-docs,distance_tm; distance_w,0,0,API listing
 distances,ucinet,reported-in-docs,"Distance: geodesics (parallel routine 6.745), reachability, diameter, mean distance, compactness, breadth; floyd; geo",0,0,published documentation
 dm_barycenter,centiserve,reported-in-docs,barycenter,0,0,API listing
+dm_barycenter,graphtool,not-judged,,0,0,
 dm_barycenter,networkx,not-judged,,33,0,
+dm_center,graphtool,checked-defect,,0,0,
 dm_center,igraph,reported-in-docs,graph_center,0,0,API listing
 dm_center,networkx,checked-agrees,center,33,0,
 dm_center,pyigraph,checked-agrees,,37,0,
 dm_closeness_vitality,centiserve,reported-in-docs,closeness.vitality,0,0,API listing
+dm_closeness_vitality,graphtool,not-judged,,0,0,
 dm_closeness_vitality,networkx,not-judged,closeness_vitality,0,0,
 dm_index,bct,checked-convention,,36,1,
 dm_index,bctpy,checked-agrees,,45,0,
+dm_index,graphtool,not-judged,,0,0,
 dm_index,networkx,checked-agrees,gutman_index; hyper_wiener_index; schultz_index; wiener_index,165,0,
 dm_local_efficiency,bct,checked-convention,,20,1,
 dm_local_efficiency,bctpy,checked-convention,,41,1,
+dm_local_efficiency,graphtool,not-judged,,0,0,
 dm_local_efficiency,networkx,checked-agrees,,21,0,
+dm_periphery,graphtool,not-judged,,0,0,
 dm_periphery,networkx,checked-agrees,periphery,33,0,
 dm_periphery,pyigraph,checked-agrees,,37,0,
 dominating_set,networkx,reported-in-docs,connected_dominating_set; dominating_set; is_connected_dominating_set; is_dominating_set; min_edge_dominating_set; min_weighted_dominating_set,0,0,API listing
@@ -1464,6 +1513,7 @@ eccentricity,bct,checked-convention,,20,17,
 eccentricity,bctpy,not-judged,,17,0,
 eccentricity,boost,checked-convention,eccentricity,27,26,
 eccentricity,gephi,checked-agrees,,53,0,
+eccentricity,graphtool,not-judged,,0,0,
 eccentricity,igraph,checked-agrees,eccentricity,53,0,
 eccentricity,jgrapht,checked-convention,,27,26,
 eccentricity,networkit,checked-agrees,Eccentricity,21,0,
@@ -1471,6 +1521,7 @@ eccentricity,networkx,checked-agrees,eccentricity,89,0,
 eccentricity,pyigraph,checked-agrees,eccentricity,53,0,
 eccentricity,ucinet,reported-in-docs,"Eccentricity, Radiality, Integration, Delta/fragmentation (fragcent CLI 6.746), DW fragmentation and reach",0,0,published documentation
 edge_betweenness,bct,reported-in-docs,edge_betweenness_bin; edge_betweenness_wei,0,0,API listing
+edge_betweenness,graphtool,not-judged,,0,0,
 edge_betweenness,igraph,checked-agrees,edge_betweenness,54,0,
 edge_betweenness,jgrapht,reported-in-docs,EdgeBetweennessCentrality,0,0,API listing
 edge_betweenness,networkit,checked-agrees,,30,0,
@@ -1479,6 +1530,7 @@ edge_betweenness,pyigraph,reported-in-docs,edge_betweenness,0,0,API listing
 edge_betweenness,rustworkx,checked-agrees,digraph_edge_betweenness_centrality; edge_betweenness_centrality; graph_edge_betweenness_centrality,35,0,
 edge_betweenness,ucinet,reported-in-docs,,0,0,published documentation
 edge_cover,networkx,reported-in-docs,is_cover; is_edge_cover; min_edge_cover,0,0,API listing
+edge_cut,graphtool,not-judged,,0,0,
 edge_cut,networkit,reported-in-docs,EdgeCut,0,0,API listing
 edge_cut,networkx,checked-agrees,,31,0,
 edge_cut,pyigraph,checked-agrees,,34,0,
@@ -1516,6 +1568,7 @@ ego_summary:ties,igraph,checked-agrees,,90,0,
 ego_summary:ties,networkx,checked-agrees,,90,0,
 ego_summary:ties,ucinet,reported-in-docs,,0,0,published documentation
 ei_index,egor,checked-convention,,26,11,
+ei_index,graphtool,not-judged,,0,0,
 ei_index,netseg,reported-in-docs,ei,0,0,API listing
 ei_index,ucinet,reported-in-docs,E-I index; EI,0,0,published documentation
 eigenvector,bct,reported-in-docs,eigenvector_centrality_und,0,0,API listing
@@ -1530,7 +1583,9 @@ eigenvector,pyigraph,checked-defect,eigenvector_centrality,48,1,
 eigenvector,rustworkx,checked-convention,digraph_eigenvector_centrality; eigenvector_centrality; graph_eigenvector_centrality,42,1,
 eigenvector,sna,checked-convention,evcent,65,2,
 eigenvector,ucinet,reported-in-docs,Eigenvector; symmetrized by max for directed; lambda-squared scores for several components (6.831 handles disconnected networks),0,0,published documentation
-eigenvectors_matrix,networkit,reported-in-docs,SpectralCentrality; adjacencyEigenvector; adjacencyEigenvectors; eigenvectors; laplacianEigenvector; laplacianEigenvectors; symmetricEigenvectors,0,0,API listing
+eigenvectors_matrix,networkit,not-judged,SpectralCentrality; adjacencyEigenvector; adjacencyEigenvectors; eigenvectors; laplacianEigenvector; laplacianEigenvectors; symmetricEigenvectors,0,0,API listing
+eigenvectors_matrix,networkx,not-judged,,0,0,
+eigenvectors_matrix,sknetwork,not-judged,,0,0,
 equivalence_extra,ucinet,reported-in-docs,,0,0,published documentation
 ergm_change_sums,ergm,checked-agrees,,35,0,
 ergm_mcmle,ergm,checked-agrees,ergm,10,0,
@@ -1554,11 +1609,12 @@ find_cycle,sknetwork,reported-in-docs,get_cycles,0,0,API listing
 flow_betweenness,pyigraph,checked-agrees,,99,0,
 flow_betweenness,sna,checked-convention,flowbet,99,12,
 flow_betweenness,ucinet,reported-in-docs,,0,0,published documentation
-fluid_communities,igraph,not-judged,cluster_fluid_communities,0,0,
+fluid_communities,igraph,reported-in-docs,cluster_fluid_communities,0,0,
 fluid_communities,networkx,checked-agrees,asyn_fluidc,20,0,
 fluid_communities,pyigraph,checked-agrees,community_fluid_communities,16,0,
 fragmentation,igraph,not-judged,,0,0,
 fragmentation,ucinet,reported-in-docs,fragcent,0,0,published documentation
+frontiers,graphtool,not-judged,,0,0,
 frontiers,networkx,checked-agrees,,16,0,
 gb_antichain_width,networkx,checked-agrees,,16,0,
 gb_antichain_width,pyigraph,checked-agrees,,16,0,
@@ -1603,23 +1659,22 @@ ged,networkx,checked-defect,graph_edit_distance; optimal_edit_paths; optimize_ed
 gen_chordal_ring,igraph,reported-in-docs,chordal_ring; make_chordal_ring,0,0,API listing
 gen_chung_lu,igraph,reported-in-docs,chung_lu; sample_chung_lu,0,0,API listing
 gen_chung_lu,networkit,reported-in-docs,ChungLuGenerator,0,0,API listing
-gen_chung_lu,networkx,not-judged,expected_degree_graph,0,0,
+gen_chung_lu,networkx,reported-in-docs,expected_degree_graph,0,0,
 gen_chung_lu,pyigraph,reported-in-docs,Chung_Lu,0,0,API listing
 gen_circulant,igraph,reported-in-docs,circulant; make_circulant,0,0,API listing
-gen_circulant,networkx,not-judged,circulant_graph,0,0,
+gen_circulant,networkx,reported-in-docs,circulant_graph,0,0,
 gen_citation,igraph,reported-in-docs,cit_cit_types; cit_types; full_citation_graph; last_cit; make_full_citation_graph; sample_cit_cit_types; sample_cit_types; sample_last_cit,0,0,API listing
 gen_citation,pyigraph,not-judged,Full_Citation,1,0,
 gen_complete_multipartite,igraph,reported-in-docs,make_full_multipartite,0,0,API listing
-gen_complete_multipartite,networkx,not-judged,complete_multipartite_graph,0,0,
+gen_complete_multipartite,networkx,reported-in-docs,complete_multipartite_graph,0,0,
 gen_configuration,igraph,reported-in-docs,sample_degseq,0,0,documentation
 gen_configuration,networkx,reported-in-docs,configuration_model; directed_configuration_model; random_degree_sequence_graph,0,0,documentation
 gen_configuration,pyigraph,reported-in-docs,Degree_Sequence,0,0,API listing
 gen_correlated_bipartite,igraph,reported-in-docs,sample_bipartite_gnm; sample_bipartite_gnp; sample_correlated_gnp; sample_correlated_gnp_pair,0,0,API listing
 gen_de_bruijn,igraph,reported-in-docs,de_bruijn_graph; make_de_bruijn_graph,0,0,API listing
-gen_de_bruijn,networkx,not-judged,,0,0,
 gen_de_bruijn,pyigraph,reported-in-docs,De_Bruijn,0,0,API listing
 gen_degree_realization,igraph,reported-in-docs,realize_degseq,0,0,API listing
-gen_degree_realization,networkx,reported-in-docs,alternating_havel_hakimi_graph; directed_havel_hakimi_graph; havel_hakimi_graph; reverse_havel_hakimi_graph,0,0,API listing
+gen_degree_realization,networkx,not-judged,alternating_havel_hakimi_graph; directed_havel_hakimi_graph; havel_hakimi_graph; reverse_havel_hakimi_graph,0,0,API listing
 gen_degree_realization,pyigraph,reported-in-docs,Realize_Degree_Sequence,0,0,API listing
 gen_forest_fire,igraph,reported-in-docs,sample_forestfire,0,0,API listing
 gen_forest_fire,networkit,reported-in-docs,DynamicForestFireGenerator,0,0,API listing
@@ -1651,7 +1706,6 @@ gen_hyperbolic,rustworkx,reported-in-docs,hyperbolic_random_graph,0,0,API listin
 gen_intersection,networkx,reported-in-docs,general_random_intersection_graph; k_random_intersection_graph; uniform_random_intersection_graph,0,0,API listing
 gen_k_out,networkx,reported-in-docs,random_k_out_graph,0,0,API listing
 gen_kautz,igraph,reported-in-docs,kautz_graph; make_kautz_graph,0,0,API listing
-gen_kautz,networkx,not-judged,,0,0,
 gen_kautz,pyigraph,reported-in-docs,Kautz,0,0,API listing
 gen_latent_space,igraph,reported-in-docs,dot_product; sample_dirichlet; sample_dot_product; sample_islands; sample_sphere_surface; sample_sphere_volume,0,0,API listing
 gen_lattice,graphtool,reported-in-docs,lattice,0,0,API listing
@@ -1675,7 +1729,7 @@ gen_preferential,pyigraph,reported-in-docs,Barabasi; Recent_Degree,0,0,API listi
 gen_preferential,rustworkx,reported-in-docs,barabasi_albert_graph; directed_barabasi_albert_graph,0,0,API listing
 gen_random_bipartite,igraph,reported-in-docs,bipartite_gnm; bipartite_gnp; sample_bipartite,0,0,API listing
 gen_random_bipartite,jgrapht,reported-in-docs,GnmRandomBipartiteGraphGenerator; GnpRandomBipartiteGraphGenerator,0,0,API listing
-gen_random_bipartite,networkx,not-judged,,0,0,
+gen_random_bipartite,networkx,reported-in-docs,random_graph,0,0,documentation
 gen_random_bipartite,pyigraph,reported-in-docs,Random_Bipartite,0,0,API listing
 gen_random_bipartite,rustworkx,reported-in-docs,directed_random_bipartite_graph; undirected_random_bipartite_graph,0,0,API listing
 gen_random_tree,igraph,reported-in-docs,sample_tree,0,0,API listing
@@ -1717,6 +1771,7 @@ generalized_degree,graphblas,not-judged,,21,0,
 generalized_degree,networkx,checked-agrees,generalized_degree,21,0,
 generations,networkx,checked-agrees,,37,0,
 gergm,gergm,reported-in-docs,gergm,0,0,documentation
+girth,graphtool,not-judged,,0,0,
 girth,igraph,reported-in-docs,girth,0,0,API listing
 girth,networkx,not-judged,girth,21,0,
 girth,pyigraph,checked-convention,girth,20,1,
@@ -1727,33 +1782,37 @@ girvan_newman,pyigraph,reported-in-docs,community_edge_betweenness,0,0,API listi
 girvan_newman,ucinet,reported-in-docs,,0,0,published documentation
 girvan_newman_cut,igraph,not-judged,,17,0,
 girvan_newman_cut,networkx,checked-agrees,,17,0,
-gm_adjacency,graphtool,reported-in-docs,adjacency,0,0,API listing
+gm_adjacency,graphtool,not-judged,adjacency,0,0,API listing
 gm_adjacency,igraph,reported-in-docs,as_adjacency_matrix,0,0,API listing
 gm_adjacency,networkit,reported-in-docs,adjacencyMatrix,0,0,API listing
 gm_adjacency,networkx,not-judged,adjacency_graph; adjacency_matrix,0,0,
 gm_adjacency,pyigraph,reported-in-docs,get_adjacency; get_adjacency_sparse,0,0,API listing
 gm_adjacency,rustworkx,checked-defect,adjacency_matrix; digraph_adjacency_matrix; graph_adjacency_matrix,0,0,API listing
 gm_aperiodic,networkx,checked-agrees,,16,0,
+gm_bethe_hessian,graphtool,checked-defect,,0,0,
 gm_bethe_hessian,networkx,checked-agrees,bethe_hessian_matrix,20,0,
+gm_class_matrix,graphtool,not-judged,,0,0,
 gm_class_matrix,networkx,not-judged,attr_matrix,0,0,
+gm_fiedler,networkit,not-judged,,0,0,
 gm_fiedler,networkx,checked-convention,algebraic_connectivity; fiedler_vector; spectral_bisection,49,2,
-gm_incidence,graphtool,reported-in-docs,incidence,0,0,API listing
+gm_fiedler,sknetwork,not-judged,,0,0,
+gm_incidence,graphtool,not-judged,incidence,0,0,API listing
 gm_incidence,igraph,reported-in-docs,as_biadjacency_matrix; as_incidence_matrix,0,0,API listing
 gm_incidence,networkx,checked-agrees,biadjacency_matrix; incidence_matrix,12,0,
 gm_incidence,pyigraph,reported-in-docs,get_biadjacency,0,0,API listing
 gm_incidence,ucinet,reported-in-docs,bipartite,0,0,API listing
 gm_laplacian,centiserve,reported-in-docs,laplacian,0,0,API listing
-gm_laplacian,graphtool,reported-in-docs,laplacian,0,0,API listing
+gm_laplacian,graphtool,not-judged,laplacian,0,0,API listing
 gm_laplacian,graspologic,checked-convention,,31,17,
 gm_laplacian,igraph,reported-in-docs,laplacian_matrix,0,0,API listing
 gm_laplacian,networkit,reported-in-docs,laplacianMatrix,0,0,API listing
 gm_laplacian,networkx,checked-agrees,directed_combinatorial_laplacian_matrix; directed_laplacian_matrix; laplacian_matrix; normalized_laplacian_matrix,80,0,
 gm_laplacian,pyigraph,reported-in-docs,laplacian,0,0,API listing
 gm_laplacian,sknetwork,reported-in-docs,Laplacian,0,0,API listing
-gm_modularity,graphtool,reported-in-docs,modularity_matrix,0,0,API listing
+gm_modularity,graphtool,not-judged,modularity_matrix,0,0,API listing
 gm_modularity,igraph,reported-in-docs,modularity_matrix,0,0,API listing
 gm_modularity,networkx,not-judged,directed_modularity_matrix; modularity_matrix,0,0,
-gm_modularity,pyigraph,reported-in-docs,modularity_matrix,0,0,API listing
+gm_modularity,pyigraph,not-judged,modularity_matrix,0,0,API listing
 gomory_hu,jgrapht,reported-in-docs,GusfieldGomoryHuCutTree,0,0,API listing
 gomory_hu,networkx,checked-agrees,gomory_hu_tree,19,0,
 gomory_hu,pyigraph,checked-agrees,gomory_hu_tree,19,0,
@@ -1765,7 +1824,7 @@ graph_spectrum,networkx,checked-agrees,adjacency_spectrum; bethe_hessian_spectru
 graph_spectrum,pyigraph,reported-in-docs,eigen_adjacency,0,0,API listing
 graphlets,igraph,reported-in-docs,graphlet_basis; graphlet_proj,0,0,API listing
 greedy_color,boost,reported-in-docs,edge_coloring; sequential_vertex_coloring; smallest_last_ordering,0,0,API listing
-greedy_color,graphtool,reported-in-docs,sequential_vertex_coloring,0,0,API listing
+greedy_color,graphtool,not-judged,sequential_vertex_coloring,0,0,API listing
 greedy_color,igraph,reported-in-docs,greedy_vertex_coloring,0,0,API listing
 greedy_color,jgrapht,reported-in-docs,BrownBacktrackColoring; ChordalGraphColoring; GreedyColoring; LargestDegreeFirstColoring; RandomGreedyColoring; SaturationDegreeColoring; SmallestDegreeLastColoring,0,0,API listing
 greedy_color,networkit,reported-in-docs,SpectralColoring,0,0,API listing
@@ -1785,6 +1844,7 @@ group_geometry,sf,not-judged,,0,0,
 guttman_kmeans,ucinet,reported-in-docs,"K-means, quick clustering (quickclus, 6.770); guttman; kmeans; quickclus",0,0,published documentation
 harmonic,centiserve,checked-agrees,,61,0,
 harmonic,gephi,checked-convention,,27,10,
+harmonic,graphtool,not-judged,,0,0,
 harmonic,igraph,checked-agrees,harmonic_centrality,99,0,
 harmonic,jgrapht,checked-agrees,HarmonicCentrality,53,0,
 harmonic,netrankr,checked-agrees,,20,0,
@@ -1813,11 +1873,12 @@ hopcroft_karp,networkx,checked-agrees,eppstein_matching; hopcroft_karp_matching,
 hopcroft_karp,pyigraph,reported-in-docs,maximum_bipartite_matching,0,0,API listing
 hrg,igraph,reported-in-docs,fit_hrg; hrg; hrg_tree; predict_edges; sample_hrg,0,0,API listing
 idom,boost,reported-in-docs,lengauer_tarjan_dominator_tree,0,0,API listing
-idom,graphtool,reported-in-docs,dominator_tree,0,0,API listing
+idom,graphtool,not-judged,dominator_tree,0,0,API listing
 idom,igraph,reported-in-docs,dominator_tree,0,0,API listing
 idom,networkx,checked-agrees,dominance_frontiers; immediate_dominators,16,0,
 idom,rustworkx,reported-in-docs,dominance_frontiers; immediate_dominators,0,0,API listing
 implicit_family,networkx,checked-agrees,,8,0,
+implicit_family,pyigraph,not-judged,,0,0,
 induced_centrality,ucinet,reported-in-docs,,0,0,published documentation
 infomap,igraph,not-judged,cluster_infomap,0,0,
 infomap,infomap,checked-convention,,22,1,
@@ -1837,16 +1898,16 @@ io_dl,ucinet,reported-in-docs,,0,0,published documentation
 io_edgelist,networkit,not-judged,EdgeListReader; EdgeListWriter,1,0,
 io_edgelist,networkx,checked-agrees,generate_adjlist; generate_edgelist; parse_adjlist; parse_edgelist; read_adjlist; read_edgelist; write_adjlist; write_edgelist,2,0,
 io_edgelist,pyigraph,reported-in-docs,Read_Edgelist; write_edgelist,0,0,API listing
-io_edgelistcover,networkit,reported-in-docs,EdgeListCoverReader,0,0,API listing
-io_edgelistpartition,networkit,reported-in-docs,EdgeListPartitionReader,0,0,API listing
+io_edgelistcover,networkit,not-judged,EdgeListCoverReader,0,0,API listing
+io_edgelistpartition,networkit,not-judged,EdgeListPartitionReader,0,0,API listing
 io_gexf,gephi,reported-in-docs,,0,0,documentation
 io_gexf,jgrapht,reported-in-docs,GEXFExporter; SimpleGEXFEventDrivenImporter; SimpleGEXFImporter,0,0,API listing
 io_gexf,networkit,reported-in-docs,GEXFReader; GEXFWriter,0,0,API listing
-io_gexf,networkx,not-judged,generate_gexf; read_gexf; write_gexf,0,0,documentation
+io_gexf,networkx,reported-in-docs,generate_gexf; read_gexf; write_gexf,0,0,documentation
 io_gml,igraph,reported-in-docs,,0,0,documentation
 io_gml,jgrapht,reported-in-docs,GmlEventDrivenImporter; GmlExporter; GmlImporter,0,0,API listing
 io_gml,networkit,reported-in-docs,GMLGraphReader; GMLGraphWriter,0,0,API listing
-io_gml,networkx,not-judged,generate_gml; parse_gml; read_gml; write_gml,0,0,documentation
+io_gml,networkx,reported-in-docs,generate_gml; parse_gml; read_gml; write_gml,0,0,documentation
 io_gml,pyigraph,reported-in-docs,Read_GML; write_gml,0,0,API listing
 io_graph6,jgrapht,reported-in-docs,Graph6Sparse6EventDrivenImporter; Graph6Sparse6Exporter; Graph6Sparse6Importer,0,0,API listing
 io_graph6,networkx,not-judged,from_graph6_bytes; from_sparse6_bytes; read_graph6; read_sparse6; to_graph6_bytes; to_sparse6_bytes; write_graph6; write_sparse6,1,0,
@@ -1854,7 +1915,7 @@ io_graphdb,pyigraph,reported-in-docs,Read_GraphDB,0,0,API listing
 io_graphml,igraph,reported-in-docs,,0,0,documentation
 io_graphml,jgrapht,reported-in-docs,GraphMLEventDrivenImporter; GraphMLExporter; GraphMLImporter; SimpleGraphMLEdgeListImporter; SimpleGraphMLEventDrivenImporter; SimpleGraphMLImporter,0,0,API listing
 io_graphml,networkit,reported-in-docs,GraphMLReader; GraphMLWriter,0,0,API listing
-io_graphml,networkx,not-judged,generate_graphml; parse_graphml; read_graphml; write_graphml_lxml; write_graphml_xml,0,0,documentation
+io_graphml,networkx,reported-in-docs,generate_graphml; parse_graphml; read_graphml; write_graphml_lxml; write_graphml_xml,0,0,documentation
 io_graphml,pyigraph,reported-in-docs,Read_GraphML; Read_GraphMLz; write_graphml; write_graphmlz,0,0,API listing
 io_graphml,rustworkx,reported-in-docs,read_graphml,0,0,API listing
 io_graphtoolbinary,networkit,not-judged,GraphToolBinaryReader; GraphToolBinaryWriter,1,0,
@@ -1862,7 +1923,7 @@ io_graphviz,jgrapht,reported-in-docs,DOTEventDrivenImporter; DOTExporter; DOTImp
 io_graphviz,networkit,reported-in-docs,DotGraphWriter,0,0,API listing
 io_graphviz,pyigraph,reported-in-docs,write_dot,0,0,API listing
 io_json,jgrapht,reported-in-docs,JSONEventDrivenImporter; JSONExporter; JSONImporter,0,0,API listing
-io_json,networkx,not-judged,,0,0,documentation
+io_json,networkx,reported-in-docs,,0,0,documentation
 io_konect,networkit,not-judged,KONECTGraphReader,1,0,
 io_leda,networkx,checked-agrees,parse_leda; read_leda,2,0,
 io_leda,pyigraph,not-judged,write_leda,1,0,
@@ -1877,7 +1938,7 @@ io_ncol,pyigraph,not-judged,Read_Ncol; write_ncol,1,0,
 io_networkitbinary,networkit,reported-in-docs,NetworkitBinaryReader; NetworkitBinaryWriter,0,0,API listing
 io_nodelinkjson,rustworkx,reported-in-docs,from_node_link_json_file,0,0,API listing
 io_pajek,igraph,reported-in-docs,,0,0,documentation
-io_pajek,networkx,not-judged,generate_pajek; parse_pajek; read_pajek; write_pajek,0,0,documentation
+io_pajek,networkx,reported-in-docs,generate_pajek; parse_pajek; read_pajek; write_pajek,0,0,documentation
 io_pajek,pyigraph,reported-in-docs,Read_Pajek; write_pajek,0,0,API listing
 io_pickle,pyigraph,reported-in-docs,Read_Pickle; Read_Picklez; write_pickle; write_picklez,0,0,API listing
 io_rb,networkit,reported-in-docs,RBGraphReader,0,0,API listing
@@ -1890,21 +1951,24 @@ io_tsplib,jgrapht,not-judged,TSPLIBImporter,1,0,
 io_ucinet_binary,ucinet,reported-in-docs,,0,0,published documentation
 io_ucinet_multi,ucinet,reported-in-docs,,0,0,published documentation
 io_xlsx,ucinet,reported-in-docs,,0,0,published documentation
-is_dag,graphtool,reported-in-docs,is_DAG,0,0,API listing
+is_dag,graphtool,not-judged,is_DAG,0,0,API listing
 is_dag,igraph,reported-in-docs,is_acyclic; is_dag,0,0,API listing
 is_dag,networkx,checked-agrees,is_directed_acyclic_graph,37,0,
 is_dag,pyigraph,reported-in-docs,is_acyclic; is_dag,0,0,API listing
 is_dag,rustworkx,checked-agrees,is_directed_acyclic_graph,16,0,
 is_dag,sknetwork,reported-in-docs,is_acyclic,0,0,API listing
+k_components,graphtool,not-judged,,0,0,
 k_components,networkx,checked-agrees,k_components,13,0,
 k_components,pyigraph,checked-defect,,13,6,
+k_edge_components,graphtool,not-judged,,0,0,
 k_edge_components,networkx,checked-agrees,k_edge_components,74,0,
 k_edge_components,pyigraph,checked-agrees,,74,0,
 k_plexes,ucinet,reported-in-docs,kplex,0,0,published documentation
+k_truss,graphtool,not-judged,,0,0,
 k_truss,networkx,checked-agrees,k_truss,80,0,
 katz,centiserve,checked-agrees,katzcent,20,0,
 katz,graphblas,checked-defect,,35,12,
-katz,graphtool,reported-in-docs,katz,0,0,API listing
+katz,graphtool,not-judged,katz,0,0,API listing
 katz,igraph,checked-agrees,alpha_centrality,74,0,
 katz,jgrapht,reported-in-docs,KatzCentrality,0,0,API listing
 katz,networkit,checked-defect,KatzCentrality; KatzIndex,0,0,API listing
@@ -1927,10 +1991,9 @@ kpp_single:distance_reach,pyigraph,checked-agrees,,55,0,
 kpp_single:fragmentation,sna,not-judged,,0,0,
 kpp_single:fragmentation,ucinet,reported-in-docs,Key player / group centrality; exhaustivekp,0,0,published documentation
 kpp_single:m_reach,keyplayer,checked-agrees,,37,0,
-krackhardt_dimensions,networkx,checked-agrees,,74,0,
 krackhardt_dimensions,sna,checked-defect,connectedness; lubness,57,17,
 krackhardt_dimensions,ucinet,reported-in-docs,"Fragmentation, Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness)",0,0,published documentation
-label_propagation,igraph,not-judged,cluster_label_prop,0,0,
+label_propagation,igraph,reported-in-docs,cluster_label_prop,0,0,
 label_propagation,jgrapht,reported-in-docs,LabelPropagationClustering,0,0,API listing
 label_propagation,networkit,reported-in-docs,LPDegreeOrdered; PLP,0,0,API listing
 label_propagation,networkx,not-judged,asyn_lpa_communities; fast_label_propagation_communities; label_propagation_communities,36,0,
@@ -1939,6 +2002,7 @@ label_propagation,sknetwork,reported-in-docs,PropagationClustering,0,0,API listi
 label_propagation,ucinet,reported-in-docs,labelprop,0,0,published documentation
 lambda_connectivity,igraph,checked-agrees,,36,0,
 lambda_connectivity,networkx,checked-agrees,,35,0,
+lambda_sets,igraph,not-judged,,0,0,
 lambda_sets,networkx,not-judged,,0,0,
 lambda_sets,ucinet,reported-in-docs,,0,0,published documentation
 latapy_clustering,networkx,checked-agrees,latapy_clustering,63,0,
@@ -1979,7 +2043,7 @@ layout_simple,rustworkx,reported-in-docs,bipartite_layout; circular_layout; digr
 layout_sparse_stress,graphlayouts,reported-in-docs,layout_sparse_stress,0,0,documentation
 layout_sphere,igraph,reported-in-docs,layout_on_sphere,0,0,API listing
 layout_stress,graphlayouts,reported-in-docs,layout_stress,0,0,API listing
-layout_stress,networkx,not-judged,,0,0,documentation
+layout_stress,networkx,reported-in-docs,,0,0,documentation
 layout_stress_quality,networkx,not-judged,,0,0,
 layout_stress_value,networkx,not-judged,,0,0,
 layout_sugiyama,igraph,reported-in-docs,layout_with_sugiyama,0,0,API listing
@@ -1989,7 +2053,7 @@ leading_eigen,pyigraph,reported-in-docs,community_leading_eigenvector,0,0,API li
 leading_eigen,ucinet,reported-in-docs,NCD,0,0,API listing
 leiden,igraph,checked-agrees,cluster_leiden,20,0,
 leiden,leidenalg,checked-convention,,55,7,
-leiden,networkit,reported-in-docs,ParallelLeiden,0,0,API listing
+leiden,networkit,not-judged,ParallelLeiden,0,0,API listing
 leiden,networkx,checked-defect,leiden_communities; leiden_partitions,0,0,
 leiden,pyigraph,checked-convention,community_leiden,62,16,
 leiden,sknetwork,reported-in-docs,Leiden,0,0,API listing
@@ -2009,7 +2073,9 @@ link_prediction,networkit,reported-in-docs,AdamicAdarDistance; AdamicAdarIndex; 
 link_prediction,networkx,checked-agrees,adamic_adar_index; cn_soundarajan_hopcroft; common_neighbor_centrality; jaccard_coefficient; preferential_attachment; ra_index_soundarajan_hopcroft; resource_allocation_index; within_inter_cluster,748,0,
 link_prediction,pyigraph,reported-in-docs,similarity_dice; similarity_inverse_log_weighted; similarity_jaccard,0,0,API listing
 link_prediction,sknetwork,reported-in-docs,NNLinker,0,0,API listing
+local_bridges,graphtool,not-judged,,0,0,
 local_bridges,networkx,checked-agrees,,20,0,
+local_connectivity,graphtool,not-judged,,0,0,
 local_connectivity,networkx,checked-agrees,,74,0,
 local_connectivity,pyigraph,checked-agrees,,74,0,
 local_pagerank,networkit,reported-in-docs,ApproximatePageRank; PageRankMatrix; PageRankNibble,0,0,API listing
@@ -2017,6 +2083,7 @@ local_sparsification,ucinet,reported-in-docs,Local sparsification (6.831); lspar
 longest_length,networkx,checked-agrees,dag_longest_path_length,49,0,
 longest_length,rustworkx,checked-agrees,,49,0,
 longest_path,networkx,not-judged,dag_longest_path,0,0,
+longest_path,rustworkx,not-judged,,0,0,
 louvain_modularity,bct,reported-in-docs,community_louvain; modularity_finetune_dir; modularity_finetune_und; modularity_finetune_und_sign; modularity_louvain_dir; modularity_louvain_und; modularity_louvain_und_sign; modularity_probtune_und_sign,0,0,API listing
 louvain_modularity,igraph,reported-in-docs,cluster_louvain,0,0,API listing
 louvain_modularity,networkit,reported-in-docs,LouvainMapEquation; PLM,0,0,API listing
@@ -2029,15 +2096,20 @@ louvain_quality,igraph,not-judged,,27,0,
 louvain_quality,networkx,checked-convention,,27,1,
 lr_qap,sna,checked-convention,netlogit,91,9,
 lr_qap,ucinet,reported-in-docs,"LR-QAP (logistic, 6.763 help file, 6.839 three times faster)",0,0,published documentation
-matching_approx,jgrapht,reported-in-docs,PathGrowingWeightedMatching,0,0,API listing
-matching_approx,networkit,reported-in-docs,BMatcher; BSuitorMatcher; DynamicBSuitorMatcher; PathGrowingMatcher; SuitorMatcher,0,0,API listing
+matching_approx,jgrapht,not-judged,PathGrowingWeightedMatching,0,0,API listing
+matching_approx,networkit,not-judged,BMatcher; BSuitorMatcher; DynamicBSuitorMatcher; PathGrowingMatcher; SuitorMatcher,0,0,API listing
+matching_approx,networkx,not-judged,,0,0,
 matrix_bandwidth,boost,reported-in-docs,aver_wavefront; bandwidth; cuthill_mckee_ordering; ith_bandwidth; ith_wavefront; king_ordering; max_wavefront; minimum_degree_ordering; rms_wavefront; sloan_ordering,0,0,API listing
-matrix_operators,graphtool,reported-in-docs,AdjacencyOperator; CompactHashimotoOperator; HashimotoOperator; IncidenceOperator; LaplacianOperator; TransitionOperator; hashimoto; transition,0,0,API listing
+matrix_operators,graphtool,not-judged,AdjacencyOperator; CompactHashimotoOperator; HashimotoOperator; IncidenceOperator; LaplacianOperator; TransitionOperator; hashimoto; transition,0,0,API listing
+matrix_operators,graspologic,not-judged,,0,0,
 matrix_operators,networkx,checked-agrees,,61,0,
+matrix_operators,pyigraph,not-judged,,0,0,
+matrix_operators,rustworkx,not-judged,,0,0,
+matrix_operators,sknetwork,not-judged,,0,0,
 matrix_operators,ucinet,reported-in-docs,transition,0,0,API listing
 matrix_utils,ucinet,reported-in-docs,,0,0,published documentation
 max_cliques,boost,reported-in-docs,bron_kerbosch_all_cliques,0,0,API listing
-max_cliques,graphtool,reported-in-docs,max_cliques,0,0,API listing
+max_cliques,graphtool,not-judged,max_cliques,0,0,API listing
 max_cliques,igraph,checked-agrees,clique_size_counts; cliques; largest_cliques; max_cliques,62,0,
 max_cliques,jgrapht,not-judged,BronKerboschCliqueFinder; DegeneracyBronKerboschCliqueFinder; PivotBronKerboschCliqueFinder,20,0,
 max_cliques,networkit,checked-agrees,MaximalCliques,62,0,
@@ -2057,7 +2129,7 @@ max_flow_min_cost,networkx,checked-agrees,cost_of_flow; max_flow_min_cost; min_c
 max_weight_clique,networkx,checked-agrees,,21,0,
 max_weight_clique_nodes,networkx,not-judged,,0,0,
 max_weight_matching,boost,reported-in-docs,maximum_weighted_matching,0,0,API listing
-max_weight_matching,graphtool,reported-in-docs,max_cardinality_matching,0,0,API listing
+max_weight_matching,graphtool,not-judged,max_cardinality_matching,0,0,API listing
 max_weight_matching,jgrapht,checked-agrees,DenseEdmondsMaximumCardinalityMatching; GreedyMaximumCardinalityMatching; GreedyWeightedMatching; KuhnMunkresMinimalWeightBipartitePerfectMatching; MaximumWeightBipartiteMatching; SparseEdmondsMaximumCardinalityMatching,35,0,
 max_weight_matching,networkx,checked-agrees,max_weight_matching,35,0,
 max_weight_matching,rustworkx,reported-in-docs,max_weight_matching,0,0,API listing
@@ -2066,6 +2138,7 @@ maximal_matching,networkx,checked-agrees,maximal_matching,20,0,
 mds_nonmetric,ucinet,reported-in-docs,,0,0,published documentation
 mean_distance,bctpy,checked-convention,,46,1,
 mean_distance,gephi,checked-agrees,,53,0,
+mean_distance,graphtool,not-judged,,0,0,
 mean_distance,igraph,checked-agrees,mean_distance,100,0,
 mean_distance,networkx,checked-agrees,average_shortest_path_length,70,0,
 mean_distance,pyigraph,checked-agrees,average_path_length; path_length_hist,100,0,
@@ -2083,6 +2156,7 @@ min_cut,rustworkx,reported-in-docs,stoer_wagner_min_cut,0,0,API listing
 min_node_cut,networkx,checked-agrees,,37,0,
 min_node_cut,pyigraph,checked-agrees,,37,0,
 min_weight_full_matching,networkx,checked-agrees,minimum_weight_full_matching,21,0,
+min_weight_matching,graphtool,not-judged,,0,0,
 min_weight_matching,jgrapht,checked-agrees,,7,0,
 min_weight_matching,networkx,checked-agrees,min_weight_matching,7,0,
 mis,graphtool,reported-in-docs,max_independent_vertex_set,0,0,API listing
@@ -2090,12 +2164,13 @@ mis,igraph,reported-in-docs,independence_number; ivs; largest_ivs; max_ivs; maxi
 mis,networkx,not-judged,maximal_independent_set; maximum_independent_set,0,0,
 mis,pyigraph,reported-in-docs,independent_vertex_sets; largest_independent_vertex_sets; maximal_independent_vertex_sets,0,0,API listing
 misc_generators,ucinet,reported-in-docs,,0,0,published documentation
+mixing,graphtool,not-judged,,0,0,
 mixing,networkx,checked-defect,attribute_mixing_dict; degree_mixing_dict,165,0,
 mixing,ucinet,reported-in-docs,"Homophily: categorical (categonethomophily), continuous attributes (own FAQ), PropSame (6.793), mixing matrices / tables (6.813, 6.837)",0,0,published documentation
 modularity,bct,reported-in-docs,modularity_dir; modularity_und; modularity_und_sign,0,0,API listing
 modularity,cdlib,checked-convention,,19,1,
 modularity,gephi,reported-in-docs,Modularity,0,0,API listing
-modularity,graphtool,reported-in-docs,modularity,0,0,API listing
+modularity,graphtool,not-judged,modularity,0,0,API listing
 modularity,graspologic,checked-convention,,45,2,
 modularity,igraph,checked-agrees,modularity,84,0,
 modularity,jgrapht,reported-in-docs,NaiveGreedyModularityAlgorithm; UndirectedModularityMeasurer,0,0,API listing
@@ -2104,7 +2179,7 @@ modularity,networkx,checked-convention,modularity,82,4,
 modularity,pyigraph,checked-agrees,modularity,84,0,
 modularity,sknetwork,checked-convention,get_modularity,79,2,
 motif_census,bct,reported-in-docs,find_motif34; motif3funct_bin; motif3funct_wei; motif3struct_bin; motif3struct_wei; motif4funct_bin; motif4funct_wei; motif4struct_bin; motif4struct_wei,0,0,API listing
-motif_census,graphtool,reported-in-docs,motif_significance; motifs,0,0,documentation
+motif_census,graphtool,not-judged,motif_significance; motifs,0,0,documentation
 motif_census,igraph,checked-agrees,count_motifs; graphlets; motifs; sample_motifs,58,0,
 motif_census,networkx,checked-agrees,,52,0,
 motif_census,pyigraph,not-judged,motifs_randesu; motifs_randesu_estimate; motifs_randesu_no,0,0,
@@ -2123,6 +2198,7 @@ neighborhood_function,networkit,reported-in-docs,EffectiveDiameterApproximation;
 network_autocorrelation,sna,checked-agrees,lnam; nacf,190,0,
 network_autocorrelation,ucinet,reported-in-docs,"Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr",0,0,published documentation
 node_clique_number,networkx,checked-agrees,,21,0,
+node_cut,graphtool,not-judged,,0,0,
 node_cut,igraph,reported-in-docs,is_min_separator; is_separator; min_separators; min_st_separators; stCuts; st_cuts; st_min_cuts,0,0,API listing
 node_cut,networkx,checked-agrees,minimum_edge_cut; minimum_node_cut; minimum_st_edge_cut; minimum_st_node_cut,62,0,
 node_cut,pyigraph,checked-agrees,all_minimal_st_separators; all_st_cuts; all_st_mincuts; is_minimal_separator; is_separator; minimum_size_separators,65,0,
@@ -2134,11 +2210,13 @@ nx_eppstein,networkx,not-judged,,0,0,
 nx_eppstein_size,networkx,checked-agrees,,21,0,
 nx_hk_mates,networkx,not-judged,,0,0,
 nxo_biconnected,networkx,checked-agrees,,19,0,
+nxo_biconnected,pyigraph,not-judged,,0,0,
 nxo_directed_clustering,bctpy,checked-convention,,19,1,
 nxo_directed_clustering,graphblas,checked-defect,,16,5,
 nxo_directed_clustering,networkx,checked-agrees,,20,0,
 nxo_flow_hierarchy,networkx,checked-agrees,flow_hierarchy,21,0,
 nxo_kosaraju,networkx,checked-agrees,,14,0,
+nxo_kosaraju,pyigraph,not-judged,,0,0,
 nxo_label_spreading,networkx,checked-agrees,harmonic_function; local_and_global_consistency,27,0,
 nxo_node_reciprocity,graphblas,not-judged,,16,0,
 nxo_node_reciprocity,networkx,checked-agrees,,16,0,
@@ -2153,6 +2231,7 @@ nxo_triangles,networkx,checked-agrees,all_triangles; triangles,42,0,
 nxo_triangles,pyigraph,reported-in-docs,list_triangles,0,0,API listing
 nxo_triangles,sknetwork,reported-in-docs,count_triangles,0,0,API listing
 nxp_eigenvector,networkx,checked-agrees,,46,0,
+nxp_google,graphtool,not-judged,,0,0,
 nxp_google,networkx,checked-agrees,google_matrix,37,0,
 nxp_hits,networkx,checked-agrees,,49,0,
 nxp_katz,networkx,checked-agrees,,46,0,
@@ -2166,10 +2245,11 @@ nxs_contracted_nodes,networkx,checked-agrees,contracted_edge; contracted_nodes; 
 nxs_contracted_nodes,pyigraph,reported-in-docs,contract_vertices,0,0,API listing
 nxs_contracted_nodes,rustworkx,reported-in-docs,local_complement,0,0,API listing
 nxs_cycle_basis,networkx,checked-agrees,,39,0,
+nxs_cycle_basis,pyigraph,not-judged,,0,0,
 nxs_dag_reachability,networkx,checked-agrees,,35,0,
 nxs_degree_sequence_test,networkx,checked-agrees,,185,0,
 nxs_euler,igraph,reported-in-docs,eulerian_cycle; eulerian_path; has_eulerian_cycle; has_eulerian_path,0,0,API listing
-nxs_euler,networkx,reported-in-docs,eulerian_circuit; eulerian_path; eulerize; has_eulerian_path; is_eulerian; is_semieulerian,0,0,API listing
+nxs_euler,networkx,not-judged,eulerian_circuit; eulerian_path; eulerize; has_eulerian_path; is_eulerian; is_semieulerian,0,0,API listing
 nxs_euler_circuit,networkx,checked-agrees,,30,0,
 nxs_find_cycle,networkx,checked-agrees,,154,0,
 nxs_forest_flags,igraph,reported-in-docs,is_forest; is_tree,0,0,API listing
@@ -2178,7 +2258,7 @@ nxs_forest_flags,pyigraph,reported-in-docs,is_tree,0,0,API listing
 nxs_from_prufer,igraph,reported-in-docs,make_from_prufer,0,0,API listing
 nxs_from_prufer,jgrapht,reported-in-docs,PruferTreeGenerator,0,0,API listing
 nxs_from_prufer,networkx,checked-agrees,,34,0,
-nxs_from_prufer,pyigraph,reported-in-docs,Prufer,0,0,API listing
+nxs_from_prufer,pyigraph,not-judged,Prufer,0,0,API listing
 nxs_fw_tree,networkx,checked-agrees,,140,0,
 nxs_greedy_branching,networkx,not-judged,greedy_branching,0,0,
 nxs_is_simple_path,networkx,checked-agrees,is_simple_path,37,0,
@@ -2191,6 +2271,7 @@ nxs_topological_sorts,networkx,checked-agrees,,9,0,
 nxs_tree_centroid,networkx,checked-agrees,centroid,37,0,
 nxs_tree_lca,networkx,checked-agrees,,37,0,
 nxs_triangle_list,networkx,checked-agrees,,13,0,
+onion,graphtool,not-judged,,0,0,
 onion,networkx,checked-agrees,,37,0,
 op_complement,igraph,reported-in-docs,complementer,0,0,API listing
 op_complement,networkx,not-judged,complement,1,0,
@@ -2218,19 +2299,23 @@ op_union,rustworkx,reported-in-docs,digraph_union; graph_union; union,0,0,API li
 opsahl_alpha,tnet,reported-in-docs,,0,0,documentation
 optimal_modularity,igraph,checked-agrees,cluster_optimal,19,0,
 optimal_modularity,pyigraph,checked-agrees,community_optimal_modularity,18,0,
+ord_astar,graphtool,not-judged,,0,0,
 ord_astar,networkx,not-judged,,0,0,
 ord_bellman_ford,boost,reported-in-docs,bellman_ford_shortest_paths,0,0,API listing
-ord_bellman_ford,graphtool,reported-in-docs,bellman_ford_search,0,0,API listing
+ord_bellman_ford,graphtool,not-judged,bellman_ford_search,0,0,API listing
 ord_bellman_ford,jgrapht,reported-in-docs,BellmanFordShortestPath,0,0,API listing
 ord_bellman_ford,networkx,checked-defect,bellman_ford_path; bellman_ford_path_length; bellman_ford_predecessor_and_distance; single_source_bellman_ford; single_source_bellman_ford_path; single_source_bellman_ford_path_length,0,0,
 ord_bellman_ford,rustworkx,reported-in-docs,bellman_ford_shortest_path_lengths; bellman_ford_shortest_paths; digraph_bellman_ford_shortest_path_lengths; digraph_bellman_ford_shortest_paths; graph_bellman_ford_shortest_path_lengths; graph_bellman_ford_shortest_paths,0,0,API listing
+ord_bidir_bfs,graphtool,not-judged,,0,0,
 ord_bidir_bfs,networkx,not-judged,,0,0,
+ord_bidir_dijkstra,graphtool,not-judged,,0,0,
 ord_bidir_dijkstra,networkx,not-judged,,0,0,
+ord_dijkstra,graphtool,not-judged,,0,0,
 ord_dijkstra,networkx,not-judged,,0,0,
 pagerank,boost,reported-in-docs,page_rank,0,0,API listing
 pagerank,gephi,checked-defect,PageRank,45,17,
 pagerank,graphblas,checked-defect,,170,25,
-pagerank,graphtool,reported-in-docs,pagerank,0,0,API listing
+pagerank,graphtool,not-judged,pagerank,0,0,API listing
 pagerank,igraph,checked-agrees,page_rank,100,0,
 pagerank,jgrapht,checked-defect,PageRank,47,0,
 pagerank,networkit,not-judged,PageRank,75,0,
@@ -2245,9 +2330,9 @@ partition_quality,networkit,reported-in-docs,Coverage,0,0,API listing
 partition_quality,networkx,checked-agrees,partition_quality,35,0,
 paths_all_pairs,igraph,reported-in-docs,distance_table,0,0,API listing
 paths_all_pairs,networkit,reported-in-docs,APSP; DynAPSP,0,0,API listing
-paths_all_pairs,networkx,checked-agrees,all_pairs_all_shortest_paths; all_pairs_bellman_ford_path; all_pairs_bellman_ford_path_length; all_pairs_dijkstra; all_pairs_dijkstra_path; all_pairs_dijkstra_path_length; all_pairs_lowest_common_ancestor; all_pairs_node_connectivity; all_pairs_shortest_path; all_pairs_shortest_path_length; floyd_warshall_numpy,47,0,
+paths_all_pairs,networkx,reported-in-docs,all_pairs_all_shortest_paths; all_pairs_bellman_ford_path; all_pairs_bellman_ford_path_length; all_pairs_dijkstra; all_pairs_dijkstra_path; all_pairs_dijkstra_path_length; all_pairs_lowest_common_ancestor; all_pairs_node_connectivity; all_pairs_shortest_path; all_pairs_shortest_path_length; floyd_warshall_numpy,0,0,
 paths_all_pairs,rustworkx,reported-in-docs,all_pairs_all_simple_paths; all_pairs_bellman_ford_path_lengths; all_pairs_bellman_ford_shortest_paths; all_pairs_dijkstra_path_lengths; all_pairs_dijkstra_shortest_paths; digraph_all_pairs_all_simple_paths; digraph_all_pairs_bellman_ford_path_lengths; digraph_all_pairs_bellman_ford_shortest_paths; digraph_all_pairs_dijkstra_path_lengths; digraph_all_pairs_dijkstra_shortest_paths; digraph_distance_matrix; digraph_floyd_warshall_numpy,0,0,API listing
-paths_all_shortest,graphtool,reported-in-docs,all_shortest_paths,0,0,API listing
+paths_all_shortest,graphtool,not-judged,all_shortest_paths,0,0,API listing
 paths_all_shortest,igraph,reported-in-docs,all_shortest_paths,0,0,API listing
 paths_all_shortest,networkx,checked-defect,all_shortest_paths,42,0,
 paths_all_shortest,pyigraph,reported-in-docs,get_all_shortest_paths,0,0,API listing
@@ -2256,31 +2341,38 @@ paths_astar,boost,reported-in-docs,astar_search,0,0,API listing
 paths_astar,graphtool,reported-in-docs,astar_iterator; astar_search,0,0,API listing
 paths_astar,jgrapht,reported-in-docs,AStarShortestPath; BidirectionalAStarShortestPath,0,0,API listing
 paths_astar,networkit,reported-in-docs,AStar,0,0,API listing
-paths_astar,networkx,checked-agrees,astar_path; astar_path_length,47,0,
+paths_astar,networkx,reported-in-docs,astar_path; astar_path_length,0,0,
 paths_astar,pyigraph,reported-in-docs,get_shortest_path_astar,0,0,API listing
 paths_astar,rustworkx,reported-in-docs,astar_shortest_path; digraph_astar_shortest_path; graph_astar_shortest_path,0,0,API listing
 paths_bidirectional,networkit,reported-in-docs,BidirectionalBFS,0,0,API listing
-paths_bidirectional,networkx,checked-agrees,bidirectional_shortest_path,47,0,
+paths_bidirectional,networkx,reported-in-docs,bidirectional_shortest_path,0,0,
 paths_count,graphtool,checked-defect,count_shortest_paths,0,0,API listing
 paths_count,networkx,checked-agrees,,46,0,
 paths_floyd_warshall,boost,reported-in-docs,floyd_warshall_all_pairs_shortest_paths,0,0,API listing
+paths_floyd_warshall,graphtool,not-judged,,0,0,
 paths_floyd_warshall,jgrapht,reported-in-docs,FloydWarshallShortestPaths,0,0,API listing
 paths_floyd_warshall,networkx,checked-agrees,floyd_warshall; floyd_warshall_predecessor_and_distance; floyd_warshall_tree,60,0,
 paths_floyd_warshall,rustworkx,reported-in-docs,digraph_floyd_warshall; digraph_floyd_warshall_successor_and_distance; floyd_warshall; floyd_warshall_successor_and_distance; graph_floyd_warshall; graph_floyd_warshall_successor_and_distance,0,0,API listing
 paths_hierarchy,jgrapht,reported-in-docs,CHManyToManyShortestPaths; ContractionHierarchyPrecomputation; DefaultManyToManyShortestPaths; TransitNodeRoutingShortestPath,0,0,API listing
 paths_johnson,boost,reported-in-docs,johnson_all_pairs_shortest_paths,0,0,API listing
+paths_johnson,graphtool,not-judged,,0,0,
 paths_johnson,jgrapht,reported-in-docs,JohnsonShortestPaths,0,0,API listing
 paths_johnson,networkx,checked-agrees,johnson,50,0,
+paths_k_shortest,graphtool,not-judged,,0,0,
 paths_k_shortest,igraph,reported-in-docs,k_shortest_paths,0,0,API listing
 paths_k_shortest,jgrapht,reported-in-docs,EppsteinKShortestPath; EppsteinShortestPathIterator; YenKShortestPath; YenShortestPathIterator,0,0,API listing
 paths_k_shortest,networkx,checked-agrees,shortest_simple_paths,43,0,
 paths_k_shortest,pyigraph,checked-agrees,get_k_shortest_paths,43,0,
 paths_k_shortest,rustworkx,reported-in-docs,digraph_k_shortest_path_lengths; graph_k_shortest_path_lengths; k_shortest_path_lengths,0,0,API listing
 paths_longest_simple,rustworkx,reported-in-docs,digraph_longest_simple_path; graph_longest_simple_path; longest_simple_path,0,0,API listing
+paths_multi_source,graphtool,not-judged,,0,0,
 paths_multi_source,networkx,checked-agrees,,47,0,
+paths_negative,graphtool,checked-defect,,0,0,
 paths_negative,networkx,not-judged,goldberg_radzik,100,0,
+paths_negative_cycle,graphtool,not-judged,,0,0,
 paths_negative_cycle,networkx,checked-agrees,find_negative_cycle; negative_edge_cycle,35,0,
 paths_negative_cycle,rustworkx,reported-in-docs,find_negative_cycle; negative_edge_cycle,0,0,API listing
+paths_predecessors,graphtool,not-judged,,0,0,
 paths_predecessors,networkx,checked-agrees,predecessor,47,0,
 paths_simple,graphtool,reported-in-docs,all_paths,0,0,API listing
 paths_simple,igraph,reported-in-docs,all_simple_paths,0,0,API listing
@@ -2289,7 +2381,7 @@ paths_simple,networkx,checked-agrees,all_simple_edge_paths; all_simple_paths,27,
 paths_simple,pyigraph,reported-in-docs,get_all_simple_paths,0,0,API listing
 paths_simple,rustworkx,reported-in-docs,all_simple_paths; digraph_all_simple_paths; graph_all_simple_paths,0,0,API listing
 paths_sssp,boost,reported-in-docs,dag_shortest_paths; dijkstra_shortest_paths,0,0,API listing
-paths_sssp,graphtool,reported-in-docs,all_predecessors; dijkstra_iterator; dijkstra_search; random_shortest_path; shortest_distance; shortest_path,0,0,API listing
+paths_sssp,graphtool,not-judged,all_predecessors; dijkstra_iterator; dijkstra_search; random_shortest_path; shortest_distance; shortest_path,0,0,API listing
 paths_sssp,igraph,reported-in-docs,shortest_paths,0,0,API listing
 paths_sssp,jgrapht,reported-in-docs,BFSShortestPath; BidirectionalDijkstraShortestPath; ClosestFirstIterator; ContractionHierarchyBidirectionalDijkstra; DeltaSteppingShortestPath; DijkstraManyToManyShortestPaths; DijkstraShortestPath; IntVertexDijkstraShortestPath; MartinShortestPath,0,0,API listing
 paths_sssp,networkit,reported-in-docs,BidirectionalDijkstra; Dijkstra; DynDijkstra; MultiTargetBFS; MultiTargetDijkstra; SSSP,0,0,API listing
@@ -2298,14 +2390,15 @@ paths_sssp,pyigraph,reported-in-docs,get_shortest_path; get_shortest_paths,0,0,A
 paths_sssp,rustworkx,reported-in-docs,digraph_dijkstra_search; digraph_dijkstra_shortest_path_lengths; digraph_dijkstra_shortest_paths; digraph_single_source_all_shortest_paths; dijkstra_search; dijkstra_shortest_path_lengths; dijkstra_shortest_paths; graph_dijkstra_search; graph_dijkstra_shortest_path_lengths; graph_dijkstra_shortest_paths; graph_single_source_all_shortest_paths; single_source_all_shortest_paths,0,0,API listing
 paths_sssp,sknetwork,reported-in-docs,get_shortest_path,0,0,API listing
 perfect_graph,jgrapht,reported-in-docs,BergeGraphInspector,0,0,API listing
-planarity,boost,reported-in-docs,chrobak_payne_straight_line_drawing; is_kuratowski_subgraph; is_straight_line_drawing; make_biconnected_planar; make_maximal_planar; planar_canonical_ordering; planar_face_traversal,0,0,API listing
+planarity,boost,not-judged,chrobak_payne_straight_line_drawing; is_kuratowski_subgraph; is_straight_line_drawing; make_biconnected_planar; make_maximal_planar; planar_canonical_ordering; planar_face_traversal,0,0,API listing
 planarity,graphtool,reported-in-docs,make_maximal_planar,0,0,API listing
 planarity,jgrapht,reported-in-docs,BoyerMyrvoldPlanarityInspector,0,0,API listing
+planarity,networkx,not-judged,,0,0,
 pn_centrality,signnet,checked-convention,,49,39,
 pn_centrality,ucinet,reported-in-docs,pncent,0,0,published documentation
 power_law_fit,igraph,reported-in-docs,fit_power_law,0,0,API listing
-power_law_fit,pyigraph,checked-defect,power_law_fit,0,0,API listing
 power_law_fit,powerlaw,checked-defect,powerlaw.Fit,0,0,API listing
+power_law_fit,pyigraph,checked-defect,power_law_fit,0,0,API listing
 project,ergm,reported-in-docs,Project,0,0,API listing
 project,igraph,checked-agrees,bipartite_projection; bipartite_projection_size,8,0,
 project,networkx,checked-agrees,collaboration_weighted_projected_graph; generic_weighted_projected_graph; overlap_weighted_projected_graph; projected_graph; weighted_projected_graph,24,0,
@@ -2327,6 +2420,7 @@ radius,bct,checked-convention,,23,14,
 radius,bctpy,not-judged,,17,0,
 radius,boost,checked-convention,,23,14,
 radius,gephi,checked-agrees,,37,0,
+radius,graphtool,not-judged,,0,0,
 radius,igraph,checked-agrees,radius,37,0,
 radius,jgrapht,checked-convention,,23,14,
 radius,networkx,reported-in-docs,radius,0,0,API listing
@@ -2348,6 +2442,7 @@ reach,networkx,checked-agrees,ancestors; descendants; descendants_at_distance,12
 reach,rustworkx,reported-in-docs,ancestors; descendants,0,0,API listing
 reach,sna,reported-in-docs,reachability,0,0,API listing
 reach,ucinet,reported-in-docs,,0,0,published documentation
+reachability,graphtool,not-judged,,0,0,
 reachability,igraph,checked-agrees,,69,0,
 reachability,networkx,checked-agrees,has_path; is_reachable,69,0,
 reachability,pyigraph,checked-agrees,neighborhood_size,69,0,
@@ -2355,13 +2450,14 @@ reachability,rustworkx,reported-in-docs,digraph_has_path; graph_has_path; has_pa
 reachability,ucinet,reported-in-docs,,0,0,published documentation
 reciprocity,ergm,checked-agrees,mutual,15,0,
 reciprocity,graphblas,checked-agrees,,15,0,
-reciprocity,graphtool,reported-in-docs,edge_reciprocity,0,0,API listing
+reciprocity,graphtool,not-judged,edge_reciprocity,0,0,API listing
 reciprocity,igraph,checked-agrees,reciprocity,30,0,
 reciprocity,networkx,checked-agrees,overall_reciprocity; reciprocity,15,0,
 reciprocity,pyigraph,checked-agrees,reciprocity,30,0,
 reciprocity,sna,checked-convention,grecip; mutuality,58,1,
 reciprocity,ucinet,reported-in-docs,,0,0,published documentation
 reduction,boost,reported-in-docs,transitive_reduction,0,0,API listing
+reduction,graphtool,not-judged,,0,0,
 reduction,jgrapht,reported-in-docs,TransitiveReduction,0,0,API listing
 reduction,netrankr,reported-in-docs,transitive_reduction,0,0,API listing
 reduction,networkx,checked-agrees,transitive_reduction,34,0,
@@ -2376,6 +2472,7 @@ resistance_based,networkit,reported-in-docs,AlgebraicDistance; ApproxElectricalC
 rewire_lattice,bct,reported-in-docs,latmio_dir; latmio_dir_connected; latmio_und; latmio_und_connected,0,0,API listing
 rich_club,bct,reported-in-docs,rich_club_bd; rich_club_bu; rich_club_wd; rich_club_wu,0,0,API listing
 rich_club,networkx,checked-agrees,rich_club_coefficient,26,0,
+rich_club,pyigraph,not-judged,,0,0,
 robins_alexander,networkx,checked-agrees,robins_alexander_clustering,21,0,
 rst_edge_freq,networkx,checked-agrees,,4,0,
 saom_sim_mean,rsiena,checked-convention,siena07,24,4,
@@ -2388,9 +2485,11 @@ seg_gamix,netseg,reported-in-docs,gamix,0,0,documentation
 seg_orwg,netseg,reported-in-docs,orwg,0,0,documentation
 seg_smi,netseg,reported-in-docs,smi,0,0,documentation
 seg_ssi,netseg,reported-in-docs,ssi,0,0,documentation
+semiconnected,graphtool,not-judged,,0,0,
 semiconnected,networkx,checked-agrees,is_semiconnected,16,0,
 signed_balance,signnet,reported-in-docs,,0,0,documentation
 simmelian,ergm,reported-in-docs,simmelian,0,0,API listing
+simmelian,networkx,not-judged,,0,0,
 simmelian,sna,reported-in-docs,simmelian,0,0,API listing
 simmelian,ucinet,reported-in-docs,bowtie,0,0,API listing
 simple_cycles,boost,reported-in-docs,find_odd_cycle; hawick_circuits; tiernan_all_cycles,0,0,API listing
@@ -2402,6 +2501,7 @@ simple_cycles,pyigraph,checked-defect,fundamental_cycles; minimum_cycle_basis; s
 simple_cycles,rustworkx,reported-in-docs,simple_cycles,0,0,API listing
 simrank,networkx,checked-agrees,simrank_similarity,121,0,
 small_world,networkx,checked-agrees,omega; sigma,7,0,
+small_world,pyigraph,not-judged,,0,0,
 small_world_observed,igraph,checked-agrees,,74,0,
 small_world_observed,networkx,checked-agrees,,74,0,
 sna_transitivity,sna,reported-in-docs,,0,0,documentation
@@ -2411,9 +2511,10 @@ spanning_tree,igraph,reported-in-docs,mst,0,0,API listing
 spanning_tree,jgrapht,reported-in-docs,BoruvkaMinimumSpanningTree; KruskalMinimumSpanningTree; PrimMinimumSpanningTree,0,0,API listing
 spanning_tree,networkit,reported-in-docs,KruskalMSF; PrimMSF; SpanningForest,0,0,API listing
 spanning_tree,networkx,checked-agrees,maximum_spanning_edges; maximum_spanning_tree; minimum_spanning_edges; minimum_spanning_tree,40,0,
-spanning_tree,pyigraph,reported-in-docs,spanning_tree,0,0,API listing
+spanning_tree,pyigraph,not-judged,spanning_tree,0,0,API listing
 spanning_tree,rustworkx,reported-in-docs,minimum_spanning_edges; minimum_spanning_tree,0,0,API listing
 spanning_weight,boost,checked-agrees,,28,0,
+spanning_weight,graphtool,not-judged,,0,0,
 spanning_weight,jgrapht,checked-agrees,,28,0,
 spanning_weight,networkit,checked-agrees,,28,0,
 spanning_weight,networkx,checked-agrees,,35,0,
@@ -2436,6 +2537,7 @@ st_dominating,networkx,checked-agrees,,37,0,
 st_edge_cover,networkx,checked-agrees,,37,0,
 st_edge_cut,networkx,checked-agrees,,32,0,
 st_edge_cut,pyigraph,checked-agrees,,32,0,
+st_embedding,boost,not-judged,,0,0,
 st_embedding,networkx,not-judged,,0,0,
 st_embedding_euler,networkx,checked-agrees,,25,0,
 st_fill,networkx,not-judged,,0,0,
@@ -2445,13 +2547,15 @@ st_junction,networkx,not-judged,junction_tree,0,0,
 st_kfactor,networkx,checked-agrees,k_factor,35,0,
 st_kfactor_edges,networkx,not-judged,,0,0,
 st_kl,networkx,checked-defect,kl_connected_subgraph,9,22,
+st_kuratowski,boost,not-judged,,0,0,
 st_kuratowski,networkx,checked-agrees,,12,0,
 st_mwm,networkx,checked-agrees,,37,0,
 st_mwm_pairs,networkx,not-judged,,0,0,
+st_node_cut,graphtool,not-judged,,0,0,
 st_node_cut,networkx,checked-agrees,,62,0,
 st_node_cut,pyigraph,checked-agrees,,62,0,
 st_perfect,networkx,checked-agrees,is_perfect_graph,21,0,
-st_planar,boost,reported-in-docs,boyer_myrvold_planarity_test,0,0,API listing
+st_planar,boost,not-judged,boyer_myrvold_planarity_test,0,0,API listing
 st_planar,graphtool,reported-in-docs,is_planar,0,0,API listing
 st_planar,networkx,checked-agrees,PlanarEmbedding; check_planarity; is_planar,37,0,
 st_planar,rustworkx,reported-in-docs,is_planar,0,0,API listing
@@ -2464,6 +2568,7 @@ steiner_tree,jgrapht,reported-in-docs,KouMarkowskyBermanAlgorithm,0,0,API listin
 steiner_tree,networkx,checked-agrees,steiner_tree,22,0,
 steiner_tree,rustworkx,checked-convention,steiner_tree,9,14,
 strength,gephi,checked-agrees,WeightedDegree,12,0,
+strength,graphtool,not-judged,,0,0,
 strength,igraph,checked-agrees,strength,12,0,
 strength,networkit,checked-agrees,,12,0,
 strength,networkx,checked-agrees,,12,0,
@@ -2471,6 +2576,7 @@ strength,pyigraph,checked-agrees,strength,12,0,
 strength,tnet,checked-convention,,9,1,
 strength,ucinet,reported-in-docs,,0,0,published documentation
 strong_partition,boost,checked-agrees,,16,0,
+strong_partition,graphtool,not-judged,,0,0,
 strong_partition,jgrapht,checked-agrees,GabowStrongConnectivityInspector; KosarajuStrongConnectivityInspector,16,0,
 structural_equivalence,blockmodeling,checked-convention,sedist,30,18,
 structural_equivalence,sna,checked-agrees,sedist,84,0,
@@ -2484,23 +2590,25 @@ swap_contract,networkx,checked-convention,connected_double_edge_swap; directed_e
 swap_contract,pyigraph,reported-in-docs,rewire,0,0,API listing
 swap_contract,sna,reported-in-docs,rewire.ud,0,0,API listing
 symmetrize_methods,ergm,reported-in-docs,Symmetrize,0,0,API listing
-symmetrize_methods,sna,reported-in-docs,symmetrize,0,0,API listing
+symmetrize_methods,igraph,not-judged,,0,0,
+symmetrize_methods,networkx,not-judged,,0,0,
+symmetrize_methods,sna,not-judged,symmetrize,0,0,API listing
 symmetrize_methods,ucinet,reported-in-docs,Symmetrize,0,0,published documentation
 temporal_paths,tsna,checked-agrees,tPath,222,0,
 temporal_reach,tsna,checked-agrees,forward.reachable; tReach,148,0,
 threshold_graph,netrankr,reported-in-docs,threshold_graph,0,0,API listing
-threshold_graph,networkx,reported-in-docs,find_threshold_graph; is_threshold_graph,0,0,API listing
+threshold_graph,networkx,not-judged,find_threshold_graph; is_threshold_graph,0,0,API listing
 topological_sort,boost,reported-in-docs,topological_sort,0,0,API listing
 topological_sort,graphtool,reported-in-docs,topological_sort,0,0,API listing
 topological_sort,igraph,reported-in-docs,topo_sort,0,0,API listing
 topological_sort,networkx,not-judged,lexicographical_topological_sort; topological_generations; topological_sort,0,0,
 topological_sort,pyigraph,reported-in-docs,topological_sorting,0,0,API listing
-topological_sort,rustworkx,reported-in-docs,lexicographical_topological_sort; topological_generations; topological_sort,0,0,API listing
+topological_sort,rustworkx,not-judged,lexicographical_topological_sort; topological_generations; topological_sort,0,0,API listing
 transitivity,bct,checked-convention,transitivity_bd; transitivity_bu; transitivity_wd; transitivity_wu,27,10,
 transitivity,bctpy,checked-agrees,,34,0,
 transitivity,ergm,checked-agrees,kstar,41,0,
 transitivity,graphblas,checked-agrees,,37,0,
-transitivity,graphtool,reported-in-docs,global_clustering,0,0,API listing
+transitivity,graphtool,not-judged,global_clustering,0,0,API listing
 transitivity,igraph,checked-agrees,transitivity,34,0,
 transitivity,jgrapht,checked-defect,,20,1,
 transitivity,networkit,checked-agrees,,68,0,
@@ -2511,7 +2619,7 @@ transitivity,sna,reported-in-docs,gt; gtrans,0,0,API listing
 transitivity,ucinet,reported-in-docs,"Transitivity, normalized transitivity (6.831), Dekker-Krackhardt-Snijders transitivity (6.840), cyclicity (6.834, cyclicity); transitivity",0,0,published documentation
 trav_beam,networkx,not-judged,bfs_beam_edges,0,0,
 trav_bfs_edges,boost,reported-in-docs,breadth_first_search,0,0,API listing
-trav_bfs_edges,graphtool,reported-in-docs,bfs_search,0,0,API listing
+trav_bfs_edges,graphtool,not-judged,bfs_search,0,0,API listing
 trav_bfs_edges,igraph,reported-in-docs,bfs,0,0,API listing
 trav_bfs_edges,jgrapht,reported-in-docs,BreadthFirstIterator; LexBreadthFirstIterator,0,0,API listing
 trav_bfs_edges,networkit,reported-in-docs,BFS,0,0,API listing
@@ -2519,14 +2627,17 @@ trav_bfs_edges,networkx,not-judged,bfs_edges; bfs_predecessors; bfs_successors; 
 trav_bfs_edges,pyigraph,reported-in-docs,bfs; bfsiter,0,0,API listing
 trav_bfs_edges,rustworkx,reported-in-docs,bfs_predecessors; bfs_search; bfs_successors; digraph_bfs_search; graph_bfs_search,0,0,API listing
 trav_bfs_edges,sknetwork,reported-in-docs,breadth_first_search,0,0,API listing
+trav_bfs_labeled,graphtool,not-judged,,0,0,
 trav_bfs_labeled,networkx,not-judged,bfs_labeled_edges,0,0,
+trav_bfs_layers,graphtool,not-judged,,0,0,
 trav_bfs_layers,networkx,not-judged,bfs_layers,0,0,
 trav_bfs_layers,rustworkx,reported-in-docs,bfs_layers; digraph_bfs_layers; graph_bfs_layers,0,0,API listing
+trav_dfs_events,graphtool,not-judged,,0,0,
 trav_dfs_events,jgrapht,reported-in-docs,DepthFirstIterator,0,0,API listing
 trav_dfs_events,networkx,not-judged,dfs_labeled_edges,0,0,
 trav_edge_bfs,networkx,not-judged,,0,0,
 trav_edge_dfs,boost,reported-in-docs,depth_first_search; undirected_dfs,0,0,API listing
-trav_edge_dfs,graphtool,reported-in-docs,dfs_search,0,0,API listing
+trav_edge_dfs,graphtool,not-judged,dfs_search,0,0,API listing
 trav_edge_dfs,igraph,reported-in-docs,dfs,0,0,API listing
 trav_edge_dfs,networkx,not-judged,dfs_edges; dfs_postorder_nodes; dfs_predecessors; dfs_preorder_nodes; dfs_successors; dfs_tree; edge_dfs,0,0,
 trav_edge_dfs,pyigraph,reported-in-docs,dfs; dfsiter,0,0,API listing
@@ -2535,17 +2646,19 @@ tree_iso,networkx,checked-agrees,,37,0,
 tree_lca,jgrapht,reported-in-docs,BinaryLiftingLCAFinder; EulerTourRMQLCAFinder; HeavyPathLCAFinder; NaiveLCAFinder; TarjanLCAFinder,0,0,API listing
 tree_lca,networkx,not-judged,,0,0,
 triad_census,ergm,checked-agrees,triadcensus,15,0,
+triad_census,graphtool,not-judged,,0,0,
 triad_census,igraph,checked-convention,triad_census,34,3,
 triad_census,networkx,checked-defect,triadic_census,16,0,
 triad_census,pyigraph,checked-convention,triad_census,34,3,
 triad_census,rsiena,reported-in-docs,TriadCensus,0,0,API listing
 triad_census,sna,checked-convention,triad.census; triad.classify,15,1,
 triad_census,ucinet,reported-in-docs,"Triad census, dyad census, hierarchy; nodetriadcensus",0,0,published documentation
+truss,graphtool,not-judged,,0,0,
 truss,networkx,checked-agrees,,35,0,
 tsp,boost,reported-in-docs,metric_tsp_approx,0,0,API listing
-tsp,jgrapht,reported-in-docs,ChristofidesThreeHalvesApproxMetricTSP; FarthestInsertionHeuristicTSP; GreedyHeuristicTSP; HeldKarpTSP; NearestInsertionHeuristicTSP; NearestNeighborHeuristicTSP; RandomTourTSP; TwoApproxMetricTSP; TwoOptHeuristicTSP,0,0,API listing
+tsp,jgrapht,not-judged,ChristofidesThreeHalvesApproxMetricTSP; FarthestInsertionHeuristicTSP; GreedyHeuristicTSP; HeldKarpTSP; NearestInsertionHeuristicTSP; NearestNeighborHeuristicTSP; RandomTourTSP; TwoApproxMetricTSP; TwoOptHeuristicTSP,0,0,API listing
 tsp,networkit,reported-in-docs,STSP,0,0,API listing
-tsp,networkx,reported-in-docs,asadpour_atsp; christofides; greedy_tsp; simulated_annealing_tsp; threshold_accepting_tsp,0,0,API listing
+tsp,networkx,not-judged,asadpour_atsp; christofides; greedy_tsp; simulated_annealing_tsp; threshold_accepting_tsp,0,0,API listing
 twomode:betweenness,igraph,checked-agrees,,4,0,
 twomode:betweenness,networkx,checked-agrees,,8,0,
 twomode:betweenness,ucinet,reported-in-docs,,0,0,published documentation
@@ -2580,6 +2693,7 @@ vf2pp,sknetwork,reported-in-docs,are_isomorphic,0,0,API listing
 voronoi,igraph,checked-convention,,11,19,
 voronoi,pyigraph,checked-convention,,39,37,
 walk_embeddings,deepwalk,reported-in-docs,,0,0,documentation
+walks_ppr,graphtool,not-judged,,0,0,
 walks_ppr,networkx,checked-agrees,,75,0,
 walks_ppr,pyigraph,checked-agrees,,75,0,
 walktrap,igraph,checked-defect,cluster_walktrap,72,26,
@@ -2588,3 +2702,4 @@ wl_hash,jgrapht,reported-in-docs,ColorRefinementAlgorithm,0,0,API listing
 wl_hash,networkx,not-judged,weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes,0,0,
 wl_hash,sknetwork,reported-in-docs,color_weisfeiler_lehman; weisfeiler_lehman_coloring,0,0,API listing
 wl_subgraph,networkx,not-judged,,0,0,
+wl_subgraph,sknetwork,not-judged,,0,0,

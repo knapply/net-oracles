@@ -50,6 +50,13 @@ Measure id: `nxs_cd_index`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (the window of citers): NetworkX counts every citer published up to the end of the window, also those published before the focal paper, and every citer of a reference whatever its date. <a href="#why-nxs_cd_index-networkx">details</a></td><td><code>cd_index</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 5 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nxs_cd_index_delta0</code>, <code>nxs_cd_index_delta1</code>, <code>nxs_cd_index_delta3_weighted</code></li>
+<li>cdindex (a second source, not a surveyed tool): <code>nxs_cd_index_delta0</code>, <code>nxs_cd_index_delta1</code></li>
+</ul>
+</details>
+
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-nxs_cd_index-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX counts every citer published up to the end of the window, also those published before the focal paper, and every citer of a reference whatever its date. Funk and Owen-Smith, and the reference value, count only papers published after the focal paper and within the window. With NetworkX's window the reference value equals NetworkX's, which is rounded to two decimals. Under the tool's convention, citers up to the end of the window, earlier ones included; every citer of a reference in the pool, the reference value equals the tool's on the networks where that was checked (complete5\_dir, cycle7\_dir, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir, pair and 2 more). NetworkX 3.7 was run. Of 48 comparisons with the reference value 3 agree and 45 differ, on complete5\_dir, cycle7\_dir, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir, pair and 9 more. Findings: [F032](../../findings.html#f032).

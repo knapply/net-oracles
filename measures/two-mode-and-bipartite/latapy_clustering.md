@@ -52,6 +52,12 @@ Measure id: `latapy_clustering`. Original family: Two-mode and bipartite.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>latapy_clustering</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>latapy_clustering_dot</code>, <code>latapy_clustering_max</code>, <code>latapy_clustering_min</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>latapy_clustering_dot</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) loops</td><td>defaults</td><td>abs 1e-14, rel 1e-12</td><td><code>nx.bipartite.latapy_clustering(G, mode = 'dot')</code></td><td>A node with no node two steps away has no pair to average over and the reference value is undefined; NetworkX gives it 0.</td></tr><tr><td><code>latapy_clustering_max</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) loops</td><td>defaults</td><td>abs 1e-14, rel 1e-12</td><td><code>nx.bipartite.latapy_clustering(G, mode = 'max')</code></td><td>A node with no node two steps away has no pair to average over and the reference value is undefined; NetworkX gives it 0.</td></tr><tr><td><code>latapy_clustering_min</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) loops</td><td>defaults</td><td>abs 1e-14, rel 1e-12</td><td><code>nx.bipartite.latapy_clustering(G, mode = 'min')</code></td><td>A node with no node two steps away has no pair to average over and the reference value is undefined; NetworkX gives it 0.</td></tr></tbody></table></div>

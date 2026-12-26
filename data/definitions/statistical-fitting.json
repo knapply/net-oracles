@@ -22,8 +22,67 @@
    "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
   },
   "epidemic_dynamics_state": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+   "status": "complete",
+   "note": "The models are those of the review by Pastor-Satorras et al. (2015); the discrete steps are the usual synchronous ones. What is compared is the expected share of nodes in each state after each step, from one infected node: exactly from the chain over all joint states on small networks, from many runs elsewhere.",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "S,E,I,R",
+     "meaning": "the states: susceptible, exposed (infected and not yet infectious), infectious, recovered"
+    },
+    {
+     "symbol": "\\beta",
+     "meaning": "chance of infection over one edge in one step (discrete time) or rate over one edge (continuous time)"
+    },
+    {
+     "symbol": "\\gamma",
+     "meaning": "chance or rate of leaving \\(I\\)"
+    },
+    {
+     "symbol": "\\mu,\\ \\sigma,\\ r",
+     "meaning": "chances of returning from \\(R\\) to \\(S\\), of passing from \\(E\\) to \\(I\\), and of infection without a contact"
+    },
+    {
+     "symbol": "m_v",
+     "meaning": "number of edges into \\(v\\) from infectious nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "One step in discrete time",
+     "latex": "P(v\\ \\text{is infected})=1-(1-r)(1-\\beta)^{m_v}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "Every node moves at the same time, given the states before the step. An infectious node leaves \\(I\\) with chance \\(\\gamma\\): to \\(S\\) in SIS, to \\(R\\) in SIR, SIRS and SEIR, never in SI. In SIRS a recovered node returns to \\(S\\) with chance \\(\\mu\\); in SEIR an infected node waits in \\(E\\) and passes to \\(I\\) with chance \\(\\sigma\\)."
+    }
+   ],
+   "variants": {
+    "cat_si_state": "SI: a node once infected stays infectious.",
+    "cat_sis_state": "SIS: an infectious node becomes susceptible again; also with infection without a contact.",
+    "cat_sir_state": "SIR: an infectious node recovers for good.",
+    "cat_sirs_state": "SIRS: a recovered node becomes susceptible again."
+   },
+   "edge_cases": [
+    {
+     "case": "multi_edges",
+     "definition_gives": "Each parallel edge is a separate chance of infection."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Infection passes along the direction of an edge."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without an incoming edge is never infected by a contact."
+    }
+   ],
+   "references": [
+    "pastorsatorras2015epidemic"
+   ]
   },
   "spin_dynamics_state": {
    "status": "name_only",
@@ -34,8 +93,47 @@
    "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
   },
   "ergm_balance": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Balanced triads",
+     "latex": "T_{\\mathrm{bal}}(G)=|\\{\\{u,v,w\\}:\\ \\text{the three nodes have 1 or 3 ties}\\}|",
+     "applies_to": [
+      "simple"
+     ],
+     "where": "For an undirected network. A tie is read as a positive relation and its absence as a negative one: a triad is balanced where the product of its three signs is positive (Cartwright and Harary 1956), that is with no negative relation or two. In a directed network the count is of the triads of types 102 and 300, whose pairs are mutual or empty."
+    }
+   ],
+   "variants": {
+    "cat_balance": "The count above, as a statistic of an exponential random graph model."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "0 with fewer than three nodes."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "Left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "A pair with parallel edges is one tie."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "A triad with a one-way tie is not counted."
+    }
+   ],
+   "references": [
+    "cartwright1956structural"
+   ]
   },
   "ergm_bipartite_terms": {
    "status": "name_only",

@@ -1516,8 +1516,51 @@
    ]
   },
   "diversity_index": {
-   "status": "name_only",
-   "note": "Documented only (igraph diversity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "k_v",
+     "meaning": "number of edges at \\(v\\), loops left out"
+    },
+    {
+     "symbol": "p_e=w_e/s_v",
+     "meaning": "share of the edge \\(e\\) in the strength of \\(v\\); all weights are 1 in an unweighted network"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Social diversity (Eagle, Macy and Claxton 2010)",
+     "latex": "D(v)=\\frac{-\\sum_{e\\ni v}p_e\\ln p_e}{\\ln k_v}",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "The Shannon entropy of how a node divides its strength over its edges, over the largest it can be: 1 where every edge has the same share."
+    }
+   ],
+   "variants": {
+    "cat_diversity": "The value above for every node, by edge weights or with every weight 1."
+   },
+   "edge_cases": [
+    {
+     "case": "isolates",
+     "definition_gives": "No value: a node without an edge has no shares."
+    },
+    {
+     "case": "small_n",
+     "definition_gives": "A node with one edge has 0 / 0, no value."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "Left out."
+    }
+   ],
+   "references": [
+    "eagle2010network"
+   ]
   },
   "edge_average": {
    "status": "name_only",

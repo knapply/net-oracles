@@ -706,7 +706,7 @@
   },
   "is_clique": {
    "status": "partial",
-   "note": "Documented only (igraph, python-igraph), never run: the tools' handling of directed graphs, loops and the empty set is not recorded.",
+   "note": "The handling of loops and the empty set by the tools is not recorded.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -786,8 +786,51 @@
    "note": "Documented only (NetworKit and NetworkX conductance, expansion and boundary), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "simmelian_ties": {
-   "status": "name_only",
-   "note": "Documented only (ergm, sna and UCINET Simmelian ties), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "u\\leftrightarrow v",
+     "meaning": "\\(u\\) and \\(v\\) are tied; in a directed network, in both directions"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Simmelian tie (Krackhardt 1999)",
+     "latex": "u,v\\ \\text{have a Simmelian tie}\\iff u\\leftrightarrow v\\ \\wedge\\ \\exists k:\\ u\\leftrightarrow k\\ \\wedge\\ v\\leftrightarrow k",
+     "applies_to": [
+      "simple"
+     ],
+     "where": "Two nodes tied to each other and both tied to a third one."
+    }
+   ],
+   "variants": {
+    "simmelian": "The pairs of nodes with a Simmelian tie."
+   },
+   "edge_cases": [
+    {
+     "case": "self_loops",
+     "definition_gives": "Left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "A pair with parallel edges is tied once."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Only pairs tied both ways count, and the ties to the third node must go both ways too."
+    },
+    {
+     "case": "small_n",
+     "definition_gives": "No pair with fewer than three nodes."
+    }
+   ],
+   "references": [
+    "krackhardt1999ties"
+   ]
   },
   "cocitation_coupling": {
    "status": "complete",
@@ -1525,7 +1568,7 @@
   },
   "factions": {
    "status": "partial",
-   "note": "Both measures are documented only (UCINET) and were never run; the objective below is from the measure description (a partition into k groups fitting the ideal pattern of ties inside groups only, by tabu search from random starts) and no verified primary source is available, so no citation is given. The correlation form of the fit and UCINET's options are not recorded.",
+   "note": "UCINET's factions were never run; the objective below is from the measure description (a partition into k groups fitting the ideal pattern of ties inside groups only, by tabu search from random starts) and no verified primary source is available, so no citation is given. UCINET's options are not recorded.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -1552,7 +1595,7 @@
     }
    ],
    "variants": {
-    "cat_factions": "The factions partition as documented for UCINET; the options are not recorded.",
+    "cat_factions": "The partition into \\(k\\) groups whose ideal pattern, ties inside groups and none between them, has the largest correlation with the ties. UCINET's options are not recorded.",
     "factions_errors": "The partition into \\(k\\) groups with the fewest errors \\(E(p)\\) against the ideal pattern of ties inside groups only, by tabu search from random starts."
    },
    "edge_cases": [

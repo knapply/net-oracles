@@ -50,20 +50,20 @@
     }
    ],
    "variants": {
-    "io_dimacs": "Documented-only entry; format not specified in the sources.",
+    "io_dimacs": "DIMACS maximum flow files read: a problem line, the source and the target, and an arc with its capacity per line.",
     "io_gexf": "GEXF read and write, checked for round trips against the reference on nodes, directed edges, weights and attributes.",
     "io_gml": "GML read and write, checked for round trips on the same features.",
-    "io_graph6": "Documented-only entry; format not specified in the sources.",
+    "io_graph6": "graph6 read: the number of nodes, then the upper triangle of the adjacency matrix column by column, six bits per character.",
     "io_graphdb": "Documented-only entry; format not specified in the sources.",
     "io_graphml": "GraphML read and write, checked for round trips on the same features.",
     "io_graphviz": "Documented-only entry; format not specified in the sources.",
     "io_json": "Node-link JSON read and write, checked for round trips on the same features.",
-    "io_leda": "Documented-only entry; format not specified in the sources.",
+    "io_leda": "LEDA read and written: a header, the direction, the labelled nodes, and one line per edge with its label.",
     "io_lemon": "Documented-only entry; format not specified in the sources.",
     "io_nodelinkjson": "Documented-only entry; format not specified in the sources.",
     "io_pajek": "Pajek .net read and write, checked for round trips on what the format carries: no attribute columns, a missing link value read as 1.",
     "io_svg": "Documented-only entry; format not specified in the sources.",
-    "io_tsplib": "Documented-only entry; format not specified in the sources."
+    "io_tsplib": "TSPLIB read: the coordinates of the nodes, and the distance function that gives every pair its weight."
    },
    "references": [
     "himsolt1997gml",
@@ -81,8 +81,12 @@
    }
   },
   "partition_cover_io": {
-   "status": "name_only",
-   "note": "The sources list five partition and cover file formats of one documented tool by name only; none is specified in the sources."
+   "status": "partial",
+   "note": "No quantity is defined here: a format is a rule for writing groups down, and an entry is checked by whether the groups read from a file are those its text describes. Written for the two formats that are checked; the binary formats and the SNAP edge list are named in documentation and not checked.",
+   "variants": {
+    "io_edgelistpartition": "One line per node, “node group”, split by a tab or a space, with nodes numbered from 0 or 1; a node without a line has no group.",
+    "io_edgelistcover": "One line per node, “node group group ...”: the groups the node belongs to, with nodes numbered from 0 or 1."
+   }
   }
  }
 }

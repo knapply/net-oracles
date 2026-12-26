@@ -60,6 +60,12 @@ Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>simrank_similarity</code></td><td></td></tr></tbody></table></div>
 
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>simrank</code>, <code>simrank_converged</code>, <code>simrank_pairwise</code>, <code>simrank_weighted</code></li>
+</ul>
+</details>
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>simrank</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.simrank_similarity(G) on the simple Graph or DiGraph, every pair (tolerance 1e-4: an iterate, not the fixed point)</code></td><td></td></tr><tr><td><code>simrank_converged</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-11, rel 1e-09</td><td><code>nx.similarity._simrank_similarity_python(G, tolerance = 1e-13)</code></td><td></td></tr><tr><td><code>simrank_pairwise</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.similarity._simrank_similarity_python(G) (tolerance 1e-4: an iterate, not the fixed point)</code></td><td></td></tr><tr><td><code>simrank_weighted</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) negative_weights</td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges; tolerance 1e-4: an iterate)</code></td><td>As for the definition. On senate_month NetworkX's iteration does not converge (ExceededMaxIterations after 1000 iterations); on bea_use71 it returns numbers.</td></tr></tbody></table></div>
