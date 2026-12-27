@@ -45,7 +45,7 @@ automorphisms,igraph,checked-agrees,533,0,0,0,0,0,0,0,0,123,0,0,0,0,0,0,0,0,0
 automorphisms,nauty,checked-agrees,451,0,0,0,0,0,0,0,0,103,0,0,102,0,0,0,0,0,0
 automorphisms,networkx,checked-agrees,497,0,0,0,0,0,0,0,0,123,0,0,36,0,0,0,0,0,0
 average_clustering,bct,checked-convention,30,11,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-average_clustering,bctpy,not-judged,50,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+average_clustering,bctpy,not-judged,50,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 average_clustering,boost,checked-convention,22,2,0,1,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0
 average_clustering,gephi,checked-convention,33,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0
 average_clustering,graphblas,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -93,7 +93,7 @@ birank,networkx,checked-agrees,23,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
 block_density,blockmodeling,checked-agrees,135,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
 block_density,sna,checked-agrees,95,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 block_fit,sna,checked-agrees,40,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
-blockmodel_search,blockmodeling,not-judged,0,0,0,0,0,0,0,124,0,0,0,34,6,0,0,0,0,0,0
+blockmodel_search,blockmodeling,not-judged,0,0,0,0,0,0,0,108,0,0,0,50,6,0,0,0,0,0,0
 bonacich,igraph,checked-convention,183,39,0,6,0,0,0,6,0,0,0,0,22,0,0,0,0,0,0
 bonacich,sna,checked-agrees,105,0,0,0,0,0,0,0,0,0,0,0,22,0,0,0,0,0,0
 branching,networkx,checked-defect,71,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,14,0
@@ -146,7 +146,7 @@ centralization:degree,igraph,checked-agrees,17,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0,
 centralization:degree,sna,checked-agrees,96,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0
 centralization_eigenvector,graphtool,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,1,0
 centralization_eigenvector,igraph,checked-convention,37,2,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
-centralization_eigenvector,sna,checked-convention,37,1,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0
+centralization_eigenvector,sna,checked-convention,37,1,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
 check_matching,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0
 chordless_cycles,networkx,checked-agrees,146,0,0,0,0,0,0,0,15,0,0,0,3,0,0,0,0,0,0
 classical_mds,pyigraph,checked-agrees,30,0,0,0,0,0,0,0,0,0,30,0,22,0,0,0,0,0,0
@@ -172,7 +172,7 @@ closeness_approx,networkx,checked-convention,110,13,0,2,0,0,0,0,0,0,0,0,0,0,0,0,
 closure,graphtool,checked-convention,46,3,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 closure,networkx,checked-agrees,49,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 clustering,bct,checked-convention,30,11,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-clustering,bctpy,not-judged,50,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+clustering,bctpy,not-judged,50,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 clustering,boost,checked-convention,22,2,0,1,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0
 clustering,gephi,checked-defect,36,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 clustering,graphblas,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -542,7 +542,7 @@ idom,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 implicit_family,networkx,checked-agrees,8,0,0,0,0,0,0,0,0,0,3,0,440,0,0,0,0,0,0
 implicit_family,pyigraph,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
 infomap,igraph,not-judged,0,0,0,2,0,0,0,24,0,0,0,0,0,0,0,0,0,0,0
-infomap,infomap,checked-convention,50,4,0,10,0,0,0,104,0,40,0,8,17,4,0,0,0,0,0
+infomap,infomap,checked-convention,50,8,0,6,0,0,0,82,0,40,0,30,17,0,0,0,0,0,0
 information_centrality,netrankr,checked-agrees,19,0,0,0,0,0,0,0,0,0,0,0,22,0,0,0,0,0,0
 information_centrality,networkx,checked-agrees,45,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0
 information_centrality,sna,checked-convention,40,8,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0
@@ -934,7 +934,7 @@ strong_partition,graphtool,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 strong_partition,jgrapht,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 structural_equivalence,blockmodeling,checked-convention,35,20,0,3,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
 structural_equivalence,sna,checked-convention,107,28,0,12,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
-swap_contract,networkx,not-judged,32,0,0,2,0,0,0,0,0,0,63,0,8,0,0,0,0,10,0
+swap_contract,networkx,not-judged,32,0,0,4,0,0,0,0,0,0,63,0,8,0,0,0,0,10,0
 symmetrize_methods,igraph,checked-convention,253,8,0,3,0,0,0,0,26,0,0,0,0,0,0,0,0,0,0
 symmetrize_methods,networkx,checked-convention,68,6,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0
 symmetrize_methods,sna,checked-convention,175,8,0,0,0,0,0,0,22,0,0,0,0,0,0,0,0,0,0

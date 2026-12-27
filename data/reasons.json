@@ -1245,7 +1245,7 @@
   "measure": "average_clustering",
   "tool": "bctpy",
   "state": "not-judged",
-  "why": "It is documented to differ on real_small_senate_month, and no other source can confirm its value there.",
+  "why": "It is documented to differ on cut_node_multi, real_small_senate_month and twomode_split, and no other source can confirm its value there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "0.6.1",
@@ -1253,7 +1253,7 @@
    "agreeing": 50,
    "differing": 0
   },
-  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Of 50 comparisons with the reference value 50 agree and 0 differ."
+  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, real_small_senate_month and twomode_split, and no other source can confirm its value there. Of 50 comparisons with the reference value 50 agree and 0 differ."
  },
  {
   "measure": "average_clustering",
@@ -3470,7 +3470,7 @@
   "measure": "blockmodel_search",
   "tool": "blockmodeling",
   "state": "not-judged",
-  "why": "No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 25 more.",
+  "why": "No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more.",
   "short": "Not judged: there is no independent value to compare it with.",
   "reason_incomplete": false,
   "tool_version": "1.1.8",
@@ -3478,7 +3478,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "blockmodeling 1.1.8 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 25 more."
+  "reason": "blockmodeling 1.1.8 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more."
  },
  {
   "measure": "blockmodel_search",
@@ -14919,7 +14919,7 @@
   "measure": "centralization_eigenvector",
   "tool": "sna",
   "state": "checked-convention",
-  "why": "Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition.",
+  "why": "Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition. The theoretical maximum n - 2 that the script hands sna is 0 on two nodes and below 0 on one, so there is nothing to divide by and the script does not call the function there.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -14927,7 +14927,7 @@
    {
     "variant": "centralization_eigenvector",
     "outcome": "differs",
-    "reason": "Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition.",
+    "reason": "Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition. The theoretical maximum n - 2 that the script hands sna is 0 on two nodes and below 0 on one, so there is nothing to divide by and the script does not call the function there.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -14957,7 +14957,7 @@
    "agreeing": 37,
    "differing": 1
   },
-  "reason": "Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition. sna 2.8 was run. Of 38 comparisons with the reference value 37 agree and 1 differs, on two_triangles_isolate.",
+  "reason": "Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition. The theoretical maximum n - 2 that the script hands sna is 0 on two nodes and below 0 on one, so there is nothing to divide by and the script does not call the function there. sna 2.8 was run. Of 38 comparisons with the reference value 37 agree and 1 differs, on two_triangles_isolate.",
   "short": "Different convention (not named): Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the leading eigenvalue is not simple, as in the definition."
  },
  {
@@ -16188,7 +16188,7 @@
   "measure": "clustering",
   "tool": "bctpy",
   "state": "not-judged",
-  "why": "It is documented to differ on real_small_senate_month, and no other source can confirm its value there.",
+  "why": "It is documented to differ on cut_node_multi, real_small_senate_month and twomode_split, and no other source can confirm its value there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "0.6.1",
@@ -16196,7 +16196,7 @@
    "agreeing": 50,
    "differing": 0
   },
-  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Of 50 comparisons with the reference value 50 agree and 0 differ."
+  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, real_small_senate_month and twomode_split, and no other source can confirm its value there. Of 50 comparisons with the reference value 50 agree and 0 differ."
  },
  {
   "measure": "clustering",
@@ -24436,7 +24436,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "When several components (strong components of a digraph) share the largest eigenvalue the principal eigenvector is not unique, and the split between them depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is simple must match. On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph returns 0 at every node (F104); python-igraph gives the Perron vector. Where only arcs of weight 0 close the cycles igraph also returns 0 at every node, as python-igraph does (F113).",
+     "reason": "When several components (strong components of a digraph) share the largest eigenvalue the principal eigenvector is not unique, and the split between them depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is simple must match, and where igraph misses the vector there it is wrong (F470: 0 at every node, or another vector from call to call, without a warning). On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph returns 0 at every node (F104); python-igraph gives the Perron vector. Where only arcs of weight 0 close the cycles igraph also returns 0 at every node, as python-igraph does (F113).",
      "tolerance": {
       "abs": 5e-13,
       "rel": 5e-12
@@ -29721,11 +29721,57 @@
   "measure": "infomap",
   "tool": "infomap",
   "state": "checked-convention",
-  "reason": "Infomap counts an undirected self-loop once in the flow of its node; the reference value counts it twice, as in the node's degree. Infomap 2.16.0 was run. Of 54 comparisons with the reference value 50 agree and 4 differ, on cut_node_multi, multi_loops_und and single_node.",
+  "reason": "Infomap counts an undirected self-loop once in the flow of its node; the reference value counts it twice, as in the node's degree. Infomap 2.16.0 was run. Of 58 comparisons with the reference value 50 agree and 8 differ, on cut_node_multi, empty, multi_loops_und and single_node.",
   "short": "Different convention (self-loops): Infomap counts an undirected self-loop once in the flow of its node; the reference value counts it twice, as in the node's degree.",
   "reason_incomplete": false,
   "tool_version": "2.16.0",
   "variants": [
+   {
+    "variant": "infomap_native",
+    "outcome": "differs",
+    "reason": "With loops Infomap's default minimizes another objective: it leaves self-links out unless asked (a documented default), where the entry's map equation counts their flow, so its codelength bounds nothing here. Without a link there is no random walk and no codelength.",
+    "tolerance": {
+     "abs": 1e-09,
+     "rel": 1e-09
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "cut_node_multi",
+      "multi_loops_und"
+     ]
+    }
+   },
+   {
+    "variant": "infomap_native_weighted",
+    "outcome": "differs",
+    "reason": "With loops Infomap's default minimizes another objective: it leaves self-links out unless asked (a documented default), where the entry's map equation counts their flow, so its codelength bounds nothing here. A negative link weight is no transition rate (Infomap refuses: \"Link weight must be finite and non-negative, got -1 for link (8, 102)\" on senate_month). Without a link there is no random walk and no codelength.",
+    "tolerance": {
+     "abs": 1e-09,
+     "rel": 1e-09
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "cut_node_multi"
+     ]
+    }
+   },
+   {
+    "variant": "infomap_partition",
+    "outcome": "differs",
+    "reason": "Without a link there is no random walk and no codelength, so there is nothing to bound.",
+    "tolerance": {
+     "abs": 1e-09,
+     "rel": 1e-09
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "empty"
+     ]
+    }
+   },
    {
     "variant": "map_equation",
     "outcome": "differs",
@@ -29764,6 +29810,7 @@
     "tags": [],
     "named": [
      "cut_node_multi",
+     "empty",
      "multi_loops_und",
      "single_node"
     ]
@@ -29775,7 +29822,7 @@
   },
   "comparisons": {
    "agreeing": 50,
-   "differing": 4
+   "differing": 8
   },
   "why": "Infomap counts an undirected self-loop once in the flow of its node; the reference value counts it twice, as in the node's degree.",
   "convention": [
@@ -29854,7 +29901,7 @@
     },
     "no_value_reason": "sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
     "outcome": "differs",
-    "reason": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle.",
+    "reason": "sna solves on the nodes that have a tie and divides the last term of the formula by the number of all nodes, isolates included, as its help page says (F473); the definition divides by the nodes that have a tie. That formula gives sna's values on gnp_und_sparse, multi_loops_und and borders_africa to 2.3e-16.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -29871,7 +29918,7 @@
    {
     "variant": "information_centrality_weighted",
     "outcome": "differs",
-    "reason": "On a directed network sna::infocent symmetrizes first (cmode = \"weak\"), and unless the matrix of values is symmetric already the result is the 0/1 matrix of the pairs joined by a tie of non-zero weight: the tie values are lost, and its scores are Stephenson and Zelen's for the unweighted network. That reading gives sna's values on weighted_dir, real_weights_dir, osm_village and state_migration to 3e-15 (on the first three the entry information_centrality; state_migration has 254 arcs of weight 0, which make no tie). Isolates: sna solves on the nodes that have a tie and divides the last term of the formula by the number of all nodes, so an isolate changes the others' scores (24/7 in place of 4 for the ends of one tie of weight 2 beside an isolate). More than one component with ties: its matrix is singular and its scores are rounding. On connected undirected valued networks the two agree.",
+    "reason": "On a directed network sna::infocent symmetrizes first (cmode = \"weak\"), and unless the matrix of values is symmetric already the result is the 0/1 matrix of the pairs joined by a tie of non-zero weight: the tie values are lost, and its scores are Stephenson and Zelen's for the unweighted network. That reading gives sna's values on weighted_dir, real_weights_dir, osm_village and state_migration to 3e-15 (on the first three the entry information_centrality; state_migration has 254 arcs of weight 0, which make no tie). Isolates: sna solves on the nodes that have a tie and divides the last term of the formula by the number of all nodes (F473), so an isolate changes the others' scores (24/7 in place of 4 for the ends of one tie of weight 2 beside an isolate). More than one component with ties: its matrix is singular and its scores are rounding. On connected undirected valued networks the two agree.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -42642,7 +42689,7 @@
      }
     ],
     "outcome": "differs",
-    "reason": "igraph's triad census does not support multigraphs: parallel edges change its counts. sna and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+    "reason": "Parallel edges change igraph's counts (F039): where the third node has no tie to either end, two nodes joined by several arcs of one direction count as mutual (102 for 012), and in an undirected network as not joined (003 for 102); every other triad counts them once. sna and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -42714,7 +42761,7 @@
    {
     "variant": "triad_census",
     "outcome": "differs",
-    "reason": "igraph's triad census does not support multigraphs: parallel edges change its counts. sna and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+    "reason": "Parallel edges change igraph's counts (F039): where the third node has no tie to either end, two nodes joined by several arcs of one direction count as mutual (102 for 012), and in an undirected network as not joined (003 for 102); every other triad counts them once. sna and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -43400,7 +43447,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level: on karate it joins {5, 6} with {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level: on karate it joins {5, 6} with {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own. With self-loops igraph's run is another: in its walk a loop counts as two ties of its node (F472), where the definition counts one, and it chooses the level by a modularity that leaves the loops out of the groups and the degrees (F471). Parallel edges add up, as in the definition, and change nothing but the ties and F010. Its result on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12
@@ -43437,7 +43484,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "ties and igraph's own treatment of self-loops and parallel edges as for walktrap (on multi_loops_und the same two groups as the definition); on a disconnected network the dendrogram has too few merges for two groups: igraph's cut_at() returns the fewest groups the merges reach, the components (six on gnp_und_sparse, three on two_triangles_isolate), where the definition writes NA for every node",
+     "reason": "exact ties, F010 and a self-loop that counts as two ties (F472), as for walktrap (on multi_loops_und the same two groups as the definition); on a disconnected network the dendrogram has too few merges for two groups: igraph's cut_at() returns the fewest groups the merges reach, the components (six on gnp_und_sparse, three on two_triangles_isolate), where the definition writes NA for every node",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -43478,7 +43525,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level: on karate it joins {5, 6} with {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level: on karate it joins {5, 6} with {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own. With self-loops igraph's run is another: in its walk a loop counts as two ties of its node (F472), where the definition counts one, and it chooses the level by a modularity that leaves the loops out of the groups and the degrees (F471). Parallel edges add up, as in the definition, and change nothing but the ties and F010. Its result on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -43557,7 +43604,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level however exact ties are broken: on davis_twomode and southern_women 8 with 24 at merge 3, on twomode_weighted 14 with {1, 7, 11} at merge 4. Elsewhere exact ties are broken differently; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own (on multi_loops_und a best level of modularity 0.33169, where the definition's is 0.35619)",
+     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level however exact ties are broken: on davis_twomode and southern_women 8 with 24 at merge 3, on twomode_weighted 14 with {1, 7, 11} at merge 4. Elsewhere exact ties are broken differently; with self-loops igraph's walk counts a loop as two ties of its node (F472) and its choice of the level leaves them out (F471): on multi_loops_und every one of its merges is a best one in exact arithmetic with loops of two ties, and its best level has modularity 0.33169, where the definition's is 0.35619",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12
@@ -43576,7 +43623,7 @@
     {
      "variant": "walktrap_weighted",
      "outcome": "differs",
-     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level: on karate it joins {5, 6} with {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "On the networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level: on karate it joins {5, 6} with {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own. With self-loops igraph's run is another: in its walk a loop counts as two ties of its node (F472), where the definition counts one, and it chooses the level by a modularity that leaves the loops out of the groups and the degrees (F471). Parallel edges add up, as in the definition, and change nothing but the ties and F010. Its result on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12

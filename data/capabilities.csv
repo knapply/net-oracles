@@ -1888,7 +1888,7 @@ implicit_family,networkx,checked-agrees,,8,0,
 implicit_family,pyigraph,not-judged,,1,0,
 induced_centrality,ucinet,reported-in-docs,,0,0,published documentation
 infomap,igraph,not-judged,cluster_infomap,0,0,
-infomap,infomap,checked-convention,,50,4,
+infomap,infomap,checked-convention,,50,8,
 infomap,pyigraph,reported-in-docs,community_infomap,0,0,API listing
 information_centrality,netrankr,checked-agrees,,19,0,
 information_centrality,networkx,checked-agrees,,45,0,
