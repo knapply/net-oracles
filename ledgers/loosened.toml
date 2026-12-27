@@ -2562,7 +2562,6 @@ from = "item"
 lets_pass = "fewer"
 why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right)."
 items = [
-  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 00744097dec0",
   "fuzz/triage.py: subspace_pair(): does 988e4dd7f2fe -> 1789ce0cee46",
 ]
 
@@ -2587,7 +2586,6 @@ from = "item"
 lets_pass = "more"
 why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
 items = [
-  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> a9d87f3e6dbf",
   "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 965e4522d625",
 ]
 
@@ -3280,27 +3278,10 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> bf9ab83bdbcd",
-  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 425d84ca03b5",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The key player measures and the group betweenness are answered on networks they were left out of: optima on up to 200 nodes, where 40 was the limit, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity. The key player measures and the group betweenness are answered on networks they were left out of: optima on up to 200 nodes, where 40 was the limit, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
   "harness/oracles/resilience_definition_oracle.py: the file: does 95cd161c6d91 -> 74b19ba18208",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 49735417771b",
 ]
 
 [[loosened]]
@@ -3386,14 +3367,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before. A group whose leading eigenvalue is near 0 is whole only where the exact matrix has none above 0; with weights far apart one can lie there, and the graph is then undecided, where before the group was called whole and a tool that divides it wrong."
-items = [
-  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 2993d3936111",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
 items = [
   "fuzz/triage.py: silence(): does 4aa89160348d -> 1a6ac3de69ce",
@@ -3441,14 +3414,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The extendability of a large double cover asks whether an edge lies in a perfect matching by the strong components beside one such matching, no longer by a new matching for each edge: the same answers on 500 random covers, and an end on a network of 115 nodes."
-items = [
-  "harness/oracles/bipartite_nx_definition_oracle.py: the file: does 77e8ecc23758 -> a6089fe7bd1c",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Walktrap follows its walks in 80 digits on more than 40 nodes and falls back on fractions where two costs are nearer than the digits tell: the merges are those of the fractions on 40 random networks and every committed one."
 items = [
@@ -3465,18 +3430,74 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The fastest walks, the latest departures and the average distances take the latest start of a walk to each arc from one pass over the starts, no longer a search for each: the same answers on 80 random networks and every committed one."
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right). Where a reading that explains a difference is not at hand, a side whose stopping rule is known in words is asked whether it could give this answer: yes explains the difference, and one that it could not give is a difference that stops the night, no longer a pair left untested (planted in fuzz/tests)."
 items = [
-  "harness/oracles/temporal_definition_oracle.py: the file: does 41afaea550db -> 54b72d78a362",
+  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 356c6df2b513",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The extendability of a large double cover asks whether an edge lies in a perfect matching by the strong components beside one such matching, no longer by a new matching for each edge: the same answers on 500 random covers, and an end on a network of 115 nodes. The extendability of a cover of at most 20 nodes comes from Plummer's bound over the sets of nodes, no longer from every matching: the same on 550 random covers, with an end on complete ones."
+items = [
+  "harness/oracles/bipartite_nx_definition_oracle.py: the file: does 77e8ecc23758 -> c18a3bb62e2a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Two eigenvalues are called equal within a share of the size of the matrix's terms, no longer of the matrix itself, which is rounding where they cancel (two nodes with self-loops alone, planted): a repeated eigenvalue there has no vector now. On networks where nothing cancels the size is the same."
+items = [
+  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> b5a038bb0f51",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A Fiedler vector whose eigenvalue lies nearer to the next than the proved error of both is not given; it was the rounding of ties 1e18 apart. No committed value is one."
+items = [
+  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 0f7a3f72b643",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Two eigenvalues are called equal within a share of the size of the matrix's terms, no longer of the matrix itself, which is rounding where they cancel (two nodes with self-loops alone, planted): a repeated eigenvalue there has no vector now. On networks where nothing cancels the size is the same."
+items = [
+  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> 42dc6ff2602a",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A group whose leading eigenvalue is near 0 is left whole only where the exact matrix has none above 0, and the sign of a small gain is worked out in fractions; with weights far apart the script now has no value where it gave a division that stopped too soon. Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The shorter enumerations of n-cliques, n-clans and k-plexes gave one empty group on a network without nodes; they give none, as before they were rewritten."
+why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Where ties lie too far apart for the inverse in double precision, the information centrality of sna is taken from the resistances, which subtract nothing; before, there was no value and no reason."
 items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> fa71b5a2bcfd",
+  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> c9af2fe85b50",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The fastest walks, the latest departures and the average distances take the latest start of a walk to each arc from one pass over the starts, no longer a search for each: the same answers on 80 random networks and every committed one. The searches count in whole numbers instead of fractions and follow only the arcs that are new: the same answers on 160 random networks and every committed one."
+items = [
+  "harness/oracles/temporal_definition_oracle.py: the file: does 41afaea550db -> 1dc1576a1d85",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before. A group whose leading eigenvalue is near 0 is whole only where the exact matrix has none above 0; with weights far apart one can lie there, and the graph is then undecided, where before the group was called whole and a tool that divides it wrong. A group whose modularity matrix cancels to nothing (every tie of 0.1, self-loops of half of it) is whole: its rounding was read as an eigenvalue above 0, and the group taken for divided or undecided."
+items = [
+  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 10b894e52024",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A group whose leading eigenvalue is near 0 is left whole only where the exact matrix has none above 0, and the sign of a small gain is worked out in fractions; with weights far apart the script now has no value where it gave a division that stopped too soon. Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The shorter enumerations of n-cliques, n-clans and k-plexes gave one empty group on a network without nodes; they give none, as before they were rewritten. A group whose modularity matrix cancels to nothing (every tie of 0.1, self-loops of half of it) is whole: its rounding was read as an eigenvalue above 0, and the group divided or left without a value."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 578a8a5b44ac",
 ]
 
 [[loosened]]
