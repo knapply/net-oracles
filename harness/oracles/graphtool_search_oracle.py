@@ -249,7 +249,7 @@ def dijkstra(fx, preds):
     dist, _ = gt.dijkstra_search(g, length, g.vertex(0), r)
     d = {v: float(dist.a[v]) for v in r.settled}
     if len(set(d.values())) < len(d):
-        return None
+        return unit.nothing("two nodes at the same distance: more than one order")
     if not preds:
         return [(v, d[v], r.parent.get(v, NA)) for v in r.settled]
     into = {v: [] for v in r.found}
@@ -266,7 +266,7 @@ def bellman_ford(fx):
     near = lightest(fx)
     lengths = {w for row in near for _, w in row}
     if len(lengths) > 1 or any(w <= 0 for w in lengths):
-        return None
+        return unit.nothing("the lengths are not one number above 0: the order is a choice of the tool")
     step, r = max(lengths, default=1.0), breadth_first(graph_of(near))
     d = depths(r)
     return [(v, d[v] * step, *into) for v, *into in unit_dijkstra(r, True)]
@@ -276,10 +276,10 @@ def one_path(fx, weighted):
     """The shortest path from node 0 to node n - 1 and its length: ([], None) without a path, None where
     more than one path has the least length (which one is reported is a choice of the tool)."""
     if fx.n < 2:
-        return None
+        return unit.nothing("fewer than two nodes")
     near = [[(v, w if weighted else 1.0) for v, w in row] for row in lightest(fx)]
     if any(w == 0 for row in near for _, w in row):
-        return None                     # paths of equal length through arcs of length 0
+        return unit.nothing("an arc of length 0: paths of equal length")
     g = graph_of(near)
     length = g.new_ep("double", vals=[w for row in near for _, w in row]) if weighted and fx.weighted else None
     s, t = g.vertex(0), g.vertex(fx.n - 1)
@@ -288,7 +288,7 @@ def one_path(fx, weighted):
         return [], None
     # counted by listing two at most: count_shortest_paths of graph-tool 4.1 missed paths on weighted graphs (finding F126)
     if len(list(islice(gt.all_shortest_paths(g, s, t, weights=length, epsilon=1e-12), 2))) != 1:
-        return None
+        return unit.nothing("several shortest paths: which is reported is a choice of the tool")
     return [int(v) for v in nodes], float(gt.shortest_distance(g, s, t, weights=length))
 
 

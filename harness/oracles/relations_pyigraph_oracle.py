@@ -65,7 +65,7 @@ def tables(n, pairs, directed, which):
         else:
             d = max(simple.coreness(), default=0)
             if (n - d) * 3 ** (d / 3) > MAX_CLIQUES:
-                return None
+                return unit.nothing(f"may have more than {MAX_CLIQUES} maximal cliques")
             count = [0] * n
             for c in simple.maximal_cliques():
                 for v in c:
@@ -175,7 +175,7 @@ def scaling(fx, e):
                   for i in range(fx.n)])
     top = np.linalg.eigvalsh(b)[::-1][:3]
     if any(x > 1e-9 * top[0] and w - x < 1e-6 * top[0] for w, x in zip(top, top[1:])):
-        return None           # an eigenvalue that repeats: finding F212
+        return unit.nothing("one of the first three eigenvalues repeats (F212)")
     pts = ig.Graph.Full(fx.n).layout_mds(dist=d, dim=2).coords
     if e["output"] == "points":
         return [tuple(p) for p in pts]
@@ -197,7 +197,7 @@ def compute(variant, spec, fx):
     try:
         return objects.of_fixture(spec, fx, values)
     except objects.ObjectError:
-        return None        # too many tied removals to decide (girvan_newman)
+        return unit.nothing("tied edges: too many orders of removal to decide")
 
 
 def answer(variant, spec, fx):
@@ -206,7 +206,7 @@ def answer(variant, spec, fx):
         if not spec.get("object") and fx.n >= e.get("k", 0) and objects.only_division(
                 objects.Graph(fx.n, fx.directed, [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]).simple_adj(),
                 e.get("level"), e.get("k")) is None:
-            return None
+            return unit.nothing("tied edges: the choice among them changes the partition")
         return division(fx, e)
     if e["fn"] == "nxo_kosaraju":
         g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=True)

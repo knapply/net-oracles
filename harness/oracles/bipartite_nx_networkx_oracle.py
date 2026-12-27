@@ -97,7 +97,7 @@ def _proj(fx, e):
     try:
         p = PROJ[e["weight"]](g, t)
     except nx.NetworkXAlgorithmError:
-        return None  # no node outside `top` (single_node)
+        return unit.nothing("NetworkX refuses to project onto every node")
     out = []
     for u in t:
         nbrs = p.succ[u] if p.is_directed() else p[u]

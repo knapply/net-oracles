@@ -94,7 +94,7 @@ def compute(e, fx):
     if e["fn"] == "longest_path":
         weighted = e.get("weighted", False)
         if fx.n == 0 or not unique_longest(fx, weighted):
-            return None
+            return unit.nothing("several longest paths: which is reported is a choice of the tool")
         return [float(v) for v in rx.dag_weighted_longest_path(multi_dag(fx, weighted), lambda _a, _b, w: w)]
     if e["fn"] == "longest_length":
         g = multi_dag(fx, e.get("weighted", False))

@@ -192,7 +192,8 @@ compute <- function(variant, spec, fx) {
   # pn_centrality, and the oracle-only entries that hold signnet's own directed system
   # (kind pn_centrality, system coupled): the call is the same
   kind <- if (identical(e$fn, "oracle_only")) e$kind else e$fn
-  if (!identical(kind, "pn_centrality") || fx$n < 2) return(NULL)
+  if (!identical(kind, "pn_centrality")) return(NULL)
+  if (fx$n < 2) return(decline("fewer than two nodes"))
   s <- sign_matrix(fx, e$signs)
   g <- igraph::graph_from_adjacency_matrix(s, mode = if (fx$directed) "directed" else "undirected",
                                            weighted = "sign")

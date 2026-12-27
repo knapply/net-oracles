@@ -111,7 +111,7 @@ def compute(variant: str, spec: dict, fx):
         elif any(a != b for a, b in zip(fx.src, fx.tgt)):
             length, membership = infomap_run(fx, False, False)
         else:
-            return None
+            return unit.nothing("no link, no random walk")
         return objects.of_fixture(spec, fx, [length, *membership])
     # an undirected network whose links all weigh 0 has no random walk either
     has_links = any(a != b and (fx.directed or not weighted or fx.weights[i] != 0)

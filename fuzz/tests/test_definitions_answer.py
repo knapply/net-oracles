@@ -6,6 +6,7 @@ the network without nodes, and where a function of it has no value to give (harn
 import itertools
 import random
 import sys
+import tempfile
 import types
 import unittest
 from fractions import Fraction
@@ -95,6 +96,22 @@ class NothingToGive(unittest.TestCase):
 
     def test_no_silence_of_a_definition_is_listed(self):
         self.assertEqual([k for k in triage.load_silences()[1] if k[0] == "definition"], [])
+
+    def test_no_line_takes_an_exception_of_a_definition(self):
+        """A line for an error of a definition stops the triage; a limit and a reason the script says may stand, and a tool's error."""
+        with tempfile.TemporaryDirectory() as d:
+            silent, stops = (Path(d) / f for f in ("silent.tsv", "stops.tsv"))
+            silent.write_text("\t".join(triage.SILENT_COLS) + "\n")
+            for name, output, stands in (("a_definition_oracle.py", "ZeroDivisionError: .*", False), ("a_definition_oracle.py", "", False),
+                                         ("a_definition_oracle.py", "^declined: no ties$", True), ("a_definition_oracle.py", "^refused: a loop$", True),
+                                         ("a_definition_oracle.py", "time limit: e", True), ("a_networkx_oracle.py", "ZeroDivisionError: .*", True)):
+                row = {"script": name, "output": output, "when": "", "min_n": "0", "reason": "planted"}
+                stops.write_text("\n".join("\t".join(r) for r in (triage.STOP_COLS, [row[c] for c in triage.STOP_COLS])) + "\n")
+                if stands:
+                    self.assertEqual(len(triage.load_silences(Path(d))[0]), 1)
+                else:
+                    with self.assertRaisesRegex(ValueError, "a definition answers, or says why not"):
+                        triage.load_silences(Path(d))
 
 
 def definition(area: str):
