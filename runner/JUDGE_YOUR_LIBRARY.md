@@ -74,7 +74,7 @@ def betweenness(g):                      # Brandes' method
         while todo:
             u = todo.popleft()
             order.append(u)
-            for v in {v for v, _w in g["out"][u]}:
+            for v, _w in g["out"][u]:             # a parallel edge is a path of its own
                 if v not in dist:
                     dist[v], paths[v] = dist[u] + 1, 0.0
                     todo.append(v)
@@ -82,7 +82,7 @@ def betweenness(g):                      # Brandes' method
                     paths[v] += paths[u]
         share = dict.fromkeys(order, 0.0)
         for u in reversed(order):
-            for v in {v for v, _w in g["out"][u] if dist[v] == dist[u] + 1}:
+            for v in [v for v, _w in g["out"][u] if dist[v] == dist[u] + 1]:
                 share[u] += paths[u] / paths[v] * (1 + share[v])
             total[u] += share[u] if u != s else 0.0
     return total
@@ -340,6 +340,9 @@ A run as in step 2 judges by the references of the checkout, says what it finds 
 release: the references come from one archive that is named by its sha256, nothing can be left out, and what your library is
 held to is read from a copy that the change under test cannot touch. It asks for four things more.
 
+The library printed above does not pass as it is: its betweenness on undirected graphs differs from the definition, and declaring that would
+explain more than a tenth of its rows. Halve it first (`return total if g["directed"] else [x / 2 for x in total]`).
+
 1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (some minutes; the published
    packs up to 2026.12.5 are in an older format, which this runner refuses). `TAG` is a version of your choice in the form `2026.12.7`.
 
@@ -359,23 +362,28 @@ held to is read from a copy that the change under test cannot touch. It asks for
 2. A build id that your adapter reports, as in step 5: `hello()` in `adapter.py`, `build` in `candidate.toml`.
 
 3. The number of rows, so that one that goes missing fails, and how many rows of each kind that is not compared by value you accept.
-   The first command writes `expect/rows.toml` from the pack (again when the pin moves or `entries.toml` changes on purpose). The second file
-   is yours to write; a kind it does not name may have no row. The gate names each kind that is over it and its number.
+   This command writes `expect/rows.toml` from the pack (again when the pin moves or `entries.toml` changes on purpose).
 
    ```sh
    python3 -m runner verify --candidate mylib --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --write-expect
    ```
 
-   ```toml
-   # gate file: expect/budget.toml
-   [verify]
-   ```
-
    Rows with no established answer are not passed over: your value there is written to `expect/pins.tsv` by a run with `--pin`, and a later value
-   that differs from it fails as drift.
+   that differs from it fails as drift. That run also names every kind of row that is over your budget, with its number
+   (`FAIL expect/budget.toml: [verify] documented = 39 rows, the budget allows 0`).
 
    ```sh
    python3 -m runner verify --candidate mylib --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --pin
+   ```
+
+   The file with the numbers is yours to write; a kind it does not name may have no row. For the library above (the numbers move with the references):
+
+   ```toml
+   # gate file: expect/budget.toml
+   [verify]
+   documented = 39                          # the source differs in a documented way: your value is held to its pin
+   partial = 2
+   undefined = 58                           # the measure has no value there
    ```
 
 4. The protected copy, `--base`: your candidate's directory as it was reviewed last, in a release job the one of the branch you merge into.
@@ -387,5 +395,6 @@ cp -r mylib mylib-base
 python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --out gate-out
 ```
 
-`gate-out` has to be new or empty. `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
-the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone.
+`gate-out` has to be new or empty, and takes about 1 GB, most of it the pack unpacked (`gate-out/pack`, which can be deleted afterwards). `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
+the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone, as it does
+for the library above once these four things are there.

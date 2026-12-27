@@ -1,12 +1,15 @@
 """runner/JUDGE_YOUR_LIBRARY.md works as printed: its three files are taken from the page and judged,
 the finding it promises is found, and declaring it as the page says leaves nothing wrong."""
 import contextlib
+import glob
 import io
 import os
 import re
 import tempfile
+import textwrap
 import tomllib
 import unittest
+from pathlib import Path
 
 from runner import config, declined, known_run, references as refs, verify
 
@@ -43,6 +46,11 @@ class Page(unittest.TestCase):
             with open(os.path.join(self.lib, name), "w") as f:
                 f.write(body)
 
+    @staticmethod
+    def page():
+        with open(PAGE) as f:
+            return f.read()
+
     def test_the_printed_library_is_judged_and_its_finding_declared(self):
         self.assertEqual(sorted(os.listdir(self.lib)), ["adapter.py", "candidate.toml", "entries.toml"])
         rc, text = self.run_verify()
@@ -64,6 +72,30 @@ class Page(unittest.TestCase):
         self.assertNotIn("WRONG", text)
         self.assertNotIn("FAIL", text)
         self.assertEqual(rc, 0, text)
+
+    def test_the_change_printed_for_the_gate_takes_the_finding_away(self):
+        with open(PAGE) as f:
+            shown = re.search(r"Halve it first \(`(return total .*?)`\)", f.read())[1]
+        path = os.path.join(self.lib, "adapter.py")
+        with open(path) as f:
+            text = f.read()
+        self.assertEqual(text.count("    return total\n"), 1)
+        with open(path, "w") as f:
+            f.write(text.replace("    return total\n", f"    {shown}\n"))
+        rc, text = self.run_verify()
+        self.assertNotIn("WRONG", text)
+        self.assertEqual(rc, 0, text)
+
+    def test_the_files_printed_for_the_gate_are_read_as_they_stand(self):
+        shown = {re.match(r"# gate file: (\S+)\n", x)[1]: tomllib.loads(x)
+                 for x in (textwrap.dedent(b) for b in re.findall(r"^ *```toml\n( *# gate file: .*?)^ *```$", self.page(), re.M | re.S))}
+        self.assertEqual(sorted(shown), ["expect/budget.toml", "pin.toml"])
+        self.assertEqual(sorted(shown["pin.toml"]), ["commit", "refpack_sha256", "tag"])
+        source = "".join(Path(p).read_text(encoding="utf-8") for p in glob.glob(os.path.join(config.REPO, "runner", "*.py")))
+        for kind in shown["expect/budget.toml"]["verify"]:
+            self.assertRegex(source, rf'"{kind}"')
+        for flag in set(re.findall(r"`?(--[a-z][a-z0-9-]+)", self.page().split("## 8. ")[1])) - {"--require-hashes", "--commit"}:
+            self.assertIn(f'"{flag}"', source, flag)
 
     @unittest.skipUnless(hasattr(verify, "EXIT_UNVERIFIED"), "this tree has no exit code of its own for unverified rows")
     def test_the_exit_codes_printed_are_those_of_verify(self):
