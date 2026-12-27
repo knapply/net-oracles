@@ -1,5 +1,7 @@
 """What a definition or the judge decides does not follow the processor (scripts/kernels.py): a few networks on which it once
 did, under every kernel this machine can run, and the difference planted."""
+import contextlib
+import io
 import os
 import subprocess
 import sys
@@ -7,6 +9,7 @@ import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "harness"), str(ROOT / "harness" / "oracles"), str(ROOT / "fuzz"), str(ROOT)]
@@ -38,15 +41,20 @@ def write(where: Path) -> None:
         (where / name).symlink_to(ROOT / "harness" / "fixtures" / name)
 
 
-@unittest.skipIf(len(kernels.available()) < 2, "this processor runs one of the kernels at most")
 class Everywhere(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        have, unfit = kernels.fit()
+        for why in unfit.values():
+            print(f"\n::notice title=kernels::{why}; it is left out", flush=True)
+        if len(have) < 2:
+            why = "; ".join([f"nothing compared: this machine runs {', '.join(have) or 'none'} of the kernels", *unfit.values()])
+            print(f"\n::warning title=kernels::{why}", flush=True)
+            raise unittest.SkipTest(why)
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.networks = Path(cls.tmp.name)
         write(cls.networks)
-        have = kernels.available()
         cls.kernels = [k for k in ("Prescott", "Haswell", "SkylakeX") if k in have] if "Haswell" in have else have
 
     def decided(self, script, entries=(), nodes=100):
@@ -80,12 +88,50 @@ class Everywhere(unittest.TestCase):
 
     def test_the_kernels_differ_where_they_are_asked_to(self):
         """The old way: the middle component as the eigensolver gives it, under or over the threshold of a zero."""
-        have = kernels.available()
-        if not {"Haswell", "Sandybridge"} & set(have):
-            self.skipTest("only the oldest kernel")
+        have = kernels.fit()[0]
+        if not {"Haswell", "Zen", "Sandybridge"} & set(have):
+            self.skipTest(f"nothing compared: only the oldest kernel and {', '.join(sorted(set(have) - {'Prescott'}))}")
         said = {k: subprocess.run([sys.executable, "-c", SCAN.format(n=LONG)], capture_output=True, text=True, check=True, env={
             **os.environ, "OPENBLAS_CORETYPE": k, "OPENBLAS_NUM_THREADS": "1"}).stdout.strip() for k in have}
         self.assertEqual(set(said.values()), {"0", "1"}, said)
+
+
+class Trial(unittest.TestCase):
+    """A kernel that ends a bare eigensolver is left out and named; a trial that fails otherwise, and a script that a signal
+    ends, are errors."""
+    CRASH = "import os, signal\nif os.environ['OPENBLAS_CORETYPE'] == 'Haswell':\n    os.kill(os.getpid(), signal.SIGSEGV)\n"
+
+    def test_a_kernel_that_crashes_is_left_out(self):
+        fit, unfit = kernels.tried(["Prescott", "Haswell", "SkylakeX"], self.CRASH)
+        self.assertEqual((fit, list(unfit)), (["Prescott", "SkylakeX"], ["Haswell"]))
+        self.assertIn("Haswell cannot run on this machine", unfit["Haswell"])
+        self.assertIn("signal 11", unfit["Haswell"])
+
+    def test_a_trial_that_fails_says_nothing_of_the_kernel(self):
+        with self.assertRaisesRegex(RuntimeError, "no_such_module"):
+            kernels.tried(["Prescott"], "import no_such_module")
+
+    def planted(self, unfit):
+        """Everywhere as on a machine where the kernels of `unfit` crash: (its result, what it printed)."""
+        have = [k for k in ("Prescott", "Haswell", "SkylakeX") if k not in unfit]
+        said = io.StringIO()
+        with mock.patch.object(kernels, "fit", lambda: (have, {k: f"{k} cannot run on this machine" for k in unfit})), \
+                mock.patch.object(kernels, "run", side_effect=RuntimeError("ends with status -11")), \
+                contextlib.redirect_stdout(said):
+            result = unittest.TestResult()
+            unittest.TestSuite([Everywhere("test_the_groups")]).run(result)
+        return result, said.getvalue()
+
+    def test_fewer_than_two_kernels_is_a_skip_that_says_so(self):
+        result, said = self.planted(["Haswell", "SkylakeX"])
+        self.assertEqual((len(result.skipped), result.errors, result.failures), (1, [], []))
+        self.assertIn("nothing compared", result.skipped[0][1])
+        self.assertIn("::warning", said)
+
+    def test_a_script_that_crashes_under_a_kernel_that_passed_is_an_error(self):
+        result, said = self.planted(["SkylakeX"])
+        self.assertEqual((len(result.errors), result.skipped), (1, []))
+        self.assertIn("SkylakeX cannot run on this machine", said)
 
 
 class Rising(unittest.TestCase):
