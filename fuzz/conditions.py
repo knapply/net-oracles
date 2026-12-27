@@ -131,10 +131,13 @@ def negative_closed_walk(g: Network, strengths=False, loops=True) -> bool:
     return True
 
 
-def not_from_basal(g: Network, weighted: bool) -> bool:
-    """Whether some node is reached from no basal node, one that nothing enters (with `weighted`: whose incoming weights add up to 0)."""
+def not_from_basal(g: Network, weighted: bool, loops=True) -> bool:
+    """Whether some node is reached from no basal node, one that nothing enters (with `weighted`: whose incoming weights add up to 0;
+    unless `loops`, a loop enters none)."""
     into, after = defaultdict(Fraction), defaultdict(set)
     for (a, b), w in zip(g.edges, g.weights):
+        if a == b and not loops:
+            continue
         into[b] += w if weighted else 1
         after[a].add(b)
     seen = {v for v in range(g.n) if into[v] == 0}
@@ -148,11 +151,12 @@ def not_from_basal(g: Network, weighted: bool) -> bool:
 
 CONDITIONS = {
     "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
-    "tied": lambda g: bool(g.ties),
+    "ties_on_one_side": lambda g: bool(g.ties) and not any((a - b) % 2 for a, b in g.edges),   # no tie joins an even and an odd node
     "all_weights_0": lambda g: g.weighted and bool(g.edges) and not any(g.weights),
     "tie_weights_0": lambda g: g.weighted and not any(w for _a, _b, w in g.ties),         # every edge between two nodes, or none
     "no_weight_above_0": lambda g: g.weighted and not any(w > 0 for w in g.weights),
     "weights_sum_to_0": lambda g: g.weighted and sum(g.weights) == 0,
+    "edges_sum_to_0": lambda g: g.weighted and bool(g.edges) and sum(g.weights) == 0,
     "pair_sums_to_0": lambda g: g.weighted and any(sum(ws) == 0 for ws in g.pairs().values()),
     "strength_0": lambda g: g.weighted and any(s == 0 for d in g.strengths() for s in d.values()),
     "strength_below_0": lambda g: g.weighted and any(s < 0 for d in g.strengths() for s in d.values()),
@@ -167,6 +171,7 @@ CONDITIONS = {
     "negative_closed_walk_ties": lambda g: g.weighted and negative_closed_walk(g, loops=False),      # without the loops
     "negative_closed_walk_strength": lambda g: g.weighted and negative_closed_walk(g, True),
     "not_from_basal": lambda g: g.directed and not_from_basal(g, False),
+    "not_from_basal_ties": lambda g: g.directed and not_from_basal(g, False, loops=False),
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "acyclic": lambda g: g.directed and acyclic(g),

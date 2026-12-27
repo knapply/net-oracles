@@ -15,11 +15,12 @@ PATH, LOOP = [(0, 1), (1, 2)], [(0, 0)]
 # condition: (networks that meet it, networks next to them that do not)
 CASES = {
     "no_tie": ([(1, LOOP), (3, [])], [(2, [(0, 1)])]),
-    "tied": ([(2, [(0, 1)])], [(1, LOOP), (3, [])]),
+    "ties_on_one_side": ([(3, [(0, 2)])], [(3, PATH), (3, []), (1, LOOP)]),
     "all_weights_0": ([(3, PATH, [0, 0])], [(3, PATH, [0, 1]), (3, PATH), (3, [], [])]),
     "tie_weights_0": ([(2, [(0, 1), (0, 0)], [0, 5]), (1, LOOP, [2])], [(2, [(0, 1)], [1]), (2, [(0, 1)])]),
     "no_weight_above_0": ([(3, PATH, [0, -1])], [(3, PATH, [0, 1])]),
     "weights_sum_to_0": ([(3, PATH, [1, -1])], [(3, PATH, [1, -2])]),
+    "edges_sum_to_0": ([(3, PATH, [1, -1])], [(3, [], []), (3, PATH, [1, 1])]),
     "pair_sums_to_0": ([(2, [(0, 1), (1, 0)], [1, -1])], [(3, PATH, [1, -1])]),
     "strength_0": ([(3, PATH, [1, -1])], [(3, PATH, [1, 1])]),
     "strength_below_0": ([(3, PATH, [1, -2])], [(3, PATH, [1, 1])]),
@@ -33,7 +34,8 @@ CASES = {
                              [(2, [(0, 1)], [-1], True), (2, [(0, 1), (1, 0)], [2, -2], True)]),
     "negative_closed_walk_ties": ([(2, [(0, 1)], [-1])], [(1, LOOP, [-1])]),
     "negative_closed_walk_strength": ([(2, [(0, 1), (1, 0)], [2, -1], True)], [(2, [(0, 1), (1, 0)], [2, -3], True)]),
-    "not_from_basal": ([(2, [(0, 1), (1, 0)], None, True)], [(2, [(0, 1)], None, True), (2, [(0, 1)])]),
+    "not_from_basal": ([(2, [(0, 1), (1, 0)], None, True), (2, [(0, 0), (0, 1)], None, True)], [(2, [(0, 1)], None, True), (2, [(0, 1)])]),
+    "not_from_basal_ties": ([(2, [(0, 1), (1, 0)], None, True)], [(2, [(0, 0), (0, 1)], None, True)]),
     "not_from_basal_weighted": ([(2, [(0, 1), (1, 0)], [1, 2], True)], [(2, [(0, 1), (1, 0)], [1, 0], True)]),
     "returned_arc": ([(2, [(0, 1), (1, 0)], None, True)], [(2, [(0, 1), (0, 1)], None, True), (2, [(0, 1), (1, 0)])]),
     "acyclic": ([(3, PATH, None, True)], [(3, [*PATH, (2, 0)], None, True), (1, LOOP, None, True), (3, PATH)]),
