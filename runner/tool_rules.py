@@ -190,7 +190,7 @@ def communicability_centiserve(g):
 
 
 def burt_constraint(weighted):
-    """Burt (1992), Structural Holes: the sum over a node's contacts j of (p_ij + sum over q of p_iq p_qj)^2, p_ij
+    """Burt (1992), Structural Holes, chapter 2: the sum over a node's contacts j of (p_ij + sum over q of p_iq p_qj)^2, p_ij
     the share of i's ties that lie with j, both directions and parallel edges added up, loops left out. A node without
     contacts has no value."""
     def rule(g):
