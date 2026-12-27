@@ -619,10 +619,10 @@ pyigraph_oracle.py	time limit: kpp_distance_fragmentation_optimum_k2		313	every 
 pyigraph_oracle.py	time limit: kpp_m_reach_optimum_k3		127	every group of three nodes is tried
 r_resilience.R	time limit: kpp_m_reach_optimum_k3		58	every group of three nodes is tried
 similarity_networkx_oracle.py	time limit: ged,ged_labels		9	the edit distance is searched among all matchings of the nodes: n! of them
-similarity_networkx_oracle.py	time limit: simrank_converged		60	every pair of neighbours of every pair of nodes, in Python, until nothing changes
+similarity_networkx_oracle.py	time limit: simrank_converged		48	every pair of neighbours of every pair of nodes, in Python, until nothing changes: 59 s on a clique of 48 nodes where nothing else runs, and four times that at 68
 similarity_networkx_oracle.py	time limit: simrank_pairwise		115	every pair of neighbours of every pair of nodes, in Python
 r_temporal.R	time limit: temporal_earliest_arrival,temporal_earliest_arrival_in,temporal_earliest_arrival_instantaneous,temporal_fastest		68	thousands of contacts: a clique has all pairs
-temporal_reticula_oracle.py	time limit: temporal_earliest_arrival_duration,temporal_shortest,temporal_shortest_in,temporal_shortest_window		68	the graph of the events of a clique: thousands of contacts, each followed by those of 67 others
+temporal_reticula_oracle.py	time limit: temporal_earliest_arrival_duration,temporal_shortest,temporal_shortest_in,temporal_shortest_window		50	the graph of the events of a clique: thousands of contacts, each followed by those of every other node
 trees_random_networkx_oracle.py	time limit: rst_valid		40	a spanning tree is drawn by a determinant for each edge
 traversal_b_networkx_oracle.py	time limit: gb_mcb_weight		41	a shortest cycle for each edge outside a tree, and a clique has all pairs
 cycles_definition_oracle.py	^declined: more than 200000 cycles$		0	a limit of the script: every cycle is listed, 60 million of them on a clique of 12 nodes
@@ -630,7 +630,7 @@ cycles_networkx_oracle.py	^declined: more than 200000 cycles$		0	a limit of the 
 r_resilience.R	time limit		99	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 communities_definition_oracle.py	^declined: no edge between two nodes: the value stated has none to equal$		0	without an edge between two nodes neither the energy nor the codelength has a value
 community_nx_networkx_oracle.py	NotDecided: \d+ edge sets of tied removals tried, and more are left	symmetric_nodes	11	edges tied for removal are tried in every order until the work allowed (GN_WORK in runner/objects.py) is done; on a clique all are tied
-community_nx_networkx_oracle.py	NotDecided: \d+ edge sets of tied removals tried, and more are left		35	edges tied for removal are tried in every order until the work allowed (GN_WORK in runner/objects.py) is done, which a few passes over so many edges are
+community_nx_networkx_oracle.py	NotDecided: \d+ edge sets of tied removals tried, and more are left		16	edges tied for removal are tried in every order until the work allowed (GN_WORK in runner/objects.py) is done, which a few passes over so many edges are; 16 nodes with nearly every tie are enough
 traversal_b_networkx_oracle.py	NotDecided: a negative weight is no length$	negative_weights	0	a spanner bounds shortest distances, which need lengths of 0 or more
 traversal_b_networkx_oracle.py	^refused: network_simplex did not return within 20 s of processor time$	negative_cycle	0	finding F476: NetworkX's network simplex may never end beside a cycle of negative length, where the cost has no lower limit
 connectivity_pyigraph_oracle.py	time limit: conn_k_components		115	the vertex connectivity of every part that a least cut leaves: a maximum flow for pairs of nodes, thousands of edges each
@@ -642,3 +642,5 @@ networkit_oracle.py	^refused: MemoryError: std::bad_alloc$		127	NetworKit's cliq
 relations_pyigraph_oracle.py	time limit: nx_edge_betweenness_partition_lawful,nx_girvan_newman_lawful		150	igraph works out the betweenness anew after each edge taken out: a minute on a clique of 150 nodes, minutes on 189
 centrality_extra_definition_oracle.py	^declined: a cycle of length 0: the load passed from predecessor to predecessor has no end$	negative_weights	0	an arc of length -2 and one of 2 back close a cycle of shortest-path arcs
 graph_matrices_definition_oracle.py	^declined: the second eigenvalue is not told from the third in double precision$	weighted	3	a limit of the script: of the work or of the digits
+matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	loops	0	where every node has a self-loop no node may be in the set, and NetworkX refuses the one it starts from
+pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$		100	igraph lists every maximal clique of the pairs within distance 3 at once: up to 3^(n/3) of them
