@@ -3509,6 +3509,15 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where only NetworkX and nauty have a count (more than eight nodes, so none from the definition), VF2++ below it is the known defect F119 without a third side: the cause counts the maps itself and refuses any other count of nauty, above or below (planted on ten nodes in fuzz/tests/test_computed_causes.py)."
+items = [
+  "fuzz/causes.py: fewer_mappings(): does b450055c949f -> 202c284b2b21",
+  "fuzz/causes.py: fewer_mappings_labels(): does cfb42c2ab6d0 -> 00da7098d049",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -4126,6 +4135,7 @@ items = [
   "known key eigenvector/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key eigenvector/pyigraph/H17: + known",
   "known key eigenvector/pyigraph/O52: + known",
+  "known key eigenvector/pyigraph/O67: + known",
   "known key eigenvector_networkx/graphtool/C53: + known",
   "known key eigenvector_sna/sna/C35: + known",
   "known key eigenvector_undirected/*/C53: + known",
@@ -4134,6 +4144,7 @@ items = [
   "known key eigenvector_weighted/igraph/O61: + known",
   "known key eigenvector_weighted/pyigraph/O52: + known",
   "known key eigenvector_weighted/pyigraph/O61: + known",
+  "known key eigenvector_weighted/pyigraph/O67: + known",
   "known key eigenvector_weighted_networkx/networkx/O62: + known",
   "known key flow_min_cut_largest/graphtool/C9: + known",
   "known key flow_min_cut_largest/networkx/C9: + known",

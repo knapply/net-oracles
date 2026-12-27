@@ -1030,7 +1030,8 @@ eigenvector:
         and the split between the components depends on the starting vector and the library version.
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs show those of F104, F121 (directed cycles), F430 (two nodes) and F470 alone: on
+        established value, and the fuzz runs show those of F104, F121 (directed cycles), F430 (two nodes), F470 and F477
+        (a largest eigenvalue that is repeated and has one eigenvector) alone: on
         some sparse directed networks igraph misses a leading eigenvector that is unique, gives 0 at
         every node or another vector from call to call, and says nothing. What had been declared: When
         several components (strong components of a digraph) share the largest eigenvalue the

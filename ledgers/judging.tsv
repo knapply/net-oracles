@@ -165,6 +165,7 @@ fuzz/causes.py	_same_group_counts()	ebaab1b11dd0
 fuzz/causes.py	_samples()	6d585f7391c6
 fuzz/causes.py	_second_leads()	44355e6a548e
 fuzz/causes.py	_second_order()	638b9c9ce58e
+fuzz/causes.py	_second_vector()	330ae03869e4
 fuzz/causes.py	_settled_first()	bd328e30a972
 fuzz/causes.py	_shifted_arborescence()	41f1372b9c12
 fuzz/causes.py	_shortest()	327ef83c4d1b
@@ -268,8 +269,8 @@ fuzz/causes.py	even_ends_variance_zero()	a2f111151df7
 fuzz/causes.py	even_ends_variance_zero_kept()	6f5af9361845
 fuzz/causes.py	few_scores_above_zero()	6fbc89a9def4
 fuzz/causes.py	fewer_arcs_weigh_less()	67dedbbfac8b
-fuzz/causes.py	fewer_mappings()	b450055c949f
-fuzz/causes.py	fewer_mappings_labels()	cfb42c2ab6d0
+fuzz/causes.py	fewer_mappings()	202c284b2b21
+fuzz/causes.py	fewer_mappings_labels()	00da7098d049
 fuzz/causes.py	fewer_than_three_nodes()	9b8e03308bce
 fuzz/causes.py	first_node_of_a_lower_bound()	2e318b5c553e
 fuzz/causes.py	gap_below_the_degrees()	15919f462e95
@@ -425,6 +426,8 @@ fuzz/causes.py	queue_not_searched_out()	299e023d073d
 fuzz/causes.py	relabeling_tails()	59c15055db06
 fuzz/causes.py	relabeling_tails_of_ties()	b3bc5f12864e
 fuzz/causes.py	second_order_digits_loops_lost()	fdf418c87e81
+fuzz/causes.py	second_vector_of_a_block()	9340a66cd93c
+fuzz/causes.py	second_vector_of_a_block_weighted()	940854d5be9d
 fuzz/causes.py	seed_laws_near()	2c8b61b1b5c7
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
 fuzz/causes.py	small_eigenvalue_left_whole_weighted()	e0e898c4ac4f

@@ -2262,14 +2262,14 @@
   "measure": "vf2pp",
   "kind": "defect",
   "status": "reproduced",
-  "title": "VF2++ misses isomorphisms of directed graphs with self-loops",
+  "title": "VF2++ misses some or all isomorphisms of directed graphs with self-loops",
   "affected_if": "you use the vf2pp functions on a directed graph with self-loops",
   "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 0), (0, 1), (2, 1), (2, 2)])\nnx.set_node_attributes(G, {0: 0, 1: 1, 2: 0}, 'label')\nsame_label = nx.algorithms.isomorphism.categorical_node_match('label', None)\nvf2 = nx.algorithms.isomorphism.DiGraphMatcher(G, G, node_match=same_label)\nprint(len(list(nx.vf2pp_all_isomorphisms(G, G, node_label='label'))), len(list(vf2.isomorphisms_iter())))",
   "reproduction_env": "main",
   "reproduction_output": "1 2",
   "observed": "One label-preserving automorphism of the graph of the program, the identity.",
   "expected": "2: the identity and the swap of 0 and 2, which maps every arc onto an arc and keeps the labels. nx.is_isomorphic with DiGraphMatcher and nauty find both.",
-  "evidence": "In 3,000 random digraphs of 2 to 6 nodes VF2++ missed isomorphisms on 9 of the 1,556 with a self-loop and on none without; undirected graphs are not affected. On a real network with 64 self-loops it finds no isomorphism to a renumbered copy. NetworkX's source was read (BSD): when a node with a loop is popped while backtracking (isomorphism/vf2pp.py, _restore_Tinout_Di) it is its own successor and ends up in two sets that should be disjoint, T1_tilde and T1_in, and the look-ahead then rejects a valid pair. Discarding it from the first set finds both automorphisms here and agrees with DiGraphMatcher on 3,000 random digraphs.",
+  "evidence": "In 3,000 random digraphs of 2 to 6 nodes VF2++ missed isomorphisms on 9 of the 1,556 with a self-loop and on none without; undirected graphs are not affected. It may lose some or all: on 10 nodes with three self-loops it finds one of the two isomorphisms to a renumbered copy, where trying every map and nauty give two, or both, by the order in which the edges are added (one in 222 of 400 random orders), and on a real network with 64 self-loops it finds none. NetworkX's source was read (BSD): when a node with a loop is popped while backtracking (isomorphism/vf2pp.py, _restore_Tinout_Di) it is its own successor and ends up in two sets that should be disjoint, T1_tilde and T1_in, and the look-ahead then rejects a valid pair. Discarding it from the first set finds both automorphisms here and agrees with DiGraphMatcher on 3,000 random digraphs.",
   "references": [],
   "last_tested": {
    "version": "3.7",
@@ -4826,6 +4826,27 @@
   "references": [],
   "last_tested": {
    "version": "3.7",
+   "date": "2026-12-27"
+  }
+ },
+ {
+  "id": "F477",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "eigenvector_centrality of a directed graph returns a vector that is no eigenvector, in some calls, where the largest eigenvalue is repeated",
+  "affected_if": "you use eigenvector_centrality on a directed graph that is not strongly connected, where two strong components, one reachable from the other, share the largest eigenvalue",
+  "reproduction": "import random\nimport warnings\nfrom collections import Counter\nimport igraph as ig\n\nwarnings.simplefilter('ignore')\narcs = [(0, 0), (0, 1), (1, 0), (1, 1), (4, 4), (4, 5), (5, 4), (5, 5), (1, 4), (2, 3), (3, 4)]\ng = ig.Graph(n=6, edges=arcs, directed=True)\nrandom.seed(1)\ncalls = Counter()\nfor _ in range(1000):\n    x, value = g.eigenvector_centrality(directed=True, return_eigenvalue=True)\n    off = max(abs(sum(x[u] for u, v in arcs if v == w) - 2 * x[w]) for w in range(6))\n    calls[tuple(round(y, 4) + 0.0 for y in x), round(value, 6), round(off, 4)] += 1\nfor (x, value, off), k in calls.most_common():\n    print(x, 'eigenvalue', value, 'the equation is off by', off, 'in more than 100 calls:', k > 100)",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "(0.0, 0.0, 0.0, 0.0, 1.0, 1.0) eigenvalue 2.0 the equation is off by 0.0 in more than 100 calls: True\n(1.0, 1.0, 0.0, 0.0, 0.25, 0.0) eigenvalue 2.0 the equation is off by 0.75 in more than 100 calls: True",
+  "observed": "Two answers from call to call, each beside the eigenvalue 2. The second, (1, 1, 0, 0, 0.25, 0), is no eigenvector: node 5's value is 0, while its neighbours' values add up to 0.25, and node 4's add up to 1.25, not to twice 0.25.",
+  "expected": "(0, 0, 0, 0, 1, 1) in every call. The pairs 0, 1 and 4, 5 each have the eigenvalue 2, and an arc leads from the first to the second. Nodes 4 and 5 ask for 2 x4 = x4 + x5 + x1 + x3 and 2 x5 = x4 + x5, so x1 + x3 = 0, and with it x0 = x1 = 0: the eigenvalue is repeated and has one eigenvector.",
+  "evidence": "The wrong answer is a definite one: with e the eigenvector it is the z at right angles to e that solves (B - 2) z = e, B the matrix of arcs into each node, with its negative values set to 0 and its largest to 1. Of 200 calls on a network of 10 nodes 48 gave that vector, and of 4,000 on one of 4 nodes 286, to 5e-15; the others were right. Weighted or not, the same. The documentation calls the measure meaningful only for connected graphs, which the graph of the program is, though not strongly; the call may warn of values near 0, on right answers as well. Run as a black box; the start of the iteration is random.",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
    "date": "2026-12-27"
   }
  }
