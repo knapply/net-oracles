@@ -921,6 +921,8 @@ def _merge_optimum(g, params, lines, directed):
     rows = [group(ln) for ln in lines]
     if len(rows) != g.n or len({len(r) for r in rows}) > 1:
         raise ObjectError("not the same number of labels for every node")
+    if not all(math.isfinite(x) for r in rows for x in r):
+        raise ObjectError("a label that is no number names no group")
     adj = g.simple_adj()
     arcs = ({(a, c) for a, c, _w in g.edges if a != c} if directed else {(a, c) for a in adj for c in adj[a]})
     out_deg, in_deg = [0] * g.n, [0] * g.n

@@ -872,6 +872,9 @@ class ToolAnswers(unittest.TestCase):
             alone = list(good)
             alone[11] = 99.0                                                    # its one neighbour is node 0
             self.assertEqual(run(c, g, alone), [0.0])
+            for bad in (math.nan, math.inf):                                    # a node in no group, on a network without a tie too
+                with self.assertRaisesRegex(objects.ObjectError, "names no group"):
+                    run(c, objects.Graph(3, False, []), [bad, 1.0, 2.0])
 
     def test_tree_decompositions(self):
         g, good = self.tool("networkx", "ap_tw_min_degree", "kite")
