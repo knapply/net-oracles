@@ -1126,7 +1126,7 @@ harness/oracles/steiner_exact.py	the file	602871a693f0
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
 harness/oracles/structure_nx_definition_oracle.py	the file	6494a553af5f
 harness/oracles/structure_nx_networkx_oracle.py	the file	566f053bf940
-harness/oracles/subgroups_definition_oracle.py	the file	c516531f5f0f
+harness/oracles/subgroups_definition_oracle.py	the file	e29ba60237a6
 harness/oracles/subgroups_networkx_oracle.py	the file	99f01ce5be06
 harness/oracles/system/bct/oracle.m	the file	8fdc6124dbf7
 harness/oracles/system/boost/oracle.cpp	the file	1ba635ae69db
@@ -1296,7 +1296,7 @@ runner/again.py	information()	260ea7450acb
 runner/again.py	jaccard()	c075c051c9f3
 runner/again.py	krackhardt()	c09ebb79b1de
 runner/again.py	lans()	cebb68f29820
-runner/again.py	laplacian_pairs()	3f7490d6344b
+runner/again.py	laplacian_pairs()	fff33506a76d
 runner/again.py	last_steps()	4cd73b1a30dd
 runner/again.py	latapy()	3e9e24bb9d21
 runner/again.py	leading_vector()	c403173f0e85

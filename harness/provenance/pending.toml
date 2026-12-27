@@ -30,3 +30,10 @@ why = "cr_mean_weighted_min is exactly 0 on two real networks where 9.9e-13 and 
 added = "2026-12-27"
 waits = ["inputs"]
 scripts = ["cycle_ratio_definition_oracle.py"]
+
+[[update]]
+name = "the limit of the search for the maximal cliques"
+why = "The search ends without a value after 2,000,000 steps, so that the entries after it have their turn on a dense network. No committed network takes more than 5,368 steps, so no value moves."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["subgroups_definition_oracle.py"]

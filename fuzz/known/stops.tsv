@@ -188,6 +188,7 @@ steiner_definition_oracle.py	time limit		409	the time limit of one graph or the 
 structure_nx_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 structure_nx_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 subgroups_definition_oracle.py	time limit		94	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+subgroups_definition_oracle.py	^declined: more than 2000000 steps of the search for the maximal cliques$		0	a dense network can have exponentially many maximal cliques: the search has a limit, so that it does not take the time of the entries after it
 topography_definition_oracle.py	time limit		93	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 topography_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 traversal_b_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
