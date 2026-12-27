@@ -5,3 +5,5 @@
 # The rows of the nine real small networks are the replay's unanswerable list (python3 -m runner.replay
 # prepare): its ceiling and this list fall together.
 oracle	fixture	measure	reason
+definition	real_small_state_migration	bb_mlf_directed	the binomial tail of an arc with thousands of draws took more than 900 s and is now summed in seconds: the hosted update after 27 December 2026 writes the first values, and then this line goes
+definition	real_small_state_migration	bb_mlf_directed_as_backbone	the binomial tail of an arc with thousands of draws took more than 900 s and is now summed in seconds: the hosted update after 27 December 2026 writes the first values, and then this line goes

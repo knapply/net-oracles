@@ -171,7 +171,7 @@ def greedy_connectivity(g, start):
 def _nc(fx, e):
     """The greedy approximation on the simple undirected graph, from the
     least degree."""
-    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])]
+    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])] if fx.n else None
 
 
 @measure("ap_node_connectivity_any")
@@ -412,7 +412,7 @@ def _twmd_valid(fx, e):
     # Elimination orderings give tree decompositions (Bodlaender and Koster
     # 2010): every node and edge lies in a bag, the bags holding a node form
     # a subtree, and the width is the largest bag less one.
-    return [1, 1, 1]
+    return [1, 1, 1] if fx.n else None
 
 
 def _rows(values):

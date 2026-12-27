@@ -68,7 +68,7 @@ def laplacian(fx, weighted, normalized):
         # outside the domain (Chung 1997, section 1.4: w(u, v) >= 0): a weighted degree can be
         # negative, and D^-1/2 is then not real. No value, by the rule the manifest declares
         # (undefined_when: [negative_weights]).
-        return None
+        return unit.nothing("a strength below 0 has no root")
     h = [0.0 if d[i] == 0 else 1.0 / math.sqrt(d[i]) for i in range(n)]
     return [h[i] * float(L[i][j]) * h[j] for i in range(n) for j in range(n)]
 

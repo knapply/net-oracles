@@ -52,7 +52,7 @@ def stress_value(fx, weighted):
     if any(d[v][v] < 0 for v in range(n)):
         return math.nan
     if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
-        return None
+        return unit.nothing("two nodes at distance 0: the stress divides by it")
     xs = [Fraction((7 * i) % 13, 4) for i in range(n)]
     ys = [Fraction((5 * i * i + 3 * i) % 11, 3) for i in range(n)]
     total = 0.0

@@ -20,6 +20,8 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
 import exact_lengths  # noqa: E402
@@ -27,6 +29,7 @@ import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
+MOST_BITS_IN_ALL = 2 ** 29      # of the whole numbers that hold the distances of all pairs: 64 MB
 AREA = None
 MAX_NODES = 200
 
@@ -78,13 +81,14 @@ def shortest(adj, s):
 
 def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float] | None:
     if weighted and strength and any(w < 0 for w in fx.weights):
-        return None         # 1/w is the length of a tie for strengths above 0
+        return unit.nothing("a strength below 0: 1 / w is no length")
     if weighted and closes_negative_cycle(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, fx.weights):
-        return None         # no shortest path: round a cycle of negative length every walk has a shorter one
+        return unit.nothing("a cycle of negative length: no shortest path")  # round a cycle of negative length every walk has a shorter one
     adj = arcs(fx, weighted, strength)
     n = fx.n
     # in whole numbers of one unit: the same comparisons, sooner
-    unit_length = exact_lengths.scale_of(length for row in adj for _, length in row)
+    unit_length = exact_lengths.scale_of((length for row in adj for _, length in row),
+                                         most=max(exact_lengths.MOST_BITS, MOST_BITS_IN_ALL // max(n * n, 1)))
     adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
     listed = any(length <= 0 for row in adj for _, length in row)
     # Dijkstra's search settles nodes by distance, which a length below 0 upsets: those by Floyd-Warshall
@@ -103,17 +107,18 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
         except listed_paths.TooMany:
             raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
     paths: list = [{} for _ in range(n)]      # by node: {number of paths of a pair: those through the node}, summed
+    # A node far from lying between a pair is told in double precision; those near it are compared exactly.
+    near = np.array([[math.inf if d is None else float(d / unit_length) for d in row] for row, _ in table]).reshape(n, n)
     for s in range(0 if listed else n):
         ds, ss = table[s]
-        for t in range(n):
-            if t == s or ds[t] is None:
+        with np.errstate(invalid="ignore"):
+            between = near[s][:, None] + near - near[s] <= 1e-9 * near[s]
+        for v, t in np.argwhere(between).tolist():
+            if v == s or t in (s, v):
                 continue
-            for v in range(n):
-                if v in (s, t) or ds[v] is None:
-                    continue
-                dv, sv = table[v]
-                if dv[t] is not None and ds[v] + dv[t] == ds[t]:
-                    paths[v][ss[t]] = paths[v].get(ss[t], 0) + ss[v] * sv[t]
+            dv, sv = table[v]
+            if ds[v] + dv[t] == ds[t]:
+                paths[v][ss[t]] = paths[v].get(ss[t], 0) + ss[v] * sv[t]
     for v in range(n):
         bc[v] += sum(Fraction(through, count) for count, through in paths[v].items())
     scale = Fraction(1) if fx.directed else Fraction(1, 2)

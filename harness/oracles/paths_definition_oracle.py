@@ -100,7 +100,7 @@ def relax(n, arc_list, sources):
                 changed = True
         if not changed:
             return d
-    return None
+    return unit.nothing("a cycle of negative length: no shortest paths")
 
 
 def mark(x):
@@ -187,7 +187,7 @@ def count_paths(n, preds, source):
             continue
         steps += 1
         if steps > ENUM_MAX_STEPS:
-            return None
+            return unit.nothing(f"more than {ENUM_MAX_STEPS} steps along edges of length 0 to list the shortest paths")
         sigma[w] += 1
         on_path[w] = True
         stack.append((w, iter(succ[w])))

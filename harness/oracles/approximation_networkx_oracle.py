@@ -212,6 +212,8 @@ def _twmd_parts(fx):
 @measure("ap_tw_min_degree_valid")
 @measure("ap_tw_min_degree")
 def _twmd(fx, e):
+    if fx.n == 0:
+        raise unit.Declined("no nodes")        # NetworkX's one bag is empty: no row of a table
     w, bags, edges = _twmd_parts(fx)
     return [(w,)] + [tuple(b) for b in bags] + [(-1, i, j) for i, j in edges]
 

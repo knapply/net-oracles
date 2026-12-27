@@ -274,13 +274,13 @@ def twomode_measure(fx, types, e):
     if measure == "eigenvector":
         a = np.array([[float(x) for x in row] for row in b])
         if not a.size or not a.any():
-            return None  # no ties: every singular value is 0 and every vector is a singular vector
+            return unit.nothing("no ties: every vector is a singular vector")
         u, sv, vt = np.linalg.svd(a)
         if len(sv) > 1 and sv[0] - sv[1] <= SIMPLE_GAP * sv[0]:
             # the leading singular value is repeated (two components reach it: Perron-Frobenius
             # makes it simple inside a connected component), so every vector of the leading
             # singular subspace is an answer and none is the value
-            return None
+            return unit.nothing("the largest singular value is repeated: no one vector")
         left, right = np.abs(u[:, 0]), np.abs(vt[0, :])
         left, right = left / np.linalg.norm(left), right / np.linalg.norm(right)
         out = [0.0] * fx.n

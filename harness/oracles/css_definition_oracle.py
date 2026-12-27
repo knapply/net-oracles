@@ -168,7 +168,7 @@ def version() -> str:
 def cell(variant, v, fx):
     fixture = fx.name
     if fx.n > MAX_NODES and v["params"].get("method") != "romney_batchelder":
-        return None
+        unit.within(fx.n, MAX_NODES)
     try:
         with cell_limit.limit(CELL_TIME_LIMIT):
             values = compute(fx, v["params"])

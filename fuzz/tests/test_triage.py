@@ -1884,6 +1884,21 @@ class Silence(unittest.TestCase):
         self.assertEqual(self.judge(self.V, ran, stops=line)[1], ["unknown"])
         self.assertEqual(self.judge(self.V, ran, stops=line, n=60)[1], ["known"])
 
+    def test_a_time_limit_listed_by_its_entries(self):
+        """The line speaks of the entry it names; the whole script's stop and the graphs it had no budget for follow from
+        entries that are all listed. The plants: another entry late, none late before the stop, a graph too small."""
+        line = "a_networkx_oracle.py\ttime limit: e,f\t\t50\tslow\n"
+        late = lambda *es: [{"graph": "h", "entry": e, "tail": "time limit"} for e in es]      # noqa: E731
+        for rec, n, want in (({"errors": late("e")}, 60, ["known"]), ({"errors": late("e")}, 40, ["unknown"]),
+                             ({"errors": late("e", "x")}, 60, ["known", "unknown"]),
+                             ({"errors": late("e", "f"), "timeouts": ["h"]}, 60, ["known"] * 3),
+                             ({"errors": late("e", "x"), "timeouts": ["h"]}, 60, ["known", "unknown", "unknown"]),
+                             ({"timeouts": ["h"]}, 60, ["unknown"]), ({"over_budget": ["h"]}, 60, ["unknown"]),
+                             ({"errors": late("e"), "over_budget": ["h"]}, 60, ["known"] * 2),
+                             ({"errors": late("x"), "over_budget": ["h"]}, 60, ["unknown"] * 2)):
+            ran = dict(self.RAN, **{"a_networkx_oracle.py": rec})
+            self.assertEqual(sorted(self.judge(self.V, ran, stops=line, n=n)[1]), want, (rec, n))
+
     def test_a_value_left_out_for_its_size(self):
         self.assertEqual(self.judge(self.V, self.RAN, too_large=["networkx/h/e.csv"])[0],
                          {("networkx", "h"): ("too large", "known")})

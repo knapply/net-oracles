@@ -50,9 +50,10 @@ class Standings(unittest.TestCase):
 
     def test_what_was_not_computed_is_named_with_its_networks(self):
         have = {(x["entry"], x["tool"]): x for x in json.loads(self.want["not_computed.json"])}
-        x = have["bb_mlf_directed", "definition"]       # the arc of negative weight of bea_use71 has no value: not here
-        self.assertEqual(x["networks"], ["real_small_state_migration"])
-        self.assertIn("did not finish within 900 s", x["why"])
+        x = have["automorphism_count_colored", "definition"]
+        self.assertEqual(x["networks"], ["real_small_senate_month"])
+        self.assertIn("did not finish within 90 s", x["why"])
+        self.assertNotIn(("bb_mlf_directed", "definition"), have)      # an arc of negative weight has no value: nothing to compute
 
     def test_a_value_that_does_not_exist_is_not_called_not_computed(self):
         """The plants: a reason that names one network without a value and one the script did not finish on, a reason about

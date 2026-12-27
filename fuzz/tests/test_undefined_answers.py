@@ -165,7 +165,7 @@ class NothingToDivideBy(NeedsNumpy):
         cancel = graph(3, [(0, 1), (1, 2)], True, [1.0, -1.0])
         for g in (zero, cancel):
             self.assertIsNone(nxo.flow_hierarchy(g, True))
-            self.assertIsNone(bb.pvalues(g, "mlf"))
+            self.assertTrue(no_value(bb.pvalues, g, "mlf"))
         self.assertIsNone(nxo.directed_clustering(zero, True))
         self.assertEqual(nxo.flow_hierarchy(zero, False), [1.0])
         from runner.cells import is_na
@@ -250,18 +250,22 @@ class CliquesPastTheCount(unittest.TestCase):
     """n_cliques_2 and n_clans_2 gave no value on a 28-node graph with more than 300,000 mutually near sets
     (m009_sbm); its 52 maximal ones are few."""
 
-    def test_the_second_method_gives_the_first_ones_sets(self):
+    def test_the_sets_are_those_of_all_subsets(self):
         import groups_definition_oracle as gd
         g = graph(12, [(i, (i * 5 + 3) % 12) for i in range(12)] + [(i, (i + 1) % 12) for i in range(9)])
-        want = gd.n_cliques(g, 2, 0, False)
+        adj = gd.simple_adjacency(g)
+        near = [{u for u, d in gd.bfs(adj, v).items() if d <= 2} for v in range(12)]
+        sets = [{v for v in range(12) if x >> v & 1} for x in range(1, 1 << 12)]
+        together = [s for s in sets if all(s <= near[v] for v in s)]
+        want = sorted(tuple(sorted(s)) for s in together if not any(s <= near[v] for v in range(12) if v not in s))
         self.assertGreater(len(want), 3)
-        keep, gd.MAX_SETS = gd.MAX_SETS, len(want) * 4
+        self.assertEqual(gd.n_cliques(g, 2, 0, False), want)
+        keep, gd.MAX_MUTUAL_STEPS = gd.MAX_MUTUAL_STEPS, 5
         try:
             with self.assertRaises(gd.TooMany):
-                gd.grow_maximal(12, lambda s, v: True, lambda s, v: True, 0)
-            self.assertEqual(gd.n_cliques(g, 2, 0, False), want)
+                gd.n_cliques(g, 2, 0, False)
         finally:
-            gd.MAX_SETS = keep
+            gd.MAX_MUTUAL_STEPS = keep
 
 
 class LoopInCurrentFlowBetweenness(unittest.TestCase):

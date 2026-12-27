@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import math
 import sys
+from bisect import bisect_left, bisect_right
 from collections import deque
 from fractions import Fraction
 from pathlib import Path
@@ -89,23 +90,24 @@ class Model:
             self.hi = Fraction(e["end"])
         else:
             self.hi = max(self.start[c] + lam(c) for c in range(m)) if m else self.lo
-        by_source = {}
+        # the arcs out of each node by departure, and for each arc the stretch of those that may follow it
+        self.out = {}
         for j, a in enumerate(self.arcs):
-            by_source.setdefault(a[0], []).append(j)
+            self.out.setdefault(a[0], []).append(j)
+        for row in self.out.values():
+            row.sort(key=lambda j: self.arcs[j][2])
+        departures = {v: [self.arcs[j][2] for j in row] for v, row in self.out.items()}
         self.next = []
-        for a in self.arcs:
-            nxt = []
-            for j in by_source.get(a[1], []):
-                w = self.arcs[j][2] - a[3]
-                ok = w > self.min_wait if self.strict else w >= self.min_wait
-                if ok and (self.max_wait is None or w <= self.max_wait):
-                    nxt.append(j)
-            self.next.append(nxt)
+        for _, v, _, arr in self.arcs:
+            times = departures.get(v, [])
+            first = (bisect_right if self.strict else bisect_left)(times, arr + self.min_wait)
+            self.next.append((first, len(times) if self.max_wait is None else bisect_right(times, arr + self.max_wait)))
         self._reach = {}
 
     def bfs(self, starts):
         """Hop count (1 for the starts) of every arc reachable from `starts`."""
         depth = {}
+        reached = {}      # without a longest wait: from which place on the arcs out of a node have been reached
         q = deque()
         for s in starts:
             if s not in depth:
@@ -113,7 +115,11 @@ class Model:
                 q.append(s)
         while q:
             a = q.popleft()
-            for b in self.next[a]:
+            v, (first, last) = self.arcs[a][1], self.next[a]
+            if self.max_wait is None:
+                last = reached.get(v, last)
+                reached[v] = min(first, last)
+            for b in self.out.get(v, [])[first:last]:
                 if b not in depth:
                     depth[b] = depth[a] + 1
                     q.append(b)
@@ -142,17 +148,17 @@ def matrix(md: Model, criterion: str):
     for i in range(n):
         starts = md.starts(i)
         row = [None] * n
-        if criterion == "shortest":
+        if criterion in ("shortest", "earliest_arrival"):       # one search from every first arc at once
             for b, d in md.bfs(starts).items():
                 _, v, _, arr = md.arcs[b]
-                if arr <= md.hi and (row[v] is None or d < row[v]):
-                    row[v] = d
+                val = d if criterion == "shortest" else arr
+                if arr <= md.hi and (row[v] is None or val < row[v]):
+                    row[v] = val
         else:
             for a in starts:
                 dep = md.arcs[a][2]
                 for v, arr in md.reach(a).items():
-                    val = {"earliest_arrival": arr, "fastest": arr - dep,
-                           "latest_departure": dep}[criterion]
+                    val = {"fastest": arr - dep, "latest_departure": dep}[criterion]
                     better = (row[v] is None
                               or (val > row[v] if criterion == "latest_departure"
                                   else val < row[v]))

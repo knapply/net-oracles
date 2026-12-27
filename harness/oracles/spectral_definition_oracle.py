@@ -194,14 +194,14 @@ def bonacich(fx, e):
         return [float("nan")] * n
     system = np.eye(n) - beta * a
     if np.linalg.cond(system) > 1e12:
-        return None
+        return unit.nothing("the system is singular in double precision")
     y = np.linalg.solve(system, b)
     # y is within |W r| / (1 - |I - W S|) of the solution of S y = b, W any matrix near the inverse of S and
     # r = b - S y (largest row sums and elements): a check of the solver, on which R's solve() stands too.
     inverse = np.linalg.inv(system)
     slack = 1.0 - float(np.abs(np.eye(n) - inverse @ system).sum(axis=1).max())
     if not (slack > 0.5 and np.abs(inverse @ (b - system @ y)).max() <= 1e-9 * slack * np.abs(y).max()):
-        return None
+        return unit.nothing("the system is singular in double precision")
     y = refined(a, beta, inverse, y, b)
     if e.get("rescale", False):
         return list(y / y.sum())
@@ -219,7 +219,7 @@ def hits(fx, e):
     if sp.cls == "no_edges":
         return [float("nan")] * n
     if sp.cls != "unique":
-        return None
+        return unit.nothing("the largest singular value is repeated: no one vector")
     x = hits_spectrum.basis(sp, e["which"])[:, 0]
     x = np.abs(x)        # the Perron vector of a block: nonnegative, signed by its sum
     scale = e.get("scale", "max")

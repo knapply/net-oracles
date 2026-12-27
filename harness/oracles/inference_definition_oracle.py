@@ -106,10 +106,10 @@ def logistic_fit(x, y):
         try:
             step = np.linalg.solve(info, grad)
         except np.linalg.LinAlgError:
-            return None
+            return unit.nothing("the likelihood of the logistic model has no maximum")
         beta = beta + step
         if np.max(np.abs(beta)) > 50:
-            return None
+            return unit.nothing("the likelihood of the logistic model has no maximum")
         if np.all(np.abs(step) <= 1e-12 * (1.0 + np.abs(beta))):
             eta = x @ beta
             p = 1.0 / (1.0 + np.exp(-eta))
@@ -117,10 +117,10 @@ def logistic_fit(x, y):
             try:
                 cov = np.linalg.inv(info)
             except np.linalg.LinAlgError:
-                return None
+                return unit.nothing("the likelihood of the logistic model has no maximum")
             ll = float(np.sum(y * eta - np.logaddexp(0.0, eta)))
             return beta, np.sqrt(np.diag(cov)), ll
-    return None
+    return unit.nothing("the likelihood of the logistic model has no maximum")
 
 
 def ols_residuals(x, y):
@@ -263,17 +263,17 @@ def autocorrelation(dist, y, kind, lag):
             return Fraction(1)
         return Fraction(n - 1, s0) * sum(z[i] * z[j] for i, j in pairs) / zz if s0 else Fraction(0)
     if s0 == 0:
-        return None
+        return unit.nothing("no tie to weigh the pairs by")
     if kind == "geary":
         if zz == 0:
-            return None
+            return unit.nothing("every value alike: the autocorrelation divides by their variance")
         num = sum((Fraction(y[i]) - y[j]) ** 2 for i, j in pairs)
         return Fraction(n - 1, 2 * s0) * num / zz
     cross = sum(z[i] * z[j] for i, j in pairs)
     if kind == "covariance":
         return cross / s0
     if zz == 0:
-        return None
+        return unit.nothing("every value alike: the autocorrelation divides by their variance")
     # Moran's I. The network autocorrelation rho = sigma_lag / sigma_0 (the autocovariance at the
     # lag over the one at lag 0, zz / n) is the same number, (cross / s0) / (zz / n), so it is a second
     # name of this one (kind "correlation"); what sna's function returns under that name is another
@@ -404,7 +404,7 @@ def lnam(fx, e):
     n = fx.n
     w = weight_matrix(fx, bool(e.get("weighted", False)))
     if not w.any():
-        return None                 # without ties rho is in no term of the model
+        return unit.nothing("no tie: rho is in no term of the model")  # without ties rho is in no term of the model
     y = np.array(num7(n), dtype=float)
     x = np.column_stack([np.ones(n), [(3 * v) % 5 for v in range(n)]])
     model = e.get("model", "lag")
@@ -419,7 +419,7 @@ def lnam(fx, e):
     hi = 1.0 / r if r > 0 else 1.0
     lo = -hi
     if exact_fit(w, y, x, model, lo, hi):
-        return None
+        return unit.nothing("the model fits the response exactly: the likelihood has no maximum")
     grid = np.linspace(lo, hi, 2001)[1:-1]
     vals = [lnam_profile(w, y, x, model, r)[0] for r in grid]
     k = int(np.argmax(vals))

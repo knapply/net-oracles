@@ -228,7 +228,7 @@ def listed_edge_betweenness(n, m, al, d):
                 continue
             steps += 1
             if steps > ENUM_MAX_STEPS:
-                return None
+                return unit.nothing(f"more than {ENUM_MAX_STEPS} steps along edges of length 0 to list the shortest paths")
             on_path[v] = True
             edges.append((v, e))
             count[v] += 1
@@ -244,7 +244,7 @@ def listed_edge_betweenness(n, m, al, d):
 def edge_betweenness(fx, weighted, strength, normalized):
     n, m = fx.n, len(fx.src)
     if weighted and strength and any(w < 0 for w in fx.weights):
-        return None         # 1/w is the length of a tie for strengths above 0
+        return unit.nothing("a strength below 0: 1 / w is no length")
     al, d = in_whole_numbers(n, arcs(fx, "out", weighted, strength))
     und = undefined_pairs(n, d, negative_loops(fx, weighted, strength))
     if und is not None and any(und[s][t] for s in range(n) for t in range(n) if s != t):
@@ -349,7 +349,7 @@ def proximity_prestige(fx, spec):
         if total == 0:
             # mean distance 0 (zero lengths, or negative ones that cancel): no reciprocal, and
             # no value, as for a distance of 0 in compactness (groups_definition_oracle.py)
-            return None
+            return unit.nothing("the distances to a node are 0 in all: no reciprocal")
         out.append(float(Fraction(size, n - 1) / (total / size)))
     return out
 
@@ -542,7 +542,7 @@ def eigenvector_centralization(fx, normalized):
         return math.nan
     vals, vecs = np.linalg.eigh(a)
     if n > 1 and vals[-1] - vals[-2] < 1e-9 * max(1.0, abs(vals[-1])):
-        return None
+        return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")
     # beyond double precision: the eigensolver's rounding follows the processor, and on a regular network, whose value
     # is 0, it was all there was of it (4e-15 or 2e-14 on a drawn one of 17 nodes)
     v = sharp_leading([[Fraction(int(x)) for x in row] for row in a], vals, vecs)
@@ -744,7 +744,7 @@ def classical_mds(fx, spec):
     while dims < k and vals[dims] > floor:
         dims += 1
     if dims == k and n > k and vals[k] > floor and vals[k - 1] - vals[k] < DEGENERATE * vals[0]:
-        return None
+        return unit.nothing("two eigenvalues alike where the dimensions are cut off: no one configuration")
     pts = vecs[:, :dims] * np.sqrt(vals[:dims])
     if what == "stress":
         num = den = 0.0

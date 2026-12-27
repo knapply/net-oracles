@@ -58,6 +58,8 @@ def compute(spec, fx):
         return [(float(a), float(b), float(BFS_KIND[k])) for a, b, k in nx.bfs_labeled_edges(M, [0])]
     if fn == "trav_dfs_events":
         return [(float(a), float(b), float(DFS_KIND[k])) for a, b, k in nx.dfs_labeled_edges(M)]
+    if fx.n == 0 and "source" in e:
+        raise unit.Declined("no nodes")
     if fn in ("trav_edge_bfs", "trav_edge_dfs"):
         o = e.get("orientation", "none")
         o = None if o == "none" else o

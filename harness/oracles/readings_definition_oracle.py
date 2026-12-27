@@ -351,7 +351,7 @@ def sknetwork_pagerank(fx, e):
     a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), p.get("loops", "twice"))
     out = a.sum(axis=1)
     if not a.any():
-        return None
+        return unit.nothing("no tie of a weight other than 0")
     d = float(p["damping"])
     y = np.ones(n) if not p.get("personalization") else np.array(
         spectral_definition_oracle.rule(p["personalization"], n), dtype=float)
@@ -614,7 +614,7 @@ def networkx_second_order(fx, e):
     a = centrality_extra_definition_oracle.adjacency(fx, bool(base_params(e).get("weighted")))
     deg = a.sum(axis=1)
     if not deg.all() or centrality_extra_definition_oracle.components(a - np.diag(np.diag(a)))[1] > 1:
-        return None                         # a node without a step to take, or one out of reach
+        return unit.nothing("a node without a step to take, or one out of reach")
     row = [deg.max() - (a[i, i] if deg[i] < deg.max() else 0.0) for i in range(fx.n)]
     return centrality_extra_definition_oracle.return_deviation(a - np.diag(np.diag(a)), row)
 
@@ -1034,7 +1034,7 @@ def jgrapht_transitivity(fx, e):
                     if least < low:
                         opposite = {many[y, z] for x, y, z in ((a, b, c), (b, a, c), (c, a, b)) if deg[x] == least}
                         if len(opposite) > 1:
-                            return None
+                            return unit.nothing("triads whose middle node is a matter of the order of the nodes")
                         ways //= opposite.pop()
                     total += ways
     return [float(Fraction(3 * total, pairs))]
@@ -1432,7 +1432,7 @@ def networkit_modularity(fx, e):
     edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
     total = math.fsum(w for _a, _b, w in edges)
     if not total:
-        return None                                       # the tool raises
+        return unit.nothing("no weight: NetworKit stops")  # the tool raises
     label = [3 * v // fx.n for v in range(fx.n)]          # partition blocks3
     volume, first = [[] for _ in range(3)], set()
     for a, b, w in edges:
@@ -1452,7 +1452,7 @@ def igraph_pairs_whole(fx, e):
     try:
         return groups_definition_oracle.leading_eigen(fx, e.get("weighted", False), "modularity", smallest=3)
     except groups_definition_oracle.Degenerate:
-        return None
+        return unit.nothing("a leading eigenvector that is not unique splits the network")
 
 
 @rule("networkit_diameter", "output")
@@ -1574,7 +1574,7 @@ def networkit_eigenvector(fx, e):
         if abs(length - last) <= 1e-9:
             return [float(v) for v in np.abs(x) / np.abs(x).max()]
         last = length
-    return None
+    return unit.nothing("the iteration has not come to rest")
 
 
 @rule("networkit_assortativity", "source")
@@ -1641,7 +1641,7 @@ def graphblas_directed_clustering(fx, e):
         tie[a, b] = True
     off = tie & ~np.eye(n, dtype=bool)
     if weighted and not off.any():
-        return None                                       # the tool raises
+        return unit.nothing("no tie between two nodes: the backend stops")  # the tool raises
     if weighted:
         full = np.cbrt(full / full[off].max())
     a, at = np.where(off, full, 0.0), full.T
@@ -1901,7 +1901,7 @@ def cdlib_modularity(fx, e):
     total and the degrees each of them does."""
     m = len(fx.src)
     if not m:
-        return None
+        return unit.nothing("no edge: cdlib divides by their number")
     group = [3 * v // fx.n for v in range(fx.n)]      # partition blocks3
     volume = [0, 0, 0]
     for a, b in zip(fx.src, fx.tgt):
@@ -2050,12 +2050,12 @@ def networkx_hits(fx, e):
         last, auth = h, a.T @ h
         h = a @ auth
         if not h.max():
-            return None
+            return unit.nothing("no weight along the ties: nothing to scale by")
         h = h / h.max()
         if np.abs(h - last).sum() < 1e-8:
             break
     else:
-        return None
+        return unit.nothing("the iteration has not come to rest")
     auth = auth / auth.max()
     if p.get("normalized", True):
         h, auth = h / h.sum(), auth / auth.sum()
@@ -2079,7 +2079,7 @@ def cell(variant, spec, fx):
     try:
         return in_time(RULES[e["rule"]], fx, e)
     except ZeroDivisionError:
-        return None
+        return unit.nothing("the tool's formula divides by 0")
 
 
 def in_time(f, fx, e):
@@ -2091,7 +2091,7 @@ def in_time(f, fx, e):
         with cell_limit.limit(GENERATED_LIMIT):
             return f(fx, e)
     except cell_limit.TimeLimit:
-        return None
+        return unit.nothing("the time limit of a reading on a generated network")
 
 
 if __name__ == "__main__":

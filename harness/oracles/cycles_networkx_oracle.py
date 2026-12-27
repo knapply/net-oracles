@@ -15,6 +15,7 @@ follow the area's definition oracle.
 from __future__ import annotations
 
 import sys
+from itertools import islice
 from pathlib import Path
 
 import networkx as nx
@@ -26,6 +27,7 @@ from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "cycles"
+MAX_CYCLES = 200_000       # as the definition
 
 
 def canonical(cycle, directed):
@@ -110,6 +112,10 @@ def compute(spec, fx):
     if fn in ("simple_cycles", "chordless_cycles"):
         gen = nx.simple_cycles if fn == "simple_cycles" else nx.chordless_cycles
         cycles = gen(multigraph(fx), length_bound=e.get("length_bound"))
+        if e.get("length_bound") is None and fn == "simple_cycles":
+            cycles = list(islice(cycles, MAX_CYCLES + 1))
+            if len(cycles) > MAX_CYCLES:
+                raise unit.Declined(f"more than {MAX_CYCLES} cycles")
         if e.get("form") == "sets_digest":
             return sets_digest(cycles)
         return [canonical(c, fx.directed) for c in cycles]

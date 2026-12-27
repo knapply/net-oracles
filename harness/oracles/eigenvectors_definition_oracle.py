@@ -51,14 +51,14 @@ def matrix(fx, kind: str, weighted: bool) -> np.ndarray | None:
         return np.diag(d) + a
     if kind == "normalized_laplacian":
         if (d < 0).any():
-            return None
+            return unit.nothing("a strength below 0 has no root")
         h = np.array([1 / np.sqrt(x) if x > 0 else 0.0 for x in d])
         m = np.diag((d > 0).astype(float)) - h[:, None] * a * h[None, :]
         return m
     if kind == "modularity":
         total = d.sum()
         if total == 0:
-            return None
+            return unit.nothing("the weights add up to 0: no modularity matrix")
         return a - np.outer(d, d) / total
     raise ValueError(kind)
 

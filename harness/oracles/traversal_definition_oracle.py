@@ -19,6 +19,7 @@ import heapq
 import math
 from collections import deque
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -229,6 +230,25 @@ def dijkstra(adj, s, want_preds=False):
     return [(v, dist[v], parent.get(v, NA)) for v in order]
 
 
+def falling(adj, s, n):
+    """Whether a walk from s reaches a cycle of negative length (a tie of negative length walked to and fro is one): the
+    lengths then have no least, and a search that goes on as long as a length falls never ends. Bellman and Ford: without
+    such a cycle no length falls after n - 1 rounds. In fractions, so that a cycle of length 0 is none by rounding."""
+    exact = [[(v, Fraction(w)) for v, w in row] for row in adj]
+    if all(w >= 0 for row in exact for _v, w in row):
+        return False
+    dist = {s: Fraction(0)}
+    for _ in range(n):
+        fell = False
+        for u in list(dist):
+            for v, w in exact[u]:
+                if v not in dist or dist[u] + w < dist[v]:
+                    dist[v], fell = dist[u] + w, True
+        if not fell:
+            return False
+    return True
+
+
 def bellman_ford(adj, s, n):
     dist, preds, order = {s: 0}, {s: []}, [s]
     queue, in_q, count = [s], {s}, {}
@@ -392,6 +412,8 @@ def compute(spec, fx):
         return [tuple(f(x) for x in t) for t in edge_dfs(fx, e.get("orientation", "none"))]
     if fn == "ord_dijkstra":
         return [tuple(f(x) for x in t) for t in dijkstra(adj, 0, e.get("preds", False))]
+    if fn in ("ord_bellman_ford", "ord_astar") and falling(adj, 0, fx.n):
+        raise unit.Declined("a cycle of negative length: no shortest distances")
     if fn == "ord_bellman_ford":
         return [tuple(f(x) for x in t) for t in bellman_ford(adj, 0, fx.n)]
     if fn == "ord_bidir_bfs":

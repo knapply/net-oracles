@@ -14,12 +14,12 @@ KEPT = 6              # results kept
 _kept: list = []      # newest first: [(number of nodes, {(a, b): least length}, scale, whole distances, distances)]
 
 
-def scale_of(lengths) -> int:
-    """The least number that makes every length whole, or 1 where it is too long to be of use."""
+def scale_of(lengths, most: int = MOST_BITS) -> int:
+    """The least number that makes every length whole, or 1 where it is longer than `most` bits."""
     scale = 1
     for d in {Fraction(x).denominator for x in lengths}:
         scale = math.lcm(scale, d)
-        if scale.bit_length() > MOST_BITS:
+        if scale.bit_length() > most:
             return 1
     return scale
 

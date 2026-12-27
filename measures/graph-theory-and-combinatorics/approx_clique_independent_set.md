@@ -152,6 +152,10 @@ Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ap_nx_ramsey</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_nx_ramsey.csv">karate</a></td></tr><tr><td><code>ap_nx_ramsey_valid</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/approximation_networkx_oracle.py">approximation_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ap_nx_ramsey_valid.csv">karate</a></td></tr></tbody></table></div>
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f474">F474</a></td><td>NetworkX</td><td>limitation</td><td>ramsey_R2 hits the recursion limit near n = 250</td></tr></tbody></table></div>
+
 **Left out of the network before the tool was asked**
 
 - NetworkX, `ap_nx_ramsey`, `ap_nx_ramsey_valid`: The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.

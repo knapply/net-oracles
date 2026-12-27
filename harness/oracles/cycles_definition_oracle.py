@@ -36,6 +36,7 @@ from runner import objects  # noqa: E402
 ORACLE = "definition"
 AREA = "cycles"
 ENUM_MAX_NODES = 15
+MAX_CYCLES = 200_000       # of a collection without a bound on the length: a clique of 12 nodes has 60 million
 
 
 def components(fx):
@@ -58,7 +59,7 @@ def horton_weights(fx, weighted):
         # Horton's candidates are made of shortest paths, and an edge of negative weight, walked
         # there and back, is a negative cycle: no path is shortest, and the walk back along the
         # predecessors would go round it for ever.
-        return None
+        return unit.nothing("a negative weight: no shortest path, of which the cycles tried are made")
     # Each edge weighs the pair (w exactly, 2^e), added pairwise and compared
     # lexicographically: every strict comparison of the original totals is
     # kept, and the second part makes every path weight distinct (so shortest
@@ -152,6 +153,8 @@ def all_cycles(fx, bound=None):
                     if fx.directed or len(path) >= 3:
                         if fx.directed or path[1] < path[-1]:
                             out.append(tuple(path))
+                            if bound is None and len(out) > MAX_CYCLES:
+                                raise unit.Declined(f"more than {MAX_CYCLES} cycles")
                 elif w > s and w not in path and (bound is None or len(path) < bound):
                     stack.append((w, path + [w]))
     return out
@@ -440,7 +443,7 @@ def compute(spec, fx):
         return [girth(fx)]
     bound = e.get("length_bound")
     if fx.n > ENUM_MAX_NODES and bound is None and fn != "chordless_cycles":
-        return None  # unbounded enumeration of every cycle on small fixtures only; the induced-path
+        unit.within(fx.n, ENUM_MAX_NODES)  # unbounded enumeration of every cycle on small fixtures only; the induced-path
         # search for chordless cycles ends on every fixture (1,831,654 cycles of senate_month in 5 s)
     if fn == "chordless_cycles":
         cycles = chordless_cycles(fx, bound)

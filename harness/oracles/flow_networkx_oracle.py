@@ -105,13 +105,17 @@ def compute(spec, fx):
             raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
         s, t, cap, cost = p
         value = nx.maximum_flow_value(flow_graph(fx, cap), s[0], t[0], capacity="capacity")
+        if all(float(x).is_integer() for x in [*cap, *cost, value]):
+            # the network simplex is documented for whole numbers: given the same ones as doubles it did not end beside a
+            # capacity of 1e16
+            value, cap, cost = int(value), [int(x) for x in cap], [int(x) for x in cost]
         mg = nx.MultiDiGraph()
         mg.add_nodes_from(range(fx.n))
         for k, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             mg.add_edge(a, b, capacity=cap[k], weight=cost[k])
         mg.nodes[s[0]]["demand"] = -value
         mg.nodes[t[0]]["demand"] = value
-        return [value, nx.min_cost_flow_cost(mg)]
+        return [float(value), float(nx.min_cost_flow_cost(mg))]
     if fn == "min_node_cut":
         if fx.n < 2:
             raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")

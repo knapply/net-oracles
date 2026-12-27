@@ -145,20 +145,24 @@ def kou_trees(fx, terms, weighted):
         arcs can form cycles, which a path does not repeat."""
         pred = sp[a][1]
 
-        def walk(v, seen):
+        out, back, seen, left = [], [], {b}, [(b, iter(pred[b]))]     # back: the edges walked from b
+        while left:
+            v, arcs = left[-1]
             if v == a:
-                yield []
-                return
-            for u, e in pred[v]:
-                if u not in seen:
-                    seen.add(u)
-                    for p in walk(u, seen):
-                        yield p + [e]
-                    seen.discard(u)
-        walk_b = walk(b, {b})
-        out = list(itertools.islice(walk_b, PATH_CAP + 1))
-        if len(out) > PATH_CAP:
-            raise RuntimeError(f"more than {PATH_CAP} shortest paths from {a} to {b}")
+                out.append(back[::-1])
+                if len(out) > PATH_CAP:
+                    raise unit.Declined(f"more than {PATH_CAP} shortest paths between two terminals")
+                arcs = iter(())
+            step = next(((u, e) for u, e in arcs if u not in seen), None)
+            if step is None:
+                left.pop()
+                seen.discard(v)
+                if back:
+                    back.pop()
+            else:
+                seen.add(step[0])
+                back.append(step[1])
+                left.append((step[0], iter(pred[step[0]])))
         return out
     closure = [(a, b) for i, a in enumerate(terms) for b in terms[i + 1:]]
     closure_trees = spanning_trees(range(len(closure)), lambda k: closure[k],
