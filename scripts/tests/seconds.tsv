@@ -4,7 +4,7 @@ file	seconds
 test_agreement.py	2
 test_answer_bounds.py	40
 test_artifact.py	1
-test_bare_jobs.py	110
+test_bare_jobs.py	220
 test_cell_limit.py	2
 test_centralization_maxima.py	2
 test_check_manifest.py	323

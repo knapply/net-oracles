@@ -1,9 +1,13 @@
 """The hosted jobs that install no tool, or only PyYAML or the packs' readers, run without what they lack: each
 job's Python commands start in an empty virtual environment that holds just what the workflow installs before
 them. On 24 December 2026 the oracles workflow's `plan` job (PyYAML alone) reached NumPy through
-runner/verify.py, so no update could have started, and every test, run where NumPy is installed, passed."""
+runner/verify.py, so no update could have started, and every test, run where NumPy is installed, passed.
+
+A job that checks out a part of the tree (sparse-checkout) runs its commands in that part alone. On 27 December 2026 the
+audits stopped on harness/derived, which the definitions import and the list of the job did not hold."""
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,7 +19,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent.parent
 FLOWS = ROOT / ".github" / "workflows"
 # what an install line brings, as far as this checkout can stand in for it; any other install is a job with tools
-KITS = {"harness/tools/locks/main.txt PyYAML": ("yaml",), "tools/locks/main.txt PyYAML": ("yaml",),
+KITS = {"harness/tools/locks/main.txt PyYAML": ("yaml",),
+        "harness/tools/locks/main.txt PyYAML numpy scipy networkx": ("yaml", "numpy", "scipy", "networkx"), "tools/locks/main.txt PyYAML": ("yaml",),
         "packs/requirements.txt": ("yaml", "zstandard", "numpy")}
 SCRIPT = re.compile(r"\bpython3? ((?:harness/|scripts/|runner/|bench/|watch/|fuzz/|sizes/|tools/)?[\w/]+\.py)\b")
 MODULE = re.compile(r"\bpython3? -m ((?:runner|fuzz)[\w.]*)")
@@ -27,10 +32,30 @@ RUN = {("oracles.yml", "plan"): None,        # None: every Python command of the
        ("oracles.yml", "run"): ("oracle_jobs.py needs",),
        ("oracles.yml", "update"): ("guard-sized",),
        ("platforms.yml", "oracles"): ("scripts/platforms.py groups",)}
+# A job with a sparse checkout is in RUN, or here with the reason why it cannot run: then its scripts are loaded in that part
+NOT_RUN = {("checks.yml", "nightly"): "it asks GitHub for the last runs"}
+# A command of minutes, by what it reaches in the tree: every definition is loaded, and none is computed
+SHORT = {"python scripts/scaled_entries.py check": "python -c 'import sys; sys.path[:0] = [\"scripts\", \".\", \"harness\", \"harness/oracles\"]; import "
+         "scaled_entries, unit, pathlib; [unit.load_unit(p) for p in sorted(pathlib.Path(\"harness/oracles\").glob(\"*_definition_oracle.py\"))]'"}
 # What the PyYAML jobs do with a run's artifacts, on the tree as it is: they load late what they use
 LATE = {"oracles.yml run: provenance.py machine": "import provenance as p; p.machine(\"r-1of8\", dict(GITHUB_RUN_ID=\"1\", GITHUB_SHA=40 * \"a\"))",
         "oracles.yml update: provenance.py record": "import provenance as p; p.waits(p.ROOT)",
         "oracles.yml unwritten: golden_audit.py unwritten": "import golden_audit as g; g.main([\"unwritten\", \"--groups\", \"[]\", \"/dev/null\"])"}
+
+
+def sparse(flow: str, job: str) -> list[str] | None:
+    """The paths a job checks out, None for the whole tree."""
+    for step in yaml.safe_load((FLOWS / flow).read_text())["jobs"][job].get("steps", []):
+        if step.get("uses", "").startswith("actions/checkout@") and "sparse-checkout" in (step.get("with") or {}):
+            return step["with"]["sparse-checkout"].split()
+    return None
+
+
+def held(path: str, listed: list[str]) -> bool:
+    """Whether a sparse checkout (cone mode, the default of actions/checkout) holds the file: all below a listed directory,
+    and the files that stand directly in a directory above a listed path, the root included."""
+    above = os.path.dirname(path)
+    return any(path == p or path.startswith(p + "/") or not above or p.startswith(above + "/") for p in listed)
 
 
 def job_commands(flow: str, job: str) -> list[tuple[tuple[str, ...] | None, str, str]]:
@@ -79,8 +104,25 @@ class Bare(unittest.TestCase):
                               "SET": "base-a", "GROUP": "r-1of8", "ALLOW": ""}
         return self.envs[kit]
 
-    def run_line(self, kit, cwd, line):
-        return subprocess.run(["bash", "-eo", "pipefail", "-c", line], cwd=ROOT / cwd, env=self.env(kit),
+    def tree(self, listed: list[str] | None) -> Path:
+        """The part of the tree that a job checks out: hard links, or copies where the disk has none."""
+        if listed is None:
+            return ROOT
+        d = Path(self.tmp.name) / f"tree-{abs(hash(tuple(listed)))}"
+        if not d.exists():
+            files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
+            d.mkdir()
+            for f in files:
+                if f and held(f, listed) and (ROOT / f).is_file():
+                    (d / f).parent.mkdir(parents=True, exist_ok=True)
+                    try:
+                        os.link(ROOT / f, d / f)
+                    except OSError:
+                        shutil.copy(ROOT / f, d / f)
+        return d
+
+    def run_line(self, kit, cwd, line, root=ROOT):
+        return subprocess.run(["bash", "-eo", "pipefail", "-c", line], cwd=root / cwd, env=self.env(kit),
                               capture_output=True, text=True)
 
     def lacking(self, kit, cwd, line) -> str:
@@ -103,14 +145,14 @@ class Bare(unittest.TestCase):
 
     def test_the_commands_of_the_planning_jobs_run(self):
         for (flow, job), only in RUN.items():
-            seen = 0
+            seen, root = 0, self.tree(sparse(flow, job))
             for kit, cwd, line in job_commands(flow, job):
                 if kit is None or (only and not any(o in line for o in only)):
                     continue
                 c = re.sub(r"^else (.*); fi$", r"\1", line)
                 seen += 1
                 with self.subTest(job=f"{flow} {job}", command=c):
-                    r = self.run_line(kit, cwd, c)
+                    r = self.run_line(kit, cwd, SHORT.get(c, c), root)
                     self.assertNotRegex(r.stderr, r"ModuleNotFoundError|ImportError")
                     if "golden_audit.py missing" not in c:      # red by itself while rows wait for an update
                         self.assertEqual(r.returncode, 0, r.stderr[-1500:] + r.stdout[-500:])
@@ -123,26 +165,47 @@ class Bare(unittest.TestCase):
                 r = self.run_line(kit, ".", f"python3 -c 'import sys; sys.path.insert(0, \"scripts\"); {code}'")
                 self.assertNotIn("Traceback", r.stderr, r.stderr[-800:])
 
+    def test_a_job_with_a_part_of_the_tree_is_run_in_it(self):
+        jobs = {(f.name, j) for f in FLOWS.glob("*.yml") for j in yaml.safe_load(f.read_text())["jobs"] if sparse(f.name, j)}
+        self.assertGreater(len(jobs), 2)
+        self.assertEqual(jobs, {k for k in RUN if sparse(*k)} | set(NOT_RUN))
+        self.assertTrue(all(RUN[k] is None for k in jobs if k in RUN))
+        self.assertTrue(all(kit is not None for k in jobs for kit, _cwd, _line in job_commands(*k)))      # no command is passed over
+
+    def test_plant_the_audits_without_harness_derived(self):
+        """The list as it stood on 27 December 2026."""
+        listed = sparse("oracles.yml", "audits")
+        kit = KITS["harness/tools/locks/main.txt PyYAML numpy scipy networkx"]
+        (line,) = SHORT.values()
+        r = self.run_line(kit, ".", line, self.tree([p for p in listed if p != "harness/derived"]))
+        self.assertRegex(r.stderr, r"No module named 'derived|cannot import name|derived")
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_what_a_sparse_checkout_holds(self):
+        for path, there in (("README.md", True), ("a/x.py", True), ("a/b/y/z.py", True), ("a/c/y.py", False), ("ab/x.py", False)):
+            self.assertEqual(held(path, ["a/b", "a/t.tsv"]), there, path)
+
     def test_every_script_of_a_job_without_tools_loads(self):
         """The imports at the head of every script and module such a job calls."""
         todo = {}
         for f in sorted(FLOWS.glob("*.yml")):
             for job in yaml.safe_load(f.read_text())["jobs"]:
+                root = self.tree(sparse(f.name, job))
                 for kit, cwd, line in job_commands(f.name, job):
                     if kit is None:
                         continue
                     for s in SCRIPT.findall(line):
-                        todo.setdefault((kit, "script", (ROOT / cwd / s).resolve()), f"{f.name} {job}")
+                        todo.setdefault((kit, "script", (root / cwd / s).resolve(), root), f"{f.name} {job}")
                     for m in MODULE.findall(line):
-                        todo.setdefault((kit, "module", m), f"{f.name} {job}")
+                        todo.setdefault((kit, "module", m, root), f"{f.name} {job}")
         self.assertGreater(len(todo), 15)
-        for (kit, what, name), job in todo.items():
+        for (kit, what, name, root), job in todo.items():
             with self.subTest(job=job, name=str(name)):
                 if what == "script":
                     code = f"import runpy, sys; sys.path.insert(0, {str(name.parent)!r}); runpy.run_path({str(name)!r}, run_name='loaded')"
                 else:
                     code = f"import importlib; importlib.import_module({name!r})"
-                r = subprocess.run(["python3", "-c", code], cwd=ROOT, env=self.env(kit), capture_output=True, text=True)
+                r = subprocess.run(["python3", "-c", code], cwd=root, env=self.env(kit), capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr[-800:])
 
 

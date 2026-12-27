@@ -96,7 +96,6 @@ site	partitions_exact.voronoi	lo <= 1 -> 0	the length of an edge with an end of 
 site	partitions_exact.walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
 site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that is not 0
 site	positions.holes	total[i] -> 0	the shares of a node without contacts; its value is nan
-site	rem.rising	whole -> 0	the allowance for rounding of a sum: whole numbers are added without any
 site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0
 site	roles.hierarchy	tot[i] -> 0	the shares of a node without contacts; its value is nan
 site	spatial.to_distance	key -> 0	a key of 0 is a distance of 0: the root of 0
