@@ -1964,6 +1964,40 @@ def missed_leading_vector_weighted(c) -> bool:
     return _missed_leading(c, True)
 
 
+def _second_vector(c, weighted) -> bool:
+    """The largest eigenvalue r of a digraph's matrix B, the arcs into each node, has one eigenvector e and is repeated all
+    the same: (B - r) z = e has a solution. The tool's vector is not e but the z at right angles to e, its negative values set to 0,
+    the largest set to 1. e and z / |z| are the first two columns of a Schur form of B, of which only the first is an eigenvector."""
+    import numpy as np
+    x = np.array(c.flat(c.t), dtype=float)
+    if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all():
+        return False
+    b = _matrix(c, weighted).T
+    from runner import in_words
+    r = max((z.real for p in in_words._parts(b) for z in np.linalg.eigvals(b[np.ix_(p, p)])))
+    left, sizes, right = np.linalg.svd(b - r * np.eye(c.n))
+    if r <= 0 or sizes[-1] > 1e-9 * sizes[0] or sizes[-2] <= 1e-9 * sizes[0]:
+        return False                    # no cycle, or two eigenvectors
+    e = right[-1]
+    z = right[:-1].T @ ((left[:, :-1].T @ e) / sizes[:-1])          # at right angles to e
+    if np.abs(b @ z - r * z - e).max() > 1e-6:
+        return False                    # r is there once: no second vector
+    z = np.maximum(z if z[np.abs(z).argmax()] > 0 else -z, 0)
+    return bool(np.abs(z / z.max() - x).max() <= 1e-6)
+
+
+@cause
+def second_vector_of_a_block(c) -> bool:
+    """The tool gives the second vector of the leading eigenvalue's block for the eigenvector (_second_vector)."""
+    return _second_vector(c, False)
+
+
+@cause
+def second_vector_of_a_block_weighted(c) -> bool:
+    """As second_vector_of_a_block, of the weight matrix."""
+    return _second_vector(c, True)
+
+
 @cause
 def only_zero_ties_close_cycles(c) -> bool:
     """A digraph without weights below 0 has a cycle, and none whose ties all have a weight above 0."""
@@ -3708,14 +3742,14 @@ def _reversals(n, arcs, labels) -> int:
     return found
 
 
-@cause
+@both
 def fewer_mappings(c) -> bool:
     """A digraph with loops: the other side counts every isomorphism onto the reversed copy (_reversals), the
     tool some of them or none."""
     return _fewer_mappings(c, False)
 
 
-@cause
+@both
 def fewer_mappings_labels(c) -> bool:
     """As fewer_mappings, labels v mod 2 kept."""
     return _fewer_mappings(c, True)
@@ -3861,7 +3895,7 @@ def _path_betweenness(c, own_predecessor, edges=False):
                 out[v] += gain[v]
     if edges:
         out = [on[(u, v) if c.directed else (min(u, v), max(u, v))] for u, v, _w in c.edges]
-    return out if c.directed or c.n < 2 else [x / 2 for x in out]      # one node: NetworkX does not halve
+    return out if c.directed or c.n < (2 if edges else 3) else [x / 2 for x in out]     # NetworkX halves from the size where it expects a value
 
 
 @cause

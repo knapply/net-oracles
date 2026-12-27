@@ -232,7 +232,7 @@ Measure id: `cx_betweenness_subset`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f024">F024</a></td><td>NetworkX</td><td>defect</td><td>edge_betweenness_centrality_subset splits a dependency equally between predecessors, not by their path counts</td></tr><tr><td><a href="../../findings.html#f103">F103</a></td><td>NetworkX</td><td>limitation</td><td>Betweenness of an edge of weight 0 is outside the documented domain and is not refused</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f024">F024</a></td><td>NetworkX</td><td>defect</td><td>edge_betweenness_centrality_subset splits a dependency equally between predecessors, not by their path counts</td></tr><tr><td><a href="../../findings.html#f103">F103</a></td><td>NetworkX</td><td>limitation</td><td>Betweenness over ties or self-loops of weight 0 is outside the documented domain and is not refused</td></tr></tbody></table></div>
 
 **References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2008variants](../../references.html#brandes2008variants)
 

@@ -6,9 +6,11 @@ for the limits of the approximate trees.
    multiples of one power of two. The tree itself is followed back and weighed edge by edge: the weight belongs to
    a connected set of edges that holds every terminal, so no optimum lies above it.
 2. An integer programme solved by HiGHS (scipy.optimize.milp): one unit of flow from the first terminal to every
-   other one, over the edges that are taken, at the least weight of these. Weights are divided by the
-   heaviest first, so the solver's own room (1e-6) is a share of that edge and not of a unit; the tree it takes is weighed
-   again in whole numbers. It may not be lighter than the tree of (1), and not heavier by more than that room.
+   other one, over the edges that are taken, at the least weight of these. The tree of (1) joins the terminals at the
+   weight W, whether or not it is the lightest, so a lighter one has no edge above W: those are left out, and the
+   weights are divided by W. The solver's own room (1e-6) is then a share of W. With weights from 1e-6 to 1e6 divided by the
+   heaviest edge it gave a tree 480 million times too heavy. The tree it takes is weighed again in whole numbers. It may
+   not be lighter than that of (1), and not heavier by more than that room.
 """
 
 from __future__ import annotations
@@ -97,13 +99,12 @@ def dreyfus_wagner(n, edges, terms):
     return taken
 
 
-def integer_programme(n, edges, terms):
-    """The edges that HiGHS takes for the least weight at which the first terminal reaches every other one."""
+def integer_programme(n, edges, terms, top):
+    """The edges that HiGHS takes for the least weight at which the first terminal reaches every other one; `top` counts as 1."""
     import numpy as np
     from scipy.optimize import Bounds, LinearConstraint, milp
     from scipy.sparse import coo_matrix
     m, sinks = len(edges), terms[1:]
-    top = max(w for *_, w in edges)
     # columns: the m edges, then for every sink the 2 m arcs
     size = m + 2 * m * len(sinks)
     rows, cols, vals, low, high = [], [], [], [], []
@@ -144,8 +145,11 @@ def optimum(n, edges, terms) -> Fraction:
     whole, unit = scaled([w for *_, w in edges])
     edges = [(a, b, w) for (a, b, _), w in zip(edges, whole)]
     least = sum(edges[e][2] for e in dreyfus_wagner(n, edges, terms))
-    taken = integer_programme(n, edges, terms)
+    if not least:
+        return Fraction(0)
+    edges = [e for e in edges if e[2] <= least]
+    taken = integer_programme(n, edges, terms, least)
     other = sum(edges[e][2] for e in taken)
-    if not joined(n, edges, taken, terms) or not 0 <= other - least <= ROOM * max(whole):
+    if not joined(n, edges, taken, terms) or not 0 <= other - least <= ROOM * least:
         raise RuntimeError(f"two methods, two least weights: {Fraction(least, unit)} and {Fraction(other, unit)}")
     return Fraction(least, unit)

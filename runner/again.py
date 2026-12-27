@@ -1972,6 +1972,32 @@ def modularity_matrix(weighted, half=False):
     return value
 
 
+def laplacian_loss(weighted, share=True):
+    """Laplacian centrality (Qi et al. 2012): what the network loses of its energy, the sum of the squared strengths and twice
+    that of the squared ties, when a node is taken out, as a share of it; the energy of what is left is added up anew for each
+    node, in whole numbers. Parallel ties are one, their weights added; self-loops are left out."""
+    def energy(tie, out):
+        strength = Counter()
+        for (a, b), w in tie:
+            if a != out and b != out:
+                strength[a] += w
+                strength[b] += w
+        return sum(x * x for x in strength.values()) + 2 * sum(w * w for (a, b), w in tie if a != out and b != out)
+
+    def value(g):
+        ends, tie = None if g.directed else whole(g, weighted), Counter()
+        for a, b, w in ends or ():
+            if a != b:
+                tie[min(a, b), max(a, b)] += w
+        if ends is None or 5 * g.n * len(tie) > WORK or not share and weighted:
+            return None
+        tie = list(tie.items())
+        full = energy(tie, None)
+        lost = [full - energy(tie, v) for v in range(g.n)]
+        return [ratio(x, full) for x in lost] if share else lost
+    return held(value)
+
+
 def stationary(loops):
     """PageRank at 0.85: the fixed point of the walk that jumps anywhere with 0.15, or where no tie leaves."""
     def rule(g, v, rel=0.0, abs_=0.0):
@@ -2274,6 +2300,9 @@ AGAIN = {
     "dm_gutman_weighted": only(no_nodes, lambda g: [NAN]),
     "dm_hyper_wiener": only(no_nodes, lambda g: [NAN]),
     "dm_global_efficiency_weighted": only(lambda g: g.n < 2, lambda g: [NAN]),
+    "cx_laplacian": laplacian_loss(False),
+    "cx_laplacian_raw": laplacian_loss(False, False),
+    "cx_laplacian_weighted": laplacian_loss(True),
     "cx_second_order": held(second_order, 1e-9, 1e-6),
     "cx_communicability": held(communicability, 1e-9, 1e-9),
     "rem_recency_dyad_ties": held(recency),

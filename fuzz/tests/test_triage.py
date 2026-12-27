@@ -1899,6 +1899,17 @@ class Silence(unittest.TestCase):
             ran = dict(self.RAN, **{"a_networkx_oracle.py": rec})
             self.assertEqual(sorted(self.judge(self.V, ran, stops=line, n=n)[1]), want, (rec, n))
 
+    def test_a_time_limit_listed_by_its_edges(self):
+        """The graph of `judge` has one edge. The plants: an edge too few, another entry, and the committed line of
+        simrank on a sparse graph of any size."""
+        late = lambda e: dict(self.RAN, **{"a_networkx_oracle.py": {"errors": [{"graph": "h", "entry": e, "tail": "time limit"}]}})      # noqa: E731
+        for least, entry, want in (1, "e", "known"), (2, "e", "unknown"), (1, "x", "unknown"):
+            line = f"a_networkx_oracle.py\ttime limit: e,f; from {least} ties\t\t0\tslow\n"
+            self.assertEqual(self.judge(self.V, late(entry), stops=line)[1], [want], (least, entry))
+        stops, _ = triage.load_silences(triage.KNOWN)
+        for n, m, want in (108, 4297, True), (47, 1081, False), (900, 1000, False):
+            self.assertEqual(triage.listed(stops, "similarity_networkx_oracle.py", "time limit", set(), n, "simrank_pairwise", m), want, (n, m))
+
     def test_a_value_left_out_for_its_size(self):
         self.assertEqual(self.judge(self.V, self.RAN, too_large=["networkx/h/e.csv"])[0],
                          {("networkx", "h"): ("too large", "known")})

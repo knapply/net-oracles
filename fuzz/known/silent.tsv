@@ -108,25 +108,25 @@ keyplayer	kpp_distance_reach_single_weighted	negative_weights	0	the script or th
 keyplayer	kpp_m_reach_optimum_k3	negative_weights	0	the script or the tool gives no value with negative weights
 keyplayer	kpp_m_reach_optimum_k3	one_node	0	the script or the tool gives no value on one node
 keyplayer	kpp_m_reach_optimum_k3	zero_weights	0	the script or the tool gives no value with weights of 0
-nauty	automorphic_equivalence		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_count		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_count_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_count_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_generators		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_orbits		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_orbits_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_orbits_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_order		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_order_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	automorphism_order_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	canonical_pairs		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	canonical_pairs_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	canonical_pairs_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	canonical_relabelings		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	canonical_relabelings_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	canonical_relabelings_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	vf2pp_iso		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
-nauty	vf2pp_iso_labels		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphic_equivalence		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_count		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_count_colored		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_count_multi		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_generators		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_orbits		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_orbits_colored		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_orbits_multi		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_order		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_order_colored		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_order_multi		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_pairs		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_pairs_colored		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_pairs_multi		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_relabelings		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_relabelings_colored		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_relabelings_multi		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	vf2pp_iso		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	vf2pp_iso_labels		60	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
 netrankr	betweenness	no_two_paths	0	the script or the tool gives no value without a connected triple
 netrankr	closeness	no_two_paths	0	the script or the tool gives no value without a connected triple
 netrankr	cx_cfb_raw	no_two_paths	0	the script or the tool gives no value without a connected triple

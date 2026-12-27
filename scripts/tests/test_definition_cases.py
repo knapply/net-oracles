@@ -529,6 +529,24 @@ class SteinerOptimum(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "two methods, two least weights"):
                         steiner_exact.optimum(4, [(a, b, w * scale) for a, b, w in self.STAR], [0, 1, 2])
 
+    def test_weights_over_twelve_orders_of_magnitude(self):
+        """m004_clique of seed 20270207111 (73 nodes): HiGHS gave a tree of 10336 for one of 2.15e-5 while the heaviest edge
+        counted as 1. An edge above the weight of a known tree is in no lighter one."""
+        import steiner_exact
+        rng = random.Random(3)
+        edges = [(a, b, 10 ** rng.uniform(-6, 6)) for a in range(24) for b in range(a + 1, 24)]
+        seen = []
+
+        def programme(n, some, terms, top, solve=steiner_exact.integer_programme):
+            seen.append((len(some), max(w for *_, w in some) <= top))
+            return solve(n, some, terms, top)
+        with unittest.mock.patch.object(steiner_exact, "integer_programme", programme):
+            least = steiner_exact.optimum(24, edges, [0, 3, 6, 9, 12])
+        self.assertLess(least, 1)
+        self.assertEqual([ok for _m, ok in seen], [True])
+        self.assertLess(seen[0][0], len(edges))
+        self.assertEqual(steiner_exact.optimum(3, [(0, 1, 0.0), (1, 2, 0.0), (0, 2, 5.0)], [0, 1, 2]), 0)
+
     def test_a_tree_that_leaves_a_terminal_out_is_caught(self):
         import steiner_exact
         with unittest.mock.patch.object(steiner_exact, "integer_programme", lambda *a: {3, 4}):

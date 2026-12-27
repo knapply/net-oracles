@@ -140,7 +140,7 @@ fuzz/causes.py	_pair_divisions()	94f8a916f9b1
 fuzz/causes.py	_pair_left_whole()	4e1f0c200efe
 fuzz/causes.py	_parallel()	ab5617254d94
 fuzz/causes.py	_parts()	d49e38092d64
-fuzz/causes.py	_path_betweenness()	919b8992f789
+fuzz/causes.py	_path_betweenness()	0be8bac4868f
 fuzz/causes.py	_paths_listed()	a2162d20ceda
 fuzz/causes.py	_pattern()	352270b40a6c
 fuzz/causes.py	_perron_in_digits()	234daf4457a1
@@ -165,6 +165,7 @@ fuzz/causes.py	_same_group_counts()	ebaab1b11dd0
 fuzz/causes.py	_samples()	6d585f7391c6
 fuzz/causes.py	_second_leads()	44355e6a548e
 fuzz/causes.py	_second_order()	638b9c9ce58e
+fuzz/causes.py	_second_vector()	330ae03869e4
 fuzz/causes.py	_settled_first()	bd328e30a972
 fuzz/causes.py	_shifted_arborescence()	41f1372b9c12
 fuzz/causes.py	_shortest()	327ef83c4d1b
@@ -268,8 +269,8 @@ fuzz/causes.py	even_ends_variance_zero()	a2f111151df7
 fuzz/causes.py	even_ends_variance_zero_kept()	6f5af9361845
 fuzz/causes.py	few_scores_above_zero()	6fbc89a9def4
 fuzz/causes.py	fewer_arcs_weigh_less()	67dedbbfac8b
-fuzz/causes.py	fewer_mappings()	b450055c949f
-fuzz/causes.py	fewer_mappings_labels()	cfb42c2ab6d0
+fuzz/causes.py	fewer_mappings()	202c284b2b21
+fuzz/causes.py	fewer_mappings_labels()	00da7098d049
 fuzz/causes.py	fewer_than_three_nodes()	9b8e03308bce
 fuzz/causes.py	first_node_of_a_lower_bound()	2e318b5c553e
 fuzz/causes.py	gap_below_the_degrees()	15919f462e95
@@ -425,6 +426,8 @@ fuzz/causes.py	queue_not_searched_out()	299e023d073d
 fuzz/causes.py	relabeling_tails()	59c15055db06
 fuzz/causes.py	relabeling_tails_of_ties()	b3bc5f12864e
 fuzz/causes.py	second_order_digits_loops_lost()	fdf418c87e81
+fuzz/causes.py	second_vector_of_a_block()	9340a66cd93c
+fuzz/causes.py	second_vector_of_a_block_weighted()	940854d5be9d
 fuzz/causes.py	seed_laws_near()	2c8b61b1b5c7
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
 fuzz/causes.py	small_eigenvalue_left_whole_weighted()	e0e898c4ac4f
@@ -751,6 +754,7 @@ fuzz/triage.py	SIZE_LIMIT	0b7aff26ba0b
 fuzz/triage.py	SLOW	bd9309063f80
 fuzz/triage.py	SPENT	85c4bd5b064e
 fuzz/triage.py	STOP_COLS	7258e2573e8e
+fuzz/triage.py	TIES	51538758dbf9
 fuzz/triage.py	TIME_LIMIT	4e5aeb03c68a
 fuzz/triage.py	TORN	08fc2d8cdfa2
 fuzz/triage.py	UNDOCUMENTED	2cd060c6e8a0
@@ -799,12 +803,12 @@ fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
 fuzz/triage.py	law_pairs()	0206e6d0047b
 fuzz/triage.py	left_out()	21e245d77b49
-fuzz/triage.py	listed()	1b28ba0777df
+fuzz/triage.py	listed()	2654d9107ecb
 fuzz/triage.py	load_case()	e7ba6d45e15e
 fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
 fuzz/triage.py	load_open()	251dea7d2ffb
-fuzz/triage.py	load_silences()	fc3f92a0439a
+fuzz/triage.py	load_silences()	6d830c4e07d1
 fuzz/triage.py	lost_to()	02e11c6006cd
 fuzz/triage.py	main()	4be0e8163b0a
 fuzz/triage.py	meets()	3596fa420c17
@@ -837,7 +841,7 @@ fuzz/triage.py	side_states()	0129522bd5ff
 fuzz/triage.py	silence()	1a6ac3de69ce
 fuzz/triage.py	silence_rows()	b109cb538ae1
 fuzz/triage.py	slowest()	ffd07f24b24a
-fuzz/triage.py	stop_rows()	d262692aa6fb
+fuzz/triage.py	stop_rows()	fa3934e33738
 fuzz/triage.py	subspace_pair()	1789ce0cee46
 fuzz/triage.py	summary()	a3a7a150e193
 fuzz/triage.py	table()	cd1eab3fc597
@@ -849,7 +853,7 @@ fuzz/triage.py	told_of()	bfc30b9300db
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
 fuzz/triage.py	torn()	9d74685d1699
-fuzz/triage.py	triage()	52d91f0713d5
+fuzz/triage.py	triage()	26b31685bec8
 fuzz/triage.py	unbroken()	19a226a09c41
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	versions_moved()	58eaf88f1fc1
@@ -1130,7 +1134,7 @@ harness/oracles/spectral_matrices_definition_oracle.py	the file	e5ec3827ee08
 harness/oracles/spectral_matrices_networkx_oracle.py	the file	c4f3a1c2134b
 harness/oracles/spectral_networkx_oracle.py	the file	f48329a470f1
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
-harness/oracles/steiner_exact.py	the file	602871a693f0
+harness/oracles/steiner_exact.py	the file	439da826409a
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
 harness/oracles/structure_nx_definition_oracle.py	the file	6494a553af5f
 harness/oracles/structure_nx_networkx_oracle.py	the file	566f053bf940
@@ -1235,7 +1239,7 @@ runner/adapters/networkx.py	the file	decf776c9a97
 runner/adapters/replay.py	the file	6108fac7e310
 runner/adapters/stub_fault.py	the file	cc5ad19b8598
 runner/adapters/stub_random.py	the file	407470cdba92
-runner/again.py	AGAIN	40ac3138b81d
+runner/again.py	AGAIN	d25271fed1d6
 runner/again.py	Merges.__init__()	5e86aad20a10
 runner/again.py	Merges.best()	f5258a95bc68
 runner/again.py	Merges.merged()	233d38c8308a
@@ -1304,6 +1308,7 @@ runner/again.py	information()	260ea7450acb
 runner/again.py	jaccard()	c075c051c9f3
 runner/again.py	krackhardt()	c09ebb79b1de
 runner/again.py	lans()	cebb68f29820
+runner/again.py	laplacian_loss()	c5999191d5d5
 runner/again.py	laplacian_pairs()	fff33506a76d
 runner/again.py	last_steps()	4cd73b1a30dd
 runner/again.py	latapy()	3e9e24bb9d21
@@ -1635,7 +1640,7 @@ runner/hits_spectrum.py	table_text()	6a979fa52752
 runner/hits_spectrum.py	the lines outside every function	1f05a042dda2
 runner/hits_spectrum.py	wedin_angle()	36ff5a8a856b
 runner/in_words.py	OF_ROWS	2783069fd361
-runner/in_words.py	OWN	b7562691115b
+runner/in_words.py	OWN	ec39e478fed6
 runner/in_words.py	STALE	7e0d2df293c4
 runner/in_words.py	_GRAPHTOOL	219a77b381a3
 runner/in_words.py	_IGRAPH	2f6a78eb2284
@@ -1668,7 +1673,7 @@ runner/in_words.py	information_sna()	3cb9008d7be7
 runner/in_words.py	krackhardt_sna()	233095cc9400
 runner/in_words.py	leading_eigenvector()	4b043884613e
 runner/in_words.py	one_a_pair()	b6d760ebdcae
-runner/in_words.py	passed()	29922efa0fdb
+runner/in_words.py	passed()	4277433d2a92
 runner/in_words.py	power_iterate()	41f53f50c53d
 runner/in_words.py	reads()	538a4d35be80
 runner/in_words.py	summed_ties()	2d81098b92ea

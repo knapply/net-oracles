@@ -50,7 +50,7 @@ harness/oracles/pyigraph_oracle.py	eigvals	unit	the matrix of numbers of ties, n
 harness/oracles/relations_pyigraph_oracle.py	eigvalsh	scaled	two eigenvalues are apart by 1e-6 of the largest
 harness/oracles/rustworkx_oracle.py	eigvals	scaled	the largest eigenvalue sets the share of 1 / lambda for the attenuation, which goes with the weights; no bound is put on it
 harness/oracles/spectral_networkx_oracle.py	eigvals	scaled	the largest eigenvalue sets the share of 1 / lambda for the attenuation, which goes with the weights; no bound is put on it
-harness/oracles/steiner_exact.py	milp	scaled	the heaviest edge counts as 1, and the tree must weigh what the dynamic programme in whole numbers gives, within 1e-5 of the heaviest edge; that programme gives the value
+harness/oracles/steiner_exact.py	milp	scaled	the tree of the dynamic programme in whole numbers counts as 1, no heavier edge is offered, and the tree must weigh the same within 1e-5; that programme gives the value
 runner/again.py	eigh, eigvals, eigvalsh	scaled	each bound on an eigenvalue or a residual is in proportion to the matrix; the exponential is of a 0/1 matrix
 runner/eigen_space.py	eig, eigh, eigvals	scaled	two eigenvalues are looked at within 1e-8 of the largest, and a repetition is proved in fractions
 runner/hits_spectrum.py	svd	scaled	the singular values of a block are compared in proportion to the largest

@@ -53,6 +53,13 @@ class EdgeCases(unittest.TestCase):
             for wrong in (other[i][0] + 0.25 if math.isfinite(other[i][0]) else 0.25, -1.0):
                 self.assertFalse(holds(name, n, edges, tool, [*other[:i], (wrong,), *other[i + 1:]], directed), (i, wrong))
 
+    def test_networkx_counts_a_loop_of_no_length_and_halves_from_three_nodes_on(self):
+        """s003_path of seed 20270205999."""
+        ties = [(1, 1, 0.0), (0, 1, 3.0)]
+        self.refuses("loop_among_predecessors", 2, ties, column([0, 1]), column([0, 0]))
+        self.refuses("loop_among_predecessors", 3, ties, column([0, 0.5, 0]), column([0, 0, 0]))
+        self.assertFalse(holds("loop_among_predecessors", 2, ties, column([0, 0.5]), column([0, 0])))
+
     def test_boost_counts_an_edge_of_no_length_from_one_end(self):
         triangle = [(0, 1, 0.0), (0, 2, 1.0), (1, 2, 1.0)]
         self.refuses("zero_length_edges_one_way", 3, triangle, column([0.5, 0.25, 0]), column([0.5, 0.5, 0]))
@@ -560,6 +567,48 @@ class DigitsOfASpanningTree(unittest.TestCase):
                 self.assertEqual(self.outcome(entry, want, bad, edges, g.n)[0][:2], ("differs", "unknown"))
 
 
+class SecondVector(unittest.TestCase):
+    """The largest eigenvalue twice, and one eigenvector (F477)."""
+    MESSY = [(9, 1, 1), (6, 5, 1), (6, 8, 2), (1, 1, 2), (0, 5, 2), (2, 2, 1), (2, 8, 1), (0, 6, 2), (4, 2, 2), (9, 3, 1), (4, 4, 2), (2, 6, 2),
+             (2, 9, 2), (1, 3, 1), (2, 5, 1), (0, 8, 2)]
+    GAVE = [0, 0, 2 / 3, 2 / 15, 1 / 3, 2 / 3, 2 / 3, 0, 1, 2 / 3]
+    RIGHT = [0, 1, 0, 0.5, 0, 0, 0, 0, 0, 0]
+    PAIRS = [(0, 0), (0, 1), (1, 0), (1, 1), (4, 4), (4, 5), (5, 4), (5, 5), (1, 4), (2, 3), (3, 4)]
+
+    def test_the_answer_of_python_igraph(self):
+        for name, n, edges, gave, right in (
+                ("second_vector_of_a_block_weighted", 10, self.MESSY, self.GAVE, self.RIGHT),
+                ("second_vector_of_a_block", 6, [(*e, 1) for e in self.PAIRS], [1, 1, 0, 0, 0.25, 0], [0, 0, 0, 0, 1, 1])):
+            def rule(values, arcs=edges, directed=True, name=name, n=n, right=right):
+                return holds(name, n, arcs, [(float(x),) for x in values], [(float(x),) for x in right], directed)
+            self.assertTrue(rule(gave), name)
+            self.assertFalse(rule(right), name)
+            self.assertFalse(rule([0.0] * n), name)
+            for i in range(n):                              # an error of its own at any node is not this defect
+                self.assertFalse(rule([x + 1e-4 * (k == i) for k, x in enumerate(gave)]), (name, i))
+            self.assertFalse(rule(gave, directed=False), name)
+            # the exact equation: only `right` solves it
+            into = [[sum(w for u, v, w in edges if (u, v) == (a, b)) for a in range(n)] for b in range(n)]
+            off = [max(abs(sum(row[a] * x[a] for a in range(n)) - 2 * x[b]) for b, row in enumerate(into)) for x in (gave, right)]
+            self.assertEqual((off[0] > 0.6, off[1]), (True, 0), name)
+
+    def test_the_pairs_of_the_two_entries(self):
+        from fuzz.tests.test_triage import committed_rows
+        for entry, n, edges, gave, right in (("eigenvector_weighted", 10, self.MESSY, self.GAVE, self.RIGHT),
+                                             ("eigenvector", 6, [(*e, 1) for e in self.PAIRS], [1, 1, 0, 0, 0.25, 0], [0, 0, 0, 0, 1, 1])):
+            tags = ("loops", "not_strongly_connected", "weighted")
+            for tool, want in (gave, "known"), ([1.0 * (v == n - 2) for v in range(n)], "unknown"):
+                rows = committed_rows(entry, {"definition": [float(x) for x in right], "pyigraph": [float(x) for x in tool]},
+                                      edges, n, None, True, tags)
+                self.assertEqual([(r["outcome"], r["status"]) for r in rows], [("differs", want)], (entry, tool))
+
+    def test_only_one_block_of_two(self):
+        apart = [e for e in self.MESSY if e[:2] != (9, 1)]              # no way from node 4 to node 1: two eigenvectors
+        lighter = [(u, v, 1 if (u, v) == (4, 4) else w) for u, v, w in self.MESSY]          # the eigenvalue is there once
+        for edges in apart, lighter:
+            self.assertFalse(holds("second_vector_of_a_block_weighted", 10, edges, [(x,) for x in self.GAVE], [(x,) for x in self.RIGHT], True))
+
+
 class Mappings(unittest.TestCase):
     ARCS = [(4, 0), (4, 5), (3, 7), (3, 0), (5, 6), (2, 5), (7, 2), (1, 5), (4, 8), (0, 7), (7, 6), (6, 4), (1, 1), (0, 4), (3, 1), (2, 2), (8, 2),
             (3, 4), (5, 0), (8, 0), (6, 7), (5, 8), (8, 7), (0, 5), (6, 0), (4, 6), (2, 7), (6, 5), (4, 3), (0, 8), (8, 5), (1, 3), (0, 3), (4, 2),
@@ -573,6 +622,27 @@ class Mappings(unittest.TestCase):
             self.assertFalse(holds("fewer_mappings", 9, edges, [t], [o], True), (t, o))
         plain = [e for e in edges if e[0] != e[1]]
         self.assertFalse(holds("fewer_mappings", 9, plain, [(1.0, 1.0)], [(4.0, 1.0)], True))        # no loop, no F119
+
+    MESSY = [(9, 1), (6, 5), (6, 8), (1, 1), (0, 5), (2, 2), (2, 8), (0, 6), (4, 2), (9, 3), (4, 4), (2, 6), (2, 9), (1, 3), (2, 5), (0, 8)]
+
+    def test_one_of_two_on_ten_nodes(self):
+        """s049_messy of seed 20270207111: VF2++ gives one of the two maps in this order of the edges. The definition has no
+        value on ten nodes; the cause counts the maps, which is the third side."""
+        from fuzz.tests.test_triage import committed_rows
+        edges = [(*a, 1.0) for a in self.MESSY]
+        self.assertEqual(causes._reversals(10, tuple(self.MESSY), False), 2)
+        there, back = nx.DiGraph(), nx.DiGraph()
+        for g, arcs in (there, self.MESSY), (back, [(9 - u, 9 - v) for u, v in self.MESSY[::-1]]):       # as the script builds it
+            g.add_nodes_from(range(10))
+            g.add_edges_from(arcs)
+        self.assertEqual(len(list(nx.vf2pp_all_isomorphisms(there, back))), 1)
+        self.assertTrue(causes.computes_other(["fewer_mappings"]) and causes.computes_other(["fewer_mappings_labels"]))
+        for t, o, want in (((1.0, 1.0), (2.0, 1.0), True), ((0.0, 0.0), (2.0, 1.0), True), ((1.0, 1.0), (3.0, 1.0), False),
+                           ((2.0, 1.0), (1.0, 1.0), False), ((0.0, 1.0), (2.0, 1.0), False)):
+            self.assertEqual(holds("fewer_mappings", 10, edges, [t], [o], True), want, (t, o))
+        for t, o, want in ((1.0, 1.0), (2.0, 1.0), "known"), ((1.0, 1.0), (3.0, 1.0), "unknown"), ((2.0, 1.0), (1.0, 1.0), "unknown"):
+            rows = committed_rows("vf2pp_iso", {"networkx": [t], "nauty": [o]}, edges, 10, None, True, ("loops", "weighted"))
+            self.assertEqual([(r["outcome"], r["status"]) for r in rows], [("differs", want)], (t, o))
 
     def test_the_count_stops(self):
         every = tuple((u, v) for u in range(12) for v in range(12))
