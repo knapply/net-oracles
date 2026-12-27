@@ -80,6 +80,7 @@ paths_sssp_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "rounds of relaxing every arc in exact rational arithmetic"
@@ -126,6 +127,7 @@ paths_sssp_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: -1
   oracles:
     definition:
       call: "as paths_sssp_weighted with lengths 1/w"
@@ -178,6 +180,7 @@ paths_sssp_cutoff_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "distances at most 2.5, the rest unreachable"
@@ -231,6 +234,7 @@ paths_multi_source_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "the smaller of the exact distances from node 0 and node n - 1"
@@ -855,6 +859,7 @@ paths_k_shortest_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "lengths of the 10 shortest simple paths by exhaustive enumeration (networks with at most 10 nodes)"

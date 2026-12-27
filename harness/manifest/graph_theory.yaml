@@ -271,6 +271,7 @@ gt_match_half_bound:
   params: {fn: gt_match_half_bound}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: ge
   # open side: each method's matching weighs at most the maximum matching (every side's
   # reference), so twice it is at most twice the maximum
@@ -285,6 +286,7 @@ gt_match_upper_bound:
   params: {fn: gt_match_upper_bound}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: le
   # open side: both methods, greedy and path growing, are 1/2-approximations on positive weights
   # (Preis 1999; Drake and Hougardy 2003), so each weighs at least half the maximum
@@ -347,6 +349,7 @@ gt_voronoi_distance:
   params: {fn: gt_voronoi_distance}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "least over the centers [0, n // 2] of the shortest-path distance (Floyd-Warshall on the fixture's edges, directions kept, hop count unless weighted); inf if unreachable"
@@ -398,6 +401,7 @@ gt_tsp_exact_length:
   params: {fn: gt_tsp_exact_length}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "length of a shortest closed tour of the metric closure of the weighted graph (the lightest of parallel edges, loops dropped): all permutations for at most 10 nodes, a bitmask recurrence over subsets for 11 to 18; NA (no tour) if disconnected or under three nodes"
@@ -480,6 +484,7 @@ gt_tsp_nn_tour:
   params: {fn: gt_tsp_nn_tour}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 0, ...]
   oracles:
     networkx:
       call: >-
@@ -516,6 +521,7 @@ gt_tsp_christofides_tour:
   params: {fn: gt_tsp_christofides_tour}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 0, ...]
   oracles:
     networkx:
       call: >-
@@ -595,6 +601,7 @@ gt_tsp_heuristics_bound:
   params: {fn: gt_tsp_heuristics_bound}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: ge
   # open side: any Hamiltonian cycle of the metric closure is at most n / 2 times the optimal
   # tour (each closure distance is at most half the optimal tour, the shorter of its two arcs
@@ -637,6 +644,7 @@ gt_tsp_christofides_ratio:
   params: {fn: gt_tsp_christofides_ratio}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: le
   # open side: no tour is shorter than the optimum, which is 2/3 of the reference: the tour is
   # at least reference - reference / 3 (1/3 rounded up)

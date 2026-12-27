@@ -259,7 +259,7 @@ PARTS = ("script", "helpers", "lock", "fixtures", "manifest")     # what a recor
 # (as a string, or after R's `$`): groups_networkx_oracle.py asks `differs_on`, which stays. No other key is ever left out.
 # scripts/unread_keys.py shows it by running: with other text under these keys the script writes the same bytes.
 JUDGED_KEYS = ("call", "conditioned", "differs_on", "differs_when", "everywhere", "expect", "note", "reason",
-               "rerun_reason", "size_reason", "tolerance", "undefined_reason", "witness")
+               "rerun_reason", "scaled", "size_reason", "tolerance", "undefined_reason", "witness")
 
 
 @functools.lru_cache(maxsize=None)

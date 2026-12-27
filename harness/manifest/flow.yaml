@@ -26,6 +26,7 @@ flow_max_value:
   params: {fn: max_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "least capacity of an s-t cut over every node subset; above 20 nodes, in the fuzz lane, a flow in whole numbers and the cut of its value (flow_definition_oracle.py)"
@@ -76,6 +77,7 @@ flow_max_value_multi:
   params: {fn: max_flow, multi: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "least capacity of a cut separating {0, 1} from {n - 2, n - 1} over every node subset"
@@ -107,6 +109,7 @@ flow_max_flow_valid:
   params: {fn: max_flow_check}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 0]
   object:
     check: maximum_flow
     lines: "the value of the flow, then the flow on each input edge in input order: along the edge as given, negative against it on an undirected edge"
@@ -134,6 +137,7 @@ flow_max_flow_valid_multi:
   params: {fn: max_flow_check, multi: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 0]
   object:
     check: maximum_flow
     lines: "the value of the flow, then the flow on each input edge in input order: along the edge as given, negative against it on an undirected edge"
@@ -319,6 +323,7 @@ flow_max_flow_min_cost:
   params: {fn: max_flow_min_cost}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "a maximum flow, then the least cost of a flow of that value along cheapest paths of the residual network, in whole numbers; the final potentials prove that no flow costs less"
@@ -349,6 +354,7 @@ flow_gomory_hu_tree:
   applies_to: undirected
   compare: sets
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     networkx:
       call: "nx.gomory_hu_tree(G, capacity = 'capacity').edges(data = 'weight'), as (u, v, weight) with u < v"
@@ -368,6 +374,7 @@ flow_gomory_hu_values:
   params: {fn: gomory_hu_values}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "least capacity of a u-v cut over every node subset, for every pair u < v (n <= 12)"

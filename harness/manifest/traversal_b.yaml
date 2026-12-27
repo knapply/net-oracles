@@ -148,6 +148,7 @@ gb_mst_weight:
   params: {fn: gb_mst_weight}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "Prim's algorithm on every component"
@@ -158,6 +159,7 @@ gb_branching_weight:
   params: {fn: gb_branching_weight}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "heaviest edge subset with in-degrees at most 1 and no cycle, by enumeration up to 16 edges, by Chu-Liu/Edmonds beyond (traversal_b_definition_oracle.py)"
@@ -169,6 +171,7 @@ gb_maxflow:
   params: {fn: gb_maxflow, flow: edmonds_karp}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "minimum cut capacity over all node bipartitions of the multigraph (Ford and Fulkerson 1956): parallel edges add their capacities"
@@ -206,6 +209,7 @@ gb_mincost:
   params: {fn: gb_mincost}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "cost of sending one unit from 0 to n - 1 with infinite capacities: the shortest path weight (Bellman-Ford in exact rationals); no value where n - 1 is not reached or a cycle of negative cost exists (unbounded)"
@@ -248,6 +252,7 @@ gb_mcb_weight:
   params: {fn: gb_mcb_weight}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "greedy independent set (over GF(2)) of all simple cycles by weight; above 12 nodes of Horton's candidate cycles (one shortest-path tree per node, each non-tree edge closing a cycle), which contain a minimum cycle basis (traversal_b_definition_oracle.py)"
@@ -320,6 +325,7 @@ gb_stoer_wagner:
   params: {fn: gb_stoer_wagner}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "minimum cut weight over all bipartitions of the multigraph: a cut severs every parallel edge, so their weights add"

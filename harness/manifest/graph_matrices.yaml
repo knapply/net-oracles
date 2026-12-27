@@ -40,6 +40,7 @@ gm_adjacency_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "A[u][v] += w per edge"
@@ -78,6 +79,7 @@ gm_laplacian_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "D - A with weights"
@@ -179,6 +181,7 @@ gm_incidence_oriented_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "-w at the source and w at the target of each edge's column"
@@ -273,6 +276,7 @@ gm_modularity_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as gm_modularity with weights"
@@ -422,6 +426,7 @@ gm_class_matrix_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as gm_class_matrix summing weights"

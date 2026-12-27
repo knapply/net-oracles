@@ -118,6 +118,7 @@ vector is empty (or all infinite) should survive, and every row must have been j
 """
 import argparse
 import concurrent.futures
+import csv
 import functools
 import hashlib
 import json
@@ -139,6 +140,7 @@ from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
+from runner import scaled  # noqa: E402
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -556,6 +558,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 omode = os_.get("compare", mode)
                 otol = os_.get("tolerance", tol)
                 rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
+                if spec.get("scaled"):
+                    whole_raw = raw if raw is None or "lines" not in os_ else refs.lines_of(raw, os_["lines"])
+                    abs_ *= scaled.size(spec, whole_raw, functools.partial(weights_of, g["path"]))
                 est, room = None, None
                 if key in estimated:
                     n_own, behind = own_draws.get(key, 0), estmod.draws_behind(estimated[key], src, g["n"], g["directed"])
@@ -897,6 +902,9 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                 omode = os_.get("compare", mode)
                 otol = os_.get("tolerance", tol)
                 rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
+                if spec.get("scaled"):
+                    abs_ *= scaled.size(spec, rec[1] if rec is not None and rec[0] in ("full", "summary") else None,
+                                        functools.partial(weights_of, g["path"]))
                 special = omode if omode in ("ge", "le") else None
                 decl, documented, waiver = _declaration(gid, key, oracle, os_, tags, declared)
                 limited = None
@@ -1628,6 +1636,12 @@ def exact_side(rec, oracle, os_, g):
 
 # A side's own tolerance above the entry's from which a match says less than the entry asks
 COARSE_FROM = 1e-6
+
+
+def weights_of(path: str) -> list[float]:
+    """The weights of the network in an edges.csv, none where it has none."""
+    with open(path, newline="") as f:
+        return [float(r["weight"]) for r in csv.DictReader(f) if "weight" in r]
 
 
 def coarse_side(decimals, otol, tol, est, special):

@@ -218,6 +218,7 @@ symmetrize_max:
   params: {fn: symmetrize, method: max}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition: &symmetrize_definition
       call: "the matrix of summed parallel weights (loops dropped, absent = 0); a tie {i, j} (i < j) takes the method's value of the two entries a = W[i][j], b = W[j][i]; a result of 0 is no tie"
@@ -237,6 +238,7 @@ symmetrize_min:
   params: {fn: symmetrize, method: min}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition: *symmetrize_definition
     igraph:
@@ -256,6 +258,7 @@ symmetrize_sum:
   params: {fn: symmetrize, method: sum}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition: *symmetrize_definition
     igraph:
@@ -265,6 +268,7 @@ symmetrize_mean:
   params: {fn: symmetrize, method: mean}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition: *symmetrize_definition
     igraph:
@@ -278,6 +282,7 @@ symmetrize_product:
   params: {fn: symmetrize, method: product}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 2]
   oracles:
     definition: *symmetrize_definition
     igraph:
@@ -291,6 +296,7 @@ symmetrize_upper:
   params: {fn: symmetrize, method: upper}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition: *symmetrize_definition
     sna:
@@ -300,6 +306,7 @@ symmetrize_lower:
   params: {fn: symmetrize, method: lower}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition: *symmetrize_definition
     sna:

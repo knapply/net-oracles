@@ -96,7 +96,7 @@ from common import (COMPARE_MODES, TAGS, fixture_names, golden_source,  # noqa: 
                     load_manifest_by_area, manifest_files)
 
 sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
-from runner import declared  # noqa: E402
+from runner import declared, scaled  # noqa: E402
 
 APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
@@ -108,7 +108,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
-              "between_components", "uniqueness", "conditioned"}
+              "between_components", "uniqueness", "conditioned", "scaled"}
 # `between_components: exp`: an undirected node-by-node matrix (row i, element j for the pair i, j)
 # compared by values, whose entries between connected components are exactly 0 (communicability,
 # exp(A)); fuzz/compare.py judges those against 0 at the rounding scale of exp(A).
@@ -129,6 +129,9 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "path_sums": ("harmonic", "closeness", "diameter", "mean_distance", "kpp_single", "compactness"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
                "classical_scaling": ("classical_mds",), "spectrum": ("graph_spectrum",)}
+# `scaled`: how the numbers of the answer go with the weights (runner/scaled.py, which has the forms). The absolute part of the
+# entry's tolerance is then taken times the size of the values, and never times more than 1: a bound of 1e-9 says nothing of
+# distances near 1e-9. scripts/scaled_entries.py runs the definitions and holds that every such entry has it, and no other.
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t; its
@@ -832,6 +835,17 @@ def power_bounds(areas: dict, harness: Path | None = None) -> dict:
     return out
 
 
+def scaled_problems(spec: dict) -> list[str]:
+    """`scaled`: how the numbers go with the weights (runner/scaled.py; scripts/scaled_entries.py runs the definitions and holds
+    each mark to what it finds). The places where a verdict is given take a side's tolerance times the size of its values, and no
+    other bound with an absolute part, so such an entry has none."""
+    out = [x for x in [scaled.problem(spec["scaled"])] if x]
+    for name, block in [("the entry", spec), *((f"oracle {o}", b or {}) for o, b in (spec.get("oracles") or {}).items())]:
+        out += [f"{name}: {k} with an absolute part, which is not taken times the size of the values" for k in ("precision", "other_side", "rerun")
+                if isinstance(block.get(k), dict) and float(block[k].get("abs") or 0) > 0]
+    return out
+
+
 def power_tolerance_problems(areas: dict, harness: Path | None = None) -> list[str]:
     """A power-iteration side of a `conditioned: hits` entry declares the absolute tolerance its
     stopping rule leaves: between B and 2 B (power_bounds)."""
@@ -896,6 +910,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                             problems.append(f"{p}: tolerance.{k} is negative")
                     except (TypeError, ValueError):
                         problems.append(f"{p}: tolerance.{k} is not a number")
+            if "scaled" in spec:
+                problems += [f"{p}: scaled: {x}" for x in scaled_problems(spec)]
             if "non_numbers" in spec:
                 nn = spec["non_numbers"]
                 if (not isinstance(nn, list) or not nn or len(set(map(str, nn))) != len(nn)

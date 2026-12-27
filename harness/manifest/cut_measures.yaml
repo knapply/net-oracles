@@ -59,6 +59,7 @@ cut_measures_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [1, 1, 1, 0, 0, 1, 0, 0]
   oracles:
     definition:
       call: "the eight measures other than the mixing expansion: weighted cut and volumes (strengths), and their quotients"

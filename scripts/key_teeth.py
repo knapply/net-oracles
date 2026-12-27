@@ -318,9 +318,14 @@ def leaves_of(spec, g: Graph, a: str, b: str):
     return cond(spec["oracles"][a] or {}, spec["oracles"][b] or {}) if cond else None
 
 
+def sized(spec, g: Graph, sides: dict) -> dict:
+    """The entry with the bounds of this graph, as triage.judge_graph settles them."""
+    return triage.scaled.settled(spec, sides, lambda: [w for *_uv, w in triage.graph_of(g.path, g.meta, g.cache)[0]])
+
+
 def outcome(spec, g: Graph, sides: dict, a: str, b: str) -> tuple:
     """The triage's outcome of the pair a, b (in name order)."""
-    between = between_of(spec, g)
+    between, spec = between_of(spec, g), sized(spec, g, sides)
     mode = spec.get("compare", "values")
     return triage.pair_outcome(
         spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, sides[a], sides[b], g.name, g.tags, a, b, between,
@@ -340,11 +345,13 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
             if (p, q) != (a, b) and {p, q} & {a, b}:
                 oc[p, q] = outcome(spec, g, sides, p, q)
 
+    here = sized(spec, g, sides)
+
     def fits(p, q):
         op, oq = spec["oracles"][p] or {}, spec["oracles"][q] or {}
         return triage.within_fn((p, q), sides[p], sides[q], spec.get("compare", "values"), bool(op.get("partial")),
                                 bool(oq.get("partial")), between_of(spec, g), triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
-                                g.edges, triage.pair_tolerance(spec, op, oq), triage.equals_fn(g.named.get, spec),
+                                g.edges, triage.pair_tolerance(here, here["oracles"][p] or {}, here["oracles"][q] or {}), triage.equals_fn(g.named.get, here),
                                 leaves=leaves_of(spec, g, p, q))
     return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
 

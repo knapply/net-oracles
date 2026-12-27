@@ -94,7 +94,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from runner import declared  # noqa: E402
+from runner import declared, scaled  # noqa: E402
 from runner.sized import over_size_limit  # noqa: E402
 
 SOURCES = ROOT / "packs" / "sources.toml"
@@ -272,6 +272,23 @@ def unreferenced_problem(rs: list[dict]) -> str | None:
             + " (write the output, or declare the row undefined in the manifest with its reason)")
 
 
+def golden_values(files: dict[str, bytes], path: str, lines=None) -> list | None:
+    """The lines of a reference output, those of `lines` alone where its block names some; None where its cells are refused."""
+    from runner import cells, references as refs
+    fmt = int(files["golden/FORMAT"].decode()) if "golden/FORMAT" in files else 1
+    try:
+        values = cells.parse_text(files[path].decode(), fmt)
+    except cells.CellError:
+        return None
+    return values if lines is None else refs.lines_of(values, lines)
+
+
+def edge_weights(files: dict[str, bytes], gid: str) -> list[float]:
+    """The weights of a network of the pack, none where it has none."""
+    head, *rows_ = files[f"fixtures/{gid}/edges.csv"].decode().split()
+    return [float(x.split(",")[2]) for x in rows_] if head.endswith(",weight") else []
+
+
 def rows(files: dict[str, bytes], complete: bool = False) -> list[dict]:
     """The rows of the manifest on the fixtures. `complete`, for packs from 2026.12.6 on: without those an
     oracle's `size_limit` keeps it from running."""
@@ -310,8 +327,11 @@ def rows(files: dict[str, bytes], complete: bool = False) -> list[dict]:
                     flags.append("lines=" + ",".join(str(i) for i in o["lines"]))
                 src, var = golden_source(oracle, key)
                 gpath = f"golden/{src}/{gid}/{var}.csv"
+                size = 1.0
+                if spec.get("scaled") and gpath in files:
+                    size = scaled.size(spec, golden_values(files, gpath, o.get("lines")), lambda gid=gid: edge_weights(files, gid))
                 out.append({"id": f"{gid}/{key}/{oracle}", "fixture": gid, "entry": key, "oracle": oracle,
-                            "compare": omode, "rel": float(otol.get("rel", 0)), "abs": float(otol.get("abs", 0)),
+                            "compare": omode, "rel": float(otol.get("rel", 0)), "abs": float(otol.get("abs", 0)) * size,
                             "class": klass, "flags": ";".join(flags) or "-",
                             "golden": gpath if gpath in files else "-",
                             "golden_sha256": sha(files[gpath]) if gpath in files else "-"})

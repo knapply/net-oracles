@@ -25,7 +25,7 @@ for p in (ROOT, ROOT / "scripts", ROOT / "harness"):
     sys.path.insert(0, str(p))
 import common  # noqa: E402
 import unit  # noqa: E402
-from runner import declared, references as refs  # noqa: E402
+from runner import declared, references as refs, scaled  # noqa: E402
 from draft_edge_tools import CASE_FIX  # noqa: E402
 
 DEFINITIONS = ROOT / "data" / "definitions"
@@ -50,6 +50,11 @@ def flat(golden: Path, side: str, g: str, entry: str, mode: str) -> list:
     return refs.mode_values(common.read_golden(golden / side / g / f"{entry}.csv"), mode)
 
 
+def weights(g: str) -> list[float]:
+    """The weights of a network."""
+    return fixture(g).weights or []
+
+
 def equal(golden: Path, a: tuple[str, str], b: tuple[str, str], g: str, manifest: dict) -> bool:
     """Whether two outputs, each (side, entry), are equal on a network as the first entry compares
     them: its `compare`, and the wider of the two sides' tolerances. This decides under a declared
@@ -58,7 +63,8 @@ def equal(golden: Path, a: tuple[str, str], b: tuple[str, str], g: str, manifest
     x, y = (flat(golden, o, g, e, spec.get("compare", "values")) for o, e in (a, b))
     tols = [(manifest[e]["oracles"].get(o) or {}).get("tolerance") or manifest[e].get("tolerance") or {}
             for o, e in (a, b)]
-    most, share = (max(t.get(k, 0) for t in tols) for k in ("abs", "rel"))
+    size = 1.0 if not spec.get("scaled") else max(scaled.size(spec, v, functools.partial(weights, g)) for v in (x, y))
+    most, share = max(t.get("abs", 0) for t in tols) * size, max(t.get("rel", 0) for t in tols)
     return len(x) == len(y) and all(
         u == v or (u != u and v != v) or
         (not isinstance(u, str) and not isinstance(v, str) and math.isfinite(u) and math.isfinite(v)

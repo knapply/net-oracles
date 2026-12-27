@@ -102,7 +102,7 @@ LISTS = {
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
-    "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
+    "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5, "harness/scaled.tsv": 2,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
     "fuzz/same_values.tsv": 3,
 }
@@ -152,6 +152,7 @@ KEYS = {
     ("entry", "compare"): Key("any change", "change", "value by value"),
     ("entry", "object"): Key("any change", "change", "the answer itself is compared, no check of its properties"),
     ("entry", "conditioned"): Key("any change", "change", "no room for the rounding of an ill-conditioned network"),
+    ("entry", "scaled"): Key("any change", "change", "the absolute part of the bound has one size, whatever the weights"),
     ("entry", "between_components"): Key("any change", "change", "no room at the scale of the matrix"),
     ("entry", "uniqueness"): Key("any change", "change", "one answer is right"),
     ("entry", "randomized"): Key("any change", "change", "no seeds, no laws"),

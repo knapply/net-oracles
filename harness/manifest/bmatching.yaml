@@ -28,6 +28,7 @@ bmatching_weight:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "the optimum of the integer program: maximize the total weight of the edges chosen with at most b(v) at each node v, every edge once, edges of weight zero or less and self-loops excluded"
@@ -52,6 +53,7 @@ bmatching_greedy_half:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: ge
   # open side: the greedy b-matching weighs at most the optimum (every side's reference), so
   # twice it is at most twice the optimum
@@ -69,6 +71,7 @@ bmatching_greedy_upper:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: le
   # open side: greedy b-matching on positive weights is a 1/2-approximation (the premise of
   # bmatching_greedy_half), so its weight is at least half the optimum
@@ -86,6 +89,7 @@ bmatching_greedy_bsuitor:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     networkit:
       call: "nk.matching.BSuitorMatcher(G, b).run(); the weight of the matched edges (the b-Suitor matching is the greedy one by decreasing weight when no two weights tie)"

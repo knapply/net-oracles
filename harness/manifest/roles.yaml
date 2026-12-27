@@ -162,6 +162,7 @@ proximity_prestige_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   oracles:
     definition:
       call: "proximity prestige on exact weighted distances; 0 for an empty domain, as proximity_prestige"
@@ -437,6 +438,7 @@ information_centrality_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   conditioned: closeness  # fuzz.md, Conditioned tolerances: L + J's conditioning (as cx_cfc_weighted)
   oracles:
     definition:

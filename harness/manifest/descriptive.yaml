@@ -673,6 +673,7 @@ distances_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   oracles:
     definition:
       call: "Floyd-Warshall on the weights in exact arithmetic; no value for the pairs with a walk that can go round a cycle of negative length"
@@ -788,6 +789,7 @@ distances_weighted_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   oracles:
     definition:
       call: "Floyd-Warshall on lengths 1/w in exact arithmetic; no value for the pairs with a walk that can go round a cycle of negative length"

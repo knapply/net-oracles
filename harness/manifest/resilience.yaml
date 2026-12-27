@@ -597,6 +597,7 @@ flow_betweenness_capacity:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "as flow_betweenness with edge weights as capacities"

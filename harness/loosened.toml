@@ -2093,14 +2093,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "A case that says its answer is not unique is no longer called unreproduced for a difference that another tool's block alone declares (Gephi's HITS beside igraph's); a difference that the case's own tool shows still speaks against it."
-items = [
-  "fuzz/triage.py: check_cases(): does 654bbbadf66c -> bd5d082a98c7",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The search from a node keeps the arc that a loop of length 0 closes at its own node, as graph-tool's predecessor map does; the filter had hidden a predecessor that the definition and NetworkX list, so the script reports more and nothing is excused."
 items = [
@@ -2198,8 +2190,6 @@ items = [
   "runner/candidate.py: Candidate.anchor(): does 0b2615fecfc0 -> 98215fa58390",
   "runner/verify.py: GROUPS: does 911974ae31c3 -> b4fa41ec59f4",
   "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> ed61cafef7bb",
-  "runner/verify.py: build(): does 752dadb0200e -> bff7745c0554",
-  "runner/verify.py: build_sized(): does dde2d56c430d -> 47c39b3e9c75",
   "runner/verify.py: cell_states(): does 9dff43777b78 -> 102551526ac1",
   "runner/verify.py: load_sampling(): does ce7fb977e8ec -> aabf57d4f5f5",
   "runner/verify.py: row_group(): does ffee581c1e21 -> a2ed9813f23d",
@@ -2243,22 +2233,6 @@ lets_pass = "fewer"
 why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before."
 items = [
   "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> bfe23bda92d7",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The asset keeps the bounds it has computed, one for each network, entry and pair of tools. What passes is decided in judge_pair."
-items = [
-  "scripts/sized_agreement.py: Asset.__init__(): does 76568002dece -> 9c47e6a17b57",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Two values of an entry that says how a power iteration stops, further apart than the tolerance, agree when they are within the bound that fuzz/compare.py computes for the two stopping rules on that network, as they do in the comparisons with other tools. The bound is worked out from the network and is no number someone chose: on the Minnesota roads it is 6.1e-8 for a difference of 2.2e-9. Without a bound the pair differs as before, and a planted value past the bound must differ."
-items = [
-  "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 648ee59ee6c7",
 ]
 
 [[loosened]]
@@ -2318,14 +2292,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The bound for a side that keeps 1 + d for a distance d reaches Borgatti's distance fragmentation, the mean of harmonic centralities; it is computed for each node taken out, and twice the bound, or the same error under another tool's name, still differs. For the four functions that had the bound it is what it was. The spectrum of the weighted Laplacian may name its bound; on another matrix, unweighted or directed the check refuses it."
-items = [
-  "harness/check_manifest.py: check(): does d209cbfd27bd -> 0f9b3ee52eeb",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "Two entries are judged by a bound from the network where a flat tolerance stood: the centralization of the leading eigenvector by the gap of its eigenvalue, global efficiency by the number of its terms, as compactness, the same quantity, was already. Each side is held to its own bound of a correct method in double precision; differences just past it are planted and fail (fuzz/tests/test_conditioned.py, Centralization and ReciprocalMean). A bound for the eigenvalues of the weighted Laplacian is there, which no entry names yet: each side within 2 n u times the size of the matrix, so that an eigenvalue 0 may come back as rounding of the largest; 2.1 bounds more, or a tenth of the weight, still differ (test_an_eigenvalue_of_0_beside_one_of_1e7)."
 items = [
   "fuzz/compare.py: CONDITIONED: does a2209bc7d328 -> 7b2174eab67a",
@@ -2378,7 +2344,6 @@ lets_pass = "fewer"
 why = "A HITS vector of a tool that reads loops in another way than the entry is held to the leading subspace of the network read so, where the words of its difference let any vector pass; one of neither network fails (fuzz/tests/test_held_to_words.py, LoopsReadInTheToolsWay). The probe of the keys hands the entry to the triage, so that the words of a side are held to their rule there too."
 items = [
   "fuzz/triage.py: own_free(): does 1f1d43b45494 -> ff66975847a8",
-  "scripts/key_teeth.py: outcome(): does 091e7514f9ef -> 51d1a4fc8f26",
 ]
 
 [[loosened]]
@@ -2582,7 +2547,6 @@ items = [
   "scripts/key_teeth.py: beneath(): does 22c2250cb488 -> ffe8f0b12c0d",
   "scripts/key_teeth.py: bites(): does b10e5eb70b63 -> 46882717e647",
   "scripts/key_teeth.py: bites_defect(): does 54655f4e75e6 -> 1a268e445405",
-  "scripts/key_teeth.py: judge(): does 23bf9be33fc8 -> c0b028d48409",
 ]
 
 [[loosened]]
@@ -2599,14 +2563,6 @@ lets_pass = "fewer"
 why = "A tool that differs from the definition and declares nothing of it there is wrong beside every other side too, and a pair whose declared reading is not at hand is what the definition says of it, where it passed as unjudged (fuzz/tests/test_open_pairs.py)."
 items = [
   "fuzz/triage.py: judge_cell(): does 634863646d40 -> 9fb8cd4c3223",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it."
-items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> e466721a7921",
 ]
 
 [[loosened]]
@@ -2716,10 +2672,134 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too."
+lets_pass = "fewer"
+why = "The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 054755837261",
+  "fuzz/triage.py: check_cases(): does 654bbbadf66c -> 5b3b4051e7c3",
+  "fuzz/triage.py: excused(): does 10ee2cf62c57 -> 5d8bb67a5018",
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 55e3b452b855",
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> f59ced098c68",
+  "harness/check_manifest.py: ENTRY_KEYS: does 8f2df530aefa -> 5acfefc8b49f",
+  "harness/check_manifest.py: check(): does d209cbfd27bd -> 3ccfe6d44a5d",
+  "runner/verify.py: build(): does 752dadb0200e -> b0c19075fc94",
+  "runner/verify.py: build_sized(): does dde2d56c430d -> aba0cb6d1cd5",
+  "scripts/edge_agreements.py: equal(): does c32434edb1cf -> bd8e258d7db5",
+  "scripts/fuzzpack.py: replay(): does ed6af1105697 -> 029d9a3c0d4b",
+  "scripts/fuzzpack.py: rows(): does ae15b8870e44 -> 2384b34fdc41",
+  "scripts/key_teeth.py: judge(): does 23bf9be33fc8 -> 084ecbd662b8",
+  "scripts/key_teeth.py: outcome(): does 091e7514f9ef -> 01bc46506d3e",
+  "scripts/refpack.py: rows(): does a1551769eea2 -> 15f19497b415",
+  "scripts/separation.py: References.passes(): does 017c16ea131d -> 0957bead13fe",
+  "scripts/sized_agreement.py: Asset.__init__(): does 76568002dece -> 08348a7263e2",
+  "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 186573b27a30",
+]
+
+[[loosened]]
+from = "item"
+why = "The mark tightens: with it the absolute part of the entry's bound is taken times the size of the values, never times more than 1 (runner/scaled.py), and a wrong answer on light weights fails where it passed. scripts/scaled_entries.py runs the definition on weights / 4096 and holds the mark to what it finds."
+items = [
+  "bmatching_greedy_bsuitor: scaled: none -> 1",
+  "bmatching_greedy_half: scaled: none -> 1",
+  "bmatching_greedy_upper: scaled: none -> 1",
+  "bmatching_weight: scaled: none -> 1",
+  "closeness_weighted: scaled: none -> -1",
+  "closeness_weighted_strength: scaled: none -> 1",
+  "closeness_wf_weighted: scaled: none -> -1",
+  "compactness_weighted: scaled: none -> -1",
+  "cr_mean_weighted_max: scaled: none -> 1",
+  "cr_mean_weighted_min: scaled: none -> 1",
+  "cut_measures_weighted: scaled: none -> [1, 1, 1, 0, 0, 1, 0, 0]",
+  "cx_cfc_weighted: scaled: none -> 1",
+  "cx_effective_resistance_weighted: scaled: none -> 1",
+  "cx_resistance_weighted: scaled: none -> 1",
+  "cyc_min_basis_weights_weighted: scaled: none -> 1",
+  "dag_longest_length_weighted: scaled: none -> 1",
+  "distances_weighted: scaled: none -> 1",
+  "distances_weighted_strength: scaled: none -> -1",
+  "dm_closeness_vitality_weighted: scaled: none -> 1",
+  "dm_global_efficiency_weighted: scaled: none -> -1",
+  "dm_gutman_weighted: scaled: none -> 1",
+  "dm_harmonic_diameter_weighted: scaled: none -> 1",
+  "dm_schultz_weighted: scaled: none -> 1",
+  "dm_wiener_strength: scaled: none -> -1",
+  "dm_wiener_weighted: scaled: none -> 1",
+  "eig_laplacian_weighted: scaled: none -> eigenvalues",
+  "flow_betweenness_capacity: scaled: none -> 1",
+  "flow_gomory_hu_tree: scaled: none -> [0, 0, 1]",
+  "flow_gomory_hu_values: scaled: none -> 1",
+  "flow_max_flow_min_cost: scaled: none -> 1",
+  "flow_max_flow_valid: scaled: none -> [1, 0]",
+  "flow_max_flow_valid_multi: scaled: none -> [1, 0]",
+  "flow_max_value: scaled: none -> 1",
+  "flow_max_value_multi: scaled: none -> 1",
+  "gb_branching_weight: scaled: none -> 1",
+  "gb_maxflow: scaled: none -> 1",
+  "gb_mcb_weight: scaled: none -> 1",
+  "gb_mincost: scaled: none -> 1",
+  "gb_mst_weight: scaled: none -> 1",
+  "gb_stoer_wagner: scaled: none -> 1",
+  "gm_adjacency_weighted: scaled: none -> 1",
+  "gm_class_matrix_weighted: scaled: none -> 1",
+  "gm_incidence_oriented_weighted: scaled: none -> 1",
+  "gm_laplacian_weighted: scaled: none -> 1",
+  "gm_modularity_weighted: scaled: none -> 1",
+  "gmx_adjacency_weighted: scaled: none -> 1",
+  "gmx_incidence_oriented_weighted: scaled: none -> 1",
+  "gmx_laplacian_weighted: scaled: none -> 1",
+  "gmx_modularity_weighted: scaled: none -> 1",
+  "gmx_signless_weighted: scaled: none -> 1",
+  "gsp_laplacian_weighted: scaled: none -> 1",
+  "gt_match_half_bound: scaled: none -> 1",
+  "gt_match_upper_bound: scaled: none -> 1",
+  "gt_tsp_christofides_ratio: scaled: none -> 1",
+  "gt_tsp_christofides_tour: scaled: none -> [1, 0, \"...\"]",
+  "gt_tsp_exact_length: scaled: none -> 1",
+  "gt_tsp_heuristics_bound: scaled: none -> 1",
+  "gt_tsp_nn_tour: scaled: none -> [1, 0, \"...\"]",
+  "gt_voronoi_distance: scaled: none -> 1",
+  "harmonic_weighted: scaled: none -> -1",
+  "harmonic_weighted_strength: scaled: none -> 1",
+  "information_centrality_weighted: scaled: none -> 1",
+  "matching_max_weight: scaled: none -> [0, 1, 0]",
+  "matching_max_weight_card: scaled: none -> [0, 1, 0]",
+  "matching_min_weight: scaled: none -> [0, 1, 0]",
+  "mixing_degree_weighted: scaled: none -> [1, 1, 0]",
+  "nxs_fw_tree_dist: scaled: none -> [0, 0, 1]",
+  "paths_k_shortest_weighted: scaled: none -> 1",
+  "paths_multi_source_weighted: scaled: none -> 1",
+  "paths_sssp_cutoff_weighted: scaled: none -> 1",
+  "paths_sssp_strength: scaled: none -> -1",
+  "paths_sssp_weighted: scaled: none -> 1",
+  "proximity_prestige_weighted: scaled: none -> -1",
+  "rem_inertia_weighted: scaled: none -> [1, 1, 2]",
+  "rem_shared_out_weighted_decay: scaled: none -> [1, 1, 2]",
+  "rem_transitive_weighted: scaled: none -> [1, 1, 2]",
+  "st_mwm: scaled: none -> [1, 0]",
+  "steiner_bounds_kou_weighted: scaled: none -> 1",
+  "steiner_bounds_mehlhorn_weighted: scaled: none -> 1",
+  "strength_all: scaled: none -> 1",
+  "structural_equivalence_euclidean_weighted: scaled: none -> 1",
+  "symmetrize_lower: scaled: none -> [0, 0, 1]",
+  "symmetrize_max: scaled: none -> [0, 0, 1]",
+  "symmetrize_mean: scaled: none -> [0, 0, 1]",
+  "symmetrize_min: scaled: none -> [0, 0, 1]",
+  "symmetrize_product: scaled: none -> [0, 0, 2]",
+  "symmetrize_sum: scaled: none -> [0, 0, 1]",
+  "symmetrize_upper: scaled: none -> [0, 0, 1]",
+  "tree_max_arborescence: scaled: none -> 1",
+  "tree_max_branching: scaled: none -> 1",
+  "tree_maxst_weight_weighted: scaled: none -> 1",
+  "tree_min_arborescence: scaled: none -> 1",
+  "tree_min_branching: scaled: none -> 1",
+  "tree_minimal_branching: scaled: none -> 1",
+  "tree_mst_weight_weighted: scaled: none -> 1",
+]
+
+[[loosened]]
+from = "item"
+why = "On light weights the entry's bound is now of the size of its eigenvalues, and beside a heavy edge an eigenvalue 0 is off by the rounding of the whole matrix: each side has the computed bound of a symmetric eigensolver, as the other eigenpair entries have it, which is a few units in the last place of the largest eigenvalue."
+items = [
+  "eig_laplacian_weighted: conditioned: none -> eigenpairs",
 ]
 
 [[loosened]]
