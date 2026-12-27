@@ -44,7 +44,7 @@ shuffled (and the ends of an undirected row), so neither name, file nor order le
 candidate that looks its answers up by any of them fails; the rows are written to relabel.jsonl and a
 failure is a problem of the run. What it does not show: only value-checked rows (class match) of the listed
 entries and checked objects are asked again, a value of the whole graph is the same either way, so that a
-table kept by the counts of nodes and edges still holds there, and a candidate that knows a public graph by
+table kept by the counts of nodes and edges, or by the degrees, still holds there, and a candidate that knows a public graph by
 its content and computes on any other, or matches the graph to a public one by its structure, passes. It
 shows that the candidate has code for the measures probed, not that every answer came from it.
 
@@ -3724,7 +3724,7 @@ def main(argv=None):
     if rl:
         print(f"renamed inputs (seed {rl['seed']}): {rl['rows']} rows asked again on {len(rl['fixtures'])} fixtures "
               f"({rl['rows'] - rl['object_rows'] - rl['graph_rows']} that follow the nodes, {rl['object_rows']} objects, {rl['graph_rows']} "
-              f"of the whole network; the first answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed"
+              f"of the whole network{', which no renaming changes, so that a kept answer holds there too' if rl['graph_rows'] else ''}; the first answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed"
               + (f"; {len(rl['not_asked'])} of these measures found no network that tells" if rl["not_asked"] else ""))
     left = summary.get("unplanned") or {}
     print(f"listed by the manifest and given no row: {sum(left.values())}"

@@ -2100,7 +2100,6 @@ why = "A pair that passes without a judgement of both values is counted by entry
 items = [
   "fuzz/rejudge.py: judge(): does 9bba0d847482 -> a42b0a8ffff7",
   "fuzz/rejudge.py: outcome(): does 5bf9437ab600 -> 934cb0e313ef",
-  "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> c7e006bf2d57",
   "fuzz/triage.py: pin_problems(): does a19d0fea73f6 -> 940ff9126f6b",
   "scripts/fuzzpack.py: triage_of(): does b389b6a2141a -> fd1c4f8c945d",
 ]
@@ -2329,14 +2328,6 @@ why = "An overlay of the candidate can no longer make a row count as agreed: a t
 items = [
   "runner/references.py: load_manifest(): does 98c9bcc701c3 -> 5d4fc23d4a06",
   "runner/references.py: load_overlay(): does a4c1f4fa979e -> 67d9bfa75b0e",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A tool is told no name, checksum or edge count of the network it is on, in any lane, and is asked every measure again whose definition follows a renaming, not only those of 16 functions named by hand; a table by name, by content or by row order fails (runner/tests/test_told.py, plants NRC, NRW, NRI). It is told the mode of each node of a two-mode network, which it could only know by the name before. A gate with values of the whole network alone is no longer refused for having no row that moves. The plan of a changed tree that no longer holds a source of the candidate's overlay fails with the lost rows and the reason, where it ended without a verdict (runner/tests/test_verify_run.py)."
-items = [
-  "runner/verify.py: main(): does e83133826236 -> 691a008a1d95",
 ]
 
 [[loosened]]
@@ -2725,7 +2716,6 @@ items = [
   "fuzz/triage.py: excused(): does 10ee2cf62c57 -> 5d8bb67a5018",
   "harness/check_manifest.py: ENTRY_KEYS: does 8f2df530aefa -> 5acfefc8b49f",
   "scripts/edge_agreements.py: equal(): does c32434edb1cf -> bd8e258d7db5",
-  "scripts/fuzzpack.py: replay(): does ed6af1105697 -> 029d9a3c0d4b",
   "scripts/fuzzpack.py: rows(): does ae15b8870e44 -> 2384b34fdc41",
   "scripts/refpack.py: rows(): does a1551769eea2 -> 15f19497b415",
   "scripts/separation.py: References.passes(): does 017c16ea131d -> 0957bead13fe",
@@ -2777,14 +2767,6 @@ lets_pass = "more"
 why = "The conditioned bound that the triage takes off a gap is taken off here as well, so the plants are judged as the triage would judge them, and an error beneath the two bounds together is counted as one that cannot be told from rounding. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
   "scripts/key_teeth.py: judge(): does 23bf9be33fc8 -> 084ecbd662b8",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Two values of an entry that says how a power iteration stops, further apart than the tolerance, agree when they are within the bound that fuzz/compare.py computes for the two stopping rules on that network, as they do in the comparisons with other tools. The bound is worked out from the network and is no number someone chose: on the Minnesota roads it is 6.1e-8 for a difference of 2.2e-9. Without a bound the pair differs as before, and a planted value past the bound must differ. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
-items = [
-  "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 186573b27a30",
 ]
 
 [[loosened]]
@@ -2922,22 +2904,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
-items = [
-  "scripts/oracle_jobs.py: cmd_keep_committed(): does 55fa361979da -> 709f1cfdcc38",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A tool's own eigenvector that lay off the space before a rerun and lies off it after is a declared deviation that may be another vector in each run; it was reported as different, and now a documented input excuses it. One that leaves the space is still reported. A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
-items = [
-  "scripts/oracle_jobs.py: compare_bytes(): does 004d9e9f476f -> b9c88fd45fc9",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "nauty is given an undirected network with a loop as a directed one, as it asks (F462). Without that it split an orbit and counted 1 map where there are 12, and a right answer beside it counted as wrong. A search on such a graph that is not given so is refused (scripts/tests/test_nauty_loops.py plants one)."
 items = [
   "harness/oracles/nauty_limit.py: the file: does 9fed7de9cbda -> 041323309195",
@@ -3017,14 +2983,6 @@ lets_pass = "more"
 why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more. A reading and a bound that break are named by the exception; what fits is as before."
 items = [
   "fuzz/triage.py: within_fn(): does ba7c82770d65 -> 7ebc2853277c",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). An exception in a cause, a bound, a reading or a comparison ended the triage without a judgement; now the pair it was raised for stays unknown whatever other key would explain it, the others are judged, and the night fails (CauseThatBreaks in fuzz/tests/test_held_to_words.py plants one in each place)."
-items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 227d39a5e79a",
 ]
 
 [[loosened]]
@@ -3590,6 +3548,62 @@ lets_pass = "fewer"
 why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). On a large network a cell is established only where two sources of different lineage agree on it, worked out from the asset; beside one library a match or a difference is not judged."
 items = [
   "runner/verify.py: build_sized(): does dde2d56c430d -> 054bae439060",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> 6c7dcd34f09f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before. Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "scripts/oracle_jobs.py: cmd_keep_committed(): does 55fa361979da -> 46f81481c493",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tool is told no name, checksum or edge count of the network it is on, in any lane, and is asked every measure again whose definition follows a renaming, not only those of 16 functions named by hand; a table by name, by content or by row order fails (runner/tests/test_told.py, plants NRC, NRW, NRI). It is told the mode of each node of a two-mode network, which it could only know by the name before. A gate with values of the whole network alone is no longer refused for having no row that moves. The plan of a changed tree that no longer holds a source of the candidate's overlay fails with the lost rows and the reason, where it ended without a verdict (runner/tests/test_verify_run.py). Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "runner/verify.py: main(): does e83133826236 -> c0a3bd333f51",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tool's own eigenvector that lay off the space before a rerun and lies off it after is a declared deviation that may be another vector in each run; it was reported as different, and now a documented input excuses it. One that leaves the space is still reported. A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before. Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "scripts/oracle_jobs.py: compare_bytes(): does 004d9e9f476f -> 2c2161f4c01f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "scripts/fuzzpack.py: replay(): does ed6af1105697 -> 110f18aa035e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). An exception in a cause, a bound, a reading or a comparison ended the triage without a judgement; now the pair it was raised for stays unknown whatever other key would explain it, the others are judged, and the night fails (CauseThatBreaks in fuzz/tests/test_held_to_words.py plants one in each place). Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 5bcec32d9e36",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Two values of an entry that says how a power iteration stops, further apart than the tolerance, agree when they are within the bound that fuzz/compare.py computes for the two stopping rules on that network, as they do in the comparisons with other tools. The bound is worked out from the network and is no number someone chose: on the Minnesota roads it is 6.1e-8 for a difference of 2.2e-9. Without a bound the pair differs as before, and a planted value past the bound must differ. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
+items = [
+  "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 59510324ee3b",
 ]
 
 [[loosened]]

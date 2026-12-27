@@ -105,7 +105,8 @@ the oracle's own block) is reported as `documented input`; another oracle's decl
 `differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
 fail. The rerun tolerance: a deterministic or seeded oracle reproduces its
 value, so a rerun is held to 1e-9 (absolute plus relative: |a - b| <= 1e-9 + 1e-9 max(|a|, |b|),
-which only rounding passes) and an integer cell (both cells integer literals) to equality, whatever
+which only rounding passes; but the absolute part is never more than the entry allows the side, or the rounding of the largest
+number in the file, since 1e-9 is everything beside a value of 2e-10) and an integer cell (both cells integer literals) to equality, whatever
 tolerance the manifest gives a candidate. Only an oracle side marked `sampled: <why>` in the
 manifest (one that draws without a seed it controls, so two runs are two samples) keeps twice its
 tolerance (the oracle's own, else the entry's): that tolerance bounds each run's distance from the
@@ -122,7 +123,7 @@ as a failure.
 
 `keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
 committed bytes back in every file that compare's REPORT classified `within tolerance` (the smaller of 1e-9 and what the
-entry holds the side to; a value that moved further, by less than 1e-9, is `moved within 1e-9`, and the new one is committed), `bound` or
+entry holds the side to; a value that moved further, by less than 1e-9 of itself, is `moved within 1e-9`, and the new one is committed), `bound` or
 `subspace` (a value that is not unique, rewritten as another valid vector): the rerun reproduced the committed output by the rule a verify run applies (last
 digits within the rerun tolerance; a heuristic's bound of the same shape), so it is no change to
 commit. Without this an update run on another CPU or BLAS kernel rewrote hundreds of files of
@@ -1177,9 +1178,11 @@ INT_RE = re.compile(r"[+-]?\d+")
 # the committed file of a value that is not unique was no answer (off the subspace, or hubs and
 # authorities of two solutions) and the rerun's is one: it passes, and is written, not put back
 MENDED = "subspace, committed not valid"
-# a rerun reproduced the value to 1e-9, and yet further from the committed one than the entry holds the side to: 9.9e-13
-# where a definition is now worked out exactly and gives 0. It passes, and the new value is committed, not put back.
+# a rerun reproduced the value to 1e-9 of its size, and yet further from the committed one than the entry holds the side to:
+# 0.5000000002 for 0.5 under a tolerance of 1e-12. It passes, and the new value is committed, not put back. A small number that moved
+# by more than that (9e-10 for 2e-10, 0 for 9.9e-13 under a tolerance of 1e-14) `differs`, however close the two are.
 MOVED = "moved within 1e-9"
+ROUNDING = 16 * 2.0 ** -52
 
 
 def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) -> bool:
@@ -1202,6 +1205,18 @@ def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) ->
     if math.isinf(x) or math.isinf(y):  # an infinity matches only itself
         return False
     return abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y))
+
+
+def _largest(*sides) -> float:
+    """The largest finite |number| of the rows of the sides."""
+    top = 0.0
+    for c in (c for rows in sides for r in rows for cell in r for c in cell.split()):
+        try:
+            x = abs(float(c))
+        except ValueError:
+            continue
+        top = max(top, x if math.isfinite(x) else 0.0)
+    return top
 
 
 def _same(a: list[list[str]], b: list[list[str]], tol: tuple[float, float], exact_int: bool = False) -> bool:
@@ -1257,7 +1272,11 @@ def compare_bytes(old: bytes, new: bytes, path: str, read=None) -> str:
             a, b = _canonical_partition(a), _canonical_partition(b)
         if _same(a, b, tol, exact_int=not sampled(path)):
             own = own_tolerance(path, old, new)
-            return "within tolerance" if own is None or _same(a, b, own, exact_int=True) else MOVED
+            if own is None or _same(a, b, own, exact_int=True):
+                return "within tolerance"
+            # 1e-9 is everything beside 2e-10: the absolute part is what the entry allows, or what rounding leaves of the largest number
+            if _same(a, b, (min(TOL, max(own[0], ROUNDING * _largest(a, b))), TOL), exact_int=True):
+                return MOVED
     if subspace_rule(path) is not None:
         before = subspace_holds(old, path, read and (lambda p: read("old", p)))
         if subspace_holds(new, path, read and (lambda p: read("new", p))):
@@ -1382,7 +1401,7 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
                  + "".join(f"- `{p}`\n" for p in new_version[:50]))
     came = [f["path"] for f in files if f["outcome"] == MOVED]
     if came:
-        text += (f"Moved: {len(came)} file(s) differ by less than 1e-9 and by more than their entry's own tolerance, so the new "
+        text += (f"Moved: {len(came)} file(s) differ by less than 1e-9 of the value and by more than their entry's own tolerance, so the new "
                  "values are committed:\n" + "".join(f"- `{p}`\n" for p in came))
     print(text)
     if summary:

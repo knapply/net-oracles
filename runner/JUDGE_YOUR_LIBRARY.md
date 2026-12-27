@@ -113,7 +113,10 @@ how answers are compared (`compare`, values if absent). Start with a few. If you
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
-library is asked again on copies of some of them whose nodes are renamed, where only an answer that is computed holds.
+library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
+the names of its nodes. It is no proof that an answer was computed: the networks and their reference values are public, one number for a
+whole network is the same under any names, so a table by the numbers of nodes and edges and the degrees still gives it, and a value per node can be
+matched by structure. A pass says that the answers are right; that they were worked out, only a reading of the code shows.
 Some measures ask for an object, a tour or an embedding, instead of a value: section 7
 says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until

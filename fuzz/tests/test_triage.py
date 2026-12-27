@@ -77,12 +77,26 @@ class Processes(unittest.TestCase):
         self.assertEqual({k for k in a if k.startswith("graph ")}, {f"graph g{i}" for i in range(5)})
         self.assertEqual(set(a), set(b))
 
-    def test_an_error_in_a_process_ends_the_run(self):
+    def test_a_file_that_is_not_of_the_format_loses_its_entry_on_its_graph(self):
+        """The night fails and says where; every other graph is judged. (It ended the whole run, and every pair with it.)"""
         with tempfile.TemporaryDirectory() as tmp:
             self.tree(Path(tmp))
+            whole = triage.triage(Path(tmp), MANIFEST, {}, jobs=1)
             (Path(tmp) / "values" / "x" / "g3" / "e.csv").write_text("value\nNaN\n")       # no cell of the format
             for j in (1, 3):
-                self.assertRaises(ValueError, triage.triage, Path(tmp), MANIFEST, {}, jobs=j)
+                got = triage.triage(Path(tmp), MANIFEST, {}, jobs=j)
+                self.assertEqual([(b["graph"], b["entry"], b["side"]) for b in got["broken"]], [("g3", "e", "every pair")])
+                self.assertIn("NaN", got["broken"][0]["error"])
+                self.assertTrue(triage.failing(got, set()))
+                self.assertEqual(got["rows"], [r for r in whole["rows"] if (r["graph"], r["entry"]) != ("g3", "e")])
+
+    def test_an_error_in_a_process_ends_the_run(self):
+        """One that belongs to no entry: the graph itself cannot be read."""
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            (Path(tmp) / "graphs" / "g3" / "meta.json").write_text("{}")
+            for j in (1, 3):
+                self.assertRaises(KeyError, triage.triage, Path(tmp), MANIFEST, {}, jobs=j)
 
     def test_a_file_is_read_as_its_cells_are(self):
         from runner import cells

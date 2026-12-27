@@ -18,7 +18,7 @@ name: oracles
 # actions/cache, so a host's rate limit cannot fail a run once they are cached.
 #
 # verify (schedule, push, default for dispatch): rerun every script and
-#   report; fails when a reference output differs beyond 1e-9 or a script
+#   report; fails when a reference output differs beyond 1e-9 of its size or a script
 #   fails. Nothing is committed. Tool versions that moved are listed.
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch

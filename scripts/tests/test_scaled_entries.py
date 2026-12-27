@@ -132,6 +132,68 @@ class Places(unittest.TestCase):
                 self.assertEqual(said(spec(), zeros, [0.0, 0.0, 1e-18], weights=weights), "agree")
 
 
+class ZeroBesideATie(unittest.TestCase):
+    """Two ties of 1e-13 and one of 5 that no shortest path takes: the size of a row of zeros is 5, and the zeros passed beside the
+    right distances."""
+    WS = (1e-13, 1e-13, 5.0)
+    PLACES = ("triaged", "large", "packed_judged")
+
+    def places(self):
+        """The places of the class above, for one question of this one: the files go with it."""
+        p = Places()
+        self.addCleanup(p.doCleanups)
+        return p
+
+    def packed_judged(self, sp, a, b, weights):
+        """A candidate held to a published fuzz pack."""
+        root = self.places().tree(sp, {"definition": a}, weights, dirs=("graphs", "values", "manifest"))
+        files = {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        files |= {"rows.tsv": fuzzpack.rows_tsv(fuzzpack.rows(files)), "PACK.json": b'{"name": "p"}',
+                  **{f"known/{p.name}": p.read_bytes() for p in (ROOT / "fuzz" / "known").iterdir() if p.is_file()}}
+        out = root / "cand" / "g"
+        out.mkdir(parents=True)
+        (out / f"{ENTRY}.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in b))
+        got = fuzzpack.replay(fuzzpack.Files(files), root / "cand")
+        return "agree" if got["counts"] == {"match": 1} else "differs"
+
+    def said(self, place, *args):
+        *a, weights = args
+        return (self.packed_judged if place == "packed_judged" else getattr(self.places(), place))(*a, weights=weights)
+
+    def test_zeros_are_no_distances(self):
+        for place in self.PLACES:
+            with self.subTest(place):
+                for right, wrong in (([0.0, 1e-13, 2e-13], [0.0] * 3), ([0.0, 2e-13, 5.0], [0.0, 0.0, 5.0])):
+                    self.assertEqual(self.said(place, spec(), right, wrong, self.WS), "differs", (right, wrong))
+                    self.assertEqual(self.said(place, spec(), right, right, self.WS), "agree")
+
+    def test_what_rounding_leaves_beside_a_zero_is_no_number(self):
+        for place in self.PLACES:
+            with self.subTest(place):
+                self.assertEqual(self.said(place, spec(), [0.0, 0.0, 5.0], [0.0, 1e-15, 5.0], (1e-17, 1.0, 5.0)), "agree")
+                self.assertEqual(self.said(place, spec(), [0.0] * 3, [0.0, 1e-16, -1e-16], (1.0, 1.0, 1.0)), "agree")
+
+    def test_the_least_number(self):
+        self.assertEqual(scaled.least({"scaled": 1}, (0.0, -2e-3, 5)), {1: 2e-3})
+        self.assertEqual(scaled.least({"scaled": -1}, (0.5, 4)), {-1: 0.25})
+        self.assertEqual(scaled.least({"scaled": [0, 0, 2]}, (0.5, 4)), {2: 0.25})
+        self.assertEqual(scaled.least({"scaled": 1}, (1e-30, 1.0)), {1: scaled.ROUNDING})
+        for mark, ws in (("eigenvalues", (1.0,)), (1, ()), (None, (1.0,))):
+            self.assertEqual(scaled.least({"scaled": mark}, ws), {})
+        # nodes and lengths by place are no numbers of a tie, and an entry of a set is found wherever it stands
+        self.assertEqual(scaled.zero_apart({"scaled": [0, 1]}, [(0, 2.0)], [(1, 2.0)], {1: 1.0}), "")
+        self.assertIn("number 3", scaled.zero_apart({"scaled": [0, 1], "compare": "sets"}, [(1, 2.0), (0, 3.0)], [(0, 3.0), (1, 0.0)], {1: 1.0}))
+
+    def test_no_network_of_the_corpus_has_so_light_a_tie(self):
+        """The lanes of the small corpus do not ask: a bound of 1e-9 times the heaviest tie stays far below the lightest there."""
+        import csv
+        for p in sorted((ROOT / "harness").glob("fixtures*/*/edges.csv")):
+            with p.open(newline="") as f:
+                ws = [abs(float(r["weight"])) for r in csv.DictReader(f) if r.get("weight") and float(r["weight"])]
+            if ws:
+                self.assertGreater(min(ws), 1e3 * 1e-9, p)
+
+
 class Size(unittest.TestCase):
     def size(self, mark, values, weights=(), **params):
         return scaled.size({"scaled": mark, "params": params}, values, weights)

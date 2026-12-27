@@ -301,6 +301,7 @@ AFTER = 5  # requests of each kind after the rounds (after_rounds)
 ALONE, ALONE_S = 20, 0.1  # and of a call alone up to this many, within this many seconds: an empty request takes 15 us, or 50 for a while
 AFTER_S = 5.0   # and no more of the long ones (`marginal`) after this many seconds
 UNSEEN = 3      # renamed copies of the graph a subject is asked about once each (unseen_calls)
+EXCHANGED = 4   # pairs of arcs exchanged in each copy where the answer is the same under any names (the triad census)
 UNSEEN_S = 2.0  # and no further copy after this many seconds
 BLANK = 5       # calls on a graph with next to no edges, for what the digest itself takes (blank_fetches)
 LEFT_MB = 1.0  # more than this left resident by earlier measures, and the subject starts afresh before the next one
@@ -393,10 +394,12 @@ def after_rounds(subj, w, cell, mid, a):
     return out
 
 
-def renamed_file(path, folder, mask):
+def renamed_file(path, folder, mask, change=None):
     """The graph of `path` with every node under another name (reference.rename), and its sources, written to `folder`
-    under the same file name: nothing in the request says which of the two it is."""
+    under the same file name: nothing in the request says which of the two it is. `change`: a function of (n, edges) that gives other edges."""
     n, directed, edges = common.read_edges(path)
+    if change:
+        edges = change(n, edges)
     e = REF.rename(edges, mask, n)
     out = os.path.join(folder, f"{mask:x}", os.path.basename(path))
     common.write_edges(out, n, directed, e[:, 0], e[:, 1])
@@ -407,17 +410,28 @@ def renamed_file(path, folder, mask):
 
 class Copies:
     """Up to UNSEEN renamed copies of one graph, the same for every subject of a cell, made when the first asks. The
-    masks are drawn anew for each cell and run, so no answer to them can lie anywhere from before."""
+    masks are drawn anew for each cell and run, so no answer to them can lie anywhere from before. `census`: the 16 counts of
+    the graph, where they are all that is asked. No name changes them, so in every copy a few pairs of arcs are exchanged too
+    (reference.exchanged), and `other` holds, by mask, the reference of the copy."""
 
-    def __init__(self, path, folder, n):
+    def __init__(self, path, folder, n, census=None):
+        self.census, self.other = census, {}
         self.path, self.folder, self.masks, self.files = path, tempfile.mkdtemp(prefix="graph-", dir=folder), [], []
         self.masks = random.SystemRandom().sample(range(1, 1 << REF.id_width(n)), min(UNSEEN, (1 << REF.id_width(n)) - 1))
 
     def __iter__(self):
         for k, mask in enumerate(self.masks):
             if k == len(self.files):
-                self.files.append(renamed_file(self.path, self.folder, mask))
+                self.files.append(renamed_file(self.path, self.folder, mask, self.census and (lambda n, e, m=mask: self.exchange(n, e, m))))
             yield mask, self.files[k]
+
+    def exchange(self, n, edges, mask):
+        for _ in range(5):          # as good as always the first: the counts have to change
+            e, change = REF.exchanged(n, edges, random.SystemRandom().randrange, EXCHANGED)
+            if any(change):
+                self.other[mask] = {"census": {"census": [a + b for a, b in zip(self.census, change)]}}
+                return e
+        return edges
 
     def drop(self):
         shutil.rmtree(self.folder, ignore_errors=True)
@@ -826,7 +840,7 @@ def main():
                     w["cpu"].append(cpu / w["reps"])
                     w["foreign"].append(None if foreign is None else foreign / w["reps"])
                     w["order"].append(pos)
-            copies = None if prime is None else Copies(at["path"], a.cache, at["proof"]["n"])
+            copies = None if prime is None else Copies(at["path"], a.cache, at["proof"]["n"], ((references.get(mid) or {}).get("census") or {}).get("census"))
             for subj in parts:
                 w = warm.get(subj.name)
                 if w is None:
@@ -839,12 +853,12 @@ def main():
                 allowed = subj.s.allowed_cpus() if subj.s and not subj.s.dead else None
                 if copies and subj.s and not subj.s.dead and "fail" not in w and len(w["inner"]) == a.rounds:
                     extra["unseen"] = unseen_calls(subj, w, f"{gname}/{mid}", mid, copies, at["proof"], a)
-                    others = {x["mask"]: REF.renamed({mid: references.get(mid)}, x["mask"], at["labels"], sources).get(mid) for x in extra["unseen"]}
+                    others = copies.other or {x["mask"]: REF.renamed({mid: references.get(mid)}, x["mask"], at["labels"], sources).get(mid) for x in extra["unseen"]}
                     if mid in references and subj.s.kernel == "own" and not subj.s.dead:  # the digests of the graph groups grow with the nodes, not the edges
                         if "blank" not in at:
                             at["blank"] = blank_file(at["path"], tempfile.mkdtemp(dir=apart_in.name))
                         extra["blank"] = blank_fetches(subj, f"{gname}/{mid}", mid, at["blank"], a)
-                    extra["unseen"] = [x | ({"reference": others[x["mask"]]} if others[x["mask"]] else {}) for x in extra["unseen"]]
+                    extra["unseen"] = [x | ({"reference": others[x["mask"]]} if others.get(x["mask"]) else {}) | ({"exchanged": EXCHANGED} if x["mask"] in copies.other else {}) for x in extra["unseen"]]
                 if subj.s:
                     extra["left_group"] = len(subj.s.strays()) if not subj.s.dead else len(subj.s.left)
                 if w["fetch"]:

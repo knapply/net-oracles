@@ -213,6 +213,9 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
         return out | {"detail": "a summary does not order every value"}
     partial = tuple("partial" in r["flags"].split(";") for r in (ra, rb))
     oc, detail = compare(spec, va, vb, tol, partial)
+    if oc == "agree_full" and spec.get("scaled"):
+        zero = scaled.zero_apart(spec, refs.flatten(va[1]), refs.flatten(vb[1]), scaled.least(spec, asset.weights(g)))
+        oc, detail = ("differs", zero) if zero else (oc, detail)
     out.update(outcome=oc, detail=detail)
     if oc != "differs":
         return out
