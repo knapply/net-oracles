@@ -3501,6 +3501,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The count of NetworkX's weighted betweenness is not halved on an undirected network of two nodes, as NetworkX does not (finding F103): its value beside a self-loop of weight 0 is explained and the halved one no longer is (both planted in fuzz/tests/test_computed_causes.py)."
+items = [
+  "fuzz/causes.py: _path_betweenness(): does 919b8992f789 -> 0be8bac4868f",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

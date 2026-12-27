@@ -53,6 +53,13 @@ class EdgeCases(unittest.TestCase):
             for wrong in (other[i][0] + 0.25 if math.isfinite(other[i][0]) else 0.25, -1.0):
                 self.assertFalse(holds(name, n, edges, tool, [*other[:i], (wrong,), *other[i + 1:]], directed), (i, wrong))
 
+    def test_networkx_counts_a_loop_of_no_length_and_halves_from_three_nodes_on(self):
+        """s003_path of seed 20270205999."""
+        ties = [(1, 1, 0.0), (0, 1, 3.0)]
+        self.refuses("loop_among_predecessors", 2, ties, column([0, 1]), column([0, 0]))
+        self.refuses("loop_among_predecessors", 3, ties, column([0, 0.5, 0]), column([0, 0, 0]))
+        self.assertFalse(holds("loop_among_predecessors", 2, ties, column([0, 0.5]), column([0, 0])))
+
     def test_boost_counts_an_edge_of_no_length_from_one_end(self):
         triangle = [(0, 1, 0.0), (0, 2, 1.0), (1, 2, 1.0)]
         self.refuses("zero_length_edges_one_way", 3, triangle, column([0.5, 0.25, 0]), column([0.5, 0.5, 0]))

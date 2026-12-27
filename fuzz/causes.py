@@ -3861,7 +3861,7 @@ def _path_betweenness(c, own_predecessor, edges=False):
                 out[v] += gain[v]
     if edges:
         out = [on[(u, v) if c.directed else (min(u, v), max(u, v))] for u, v, _w in c.edges]
-    return out if c.directed or c.n < 2 else [x / 2 for x in out]      # one node: NetworkX does not halve
+    return out if c.directed or c.n < (2 if edges else 3) else [x / 2 for x in out]     # NetworkX halves from the size where it expects a value
 
 
 @cause

@@ -140,7 +140,7 @@ fuzz/causes.py	_pair_divisions()	94f8a916f9b1
 fuzz/causes.py	_pair_left_whole()	4e1f0c200efe
 fuzz/causes.py	_parallel()	ab5617254d94
 fuzz/causes.py	_parts()	d49e38092d64
-fuzz/causes.py	_path_betweenness()	919b8992f789
+fuzz/causes.py	_path_betweenness()	0be8bac4868f
 fuzz/causes.py	_paths_listed()	a2162d20ceda
 fuzz/causes.py	_pattern()	352270b40a6c
 fuzz/causes.py	_perron_in_digits()	234daf4457a1
@@ -1235,7 +1235,7 @@ runner/adapters/networkx.py	the file	decf776c9a97
 runner/adapters/replay.py	the file	6108fac7e310
 runner/adapters/stub_fault.py	the file	cc5ad19b8598
 runner/adapters/stub_random.py	the file	407470cdba92
-runner/again.py	AGAIN	40ac3138b81d
+runner/again.py	AGAIN	d25271fed1d6
 runner/again.py	Merges.__init__()	5e86aad20a10
 runner/again.py	Merges.best()	f5258a95bc68
 runner/again.py	Merges.merged()	233d38c8308a
@@ -1304,6 +1304,7 @@ runner/again.py	information()	260ea7450acb
 runner/again.py	jaccard()	c075c051c9f3
 runner/again.py	krackhardt()	c09ebb79b1de
 runner/again.py	lans()	cebb68f29820
+runner/again.py	laplacian_loss()	c5999191d5d5
 runner/again.py	laplacian_pairs()	fff33506a76d
 runner/again.py	last_steps()	4cd73b1a30dd
 runner/again.py	latapy()	3e9e24bb9d21
@@ -1635,7 +1636,7 @@ runner/hits_spectrum.py	table_text()	6a979fa52752
 runner/hits_spectrum.py	the lines outside every function	1f05a042dda2
 runner/hits_spectrum.py	wedin_angle()	36ff5a8a856b
 runner/in_words.py	OF_ROWS	2783069fd361
-runner/in_words.py	OWN	b7562691115b
+runner/in_words.py	OWN	ec39e478fed6
 runner/in_words.py	STALE	7e0d2df293c4
 runner/in_words.py	_GRAPHTOOL	219a77b381a3
 runner/in_words.py	_IGRAPH	2f6a78eb2284
@@ -1668,7 +1669,7 @@ runner/in_words.py	information_sna()	3cb9008d7be7
 runner/in_words.py	krackhardt_sna()	233095cc9400
 runner/in_words.py	leading_eigenvector()	4b043884613e
 runner/in_words.py	one_a_pair()	b6d760ebdcae
-runner/in_words.py	passed()	29922efa0fdb
+runner/in_words.py	passed()	4277433d2a92
 runner/in_words.py	power_iterate()	41f53f50c53d
 runner/in_words.py	reads()	538a4d35be80
 runner/in_words.py	summed_ties()	2d81098b92ea

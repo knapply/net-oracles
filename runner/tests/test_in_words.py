@@ -96,6 +96,19 @@ class InWords(unittest.TestCase):
         self.assertEqual(seen, {k for k in in_words.OWN if k[1] != "definition" and k[0] not in (*GROUPS, "max_cliques")})
 
 
+class TwoNodes(unittest.TestCase):
+    def test_networkx_does_not_halve_the_betweenness_of_two_nodes(self):
+        """s003_path of fuzz seed 20270205999: a tie of 3 and a self-loop of weight 0 at node 1 (finding F103). NetworKit halves."""
+        ties = [(1, 1, 0.0), (0, 1, 3.0)]
+        two, three = (objects.Graph(n, False, ties, True) for n in (2, 3))
+        for entry in ("betweenness_weighted", "cx_bc_all_distinct_weighted"):
+            self.assertEqual(in_words.verdict(entry, "networkx", two, [0.0, 1.0]), "")
+            self.assertEqual(in_words.verdict(entry, "networkx", three, [0.0, 0.5, 0.0]), "")
+            for g, wrong in ((two, [0.0, 0.5]), (two, [1.0, 0.0]), (three, [0.0, 1.0, 0.0])):
+                self.assertIn("is due", in_words.verdict(entry, "networkx", g, wrong))
+        self.assertEqual(in_words.verdict("betweenness_weighted", "networkit", two, [0.0, 0.5]), "")
+
+
 class Vectors(unittest.TestCase):
     def test_plants_a_vector_of_another_eigenvalue_the_zero_vector_and_one_of_another_size(self):
         import numpy as np

@@ -620,10 +620,11 @@ def _paths_networkit(n, arcs, s):
     return order, before, paths
 
 
-def passed(search, one, output="nodes"):
+def passed(search, one, output="nodes", raw=1):
     """The betweenness that the tool's own count gives, its sums back over the nodes before each: of the nodes, of the edges (parallel
     ones as short as the shortest share alike, the others have none), or percolation centrality with the catalogue's states
-    ((37 v) mod 11) / 10. Where no tie has the length 0 and no two paths differ by rounding alone it is Brandes's."""
+    ((37 v) mod 11) / 10. An undirected network of at most `raw` nodes is not halved: NetworkX takes the betweenness of the nodes
+    of two to be 0 before it halves (_rescale), which a self-loop of length 0 makes untrue. Where no tie has the length 0 and no two paths differ by rounding alone it is Brandes's."""
     def value(g):
         if any(w < 0 for *_e, w in g.edges) or g.n * (g.n + 2 * len(g.edges)) > STEPS or output == "states" and g.n < 3:
             return None
@@ -648,7 +649,7 @@ def passed(search, one, output="nodes"):
                 least[p] = min(w, least.get(p, w))
             many = Counter(p for p, (*_e, w) in zip(pair, g.edges) if w == least[p])
             out = [on[p] / many[p] if w == least[p] else 0.0 for p, (*_e, w) in zip(pair, g.edges)]
-        return out if g.directed or g.n < 2 else [x / 2 for x in out]       # one node: NetworkX does not halve
+        return out if g.directed or g.n <= raw else [x / 2 for x in out]
     return held(value)
 
 
@@ -783,9 +784,9 @@ OWN = {
     ("ei_index_node_homophily", "homophily"): held(folded_ei, 1e-14),
     ("mixing_matrix_nodes", "homophily"): held(folded_table, 0.0, 0.0),
     ("fast_greedy_membership", "networkx"): greedy_networkx,
-    ("betweenness_weighted", "networkx"): passed(_paths_networkx, True),
+    ("betweenness_weighted", "networkx"): passed(_paths_networkx, True, raw=2),
     ("betweenness_weighted", "networkit"): passed(_paths_networkit, False),
-    ("cx_bc_all_distinct_weighted", "networkx"): passed(_paths_networkx, True),
+    ("cx_bc_all_distinct_weighted", "networkx"): passed(_paths_networkx, True, raw=2),
     ("cx_percolation_weighted", "networkx"): passed(_paths_networkx, True, "states"),
     ("edge_betweenness_weighted", "networkx"): passed(_paths_networkx, True, "edges"),
     ("group_betweenness_weighted", "networkx"): group_betweenness_networkx,
