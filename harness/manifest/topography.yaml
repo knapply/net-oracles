@@ -988,7 +988,7 @@ eigenvector:
         triangle nodes and 0 to the isolate, one of the leading eigenvectors; igraph's and
         python-igraph's are others.
     definition:
-      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue, nor where the eigenvalue is repeated and its nonnegative eigenvector is not unique (unique still where the classes that reach it feed one another in a chain, harness/perron.py)"
+      call: "dense eigendecomposition of the adjacency matrix with numpy (topography_definition_oracle.py); no value without a positive eigenvalue, nor where the eigenvalue is repeated and its nonnegative eigenvector is not unique (unique still where the classes that reach it feed one another in a chain, harness/perron.py); an element of size below 1e-13 at length 1 is written as 0"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -1083,7 +1083,7 @@ eigenvector_networkx:
   tolerance: {rel: 5.0e-9, abs: 5.0e-10}
   oracles:
     definition:
-      call: "dense eigendecomposition with loops counted once, unit norm; no value without a positive eigenvalue"
+      call: "dense eigendecomposition with loops counted once, unit norm; no value without a positive eigenvalue; an element of size below 1e-13 at length 1 is written as 0"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -1180,7 +1180,7 @@ eigenvector_weighted:
       differs_when: [weighted]
       reason: "EigenvectorCentrality has no weighted mode: its values on the weighted network equal its values on the unweighted network, so it ignores edge weights."
     definition:
-      call: "dense eigendecomposition of the weighted adjacency matrix; no value without a positive eigenvalue"
+      call: "dense eigendecomposition of the weighted adjacency matrix; no value without a positive eigenvalue; an element of size below 1e-13 at length 1 is written as 0"
       undefined_when: [edgeless]
       undefined_reason: >-
         Eigenvector centrality is the eigenvector of the largest eigenvalue
@@ -1289,6 +1289,7 @@ eigenvector_weighted_networkx:
         names no sign, and where the sum is 0 to rounding nothing fixes the sign and there is no value. With
         negative weights the sign is thus this entry's choice and no part of the measure: the opposite vector is an
         eigenvector as well, and a power iteration from equal numbers can end there on a directed network
+        (an element of size below 1e-13 at length 1 is written as 0)
       undefined_when: [edgeless]
       undefined_reason: >-
         Eigenvector centrality is the eigenvector of the largest eigenvalue
@@ -1402,7 +1403,7 @@ eigenvector_undirected:
         entry counts each arc and a loop twice; without edges it returns 0. The reading gives its value
         on every fixture.
     definition:
-      call: "dense eigendecomposition of A + A^T; no value without a positive eigenvalue"
+      call: "dense eigendecomposition of A + A^T; no value without a positive eigenvalue; an element of size below 1e-13 at length 1 is written as 0"
       undefined_when: [edgeless]
       undefined_reason: >-
         Eigenvector centrality is the eigenvector of the largest eigenvalue
@@ -1442,7 +1443,7 @@ eigenvector_sna:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "dense eigendecomposition of the binary adjacency matrix (right eigenvector), unit norm; no value without a positive eigenvalue"
+      call: "dense eigendecomposition of the binary adjacency matrix (right eigenvector), unit norm; no value without a positive eigenvalue; an element of size below 1e-13 at length 1 is written as 0"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -1495,7 +1496,7 @@ eigenvector_ucinet:
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:
     definition:
-      call: "dense eigendecomposition of the binary adjacency matrix symmetrized by maximum, unit norm; no value without a positive eigenvalue"
+      call: "dense eigendecomposition of the binary adjacency matrix symmetrized by maximum, unit norm; no value without a positive eigenvalue; an element of size below 1e-13 at length 1 is written as 0"
       undefined_on: [two_triangles_isolate]
       undefined_when: [edgeless]
       undefined_reason: >-
