@@ -1,8 +1,9 @@
 # Where an oracle script of the fuzz ends in an error or at a limit, and loses the graph (fuzz/triage.py, Silence).
-# output: a pattern of the last lines of its output, or `time limit`; when: tags the graph has, all of them;
+# output: a pattern of the last lines of its output, or `time limit`, or `time limit: ENTRY,ENTRY` for those entries; when: tags the graph has, all of them;
 # min_n: its least number of nodes. A stop on no line fails the night.
 script	output	when	min_n	reason
 *	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
+*	^declined: no nodes$	null_graph	0	the cell of a script has nothing on the network without nodes (harness/unit.py answer), which the network itself shows
 approximation_definition_oracle.py	ValueError: min\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 approximation_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 approximation_networkx_oracle.py	RecursionError	symmetric_nodes	0	the recursion of the script or the tool is deeper than Python's limit on a long path

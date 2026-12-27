@@ -171,7 +171,7 @@ def greedy_connectivity(g, start):
 def _nc(fx, e):
     """The greedy approximation on the simple undirected graph, from the
     least degree."""
-    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])]
+    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])] if fx.n else None
 
 
 @measure("ap_node_connectivity_any")

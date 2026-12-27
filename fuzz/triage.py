@@ -135,10 +135,12 @@ contradicted, `known` when one stands, else `unknown`: a disagreement nobody has
 
 Silence. A tool that writes nothing on a graph disagrees with nobody, so it has rows of its own:
 `stopped` (an oracle script ended in an error or at its time limit there, or this entry of it ended in an error,
-scripts.json or status.json of the run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason) and `silent` (a tool
+scripts.json or status.json of the run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason; at a time limit the line may name the entries it speaks of, `time limit: ENTRY,ENTRY`,
+so that another entry that slows down is seen) and `silent` (a tool
 that answers the entry on some graph of the run wrote nothing on this one, though no script of it
 stopped there and the manifest declares nothing; known by fuzz/known/silent.tsv: tool, entry, and the
-tags or the size on which it has none), and `declined`, a silence whose reason the script says itself
+tags or the size on which it has none, or `*` and `*` for a network on which any tool may write nothing: one without nodes),
+and `declined`, a silence whose reason the script says itself
 ("declined: REASON", or "refused: REASON" with the tool's own error; known by a line of stops.tsv for
 the script and that reason, one line for all its entries, or by one of silent.tsv). An unlisted one is `unknown`, like an untriaged disagreement.
 
@@ -389,6 +391,7 @@ STOP_COLS = ("script", "output", "when", "min_n", "reason")
 SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
 TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it, that ran out of time
 OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
+SLOW = TIME_LIMIT + ": "        # an `output` that names the entries, parted by commas, whose time limit it speaks of
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
@@ -397,7 +400,8 @@ def load_silences(kdir: Path = KNOWN) -> tuple[list[dict], dict[tuple[str, str],
     stops = table(kdir / "stops.tsv", STOP_COLS)
     silent: dict = defaultdict(list)
     for r in stops:
-        r["output"] = re.compile(r["output"])
+        r["slow"] = set(r["output"][len(SLOW):].split(",")) if r["output"].startswith(SLOW) else set()
+        r["output"] = re.compile(TIME_LIMIT if r["slow"] else r["output"])
     lines = table(kdir / "silent.tsv", SILENT_COLS)
     for r in stops + lines:
         r["when"], r["min_n"] = set(filter(None, r["when"].split(","))), int(r["min_n"] or 0)
@@ -935,7 +939,10 @@ def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]
 
 def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
     """One row per script and graph on which the script ended in an error or at its time limit (entry "-"),
-    and one per entry of it that ended in an error while the others ran."""
+    and one per entry of it that ended in an error while the others ran. Where lines list time limits by their entries,
+    a script that was stopped as a whole did not reach its end for the entries that ran out of time before it: it is
+    known when there are such and every one is known; and a graph it did not begin, when all its stops of the run at a
+    time limit are (they spent the budget)."""
     out = []
     for s, rec in sorted(ran.items()):
         ends = [(e["graph"], e.get("entry", "-"), e["tail"]) for e in rec.get("errors", [])]
@@ -946,14 +953,23 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
                 continue
             tags, n = tags_of(metas[g]), metas[g]["n"]
             out.append({"graph": g, "script": s, "entry": entry, "output": tail[-200:],
-                        "status": "known" if listed(stops, s, tail, tags, n) else "unknown"})
+                        "status": "known" if listed(stops, s, tail, tags, n, entry) else "unknown"})
+        late = [r for r in out if r["script"] == s and r["output"] == TIME_LIMIT]
+        for r in out:
+            if r["script"] == s and r["entry"] == "-" and r["status"] == "unknown":
+                before = [x for x in late if x["entry"] != "-" and x["graph"] == r["graph"]] if r["output"] == TIME_LIMIT \
+                    else late if r["output"] == OVER_BUDGET[-200:] else []
+                if before and all(x["status"] == "known" for x in before):
+                    r["status"] = "known"
     return out
 
 
-def listed(stops: list[dict], script: str, tail: str, tags: set, n: int) -> bool:
+def listed(stops: list[dict], script: str, tail: str, tags: set, n: int, entry: str = "-") -> bool:
     """Whether a line of stops.tsv lists this output of the script on such a graph. A line speaks of a reason
-    the script gave itself only where its pattern names one (REASON), so none lists it by accident."""
+    the script gave itself only where its pattern names one (REASON), so none lists it by accident, and one that names
+    the entries of a time limit (SLOW) of those only."""
     return any(r["script"] in (script, ANY) and meets(r, tags, n) and r["output"].search(tail)
+               and (not r.get("slow") or entry in r["slow"])
                and (r["output"].pattern == TIME_LIMIT) == (tail in (TIME_LIMIT, OVER_BUDGET))
                and bool(REASON.match(r["output"].pattern)) == bool(REASON.match(tail)) for r in stops)
 
@@ -993,7 +1009,7 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
             how, status = "too large", "known"
         else:
             how = "silent" if (o, e) in wrote else "never"
-            lines = [r for r in silent.get((o, e), []) if NEVER in r["when"] or how == "silent"]
+            lines = [r for r in silent.get((o, e), []) if NEVER in r["when"] or how == "silent"] + silent.get((ANY, ANY), [])
             known = any(meets(r, tags | {NEVER}, n) for r in lines)
             said = [(s, x) for s, x in reasons.get((g, e, o), []) if s in mine]
             if said:
