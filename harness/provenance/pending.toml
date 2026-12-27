@@ -37,3 +37,10 @@ why = "The search ends without a value after 2,000,000 steps, so that the entrie
 added = "2026-12-27"
 waits = ["inputs"]
 scripts = ["subgroups_definition_oracle.py"]
+
+[[update]]
+name = "the flow hierarchy without an arc, written nan"
+why = "Both scripts wrote NA for the flow hierarchy of a network without an arc, where every other 0/0 is written nan. One value of each moves in its spelling, that of the network empty; until then the check of the non-numbers names these two files."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["nx_order_definition_oracle.py", "nx_order_networkx_oracle.py"]
