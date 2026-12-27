@@ -136,7 +136,7 @@ contradicted, `known` when one stands, else `unknown`: a disagreement nobody has
 Silence. A tool that writes nothing on a graph disagrees with nobody, so it has rows of its own:
 `stopped` (an oracle script ended in an error or at its time limit there, or this entry of it ended in an error,
 scripts.json or status.json of the run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason; at a time limit the line may name the entries it speaks of, `time limit: ENTRY,ENTRY`,
-so that another entry that slows down is seen) and `silent` (a tool
+so that another entry that slows down is seen, and end in `; from N ties` where the time goes with the edges) and `silent` (a tool
 that answers the entry on some graph of the run wrote nothing on this one, though no script of it
 stopped there and the manifest declares nothing; known by fuzz/known/silent.tsv: tool, entry, and the
 tags or the size on which it has none, or `*` and `*` for a network on which any tool may write nothing: one without nodes),
@@ -398,6 +398,7 @@ SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
 TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it, that ran out of time
 OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
 SLOW = TIME_LIMIT + ": "        # an `output` that names the entries, parted by commas, whose time limit it speaks of
+TIES = re.compile(r"; from (\d+) ties$")        # and at its end the least number of edges, where the time goes with them
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
@@ -406,7 +407,9 @@ def load_silences(kdir: Path = KNOWN) -> tuple[list[dict], dict[tuple[str, str],
     stops = table(kdir / "stops.tsv", STOP_COLS)
     silent: dict = defaultdict(list)
     for r in stops:
-        r["slow"] = set(r["output"][len(SLOW):].split(",")) if r["output"].startswith(SLOW) else set()
+        least = TIES.search(r["output"]) if r["output"].startswith(SLOW) else None
+        r["ties"] = int(least.group(1)) if least else 0
+        r["slow"] = set(TIES.sub("", r["output"])[len(SLOW):].split(",")) if r["output"].startswith(SLOW) else set()
         r["output"] = re.compile(TIME_LIMIT if r["slow"] else r["output"])
     lines = table(kdir / "silent.tsv", SILENT_COLS)
     for r in stops + lines:
@@ -984,9 +987,9 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
         for g, entry, tail in ends:
             if g not in metas:
                 continue
-            tags, n = tags_of(metas[g]), metas[g]["n"]
+            tags, n, ties = tags_of(metas[g]), metas[g]["n"], metas[g].get("ties", 0)
             out.append({"graph": g, "script": s, "entry": entry, "output": tail[-200:],
-                        "status": "known" if listed(stops, s, tail, tags, n, entry) else "unknown"})
+                        "status": "known" if listed(stops, s, tail, tags, n, entry, ties) else "unknown"})
         late = [r for r in out if r["script"] == s and r["output"] == TIME_LIMIT]
         for r in out:
             if r["script"] == s and r["entry"] == "-" and r["status"] == "unknown":
@@ -997,12 +1000,12 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
     return out
 
 
-def listed(stops: list[dict], script: str, tail: str, tags: set, n: int, entry: str = "-") -> bool:
+def listed(stops: list[dict], script: str, tail: str, tags: set, n: int, entry: str = "-", ties: int = 0) -> bool:
     """Whether a line of stops.tsv lists this output of the script on such a graph. A line speaks of a reason
     the script gave itself only where its pattern names one (REASON), so none lists it by accident, and one that names
-    the entries of a time limit (SLOW) of those only."""
+    the entries of a time limit (SLOW) of those only, on a graph of as many edges as it asks for (TIES)."""
     return any(r["script"] in (script, ANY) and meets(r, tags, n) and r["output"].search(tail)
-               and (not r.get("slow") or entry in r["slow"])
+               and (not r.get("slow") or entry in r["slow"]) and ties >= r.get("ties", 0)
                and (r["output"].pattern == TIME_LIMIT) == (tail in (TIME_LIMIT, OVER_BUDGET))
                and bool(REASON.match(r["output"].pattern)) == bool(REASON.match(tail)) for r in stops)
 
@@ -1252,6 +1255,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     quiet, wrote, broken = [], set(), []
     for g in graphs:
         metas[g] = json.loads((gdir / g / "meta.json").read_text())
+        with (gdir / g / "edges.csv").open() as f:
+            metas[g]["ties"] = sum(1 for x in f if x.strip()) - 1
     for g, j in zip(graphs, judge_graphs(graphs, gdir, jobs, vdir, manifest, known, law_alpha, named_laws, asked)):
         tags = tags_of(metas[g])
         for total, part in ((counts, j.counts), (sides, j.sides), (subspace, j.subspace), *([(spent, j.spent)] if spent is not None else [])):

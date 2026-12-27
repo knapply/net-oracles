@@ -754,6 +754,7 @@ fuzz/triage.py	SIZE_LIMIT	0b7aff26ba0b
 fuzz/triage.py	SLOW	bd9309063f80
 fuzz/triage.py	SPENT	85c4bd5b064e
 fuzz/triage.py	STOP_COLS	7258e2573e8e
+fuzz/triage.py	TIES	51538758dbf9
 fuzz/triage.py	TIME_LIMIT	4e5aeb03c68a
 fuzz/triage.py	TORN	08fc2d8cdfa2
 fuzz/triage.py	UNDOCUMENTED	2cd060c6e8a0
@@ -802,12 +803,12 @@ fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
 fuzz/triage.py	law_pairs()	0206e6d0047b
 fuzz/triage.py	left_out()	21e245d77b49
-fuzz/triage.py	listed()	1b28ba0777df
+fuzz/triage.py	listed()	2654d9107ecb
 fuzz/triage.py	load_case()	e7ba6d45e15e
 fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
 fuzz/triage.py	load_open()	251dea7d2ffb
-fuzz/triage.py	load_silences()	fc3f92a0439a
+fuzz/triage.py	load_silences()	6d830c4e07d1
 fuzz/triage.py	lost_to()	02e11c6006cd
 fuzz/triage.py	main()	4be0e8163b0a
 fuzz/triage.py	meets()	3596fa420c17
@@ -840,7 +841,7 @@ fuzz/triage.py	side_states()	0129522bd5ff
 fuzz/triage.py	silence()	1a6ac3de69ce
 fuzz/triage.py	silence_rows()	b109cb538ae1
 fuzz/triage.py	slowest()	ffd07f24b24a
-fuzz/triage.py	stop_rows()	d262692aa6fb
+fuzz/triage.py	stop_rows()	fa3934e33738
 fuzz/triage.py	subspace_pair()	1789ce0cee46
 fuzz/triage.py	summary()	a3a7a150e193
 fuzz/triage.py	table()	cd1eab3fc597
@@ -852,7 +853,7 @@ fuzz/triage.py	told_of()	bfc30b9300db
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
 fuzz/triage.py	torn()	9d74685d1699
-fuzz/triage.py	triage()	52d91f0713d5
+fuzz/triage.py	triage()	26b31685bec8
 fuzz/triage.py	unbroken()	19a226a09c41
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	versions_moved()	58eaf88f1fc1

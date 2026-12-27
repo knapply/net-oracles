@@ -1,5 +1,6 @@
 # Where an oracle script of the fuzz ends in an error or at a limit, and loses the graph (fuzz/triage.py, Silence).
 # output: a pattern of the last lines of its output, or `time limit`, or `time limit: ENTRY,ENTRY` for those entries; when: tags the graph has, all of them;
+# where the time goes with the edges and not with the nodes, `time limit: ENTRY,ENTRY; from N ties`, N the edges at which the entry takes a quarter of the limit where nothing else runs, or just below the fewest it was stopped at;
 # min_n: its least number of nodes. A stop on no line fails the night.
 script	output	when	min_n	reason
 *	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
@@ -614,15 +615,15 @@ automorphisms_nauty_oracle.py	time limit: canonical_relabelings_multi		190	the n
 connectivity_pyigraph_oracle.py	time limit		313	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 groups_definition_oracle.py	time limit: core_periphery_minres,core_periphery_minres_coreness		60	21 starts of a search over n coordinates; on a sparse network it nears its minimum in steps too many to wait for
 communities_definition_oracle.py	time limit: optimal_modularity,optimal_modularity_weighted,optimal_modularity_resolution		20	an exact search with a zero gap: its time doubles with a few nodes more
-pyigraph_oracle.py	time limit: flow_betweenness,flow_betweenness_all_pairs,flow_betweenness_fractional,flow_betweenness_normalized		68	a maximum flow for every triple of nodes
+pyigraph_oracle.py	time limit: flow_betweenness,flow_betweenness_all_pairs,flow_betweenness_fractional,flow_betweenness_normalized,flow_betweenness_max,flow_betweenness_capacity		68	a maximum flow for every triple of nodes, one table for all of them and another for the weights
 pyigraph_oracle.py	time limit: kpp_distance_fragmentation_optimum_k2		313	every pair of nodes is taken out, and all distances measured
 pyigraph_oracle.py	time limit: kpp_m_reach_optimum_k3		127	every group of three nodes is tried
 r_resilience.R	time limit: kpp_m_reach_optimum_k3		58	every group of three nodes is tried
 similarity_networkx_oracle.py	time limit: ged,ged_labels		9	the edit distance is searched among all matchings of the nodes: n! of them
-similarity_networkx_oracle.py	time limit: simrank_converged		48	every pair of neighbours of every pair of nodes, in Python, until nothing changes: 59 s on a clique of 48 nodes where nothing else runs, and four times that at 68
-similarity_networkx_oracle.py	time limit: simrank_pairwise		115	every pair of neighbours of every pair of nodes, in Python
+similarity_networkx_oracle.py	time limit: simrank_converged; from 800 ties		0	every pair of neighbours of every pair of nodes, in Python, until nothing changes: 59 s on a clique of 48 nodes where nothing else runs, and four times that at 68
+similarity_networkx_oracle.py	time limit: simrank_pairwise; from 1350 ties		0	every pair of neighbours of every pair of nodes, in Python: the time goes with the square of the edges, 24 s at 1,200 of them on 80 nodes and 27 s on 150
 r_temporal.R	time limit: temporal_earliest_arrival,temporal_earliest_arrival_in,temporal_earliest_arrival_instantaneous,temporal_fastest		68	thousands of contacts: a clique has all pairs
-temporal_reticula_oracle.py	time limit: temporal_earliest_arrival_duration,temporal_shortest,temporal_shortest_in,temporal_shortest_window		50	the graph of the events of a clique: thousands of contacts, each followed by those of every other node
+temporal_reticula_oracle.py	time limit: temporal_earliest_arrival_duration,temporal_shortest,temporal_shortest_in,temporal_shortest_window; from 1000 ties		0	the graph of the events of a clique: thousands of contacts, each followed by those of every other node (47 nodes and 1,081 edges)
 trees_random_networkx_oracle.py	time limit: rst_valid		40	a spanning tree is drawn by a determinant for each edge
 traversal_b_networkx_oracle.py	time limit: gb_mcb_weight		41	a shortest cycle for each edge outside a tree, and a clique has all pairs
 cycles_definition_oracle.py	^declined: more than 200000 cycles$		0	a limit of the script: every cycle is listed, 60 million of them on a clique of 12 nodes

@@ -3119,30 +3119,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass."
-items = [
-  "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 1b28ba0777df",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A line may name the entries whose time limit it speaks of."
-items = [
-  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> fc3f92a0439a",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A script stopped as a whole at the time limit is known where every one of its entries that ran out of time on the network is, since it did not reach its end for them, and a network it did not begin where all its stops at the limit are known; before, each needed a line for the whole script, which let every entry pass."
-items = [
-  "fuzz/triage.py: stop_rows(): does 92deec66cdf6 -> d262692aa6fb",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The longest common denominator may be given by the caller; the distances are the same whole numbers of one unit."
 items = [
@@ -3399,14 +3375,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). The record of a broken rule names it as well. A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
-items = [
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 52d91f0713d5",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
 items = [
   "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> b109cb538ae1",
@@ -3515,6 +3483,38 @@ why = "Where only NetworkX and nauty have a count (more than eight nodes, so non
 items = [
   "fuzz/causes.py: fewer_mappings(): does b450055c949f -> 202c284b2b21",
   "fuzz/causes.py: fewer_mappings_labels(): does cfb42c2ab6d0 -> 00da7098d049",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
+items = [
+  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> 6d830c4e07d1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). The record of a broken rule names it as well. A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py). A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
+items = [
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 26b31685bec8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A script stopped as a whole at the time limit is known where every one of its entries that ran out of time on the network is, since it did not reach its end for them, and a network it did not begin where all its stops at the limit are known; before, each needed a line for the whole script, which let every entry pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
+items = [
+  "fuzz/triage.py: stop_rows(): does 92deec66cdf6 -> fa3934e33738",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
+items = [
+  "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 2654d9107ecb",
 ]
 
 [[loosened]]
