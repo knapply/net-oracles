@@ -387,21 +387,53 @@ r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn =
 r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")	input	-	size, count or bound
 r_lib/pair.R	if (is.na(limit)) limit <- 0	input	-	input, numbering or bound: no answer is changed
 r_lib/pair.R	secs <- proc.time()[["elapsed"]] - t0	input	-	run time
+r_lib/radius.R	add(sign * other, across(Im(v)))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	am <- abs(m)	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	b <- balance(b, twos(radius_enclosed(abs(b))$x))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	balance <- function(b, d) t(t(b) * d) / d	input	-	the spectral radius of the input, for the attenuation
-r_lib/radius.R	for (k in which(Mod(right$values) >= size * (1 - 1e-6))) {	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	c <- (2^27 + 1) * a	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	columns <- function(a, by) t(t(a) * by)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	cuts <- Filter(function(k) k == n || Mod(v[k + 1]) < 0.999 * Mod(v[k]), seq_len(n))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	dy <- off %*% ay + 2 * f * f * largest_row(y)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	e <- 4 * (n + 4) * RADIUS_U	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	for (k in cuts[seq_len(min(8, length(cuts)))]) {	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	for (o in open) if (!is.finite(radius_powers(o[[1]], 0, best))) stop(conditionMessage(o[[2]]))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	g <- t / p	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (!is.finite(f) || f >= 0.5) return(FALSE)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (!is.finite(out) || !all(is.finite(Mod(g))) || !all(is.finite(room))) break	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (!is.finite(s)) break	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (!is.null(y) && all(is.finite(y)) && min(y) > 0) x <- y / max(y)	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (all(is.finite(ratio))) {	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (high - low <= 4e-15 * high || (still > 20 && high - low <= RADIUS_MEET * high))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (high - low <= RADIUS_MEET * high) return(list(radius = (low + high) / 2, x = x))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (is.null(y) || !all(is.finite(Mod(y)))) return(FALSE)	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (isSymmetric(b, tol = 0)) return(max(abs(eigen(b, symmetric = TRUE, only.values = TRUE)$values)))	input	-	the spectral radius of the input, for the attenuation
-r_lib/radius.R	if (nrow(b) * 2^-53 * norm(b, "2") > RADIUS_MEET * size * Mod(sum(y * right$vectors[, k])))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (radius_proved(m, x[, at, drop = FALSE], v[at], y[at, , drop = FALSE], top * (1 - 1e-6), RADIUS_MEET * top / (2 * k)))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (s < 1) return(out / (1 - s))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	is.finite(g) && (largest_row(yr) + largest_row(c) * g * largest_row(qr)) * (1 + 1e-9) < d	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	left <- Mod(y %*% m - v * y) + e * (ay %*% am + av * ay) + dy %*% am + av * dy	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	list(out, 4 * RADIUS_U * Mod(out) + (4 * (n + 4) * RADIUS_U)^2 * size)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	low <<- low + (((a1 * b1 - p) + a1 * b2 + a2 * b1) + a2 * b2 + ((high - (s - t)) + (p - t)))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	m <- b / size	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	off <- Mod(y %*% x - diag(1, k)) + e * (ay %*% ax)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	out <- 1 / p	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	out <- out * (1 + s)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	out <- part(Re(x), Im(x), 1) + 1i * part(Im(x), Re(x), -1)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	p <- a * b	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	ratio <- as.vector(b %*% x) / x	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	return(list(radius = (low + high) / 2, x = x))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	return(top * size)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	room <- room %*% size + Mod(g) %*% room + 4 * (nrow(t) + 4) * RADIUS_U * (Mod(g) %*% Mod(g))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	room <- room / p + matrix(0, nrow(t), ncol(t))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	room_t <- e * (am + columns(ax, av) %*% ay) + columns(ax, av) %*% dy + ax %*% left + qr %*% ay	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	s <- max(rowSums(size)) * (1 + 1e-9)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	size <- 2^ceiling(log2(max(abs(b))))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	size <- abs(m) %*% Mod(x) + t(t(Mod(x)) * Mod(v))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	twos <- function(x) 2^round(log2(x))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	x <- y / max(y)	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	y <- as.vector(b %*% x) + 0.5 * high * x	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	y <- tryCatch(abs(solve(diag(high, m) - balance(b, d), x / d, tol = 0)) * d, error = function(err) NULL)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	yr <- Mod(y %*% lacking) + e * (ay %*% size) + ay %*% room + dy %*% size	input	-	the spectral radius of the input, for the attenuation
 r_manynet.R	ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L	input	-	numbering of nodes, edges or pairs
 r_motifs_directed4.R	values <- counts_by_class[!is.na(counts_by_class)]	input	-	the classes that are not weakly connected, which igraph marks NaN, are left out (the call says so)
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2	halved	the sum over ordered pairs: twice the reference value

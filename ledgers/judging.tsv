@@ -1054,7 +1054,7 @@ harness/oracles/groups_definition_oracle.py	the file	5171fd029d02
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	e91c67fa2840
+harness/oracles/inference_definition_oracle.py	the file	fcffc48b4f10
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1123,7 +1123,7 @@ harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a
 harness/oracles/r_lib/pair.R	the file	f9d7340224a1
-harness/oracles/r_lib/radius.R	the file	f3c0996edd8c
+harness/oracles/r_lib/radius.R	the file	602a99e74879
 harness/oracles/r_manynet.R	the file	c71933963973
 harness/oracles/r_motifs_directed4.R	the file	9ec12584ebb6
 harness/oracles/r_netrankr.R	the file	dae5622c9c9d
@@ -1202,7 +1202,6 @@ harness/oracles/worlds_definition_oracle.py	the file	710946712b29
 harness/oracles/worlds_networkx_oracle.py	the file	34a698fb145c
 harness/perron.py	the file	f54557657871
 harness/perron_exact.py	the file	cbfc5ef7e545
-harness/radius_digits.py	the file	003c5488c5c1
 harness/sizes/sized.py	BARE	de7adda9af69
 harness/sizes/sized.py	FIXTURES_SIZED	5e455b1067a8
 harness/sizes/sized.py	GOLDEN_SIZED	e4b396e57116
@@ -1243,7 +1242,7 @@ harness/sizes/sized.py	summary_agree()	fe492461ce2f
 harness/sizes/sized.py	the lines outside every function	d09a6bbd3dfa
 harness/sizes/sized.py	versions()	3232b6ee7131
 harness/sizes/sized.py	write_pack()	34b10da3ef9f
-harness/spectral_radius.py	the file	872a416cd6c5
+harness/spectral_radius.py	the file	13b6d0568e20
 harness/unit.R	the file	3705a322b046
 harness/unit.py	the file	85c94f066b25
 harness/unit_adapter.py	HERE	bf4a0309f6d5
@@ -2766,7 +2765,7 @@ runner/verify.py	MATCH_CONSTANT	b06534812892
 runner/verify.py	MUTATIONS	fe9352000180
 runner/verify.py	NOT_COMPUTED	9bef7c8c1150
 runner/verify.py	NOT_DEFINED_FOR	21137eaba7a8
-runner/verify.py	NOT_JUDGED_ORDER	f37f94a42225
+runner/verify.py	NOT_JUDGED_ORDER	b19440e8cecd
 runner/verify.py	NOT_READ	3d30910eea04
 runner/verify.py	NOT_VALUE_CHECKED	6d1a804167f3
 runner/verify.py	OBJECT_CHECKED	c02c1a5dc74e

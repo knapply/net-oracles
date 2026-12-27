@@ -519,7 +519,7 @@ def parse_golden_text(text: str, fmt: int = cells.FORMAT):
     """The values of a reference file's text: the first line is the header; then one value per line,
     a number, or a tuple of numbers for a line holding several; an empty line is an empty group (e.g.
     no members). Cells are read by runner/cells.py, the one codec, in reference format `fmt` (2: a
-    finite number or one of nan, inf, -inf, NA; 1, the packs up to 2026.12.4: NA reads as NaN). This
+    finite number or one of nan, inf, -inf, NA; 1, the packs up to 2026.12.5: NA reads as NaN). This
     is the one reader of the harness: read_values, read_golden and sizes/sized.read_csv all read
     through it, and scripts/tests/test_golden_readers.py holds it equal to the judge's reader
     (runner/references.parse_golden_text) on every committed reference file and on every edge case."""

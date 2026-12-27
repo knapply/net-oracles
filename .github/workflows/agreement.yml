@@ -28,6 +28,7 @@ on:
       - "harness/platforms/**"
       - "harness/manifest/**"
       - "harness/*.tsv"
+      - "harness/*.toml"
       - "harness/golden/.hashes"
       - "harness/golden/.hashes/*.json"
       - "harness/fixtures/*/edges.csv"    # the causes a declaration names are computed from the networks
@@ -129,7 +130,7 @@ jobs:
           python3 scripts/agreement.py trace
           plant=$(mktemp -d)
           cp -r data/agreement "$plant/agreement"
-          cp data/capabilities.csv "$plant/capabilities.csv"
+          cp data/capabilities.csv data/findings.json "$plant/"
           # a measure and tool no judged unit covers, claimed checked
           printf 'degree,planted-tool,checked-agrees,,1,0,\r\n' >> "$plant/capabilities.csv"
           if python3 scripts/agreement.py trace --data "$plant" 2> planted.txt; then

@@ -33,8 +33,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 import unit  # noqa: E402
-from radius_digits import spectral_radius  # noqa: E402
 import cell_limit  # noqa: E402
 
 ORACLE = "definition"

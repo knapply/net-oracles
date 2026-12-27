@@ -2282,7 +2282,6 @@ lets_pass = "more"
 why = "A row on which no two sources agree has no established answer, so a value that differs from the one source is not called wrong and one that repeats it is not counted as agreed; the rows are listed apart with how many differ, count against the budget of rows not checked by value, and stay judged where a second source agrees, where the row is a bound, where the runner checks the object itself and where a pin holds the value (runner/tests/test_one_source.py). The list comes from the corroboration count and is held to it."
 items = [
   "runner/garbage.py: HEAD: does cf57c1cbef10 -> 7233900036fb",
-  "runner/verify.py: NOT_JUDGED_ORDER: does 1c8c9ec77643 -> f37f94a42225",
   "runner/verify.py: survivors(): does a70547771ba1 -> 5ed05c663f1d",
 ]
 
@@ -3441,14 +3440,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "Where a function of the definition has no value it now says why; before, the cell was left out without a word. The interval that rho of the network autocorrelation is looked for in ends at the spectral radius of each strong component, no longer at an eigenvalue of the whole matrix; where double precision does not settle it, its digits are worked out (harness/radius_digits.py). No value moves."
-items = [
-  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> e91c67fa2840",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
 items = [
@@ -3753,6 +3744,22 @@ lets_pass = "the same"
 why = "A stated constant holds only where the other side has no value, or at the places it names. The planted statement names every element, so that the plant asks what it asked before: values as declared pass, and one moved value does not."
 items = [
   "scripts/agreement.py: declared_canaries(): does 8f624e30938d -> d0043120d9e2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A cell of which one row has no two sources that agree, and another is what its tool documents, is listed as one without an established answer: that is the reason of the two that speaks of the cell. Which cells are judged does not change."
+items = [
+  "runner/verify.py: NOT_JUDGED_ORDER: does 1c8c9ec77643 -> b19440e8cecd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The interval that rho of the network autocorrelation is looked for in ends at the spectral radius, which with weights below 0 is now given only where it is proved that no eigenvalue lies above it (harness/radius_digits.py); before, a group of nearly equal eigenvalues that the solver put below another could lie above it, and nothing said so. Where a function of the definition has no value it says why."
+items = [
+  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> fcffc48b4f10",
 ]
 
 [[loosened]]

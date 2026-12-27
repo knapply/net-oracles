@@ -80,7 +80,8 @@ print("GOT " + json.dumps(got, sort_keys=True))
 def probe(top, *more):
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONHASHSEED": "0"}
     env.pop("PYTHONPATH", None)
-    return subprocess.run([sys.executable, "-IB", "-c", PROBE, str(top), *map(str, more)], cwd=top, env=env,
+    # no compiled module is read: of one that is up to date the source is never opened
+    return subprocess.run([sys.executable, "-IB", "-X", f"pycache_prefix={os.devnull}/none", "-c", PROBE, str(top), *map(str, more)], cwd=top, env=env,
                           capture_output=True, text=True, timeout=600)
 
 

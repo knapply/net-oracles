@@ -1,5 +1,6 @@
 """harness/spectral_radius.py and its R form against exact values. The radius is a parameter the scripts work out and hand to
 the tools, so every side of a comparison shares an error in it."""
+import json
 import math
 import re
 import shutil
@@ -174,31 +175,123 @@ class Digits(unittest.TestCase):
             for seed in range(4):
                 a = self.matrix(j, seed)
                 with self.subTest(name, seed=seed):
-                    self.assertLess(off(radius_digits.spectral_radius(a), want), 1e-12)
-                    self.assertLess(off(radius_digits._of_block(a), want), 1e-12)
-                try:
-                    sr.spectral_radius(a)
-                except unit.Declined:
-                    lost += 1
-        self.assertGreater(lost, 5)             # that double precision alone does not settle
+                    self.assertLess(off(sr.spectral_radius(a), want), 1e-12)
+                lost += radius_digits.leading(a, digits=False) is None
+        self.assertGreater(lost, 0)             # that the solver's own vectors do not settle
 
     def test_a_repeated_leading_one_is_not_given(self):
-        with self.assertRaisesRegex(unit.Declined, "nor by its digits"):
-            radius_digits.spectral_radius(self.matrix(self.jordan(5, 5, 2, 1, link=(0,)), 1))
+        with self.assertRaisesRegex(unit.Declined, "not determined"):
+            sr.spectral_radius(self.matrix(self.jordan(5, 5, 2, 1, link=(0,)), 1))
+
+    def test_a_component_that_is_not_determined_and_lies_below_another(self):
+        a, b = self.matrix(self.jordan(5, 5, 2, 1, link=(0,)), 1), cycle(3, 5.5)
+        self.assertLess(off(sr.spectral_radius(chain([a, b])), 5.5), 1e-14)
+        with self.assertRaisesRegex(unit.Declined, "not determined"):
+            sr.spectral_radius(chain([a, cycle(3, 4.5)]))
 
     def test_a_component_whose_powers_vanish(self):
         zero = np.array([[0.0, 0, 1], [0, 0, 1], [2, -2, 0]])
-        self.assertEqual(radius_digits.spectral_radius(zero), 0.0)
-        self.assertLess(off(radius_digits.spectral_radius(chain([zero, cycle(4), zero])), 1.0), 1e-14)
+        self.assertEqual(sr.spectral_radius(zero), 0.0)
+        self.assertLess(off(sr.spectral_radius(chain([zero, cycle(4), zero])), 1.0), 1e-14)
 
     def test_plant_an_eigenvalue_above_the_one_taken(self):
+        """The proof with the vectors of 4 alone, where 5 is an eigenvalue too, and with those of 5."""
         a = self.matrix(self.jordan(5, 4, -3, 1), 1, 1)
         vals, right = np.linalg.eig(a)
         other, left = np.linalg.eig(a.T)
-        for value, others, below in ((5, 4, True), (4, 5, False)):
-            x, y = right[:, [np.argmin(abs(vals - value))]], left[:, [np.argmin(abs(other - value))]].T
-            self.assertIs(radius_digits._others_below(a, x, y / (y @ x), others * 1.01), True)
-            self.assertIs(radius_digits._others_below(a, x, y / (y @ x), float(value)), below)
+        for value, below in ((5, True), (4, False)):
+            i, k = np.argmin(abs(vals - value)), np.argmin(abs(other - value))
+            x, v, y = right[:, [i]].astype(complex), vals[[i]].astype(complex), left[:, [k]].T.astype(complex)
+            self.assertIs(radius_digits.proved(a, x, v, y, *radius_digits._lacking(a, x, v), value * (1 - 1e-6), 1e-9), below)
+            self.assertIs(radius_digits.proved(a, x, v * 1.001, y, *radius_digits._lacking(a, x, v * 1.001), value * (1 - 1e-6), 1e-9), False)
+
+    def test_what_a_vector_lacks_in_twice_the_digits(self):
+        rng = np.random.default_rng(4)
+        m = rng.normal(size=(6, 6))
+        vals, x = np.linalg.eig(m)
+        got, room = radius_digits._lacking(m, x, vals)
+        whole = [[Fraction(float(z)) for z in row] for row in m]
+        for i in range(6):
+            for k in range(6):
+                re_, im = ([Fraction(float(z)) for z in part[:, k]] for part in (x.real, x.imag))
+                a, b = Fraction(float(vals[k].real)), Fraction(float(vals[k].imag))
+                want = (sum(p * q for p, q in zip(whole[i], re_)) - a * re_[i] + b * im[i], sum(p * q for p, q in zip(whole[i], im)) - a * im[i] - b * re_[i])
+                self.assertLessEqual(max(abs(Fraction(float(g)) - w) for g, w in zip((got[i, k].real, got[i, k].imag), want)), Fraction(float(room[i, k])))
+
+
+def all_within(a, r) -> bool:
+    """Whether every eigenvalue of `a` has a modulus below r, in fractions: the characteristic polynomial, its roots divided
+    by r, and Schur's reduction: all roots of p = a_0 + ... + a_n z^n lie in the unit disc exactly when |a_0| < |a_n| and all
+    those of (a_n p - a_0 p*) / z do, p* the coefficients of p turned round."""
+    n, m = len(a), [[Fraction(float(x)) for x in row] for row in a]
+    p, power = [Fraction(1)], [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    for k in range(1, n + 1):
+        power = [[sum(m[i][t] * power[t][j] for t in range(n) if m[i][t]) for j in range(n)] for i in range(n)]
+        p.append(-sum(power[i][i] for i in range(n)) / k)
+        for i in range(n):
+            power[i][i] += p[-1]
+    p = [x / Fraction(r) ** k for k, x in enumerate(p)][::-1]
+    while len(p) > 1:
+        if not abs(p[0]) < abs(p[-1]):
+            return False
+        q = [p[-1] * x - p[0] * y for x, y in zip(p, reversed(p))][1:]
+        p = [x / q[-1] for x in q]
+    return True
+
+
+GROUPS = json.loads((Path(__file__).parent / "radius_groups.json").read_text())
+
+
+def drawn(rng, k):
+    """A matrix with elements of both signs: normal ones, few whole ones, whole ones over their row sums, or a block with a chain of equal
+    eigenvalues beside a loop a little below them, tied to it by next to nothing."""
+    kind = int(rng.integers(4))
+    if kind == 0:
+        return rng.normal(size=(k, k))
+    if kind == 3:
+        q, _ = np.linalg.qr(rng.normal(size=(k, k)))
+        a = np.zeros((k + 1, k + 1))
+        a[:k, :k] = q @ (0.5 * np.eye(k) + np.diag(np.ones(k - 1), 1) * 0.3) @ q.T
+        a[k, k], a[k, 0], a[0, k] = 0.5 + 10 ** rng.uniform(-4, -1), 1e-20, -1e-20
+        return a
+    a = np.where(rng.random((k, k)) < 0.4, rng.integers(-4, 5, (k, k)), 0).astype(float)
+    s = a.sum(axis=1)
+    return a / np.where(s != 0, s, 1)[:, None] if kind == 2 else a
+
+
+def signed(count=80):
+    rng = np.random.default_rng(11)
+    return [np.array([[float.fromhex(x) for x in row] for row in g["rows"]]) for g in GROUPS] + [drawn(rng, int(rng.integers(3, 8))) for _ in range(count)]
+
+
+class Signed(unittest.TestCase):
+    """No eigenvalue lies above the radius given, and one lies there: in fractions, on drawn matrices with elements below 0."""
+
+    def test_every_radius_given_is_one(self):
+        given = 0
+        for i, a in enumerate(signed()):
+            try:
+                r = sr.spectral_radius(a)
+            except unit.Declined:
+                continue
+            given += 1
+            with self.subTest(i):
+                if r == 0:
+                    self.assertTrue(all_within(a, Fraction(1, 10 ** 30)))
+                else:
+                    self.assertTrue(all_within(a, Fraction(r) * (1 + Fraction(2, 10 ** 12))))
+                    self.assertFalse(all_within(a, Fraction(r) * (1 - Fraction(2, 10 ** 12))))
+        self.assertGreater(given, 55)
+
+    def test_plant_a_group_that_the_solver_puts_below_another(self):
+        """Eleven nodes: ten eigenvalues nearly equal, some truly above that of the loop, which the solver puts on top. Until
+        27 December 2026 the loop's was given, 1.4e-3 and 1.8e-4 too small."""
+        for g, a in zip(GROUPS, signed(0)):
+            self.assertFalse(all_within(a, g["was"] * (1 + 1e-6)))
+            self.assertTrue(all_within(a, g["radius"] * (1 + 1e-12)))
+            self.assertFalse(all_within(a, g["radius"] * (1 - 1e-12)))
+            with self.assertRaisesRegex(unit.Declined, "not determined"):
+                sr.spectral_radius(a)
 
 
 class EveryScript(unittest.TestCase):
@@ -249,6 +342,40 @@ class InR(unittest.TestCase):
         for (name, _a, _want), pair in zip(CASES, zip(lines[::2], lines[1::2])):
             with self.subTest(name):
                 self.assertLess(max(map(float, pair)), 2e-14)
+
+    def test_the_same_rule_with_weights_below_0(self):
+        """What Python gives without more digits, R gives, and what it declines R declines."""
+        cases, keep = signed(), radius_digits.leading
+        try:
+            radius_digits.leading = lambda b: keep(b, digits=False)
+            want = []
+            for a in cases:
+                try:
+                    want.append(sr.spectral_radius(a))
+                except unit.Declined:
+                    want.append(None)
+        finally:
+            radius_digits.leading = keep
+        rows = [f"matrix(c({', '.join(repr(float(x)) for x in a.T.ravel())}), {len(a)}, {len(a)})" for a in cases]
+        code = (f'source("{ROOT / "harness" / "oracles" / "r_lib" / "radius.R"}")\n'
+                'if (!requireNamespace("igraph", quietly = TRUE)) { cat("NONE\\n"); quit() }\n'
+                f"for (m in list({', '.join(rows)}))\n"
+                '  cat(tryCatch(sprintf("%.17g", spectral_radius(m)), error = function(err) conditionMessage(err)), "\\n")\n')
+        run = subprocess.run(["Rscript", "-"], input=code, capture_output=True, text=True, timeout=300)
+        self.assertEqual(run.returncode, 0, run.stderr[-2000:])
+        lines = [ln.strip() for ln in run.stdout.strip().split("\n")]
+        if lines[0] == "NONE":
+            self.skipTest("igraph for R")
+        self.assertEqual(len(lines), len(cases))
+        parted = 0                      # another solver's vectors can fall on the other side of the bound
+        for i, (r, ln) in enumerate(zip(want, lines)):
+            with self.subTest(i):
+                if r is None or "not determined" in ln:
+                    parted += (r is None) != ("not determined" in ln)
+                else:
+                    self.assertLess(off(float(ln), r), 3e-12)
+        self.assertLessEqual(parted, 2)
+        self.assertTrue(all("not determined" in ln for ln in lines[:len(GROUPS)]))
 
 
 if __name__ == "__main__":

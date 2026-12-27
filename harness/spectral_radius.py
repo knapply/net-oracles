@@ -14,14 +14,14 @@ vector x the radius lies between the least and the largest (B x)_i / x_i: B has 
 B x <= s x gives r y'x = y'B x <= s y'x, hence r <= s, and the same from below. x is improved by steps of
 x <- (s I - B)^-1 x with s the upper bound, which is positive again and nearer the vector of r, and of x <- (B + s I) x,
 until the two bounds meet to MEET. A symmetric block has its radius from the symmetric eigensolver, whose error is its rounding. With
-weights below 0 there is no such enclosure, and the radius is that of the general eigensolver, with the condition of the
-eigenvalue (1 / |y'x|, x and y its unit vectors on either side) to bound the error. Weights far apart cost both their
-digits, so each solve is of the block balanced by powers of two, D^-1 B D, which has the same eigenvalues and is formed
-without rounding. A radius not known to MEET is not given."""
+weights below 0 there is no such enclosure: radius_digits.py takes the eigenvalues of the largest modulus from the general
+eigensolver, or works them out in more digits, and proves that no other lies above. Weights far apart cost both their digits,
+so each solve is of the block balanced by powers of two, D^-1 B D, which has the same eigenvalues and is formed without rounding. A radius not known to MEET is not given."""
 from __future__ import annotations
 
 import numpy as np
 
+import radius_digits
 import unit
 
 MEET = 1e-12            # the largest relative distance of the two bounds; most meet in the last digit
@@ -107,19 +107,15 @@ def _enclosed(m: int, a, b, w, best: float) -> tuple[float, np.ndarray]:
 
 
 def _by_solver(block: np.ndarray) -> float:
-    """The radius of a block from an eigensolver, with a bound on its error."""
+    """The radius of a symmetric block, or of an irreducible one with elements below 0; declined where it is not known to MEET."""
     if np.array_equal(block, block.T):
         return float(np.abs(np.linalg.eigvalsh(block)).max())
     a, b = np.nonzero(block)
     block, _d = _balanced(block, _enclosed(len(block), a, b, np.abs(block[a, b]), 0.0)[1])
-    vals, right = np.linalg.eig(block)
-    other, left = np.linalg.eig(block.T)
-    size = float(np.abs(vals).max())
-    for k in np.flatnonzero(np.abs(vals) >= size * (1 - 1e-6)):
-        y = left[:, int(np.argmin(np.abs(other - vals[k])))]
-        if len(block) * 2.0 ** -53 * np.linalg.norm(block, 2) > MEET * size * abs(y @ right[:, k]):
-            raise unit.Declined("the eigenvalue of the largest modulus is not determined in double precision")
-    return size
+    got = radius_digits.leading(block)
+    if got is None:
+        raise unit.Declined("the eigenvalue of the largest modulus is not determined in double precision")
+    return got
 
 
 def of_ties(n: int, src, tgt, w) -> float:
@@ -136,7 +132,7 @@ def of_ties(n: int, src, tgt, w) -> float:
     src, tgt, w = src[inside], tgt[inside], w[inside]
     order = np.argsort(comp[src], kind="stable")
     src, tgt, w = src[order], tgt[order], w[order]
-    best = 0.0
+    best, open_ = 0.0, []
     for part in sorted(np.split(np.arange(len(src)), np.flatnonzero(np.diff(comp[src])) + 1), key=len, reverse=True):
         if not len(part):
             continue
@@ -145,9 +141,15 @@ def of_ties(n: int, src, tgt, w) -> float:
         if (c < 0).any():
             block = np.zeros((len(nodes), len(nodes)))
             np.add.at(block, (a, b), c)
-            best = max(best, _by_solver(block))
+            try:
+                best = max(best, _by_solver(block))
+            except unit.Declined as e:
+                open_.append((block, e))
         else:
             best = max(best, _enclosed(len(nodes), a, b, c, best)[0])
+    for block, e in open_:
+        if not np.isfinite(radius_digits.powers(block, 0.0, best)):     # a component that lies below another need not be known
+            raise e
     return best
 
 
