@@ -187,6 +187,8 @@ def local(fx, weighting):
             total = sum((wt(i, j) + wt(i, h)) / 2 for j, h in ordered if h in nb[j])
             out.append(total / (s * (k - 1)))
         elif weighting == "onnela":
+            if top == 0 and any(h in nb[j] for j, h in ordered):
+                return unit.nothing("the largest weight is 0: a weight over the largest is 0 / 0")
             total = sum(math.cbrt(float(wt(i, j) * wt(i, h) * wt(j, h) / top ** 3))
                         for j, h in ordered if h in nb[j])
             out.append(total / (k * (k - 1)))
@@ -196,12 +198,14 @@ def local(fx, weighting):
 
 
 def clustering(fx, weighting, undefined):
-    return [(0.0 if undefined == "zero" else UNDEFINED) if c is None else float(c)
-            for c in local(fx, weighting)]
+    c = local(fx, weighting)
+    return None if c is None else [(0.0 if undefined == "zero" else UNDEFINED) if x is None else float(x) for x in c]
 
 
 def average_clustering(fx, weighting, undefined):
     c = local(fx, weighting)
+    if c is None:
+        return None
     if undefined == "zero":
         values = [Fraction(0) if x is None else x for x in c]
     else:
@@ -369,7 +373,8 @@ def compute(fx, e):
     if fn == "clustering":
         return clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))
     if fn == "average_clustering":
-        return [average_clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))]
+        c = average_clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))
+        return None if c is None else [c]
     if fn == "distances":
         return distances(fx, e)
     if fn in ("mean_distance", "diameter", "eccentricity", "radius"):
@@ -404,10 +409,7 @@ def version() -> str:
 
 def cell(variant, v, fx):
     unit.within(fx.n, MAX_NODES)
-    values = compute(fx, v["params"])
-    if values is None:
-        raise unit.Declined("a cycle of negative length: no shortest distances")
-    return values
+    return compute(fx, v["params"])
 
 
 if __name__ == "__main__":

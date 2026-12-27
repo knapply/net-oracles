@@ -184,7 +184,8 @@ undirected <- function(fx, parallel = TRUE, loops = TRUE) {
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (fx$directed || fx$n < 2) return(NULL)
+  if (fx$directed) return(NULL)
+  if (fx$n < 2) return(decline("fewer than two nodes"))
   g <- undirected(fx, parallel = !e$fn %in% c("information_centrality", "cx_communicability"),
                   loops = e$fn != "information_centrality")
   rel <- function(type, ...) netrankr::indirect_relations(g, type = type, ...)

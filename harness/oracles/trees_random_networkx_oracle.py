@@ -142,7 +142,7 @@ def compute(fx, params):
     if stat == "valid":
         return valid(fx, weighted)
     if weighted and any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b):
-        return None  # not a distribution over trees: a tree's weight can be negative
+        return unit.nothing("a negative weight: the weights of the trees are no distribution")
     y = transfer_current(fx, weighted)
     if stat == "edge_freq":
         return [y[e][e] for e in range(len(fx.src))]

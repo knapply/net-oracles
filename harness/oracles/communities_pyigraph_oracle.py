@@ -153,8 +153,8 @@ def voronoi_weighted(e, fx):
     """igraph's Voronoi partition (lengths 1 / weight, which igraph divides by the ECC; weights
     for the generator search and modularity) at every radius where the partition can change,
     and the one of highest weighted modularity (the smallest such radius on a tie)."""
-    if fx.n > 60 and common.FIXTURES != common.HERE / "fixtures":   # a generated graph: a partition
-        return None                 # for each distinct distance, up to n^2 of them, takes minutes
+    if common.FIXTURES != common.HERE / "fixtures":     # a generated graph: a partition for each distinct distance,
+        unit.within(fx.n, 60)                           # up to n^2 of them, takes minutes
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights)
     if min(w, default=1.0) <= 0.0:
@@ -254,13 +254,13 @@ def compute(e, fx):
         g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False).simplify()
         m = g.ecount()
         if not m or not g.is_connected():
-            return None
+            return unit.nothing("igraph's search is for connected networks with an edge")
         random.seed(e["seed"])
         memb = g.community_spinglass().membership
         return [-(m * g.modularity(memb) + sum(k * k for k in g.degree()) / (4.0 * m)), *memb]
     if e["fn"] == "spinglass" and "output" not in e:
-        if common.FIXTURES != common.HERE / "fixtures":     # a generated graph: 50 annealing runs, up
-            return None                                     # to a minute, that no other tool answers
+        if common.FIXTURES != common.HERE / "fixtures":
+            return unit.nothing("50 annealing runs, not made on a generated network: no other tool answers there")
         return spinglass_energy(e, fx)
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
         return None

@@ -951,5 +951,17 @@ class FeedbackSizes(unittest.TestCase):
         self.assertGreater(kept, 10)
 
 
+class NoWeightAboveZero(unittest.TestCase):
+    def test_onnela_over_a_largest_weight_of_zero(self):
+        """Onnela's clustering takes each weight over the largest: 0 / 0 in a triangle whose weights are all 0, which the
+        definition says and does not end in an error over. Without a triangle nothing is taken over the largest: 0."""
+        path, triangle = [(0, 1), (1, 2)], [(0, 1), (1, 2), (0, 2)]
+        for entry in ("clustering_onnela", "average_clustering_onnela"):
+            with self.assertRaisesRegex(unit.Declined, "the largest weight is 0"):
+                unit.answer(importlib.import_module("descriptive_definition_oracle"), entry, MANIFEST[entry], graph(3, triangle, weights=[0.0] * 3))
+            self.assertEqual(set(cell("descriptive_definition_oracle", entry, graph(3, path, weights=[0.0] * 2))), {0.0})
+            close(self, cell("descriptive_definition_oracle", entry, graph(3, triangle, weights=[2.0] * 3)), [1.0] * (3 if entry[0] == "c" else 1))
+
+
 if __name__ == "__main__":
     unittest.main()

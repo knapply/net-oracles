@@ -148,7 +148,7 @@ def information_centrality(fx, e):
         for a, b, d in g.edges(data=True):
             d["weight"] = max(d.get("fwd", 0.0), d.get("bwd", 0.0))
     if fx.n < 2 or not nx.is_connected(g):
-        return None
+        return unit.nothing("NetworkX asks for a connected network of two nodes or more")
     c = nx.information_centrality(g, weight="weight")
     return [c[v] * fx.n for v in range(fx.n)]
 

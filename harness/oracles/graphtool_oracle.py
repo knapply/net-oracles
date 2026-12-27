@@ -191,7 +191,7 @@ def compute(variant, spec, fx):
     if fx.n < 2:
         raise unit.Declined("fewer than two nodes: no partition to score")
     if not fx.src and e["fn"] in ("sbm_fit", "sbm_sample_posterior"):
-        return None
+        return unit.nothing("no edge: no block model to fit")
     if e["fn"] == "sbm_fit":
         return [fit_length(fx, e.get("degree_corrected", False))]
     if e["fn"] == "sbm_sample_posterior":

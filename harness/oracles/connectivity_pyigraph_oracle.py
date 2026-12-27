@@ -250,7 +250,7 @@ def compute(e, fx):
         it = itertools.permutations(range(n), 2) if fx.directed else itertools.combinations(range(n), 2)
         between = in_time(g, pairs, fx.directed)
         vals = [between(u, v) for u, v in it]
-        return [sum(vals) / len(vals)] if vals else None
+        return [sum(vals) / len(vals)] if vals else unit.nothing("no pair of nodes: no average")
     return None
 
 

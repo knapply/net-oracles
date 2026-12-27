@@ -64,7 +64,7 @@ def _reg(fx, e):
 def _kl(fx, e):
     g = sorted_graph(fx, fx.directed)
     if g.number_of_edges() > 300:
-        return None
+        return unit.nothing("not asked above 300 edges: NetworkX looks for paths of every edge")
     subs = [nx.kl_connected_subgraph(g, 2, l) for l in (2, 3)]
     return [tuple(int(s.has_edge(u, v)) for s in subs) for u, v in g.edges()]
 

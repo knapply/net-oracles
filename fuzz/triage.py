@@ -402,11 +402,19 @@ TIES = re.compile(r"; from (\d+) ties$")        # at the end of an `output`: the
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
+def may_stop(script: str, output: str) -> bool:
+    """Whether a line may excuse this output: every one of a tool's script; of a definition, which calls no tool, a limit or
+    a reason it gives itself. An exception of a definition is a fault of ours, and no line can take it."""
+    return "definition" not in script or output.startswith(("^declined: ", "^refused: ", TIME_LIMIT))
+
+
 def load_silences(kdir: Path = KNOWN) -> tuple[list[dict], dict[tuple[str, str], list[dict]]]:
     """(the known stops, {(tool, entry): the known silences}) of fuzz/known/stops.tsv and silent.tsv."""
     stops = table(kdir / "stops.tsv", STOP_COLS)
     silent: dict = defaultdict(list)
     for r in stops:
+        if not may_stop(r["script"], r["output"]):
+            raise ValueError(f"{kdir / 'stops.tsv'}: {r['script']} ends in an error ({r['output']}): a definition answers, or says why not")
         least = TIES.search(r["output"])
         r["ties"] = int(least.group(1)) if least else 0
         r["output"] = TIES.sub("", r["output"])
