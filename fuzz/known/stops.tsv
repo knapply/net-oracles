@@ -1,79 +1,23 @@
 # Where an oracle script of the fuzz ends in an error or at a limit, and loses the graph (fuzz/triage.py, Silence).
-# output: a pattern of the last lines of its output, or `time limit`, or `time limit: ENTRY,ENTRY` for those entries; when: tags the graph has, all of them;
+# output: a pattern of the last lines of its output, or `time limit`, or `time limit: ENTRY,ENTRY` for those entries; `; of ENTRY,ENTRY` after a pattern: of those entries alone;
+# when: tags the graph has and conditions it meets (fuzz/conditions.py), all of them, `sometimes` where nothing the network shows tells a stop from an answer (pinned);
 # where the time or the memory goes with the edges and not with the nodes, the output ends in `; from N ties`, N the edges at which the entry takes a quarter of the limit where nothing else runs, or just below the fewest it was stopped at;
 # min_n: its least number of nodes. A stop on no line fails the night.
 script	output	when	min_n	reason
 *	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
 *	^declined: no nodes$	null_graph	0	the cell of a script has nothing on the network without nodes (harness/unit.py answer), which the network itself shows
-approximation_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 approximation_networkx_oracle.py	RecursionError	symmetric_nodes	231	ramsey_R2 calls itself once per node of an independent set or a clique, finding F474: 230 nodes without an edge work, 250 do not
-bipartite_nx_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-bipartite_nx_networkx_oracle.py	ValueError: not enough values to unpack \(expected .*, got .*\)	no_two_paths	0	an entry of the script has no answer, and ends in an error, without a connected triple
-centrality_extra_networkx_oracle.py	IndexError: index .* is out of bounds for axis .* with size .*	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
-centrality_extra_networkx_oracle.py	LinAlgError: Singular matrix	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
-centrality_extra_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-centrality_extra_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	a weight of 0 taken as a resistance: its conductance is 1 / 0
-centrality_extra_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	NetworkX divides by the (n - 1)(n - 2) pairs of other nodes, 0 on two nodes
-centrality_extra_networkx_oracle.py	ZeroDivisionError: float division by zero	one_node	0	NetworkX divides by the (n - 1)(n - 2) pairs of other nodes, 0 on one node
-communities_networkx_oracle.py	NetworkXError: k cannot be bigger than the number of nodes\.	two_nodes	0	an entry of the script has no answer, and ends in an error, on two nodes
 communities_networkx_oracle.py	is not a valid partition of the graph	undirected	250	NetworkX's fluid communities stop after 100 rounds, too few to reach every node of a path of about 300 nodes, so its sets leave nodes out and their modularity is refused; with 5000 rounds they cover the graph
-connectivity_networkx_oracle.py	NetworkXError: source and sink are the same node	one_node	0	an entry of the script has no answer, and ends in an error, on one node
-connectivity_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-cycles_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-descriptive_more_networkx_oracle.py	ValueError: zero\-size array to reduction operation minimum which has no identity	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-descriptive_more_networkx_oracle.py	ZeroDivisionError: division by zero	no_two_paths	0	an entry of the script divides by zero without a connected triple
-descriptive_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-descriptive_networkx_oracle.py	ValueError: weighted clustering fixtures must not have parallel edges	multi_edges	0	an entry of the script has no answer, and ends in an error, with parallel edges
-descriptive_networkx_oracle.py	ZeroDivisionError: division by zero	null_graph	0	an entry of the script divides by zero on the graph without nodes
-descriptive_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
-distance_measures_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-distance_measures_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
-flow_networkx_oracle.py	NetworkXError: Empty Graph does not have a Gomory\-Hu tree representation	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-flow_networkx_oracle.py	NetworkXUnfeasible: edge \(.*, .*, .*\) has negative capacity	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
-flow_networkx_oracle.py	NetworkXUnfeasible: no flow satisfies all node demands	isolates	0	an entry of the script has no answer, and ends in an error, with isolated nodes
-graph_matrices_networkx_oracle.py	NetworkXError: Graph has no nodes or edges	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-graph_theory_networkx_oracle.py	IndexError: list index out of range	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-graph_theory_networkx_oracle.py	KeyError: .*	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
-graph_theory_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-graph_theory_networkx_oracle.py	ValueError: voronoi_cells put .* in a farther cell	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
-groups_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-groups_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	NetworkX divides by a distance of 0 (compactness) or by a total weight of 0 (greedy modularity)
-layout_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-layout_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-matching_networkx_oracle.py	IndexError: Cannot choose from an empty sequence	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	one_node	0	an entry of the script has no answer, and ends in an error, on one node
 networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	negative_weights	0	the tool ends the process with negative weights instead of refusing the graph
 networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
-nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the weights sum to 0 and the measure divides by the total
-paths_networkx_oracle.py	NodeNotFound: Node .* not found in graph	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-paths_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-positions_networkx_oracle.py	NetworkXError: Graph has no nodes or edges	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 pyigraph_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
 r_resilience.R	An irrecoverable exception occurred. R is aborting	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
-resilience_networkx_oracle.py	NetworkXError: The node .* is not in the digraph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-resilience_networkx_oracle.py	NetworkXError: The node .* is not in the graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-resilience_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-resilience_networkx_oracle.py	ZeroDivisionError: division by zero	one_node	0	an entry of the script divides by zero on one node
-roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	zero_weights	0	a node whose ties all weigh 0 is cut off in the weighted Laplacian, which is then singular
-roles_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-roles_networkx_oracle.py	ValueError: math domain error	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
 similarity_networkx_oracle.py	ExceededMaxIterations: simrank did not converge after .* iterations\.	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 similarity_networkx_oracle.py	NetworkXUnfeasible: Panther similarity is not defined for the isolated source node .*\.	no_two_paths	0	an entry of the script has no answer, and ends in an error, without a connected triple
 similarity_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-spectral_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
-structure_nx_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-structure_nx_networkx_oracle.py	NetworkXPointlessConcept: Graph has no nodes\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	241	tournament.hamiltonian_path calls itself once per node, finding F475: a transitive tournament of 240 nodes works, one of 300 does not
-structure_nx_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-topography_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-traversal_b_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-traversal_b_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-trees_networkx_oracle.py	NetworkXError: start is not in G	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-trees_networkx_oracle.py	NetworkXPointlessConcept: LCA meaningless on null graphs\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-trees_random_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
-walks_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 *	time limit		1000	the time limit of one graph or the budget of the script, on a graph of the large tier
 approx_centrality_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 approximation_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -168,25 +112,10 @@ twomode_definition_oracle.py	time limit		63	the time limit of one graph or the b
 twomode_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 worlds_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 worlds_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-centrality_extra_networkx_oracle.py	ZeroDivisionError: integer modulo by zero	one_node	0	NetworkX's current-flow code takes an index modulo the width of its matrix, which is 0 on a graph of one node
 flow_networkx_oracle.py	NetworkXUnfeasible: no flow satisfies all node demands	not_strongly_connected	0	the demand node cannot be reached from the supply node
-nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero	negative_weights	0	the weights sum to 0 and the measure divides by the total
-bipartite_nx_networkx_oracle.py	NetworkXError: row_order is empty list	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-centrality_extra_networkx_oracle.py	NetworkXError: Graph G must contain at least one node\.|NetworkXException: Empty graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-graph_theory_networkx_oracle.py	NodeNotFound: Node 0 not found in graph	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-paths_networkx_oracle.py	NodeNotFound: (Node 0 is not found in the graph|Source 0 not in G|source node 0 not in graph)	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-resilience_networkx_oracle.py	NodeNotFound: Node 0 not found in graph|TypeError: 'int' object is not iterable	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-structure_nx_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-traversal_b_networkx_oracle.py	NetworkXError: Graph has no nodes or edges|NetworkXPointlessConcept: Graph G must contain at least one node\.|ValueError: math domain error	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 twomode_networkx_oracle.py	NetworkXError: row_order is empty list	twomode,edgeless	0	one of the two modes has no nodes, and NetworkX makes no biadjacency matrix without a row; the projection has no ties there
 twomode_networkx_oracle.py	the size of the nodes to project onto \(\d+\) is >= the graph size	twomode,edgeless	0	one of the two modes has no nodes, and NetworkX refuses to project a network onto all its nodes; the projection has no ties there
-twomode_networkx_oracle.py	NetworkXError: row_order is empty list|ZeroDivisionError: integer division or modulo by zero|is >= the graph size \(0\)	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-centrality_extra_networkx_oracle.py	RuntimeError: Factor is exactly singular	zero_weights	0	a node whose ties all weigh 0 is cut off in the weighted Laplacian, which is then singular
 subgroups_networkx_oracle.py	time limit		127	the maximal cliques themselves: a messy graph of 188 nodes (density 0.74) has more than 21 million, and NetworkX lists every one; one of 127 nodes (density 0.78) passes the limit as well
-resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	one_node	0	NetworkX divides group betweenness by the pairs of nodes outside the group, of which there are none
-resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	NetworkX divides group betweenness by the pairs of nodes outside the group, of which there are none
-roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: math domain error	negative_weights	0	Burt's hierarchy takes the logarithm of constraint shares and divides by their sum, which negative weights make 0 or negative
-roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	negative_weights	0	negative weights cancel in the weighted Laplacian, which is then singular
 nx_power_networkx_oracle.py	^refused: PowerIterationFailedConvergence: power iteration failed to converge within		0	the iteration has not met its stopping rule within the steps of the call: two eigenvalues of nearly one size, a cap of few steps, or a Katz series that diverges
 nx_shims_networkx_oracle.py	^refused: NetworkXError: G is not Eulerian	disconnected	0	NetworkX asks for a connected graph: the doubled edges of two components have no circuit through both
 nx_shims_networkx_oracle.py	^refused: ValueError: more than 5000 orders		0	the orders are listed one by one to be compared as a set, up to the limit in the script
@@ -665,3 +594,88 @@ r_groups.R	^declined: fewer than two nodes$	one_node	0	a fit to the ties of two 
 r_netrankr.R	^declined: fewer than two nodes$	one_node	0	netrankr has no value for one node of any index
 r_signed.R	^declined: fewer than two nodes$	one_node	0	signnet has no value for one node
 descriptive_definition_oracle.py	^declined: the largest weight is 0: a weight over the largest is 0 / 0$	zero_weights	0	Onnela's clustering takes each weight over the largest of the network, 0 / 0 in a triangle where every weight is 0
+bipartite_nx_networkx_oracle.py	row_order is empty list; of min_weight_full_matching	null_graph	0	NetworkX makes no biadjacency matrix of a graph without nodes
+bipartite_nx_networkx_oracle.py	Connectivity is undefined for the null graph\.$; of maximal_extendability	null_graph	0	NetworkX asks whether the graph is connected, which it does not say of no node
+centrality_extra_networkx_oracle.py	Connectivity is undefined for the null graph\.$; of cx_cfb,cx_cfb_approx,cx_cfb_approx_exact,cx_cfb_raw,cx_ecfb,cx_ecfb_raw,cx_ecfb_subset	null_graph	0	NetworkX asks whether the graph is connected, which it does not say of no node
+centrality_extra_networkx_oracle.py	(Graph G must contain at least one node|Empty graph)\.$; of cx_effective_resistance,cx_kemeny,cx_resistance,cx_second_order	null_graph	0	NetworkX's own refusal of a graph without nodes
+centrality_extra_networkx_oracle.py	ZeroDivisionError: integer modulo by zero; of cx_cfb_raw,cx_ecfb_raw	one_node,loops	0	NetworkX takes an index modulo the width of the Laplacian, 0 on one node
+centrality_extra_networkx_oracle.py	LinAlgError: Singular matrix; of cx_cfb_weighted	apart_without_0	0	the Laplacian of a network that falls apart without its edges of weight 0 has no inverse, and NetworkX looks only at whether it is connected
+centrality_extra_networkx_oracle.py	RuntimeError: Factor is exactly singular; of cx_cfc_weighted	apart_without_0	0	the Laplacian of a network that falls apart without its edges of weight 0 has no inverse, and NetworkX looks only at whether it is connected
+centrality_extra_networkx_oracle.py	LinAlgError: Singular matrix; of cx_second_order_weighted	apart_without_0,sometimes	0	no walk reaches every node where the network falls apart without its edges of weight 0: whether the inverse is refused or comes out as numbers of rounding size is chance
+centrality_extra_networkx_oracle.py	ZeroDivisionError: float division by zero; of cx_resistance_weighted	zero_weights	0	a weight is taken as a resistance, and NetworkX divides 1 by it
+centrality_extra_networkx_oracle.py	ZeroDivisionError: float division by zero; of cx_effective_resistance_weighted	connected,zero_weights	0	a weight is taken as a resistance, and NetworkX divides 1 by it
+descriptive_networkx_oracle.py	ZeroDivisionError: division by zero; of average_clustering_zero	null_graph	0	the mean over no node: NetworkX divides by the number of nodes
+descriptive_networkx_oracle.py	ZeroDivisionError: float division by zero; of average_clustering_onnela,clustering_onnela	all_weights_0,tie_weight_0	0	NetworkX divides every weight by the largest, 0
+nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero; of nxo_directed_clustering_weighted	all_weights_0,triangle	0	NetworkX divides the weights of a triangle by the largest weight, 0
+nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero; of nxo_flow_hierarchy_weighted	weights_sum_to_0	0	NetworkX divides by the total weight, 0
+roles_networkx_oracle.py	RuntimeError: Factor is exactly singular; of information_centrality_weighted	apart_without_0	0	the Laplacian of a network that falls apart without its edges of weight 0 has no inverse, and NetworkX looks only at whether it is connected
+topography_networkx_oracle.py	ArpackError: ARPACK error -9: Starting vector is zero; of eigenvector_weighted_networkx	tie_weights_0	0	the matrix is 0 throughout, and ARPACK finds no vector to start from
+trees_random_networkx_oracle.py	ZeroDivisionError: float division by zero; of rst_valid_weighted	apart_without_0	0	no spanning tree has a weight above 0, and NetworkX divides by the sum of their weights
+bipartite_nx_networkx_oracle.py	^refused: one side of the split is empty: no biadjacency to rank$; of birank	one_node	0	the one node is on one side, and NetworkX makes no matrix of 1 by 0
+bipartite_nx_networkx_oracle.py	^refused: one side of the split is empty: no biadjacency to rank$; of birank	null_graph	0	no node, and no matrix of the two sides
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXError: (This graph has no basal nodes|Trophic levels are only defined for graphs where every node has a path); of cx_trophic_levels,cx_trophic_differences,cx_trophic_incoherence,cx_trophic_incoherence_cannibalism	not_from_basal,tied	0	a level is counted from the basal nodes, those that nothing enters, and some node is reached from none
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXError: (This graph has no basal nodes|Trophic levels are only defined for graphs where every node has a path); of cx_trophic_levels,cx_trophic_differences,cx_trophic_incoherence_cannibalism	not_from_basal	0	a level is counted from the basal nodes, those that nothing enters, and some node is reached from none
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXError: (This graph has no basal nodes|Trophic levels are only defined for graphs where every node has a path); of cx_trophic_levels,cx_trophic_differences,cx_trophic_incoherence,cx_trophic_incoherence_cannibalism	directed,null_graph	0	no node, and so no basal one
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXError: (This graph has no basal nodes|Trophic levels are only defined for graphs where every node has a path); of cx_trophic_levels_weighted	not_from_basal_weighted	0	a level is counted from the nodes whose incoming weights add up to 0, and some node is reached from none
+communities_pyigraph_oracle.py	^refused: .*The graph must be simple for Voronoi communities; of voronoi_membership_all,voronoi_all_radius1	returned_arc	0	the entry reads the arcs in both directions, which makes a pair of arcs there and back two parallel edges, and igraph takes a simple graph
+communities_pyigraph_oracle.py	^refused: .*Optimizer did not converge; of voronoi_membership,voronoi_membership_all	sometimes	0	igraph's search for the best radius ends in its own error on a few networks, e.g. the complete bipartite one of 2 and 3 nodes, and its documentation names no condition
+descriptive_networkx_oracle.py	^declined: no node reaches another: no distance to average$; of mean_distance_weighted_strength	all_weights_0	0	every weight is 0, and so no tie is left
+nx_shims_networkx_oracle.py	^refused: (IndexError: list index out of range|ValueError: min\(\) iterable argument is empty|NetworkXPointlessConcept: G has no nodes\.|NetworkXError: Node 0 is not in the graph\.)$	null_graph	0	NetworkX looks up the first node of a graph without nodes, or refuses the graph
+nx_shims_networkx_oracle.py	^refused: NetworkXUnbounded: Negative cycle detected\.$; of nxs_fw_tree_pred	negative_closed_walk_ties	0	no shortest distances where a walk back to its start is shorter than 0
+nx_shims_networkx_oracle.py	^refused: a tree of one node has no sequence to hand to NetworkX$; of nxs_from_prufer,nxs_from_prufer_edges	no_tie	0	every tree of the forest is one node, and a Pruefer sequence is of a tree of two nodes or more
+pyigraph_oracle.py	^refused: ZeroDivisionError: float division by zero$; of kpp_distance_reach_single_weighted	tie_weight_0	0	the reach adds up 1 over the distances, and one is 0
+pyigraph_oracle.py	^refused: .*Edge weights must be positive for betweenness; of betweenness_weighted	zero_weights	0	igraph takes no length of 0
+pyigraph_oracle.py	^refused: .*Edge weights must be positive for betweenness; of betweenness_networkx_weighted	tie_weight_0	0	igraph takes no length of 0
+pyigraph_oracle.py	^refused: .*Weight vector must be positive; of closeness_weighted,harmonic_weighted	zero_weights	0	igraph takes no length of 0
+pyigraph_oracle.py	^refused: .*Weight vector must be positive; of kpp_distance_fragmentation_single_weighted	pair_sums_to_0	3	igraph takes no length of 0
+pyigraph_oracle.py	^refused: .*Starting vector is zero; of eigenvector_weighted	negative_weights,sometimes	0	ARPACK starts from the weighted degrees, which negative weights can cancel to 0
+r_communities.R	^refused: .*Number of steps should be non-negative; of walktrap_cut2	one_node	0	two groups of one node: igraph would have to undo more joins than there are
+r_communities.R	^refused: .*Number of steps should be non-negative; of walktrap_cut2	null_graph	0	two groups of no node
+r_communities.R	^refused: .*Rand indices not defined for only zero or one vertices; of compare_rand,compare_adjusted_rand	one_node	0	the index counts pairs of nodes
+r_communities.R	^refused: .*Rand indices not defined for only zero or one vertices; of compare_rand,compare_adjusted_rand	null_graph	0	the index counts pairs of nodes
+r_communities.R	^refused: .*Vertex with zero strength found; of walktrap_weighted	strength_0	0	a walk cannot leave a node whose weights add up to 0
+r_communities.R	^refused: missing value where TRUE/FALSE needed$; of leiden_quality	edgeless	0	igraph divides by the number of edges, 0
+r_core.R	^refused: .*Weight vector must be positive; of betweenness_weighted	zero_weights	0	igraph takes no length of 0
+r_roles.R	^refused: .*Weight vector must be positive; of edge_betweenness_weighted	zero_weights	0	igraph takes no length of 0
+r_topography.R	^refused: .*Weight vector must be positive; of closeness_weighted,harmonic_weighted	zero_weights	0	igraph takes no length of 0
+r_descriptive.R	^refused: .*Negative loop detected while calculating shortest paths; of distances_weighted	negative_closed_walk	0	no shortest distances where a walk back to its start is shorter than 0
+r_descriptive.R	^refused: .*Negative loop detected while calculating shortest paths; of distances_weighted_strength	negative_closed_walk_strength	0	no shortest distances where a walk back to its start is shorter than 0, the lengths being 1 over the weights
+r_positions.R	^refused: subscript out of bounds$; of brokerage	null_graph	0	sna::brokerage looks up the first row of a table without rows
+r_roles.R	^refused: 'a' is 0-diml$; of information_centrality_weighted	tie_weights_0	0	sna::infocent drops the nodes without a tie, and a weight of 0 is none: no matrix is left to invert
+r_roles.R	^refused: only matrix diagonals can be replaced$; of regular_equivalence,regular_equivalence_seed,block_density,block_density_mod2,block_density_weighted	one_node	0	R reduces a matrix of one row to a number, and sna sets its diagonal
+r_topography.R	^refused: as\.edgelist\.sna input must be an adjacency matrix; of fragmentation_strong	one_node	0	R reduces a matrix of one row to a number, which sna does not take
+r_topography.R	^refused: .*ARPACK error, Maximum number of iterations reached; of eigenvector,eigenvector_weighted	directed,sometimes	0	two eigenvalues of one size, or a matrix whose powers are 0: the iteration ends at its limit on some, and gives a vector on others
+random_walks_networkx_oracle.py	^refused: ValueError$; of rw_valid_weighted,rws_nodes_weighted	weights_sum_to_0	0	a step is drawn by the weights, which add up to 0
+random_walks_networkx_oracle.py	^refused: ValueError$; of rw_valid_weighted,rws_nodes_weighted	directed,strength_0	0	a step is drawn by the weights, and all those out of a node are 0
+sknetwork_oracle.py	^refused: IndexError: list index out of range$; of eig_normalized_embedding	three_nodes	0	the solver of scipy gives fewer vectors than were asked for
+sknetwork_oracle.py	^refused: ValueError: Node weights must be non-negative with positive sum\.$; of modularity_weighted	weights_sum_to_0	0	scikit-network divides by the total weight
+sknetwork_oracle.py	^refused: ValueError: Node weights must be non-negative with positive sum\.$; of modularity_weighted	strength_below_0	0	a node whose weights add up to less than 0 has no share
+sknetwork_oracle.py	^refused: ValueError: The input matrix is empty\.$; of pagerank_weighted,modularity_weighted	weights_sum_to_0	0	every weight is 0, and scikit-network keeps no entry of 0
+connectivity_networkx_oracle.py	NetworkXError: source and sink are the same node; of conn_edge,conn_edge_cut	directed,edgeless,one_node	0	the entry asks for a cut between two nodes, the first and the last
+connectivity_networkx_oracle.py	Connectivity is undefined for the null graph\.$; of conn_edge,conn_edge_cut,conn_node,conn_node_cut,conn_node_cut_networkx,conn_semiconnected	null_graph	0	NetworkX asks whether the graph is connected, which it does not say of no node
+descriptive_more_networkx_oracle.py	ValueError: zero-size array to reduction operation minimum which has no identity; of degree_distribution,degree_distribution_in,degree_distribution_out,degree_distribution_noloops	null_graph	0	a power law is fitted to the degrees, and there are none
+descriptive_more_networkx_oracle.py	ZeroDivisionError: division by zero; of partition_quality	no_tie	0	NetworkX divides by the number of ties between groups or within them
+distance_measures_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\); of dm_closeness_vitality_weighted,dm_gutman_weighted,dm_schultz_weighted,dm_wiener_strength,dm_wiener_weighted	negative_weights,sometimes	0	NetworkX's Dijkstra stops where a negative weight shortens a path it had finished, which goes by the order in which it meets the nodes
+flow_networkx_oracle.py	NetworkXError: Empty Graph does not have a Gomory-Hu tree representation; of flow_gomory_hu_tree	null_graph	0	NetworkX's own refusal of a graph without nodes
+flow_networkx_oracle.py	NetworkXUnfeasible: edge \(.*, .*, .*\) has negative capacity; of flow_max_flow_min_cost	negative_weights	0	a capacity is a weight, and none is below 0
+graph_matrices_networkx_oracle.py	NetworkXError: Graph has no nodes or edges; of gm_adjacency,gm_laplacian,gm_modularity,gm_normalized_laplacian	null_graph	0	NetworkX has no matrix of a graph without nodes
+groups_networkx_oracle.py	ZeroDivisionError: float division by zero; of compactness_weighted	tie_weight_0	0	NetworkX adds up 1 over the distances, and one is 0
+groups_networkx_oracle.py	ZeroDivisionError: float division by zero; of fast_greedy_weighted	weights_sum_to_0	0	NetworkX divides by the total weight, 0
+matching_networkx_oracle.py	IndexError: Cannot choose from an empty sequence; of mis_check	null_graph	0	NetworkX draws the node it starts from, and there is none
+matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G; of mis_check	loops,sometimes	0	NetworkX draws the node it starts from and refuses one that has a self-loop
+paths_networkx_oracle.py	NodeNotFound: ; of paths_goldberg_radzik_potential,paths_goldberg_radzik_shift,paths_multi_source_unweighted,paths_all_shortest_unweighted,paths_bellman_ford_potential,paths_bellman_ford_shift,paths_predecessors_unweighted,paths_k_shortest_unweighted	null_graph	0	NetworkX looks up the first node, which a graph without nodes does not have
+positions_networkx_oracle.py	NetworkXError: Graph has no nodes or edges; of constraint	null_graph	0	NetworkX has no matrix of a graph without nodes
+resilience_networkx_oracle.py	(NetworkXError: The node 0 is not in the (di)?graph|NodeNotFound: Node 0 not found in graph|TypeError: 'int' object is not iterable); of group_degree,group_degree_in,group_degree_all,group_closeness,group_closeness_in,group_betweenness,group_betweenness_raw	null_graph	0	the group is the first node, which a graph without nodes does not have
+structure_nx_networkx_oracle.py	Connectivity is undefined for the null graph\.$; of st_cds	null_graph	0	NetworkX asks whether the graph is connected, which it does not say of no node
+structure_nx_networkx_oracle.py	(Graph has no nodes\.|max\(\) iterable argument is empty)$; of st_intersection,st_regular,st_chordal	null_graph	0	NetworkX asks for the first node or the largest clique, and there is none
+structure_nx_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\); of st_tsp,st_tsp_valid	negative_closed_walk_ties,sometimes	0	NetworkX's Dijkstra stops where a negative weight shortens a path it had finished, which goes by the order in which it meets the nodes
+traversal_b_networkx_oracle.py	(Graph has no nodes or edges|Connectivity is undefined for the null graph|Graph G must contain at least one node)\.?$; of gb_walks,gb_is_eulerian,gb_spanning_trees	null_graph	0	NetworkX's own refusal of a graph without nodes
+traversal_b_networkx_oracle.py	ValueError: math domain error; of gb_spanner_ok	null_graph	0	NetworkX takes the logarithm of the number of nodes, 0
+traversal_b_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\); of gb_mcb_weight	negative_closed_walk,sometimes	0	NetworkX's Dijkstra stops where a negative weight shortens a path it had finished, which goes by the order in which it meets the nodes
+trees_networkx_oracle.py	NetworkXError: start is not in G; of dag_dominance_frontiers	null_graph	0	NetworkX looks up the first node, which a graph without nodes does not have
+trees_networkx_oracle.py	LCA meaningless on null graphs\.$; of dag_lca,dag_lca_check,dag_tree_lca	null_graph	0	NetworkX's own refusal of a graph without nodes
+approximation_networkx_oracle.py	Connectivity is undefined for the null graph\.$; of ap_node_connectivity	null_graph	0	NetworkX asks whether the graph is connected, which it does not say of no node
+graph_theory_networkx_oracle.py	IndexError: list index out of range; of gt_threshold_valid	null_graph	0	NetworkX reads the last node of a sequence of none
+graph_theory_networkx_oracle.py	NodeNotFound: Node 0 not found in graph; of gt_voronoi_cells,gt_voronoi_distance	null_graph	0	NetworkX looks up the first node, which a graph without nodes does not have
+layout_networkx_oracle.py	ValueError: max\(\) iterable argument is empty; of layout_stress_vs_kamada_kawai	null_graph	0	the largest coordinate of no node
+spectral_matrices_networkx_oracle.py	^refused: NetworkXError$; of gmx_adjacency,gmx_laplacian,gmx_normalized_laplacian,gmx_modularity	null_graph	0	NetworkX has no matrix of a graph without nodes
