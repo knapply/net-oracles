@@ -636,10 +636,24 @@ def fiedler_of_two(g, v, rel=0.0, abs_=0.0):
     return compared([-math.sqrt(0.5), math.sqrt(0.5)], v, max(CLOSE, rel), max(1e-12, abs_))
 
 
+def one_leading_line(a, top):
+    """Whether a matrix without an element below 0 has one line of eigenvectors of its largest eigenvalue though that is
+    repeated: the strong parts that have it lie on one path, each within reach of the next (Rothblum 1975: the longest chain of them
+    is then as long as the eigenvalue is often, one Jordan block). Two of them apart have a vector each."""
+    import numpy as np
+    n = len(a)
+    reach = (np.eye(n) + (a > 0)) > 0
+    for _ in range(max(1, n.bit_length())):
+        reach = (reach.astype(float) @ reach) > 0
+    parts = {frozenset(np.nonzero(reach[i] & reach[:, i])[0].tolist()) for i in range(n)}
+    lead = [min(p) for p in parts if max(np.linalg.eigvals(a[np.ix_(sorted(p), sorted(p))]).real) > top * (1 - 1e-5)]
+    return all(reach[i, j] or reach[j, i] for i in lead for j in lead)
+
+
 def leading_vector(weighted, loops, into, simple=False, unit=False):
     """An eigenvector of the largest eigenvalue, its largest number 1 or its length 1: the residual is rounding, and no
     number is below 0 where no weight is, their sum where one is. Not where that eigenvalue is
-    repeated or one of a complex pair (weights below 0), which has no real vector, nor in a network without a cycle, all of whose eigenvalues are 0."""
+    repeated with more than one vector (one_leading_line) or one of a complex pair (weights below 0), which has no real vector, nor in a network without a cycle, all of whose eigenvalues are 0."""
     def rule(g, v, _rel=0.0, _abs=0.0):
         import numpy as np
         if g.n > 300 or not g.n or len(v) != g.n:
@@ -666,9 +680,9 @@ def leading_vector(weighted, loops, into, simple=False, unit=False):
         top = max(values.real)
         if top <= 1e-9 * abs(a).max():
             return None
-        if sum(abs(values - top) < 1e-5 * (abs(values).max() or 1.0)) != 1:
-            return None
         below = (a < 0).any()
+        if sum(abs(values - top) < 1e-5 * (abs(values).max() or 1.0)) != 1 and (below or not one_leading_line(a, top)):
+            return None
         size = x.max() if into and not unit else np.linalg.norm(x)
         if abs(size - 1) > 1e-9 or (x.sum() < -1e-9 if below else x.min() < -1e-9):
             return "the vector due has the size 1 and a sum above 0"

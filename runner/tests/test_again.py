@@ -133,6 +133,18 @@ class Again(unittest.TestCase):
         g = objects.Graph(3, True, [(0, 1, 2.0), (1, 2, 2.0), (2, 0, 2.0), (0, 2, -0.5)])
         self.assertTrue(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.1, 0.8]))
 
+    def test_the_leading_vector_where_two_parts_on_one_path_share_the_eigenvalue(self):
+        """2 <-> 6 -> ... -> 4 <-> 5, both pairs with the root of 2: one Jordan block, whose one vector is 0 on the first pair. A tool that
+        writes something there, and one that gives a vector of its own to each of two pairs apart, are told from it."""
+        ties = [(2, 0, 2.0), (0, 2, 1.0), (0, 1, 1.0), (1, 3, 2.0), (3, 1, 1.0)]
+        rule, r = again.AGAIN["eigenvector_weighted"], math.sqrt(0.5)
+        g = objects.Graph(4, True, ties)
+        self.assertEqual(rule(g, [0.0, r, 0.0, 1.0]), "")
+        for wrong in ([1e-3, r, 0.0, 1.0], [1.0, 0.0, r, 0.0], [0.0, 1.0, 0.0, r]):
+            self.assertTrue(rule(g, wrong), wrong)
+        apart = objects.Graph(4, True, [t for t in ties if t[:2] != (0, 1)])
+        self.assertIsNone(rule(apart, [0.0, r, 0.0, 1.0]))
+
     def test_no_nodes_have_no_wiener_index(self):
         for entry in ("dm_wiener", "dm_wiener_weighted", "dm_wiener_strength"):
             self.assertEqual(again.AGAIN[entry](objects.Graph(0, False, []), [math.nan]), "")
