@@ -4,7 +4,9 @@ them. On 24 December 2026 the oracles workflow's `plan` job (PyYAML alone) reach
 runner/verify.py, so no update could have started, and every test, run where NumPy is installed, passed.
 
 A job that checks out a part of the tree (sparse-checkout) runs its commands in that part alone. On 27 December 2026 the
-audits stopped on harness/derived, which the definitions import and the list of the job did not hold."""
+audits stopped on harness/derived, which the definitions import and the list of the job did not hold. The same day the
+`update` job of a full run stopped on NumPy at its first command, which was in no list here: a command of a job of RUN that is
+not run is now named in PASSED with the reason."""
 import os
 import re
 import shutil
@@ -19,7 +21,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent.parent
 FLOWS = ROOT / ".github" / "workflows"
 # what an install line brings, as far as this checkout can stand in for it; any other install is a job with tools
-KITS = {"harness/tools/locks/main.txt PyYAML": ("yaml",),
+KITS = {"harness/tools/locks/main.txt PyYAML": ("yaml",), "harness/tools/locks/main.txt PyYAML numpy": ("yaml", "numpy"),
         "harness/tools/locks/main.txt PyYAML numpy scipy networkx": ("yaml", "numpy", "scipy", "networkx"), "tools/locks/main.txt PyYAML": ("yaml",),
         "packs/requirements.txt": ("yaml", "zstandard", "numpy")}
 SCRIPT = re.compile(r"\bpython3? ((?:harness/|scripts/|runner/|bench/|watch/|fuzz/|sizes/|tools/)?[\w/]+\.py)\b")
@@ -30,13 +32,25 @@ RUN = {("oracles.yml", "plan"): None,        # None: every Python command of the
        ("pages.yml", "build"): None,
        ("reproductions.yml", "plan"): ("reproductions.py",),     # scripts/opened.py reads the record of the job itself
        ("oracles.yml", "run"): ("oracle_jobs.py needs",),
-       ("oracles.yml", "update"): ("guard-sized",),
+       ("oracles.yml", "update"): ("guard-sized", "update_audits.py before"),
        ("platforms.yml", "oracles"): ("scripts/platforms.py groups",)}
+# The Python commands of those jobs that are not run, by a part of their text, and why; what they load late is in LATE
+PASSED = {("oracles.yml", "update"): {"oracle_outputs.py apply": "it reads the run's artifacts and changes the tree",
+                                      "provenance.py record": "it reads the run's artifacts and changes the tree",
+                                      "update_audits.py after": "the audits of `before`; it changes the list of stale versions",
+                                      "oracle_outputs.py stage": "it stages what apply wrote"},
+          ("oracles.yml", "run"): {"": "the tools of the group are installed by then, or it reads the group's outputs"},
+          ("platforms.yml", "oracles"): {"": "the tools are installed by then, or it reads the job's outputs"},
+          ("reproductions.yml", "plan"): {"opened.py": "it reads the record of the job itself"}}
 # A job with a sparse checkout is in RUN, or here with the reason why it cannot run: then its scripts are loaded in that part
 NOT_RUN = {("checks.yml", "nightly"): "it asks GitHub for the last runs"}
 # A command of minutes, by what it reaches in the tree: every definition is loaded, and none is computed; of the reference outputs
 # those that hold a listed marker are read (test_golden_audit.py reads all of them)
-SHORT = {"python scripts/scaled_entries.py check": "python -c 'import sys; sys.path[:0] = [\"scripts\", \".\", \"harness\", \"harness/oracles\"]; import "
+QUICK = ("python -c 'import sys; sys.path.insert(0, \"scripts\"); import golden_audit as g, update_audits as u; "
+         "f = g.golden_files; held = {k[:2] for k in g.load_inband(g.ROOT / g.INBAND)}; "
+         "g.golden_files = lambda root: [x for x in f(root) if (x[1], x[3]) in held]; sys.exit(u.main([\"before\", \"--out\", \"/dev/null\"]))'")
+SHORT = {"python scripts/update_audits.py before --out \"$RUNNER_TEMP/audits-before.json\"": QUICK,
+         "python scripts/scaled_entries.py check": "python -c 'import sys; sys.path[:0] = [\"scripts\", \".\", \"harness\", \"harness/oracles\"]; import "
          "scaled_entries, unit, pathlib; [unit.load_unit(p) for p in sorted(pathlib.Path(\"harness/oracles\").glob(\"*_definition_oracle.py\"))]'",
          "python scripts/golden_audit.py nonnumbers": "python -c 'import sys; sys.path.insert(0, \"scripts\"); import golden_audit as g; "
          "f = g.golden_files; held = {k[:2] for k in g.load_inband(g.ROOT / g.INBAND)}; "
@@ -44,6 +58,8 @@ SHORT = {"python scripts/scaled_entries.py check": "python -c 'import sys; sys.p
 # What the PyYAML jobs do with a run's artifacts, on the tree as it is: they load late what they use
 LATE = {"oracles.yml run: provenance.py machine": "import provenance as p; p.machine(\"r-1of8\", dict(GITHUB_RUN_ID=\"1\", GITHUB_SHA=40 * \"a\"))",
         "oracles.yml update: provenance.py record": "import provenance as p; p.waits(p.ROOT)",
+        "oracles.yml update: update_audits.py after": "import update_audits as u, version_lock; u.refreshed(u.ROOT, version_lock)",
+        "oracles.yml update: oracle_outputs.py": "import oracle_outputs",
         "oracles.yml unwritten: golden_audit.py unwritten": "import golden_audit as g; g.main([\"unwritten\", \"--groups\", \"[]\", \"/dev/null\"])"}
 
 
@@ -164,6 +180,18 @@ class Bare(unittest.TestCase):
                         self.assertEqual(r.returncode, 0, r.stderr[-1500:] + r.stdout[-500:])
             self.assertTrue(seen, f"{flow} {job}: no command found")
         self.assertEqual(short, set(), "no job runs these commands any more")
+
+    def test_no_command_of_these_jobs_is_passed_over_unsaid(self):
+        for (flow, job), only in RUN.items():
+            said = PASSED.get((flow, job), {})
+            lines = [line for _kit, _cwd, line in job_commands(flow, job) if only and not any(o in line for o in only)]
+            for line in lines:
+                self.assertTrue(any(k in line for k in said), f"{flow} {job}: neither run here nor in PASSED: {line}")
+            self.assertEqual([k for k in said if not any(k in line for line in lines)], [], f"{flow} {job}")
+
+    def test_plant_the_update_job_without_numpy(self):
+        """The job as it stood on 27 December 2026: the manifest audit loads runner/verify.py, and that harness/eigen_terms.py."""
+        self.assertIn("numpy", self.lacking(("yaml",), ".", QUICK))
 
     def test_what_the_other_planning_code_loads_late(self):
         for job, code in LATE.items():

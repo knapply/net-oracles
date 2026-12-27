@@ -74,8 +74,21 @@ class World(unittest.TestCase):
         from runner.judge import Row
         for m in ({"special": "ge"}, {"object": {"check": "x"}}, {"decl": "subspace"}):
             r = Row("g/e/o", "verify", Outcome.mismatch_value, "1 against 2", info={"class": "mismatch.value"})
+            self.assertFalse(verify.by_one_source({"one_source": "definition", **m}), m)
             verify.not_established(r, dict({"one_source": "definition", "oracle": "definition"}, **m))
             self.assertEqual(r.klass, "FAIL", m)
+
+
+class Mutants(unittest.TestCase):
+    def test_no_fault_is_planted_in_a_row_that_is_not_judged(self):
+        """The replay's matrix planted a number for a NaN in such a row and reported the judge for not failing it."""
+        from runner import replay
+        with tempfile.TemporaryDirectory() as d:
+            replay.prepare(verify.DEFAULT_REFS, d, ["single_node"], emit=lambda s: None)
+            said = []
+            replay.mutants(d, verify.DEFAULT_REFS, os.path.join(d, "m"), groups="^scalar/abs.rel$", emit=said.append,
+                           fixtures={"single_node"})
+        self.assertFalse([x for x in said if x.startswith("JUDGE FINDING")], said)
 
 
 class InformationCentrality(unittest.TestCase):

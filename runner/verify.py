@@ -2492,11 +2492,16 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             hits_pair(sides["hubs"], sides["authorities"])
 
 
+def by_one_source(m) -> bool:
+    """Whether the row compares with the value of its cell's one source, and so is not judged."""
+    return bool(m.get("one_source")) and not (m.get("special") in ("ge", "le") or m.get("object") or m.get("decl") == "subspace")
+
+
 def not_established(r, m):
     """A row of a cell with one source (ONE_SOURCE): what compares the candidate's value with that source's is not
     judged. What holds without it stays: a bound, a check of the candidate's own object or of a value that is not
     unique, a pin, and an answer that is none (blocked, garbage)."""
-    if m.get("special") in ("ge", "le") or m.get("object") or m.get("decl") == "subspace":
+    if not by_one_source(m):
         return
     cls, src = r.info["class"], m["one_source"].replace(";", ", ")
     if cls == "match":

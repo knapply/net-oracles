@@ -79,8 +79,8 @@ def load(path: Path = PATH) -> dict[str, Range]:
 
 @cache
 def live() -> dict[str, Range]:
-    """The committed ranges ({} where the file is absent, as in a copy without the harness)."""
-    return load() if PATH.exists() else {}
+    """The committed ranges. Without the file nothing would be out of range, so that is an error."""
+    return load()
 
 
 def outside(rng, values, size: dict | None = None) -> list[float]:

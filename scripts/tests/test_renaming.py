@@ -26,6 +26,19 @@ class Measured(unittest.TestCase):
         self.assertEqual(renaming.follows([1.5, 2.5, 3.5, 4.5], [1.5, 2.5, 3.5, 4.5], "values", tol, WAY), {"graph"})
         self.assertEqual(renaming.follows([4.5], [5.5], "values", tol, WAY), set())
 
+    def test_a_bound_beside_light_values_tells_the_kinds_apart(self):
+        """Values of 1e-11 that go with the weights: at the bound as it is written, 1e-9, they follow every kind."""
+        was, now = [1.5e-11, 2.5e-11, 3.5e-11, 4.5e-11], [2.5e-11, 4.5e-11, 1.5e-11, 3.5e-11]
+        spec = {"tolerance": {"abs": 1e-9, "rel": 1e-9}, "oracles": {"definition": {}}}
+        kinds = lambda s, b: renaming.follows(was, b, "values", renaming.tolerance(s, was, []), WAY)
+        self.assertEqual(renaming.tolerance(spec, was, [])["abs"], 1e-9)
+        self.assertIn("graph", kinds(spec, now))                                        # the plant
+        self.assertEqual(kinds({**spec, "scaled": 1}, now), {"node"})
+        self.assertEqual(kinds({**spec, "scaled": 1}, was), {"graph"})
+        wider = {**spec, "scaled": 1, "oracles": {"definition": {"tolerance": {"abs": 1e-6, "rel": 0}}}}
+        self.assertAlmostEqual(renaming.tolerance(wider, was, [])["abs"] / 4.5e-17, 1)
+        self.assertEqual(renaming.tolerance(wider, [5.0], [])["abs"], 1e-6)             # heavy values widen nothing
+
 
 if __name__ == "__main__":
     unittest.main()

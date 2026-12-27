@@ -265,6 +265,30 @@ class TestRunnerAsset(RepoCase):
             self.build("2026.12.2", "d", commit=bare)
         self.assertIn("no runner/ tree", str(e.exception))
 
+    def listed(self, *names):
+        (self.root / "runner/asset_files.txt").write_text("# why\n" + "".join(n + "\n" for n in names))
+        sh(self.root, "git", "add", "-A")
+        return self.commit_all("a list")
+
+    def test_the_files_a_commit_lists_beside_its_runner(self):
+        (self.root / "harness/lists.tsv").write_text("a\n")
+        commit = self.listed("harness/lists.tsv")
+        self.build("2026.12.2", "d", commit=commit)
+        p = self.dist("d") / "refpack-2026.12.2.tar.zst"
+        run = refpack.read_tar_zst(self.dist("d") / "runner-2026.12.2.tar.zst")
+        self.assertEqual(run["harness/lists.tsv"], b"a\n")
+        self.assertEqual(json.loads(run["RUNNER.json"])["paths"], [*refpack.RUNNER_PATHS, "harness/lists.tsv"])
+        self.assertEqual([k for k in run if k.startswith("harness/")], ["harness/lists.tsv"])
+        for c in (None, commit):
+            rc, out = self.verify(p, c)
+            self.assertEqual(rc, 0, out)
+
+    def test_a_listed_file_that_is_not_there_is_refused(self):
+        commit = self.listed("harness/lists.tsv")
+        with self.assertRaises(SystemExit) as e:
+            self.build("2026.12.2", "d", commit=commit)
+        self.assertIn("names harness/lists.tsv, which the commit does not have", str(e.exception))
+
     def test_version_key(self):
         self.assertTrue(refpack.has_runner("2026.12.2"))
         self.assertTrue(refpack.has_runner("2026.12.10"))

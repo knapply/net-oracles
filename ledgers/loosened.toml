@@ -3517,6 +3517,34 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A list that the runner reads beside runner/ and that is not there is an error. It was read as an empty one, in the runner asset always: rows that rest on one source or on a trivial answer then counted as agreed, no value was out of range, and two tools of one library were two sources. An asset is not built where a file its commit lists is missing."
+items = [
+  "runner/randomized.py: reference_rows(): does ddab8d4e4122 -> e22e89deac7f",
+  "runner/ranges.py: live(): does 06c369bb04fc -> deb73165c473",
+  "runner/references.py: input_independent(): does 449940f2687b -> d13c8c3aac2c",
+  "scripts/refpack.py: runner_tree(): does a8fa22cd9cea -> 00c41eee082a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "An import stands at the head of the module; and the asset records the paths it holds, which for a commit without runner/asset_files.txt are the two there were."
+items = [
+  "runner/randomized.py: selftest_world(): does 697c6190b183 -> fe8652caa3d8",
+  "scripts/refpack.py: build(): does 7eebb58dff66 -> 99624638f945",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The runner asset may hold the files that its own runner/asset_files.txt names beside the two directories. With --commit every file is compared with the commit's as before."
+items = [
+  "scripts/refpack.py: verify_runner(): does fbd3b4102959 -> dd03f7fe9e18",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

@@ -207,9 +207,10 @@ manifests, goldens, `rows.tsv` with one line per fixture, entry and oracle,
 `expect.toml` with row counts, `PACK.json`, `FILES.sha256`) and
 `harness-TAG.tar.zst` (the oracle scripts of the same tree), each with a
 `.sha256` file. From 2026.12.2 on a third asset, `runner-TAG.tar.zst`, holds
-the judge of the same commit: `runner/` and `examples/candidate-networkx/`
-with `RUNNER.json` and `FILES.sha256`; `PACK.json` names it (`runner_asset`)
-and records its sha256 (`runner_sha256`). Extracted into an empty directory
+the judge of the same commit: `runner/`, `examples/candidate-networkx/` and
+the few files the runner reads elsewhere (`runner/asset_files.txt`), with
+`RUNNER.json` and `FILES.sha256`; `PACK.json` names it (`runner_asset`) and
+records its sha256 (`runner_sha256`). Extracted into an empty directory
 it runs `python3 -m runner selftest` and the example on its own. Builds are
 reproducible; `scripts/refpack.py` builds and checks them, and the `packs`
 workflow builds each tag twice, compares the bytes, runs the selftest and the

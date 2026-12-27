@@ -185,7 +185,7 @@ jobs:
             cat gate.txt
             if [ -f "dist/runner-$TAG.tar.zst" ]; then
               echo
-              echo "runner-$TAG.tar.zst holds runner/ and examples/candidate-networkx/ at the same commit:"
+              echo "runner-$TAG.tar.zst holds runner/, examples/candidate-networkx/ and the files of runner/asset_files.txt at the same commit:"
               echo 'extract it into an empty directory and run `python3 -m runner selftest` there.'
             fi
             echo
