@@ -3,6 +3,7 @@ the network without nodes, and where a function of it has no value to give (harn
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import itertools
 import random
 import sys
 import types
@@ -141,6 +142,43 @@ class FasterIsTheSame(unittest.TestCase):
                         self.assertEqual(lies(a, b), mod.perfect_matchings_exist(2 * h, edges, (*removed, a, b)))
                         seen.add(lies(a, b))
         self.assertEqual(seen, {True, False})
+
+    def test_the_extendability_from_the_sets_of_nodes(self):
+        mod, rng, seen = definition("bipartite_nx"), random.Random(3), set()
+
+        def by_the_matchings(n, edges):
+            for k in range(1, n // 2 + 1):
+                for some in itertools.combinations(edges, k):
+                    ends = [v for e in some for v in e]
+                    if len(set(ends)) == 2 * k and not mod.perfect_matchings_exist(n, edges, ends):
+                        return k - 1
+            return n // 2
+        for _ in range(150):
+            h = rng.randint(2, 4)
+            ring = {(2 * a, 2 * b + 1) for a in range(h) for b in (a, (a + 1) % h)}         # connected, with a perfect matching
+            edges = sorted(ring | {(2 * a, 2 * b + 1) for a in range(h) for b in range(h) if rng.random() < 0.6})
+            edges = edges if rng.random() < 0.7 else sorted(set(edges) - {(0, 3)})
+            nb = {v: {a + b - v for a, b in edges if v in (a, b)} for v in range(2 * h)}
+            got = mod.extendability(range(0, 2 * h, 2), nb)
+            self.assertEqual(got, by_the_matchings(2 * h, edges), edges)
+            seen.add(got)
+        self.assertLessEqual({0, 1, 2, 4}, seen)
+
+    def test_tie_values_too_far_apart_for_an_inverse_in_doubles(self):
+        """On a path the resistances are sums along it: Stephenson and Zelen's value by hand beside the reading of sna's."""
+        import readings_definition_oracle as readings
+        import roles_definition_oracle as roles
+        rng = random.Random(7)
+        n, w = 120, [10.0 ** rng.uniform(-7, 7) for _ in range(119)]
+        fx = common.Fixture("plant", n, False, True, [], list(range(n - 1)), list(range(1, n)), w)
+        self.assertIsNone(roles.exact_inverse_diagonal({(v, v + 1): x for v, x in enumerate(w)}, n))
+        got = readings.sna_information(fx, {})
+        at = [Fraction(0)]
+        for x in w:
+            at.append(at[-1] + 1 / Fraction(x))
+        for v in range(n):
+            want = float(n / sum(abs(at[v] - x) for x in at))
+            self.assertAlmostEqual(got[v] / want, 1, delta=1e-14)
 
     def test_the_walks_of_walktrap_in_digits(self):
         import partitions_exact as exact
