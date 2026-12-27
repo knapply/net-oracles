@@ -3657,6 +3657,7 @@ items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 159 more (92632c963a)",
   "agreement/lineage.toml: [[same]]: + cyc_basis, nxs_cycle_basis, nxs_euler_circuit, nxs_euler_valid",
   "agreement/lineage.toml: [[unsettled]]: + area=signed on=directed pn_centrality, area=signed on=directed pn_centrality_signed, area=signed on=directed pn_centrality_signed_in",
+  "answers/families/prominent_group_undefined.toml: nxo_prominent_greedy on pair: the answer: NA -> nan",
   "ap_local_connectivity/definition: undefined_when: + null_graph, one_node, two_nodes",
   "ap_local_connectivity/networkx: undefined_when: + null_graph, one_node, two_nodes",
   "ap_nx_anneal/networkx: differs_on: + complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more (6ab7a96ec7)",
