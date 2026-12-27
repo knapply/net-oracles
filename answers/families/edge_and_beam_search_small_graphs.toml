@@ -9,11 +9,10 @@ measure = "the edges in the order the search meets them; the tree edges of a bea
 covers = ["directed networks as they are, turned and with direction ignored",
           "parallel edges",
           "equal values, where the earlier neighbour is taken"]
-source = """Moore (1959), The shortest path through a maze, for breadth-first search; Lowerre (1976), The HARPY speech
-recognition system, for beam search. Where the search starts, the order of neighbours (that of the file) and
-ties are the reading written in harness/manifest/traversal.yaml, which is NetworkX's; which edges are met, and
-that each comes once, does not depend on it. No published worked example covers these networks; the values are
-worked here."""
+source = """Breadth-first search, and the beam search of Lowerre (1976), The HARPY speech recognition system.
+Where the search starts, the order of neighbours (that of the file) and ties are the reading written in
+harness/manifest/traversal.yaml, which is NetworkX's; which edges are met, and that each comes once, does not
+depend on it. No published worked example covers these networks; the values are worked here."""
 method = """The queue is kept by hand. A row of the search by edges is tail, head, number of the edge in the file, and
 whether it was followed against its direction."""
 verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]

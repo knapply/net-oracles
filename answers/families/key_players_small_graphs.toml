@@ -9,7 +9,7 @@ measure = "fragmentation of what is left without each node, by directed reach an
 covers = ["directed reach, one way",
           "networks in several components",
           "sets as large as the network"]
-source = """Borgatti (2006), Identifying sets of key players in a social network: F (equation 3) and its distance-weighted
+source = """Borgatti (2006), Identifying sets of key players in a social network: F and its distance-weighted
 form DF for the negative problem, distance-weighted reach and m-reach for the positive one. Definitions as in
 harness/manifest/resilience.yaml. No published worked example covers these networks; the values are worked here."""
 method = """What is left without the set is written down as its pieces; a pair counts 1 - (reached or 0), or 1 - 1/d with

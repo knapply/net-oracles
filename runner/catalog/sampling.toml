@@ -185,7 +185,7 @@ references = {}
 entries = ["louvain_quality", "louvain_quality_weighted", "leiden_quality", "leiden_cpm_quality", "spinglass_quality",
            "infomap_quality", "small_world_sigma", "small_world_omega", "rich_club_normalized"]
 
-# the pairs of nodes are drawn until the error is at most epsilon (Brandes and Fleischer 2005, theorem 3). On
+# the pairs of nodes are drawn until the error is at most epsilon (Brandes and Fleischer 2005). On
 # complete6 every node has the exact value 1/6, and the estimates of the six lie between 0.157 and 0.171
 [[promised]]
 source = "networkx"

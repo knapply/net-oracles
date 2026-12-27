@@ -6,9 +6,8 @@ title = "Prominent groups of the 2-node digraph, where no answer exists"
 area = "nx_order"
 measure = "prominent groups (nxo_prominent_value, nxo_prominent_group_members, nxo_prominent_greedy)"
 covers = ["fewer than k + 2 nodes, written nan (no value)"]
-source = """Puzis, Elovici and Dolev (2007), Finding the most prominent group in complex networks, AI
-Communications 20(4): the normalized group betweenness divides by (n - k)(n - k - 1), which is zero
-when n < k + 2. nan is how nx_order.yaml writes that."""
+source = """The prominent group is that of Puzis, Elovici and Dolev (2007). The normalized group betweenness
+divides by (n - k)(n - k - 1), which is zero when n < k + 2. nan is how nx_order.yaml writes that."""
 method = """pair has n = 2 nodes; the entries ask for groups of k = 2 (nxo_prominent_value, nxo_prominent_group_members) and k = 3
 (nxo_prominent_greedy) nodes."""
 verified_by = ["worked by hand from the definition"]

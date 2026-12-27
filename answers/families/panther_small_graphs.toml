@@ -9,9 +9,9 @@ measure = "Panther similarity of the first node of largest degree with the other
 covers = ["a complete network, a star, two triangles",
           "a node without a tie, which has no value",
           "nodes no path reaches: 0"]
-source = """Zhang, Tang, Ma, Tong, Jing and Li (2015), Panther: fast top-k similarity search on large networks, KDD 2015:
-the similarity of two nodes is the probability that both are on a random path of T = 5 steps, estimated from
-drawn paths. No published worked example covers these networks; the values are worked here."""
+source = """Zhang, Tang, Ma, Tong, Jing and Li (2015), Panther: fast top-k similarity search on large networks,
+KDD 2015: the similarity of two nodes is the probability that both are on a random path of T = 5 steps,
+estimated from drawn paths. No published worked example covers these networks; the values are worked here."""
 method = """The probability is worked by inclusion and exclusion: 1 less the chances to miss either node, plus the chance to
 miss both. NetworkX's share of drawn paths must lie within the entry's tolerance of it."""
 verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]

@@ -8,9 +8,10 @@ area = "isomorphism"
 measure = "whether the tables of node properties (degree; with triangles; with maximal cliques) of a network and a renamed or changed copy are the same"
 covers = ["a changed edge, where the properties tell the two apart or do not",
           "loops, parallel edges, directed networks"]
-source = """Two isomorphic networks have the same table (Read and Corneil 1977, The graph isomorphism disease, Journal of
-Graph Theory 1). Which properties are tabulated is the reading of harness/manifest/isomorphism.yaml. No
-published worked example covers these networks; the values are worked here."""
+source = """Two isomorphic networks have the same table, since a renaming changes no property in it (for the
+question itself: Read and Corneil 1977, The graph isomorphism disease, Journal of Graph Theory 1). Which
+properties are tabulated is the reading of harness/manifest/isomorphism.yaml. No published worked example covers
+these networks; the values are worked here."""
 method = """The degrees (loops twice, parallel edges each, arcs either way), triangles and maximal cliques of the nodes of
 both networks are written down and compared as lists without the names of the nodes."""
 verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]

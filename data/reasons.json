@@ -21055,7 +21055,7 @@
   "measure": "density",
   "tool": "gephi",
   "state": "checked-convention",
-  "why": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
+  "why": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -21063,7 +21063,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
+    "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21101,14 +21101,14 @@
    "agreeing": 35,
    "differing": 5
   },
-  "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). Gephi toolkit 0.11.3 was run. Of 40 comparisons with the reference value 35 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
+  "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. Gephi toolkit 0.11.3 was run. Of 40 comparisons with the reference value 35 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (not named): Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value."
  },
  {
   "measure": "density",
   "tool": "igraph",
   "state": "checked-convention",
-  "why": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
+  "why": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -21116,7 +21116,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
+    "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21154,7 +21154,7 @@
    "agreeing": 76,
    "differing": 5
   },
-  "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\". igraph (R) 2.3.4 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
+  "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\". igraph (R) 2.3.4 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (not named): With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once."
  },
  {
@@ -21240,7 +21240,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph and sna report the density as undefined. NetworkX counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). Its documentation says so (\"Self loops are counted in the total number of edges\").",
+    "reason": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph and sna report the density as undefined. NetworkX counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. Its documentation says so (\"Self loops are counted in the total number of edges\").",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21279,7 +21279,7 @@
   "measure": "density",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "why": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
+  "why": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -21287,7 +21287,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
+    "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21325,7 +21325,7 @@
    "agreeing": 76,
    "differing": 5
   },
-  "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). igraph (Python) 1.0.0 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
+  "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. igraph (Python) 1.0.0 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (not named): As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once."
  },
  {

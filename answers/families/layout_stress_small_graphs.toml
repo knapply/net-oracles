@@ -9,9 +9,9 @@ measure = "the stress of the drawing of harness/manifest/layout.yaml, unweighted
 covers = ["pairs without a path, which do not count",
           "directed networks read without direction",
           "weights as lengths"]
-source = """Kamada and Kawai (1989), An algorithm for drawing general undirected graphs, Information Processing Letters 31,
-with the weights 1/d^2; Gansner, Koren and North (2005), Graph drawing by stress majorization, equation 1. No
-published worked example covers these drawings; the values are worked here."""
+source = """Kamada and Kawai (1989), An algorithm for drawing general undirected graphs, Information Processing
+Letters 31, with the weights 1/d^2; Gansner, Koren and North (2005), Graph drawing by stress majorization, which
+names the same energy the stress. No published worked example covers these drawings; the values are worked here."""
 method = """The distances are read off the network; the coordinates of the drawing are fractions, so every distance drawn is
 the square root of a whole number over 12, and the stress is the sum written out."""
 verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]

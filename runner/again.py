@@ -9,6 +9,9 @@ own tolerance adds, 0 for the definition. It gives "" where v is right, what is 
 where the rule does not reach: the network is too large for it, or the answer is not unique and this one could not be
 followed. None is never a pass: the pair stays unjudged and is counted so.
 
+A name and a year in a rule say after whom the measure is named. What is computed is the formula written out there, and
+what was opened of the work stands in data/citations.tsv.
+
 The rules are held to the committed values of the definitions on every network they reach, and each to wrong values
 (runner/tests/test_again.py).
 """
@@ -493,7 +496,7 @@ def communicability(g):
 
 
 def communicability_betweenness(g):
-    """Estrada, Higham and Hatano (2009), equation 9, by the difference of two matrix exponentials: only where that keeps
+    """Estrada, Higham and Hatano (2009), by the difference of two matrix exponentials: only where that keeps
     its digits, on networks of 120 nodes at most whose least count of walks is no rounding error of the
     largest."""
     import numpy as np
@@ -520,7 +523,7 @@ def communicability_betweenness(g):
 
 
 def burt_constraint(weighted):
-    """Burt (1992), Structural Holes, chapter 2: the sum over a node's contacts j of (p_ij + sum over q of p_iq
+    """Burt (1992), Structural Holes: the sum over a node's contacts j of (p_ij + sum over q of p_iq
     p_qj)^2, p_ij the share of i's ties that lie with j, both directions and parallel edges added up, loops left out.
     A node without contacts has no value."""
     def rule(g):

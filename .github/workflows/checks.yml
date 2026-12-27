@@ -154,6 +154,9 @@ jobs:
       - name: Who says that a source does not say something has read it (ledgers/unsaid.tsv; plants in scripts/tests/test_unsaid.py)
         if: ${{ !cancelled() }}
         run: python scripts/unsaid.py check
+      - name: Of every work that a source file names somebody says what was opened (data/citations.tsv; plants in scripts/tests/test_citations.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/citations.py check
       - name: Every number of README.md is read from the tree or stands in a dated record (plants in scripts/tests/test_prose_numbers.py)
         if: ${{ !cancelled() }}
         run: python scripts/prose_numbers.py check

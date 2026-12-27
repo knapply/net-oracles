@@ -522,7 +522,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "Generation \\(t\\) has \\(3^t\\) edges and \\(3(3^{t-1}+1)/2\\) nodes for \\(t\\ge1\\) (Dorogovtsev, Goltsev and Mendes 2002)."
+     "where": "Generation \\(t\\) has \\(3^t\\) edges and \\(3(3^{t-1}+1)/2\\) nodes for \\(t\\ge1\\) (Dorogovtsev, Goltsev and Mendes 2002, whose count of generations starts at the single edge with \\(t=-1\\), one lower than here)."
     }
    ],
    "variants": {
