@@ -11,14 +11,21 @@ import random
 import sys
 import unittest
 import unittest.mock
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 import common  # noqa: E402
+import groups_definition_oracle as groups  # noqa: E402
+import topography_definition_oracle as topography  # noqa: E402
 import unit  # noqa: E402
+from runner import again, leading_eigen  # noqa: E402
+
+NAN = math.nan
 
 MANIFEST = common.load_manifest()
 
@@ -76,6 +83,95 @@ class Disparity(unittest.TestCase):
         # degree 1 has p = 1.
         fx = graph(3, [(1, 0), (0, 2)], weights=[4.0, 1.0])
         self.assertEqual(cell("backbone_definition_oracle", "bb_disparity_kept", fx), [0.0, 0.0])
+
+    def test_ties_of_weight_0_alone_are_no_shares(self):
+        # triangle 0 1 2 of weight 0, node 2 tied to 3 by `last`; the edge 4 - 5 of weight 0 ends at nodes of one tie
+        edges = [(0, 1), (1, 2), (2, 0), (2, 3), (4, 5)]
+        for last, want in ((0.0, [NAN, NAN, NAN, 1.0, 1.0]), (2.0, [NAN, 1.0, 1.0, 0.0, 1.0])):
+            fx = graph(6, edges, weights=[0.0, 0.0, 0.0, last, 0.0])
+            g = again.Graph(6, False, [(a, b, w) for (a, b), w in zip(edges, fx.weights)], True)
+            for got in (cell("backbone_definition_oracle", "bb_disparity", fx), again.AGAIN["bb_disparity"](g, want)):
+                self.assertEqual(str(got), str(want) if isinstance(got, list) else "")
+            kept = cell("backbone_definition_oracle", "bb_disparity_kept", fx)
+            self.assertEqual(kept, [float(p < 0.2) for p in want])
+        fx = graph(4, [(0, 1), (0, 2), (3, 1), (3, 2)], True, [0.0] * 4)
+        self.assertEqual(str(cell("backbone_definition_oracle", "bb_disparity_directed", fx)), str([NAN] * 4))
+
+
+class StrengthsFarApart(unittest.TestCase):
+    """A number is small beside the others of its network, and no less above 0."""
+
+    def ring(self, weights):
+        n = len(weights)
+        return graph(n, [(v, (v + 1) % n) for v in range(n)], weights=weights)
+
+    def exact_scores(self, fx, steps=2500, digits=60):
+        """The sum of the powers of 0.9 D^-1/2 W D^-1/2 times the seeds, term by term."""
+        with localcontext() as c:
+            c.prec = digits
+            tie = [{} for _ in range(fx.n)]
+            for a, b, w in zip(fx.src, fx.tgt, fx.weights):
+                tie[a][b] = tie[b][a] = Decimal(w)
+            root = [sum(r.values()).sqrt() for r in tie]
+            step = [[(b, Decimal("0.9") * w / root[a] / root[b]) for b, w in r.items()] for a, r in enumerate(tie)]
+            term = [[Decimal(int(v % 4 == 0 and v // 4 % 3 == x)) for x in range(3)] for v in range(fx.n)]
+            total = term
+            for _ in range(steps):
+                term = [[sum(p * term[b][x] for b, p in r) for x in range(3)] for r in step]
+                total = [[p + q for p, q in zip(s, t)] for s, t in zip(total, term)]
+            return total
+
+    def test_the_class_of_a_node_whose_scores_are_all_small(self):
+        # node 2 has two weak ties to nodes that strong ones bind elsewhere: its scores are 1e-5 and less
+        weights = [8e5, 8e-6, 3e-6, 8e5, 5e5, 1.0, 2e3, 4e5, 6e5, 8e-6, 8e-6, 7e5, 9e5]
+        fx = self.ring(weights)
+        want = self.exact_scores(fx)
+        got = cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx)
+        self.assertEqual(got, [float(r.index(max(r))) for r in want])
+        self.assertLess(max(want[2]), Decimal("1e-4"))
+        # and with ties that leave every score of some node far below what a double holds beside 1
+        fx = self.ring([w ** 9 for w in weights])
+        want = self.exact_scores(fx, digits=200)
+        self.assertLess(max(want[2]), Decimal("1e-40"))
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [float(r.index(max(r))) for r in want])
+
+    def test_no_seed_reaches_a_node_by_the_ties_alone(self):
+        # 1 - 2 are tied to each other, 3 to none; 5 - 6 by a tie of weight 0 to the seed 4
+        fx = graph(7, [(1, 2), (4, 5), (5, 6)], weights=[1e-300, 0.0, 1.0])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, -1.0, -1.0, -1.0, 1.0, -1.0, -1.0])
+        fx = graph(7, [(1, 2), (4, 5), (5, 6)], weights=[1e-300, 1e-300, 1e300])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, -1.0, -1.0, -1.0, 1.0, 1.0, 1.0])
+
+    def test_two_seeds_as_near_as_each_other(self):
+        fx = graph(5, [(0, 2), (2, 4)], weights=[1e-9, 1e-9])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx)[2], -1.0)
+
+    def test_a_group_whose_division_gains_little_is_not_called_whole(self):
+        # three pairs, each a part of the network: the best division parts them, whatever two of them weigh
+        edges, division = [(0, 1), (2, 3), (4, 5)], [0.0, 0.0, 1.0, 1.0, 2.0, 2.0]
+        for w in (1e-3, 1e-11, 1e-15, 1e-30):
+            fx = graph(6, edges, weights=[1.0, w, w])
+            newman = leading_eigen.Divisions(6, edges, fx.weights)
+            if w == 1e-3:
+                self.assertEqual(groups.leading_eigen(fx, True, "membership"), division)
+                self.assertTrue(newman.valid(division)[0])
+                continue
+            with self.assertRaises(groups.Degenerate):
+                groups.leading_eigen(fx, True, "membership")
+            with self.assertRaises(leading_eigen.Unresolved):
+                newman.valid([0.0] * 6)
+        fx = graph(4, [(0, 1), (0, 1)], weights=[1.0, 1e-30])              # a pair and two nodes without ties: one group
+        self.assertEqual(groups.leading_eigen(fx, True, "membership"), [0.0] * 4)
+
+    def test_a_small_eigenvalue_is_not_called_none(self):
+        # 0 -> 1 of weight 1 and the way back: the eigenvalue is the root of the product
+        for w, why in ((1e-60, "too small beside the weights"), (0.0, "no positive eigenvalue")):
+            with self.assertRaisesRegex(unit.Declined, why):
+                unit.answer(topography, "eigenvector_weighted", MANIFEST["eigenvector_weighted"], graph(2, [(0, 1), (1, 0)], True, [1.0, w]))
+        # two eigenvalues, 1e-9 and 5e-10, beside an arc of weight 1 are not one repeated
+        fx = graph(6, [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5)], True, [1e-9, 1e-9, 5e-10, 5e-10, 1.0])
+        with self.assertRaisesRegex(unit.Declined, "not determined in double precision"):
+            unit.answer(topography, "eigenvector_weighted", MANIFEST["eigenvector_weighted"], fx)
 
 
 class SwapsOfLoops(unittest.TestCase):

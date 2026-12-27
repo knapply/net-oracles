@@ -73,7 +73,7 @@ from scipy.optimize import minimize, nnls
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
-from eigen_check import sharp_leading  # noqa: E402
+from eigen_check import rises, sharp_leading  # noqa: E402
 
 ORACLE = "definition"
 AREA = None
@@ -550,12 +550,11 @@ def leading_eigen(fx, weighted, output, smallest=2):
             vals, vecs = np.linalg.eigh(b)
             lam = vals[-1]
             gap = vals[-1] - vals[-2]
-            # B(g) always has the eigenvalue 0 (its rows sum to 0), which
-            # the solver returns as roundoff of about 1e-15 * scale; the
-            # threshold below is well clear of that, and only an
-            # eigenvalue within roundoff of the threshold is ambiguous.
+            # B(g) always has the eigenvalue 0 (its rows sum to 0), which the solver returns as roundoff of about
+            # 1e-15 * scale. Whether another lies above 0 is decided on the exact matrix: with strengths far
+            # apart one can, too small for the solver to tell its vector.
             if lam <= 1e-10 * scale:
-                if abs(lam - 1e-10 * scale) < 1e-12 * scale:
+                if rises(group_matrix(exact, g), vals, vecs):
                     raise Degenerate
                 continue
             if gap < 1e-7 * scale:
@@ -571,18 +570,18 @@ def leading_eigen(fx, weighted, output, smallest=2):
             # sign where several have the same size.
             big = int(np.flatnonzero(np.abs(u) > (1 - 1e-9) * top)[0])
             u = u if u[big] > 0 else -u
-            # Components between 1e-12 and 1e-7 of the largest could fall on
-            # either side of a threshold for zero.
-            if np.any((np.abs(u) >= 1e-12 * top) & (np.abs(u) < 1e-7 * top)):
+            # A component below 1e-17 of the largest is zero, for the vector is then right to 1e-19; one between that and
+            # 1e-7 has no sign that double precision vouches for.
+            if np.any((np.abs(u) >= 1e-17 * top) & (np.abs(u) < 1e-7 * top)):
                 raise Degenerate
             # A node with a zero component may go to either side (runner/leading_eigen.py,
             # the entry's `uniqueness`); here to the non-positive one.
-            s = np.where(u > 1e-12 * top, 1.0, -1.0)
+            s = np.where(u > 1e-17 * top, 1.0, -1.0)
             gain = s @ b @ s
-            if gain <= 1e-10 * scale * len(g):
-                if abs(gain - 1e-10 * scale * len(g)) < 1e-12 * scale * len(g):
-                    raise Degenerate
-                continue
+            if gain <= 1e-10 * scale * len(g):          # near 0: its sign in fractions
+                sides = [int(x) for x in s]
+                if sum(x * y * z for x, row in zip(sides, group_matrix(exact, g)) for y, z in zip(sides, row)) <= 0:
+                    continue
             plus = [g[i] for i in range(len(g)) if s[i] > 0]
             minus = [g[i] for i in range(len(g)) if s[i] < 0]
             if not plus or not minus:

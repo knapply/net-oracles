@@ -20,6 +20,7 @@ from __future__ import annotations
 import itertools
 import math
 import sys
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
@@ -433,20 +434,16 @@ def label_spreading(fx, e, rel=1e-9):
 
     Local and global consistency (Zhou, Bousquet, Lal, Weston and Scholkopf 2004): F* = (I -
     alpha S)^-1 Y, S = D^-1/2 W D^-1/2 with W_ii = 0 as the paper sets it and Y the seeds'
-    indicator rows; a dense solve, checked by its residual (the eigenvalues of S lie in [-1,
-    1], so every score is within err = the residual over 1 - alpha of the exact one). No value
-    with a negative weight (D^-1/2 is not real).
+    indicator rows (consistent_scores). No value with a negative weight (D^-1/2 is not real).
 
     Each node takes the class of its largest score, and -1 where no class is singled out:
-    another class within rel of the largest (and, for the dense solve, within 2 err: closer
-    than the solve can tell apart), or every score 0 (no seed reaches the node). An
+    another class within rel of the largest, or every score 0 (no seed reaches the node). An
     iteration count (`max_iter`) is a tool's own cap and no part of the value."""
     from fractions import Fraction
     n = fx.n
     seeds = {v: (v // 4) % 3 for v in range(0, n, 4)}
     classes = sorted(set(seeds.values()))
     k = len(classes)
-    err = 0
     if e.get("method") != "consistency":
         A = [[0] * n for _ in range(n)]
         for a, b in zip(fx.src, fx.tgt):
@@ -498,42 +495,55 @@ def label_spreading(fx, e, rel=1e-9):
         for v in unknown:
             F[v] = sol[pos[v]]
     else:
-        import numpy as np
         if e.get("weighted") and fx.weights and any(w < 0 for w in fx.weights):
             return None
-        alpha = e.get("alpha", 0.99)
-        # In extended precision (x86: 64 bits against 53), so that the rounding term of the bound below,
-        # which grows with n, does not alone exceed what is asked from about 250 nodes on.
-        long = np.longdouble
-        W = np.zeros((n, n), dtype=long)
-        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-            if a != b:
-                w = float(fx.weights[i]) if e.get("weighted") and fx.weights else 1.0
-                W[a, b] += w
-                W[b, a] += w
-        deg = W.sum(axis=1)
-        scale = np.where(deg > 0, 1.0 / np.sqrt(np.where(deg > 0, deg, 1.0)), 0.0)
-        system = np.eye(n, dtype=long) - long(alpha) * (W * scale[:, None] * scale[None, :])
-        Y = np.zeros((n, k))
-        for v, c in seeds.items():
-            Y[v, classes.index(c)] = 1.0
-        near = system.astype(float)
-        X = np.linalg.solve(near, Y).astype(long)
-        for _step in range(2):          # iterative refinement: the residuals in extended precision
-            X = X + np.linalg.solve(near, (Y - system @ X).astype(float))
-        eps = float(np.finfo(long).eps) if np.finfo(long).nmant in (63, 112) else 2.0 ** -52
-        resid = float(np.linalg.norm(Y - system @ X)) + 4 * n * eps * (
-            float(np.linalg.norm(X)) * float(np.linalg.norm(system)) + float(np.linalg.norm(Y)))
-        err = resid / (1 - alpha)
-        if not err <= 1e-9:
-            raise RuntimeError("the consistency system is not solved to 1e-9")
-        F = [[float(x) for x in row] for row in X]
+        F, rel = consistent_scores(fx, e, seeds, classes), Decimal(repr(rel))
     out = []
     for v in range(n):
         top = max(F[v])
-        shared = top <= err or sum(1 for x in F[v] if abs(x - top) <= rel * top + 2 * err) > 1
+        shared = not top or sum(1 for x in F[v] if top - x <= rel * top) > 1
         out.append(-1.0 if shared else float(classes[F[v].index(top)]))
     return out
+
+
+def consistent_scores(fx, e, seeds, classes):
+    """F* = (I - alpha S)^-1 Y, one row a node, in 50 digits. With F* = D^1/2 G the system is (D - alpha W) G = D^1/2 Y, whose
+    diagonal is at every node alpha times its ties and 1 - alpha times its strength over. The nodes are
+    eliminated by their ties and that excess, never by a difference (Grassmann, Taksar and Heyman 1985): every number is
+    a sum of products of numbers of 0 or more, so that each score has its own digits however small it is
+    beside the others, and is 0 just where no seed reaches the node."""
+    k = len(classes)
+    with localcontext() as c:
+        c.prec, c.Emin, c.Emax = 50, -10 ** 9, 10 ** 9
+        alpha = Decimal(str(e.get("alpha", 0.99)))
+        ties = [{} for _ in range(fx.n)]
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            w = Decimal(fx.weights[i]) if e.get("weighted") and fx.weights else Decimal(1)
+            if a != b and w:
+                ties[a][b] = ties[b][a] = ties[a].get(b, 0) + w
+        strength = [sum(row.values(), Decimal(0)) for row in ties]
+        left = [{b: alpha * w for b, w in row.items()} for row in ties]
+        over = [(1 - alpha) * d for d in strength]
+        due = [[d.sqrt() if seeds.get(v) == x else Decimal(0) for x in classes] for v, d in enumerate(strength)]
+        order, pivot, waiting = [], {}, {v for v in range(fx.n) if ties[v]}
+        while waiting:
+            v = min(waiting, key=lambda u: (len(left[u]), u))
+            waiting.remove(v)
+            order.append(v)
+            pivot[v] = over[v] + sum(left[v].values())
+            for a, w in left[v].items():
+                share, row = w / pivot[v], left[a]
+                del row[v]
+                for b, x in left[v].items():
+                    if b != a:
+                        row[b] = row.get(b, 0) + share * x
+                over[a] += share * over[v]
+                due[a] = [p + share * q for p, q in zip(due[a], due[v])]
+        G = {}
+        for v in reversed(order):
+            G[v] = [(due[v][x] + sum((w * G[b][x] for b, w in left[v].items()), Decimal(0))) / pivot[v] for x in range(k)]
+        return [[strength[v].sqrt() * g for g in G[v]] if v in G else [Decimal(int(seeds.get(v) == x)) for x in classes]
+                for v in range(fx.n)]
 
 
 def label_spreading_steps(fx, e, rel=1e-9):

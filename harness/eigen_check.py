@@ -103,6 +103,39 @@ def split_bound(m: np.ndarray, vals: np.ndarray, vecs: np.ndarray) -> float:
     return (nr + 2 * top * ng) / (1 - ng)
 
 
+def rises(exact, vals: np.ndarray, vecs: np.ndarray) -> bool:
+    """Whether the symmetric matrix `exact` (rows of fractions, each adding up to 0) has an eigenvalue above 0, however
+    small beside its elements; `vals`, `vecs`: its eigenpairs by an eigensolver. The constant vector is an eigenvector of
+    eigenvalue 0, and so is that of each row of zeros. Where the solver's next is below 0 by more than its error, 0 is the largest. Else -M
+    is eliminated by its largest diagonal element in 80 digits: M has no eigenvalue above 0 just where no
+    diagonal element of -M turns negative on the way and the row of one that is 0 is 0."""
+    from decimal import Decimal, localcontext
+    n, zeros = len(exact), sum(not any(row) for row in exact)
+    if n - zeros < 2:
+        return False
+    floats = np.array([[float(x) for x in row] for row in exact])
+    if vals[-2 - zeros] < -eigen_bound(floats, vals, vecs) - 2 * n * U * float(np.abs(floats).max()):
+        return False
+    with localcontext() as c:
+        c.prec, c.Emin = 80, -10 ** 9
+        m = [[-Decimal(x.numerator) / Decimal(x.denominator) for x in row] for row in exact]
+        none = max(abs(x) for row in m for x in row) * Decimal("1e-60")       # what the elimination leaves of a 0
+        left = [i for i in range(n) if any(exact[i])]
+        while left:
+            p = max(left, key=lambda i: m[i][i])
+            if any(m[i][i] < -none for i in left):
+                return True
+            if m[p][p] <= none:
+                return any(abs(m[i][j]) > none for i in left for j in left)
+            left.remove(p)
+            for i in left:
+                f = m[i][p] / m[p][p]
+                if f:
+                    for j in left:
+                        m[i][j] -= f * m[p][j]
+    return False
+
+
 def certified_eigh(m: np.ndarray):
     """(values ascending, vectors, bound) of the symmetric matrix m from numpy.linalg.eigh, or a
     RuntimeError when the bound exceeds CERTIFIED times the matrix's scale: an eigenvalue that is

@@ -385,10 +385,9 @@ def disparity(g):
         for x in (a, b) if a != b else ():
             s[x] += written(w)
             k[x] += 1
-    if any(d > 1 and not x for d, x in zip(k, s)):
-        return None
-    return [NAN if a == b else float(min((1 - written(w) / s[x]) ** (k[x] - 1) if k[x] > 1 else Fraction(1) for x in (a, b)))
-            for a, b, w in g.edges]
+    def at(x, w):               # nothing at an end whose ties all weigh 0: w / s is 0 / 0
+        return [Fraction(1)] if k[x] == 1 else [(1 - written(w) / s[x]) ** (k[x] - 1)] if s[x] else []
+    return [NAN if a == b else float(min(at(a, w) + at(b, w), default=NAN)) for a, b, w in g.edges]
 
 
 def barrat(g):
@@ -1675,7 +1674,7 @@ def of_change(statistics):
 
 def at_ends(g, test):
     """min over the ends of a tie of test(w, the weights there): of an arc, those that leave its source and enter its
-    target. No value for a loop, which counts nowhere."""
+    target. No value for a loop, which counts nowhere, nor where the test has none (None) at both ends."""
     if any(w < 0 for *_e, w in g.edges):
         return None
     ends: dict = defaultdict(list)
@@ -1683,8 +1682,10 @@ def at_ends(g, test):
         if a != b:
             ends["out", a].append(written(w))
             ends["in" if g.directed else "out", b].append(written(w))
-    return [NAN if a == b else min(test(written(w), ends["out", a]), test(written(w), ends["in" if g.directed else "out", b]))
-            for a, b, w in g.edges]
+    def of(a, b, w):
+        got = (test(written(w), ends["out", a]), test(written(w), ends["in" if g.directed else "out", b]))
+        return min((x for x in got if x is not None), default=NAN)
+    return [NAN if a == b else of(a, b, w) for a, b, w in g.edges]
 
 
 def heavy_share(w, there):
@@ -1694,10 +1695,7 @@ def heavy_share(w, there):
 
 def disparity_by(done):
     def value(g):
-        try:
-            got = at_ends(g, heavy_share)
-        except TypeError:               # a node whose ties all have weight 0
-            return None
+        got = at_ends(g, heavy_share)
         return None if got is None else [done(x) for x in got]
     return value
 

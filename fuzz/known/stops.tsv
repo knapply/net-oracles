@@ -360,7 +360,6 @@ steiner_definition_oracle.py	^declined: Kou's construction gives \d+ different t
 structure_nx_definition_oracle.py	^declined: more than 16 nodes, not bipartite and no short odd hole found$		0	an odd hole or antihole of any length is searched for up to 16 nodes; above, the graph may be perfect or not
 topography_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
 topography_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, written for clarity and not for speed
-topography_definition_oracle.py	^declined: the largest eigenvalue is repeated, or the vector has no sign: not unique$		0	the definition leaves several answers, and the tools choose by their own order
 topography_networkx_oracle.py	^declined: ARPACK found no eigenvector$		0	the refusal is the tool's own
 topography_networkx_oracle.py	^declined: NetworkX counts a loop once in the adjacency matrix, the entry twice$		0	another convention: the comparison is of graphs without loops
 topography_networkx_oracle.py	^declined: NetworkX refuses a graph that is not \(strongly\) connected, or too small for ARPACK$		0	the refusal is the tool's own
@@ -594,6 +593,7 @@ topography_definition_oracle.py	^declined: no positive eigenvalue: no leading ei
 topography_definition_oracle.py	^declined: the distances from a node are 0 in all: no reciprocal$		0	the script says it: the measure has no value there
 topography_definition_oracle.py	^declined: the elements add up to 0: nothing fixes the sign$		0	several answers are right, and the script gives none of them as the value
 topography_definition_oracle.py	^declined: the largest eigenvalue is repeated: no one eigenvector$		0	several answers are right, and the script gives none of them as the value
+topography_definition_oracle.py	^declined: the largest eigenvalue is too small beside the weights to be told from 0$		0	a limit of the script: of the work or of the digits
 topography_definition_oracle.py	^declined: the largest element is reached with both signs: nothing fixes the sign$		0	several answers are right, and the script gives none of them as the value
 topography_definition_oracle.py	^declined: the leading eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 topography_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script says it: the measure has no value there

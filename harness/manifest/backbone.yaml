@@ -19,7 +19,9 @@
 # the degree and strength of its ends). An edge's p-value is the smaller of
 # its two ends': undirected, at both endpoints; directed, at the source
 # among its out-edges and at the target among its in-edges. A node of
-# degree 1 gives p-value 1 (the disparity filter is not applied there).
+# degree 1 gives p-value 1 (the disparity filter is not applied there). At a node
+# of two ties or more whose weights are all 0 the share w / s is 0 / 0: that end
+# tests nothing, and an edge between two such ends has no p-value.
 # LANS: 1 - F(w), the share of the node's edges heavier than the edge (Foti
 # et al.'s empirical distribution; the heaviest edge of a node gets 0).
 # MLF: P(X >= w), X binomial with T = sum of the weights trials and
@@ -42,7 +44,7 @@ bb_disparity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions; no value for a loop, which is left out"
+      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions; an end with two ties or more, all of weight 0, tests nothing (0 / 0), and an edge between two such ends has no value; nor has a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -54,9 +56,11 @@ bb_disparity:
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges, loops]
+      differs_when: [multi_edges, loops, zero_weights]
       expect: [{property: disparity_networkit}]
       reason: >-
+        Between two nodes whose ties all weigh 0 NetworKit scores an edge 0, a p-value of 1, where the
+        definition has none (0 / 0).
         NetworKit's graph keeps loops in a node's degree and strength and finds parallel
         edges by node pair, which gives the first of them the last weight and the others 0; the
         definition leaves loops out and scores each parallel edge on its own. The rule
@@ -80,7 +84,7 @@ bb_disparity_kept:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 where the disparity p-value of bb_disparity is below 0.2, which is 1 at an end with a single tie"
+      call: "1 where the disparity p-value of bb_disparity is below 0.2, which is 1 at an end with a single tie; 0 for an edge without a p-value"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -108,7 +112,7 @@ bb_disparity_directed:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min of the source's out-edge and the target's in-edge disparity p-values, 1 at an end with a single arc of that direction; no value for a loop, which is left out"
+      call: "min of the source's out-edge and the target's in-edge disparity p-values, 1 at an end with a single arc of that direction; an end with two or more, all of weight 0, tests nothing (0 / 0), and an arc between two such ends has no value; nor has a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;

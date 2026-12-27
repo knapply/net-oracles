@@ -23,7 +23,9 @@ beyond double precision (`sharpened`), because the solver's rounding in a compon
 either side of ZERO by the processor (3e-13 or 1.2e-12 on a path of 427 nodes). A component below ZERO of
 the largest is then zero, one between ZERO and SMALL has no sign that a tool in double precision vouches
 for, and an eigenvalue closer to the next than GAP has no determined vector; both leave the graph
-`unresolved`, where this module answers nothing (the definition oracle declines by the same thresholds).
+`unresolved`, where this module answers nothing (the definition oracle declines by the same thresholds). An
+eigenvalue below POSITIVE of the matrix's size is 0 only where the exact matrix has none above 0 (`semidefinite`): with strengths far
+apart one can lie there, and its vector is not known to the solver.
 
 Nodes without ties (a zero row of the adjacency matrix) have component zero in every division and
 change no gain: they are set aside, and may end in any group that holds a node with ties.
@@ -36,7 +38,7 @@ from fractions import Fraction
 from itertools import product
 
 KIND = "leading_eigen"
-ZERO, SMALL, GAP, POSITIVE = 1e-12, 1e-7, 1e-7, 1e-10
+ZERO, SMALL, GAP, POSITIVE = 1e-17, 1e-7, 1e-7, 1e-10
 BITS = 160                        # of the fixed-point numbers of `sharpened`
 MAX_NODES = 600                   # beyond, the eigensolves and exact sums are too long for a judge (half a second here)
 MAX_WORK = 20000                  # assignments tried on one graph
@@ -94,6 +96,30 @@ def sharpened(a, k, two_m, nodes, vals, vecs):
     return np.array([float(Fraction(x, one)) for x in u])
 
 
+def semidefinite(rows, second, room) -> bool:
+    """Whether the symmetric matrix of these exact rows, each of sum 0, has no eigenvalue above 0. 0 is one, of the constant
+    vector: it is the largest where the solver's second largest lies below 0 by more than `room`, its error. Else
+    by elimination on the diagonal in whole numbers of 2^-400 of the largest element."""
+    if second < -room:
+        return True
+    most, one = max(abs(x) for r in rows for x in r), 1 << 400
+    if not most:
+        return True
+    m = [[int(-x * one / most) for x in r] for r in rows]
+    left, none = set(range(len(m))), 1 << 200
+    while left:
+        p = max(left, key=lambda i: m[i][i])
+        if m[p][p] <= none or min(m[i][i] for i in left) < -none:
+            return not any(abs(m[i][j]) > none for i in left for j in left)
+        left.discard(p)
+        for i in left:
+            f = m[i][p]
+            if f:
+                for j in left:
+                    m[i][j] -= f * m[p][j] // m[p][p]
+    return True
+
+
 class Divisions:
     """The divisions Newman's method can make on one undirected graph."""
 
@@ -122,6 +148,13 @@ class Divisions:
             self._parts[g] = inside / self.two_m - (deg / self.two_m) ** 2
         return self._parts[g]
 
+    def matrix(self, nodes) -> list[list[Fraction]]:
+        """B(g) of these nodes: A - k k' / 2m, its own row sums taken from the diagonal."""
+        b = [[self.a[v][w] - self.k[v] * self.k[w] / self.two_m for w in nodes] for v in nodes]
+        for i, r in enumerate(b):
+            r[i] -= sum(r)
+        return b
+
     def signs(self, g: frozenset):
         """(nodes of positive, of negative, of zero component), or None where B(g) has no positive
         eigenvalue and g is not divided."""
@@ -135,6 +168,9 @@ class Divisions:
             b -= np.diag(b.sum(axis=1))
             scale = np.abs(b).sum() / len(nodes)
             vals, vecs = np.linalg.eigh(b)
+            if vals[-1] <= POSITIVE * scale and (not self.least or vals[-1] >= self.least) and not semidefinite(
+                    self.matrix(nodes), vals[-2], 1e-13 * float(np.abs(b).sum(axis=1).max())):
+                raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is above 0 by too little")
             if vals[-1] > POSITIVE * scale and vals[-1] >= self.least:
                 if vals[-1] - vals[-2] < GAP * scale:
                     raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is repeated")

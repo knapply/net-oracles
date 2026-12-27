@@ -119,18 +119,19 @@ def pvalues(fx, model: str):
             p = min(p, Fraction(1))
             out.append(at_least(int(w), int(total), p))
             continue
-        best = Fraction(1)
+        ends = []
         for end in edge_ends(fx, i):
             weights = lists[end]
             k = len(weights)
             if model == "disparity":
                 s = sum(weights)
-                if k <= 1 or s <= 0:
-                    continue
-                best = min(best, (1 - w / s) ** (k - 1))
+                if k <= 1:
+                    ends.append(Fraction(1))
+                elif s:                 # else 0 / 0: ties of weight 0 alone are no shares, and that end tests nothing
+                    ends.append((1 - w / s) ** (k - 1))
             else:  # lans
-                best = min(best, Fraction(sum(1 for x in weights if x > w), k))
-        out.append(best)
+                ends.append(Fraction(sum(1 for x in weights if x > w), k))
+        out.append(min(ends, default=None))
     return out
 
 

@@ -393,6 +393,8 @@ def _principal(m, undirected, whole=True):
         vals, vecs = np.linalg.eig(m)
     order = np.argsort(-vals.real)
     lead = vals[order[0]].real
+    if lead <= 1e-12 and not (m < 0).any() and cycle(m):
+        return unit.nothing("the largest eigenvalue is too small beside the weights to be told from 0")
     if lead <= 1e-12:
         # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
         # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
@@ -401,7 +403,7 @@ def _principal(m, undirected, whole=True):
         # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
         # records it as that tool's rule.)
         return unit.nothing("no positive eigenvalue: no leading eigenvector")
-    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
+    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * lead:
         # The eigenvalue is repeated. A symmetric matrix then has a plane of eigenvectors and
         # nonnegative ones in it for every component that reaches the eigenvalue: no value.
         # A nonnegative matrix that is not symmetric can still have one nonnegative
@@ -415,7 +417,7 @@ def _principal(m, undirected, whole=True):
         b = m.T                          # x b = lambda x: scores flow along the arcs of b
         roots = power.perron_roots(b)
         top = roots[0][0]
-        tied = [(root, cls) for root, cls in roots if root >= top - 1e-8 * max(1.0, top)]
+        tied = [(root, cls) for root, cls in roots if root >= top * (1 - 1e-8)]
         if len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied):
             return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")  # not told from a tie, or from equal roots, in double precision
         final = perron.final_classes(b, [cls for root, cls in tied])
@@ -435,6 +437,17 @@ def _principal(m, undirected, whole=True):
         x = -x
     x[np.abs(x) < 1e-13] = 0.0
     return x
+
+
+def cycle(m) -> bool:
+    """Whether the ties of m close a cycle (a loop is one, a tie of both directions another): a matrix of elements of 0
+    or more has an eigenvalue above 0 just then."""
+    left = np.ones(len(m), dtype=bool)
+    while True:                         # the nodes that no tie of the others enters go, until none does
+        into = (m[:, left] != 0).any(axis=1) & left
+        if (into == left).all():
+            return bool(left.any())
+        left = into
 
 
 def eigenvector(fx, e):
@@ -595,9 +608,8 @@ ZERO = "distances of 0 (weights of 0 or below): no reciprocal"
 def cell(variant, v, fx):
     unit.within(fx.n, MAX_NODES)
     values = compute(fx, v["params"])
-    if values is None:
-        raise unit.Declined("the largest eigenvalue is repeated, or the vector has no sign: not unique"
-                            if v["params"]["fn"] == "eigenvector" else ZERO)
+    if values is None and not unit.WHY:         # else the function that has none gave its reason
+        raise unit.Declined(ZERO)
     return values
 
 

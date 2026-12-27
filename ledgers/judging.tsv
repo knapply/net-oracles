@@ -924,7 +924,7 @@ harness/derived/models.py	the file	32542cc55193
 harness/derived/nx_shims.py	the file	297ac43a6691
 harness/derived/rem.py	the file	be60697c3569
 harness/derived/temporal.py	the file	3c2e8e85e174
-harness/eigen_check.py	the file	3f2e4c8beee0
+harness/eigen_check.py	the file	744276588df0
 harness/exact_lengths.py	the file	dcde4784083a
 harness/forced.py	the file	97e361cc3ea1
 harness/laplacian.py	the file	e9944061895d
@@ -939,7 +939,7 @@ harness/oracles/aut_reduce.py	the file	1af33f003b9c
 harness/oracles/automorphisms_definition_oracle.py	the file	e8b3c0248f8b
 harness/oracles/automorphisms_nauty_oracle.py	the file	4a4f6a542018
 harness/oracles/automorphisms_networkx_oracle.py	the file	0a04a9974068
-harness/oracles/backbone_definition_oracle.py	the file	9745b0e44475
+harness/oracles/backbone_definition_oracle.py	the file	3f40cdf40700
 harness/oracles/bct_oracle.py	the file	137568ddbacc
 harness/oracles/bctpy_oracle.py	the file	7a3695f56874
 harness/oracles/bipartite_nx_definition_oracle.py	the file	63ed94a9133b
@@ -1016,7 +1016,7 @@ harness/oracles/graphtool_more_oracle.py	the file	874d0a572ed5
 harness/oracles/graphtool_oracle.py	the file	aa46225644d2
 harness/oracles/graphtool_search_oracle.py	the file	8f5ccb7da97a
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	a852245b5ae5
+harness/oracles/groups_definition_oracle.py	the file	7712d8ca5f3a
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
@@ -1050,7 +1050,7 @@ harness/oracles/motifs_directed4_pyigraph_oracle.py	the file	2ff0124f4050
 harness/oracles/nauty_limit.py	the file	041323309195
 harness/oracles/nauty_oracle.py	the file	235e00e42c34
 harness/oracles/networkit_oracle.py	the file	c83e99034754
-harness/oracles/nx_order_definition_oracle.py	the file	35bd45db8437
+harness/oracles/nx_order_definition_oracle.py	the file	1a988dc77883
 harness/oracles/nx_order_networkx_oracle.py	the file	c0a617a91921
 harness/oracles/nx_power_definition_oracle.py	the file	0281955e24c9
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
@@ -1148,7 +1148,7 @@ harness/oracles/temporal_definition_oracle.py	the file	85ccad507fc1
 harness/oracles/temporal_pathpy_oracle.py	the file	6dfa4dde6c4e
 harness/oracles/temporal_reticula_oracle.py	the file	f8e575844193
 harness/oracles/tool_common.py	the file	599ff5d33e36
-harness/oracles/topography_definition_oracle.py	the file	d536a0d39cf1
+harness/oracles/topography_definition_oracle.py	the file	2dcedf65b38f
 harness/oracles/topography_networkx_oracle.py	the file	a0fe19f3be85
 harness/oracles/traversal_b_definition_oracle.py	the file	4493fb008198
 harness/oracles/traversal_b_networkx_oracle.py	the file	1fd693ff91b3
@@ -1249,7 +1249,7 @@ runner/again.py	TRIADS	7ae1962f1a7f
 runner/again.py	_exponential()	d6da90f64d64
 runner/again.py	adjusted_information()	e3a3fbbacf8b
 runner/again.py	arc_betweenness()	e33ac49cefbe
-runner/again.py	at_ends()	8f457d9a0a15
+runner/again.py	at_ends()	7aa56429b794
 runner/again.py	autocorrelation()	6a550e122999
 runner/again.py	average_connectivity()	db7a33685ab2
 runner/again.py	barber()	02b26ab1fd9f
@@ -1279,8 +1279,8 @@ runner/again.py	degrees_at_the_ends()	142bdf6a450b
 runner/again.py	degrees_of()	91bf57c9562a
 runner/again.py	density()	e222fbcf7354
 runner/again.py	disjoint_paths()	172b833b1fc6
-runner/again.py	disparity()	b21826bfc84f
-runner/again.py	disparity_by()	85e8c775deb1
+runner/again.py	disparity()	0929475f2717
+runner/again.py	disparity_by()	b84e1b00c2e3
 runner/again.py	diversity()	677619444ea2
 runner/again.py	eccentric()	88b945801026
 runner/again.py	edge_load()	86095a4c1393
@@ -1864,15 +1864,16 @@ runner/lazy.py	_first_tree()	a92a6cd22099
 runner/lazy.py	_of_edges()	c40894a7fda4
 runner/lazy.py	_tour()	c1915ee12d4b
 runner/lazy.py	answers()	f0bdec9a406f
-runner/leading_eigen.py	(ZERO, SMALL, GAP, POSITIVE)	e48547b32e5a
+runner/leading_eigen.py	(ZERO, SMALL, GAP, POSITIVE)	fd3d866272f5
 runner/leading_eigen.py	Divisions.__init__()	a0f457425a15
 runner/leading_eigen.py	Divisions._reach()	19ab26705436
 runner/leading_eigen.py	Divisions._valid()	c27d4b49f3f8
 runner/leading_eigen.py	Divisions.assignments()	8ce42c10734c
 runner/leading_eigen.py	Divisions.free()	16bcb8d78c4a
+runner/leading_eigen.py	Divisions.matrix()	7ee95b41b9d7
 runner/leading_eigen.py	Divisions.part()	8f3029c4cbf9
 runner/leading_eigen.py	Divisions.raises()	1db8f2c09bc2
-runner/leading_eigen.py	Divisions.signs()	3ede1c6d8e30
+runner/leading_eigen.py	Divisions.signs()	2993d3936111
 runner/leading_eigen.py	Divisions.summary()	9fb25ac32a03
 runner/leading_eigen.py	Divisions.valid()	ca641ffe84c4
 runner/leading_eigen.py	Divisions.values()	b5361524adf3
@@ -1883,6 +1884,7 @@ runner/leading_eigen.py	class Divisions	f865256c77f3
 runner/leading_eigen.py	class Unresolved	ca6dae1d1e36
 runner/leading_eigen.py	not_unique()	7e129ddacfe0
 runner/leading_eigen.py	of_graph()	d60bdc920818
+runner/leading_eigen.py	semidefinite()	318527bbad99
 runner/leading_eigen.py	sharpened()	b038a51812af
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875

@@ -228,7 +228,7 @@ nxo_local_global_weighted:
         weight), so D^-1/2 is not real and the measure is not defined; NetworkX's normalisation
         yields values that are no label spreading.
     definition:
-      call: "local and global consistency of Zhou et al. (2004): F* = (I - 0.9 S)^-1 Y, S = D^-1/2 W D^-1/2 (W the summed edge weights, W_ii = 0), Y the seeds' indicator rows, by a dense solve with a residual bound; the class of each node's largest score, -1 where another class is within 1e-9 of it (or closer than the solve resolves) or no seed reaches the node; max_iter is not read (nx_order_definition_oracle.py)"
+      call: "local and global consistency of Zhou et al. (2004): F* = (I - 0.9 S)^-1 Y, S = D^-1/2 W D^-1/2 (W the summed edge weights, W_ii = 0), Y the seeds' indicator rows, in 50 digits by an elimination without a subtraction; the class of each node's largest score, however small, -1 where another class is within 1e-9 of it, relative to it, or no path of ties of a weight above 0 joins the node to a seed; max_iter is not read (nx_order_definition_oracle.py)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 33 of its 130 nodes have a negative strength (836 of its edges have negative

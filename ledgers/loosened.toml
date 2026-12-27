@@ -2697,14 +2697,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before."
-items = [
-  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 3ede1c6d8e30",
-]
-
-[[loosened]]
-from = "item"
 why = "The coefficient is computed with the formula of assortativity_degree and has the same bound now: near 0 the numerator is a difference of two nearly equal means, and graph-tool and NetworkX differed there by its rounding. The key of NetworkX for that rounding is gone."
 items = [
   "assortativity_degree_networkx: conditioned: none -> assortativity",
@@ -2979,14 +2971,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision."
-items = [
-  "harness/eigen_check.py: the file: does 88742ebe1fae -> 3f2e4c8beee0",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
 items = [
@@ -3135,14 +3119,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling. So are the prominent groups whose divisor is 0 or for which there are too few nodes."
-items = [
-  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 35bd45db8437",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run. The networks where divisors vanish come first, so that an entry which the clock stops on a larger one has been seen on them, and the check can name the networks that it was not seen on."
 items = [
@@ -3244,14 +3220,6 @@ lets_pass = "the same"
 why = "On a network without nodes the script gives no value where it ended in an error; the other answers are as before."
 items = [
   "harness/oracles/approximation_networkx_oracle.py: the file: does ec35578d15d5 -> c68f40f75438",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The tail of the binomial is summed for strengths of any size, and a negative weight, which is no count of draws, gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/backbone_definition_oracle.py: the file: does 22914610535c -> 9745b0e44475",
 ]
 
 [[loosened]]
@@ -3378,14 +3346,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> d536a0d39cf1",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
 why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
   "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 49735417771b",
@@ -3426,17 +3386,65 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> a852245b5ae5",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 0281955e24c9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A component of the leading eigenvector counts as zero below 1e-17 of the largest, no longer below 1e-12: it is worked out to 1e-20, so a small one that is not zero has no free side any more."
+items = [
+  "runner/leading_eigen.py: (ZERO, SMALL, GAP, POSITIVE): does e48547b32e5a -> fd3d866272f5",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling. So are the prominent groups whose divisor is 0 or for which there are too few nodes. The scores of local and global consistency are worked out in 50 digits without a subtraction, each with its own digits: a node whose scores are all small has its class, where it had -1, the mark of a node no seed reaches. What a tool gives there is held to that class."
 items = [
-  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 0281955e24c9",
+  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 1a988dc77883",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision. A new function says whether a matrix has an eigenvalue above 0, however small; what the others accept is as before."
+items = [
+  "harness/eigen_check.py: the file: does 88742ebe1fae -> 744276588df0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A leading eigenvalue near 0 beside the weights, and two near each other but small, are named as what double precision does not decide, no longer as no eigenvalue or a repeated one: no value before and now, with the right reason."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> 2dcedf65b38f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The tail of the binomial is summed for strengths of any size, and a negative weight, which is no count of draws, gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The disparity filter has no value for an edge both of whose ends have ties of weight 0 alone, where it gave 1: the share is 0/0. NetworKit gives 1 there, and that is declared and held to the rule of its source."
+items = [
+  "harness/oracles/backbone_definition_oracle.py: the file: does 22914610535c -> 3f40cdf40700",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before. A group whose leading eigenvalue is near 0 is whole only where the exact matrix has none above 0; with weights far apart one can lie there, and the graph is then undecided, where before the group was called whole and a tool that divides it wrong."
+items = [
+  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 2993d3936111",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A group whose leading eigenvalue is near 0 is left whole only where the exact matrix has none above 0, and the sign of a small gain is worked out in fractions; with weights far apart the script now has no value where it gave a division that stopped too soon."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 7712d8ca5f3a",
 ]
 
 [[loosened]]
@@ -3500,6 +3508,7 @@ items = [
   "avg_nbr_deg_weighted/networkx: differs_when: + isolates, loops, negative_weights, not_strongly_connected, zero_weights",
   "balanced_triads/ergm/ergm_terms_stats_directed: only_on: - pair",
   "bb_disparity/backbone: differs_when: + zero_weights",
+  "bb_disparity/networkit: differs_when: + zero_weights",
   "bb_disparity_kept/backbone: differs_when: + undirected",
   "bb_lans/backbone: differs_when: + zero_weights",
   "bb_lans_directed/backbone: differs_when: + multi_edges, zero_weights",
