@@ -538,6 +538,7 @@ inference_definition_oracle.py	^declined: no tie to weigh the pairs by$		0	the s
 inference_definition_oracle.py	^declined: no tie: rho is in no term of the model$		0	the script says it: the measure has no value there
 inference_definition_oracle.py	^declined: the likelihood of the logistic model has no maximum$		0	the script says it: the measure has no value there
 inference_definition_oracle.py	^declined: the model fits the response exactly: the likelihood has no maximum$		0	the script says it: the measure has no value there
+inference_definition_oracle.py	^declined: the spectral radius of the weights is a repeated eigenvalue, and not determined$	negative_weights	0	a limit of the script: an eigensolver has too few digits of a repeated eigenvalue, or of two almost equal ones
 layout_definition_oracle.py	^declined: two nodes at distance 0: the stress divides by it$		0	the script says it: the measure has no value there
 nx_power_definition_oracle.py	^declined: a negative weight: no nonnegative matrix$	negative_weights	0	the measure is not defined with a negative weight or length there
 nx_power_definition_oracle.py	^declined: alpha times the largest eigenvalue is 1 within rounding: whether the sum converges is not decided$		0	a limit of the script: of the work or of the digits

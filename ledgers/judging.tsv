@@ -1026,7 +1026,7 @@ harness/oracles/groups_definition_oracle.py	the file	5171fd029d02
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	a37b3d1d33b7
+harness/oracles/inference_definition_oracle.py	the file	e91c67fa2840
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1174,6 +1174,7 @@ harness/oracles/worlds_definition_oracle.py	the file	710946712b29
 harness/oracles/worlds_networkx_oracle.py	the file	34a698fb145c
 harness/perron.py	the file	f54557657871
 harness/perron_exact.py	the file	cbfc5ef7e545
+harness/radius_digits.py	the file	003c5488c5c1
 harness/sizes/sized.py	BARE	de7adda9af69
 harness/sizes/sized.py	FIXTURES_SIZED	5e455b1067a8
 harness/sizes/sized.py	GOLDEN_SIZED	e4b396e57116

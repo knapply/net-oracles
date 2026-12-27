@@ -45,6 +45,7 @@ harness/oracles/sknetwork_oracle.py	eigvalsh	unit	the normalized Laplacian, whos
 runner/program.py	milp	scaled	as harness/oracles/structure_nx_definition_oracle.py, for the checks of matchings that a tool hands over
 harness/laplacian.py	pinv	scaled	elimination in decimals, with as many digits as the spread of the weights asks for
 harness/spectral_radius.py	solve, eigvalsh, eig	scaled	the radius of each strong component lies between two bounds that meet within 1e-12 of it, or, with weights below 0, has a bound on its error in proportion to it; else none is given
+harness/radius_digits.py	eig, inv	scaled	the eigenvalues near the largest modulus are solved for with a residual in whole numbers and proved to 1e-15 of the block, and the norm of a power shows that the others lie below; else none is given
 harness/oracles/relations_pyigraph_oracle.py	eigvalsh	scaled	two eigenvalues are apart by 1e-6 of the largest
 harness/oracles/steiner_exact.py	milp	scaled	the tree of the dynamic programme in whole numbers counts as 1, no heavier edge is offered, and the tree must weigh the same within 1e-5; that programme gives the value
 runner/again.py	eigh, eigvals, eigvalsh	scaled	each bound on an eigenvalue or a residual is in proportion to the matrix; the exponential is of a 0/1 matrix

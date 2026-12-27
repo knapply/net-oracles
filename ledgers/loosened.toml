@@ -3559,14 +3559,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
-items = [
-  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> a37b3d1d33b7",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
@@ -3633,6 +3625,14 @@ lets_pass = "the same"
 why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Where the tool cannot be asked, or has several right answers, the script now says why it gives no value; before, the cell was left out without a word or the script ended in an error. No value moves."
 items = [
   "harness/oracles/descriptive_definition_oracle.py: the file: does 9e8faa27e314 -> f2e43176ebb0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why; before, the cell was left out without a word. The interval that rho of the network autocorrelation is looked for in ends at the spectral radius of each strong component, no longer at an eigenvalue of the whole matrix; where double precision does not settle it, its digits are worked out (harness/radius_digits.py). No value moves."
+items = [
+  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> e91c67fa2840",
 ]
 
 [[loosened]]
