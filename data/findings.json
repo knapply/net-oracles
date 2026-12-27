@@ -4781,7 +4781,7 @@
   "reproduction_output": "200 1 200\n300 RecursionError",
   "observed": "RecursionError on 300 nodes without an edge",
   "expected": "a clique of one node, and the independent set of all 300 nodes",
-  "evidence": "The function calls itself once for each node it sets apart, and each call takes several frames of Python: with the default limit of 1,000 frames 230 nodes without an edge work and 250 do not; stars, whose leaves form an independent set, and complete graphs likewise. clique_removal and maximum_independent_set, which call it, fail on the 300 nodes without an edge, and max_clique on the complete graph of 300 nodes. A higher sys.setrecursionlimit lifts it.",
+  "evidence": "The documentation of ramsey_R2 says that it is \"a recursive implementation which could run into trouble for large recursions\"; it names no size, and the pages of clique_removal, maximum_independent_set and max_clique, which call it, do not repeat it. The function calls itself once for each node it sets apart, and each call takes several frames of Python: with the default limit of 1,000 frames 230 nodes without an edge work and 250 do not; stars, whose leaves form an independent set, and complete graphs likewise. clique_removal and maximum_independent_set, which call it, fail on the 300 nodes without an edge, and max_clique on the complete graph of 300 nodes. A higher sys.setrecursionlimit lifts it.",
   "references": [],
   "last_tested": {
    "version": "3.7",
@@ -4834,7 +4834,7 @@
   "tool": "pyigraph",
   "version": "1.0.0",
   "measure": "eigenvector",
-  "kind": "defect",
+  "kind": "limitation",
   "status": "reproduced",
   "title": "eigenvector_centrality of a directed graph returns a vector that is no eigenvector, in some calls, where the largest eigenvalue is repeated",
   "affected_if": "you use eigenvector_centrality on a directed graph that is not strongly connected, where two strong components, one reachable from the other, share the largest eigenvalue",
@@ -4843,7 +4843,7 @@
   "reproduction_output": "(0.0, 0.0, 0.0, 0.0, 1.0, 1.0) eigenvalue 2.0 the equation is off by 0.0 in more than 100 calls: True\n(1.0, 1.0, 0.0, 0.0, 0.25, 0.0) eigenvalue 2.0 the equation is off by 0.75 in more than 100 calls: True",
   "observed": "Two answers from call to call, each beside the eigenvalue 2. The second, (1, 1, 0, 0, 0.25, 0), is no eigenvector: node 5's value is 0, while its neighbours' values add up to 0.25, and node 4's add up to 1.25, not to twice 0.25.",
   "expected": "(0, 0, 0, 0, 1, 1) in every call. The pairs 0, 1 and 4, 5 each have the eigenvalue 2, and an arc leads from the first to the second. Nodes 4 and 5 ask for 2 x4 = x4 + x5 + x1 + x3 and 2 x5 = x4 + x5, so x1 + x3 = 0, and with it x0 = x1 = 0: the eigenvalue is repeated and has one eigenvector.",
-  "evidence": "The wrong answer is a definite one: with e the eigenvector it is the z at right angles to e that solves (B - 2) z = e, B the matrix of arcs into each node, with its negative values set to 0 and its largest to 1. Of 200 calls on a network of 10 nodes 48 gave that vector, and of 4,000 on one of 4 nodes 286, to 5e-15; the others were right. Weighted or not, the same. The documentation calls the measure meaningful only for connected graphs, which the graph of the program is, though not strongly; the call may warn of values near 0, on right answers as well. Run as a black box; the start of the iteration is random.",
+  "evidence": "The wrong answer is a definite one: with e the eigenvector it is the z at right angles to e that solves (B - 2) z = e, B the matrix of arcs into each node, with its negative values set to 0 and its largest to 1. Of 200 calls on a network of 10 nodes 48 gave that vector, and of 4,000 on one of 4 nodes 286, to 5e-15; the others were right. Weighted or not, the same. The documentation says: \"Eigenvector centrality is meaningful only for connected graphs. Graphs that are not connected should be decomposed into connected components, and the eigenvector centrality calculated for each separately.\" It does not say what connected means for a directed graph; the page of the R interface to the same library does, \"meaningful only for (strongly) connected graphs\" (2.3.4), and the graph of the program is connected but not strongly. So this is a limitation: the input is one that the documentation does not vouch for. Neither page says that the vector returned may solve no equation, and the eigenvalue beside it is right, so nothing in the answer tells the two apart. The call may warn of values near 0, on right answers as well. Run as a black box; the start of the iteration is random.",
   "references": [],
   "last_tested": {
    "version": "1.0.0",
