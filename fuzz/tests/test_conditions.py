@@ -15,6 +15,7 @@ PATH, LOOP = [(0, 1), (1, 2)], [(0, 0)]
 # condition: (networks that meet it, networks next to them that do not)
 CASES = {
     "no_tie": ([(1, LOOP), (3, [])], [(2, [(0, 1)])]),
+    "no_tie_first_bare": ([(1, []), (3, []), (2, [(1, 1)])], [(0, []), (3, PATH), (1, LOOP)]),
     "ties_on_one_side": ([(3, [(0, 2)])], [(3, PATH), (3, []), (1, LOOP)]),
     "all_weights_0": ([(3, PATH, [0, 0])], [(3, PATH, [0, 1]), (3, PATH), (3, [], [])]),
     "tie_weights_0": ([(2, [(0, 1), (0, 0)], [0, 5]), (1, LOOP, [2])], [(2, [(0, 1)], [1]), (2, [(0, 1)])]),

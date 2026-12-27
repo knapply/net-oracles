@@ -151,6 +151,7 @@ def not_from_basal(g: Network, weighted: bool, loops=True) -> bool:
 
 CONDITIONS = {
     "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
+    "no_tie_first_bare": lambda g: g.n > 0 and not g.ties and not any(a == 0 for a, _b in g.edges),     # nor a loop at the first node
     "ties_on_one_side": lambda g: bool(g.ties) and not any((a - b) % 2 for a, b in g.edges),   # no tie joins an even and an odd node
     "all_weights_0": lambda g: g.weighted and bool(g.edges) and not any(g.weights),
     "tie_weights_0": lambda g: g.weighted and not any(w for _a, _b, w in g.ties),         # every edge between two nodes, or none

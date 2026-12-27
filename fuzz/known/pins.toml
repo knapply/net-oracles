@@ -20,8 +20,9 @@ open_silences = 0
 # network shows tells which. Three iterations that end at their limit (Gephi's two, six lines; ARPACK's, one), NetworkX's Dijkstra
 # beside negative weights, whose refusal goes by the order of the nodes (three), a node drawn at random that has a loop, a start
 # that cancels, a matrix without an inverse whose factorization is refused or comes out as rounding (four), igraph's
-# search for a radius (two), and a sum of weights that is 0 at a node which the formula may or may not reach (two)
-sometimes_silences = 20
+# search for a radius (two), and a sum of weights that is 0 at a node which the formula may or may not reach (two),
+# and NetworkX's SimRank with weights below 0, whose iteration settles or not
+sometimes_silences = 21
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -63,4 +64,6 @@ loose_keys = 39
 # else gives, one of them on the network without nodes alone
 # 361 to 364: the rounds of seeds 20270121444 to 20270123666: NetworkX's edge betweenness on 195 nodes with 19,779 edges, and
 # NetworKit beside python-igraph where the leading eigenvector is not unique
-open_pairs = 364
+# 364 to 340: every line asked against the rules of runner/again.py and runner/in_words.py on 289 networks of a night. 24 places are decided
+# on all of them; 86 more are open from a number of nodes on only
+open_pairs = 340

@@ -22,7 +22,6 @@ source	information_centrality	isolates 0	sna's documentation of infocent: the in
 source	information_centrality_weighted	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
 source	cx_dispersion	leaves the division out	NetworkX's documentation: normalized by the number of common neighbours as long as that is not 0
 source	rw_end	stuck rows absorbing	the documentation of python-igraph's random_walk, stuck = "return": a walk that gets stuck is returned as far as it came, so it ends at the node without a way out; NetworkX divides by that node's number of ways, 0, and fails
-source	rw_end_weighted	stuck rows absorbing	the documentation of python-igraph's random_walk, stuck = "return": a walk that gets stuck is returned as far as it came, so it ends at the node without a way out; NetworkX divides by that node's number of ways, 0, and fails
 convention	closeness_wf	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness_summary	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
@@ -116,6 +115,8 @@ site	centrality_extra.walk_series	rho > 0 -> 0	the bound on the tail of the expo
 site	codelength_exact.f	k -> 0	x log2 x at nothing is its limit 0, as in the paper of the map equation
 site	codelength_exact.flow	x -> 1	the walk always teleports from a node without outgoing weight
 site	flow.least_cost_flow	price[e] < 0 -> 0	where the search starts: an arc whose price is not negative carries nothing yet; the final potentials prove the cost
+site	eigenvectors.exact_matrix	i == j -> 0	an entry off the diagonal
+site	graph_matrices.exact_laplacian	i == j -> 1	the normalized Laplacian of a node with ties has 1 on the diagonal: a node without ties was told apart before
 site	graph_matrices.laplacian	i == j -> 0	an entry off the diagonal
 site	groups.compactness	i == j -> 0	a node is no pair with itself, and the mean is over the pairs
 site	rem.rising	whole -> 0	how near 0 a sum of the search for a direction counts as 0: whole counts are added without rounding

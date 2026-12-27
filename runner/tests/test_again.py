@@ -42,14 +42,24 @@ NETWORKS = {p.parent.name: network(p.parent.name) for p in sorted((ROOT / "harne
             if json.loads(p.read_text())["n"] <= MOST_NODES}
 
 
-def committed(entry, side="definition"):
-    """{network: the side's committed values}."""
-    out = {}
-    for name in NETWORKS:
-        p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
-        if p.exists():
-            out[name] = numbers(references.parse_golden(p))
-    return out
+SPECS = {k: s for _a, k, s in references.load_manifest(str(ROOT / "harness"), set(again.AGAIN))}
+
+
+def committed(entry):
+    """{network: the committed values}: the definition's, or NetworkX's where it has none that the rule can speak of, and then not
+    on a network with a loop where NetworkX declares that it reads loops otherwise."""
+    of_rows = getattr(again.AGAIN[entry], "of_rows", False)
+    for side in [OF_A_TOOL[entry]] if entry in OF_A_TOOL else ["definition", "networkx"]:
+        out = {}
+        for name in NETWORKS:
+            p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
+            if p.exists() and not (side == "networkx" and "loops" in SPECS[entry]["oracles"][side].get("differs_when", ())
+                                   and any(a == b for a, b, _w in NETWORKS[name].edges)):
+                v = references.parse_golden(p)
+                out[name] = [math.nan if isinstance(x, str) else x for x in references.mode_values(v, SPECS[entry].get("compare", "values"))] if of_rows else numbers(v)
+        if any(again.AGAIN[entry](NETWORKS[name], v) is not None for name, v in out.items()):
+            return out
+    return {}
 
 
 def planted(v):
@@ -64,15 +74,25 @@ def planted(v):
             yield [*v[:i], y, *v[i + 1:]]
 
 
+def spoiled(v):
+    """Of a thing found, another may be as good: what is no such thing, one line lost and NA beside what was found, or nothing found at
+    all where there is something and something where there is not."""
+    if len(v) > 1:
+        yield v[:-1]
+        if v[0] == v[0]:
+            yield [math.nan, *v[1:]]
+    yield [0.0] if len(v) == 1 and v[0] != v[0] else [math.nan]
+
+
 class Again(unittest.TestCase):
     def test_every_rule_gives_the_definitions_value_and_no_wrong_one(self):
         """A group of a partition may have any name: x + 1 can name the node's own group, or one that is as good."""
         for entry, rule in again.AGAIN.items():
-            if entry in BY_HAND:
+            if entry in BY_HAND or rule is again.no_value:
                 continue
             with self.subTest(entry):
                 right = wrong = 0
-                for name, v in committed(entry, OF_A_TOOL.get(entry, "definition")).items():
+                for name, v in committed(entry).items():
                     got = rule(NETWORKS[name], v)
                     self.assertIn(got, ("", None), (entry, name))
                     if got is None:
@@ -80,7 +100,7 @@ class Again(unittest.TestCase):
                     right += 1
                     if len(NETWORKS[name].edges) > 80:
                         continue
-                    for w in planted(v):
+                    for w in planted(v) if not getattr(rule, "of_rows", False) else spoiled(v):
                         said = rule(NETWORKS[name], w)
                         if entry.endswith(("membership", "cut2")) and len(w) == len(v) and not any(x != x for x in w):
                             continue
@@ -88,6 +108,11 @@ class Again(unittest.TestCase):
                         wrong += bool(said)
                 self.assertGreater(right, 0)
                 self.assertGreater(wrong, 0)
+
+    def test_an_entry_without_a_value_anywhere(self):
+        self.assertEqual(again.no_value(None, [math.nan]), "")
+        for v in ([], [1.0], [math.nan, 1.0]):
+            self.assertTrue(again.no_value(None, v))
 
     def test_the_rules_of_0_over_0(self):
         for entry, (n, ties, due) in BY_HAND.items():

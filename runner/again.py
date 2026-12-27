@@ -20,7 +20,7 @@ import random
 from collections import Counter, defaultdict
 from fractions import Fraction
 
-from runner import guarded, objects
+from runner import cells, guarded, objects
 from runner.objects import Graph, written
 from runner.tool_rules import burt_constraint
 
@@ -662,7 +662,8 @@ def leading_vector(weighted, loops, into, simple=False, unit=False):
         for s, t, w in g.edges:
             w = w if weighted else 1.0
             if s == t:
-                a[s, s] += loops * w / (2 if g.directed else 1)
+                x = min(loops, 1) * w if g.directed else loops * w
+                a[s, s] = x if simple else a[s, s] + x
             else:
                 a[s, t] = 1 if simple else a[s, t] + w
                 if not g.directed:
@@ -2139,10 +2140,13 @@ def swapped(g):
 
 # ------------------------------------------------------------------ answers that are held to what they must be
 
-def proved(check, params=None):
+def proved(check, params=None, none=None, na=False):
     """An answer that is a thing found, not a number worked out: the object check of its entry (runner/objects.py) finds
-    it right. That it is the only right one, where the definition says so, is not asked."""
+    it right. That it is the only right one, where the definition says so, is not asked. `none`: the networks on which there is
+    nothing to find, where NA alone is due. `na`: the check itself takes NA for an answer and says NA where it is right."""
     def rule(g, v, _rel=0.0, _abs=0.0):
+        if none and none(g):
+            return no_value(g, [x for ln in v for x in objects.group(ln)])
         how, got = guarded.call(objects.evaluate, {"check": check}, g, params or {}, v,
                                 known=(objects.NotDecided, objects.TooLarge, objects.ObjectError))
         if how == "ObjectError":
@@ -2151,7 +2155,7 @@ def proved(check, params=None):
             return None
         if how != guarded.OK:
             raise RuntimeError(f"the check {check} failed: {got}")
-        bad = [i for i, x in enumerate(y for ln in got for y in objects.group(ln)) if x != 1.0]
+        bad = [i for i, x in enumerate(y for ln in got for y in objects.group(ln)) if x != 1.0 and not (na and cells.is_na(x))]
         return f"test {bad[0] + 1} of {check} fails" if bad else ""
     rule.of_rows = True
     return rule
@@ -2201,7 +2205,7 @@ def onnela(directed=False, mean=False):
             got = math.fsum(both[j] * both[k] * (root.get((j, k), 0.0) + root.get((k, j), 0.0))
                             for j, k in itertools.combinations(sorted(near[i]), 2))
             pairs = ends * (ends - 1) - 2 * back if directed else 4 * back * (back - 1)
-            out.append(got / (pairs if directed else pairs / 1) if pairs else 0.0)
+            out.append(got / pairs if pairs else 0.0)
         return [ratio(math.fsum(out), g.n)] if mean else out
     return value
 
@@ -2234,7 +2238,7 @@ def kemeny(g):
     a = np.zeros((g.n, g.n))
     for s, t, _w in g.edges:
         a[s, t] += 1
-        a[t, s] += 1
+        a[t, s] += s != t           # a loop is one way out
     d = a.sum(axis=1)
     if not d.all():
         return None
@@ -2389,7 +2393,7 @@ def walk_end(weighted=False):
             w = written(w) if weighted else 1
             if w < 0:
                 return None
-            for x, y in {(a, b)} if g.directed else ((a, b), (b, a)):
+            for x, y in {(a, b)} if g.directed else {(a, b), (b, a)}:      # a loop is one way out
                 out[x][y] += w
         at = {0: Fraction(1)} if g.n else {}
         for _ in range(4):
@@ -2499,7 +2503,7 @@ def swap_owes(arcs):
         else:
             can = any(len({a, b, c, d}) == 4 and d not in near[a] and b not in near[c]
                       for a, b in ties for x, y in ties for c, d in ((x, y), (y, x)))
-        return [1.0, 1.0, float(len(m))] if can else [NAN]
+        return [1.0] * (3 if arcs else 2) + [float(len(m))] if can else [NAN]
     return value
 
 
@@ -2734,17 +2738,17 @@ AGAIN = {
     "nx_leiden_seeded": proved("no_better_merge_arcs"),
     "nx_louvain_seeded": proved("no_better_merge_arcs"),
     "nx_seeded_labels": proved("seeded_labels_fixed"),
-    "pl_embedding": proved("planar_embedding_valid"),
-    "pl_embedding_smallest": proved("planar_embedding_valid"),
+    "pl_embedding": proved("planar_rotation", na=True),
+    "pl_embedding_smallest": proved("planar_rotation", na=True),
     "st_asteroidal": proved("asteroidal_triple_valid"),
     "st_chordal_order": proved("chordal_cliques_valid"),
     "st_coloring": proved("st_coloring_valid"),
-    "st_embedding": proved("planar_embedding_valid"),
+    "st_embedding": proved("planar_rotation", na=True),
     "st_hampath": proved("tournament_path_valid"),
     "st_junction": proved("junction_tree_valid"),
     "st_kfactor_edges": proved("k_factors_valid"),
     "st_mwm_pairs": proved("three_matchings_valid"),
-    "st_tsp": proved("tour_walks_valid"),
+    "st_tsp": proved("tour_walks_valid", none=lambda g: g.n < 2 or len(components(g)) > 1),
     "assort_degree": held(degrees_at_the_ends()),
     "assort_degree_subset": held(degrees_at_the_ends("even")),
     "assort_degree_weighted": held(degrees_at_the_ends(weighted=True)),

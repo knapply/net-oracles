@@ -12,9 +12,9 @@ networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	negative_wei
 networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
 pyigraph_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
 r_resilience.R	An irrecoverable exception occurred. R is aborting	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
-similarity_networkx_oracle.py	ExceededMaxIterations: simrank did not converge after .* iterations\.	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
-similarity_networkx_oracle.py	NetworkXUnfeasible: Panther similarity is not defined for the isolated source node .*\.	no_two_paths	0	an entry of the script has no answer, and ends in an error, without a connected triple
-similarity_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
+similarity_networkx_oracle.py	ExceededMaxIterations: simrank did not converge after .* iterations\.; of simrank_weighted	negative_weights,sometimes	0	weights below 0 over their sum can grow in size, so that the iteration settles or not by the weights; NetworkX raises after 1000 rounds
+similarity_networkx_oracle.py	NetworkXUnfeasible: Panther similarity is not defined for the isolated source node .*\.; of panther	no_tie_first_bare	0	the entry asks from the node with the most neighbours, the first where none has any; NetworkX refuses one without a tie or a loop
+similarity_networkx_oracle.py	ValueError: max\(\) iterable argument is empty; of panther	null_graph	0	the entry asks from the node with the most neighbours, and the graph has no node
 structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	241	tournament.hamiltonian_path calls itself once per node, finding F475: a transitive tournament of 240 nodes works, one of 300 does not
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
