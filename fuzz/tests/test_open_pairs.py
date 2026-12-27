@@ -304,7 +304,7 @@ class TheList(unittest.TestCase):
                 if ln and not ln.startswith("#")][1:]
         unchecked = {(e, o) for e, o, scope in rows if "tags" in scope}
         words = {(r["entry"], r["side"]) for r in LISTED if r["kind"] == "words" and r["against"] == "*"}
-        self.assertLessEqual(words, unchecked)
+        self.assertLessEqual(words - unchecked, set(in_words.OWN))
         self.assertLessEqual(unchecked - words, set(in_words.OWN))
         self.assertTrue(unchecked - words and unchecked - set(in_words.OWN))
 

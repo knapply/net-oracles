@@ -8946,7 +8946,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.global_reaching_centrality(G, weight = 'weight')",
+  "call": "nx.global_reaching_centrality(H, weight = 'weight'), H the simple graph with the heaviest of parallel edges",
   "outcome": "differs",
   "differs_when": [
    "multi_edges",
@@ -8998,7 +8998,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.local_reaching_centrality(G, v, weight = 'weight')",
+  "call": "nx.local_reaching_centrality(H, v, weight = 'weight'), H the simple graph with the heaviest of parallel edges",
   "outcome": "differs",
   "differs_when": [
    "multi_edges",
@@ -9107,7 +9107,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.second_order_centrality(G)",
+  "call": "nx.second_order_centrality(G), G without weights (with weight = None the function still reads them, finding F479)",
   "outcome": "differs",
   "differs_when": [
    "undirected"
@@ -9172,7 +9172,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.trophic_differences(G)[(u, v)] for every edge",
+  "call": "nx.trophic_differences(G, weight = None)[(u, v)] for every edge",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -9207,7 +9207,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.trophic_incoherence_parameter(G)",
+  "call": "nx.trophic_incoherence_parameter(G, weight = None)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -9242,7 +9242,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.trophic_incoherence_parameter(G, cannibalism = True)",
+  "call": "nx.trophic_incoherence_parameter(G, weight = None, cannibalism = True)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -9277,7 +9277,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.trophic_levels(G)",
+  "call": "nx.trophic_levels(G, weight = None)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -13118,7 +13118,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.effective_size(MultiGraph | MultiDiGraph)",
+  "call": "nx.effective_size(H, nodes = list(H), weight = 'z'), H the undirected graph of the mutual weights z_ij = a_ij + a_ji (parallel ties added up, a self-loop once), each tie of weight 1",
   "outcome": "differs",
   "differs_when": [
    "loops"
@@ -13142,7 +13142,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.effective_size(G, weight = 'weight')",
+  "call": "nx.effective_size(H, nodes = list(H), weight = 'z'), H the undirected graph of the mutual weights z_ij = a_ij + a_ji (parallel ties added up, a self-loop once)",
   "outcome": "differs",
   "differs_when": [
    "loops"
@@ -13201,7 +13201,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.effective_size(G) / number of distinct neighbours other than the node",
+  "call": "nx.effective_size(H, nodes = list(H), weight = 'z') / number of distinct neighbours other than the node, H as in effective_size",
   "outcome": "differs",
   "differs_when": [
    "loops"
@@ -22752,7 +22752,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": true,
-  "call": "nx.clustering(D, weight = 'weight')",
+  "call": "nx.clustering(D, weight = 'weight'), D with the parallel arcs of a pair as one arc of their summed weight",
   "outcome": "differs",
   "differs_when": [
    "loops"

@@ -222,7 +222,7 @@ efficiency:
     definition:
       call: "effective size divided by the number of contacts, exact arithmetic; no value for a node without a contact (0 / 0)"
     networkx:
-      call: "nx.effective_size(H, nodes = list(H), weight = 'z') as in effective_size, over the number of distinct neighbours other than the node"
+      call: "nx.effective_size(H, nodes = list(H), weight = 'z') / number of distinct neighbours other than the node, H as in effective_size"
       expect: [{same_as: definition/efficiency_as_networkx}]
       differs_when: [loops]
       reason: NetworkX keeps self-loops in the effective size (see effective_size).
