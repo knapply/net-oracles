@@ -10,12 +10,12 @@ harness/oracles/bmatching_definition_oracle.py	milp	scaled	HiGHS stops 1e-6 from
 harness/oracles/centrality_extra_definition_oracle.py	pinv, series	scaled	the inverse of a Laplacian in decimals, with as many digits as the spread of the weights asks for (laplacian.py); the series of the 0/1 matrix stops at 1e-24 of the smallest element, by a bound on the tail
 harness/oracles/css_definition_oracle.py	iteration	unit	probabilities; the iteration ends at a step of 1e-12, and a dyad within reach of 1/2 has no value
 harness/oracles/cycle_ratio_definition_oracle.py	Bellman and Ford	exact	whole numbers; no cycle below the ratio is left. Before, a bisection to 1e-13 with a slack of 1e-12
-harness/oracles/eigenvectors_definition_oracle.py	eigh	scaled	two eigenvalues are apart by 1e-8 of the largest absolute row sum; before, of at least 1, so that light weights left no eigenvalue simple
+harness/oracles/eigenvectors_definition_oracle.py	eigh	scaled	two eigenvalues are apart by 1e-8 of the largest row sum of the terms' absolute values, taken before they cancel (harness/eigen_terms.py); before, of at least 1, so that light weights left no eigenvalue simple
 harness/oracles/ergm_definition_oracle.py	linprog, Newton, matrix_rank	unit	differences of counts, each row over its largest element; no weight enters
 harness/oracles/flow_definition_oracle.py	primal-dual flow	exact	whole numbers, and the final potentials prove the least cost. Before, two linear programs with feasibility to 1e-7 and an answer 1e-9 or more of itself off on 11 of 200 networks with capacities from 1e-8 to 1e6
-harness/oracles/graph_matrices_definition_oracle.py	eigh	scaled	the second eigenvalue is apart from the third by 1e-8 of the third
+harness/oracles/graph_matrices_definition_oracle.py	eigh	scaled	the second eigenvalue is apart from the third by 1e-6 of the third, and by more than the proved error of both
 harness/oracles/graph_theory_definition_oracle.py	milp	unit	whole-number costs, the numbers of parallel arcs, and the lower bound of the search must round up to the size found
-harness/oracles/groups_definition_oracle.py	eigh, minimize	unit	the bounds of the leading eigenvector are in proportion to the matrix; the continuous core-periphery fits read ties as 0 and 1; a coreness whose search has not settled to 1e-12 of its largest element, or that two starts reach differently, is no value
+harness/oracles/groups_definition_oracle.py	eigh, minimize	unit	the bounds of the leading eigenvector are in proportion to the matrix and to its terms, taken before they cancel; the continuous core-periphery fits read ties as 0 and 1; a coreness whose search has not settled to 1e-12 of its largest element, or that two starts reach differently, is no value
 harness/oracles/inference_definition_oracle.py	brentq, minimize_scalar, Newton, eigvals	unit	the weights are shares of their row sums (a row that sums to 0 stays as it is, by the convention of harness/manifest/inference.yaml, and moves with the weights); the attributes are written in the script; statistics are held equal to 1e-10
 harness/oracles/nx_order_definition_oracle.py	search	exact	path lengths are whole numbers of any size, shares of paths are compared to 1e-9 of the largest
 harness/oracles/nx_power_definition_oracle.py	eigvalsh, eigvals, refinement	scaled	every bound is in proportion to the root; the vector is certified by an inverse
@@ -32,7 +32,7 @@ harness/oracles/structure_nx_definition_oracle.py	milp	scaled	the largest weight
 harness/oracles/topography_definition_oracle.py	eigh, eig	scaled	the matrix is brought to a largest element between 1/2 and 1
 harness/oracles/trees_random_definition_oracle.py	pinv	scaled	the inverse of a Laplacian in decimals, with as many digits as the spread of the weights asks for (laplacian.py)
 harness/oracles/twomode_definition_oracle.py	svd	scaled	the leading singular value is apart from the next by 1e-8 of itself
-harness/oracles/eigenvectors_networkx_oracle.py	eigh	scaled	two eigenvalues are apart by 1e-8 of the largest absolute row sum; before, of at least 1
+harness/oracles/eigenvectors_networkx_oracle.py	eigh	scaled	two eigenvalues are apart by 1e-8 of the size of the terms (harness/eigen_terms.py); before, of at least 1
 harness/oracles/graph_matrices_networkx_oracle.py	eigh	scaled	the second eigenvalue is apart from the third by 1e-8 of the matrix
 harness/oracles/graphtool_more_oracle.py	comparison of searches	scaled	two searches of one tool must agree within 1e-12 of the longest distance
 harness/oracles/infomap_oracle.py	comparison of codelengths	unit	bits of a walk, which the weights' unit does not enter
