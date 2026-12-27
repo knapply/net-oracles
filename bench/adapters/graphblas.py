@@ -21,7 +21,7 @@ class Graphblas(NetworkXBase):
     measures = {"bfs", "pagerank", "triangles"}  # what graphblas-algorithms implements of the measures
 
     def forget_derived(self, G):
-        for owner in (G, self.undirected[1] if self.undirected else None):
+        for owner in (G, *(made for _of, made in self.other.values())):
             for of_backend in getattr(owner, "__networkx_cache__", {}).get("backends", {}).values():
                 for converted in of_backend.values():
                     converted._cache.clear()

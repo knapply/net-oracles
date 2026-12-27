@@ -228,6 +228,14 @@ class Adapter:
     def prepare(self, graph_path):
         pass
 
+    def forms(self):
+        """The measures whose call takes the graph in another form than `load` builds (its reverse, its undirected copy)."""
+        return []
+
+    def ready(self, mid, G):
+        """Build and keep the form of the graph that the call of `mid` takes. It is made outside the clock of the call, whose
+        time is then the measure's and not that of the direction being turned round (measures.yaml `other_forms`)."""
+
     def forget(self, G):
         """Drop what earlier calls kept with the graph (a copy converted for an engine), so that the next
         call costs what a first call on this graph costs."""
@@ -298,6 +306,8 @@ def session(cls, stdin=None, stdout=None):
                 resp |= {"ok": True, "name": a.tool, "version": a.version(), "protocol": 1,
                          "entries": sorted(["load"] + list(a.calls)), "work": dict(getattr(a, "work", {}) or {}),
                          "outside_clock": getattr(a, "outside_clock", ""), "forget": True}
+                if a.forms():
+                    resp["forms"] = sorted(a.forms())
                 if getattr(a, "clock_resolution", None):
                     resp["clock_resolution"] = a.clock_resolution
                 if getattr(a, "keeps", ""):
@@ -311,6 +321,11 @@ def session(cls, stdin=None, stdout=None):
                     a.forget(G)
                     release()
                 resp["ok"] = True
+            elif op == "ready":
+                t = time.perf_counter()
+                a.ready(req["entry"], G)
+                gc.collect()
+                resp |= {"ok": True, "seconds": [round(time.perf_counter() - t, 6)]}
             elif op == "load":
                 G = ctx = None
                 results.clear()
@@ -426,6 +441,7 @@ def _main(cls):
             ctx.edges = None
             del edges
             gc.collect()
+            a.ready(args.measure, G)
             reset = reset_peak()
             call = a.calls[args.measure]
             for _ in range(args.reps):
