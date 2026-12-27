@@ -47,7 +47,7 @@ site	codelength_exact.flow	x -> 1	the walk always teleports from a node without 
 site	flow.least_cost_flow	price[e] < 0 -> 0	where the search starts: an arc whose price is not negative carries nothing yet; the final potentials prove the cost
 site	graph_matrices.laplacian	i == j -> 0	an entry off the diagonal
 site	groups.compactness	i == j -> 0	a node is no pair with itself, and the mean is over the pairs
-site	groups.minres_cp	fx.directed -> 1	an arc counts once, an undirected tie half from each end
+site	rem.rising	whole -> 0	how near 0 a sum of the search for a direction counts as 0: whole counts are added without rounding
 site	groups.rescored	den == 0 -> 1	the search gives the lowest correlation, -1, to a point without variation, so it never wins
 site	linkpred.compute	d is INF -> 0	the reciprocal of an infinite distance is 0
 site	map_equation.map_equation	out_w[a] > 0 -> 0	a node without ties has no link to leave by

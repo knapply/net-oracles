@@ -3251,17 +3251,21 @@ scripts/kernels.py	JUDGE	685c53570488
 scripts/kernels.py	KERNELS	597fa543020f
 scripts/kernels.py	LATE	447e48191bde
 scripts/kernels.py	ROOT	105d73ed2ade
+scripts/kernels.py	TRIAL	46319fa55262
 scripts/kernels.py	_late()	bbe7a0a6016f
 scripts/kernels.py	_timed()	654685094e59
 scripts/kernels.py	available()	9bb2bd6c5254
 scripts/kernels.py	class Late	3e6ee6011b5e
 scripts/kernels.py	differences()	7d5239e65803
+scripts/kernels.py	environment()	e8e43ab627de
+scripts/kernels.py	fit()	d091de0981ad
 scripts/kernels.py	freedom()	59b437e48998
-scripts/kernels.py	main()	8ff90aa4765b
+scripts/kernels.py	main()	9e047d207e82
 scripts/kernels.py	moved()	879c339cf6b0
-scripts/kernels.py	run()	29328d79ddf5
+scripts/kernels.py	run()	f4d368c03744
 scripts/kernels.py	scripts()	bc298ae9921d
 scripts/kernels.py	the lines outside every function	e3e8158c5b6c
+scripts/kernels.py	tried()	7263c4ad00ab
 scripts/kernels.py	worker()	f84b0bcb95ab
 scripts/key_teeth.py	BENEATH	75420e843034
 scripts/key_teeth.py	BIG	2263d100aecd
