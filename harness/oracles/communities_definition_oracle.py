@@ -127,7 +127,7 @@ def modularity(adj, lab):
     k = [sum(d.values(), Fraction(0)) for d in adj]
     two_m = sum(k, Fraction(0))
     if two_m == 0:
-        return None
+        return unit.nothing("no weight between nodes: the modularity divides by it")
     inside, strength = Fraction(0), {}
     for v, d in enumerate(adj):
         strength[lab[v]] = strength.get(lab[v], Fraction(0)) + k[v]
@@ -186,7 +186,9 @@ def cell(variant, v, fx):
         # no edge (the energy), no edge of an undirected network but self-links (the codelength).
         if e["fn"] == "infomap" and fx.directed:
             return [1.0] if fx.n else None
-        return [1.0] if any(a != b for a, b in zip(fx.src, fx.tgt)) else None
+        if all(a == b for a, b in zip(fx.src, fx.tgt)):
+            raise unit.Declined("no edge between two nodes: the value stated has none to equal")
+        return [1.0]
     if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
         return seed_sample(unit.sample_params(v, fx), fx)
     if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":

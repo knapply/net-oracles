@@ -562,7 +562,7 @@ def cf_outcomes(n, edges, k):
                         cache.clear()
                     float_work += len(comp) ** 3 + len(es) * len(comp)
                     if float_work > CF_FLOAT_WORK:
-                        return None
+                        return unit.nothing("the outcomes of tied removals are too many to list")
                     cache[key] = cf_float_scores(comp, es)
                 score.update(cache[key])
         top = max(score.values())
@@ -573,7 +573,7 @@ def cf_outcomes(n, edges, k):
                 wanted = [e for e in tied if where[e[0]] == i]
                 exact_work += len(comps[i]) ** 3 * (len(comps[i]) + len(wanted))
                 if exact_work > CF_EXACT_WORK:
-                    return None
+                    return unit.nothing("the outcomes of tied removals are too many to list")
                 exact.update(cf_exact_scores(comps[i], by[i], wanted))
             best = max(exact.values())
             tied = [e for e in tied if exact[e] == best]
@@ -581,7 +581,7 @@ def cf_outcomes(n, edges, k):
             nxt = cur - {e}
             if nxt not in seen:
                 if len(seen) >= CF_STATES:
-                    return None
+                    return unit.nothing("the outcomes of tied removals are too many to list")
                 seen.add(nxt)
                 stack.append(nxt)
     return finals
@@ -679,7 +679,7 @@ def cell(variant, spec, fx):
         return [1]
     if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \
             objects.only_division(simple_adj(fx), e.get("level"), e.get("k")) is None:
-        return None       # tied edges, and the choice among them changes the partition
+        return unit.nothing("tied edges, and the choice among them changes the partition")
     return f(fx, e) if f else None
 
 

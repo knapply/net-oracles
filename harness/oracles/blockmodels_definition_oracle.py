@@ -106,7 +106,7 @@ def compute(fx, e):
     if e["fn"] == "blockmodel_search":
         k = int(e["k"])
         if fx.n < k or fx.n > MAX_SEARCH:
-            return None
+            return unit.nothing(f"fewer nodes than groups, or more than {MAX_SEARCH}: every partition is tried")
         return [min(criterion(m, p, k, types) for p in partitions(fx.n, k))]
     return None
 
@@ -123,7 +123,7 @@ def cell(variant, v, fx):
     fixture = fx.name
     # The cap holds the partition search; a criterion of a fixed partition is O(n^2).
     if fx.n > MAX_NODES and v["params"]["fn"] != "blockmodel_criterion":
-        return None
+        unit.within(fx.n, MAX_NODES)
     try:
         with cell_limit.limit(CELL_TIME_LIMIT):
             values = compute(fx, v["params"])

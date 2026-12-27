@@ -568,6 +568,8 @@ def conductances(fx, weighted, as_resistance):
     per_edge = []
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         w = fx.weights[i] if (weighted and fx.weighted) else 1.0
+        if as_resistance and w == 0:
+            raise unit.Declined("a resistance of 0: its conductance has no number")
         g = 1.0 / w if as_resistance else w
         per_edge.append(0.0 if a == b else g)
         if a != b:
@@ -1125,7 +1127,7 @@ def version() -> str:
 def cell(variant, spec, fx):
     name = fx.name
     if fx.n > MAX_NODES and spec["params"]["fn"] not in UNCAPPED:
-        return None
+        unit.within(fx.n, MAX_NODES)
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     ospec = spec["oracles"].get(ORACLE)
     if ospec is None or not applies(spec, fx):

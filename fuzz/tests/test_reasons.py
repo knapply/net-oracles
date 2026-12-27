@@ -66,7 +66,8 @@ def values(node: ast.expr, names: dict[str, list[ast.expr]]) -> list:
 
 
 def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
-    """What the script can say after `declined: `, or with unit.Refused after `refused: `."""
+    """What the script can say after `declined: ` (unit.Declined, or unit.nothing in a function whose None it is), or with
+    unit.Refused after `refused: `."""
     text = script.read_text(encoding="utf-8")
     if script.suffix == ".R":
         return set(re.findall(r'\bdecline\(\s*"([^"]+)"', text))
@@ -74,7 +75,7 @@ def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
     names = assigned(tree)
     for call in ast.walk(tree):
         what = ast.unparse(call.func) if isinstance(call, ast.Call) else ""
-        if what == call_of:
+        if what == call_of or what == "unit.nothing" and call_of == "unit.Declined":
             found = [v for v in values(call.args[0], names) if v]
         elif what == "unit.within" and call_of == "unit.Declined":
             unit = values(call.args[2], names)[0] if len(call.args) > 2 else "nodes"

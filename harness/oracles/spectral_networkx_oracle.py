@@ -85,8 +85,12 @@ def compute(spec, fx):
         # NetworkX stops once the L1 change of the iterate is below n * tol and returns the iterate
         # after that step, at most damping / (1 - damping) changes from the limit: with n * tol =
         # 1e-13 that is 5.7e-13 at damping 0.85 and 1.9e-12 at 0.95, whatever the size
-        x = nx.pagerank(g, alpha=e["damping"], weight=weight, tol=1e-13 / max(n, 10),
-                        max_iter=20000, **kwargs)
+        try:
+            x = nx.pagerank(g, alpha=e["damping"], weight=weight, tol=1e-13 / max(n, 10),
+                            max_iter=20000, **kwargs)
+        except nx.PowerIterationFailedConvergence:
+            # ours to answer for: a sum over some thousand terms rounds by more than that step (a star of 1,701 nodes)
+            raise unit.Declined("the rounding of the sums stays above the step of 1e-13 asked for") from None
         return [x[v] for v in nodes]
     if fn == "katz":
         if (e.get("loops") != "once" and loops_matter(fx)) or n < 2:

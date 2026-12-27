@@ -294,10 +294,10 @@ def group(fx, spec):
                 continue
             ds = [d[c][v] for c in members if d[c][v] is not INF]
             if not ds:
-                return None
+                return unit.nothing("a node that no member of the group reaches")
             total += min(ds)
         if total == 0:
-            return None
+            return unit.nothing("every distance from the group is 0: no reciprocal")
         return [float(Fraction(n - k) / total if normalized else Fraction(1) / total)]
     # Betweenness: path counts by dynamic programming over the distance
     # matrix, all paths and paths avoiding the group. Parallel edges are

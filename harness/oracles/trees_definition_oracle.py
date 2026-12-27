@@ -87,7 +87,7 @@ def branching_weight(fx, w, kind):
     for c in arcs_in:
         choices *= len(c)
     if choices > BRANCHING_MAX_CHOICES:
-        return None
+        return unit.nothing(f"more than {BRANCHING_MAX_CHOICES} choices of an entering arc per node")
     score = w
     best = None
     for pick in itertools.product(*arcs_in):

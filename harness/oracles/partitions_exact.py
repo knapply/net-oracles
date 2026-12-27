@@ -470,14 +470,18 @@ def _optimal_modularity(fx, weighted, gamma):
     total = kout.sum()
     if total == 0:
         return None
-    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    # a node without a tie adds nothing to the group it is in: it is left alone
+    tied = [v for v in range(n) if a[v].any() or a[:, v].any()]
+    pairs = [(i, j) for x, i in enumerate(tied) for j in tied[x + 1:]]
+    if not pairs:
+        return modularity(fx, list(range(n)), weighted, gamma)
     index = {p: x for x, p in enumerate(pairs)}
     c = np.array([-(a[i, j] + a[j, i] - float(gamma) * (kout[i] * kin[j] + kout[j] * kin[i])
                     / total) for i, j in pairs])
     rows = []
-    for i in range(n):
-        for j in range(i + 1, n):
-            for k in range(j + 1, n):
+    for x, i in enumerate(tied):
+        for y, j in enumerate(tied[x + 1:], x + 1):
+            for k in tied[y + 1:]:
                 ij, jk, ik = index[(i, j)], index[(j, k)], index[(i, k)]
                 rows += [((ij, 1), (jk, 1), (ik, -1)), ((ij, 1), (jk, -1), (ik, 1)),
                          ((ij, -1), (jk, 1), (ik, 1))]

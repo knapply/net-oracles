@@ -314,11 +314,11 @@ def top(fx):
 
 def group(fx):
     if fx.n < 2:
-        return None
+        return unit.nothing("fewer than two nodes: no group and a node outside it")
     out = rows(fx, undirected=True)
     dist = [bfs(out, v) for v in range(fx.n)]
     if len(dist[0]) != fx.n:
-        return None
+        return unit.nothing("a node that others do not reach: the harmonic group is of a connected network")
     k = min(3, fx.n - 1)
     chosen, held = [], [None] * fx.n
     for _ in range(k):
@@ -371,7 +371,7 @@ def version() -> str:
 def cell(variant, v, fx):
     weights_bad = v["params"].get("weighted") and fx.weighted and any(w <= 0 for w in fx.weights)
     if weights_bad:
-        return None
+        return unit.nothing("a weight of 0 or below is no length")
     return compute(fx, variant, v["params"])
 
 

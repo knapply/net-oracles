@@ -125,7 +125,7 @@ def closeness(n, d, rule, normalized, und=None):
             if r == 0 or row_undefined(i):
                 out.append(UNDEFINED)
             elif total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             else:
                 out.append(float(Fraction(r) / total if normalized else 1 / total))
         elif rule == "wasserman_faust":
@@ -134,7 +134,7 @@ def closeness(n, d, rule, normalized, und=None):
             elif row_undefined(i):
                 out.append(UNDEFINED)
             elif total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             else:
                 out.append(float((Fraction(r) / total) * Fraction(r, n - 1)))
         elif rule == "zero":
@@ -145,7 +145,7 @@ def closeness(n, d, rule, normalized, und=None):
             elif row_undefined(i):
                 out.append(UNDEFINED)
             elif total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             else:
                 out.append(float(Fraction(n - 1) / total if normalized else 1 / total))
         elif rule == "max_plus_one":
@@ -154,7 +154,7 @@ def closeness(n, d, rule, normalized, und=None):
                 continue
             total += (n - 1 - r) * (longest + 1)
             if total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             out.append(float(Fraction(n - 1) / total if normalized else 1 / total))
         else:
             raise ValueError(rule)
@@ -171,7 +171,7 @@ def harmonic(n, d, normalized, und=None):
             out.append(UNDEFINED)
             continue
         if any(d[i][j] == 0 for j in range(n) if j != i and d[i][j] is not INF):
-            return None
+            return unit.nothing("two nodes at distance 0: no reciprocal")
         h = sum((1 / d[i][j] for j in range(n) if j != i and d[i][j] is not INF), Fraction(0))
         if normalized:
             if n == 1:
@@ -400,7 +400,7 @@ def _principal(m, undirected, whole=True):
         # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
         # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
         # records it as that tool's rule.)
-        return None
+        return unit.nothing("no positive eigenvalue: no leading eigenvector")
     if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
         # The eigenvalue is repeated. A symmetric matrix then has a plane of eigenvectors and
         # nonnegative ones in it for every component that reaches the eigenvalue: no value.
@@ -409,7 +409,7 @@ def _principal(m, undirected, whole=True):
         # feed one another in a chain, the vector lives on the nodes that receive from the
         # last of them (perron.py; arcs 0 <-> 1, 1 -> 2, 2 <-> 3: in-scores 0, 0, 1, 1).
         if undirected or not whole or (m < 0).any():
-            return None
+            return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")
         import nx_power_definition_oracle as power
         import perron
         b = m.T                          # x b = lambda x: scores flow along the arcs of b
@@ -417,10 +417,10 @@ def _principal(m, undirected, whole=True):
         top = roots[0][0]
         tied = [(root, cls) for root, cls in roots if root >= top - 1e-8 * max(1.0, top)]
         if len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied):
-            return None                  # not told from a tie, or from equal roots, in double precision
+            return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")  # not told from a tie, or from equal roots, in double precision
         final = perron.final_classes(b, [cls for root, cls in tied])
         if len(final) != 1 or len(final[0][1]) == n:
-            return None
+            return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")
         support = final[0][1]
         sub = _principal(m[np.ix_(support, support)], False, whole=False)
         if sub is None:
@@ -429,7 +429,7 @@ def _principal(m, undirected, whole=True):
         x[support] = sub
         return x
     if n > 1 and not determined(m, vals, vecs, order[0], undirected):
-        return None
+        return unit.nothing("the leading eigenvector is not determined in double precision")
     x = vecs[:, order[0]].real
     if x.sum() < 0:
         x = -x
@@ -489,7 +489,7 @@ def eigenvector(fx, e):
         # Where the largest absolute value is reached with both signs, nothing fixes it: no value.
         top = np.abs(x).max()
         if (x > top * (1 - 1e-9)).any() and (x < -top * (1 - 1e-9)).any():
-            return None
+            return unit.nothing("the largest element is reached with both signs: nothing fixes the sign")
         x = x / x[int(np.argmax(np.abs(x)))]
     else:
         # Unit norm, the sum positive. NetworkX documents nonnegative values, which fixes the sign of a vector without
@@ -499,7 +499,7 @@ def eigenvector(fx, e):
         # (1, -1) / sqrt(2) or its negative). A power iteration from equal numbers misses the vector there (F381).
         x = x / np.linalg.norm(x)
         if (x < 0).any() and abs(x.sum()) <= n * 1e-13 + 2 * math.sqrt(n) * angle(m, undirected):
-            return None
+            return unit.nothing("the elements add up to 0: nothing fixes the sign")
     return [float(v) for v in x]
 
 

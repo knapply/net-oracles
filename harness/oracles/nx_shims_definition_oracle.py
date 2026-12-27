@@ -460,7 +460,7 @@ def fw_tree(fx, negative, part):
     s = D.fw_graph(fx, negative)
     dist = floyd_warshall(s)
     if negative_cycle(dist):
-        return None
+        return unit.nothing("a cycle of negative length: no shortest paths")
     inf = float("inf")
     if part == "dist":
         return sorted((u, v, dist[u][v]) for u in range(s.n) for v in range(s.n)
@@ -815,7 +815,7 @@ def fw_tree_pred(fx, negative):
     path through w takes w's predecessor. No value on a negative cycle (`negative_cycle`)."""
     s = D.fw_graph(fx, negative)
     if negative_cycle(floyd_warshall(s)):
-        return None
+        return unit.nothing("a cycle of negative length: no shortest paths")
     n = s.n
     inf = float("inf")
     w_of = {}

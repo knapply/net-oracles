@@ -302,7 +302,7 @@ def correlation(x, y):
     sxx = sum((a - mx) ** 2 for a in x)
     syy = sum((b - my) ** 2 for b in y)
     if sxx == 0 or syy == 0:
-        return None
+        return unit.nothing("ties between all or none of the pairs: no correlation")
     return float(sxy) / (float(sxx) * float(syy)) ** 0.5
 
 
@@ -315,7 +315,7 @@ def stirling2(n, k):
 
 def factions_best(fx, k, fit):
     if k > fx.n or stirling2(fx.n, k) > MAX_PARTITIONS:
-        return None
+        return unit.nothing(f"fewer nodes than groups, or more than {MAX_PARTITIONS} partitions")
     a = tie_matrix(fx)
     pairs = pairs_of(fx)
     x = [a[i][j] for i, j in pairs]
@@ -364,7 +364,7 @@ def modularity(a, labels, gamma=Fraction(1)):
     k = [sum(r) for r in a]
     two_m = sum(k)
     if two_m == 0:
-        return None
+        return unit.nothing("no weight between nodes: the modularity divides by it")
     q = Fraction(0)
     for i in range(n):
         for j in range(n):
@@ -675,7 +675,7 @@ def discrete_cp(fx, links, weighted):
     if fx.n < 2 or np.var(x_all) == 0:
         return [math.nan]
     if 2 ** fx.n > MAX_PARTITIONS:
-        return None
+        return unit.nothing(f"more than {MAX_PARTITIONS} cores to try")
     best = -np.inf
     for bits in itertools.product([False, True], repeat=fx.n):
         c = np.array(bits)
@@ -947,7 +947,7 @@ def compactness(fx, weighted):
     if negative_loop or any(d[v][v] < 0 for v in range(n)):
         return [math.nan]
     if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
-        return None
+        return unit.nothing("two nodes at distance 0: no reciprocal")
     total = sum(1 / d[i][j] for i in range(n) for j in range(n)
                 if i != j and d[i][j] is not None)
     return [float(Fraction(total) / (n * (n - 1)))]

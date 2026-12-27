@@ -1446,7 +1446,7 @@ def bipartite_term(term, b, o1, o2, written=None):
 def bipartite_value(e, fx):
     types = json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type")
     if types is None:
-        return None
+        return unit.nothing("no side given for the nodes")
     o1 = [v for v in range(fx.n) if types[v] == 0]
     o2 = [v for v in range(fx.n) if types[v] == 1]
     p1, p2 = {v: k for k, v in enumerate(o1)}, {v: k for k, v in enumerate(o2)}
@@ -1491,7 +1491,7 @@ def catalog_value(e, fx):
     if not fx.directed:
         return undirected_catalog(e, fx)
     if n < 3 and any(t.startswith(("sender(", "receiver(", "cycle(")) for t in e["terms"]):
-        return None   # these terms name or need a third node
+        return unit.nothing("fewer than three nodes: the terms name or need a third")  # these terms name or need a third node
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
     if e.get("kind") != "change_sums":
@@ -1515,7 +1515,7 @@ def catalog_value(e, fx):
 def undirected_catalog(e, fx):
     n = fx.n
     if n < 3 and any(t.startswith(("sociality(", "cycle(")) for t in e["terms"]):
-        return None   # these terms name or need a third node
+        return unit.nothing("fewer than three nodes: the terms name or need a third")  # these terms name or need a third node
     a = np.array(adjacency_of(n, False, simple_pairs(fx)), dtype=int)
     cov = undirected_cov(n)
     if e.get("kind") != "change_sums":

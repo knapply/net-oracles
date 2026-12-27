@@ -4,14 +4,10 @@
 script	output	when	min_n	reason
 *	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
 *	^declined: no nodes$	null_graph	0	the cell of a script has nothing on the network without nodes (harness/unit.py answer), which the network itself shows
-approximation_definition_oracle.py	ValueError: min\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 approximation_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-approximation_networkx_oracle.py	RecursionError	symmetric_nodes	0	the recursion of the script or the tool is deeper than Python's limit on a long path
-automorphisms_definition_oracle.py	RecursionError	symmetric_nodes	0	the recursion of the script or the tool is deeper than Python's limit on a long path
-bipartite_nx_definition_oracle.py	ValueError: zero\-size array to reduction operation maximum which has no identity	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
+approximation_networkx_oracle.py	RecursionError	symmetric_nodes	231	ramsey_R2 calls itself once per node of an independent set or a clique, four frames a call: 230 nodes without an edge work, 250 do not
 bipartite_nx_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 bipartite_nx_networkx_oracle.py	ValueError: not enough values to unpack \(expected .*, got .*\)	no_two_paths	0	an entry of the script has no answer, and ends in an error, without a connected triple
-centrality_extra_definition_oracle.py	ValueError: zero\-size array to reduction operation maximum which has no identity	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 centrality_extra_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	zero_weights	0	an entry of the script divides by zero with weights of 0
 centrality_extra_definition_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
 centrality_extra_networkx_oracle.py	IndexError: index .* is out of bounds for axis .* with size .*	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
@@ -26,14 +22,12 @@ connectivity_networkx_oracle.py	NetworkXError: source and sink are the same node
 connectivity_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 cycles_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 descriptive_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	an entry of the script divides by zero with negative weights
-descriptive_more_definition_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 descriptive_more_networkx_oracle.py	ValueError: zero\-size array to reduction operation minimum which has no identity	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 descriptive_more_networkx_oracle.py	ZeroDivisionError: division by zero	no_two_paths	0	an entry of the script divides by zero without a connected triple
 descriptive_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 descriptive_networkx_oracle.py	ValueError: weighted clustering fixtures must not have parallel edges	multi_edges	0	an entry of the script has no answer, and ends in an error, with parallel edges
 descriptive_networkx_oracle.py	ZeroDivisionError: division by zero	null_graph	0	an entry of the script divides by zero on the graph without nodes
 descriptive_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
-distance_measures_definition_oracle.py	ValueError: min\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 distance_measures_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 distance_measures_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
 flow_definition_oracle.py	TypeError: bad operand type for unary \-: 'NoneType'	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
@@ -46,12 +40,10 @@ graph_theory_networkx_oracle.py	IndexError: list index out of range	null_graph	0
 graph_theory_networkx_oracle.py	KeyError: .*	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 graph_theory_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 graph_theory_networkx_oracle.py	ValueError: voronoi_cells put .* in a farther cell	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
-groups_definition_oracle.py	AxisError: axis .* is out of bounds for array of dimension .*	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 groups_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 groups_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	NetworkX divides by a distance of 0 (compactness) or by a total weight of 0 (greedy modularity)
 layout_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 layout_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-matching_definition_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 matching_networkx_oracle.py	IndexError: Cannot choose from an empty sequence	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	one_node	0	an entry of the script has no answer, and ends in an error, on one node
 networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	negative_weights	0	the tool ends the process with negative weights instead of refusing the graph
@@ -60,8 +52,6 @@ nx_order_definition_oracle.py	ValueError: math domain error	negative_weights	0	a
 nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the weights sum to 0 and the measure divides by the total
 nx_power_definition_oracle.py	ZeroDivisionError: division by zero	one_node	0	an entry of the script divides by zero on one node
 nx_power_definition_oracle.py	ZeroDivisionError: float division by zero	negative_weights	0	an entry of the script divides by zero with negative weights
-nx_shims_definition_oracle.py	IndexError: list index out of range	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-paths_definition_oracle.py	IndexError: list assignment index out of range	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 paths_networkx_oracle.py	NodeNotFound: Node .* not found in graph	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 paths_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 positions_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	an entry of the script divides by zero with negative weights
@@ -78,7 +68,6 @@ roles_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weight
 roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	zero_weights	0	a node whose ties all weigh 0 is cut off in the weighted Laplacian, which is then singular
 roles_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 roles_networkx_oracle.py	ValueError: math domain error	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
-similarity_definition_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 similarity_definition_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
 similarity_networkx_oracle.py	ExceededMaxIterations: simrank did not converge after .* iterations\.	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 similarity_networkx_oracle.py	NetworkXUnfeasible: Panther similarity is not defined for the isolated source node .*\.	no_two_paths	0	an entry of the script has no answer, and ends in an error, without a connected triple
@@ -86,21 +75,17 @@ similarity_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	nul
 spectral_matrices_definition_oracle.py	ValueError: math domain error	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 spectral_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 steiner_definition_oracle.py	RuntimeError: more than .* shortest paths from .* to .*	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
-structure_nx_definition_oracle.py	TypeError: 'NoneType' object is not subscriptable	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 structure_nx_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 structure_nx_networkx_oracle.py	NetworkXPointlessConcept: Graph has no nodes\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
-structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	0	the recursion of the script or the tool is deeper than Python's limit on a long path
+structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	241	tournament.hamiltonian_path calls itself once per node, four frames a call: a transitive tournament of 240 nodes works, one of 300 does not
 structure_nx_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 topography_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-traversal_b_definition_oracle.py	RecursionError	isolates	0	the recursion of the script or the tool is deeper than Python's limit on a long path
 traversal_b_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 traversal_b_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
-trees_definition_oracle.py	RecursionError	isolates	0	the recursion of the script or the tool is deeper than Python's limit on a long path
 trees_networkx_oracle.py	NetworkXError: start is not in G	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 trees_networkx_oracle.py	NetworkXPointlessConcept: LCA meaningless on null graphs\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 trees_random_definition_oracle.py	LinAlgError: Singular matrix	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
 trees_random_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
-twomode_definition_oracle.py	LinAlgError: .*\-dimensional array given\. Array must be at least two\-dimensional	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 twomode_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	one_node	0	an entry of the script divides by zero on one node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
@@ -513,7 +498,7 @@ r_temporal.R	^declined: no node: a network object needs one$	null_graph	0	the to
 graphtool_oracle.py	^declined: fewer than two nodes: no partition to score$	edge_case	0	the script does not ask graph-tool to score the one partition of one node
 r_latentnet.R	^declined: latentnet needs three nodes, and more nodes than dimensions$		0	latentnet refuses such a network
 readings_definition_oracle.py	^declined: no tie between two nodes, so no event$		0	a network without a tie between two nodes has no event
-r_ergm.R	time limit		201	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_ergm.R	time limit		190	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_rem.R	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_temporal.R	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 temporal_reticula_oracle.py	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -534,3 +519,112 @@ readings_definition_oracle.py	^declined: NetworkX's search for ten swaps is out 
 readings_definition_oracle.py	^declined: NetworkX stops with an error: it takes back one edge twice$	loops	0	the reading follows NetworkX's connected swap draw by draw, and NetworkX removes the one edge it made of two loops twice where it takes that swap back (F461)
 rewiring_networkx_oracle.py	^refused: NetworkX raises NetworkXError: The edge \d+-\d+ is not in the graph	loops	0	the connected swap made one edge of two loops and removes it twice where it takes that swap back (F461)
 readings_definition_oracle.py	^declined: NetworKit's iteration has not come to rest in 10000 steps$		0	the reading follows NetworKit's Katz iteration until it stops, and has no value where neither a stop nor a repeated iterate comes in that many steps
+approx_centrality_definition_oracle.py	^declined: a node that others do not reach: the harmonic group is of a connected network$		0	the script says it: the measure has no value there
+approx_centrality_definition_oracle.py	^declined: a weight of 0 or below is no length$		0	the script says it: the measure has no value there
+approx_centrality_definition_oracle.py	^declined: fewer than two nodes: no group and a node outside it$		0	the script says it: the measure has no value there
+backbone_definition_oracle.py	^declined: a negative weight is no count of draws$	negative_weights	0	the measure is not defined with a negative weight or length there
+backbone_definition_oracle.py	^declined: more than 200000 terms of the binomial tail$		0	a limit of the script: of the work or of the digits
+blockmodels_definition_oracle.py	^declined: fewer nodes than groups, or more than 12: every partition is tried$		0	a limit of the script: of the work or of the digits
+blockmodels_definition_oracle.py	^declined: more than 80 nodes$		81	size limit of the script
+centrality_extra_definition_oracle.py	^declined: a resistance of 0: its conductance has no number$	zero_weights	0	the measure divides by the weight
+centrality_extra_definition_oracle.py	^declined: more than 80 nodes$		81	size limit of the script
+communities_definition_oracle.py	^declined: no weight between nodes: the modularity divides by it$		0	the script says it: the measure has no value there
+community_nx_definition_oracle.py	^declined: the outcomes of tied removals are too many to list$		0	a limit of the script: of the work or of the digits
+community_nx_definition_oracle.py	^declined: tied edges, and the choice among them changes the partition$		0	several answers are right, and the script gives none of them as the value
+core_definition_oracle.py	^declined: a cycle of negative length: no shortest path$	negative_weights	0	the measure is not defined with a negative weight or length there
+core_definition_oracle.py	^declined: a strength below 0: 1 / w is no length$	negative_weights	0	the measure is not defined with a negative weight or length there
+css_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script
+cycles_definition_oracle.py	^declined: a negative weight: no shortest path, and the candidate cycles are made of them$	negative_weights	0	the measure is not defined with a negative weight or length there
+cycles_definition_oracle.py	^declined: more than 15 nodes$		16	size limit of the script
+eigenvectors_definition_oracle.py	^declined: a strength below 0 has no root$	negative_weights	0	the measure is not defined with a negative weight or length there
+eigenvectors_definition_oracle.py	^declined: the weights add up to 0: no modularity matrix$		0	the script says it: the measure has no value there
+ergm_definition_oracle.py	^declined: fewer than three nodes: the terms name or need a third$		0	the script says it: the measure has no value there
+ergm_definition_oracle.py	^declined: no side given for the nodes$		0	the script says it: the measure has no value there
+graph_matrices_definition_oracle.py	^declined: a strength below 0 has no root$	negative_weights	0	the measure is not defined with a negative weight or length there
+graph_theory_definition_oracle.py	^declined: a cycle of negative length: no nearest center$	negative_weights	0	the measure is not defined with a negative weight or length there
+groups_definition_oracle.py	^declined: fewer nodes than groups, or more than 200000 partitions$		0	a limit of the script: of the work or of the digits
+groups_definition_oracle.py	^declined: more than 200000 cores to try$		0	a limit of the script: of the work or of the digits
+groups_definition_oracle.py	^declined: no weight between nodes: the modularity divides by it$		0	the script says it: the measure has no value there
+groups_definition_oracle.py	^declined: ties between all or none of the pairs: no correlation$		0	the script says it: the measure has no value there
+groups_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script says it: the measure has no value there
+inference_definition_oracle.py	^declined: every value alike: the autocorrelation divides by their variance$		0	the script says it: the measure has no value there
+inference_definition_oracle.py	^declined: no tie to weigh the pairs by$		0	the script says it: the measure has no value there
+inference_definition_oracle.py	^declined: no tie: rho is in no term of the model$		0	the script says it: the measure has no value there
+inference_definition_oracle.py	^declined: the likelihood of the logistic model has no maximum$		0	the script says it: the measure has no value there
+inference_definition_oracle.py	^declined: the model fits the response exactly: the likelihood has no maximum$		0	the script says it: the measure has no value there
+layout_definition_oracle.py	^declined: two nodes at distance 0: the stress divides by it$		0	the script says it: the measure has no value there
+nx_power_definition_oracle.py	^declined: a negative weight: no nonnegative matrix$	negative_weights	0	the measure is not defined with a negative weight or length there
+nx_power_definition_oracle.py	^declined: alpha times the largest eigenvalue is 1 within rounding: whether the sum converges is not decided$		0	a limit of the script: of the work or of the digits
+nx_power_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of the script
+nx_power_definition_oracle.py	^declined: no cycle: every eigenvalue is 0, no leading eigenvector$		0	the script says it: the measure has no value there
+nx_power_definition_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
+nx_power_definition_oracle.py	^declined: one node: the weights of the restart add up to 0$		0	the script says it: the measure has no value there
+nx_power_definition_oracle.py	^declined: the largest eigenvalue is repeated: not unique$		0	several answers are right, and the script gives none of them as the value
+nx_power_definition_oracle.py	^declined: the largest singular value is repeated: hubs and authorities are not unique$		0	several answers are right, and the script gives none of them as the value
+nx_power_definition_oracle.py	^declined: the solution is not certified in double precision$		0	a limit of the script: of the work or of the digits
+nx_power_definition_oracle.py	^declined: two largest eigenvalues within 1e-8: which is the larger is not decided$		0	a limit of the script: of the work or of the digits
+nx_shims_definition_oracle.py	^declined: a cycle of negative length: no shortest paths$	negative_weights	0	the measure is not defined with a negative weight or length there
+paths_definition_oracle.py	^declined: a cycle of negative length: no shortest paths$	negative_weights	0	the measure is not defined with a negative weight or length there
+paths_definition_oracle.py	^declined: more than 2000000 steps along edges of length 0 to list the shortest paths$		0	a limit of the script: of the work or of the digits
+readings_definition_oracle.py	^declined: a leading eigenvector that is not unique splits the network$		0	several answers are right, and the script gives none of them as the value
+readings_definition_oracle.py	^declined: a node without a step to take, or one out of reach$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: no edge: cdlib divides by their number$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: no tie between two nodes: the backend stops$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: no tie of a weight other than 0$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: no weight along the ties: nothing to scale by$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: no weight: NetworKit stops$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: the iteration has not come to rest$		0	a limit of the script: of the work or of the digits
+readings_definition_oracle.py	^declined: the time limit of a reading on a generated network$		0	a limit of the script: of the work or of the digits
+readings_definition_oracle.py	^declined: the tool's formula divides by 0$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: triads whose middle node is a matter of the order of the nodes$		0	the script says it: the measure has no value there
+resilience_definition_oracle.py	^declined: a node that no member of the group reaches$		0	the script says it: the measure has no value there
+resilience_definition_oracle.py	^declined: every distance from the group is 0: no reciprocal$		0	the script says it: the measure has no value there
+roles_definition_oracle.py	^declined: a strength below 0: 1 / w is no length$	negative_weights	0	the measure is not defined with a negative weight or length there
+roles_definition_oracle.py	^declined: more than 2000000 steps along edges of length 0 to list the shortest paths$		0	a limit of the script: of the work or of the digits
+roles_definition_oracle.py	^declined: the distances to a node are 0 in all: no reciprocal$		0	the script says it: the measure has no value there
+roles_definition_oracle.py	^declined: the largest eigenvalue is repeated: no one eigenvector$		0	several answers are right, and the script gives none of them as the value
+roles_definition_oracle.py	^declined: two eigenvalues alike where the dimensions are cut off: no one configuration$		0	the script says it: the measure has no value there
+signed_definition_oracle.py	^declined: fewer than two nodes: the index divides by n - 1$		0	the script says it: the measure has no value there
+signed_definition_oracle.py	^declined: the system of the index is singular$		0	the script says it: the measure has no value there
+spatial_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script
+spectral_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
+spectral_definition_oracle.py	^declined: the system is singular in double precision$		0	a limit of the script: of the work or of the digits
+steiner_definition_oracle.py	^declined: more than 10000 shortest paths between two terminals$		0	a limit of the script: of the work or of the digits
+topography_definition_oracle.py	^declined: no positive eigenvalue: no leading eigenvector$		0	the script says it: the measure has no value there
+topography_definition_oracle.py	^declined: the distances from a node are 0 in all: no reciprocal$		0	the script says it: the measure has no value there
+topography_definition_oracle.py	^declined: the elements add up to 0: nothing fixes the sign$		0	several answers are right, and the script gives none of them as the value
+topography_definition_oracle.py	^declined: the largest eigenvalue is repeated: no one eigenvector$		0	several answers are right, and the script gives none of them as the value
+topography_definition_oracle.py	^declined: the largest element is reached with both signs: nothing fixes the sign$		0	several answers are right, and the script gives none of them as the value
+topography_definition_oracle.py	^declined: the leading eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
+topography_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script says it: the measure has no value there
+traversal_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$	negative_weights	0	the measure is not defined with a negative weight or length there
+traversal_networkx_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
+trees_definition_oracle.py	^declined: more than 300000 choices of an entering arc per node$		0	a limit of the script: of the work or of the digits
+twomode_definition_oracle.py	^declined: no ties: every vector is a singular vector$		0	the script says it: the measure has no value there
+twomode_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
+connectivity_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components calls itself once per node, past Python's limit near 1,000 nodes (900 on a path work)
+groups_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components, which gives the lambda sets, calls itself once per node
+spectral_networkx_oracle.py	^declined: the rounding of the sums stays above the step of 1e-13 asked for$		1000	the step our script asks of the iteration is below the rounding of sums over so many nodes; on fewer nodes it is met, and a stop there is seen
+r_subgroups.R	could not allocate memory .*R_AllocStringBuffer|cannot allocate vector of size		127	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB): a graph of 188 nodes has more than 21 million
+r_manynet.R	^refused: .*'names' attribute \[[0-9]+\] must be the same length as the vector \[0\]		0	netrics 1.2.0 stops where no arc closes a two-path (manifest, simmelian_ties): the answer is an empty list
+r_groups.R	^declined: no one answer: 		0	the division follows the start of the eigensolver, which our script shows by its own check: several answers, none of them the value
+infomap_oracle.py	^refused: no link, no random walk: there is no codelength to stay under$		0	an undirected network without an edge has no random walk
+graph_theory_powerlaw_oracle.py	^refused: powerlaw flags the fit as failed \(noise_flag\)$		0	the tool says itself that its optimizer did not end: the numbers it still holds are no answer
+automorphisms_nauty_oracle.py	time limit: canonical_relabelings_multi		190	the network is relabelled and canonized many times over
+connectivity_pyigraph_oracle.py	time limit		313	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+groups_definition_oracle.py	time limit: core_periphery_minres,core_periphery_minres_coreness		81	21 starts of a search over n coordinates; on a sparse network it nears its minimum in steps too many to wait for
+communities_definition_oracle.py	time limit: optimal_modularity,optimal_modularity_weighted,optimal_modularity_resolution		20	an exact search with a zero gap: its time doubles with a few nodes more
+pyigraph_oracle.py	time limit: flow_betweenness,flow_betweenness_fractional,flow_betweenness_normalized		68	a maximum flow for every triple of nodes
+pyigraph_oracle.py	time limit: kpp_distance_fragmentation_optimum_k2		313	every pair of nodes is taken out, and all distances measured
+pyigraph_oracle.py	time limit: kpp_m_reach_optimum_k3		127	every group of three nodes is tried
+r_resilience.R	time limit: kpp_m_reach_optimum_k3		58	every group of three nodes is tried
+similarity_networkx_oracle.py	time limit: ged,ged_labels		9	the edit distance is searched among all matchings of the nodes: n! of them
+similarity_networkx_oracle.py	time limit: simrank_converged		60	every pair of neighbours of every pair of nodes, in Python, until nothing changes
+similarity_networkx_oracle.py	time limit: simrank_pairwise		127	every pair of neighbours of every pair of nodes, in Python
+r_temporal.R	time limit: temporal_earliest_arrival,temporal_earliest_arrival_in,temporal_earliest_arrival_instantaneous,temporal_fastest		68	thousands of contacts: a clique has all pairs
+temporal_reticula_oracle.py	time limit: temporal_earliest_arrival_duration,temporal_shortest,temporal_shortest_in,temporal_shortest_window		68	the graph of the events of a clique: thousands of contacts, each followed by those of 67 others
+trees_random_networkx_oracle.py	time limit: rst_valid		40	a spanning tree is drawn by a determinant for each edge
+traversal_b_networkx_oracle.py	time limit: gb_mcb_weight		41	a shortest cycle for each edge outside a tree, and a clique has all pairs
+cycles_definition_oracle.py	^declined: more than 200000 cycles$		0	a limit of the script: every cycle is listed, 60 million of them on a clique of 12 nodes
+cycles_networkx_oracle.py	^declined: more than 200000 cycles$		0	a limit of the script: every cycle is listed, 60 million of them on a clique of 12 nodes
+r_resilience.R	time limit		99	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)

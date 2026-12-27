@@ -485,7 +485,7 @@ def _voronoi_cells(fx, e):
     d = distances(fx)
     centers = centers_of(fx.n)
     if fx.n and undefined_from(d, centers):
-        return None     # a node's nearest center is not defined: no assignment
+        return unit.nothing("a cycle of negative length: no nearest center")  # a node's nearest center is not defined: no assignment
     out = []
     for v in range(fx.n):
         best = min((d[c][v], i) for i, c in enumerate(centers))

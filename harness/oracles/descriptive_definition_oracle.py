@@ -224,7 +224,7 @@ def distance_matrix(fx, e):
                      e.get("weights_as") == "strength")
     d = exact_lengths.distances(fx.n, arcs)
     if any(a == b and length < 0 for a, b, length in arcs) or any(d[v][v] < 0 for v in range(fx.n)):
-        return None
+        return unit.nothing("a cycle of negative length: no shortest distances")
     return d
 
 

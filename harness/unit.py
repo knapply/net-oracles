@@ -78,6 +78,15 @@ class Declined(Exception):
     """The script has no value on this input, and says why: as `return None`, with its reason."""
 
 
+def nothing(why: str) -> None:
+    """The None of a function that has no value to give, with its reason. Where the cell then has none either, `answer`
+    declines it for the last reason given: so a helper says why, and those that call it need not."""
+    WHY.append(why)
+
+
+WHY: list[str] = []
+
+
 def within(n: int, limit: int, what: str = "nodes") -> None:
     """Declines an input of more than `limit` nodes. Every script says its size limits by this one
     sentence, which fuzz/known/stops.tsv lists with the number."""
@@ -166,16 +175,22 @@ def error_line(variant: str, name: str, exc: BaseException) -> str:
 def answer(mod, variant: str, spec: dict, fx):
     """mod.cell(variant, spec, fx). A definition may step from node to node by calling itself, as deep as the longest path
     of the network, which Python stops at 1000 calls: it gets room for the network at hand. A tool runs under Python's own
-    limit, as it does for its users. A cell that has nothing on the network without nodes is declined for that reason."""
+    limit, as it does for its users. A cell that has nothing is declined for the reason given (nothing), and on
+    the network without nodes for that: there a definition may also ask for a least element, a mean or a node that is not there."""
+    WHY.clear()
     before = sys.getrecursionlimit()
     if mod.ORACLE == "definition":
         sys.setrecursionlimit(max(before, CALLS + CALLS_PER_NODE * fx.n))
     try:
         rows = mod.cell(variant, spec, fx)
+    except (ArithmeticError, IndexError, TypeError, ValueError):
+        if fx.n or mod.ORACLE != "definition":
+            raise
+        rows = None
     finally:
         sys.setrecursionlimit(before)
-    if rows is None and fx.n == 0:
-        raise Declined("no nodes")
+    if rows is None and (fx.n == 0 or WHY):
+        raise Declined(WHY[-1] if fx.n else "no nodes")
     return rows
 
 

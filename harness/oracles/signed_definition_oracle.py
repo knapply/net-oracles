@@ -65,7 +65,7 @@ def _solve(m):
     for col in range(n):
         piv = next((r for r in range(col, n) if m[r][col] != 0), None)
         if piv is None:
-            return None
+            return unit.nothing("the system of the index is singular")
         m[col], m[piv] = m[piv], m[col]
         p = m[col][col]
         m[col] = [x / p for x in m[col]]
@@ -79,7 +79,7 @@ def _solve(m):
 def pn_centrality(fx, e):
     n = fx.n
     if n < 2:
-        return None
+        return unit.nothing("fewer than two nodes: the index divides by n - 1")
     s = sign_matrix(fx, e.get("signs", "weights"))
     if e.get("mode", "out") == "in":
         s = [[s[j][i] for j in range(n)] for i in range(n)]
