@@ -16,7 +16,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(HERE.parents[1]), str(ROOT)]
 import key_teeth as kt  # noqa: E402
 import triage  # noqa: E402
-from runner import again  # noqa: E402
+from runner import again, in_words  # noqa: E402
 
 LISTED = triage.load_open()
 GARBAGE = lambda v: [abs(x) * 1.5 + 7 if x == x else 7.0 for x in v]  # noqa: E731
@@ -298,12 +298,15 @@ class JudgeNotAtHand(Night):
 
 class TheList(unittest.TestCase):
     def test_the_sides_in_words_are_the_blocks_without_a_form(self):
-        """A block given its form leaves both lists; one without a form is on both."""
+        """A block given its form leaves both lists; one without a form is on both, unless a rule of runner/in_words.py says on any
+        network whether its words are so."""
         rows = [ln.split("\t") for ln in (ROOT / "harness/declared_unchecked.tsv").read_text().splitlines()
                 if ln and not ln.startswith("#")][1:]
         unchecked = {(e, o) for e, o, scope in rows if "tags" in scope}
-        words = {(r["entry"], r["side"]) for r in LISTED if r["kind"] == "words" and "no form" in r["reason"]}
-        self.assertEqual(words, unchecked)
+        words = {(r["entry"], r["side"]) for r in LISTED if r["kind"] == "words" and r["against"] == "*"}
+        self.assertLessEqual(words, unchecked)
+        self.assertLessEqual(unchecked - words, set(in_words.OWN))
+        self.assertTrue(unchecked - words and unchecked - set(in_words.OWN))
 
     def test_every_line_names_sides_of_its_entry(self):
         manifest = kt.manifest_of()
