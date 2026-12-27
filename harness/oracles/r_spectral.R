@@ -22,6 +22,7 @@ have_homophily <- requireNamespace("homophily", quietly = TRUE)
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 source(file.path(root, "unit.R"))            # run_oracle: the shared loop
+source(file.path(root, "oracles", "r_lib", "radius.R"))     # spectral_radius: the parameter of Katz and Bonacich
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "spectral.yaml"))
@@ -58,9 +59,6 @@ read_meta <- function(path) {
        weighted = get("weighted") == "true")
 }
 
-# Largest eigenvalue modulus of a square matrix.
-radius <- function(a) if (nrow(a)) max(Mod(eigen(a, only.values = TRUE)$values)) else 0
-
 # Adjacency matrix with parallel edges added up and self-loops dropped.
 counts_no_loops <- function(e, meta) {
   a <- matrix(0, meta$n, meta$n)
@@ -90,13 +88,13 @@ igraph_values <- function(variant, spec, g, e, meta, w, fx) {
   # Built only if the entry reads it (a dense n x n matrix).
   delayedAssign("plain", counts_no_loops(e, meta))
   fraction <- function(key) {
-    lam <- radius(plain)
+    lam <- spectral_radius(plain)
     f <- spec$params[[paste0(key, "_fraction")]]
     if (lam > 0) f / lam else f
   }
   # The exponent as a fraction of the largest eigenvalue of the valued matrix.
   fraction_valued <- function(key) {
-    lam <- radius(w)
+    lam <- spectral_radius(w)
     f <- spec$params[[paste0(key, "_fraction")]]
     if (lam > 0) f / lam else f
   }
@@ -147,7 +145,7 @@ sna_values <- function(variant, m, meta, w, e) {
   gmode <- if (meta$directed) "digraph" else "graph"
   # The exponent as a fraction of the largest eigenvalue of the valued matrix.
   fraction <- function(key) {
-    lam <- radius(w)
+    lam <- spectral_radius(w)
     f <- manifest[[variant]]$params[[paste0(key, "_fraction")]]
     if (lam > 0) f / lam else f
   }

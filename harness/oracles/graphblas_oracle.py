@@ -24,10 +24,10 @@ import sys
 import importlib.metadata
 
 import networkx as nx
-import numpy as np
 
 from tool_common import adjacency, cell_of, node_rule, weights
 import unit  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 
 ORACLE = "graphblas"
 AREA = None
@@ -82,8 +82,8 @@ def compute(variant: str, spec: dict, fx):
         h, a = nx.hits(simple(fx, weighted=wt), max_iter=1000000, tol=1e-13, normalized=True, **B)
         return ordered(a if e["which"] == "authorities" else h, n)
     if fn == "katz" and e.get("normalized"):
-        a = np.array(adjacency(fx, weighted=wt, loops="once"))
-        lam = max(abs(np.linalg.eigvals(a)))
+        a = adjacency(fx, weighted=wt, loops="once")
+        lam = spectral_radius(a)
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         x = nx.katz_centrality(simple(fx, weighted=wt), alpha=float(alpha), beta=1.0, weight="weight",
                                max_iter=100000, tol=1e-14, normalized=True, **B)

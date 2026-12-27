@@ -113,7 +113,6 @@ graph_matrices_networkx_oracle.py	x = -x	scale	gm_fiedler_vector,gm_fiedler_vect
 graph_matrices_networkx_oracle.py	x = v / np.linalg.norm(v)	input	-	a vector of unit length already, or the entry that decides its sign
 graph_theory_powerlaw_oracle.py	if math.isnan(value):	input	-	a nan is refused by name, not replaced
 graphblas_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
-graphblas_oracle.py	lam = max(abs(np.linalg.eigvals(a)))	input	-	the spectral radius of the input, for the damping
 graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / max(d[a], d[b])) for a, b, _w in pairs]	input	-	the walk's probabilities, given to the tool as edge weights
 graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / w) for a, b, w in edges if a != b] # the weights are resistances	input	-	conductances given to the tool: reciprocal weights
 graphtool_centrality_oracle.py	left[a] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
@@ -123,7 +122,6 @@ graphtool_centrality_oracle.py	return [float(x) * scale for x in eb.a]	scale	cx_
 graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphtool_core_oracle.py	arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v) or 1.0) for v in (0, 1)] + [	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
-graphtool_core_oracle.py	best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))	input	-	the spectral radius of the input, for the damping
 graphtool_core_oracle.py	bins = [np.arange(int(p.a.max()) + 2) for p in (at_source, at_target)]	input	-	count, numbering or bound: no answer is changed
 graphtool_core_oracle.py	c = -c # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	centralization_eigenvector	signed to a positive sum	the scores turned to a positive sum before the centralization is formed	a vector of either sign: the definition leaves the sign free
 graphtool_core_oracle.py	c = [x if r == n else 0.0 for x, r in zip(c, reached)]	scale	centralization_closeness_sna	0 at a node that does not reach every other	written 0 at a node that does not reach every other	at such a node, the closeness within the part it reaches
@@ -212,7 +210,6 @@ networkit_oracle.py	return [tuple(math.inf if x > 1e300 else float(x) for x in d
 networkit_oracle.py	return [v / top for v in x] if top else x	scale	eigenvector,eigenvector_weighted	scaled to largest 1	divided by its largest entry	a vector of another length: the definition leaves the length free
 networkit_oracle.py	return b if e["normalized"] or fx.directed else [x / 2 for x in b]	scale	betweenness,betweenness_weighted	halved when undirected	halved on undirected networks	each unordered pair of ends counted twice: twice the reference value on undirected networks
 networkit_oracle.py	return fiedler_vector(fx, wt) if e.get("output") == "vector" and not e.get("normalized") else None	input	-	count, numbering or bound: no answer is changed
-networkit_oracle.py	return float(max(abs(np.linalg.eigvals(np.array(a)))))	input	-	the spectral radius of the input, for the damping
 networkit_oracle.py	return out if fx.directed else [x / 2 for x in out]	scale	edge_betweenness	halved when undirected	halved on undirected networks	each unordered pair of ends counted twice: twice the reference value on undirected networks
 networkit_oracle.py	sides = [True] if not fx.directed or mode == "out" else [False] if mode == "in" else [True, False]	input	-	which degrees are asked for: no answer is changed
 networkit_oracle.py	tol = GAP * (float(np.abs(full).sum(axis=1).max()) or 1.0)	input	-	tolerance or guard
@@ -278,7 +275,6 @@ pyigraph_oracle.py	return [at.get(p, loop) / ends.count(p) for p in ends] # spli
 pyigraph_oracle.py	return [c / walks for c in count]	formula	-	share of the walks
 pyigraph_oracle.py	return [x * n / k / pairs if pairs > 0 else math.nan for x in total]	scale	cx_bc_subset_nx_normalized,cx_bc_sampled,cx_bc_sampled_endpoints,cx_bc_sampled_weighted	divided by (n - 1)(n - 2) | times n / k over (n - 1)(n - 2) | times n / k over n (n - 1) | as cx_bc_sampled	multiplied by n / k, and by 2 on an undirected network, and divided by the number of ordered pairs of ends	the sum over the pairs of the chosen sources and targets, not rescaled
 pyigraph_oracle.py	return [x / twice * n / k for x in total]	scale	cx_bc_sampled_raw	times n / k	multiplied by n / k, with k the number of sampled sources	the sum over the pairs with a sampled source, not rescaled
-pyigraph_oracle.py	return max(abs(np.linalg.eigvals(a))) if n else 0.0	input	-	the spectral radius of the input, for the damping
 pyigraph_oracle.py	total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]	input	-	an undirected sum over ordered pairs; the line that divides halves it again
 pyigraph_oracle.py	vals = [x for x in vals if not math.isnan(x)]	formula	-	the best score over the sets that have one
 pyigraph_oracle.py	vals.append(math.nan if cr == 0 else (c / cr) / (ell / lr))	formula	-	small-world ratio, over rewired copies
@@ -391,6 +387,17 @@ r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn =
 r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")	input	-	size, count or bound
 r_lib/pair.R	if (is.na(limit)) limit <- 0	input	-	input, numbering or bound: no answer is changed
 r_lib/pair.R	secs <- proc.time()[["elapsed"]] - t0	input	-	run time
+r_lib/radius.R	for (k in which(Mod(right$values) >= size * (1 - 1e-6))) {	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (!is.null(y) && all(is.finite(y)) && min(y) > 0) x <- y / max(y)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (all(is.finite(ratio))) {	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (high - low <= 4e-15 * high || (still > 20 && high - low <= RADIUS_MEET * high)) return((low + high) / 2)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (high - low <= RADIUS_MEET * high) return((low + high) / 2)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (isSymmetric(b, tol = 0)) return(max(abs(eigen(b, symmetric = TRUE, only.values = TRUE)$values)))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (nrow(b) * 2^-53 * norm(b, "2") > RADIUS_MEET * size * Mod(sum(y * right$vectors[, k])))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	ratio <- as.vector(b %*% x) / x	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	x <- y / max(y)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	y <- as.vector(b %*% x) + 0.5 * high * x	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	y <- tryCatch(abs(solve(diag(high, m) - b, x, tol = 0)), error = function(err) NULL)	input	-	the spectral radius of the input, for the attenuation
 r_manynet.R	ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L	input	-	numbering of nodes, edges or pairs
 r_motifs_directed4.R	values <- counts_by_class[!is.na(counts_by_class)]	input	-	the classes that are not weakly connected, which igraph marks NaN, are left out (the call says so)
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2	halved	the sum over ordered pairs: twice the reference value
@@ -504,13 +511,7 @@ roles_networkx_oracle.py	return [c * b[v] for v, c in enumerate(coef)]	formula	-
 roles_networkx_oracle.py	return [c[v] * fx.n for v in range(fx.n)]	scale	information_centrality,information_centrality_weighted	n * nx	multiplied by n	the reference value divided by n
 roles_networkx_oracle.py	seen[pair] = key + 1	input	-	count, numbering or bound: no answer is changed
 rustworkx_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
-rustworkx_oracle.py	best = max(best, float(low + high) / 2)	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
-rustworkx_oracle.py	cuts = np.flatnonzero(np.diff(comp[src])) + 1	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
-rustworkx_oracle.py	ratio = y / x	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
 rustworkx_oracle.py	return max(1e-13, 2 * 2.0 ** -53 / min(max(h.values()), max(a.values())))	input	-	tolerance or guard
-rustworkx_oracle.py	x /= x.max()	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
-rustworkx_oracle.py	x = y + 0.1 * high * x	input	-	largest eigenvalue of the ties, for the attenuation given to the tool
-rustworkx_oracle.py	y = np.bincount(a, weights=c * x[b], minlength=len(nodes))	input	-	size, count or bound
 similarity_networkx_oracle.py	others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges]), kind),	input	-	numbering of nodes, edges or pairs
 similarity_networkx_oracle.py	r = nx.panther_similarity(g, src, k=len(kept) - 1, eps=float(e["eps"]),	input	-	tolerance or guard
 sknetwork_oracle.py	a = a.maximum(a.T)	input	-	input, numbering or bound: no answer is changed
@@ -542,7 +543,6 @@ spectral_matrices_networkx_oracle.py	big = sorted(2.0 + float(np.real(x)) for x 
 spectral_matrices_networkx_oracle.py	keep = fx.n - zeros	input	-	count, numbering or bound: no answer is changed
 spectral_matrices_networkx_oracle.py	return [float(x) for x in (L + 2 * A).ravel()]	formula	-	L + 2 A, from two NetworkX matrices
 spectral_networkx_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
-spectral_networkx_oracle.py	lam = max(abs(np.linalg.eigvals(a))) if n else 0.0	input	-	the spectral radius of the input, for the damping
 structure_nx_networkx_oracle.py	nx.greedy_color(g, "DSATUR"), nx.equitable_color(g, big + 1), nx.equitable_color(g, big + 3)]	input	-	input, numbering or bound: no answer is changed
 structure_nx_networkx_oracle.py	return [h.number_of_edges() - g.number_of_edges()] + [alpha[v] for v in range(fx.n)]	formula	-	fill: edges added
 subgroups_networkx_oracle.py	return [sum(qs) / len(qs)]	formula	-	modularity of the partition, or a merge's gain in it

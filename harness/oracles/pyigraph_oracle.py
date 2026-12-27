@@ -64,18 +64,6 @@ def flat(m):
     return [tuple(float(x) for x in row) for row in m]
 
 
-def spectral_radius_noloops(fx):
-    n = fx.n
-    a = np.zeros((n, n))
-    for u, v in zip(fx.src, fx.tgt):
-        if u == v:
-            continue
-        a[u, v] += 1
-        if not fx.directed:
-            a[v, u] += 1
-    return max(abs(np.linalg.eigvals(a))) if n else 0.0
-
-
 def personalized_pagerank(fx, alpha, weighted):
     """igraph's PRPACK personalized PageRank with restart weights 2 on node 0
     and 1 on node n - 1 (one node: all on it); an undirected self-loop is two

@@ -1530,14 +1530,17 @@ def within_unit(c) -> bool:
 
 
 def _spectrum(a):
-    """The eigenvalues of a, kept for the last matrices."""
+    """The eigenvalues of a, kept for the last matrices: those of its strong components, since one that several share is
+    returned for the whole matrix only to the root of the rounding (harness/spectral_radius.py)."""
     return _spectrum_of(a.tobytes(), len(a))
 
 
 @lru_cache(maxsize=16)
 def _spectrum_of(raw, n):
     import numpy as np
-    return np.linalg.eigvals(np.frombuffer(raw).reshape(n, n))
+    from runner.in_words import _parts
+    a = np.frombuffer(raw).reshape(n, n)
+    return np.concatenate([np.linalg.eigvals(a[np.ix_(p, p)]) for p in _parts(a)])
 
 
 def _leading_modulus_tied(a, tol=1e-9) -> bool:

@@ -38,6 +38,7 @@ import numpy as np
 from tool_common import cell_of, node_rule, simple_edges, weights  # noqa: I001
 from common import NA  # noqa: E402
 import unit  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 
 ORACLE = "graphtool"
 MISSING = NA        # no value at a node (unreachable from the start), as the trees oracles
@@ -120,22 +121,6 @@ def connected(h, directed):
         return True
     _c, hist = gt.label_components(h, directed=directed)
     return len(hist) == 1
-
-
-def spectral_radius(g, weighted):
-    """The largest modulus of an eigenvalue of graph-tool's adjacency matrix of g."""
-    if g.num_vertices() == 0:
-        return 0.0
-    # The largest over the strong components of their own spectral radii: the adjacency matrix is
-    # block triangular in them, and a leading eigenvalue that two components share forms a Jordan
-    # block in the whole matrix, whose eigenvalues a dense solver returns only to about 1e-8.
-    a = gt.adjacency(g, weight=g.ep.weight if weighted else None).toarray()
-    comp = np.array(gt.label_components(g, directed=g.is_directed())[0].a[:g.num_vertices()])
-    best = 0.0
-    for c in np.unique(comp):
-        idx = np.flatnonzero(comp == c)
-        best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))
-    return best
 
 
 def pair_counts(g, at_source, at_target):
@@ -412,7 +397,7 @@ def compute(variant, spec, fx):
         g = build(fx)
         if e.get("loops") == "ignore":
             g = gt.GraphView(g, efilt=g.new_ep("bool", vals=[a != b for a, b in zip(fx.src, fx.tgt)]))
-        lam = spectral_radius(g, wt)
+        lam = spectral_radius(gt.adjacency(g, weight=g.ep.weight if wt else None).toarray())
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         beta = None
         if isinstance(e.get("beta"), str):

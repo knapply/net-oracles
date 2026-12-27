@@ -2501,14 +2501,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails."
-items = [
-  "harness/oracles/graphtool_core_oracle.py: the file: does 7073ae5bdcbd -> 8b89c8ec6a66",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The test for a row that is constant is relative to the sum of its squares: rows of numbers below 1e-6 were called constant and had no correlation; now they have one, and it is compared."
 items = [
@@ -2627,14 +2619,6 @@ lets_pass = "the same"
 why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py)."
 items = [
   "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 851e82ab001d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
-items = [
-  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> c83e99034754",
 ]
 
 [[loosened]]
@@ -3120,7 +3104,6 @@ items = [
   "harness/oracles/descriptive_definition_oracle.py: the file: does 9e8faa27e314 -> 5e7be1f1065d",
   "harness/oracles/ergm_definition_oracle.py: the file: does eab289997691 -> 69918b42b225",
   "harness/oracles/graph_theory_definition_oracle.py: the file: does c3d43ffcd07d -> 6d631a85252c",
-  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> f057193e2007",
   "harness/oracles/layout_definition_oracle.py: the file: does 12ee06123bcc -> 7a826abf7262",
   "harness/oracles/nx_shims_definition_oracle.py: the file: does 5b736f6d28f3 -> 9e7b02549b7c",
   "harness/oracles/paths_definition_oracle.py: the file: does ecf8498df598 -> 5fdfad9781a8",
@@ -3159,14 +3142,6 @@ lets_pass = "the same"
 why = "Whole numbers go to the network simplex as such, on which it ends; the values are those committed."
 items = [
   "harness/oracles/flow_networkx_oracle.py: the file: does 92622827bf14 -> f0da28ac3eeb",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "Where NetworkX's iteration does not reach the step our script asks for, the script says so and gives no value; before, it ended in an error there."
-items = [
-  "harness/oracles/spectral_networkx_oracle.py: the file: does 1d6d8def4e7a -> f48329a470f1",
 ]
 
 [[loosened]]
@@ -3327,14 +3302,6 @@ lets_pass = "fewer"
 why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Walktrap follows its walks in 80 digits on more than 40 nodes and falls back on fractions where two costs are nearer than the digits tell: the merges are those of the fractions on 40 random networks and every committed one."
 items = [
   "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 6dcc51e5ac7d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. Where none of 100 rewirings is connected the script says so and gives no value; before, it ended in an error there."
-items = [
-  "harness/oracles/pyigraph_oracle.py: the file: does f9ee8715cd1d -> aefd008ade6f",
 ]
 
 [[loosened]]
@@ -3554,14 +3521,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 92433dd25a0d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
 why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
   "harness/oracles/twomode_definition_oracle.py: the file: does d09f33ae756f -> 7527ee063791",
@@ -3573,6 +3532,65 @@ lets_pass = "more"
 why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
   "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 3bec10362e8c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+items = [
+  "fuzz/causes.py: _spectrum_of(): does 7e2075d3be7b -> ffa3d647c7cc",
+  "harness/oracles/graphblas_oracle.py: the file: does ab8d462348ce -> 3f6856bf65e0",
+  "harness/oracles/r_centiserve.R: the file: does cd423d78ed4b -> 30c40e3da764",
+  "harness/oracles/r_spectral.R: the file: does b6565c6a5f08 -> 8b710e7c7322",
+  "harness/oracles/rustworkx_oracle.py: the file: does 5f14612dde4b -> d8fd09435bef",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated.)"
+items = [
+  "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> f1f643bed995",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. Where none of 100 rewirings is connected the script says so and gives no value; before, it ended in an error there.)"
+items = [
+  "harness/oracles/pyigraph_oracle.py: the file: does f9ee8715cd1d -> 39f3f6965879",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves.)"
+items = [
+  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 961650c69fe3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: Where NetworkX's iteration does not reach the step our script asks for, the script says so and gives no value; before, it ended in an error there.)"
+items = [
+  "harness/oracles/spectral_networkx_oracle.py: the file: does 1d6d8def4e7a -> e8d9b9d3bc16",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves.)"
+items = [
+  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> a37b3d1d33b7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails.)"
+items = [
+  "harness/oracles/graphtool_core_oracle.py: the file: does 7073ae5bdcbd -> 85d176d5a420",
 ]
 
 [[loosened]]

@@ -659,7 +659,9 @@ def leading_vector(weighted, loops, into, simple=False):
             return None
         if not left:
             return None
-        values = np.linalg.eigvals(a)
+        from runner.in_words import _parts
+        # part by part: an eigenvalue that parts share where one feeds the next, the solver returns for the whole only to 4e-4 or so
+        values = np.concatenate([np.linalg.eigvals(a[np.ix_(p, p)]) for p in _parts(a)])
         top = max(values.real)
         if top <= 1e-9 * abs(a).max():
             return None

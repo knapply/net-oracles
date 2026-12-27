@@ -26,6 +26,7 @@ from tool_common import (adjacency, groups_of, has_loops, negative_cycle, node_r
                          simple_edges, weights)
 import unit  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
+from spectral_radius import spectral_radius  # noqa: E402
 from fiedler_common import fiedler_edges, fiedler_sign  # noqa: E402
 
 ORACLE = "networkit"
@@ -62,10 +63,6 @@ def distribute_sinks():
         if name.replace("_", "").lower() == "distributesinks":
             return getattr(sh, name)
     raise RuntimeError("no SinkHandling member distributes sinks: " + ", ".join(dir(sh)))
-
-
-def lambda_max(a) -> float:
-    return float(max(abs(np.linalg.eigvals(np.array(a)))))
 
 
 GAP = 1e-8
@@ -308,7 +305,7 @@ def compute(variant: str, spec: dict, fx):
         if e.get("mode", "in") != "in" or e.get("beta"):
             return None
         a = adjacency(fx, weighted=wt, loops="once" if e.get("loops") == "once" else "ignore")
-        top = lambda_max(a)
+        top = spectral_radius(a)
         alpha = e["alpha_fraction"] / top if top > 0 else e["alpha_fraction"]
         edges = list(zip(fx.src, fx.tgt, weights(fx)))
         if e.get("loops") == "ignore":

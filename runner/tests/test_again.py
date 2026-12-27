@@ -133,6 +133,16 @@ class Again(unittest.TestCase):
         g = objects.Graph(3, True, [(0, 1, 2.0), (1, 2, 2.0), (2, 0, 2.0), (0, 2, -0.5)])
         self.assertTrue(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.1, 0.8]))
 
+    def test_a_largest_eigenvalue_that_parts_share_is_told(self):
+        """Five cycles of two nodes, each feeding the next: the eigenvalue 1 five times. The solver gives 1.0004 for the whole
+        matrix, once, and the vector due, on the last cycle, was called wrong by it."""
+        for turn in range(6):
+            name = [(3 * i + turn) % 10 for i in range(10)]
+            edges = [(name[2 * i + s], name[2 * i + 1 - s], 1.0) for i in range(5) for s in (0, 1)]
+            edges += [(name[2 * i + 1], name[2 * i + 2], 1.0) for i in range(4)]
+            for v in ([1.0 if i in (name[8], name[9]) else 0.0 for i in range(10)], [1.0 if i in (name[0], name[1]) else 0.0 for i in range(10)]):
+                self.assertIsNone(again.AGAIN["eigenvector_weighted"](objects.Graph(10, True, edges), v))
+
     def test_no_nodes_have_no_wiener_index(self):
         for entry in ("dm_wiener", "dm_wiener_weighted", "dm_wiener_strength"):
             self.assertEqual(again.AGAIN[entry](objects.Graph(0, False, []), [math.nan]), "")
