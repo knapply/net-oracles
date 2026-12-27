@@ -4661,5 +4661,25 @@
    "version": "3.7",
    "date": "2026-12-26"
   }
+ },
+ {
+  "id": "F462",
+  "tool": "nauty",
+  "version": "2.8.8 (pynauty 2.8.8.1)",
+  "measure": "vf2pp",
+  "kind": "limitation",
+  "status": "observed",
+  "title": "An undirected graph with a self-loop has to be given as a directed one",
+  "reproduction": "from itertools import combinations, permutations\n\nimport pynauty\n\n\ndef by_hand(n, edges):\n    \"\"\"(orbits, number of automorphisms): every map of the nodes tried.\"\"\"\n    held = {frozenset(e) for e in edges}\n    maps = [p for p in permutations(range(n)) if {frozenset(p[v] for v in e) for e in held} == held]\n    return [min(p[v] for p in maps) for v in range(n)], len(maps)\n\n\ndef nauty(n, edges, digraph, turned=False):\n    at = [n - 1 - v for v in range(n)] if turned else list(range(n))\n    near = {v: set() for v in range(n)}\n    for a, b in edges:\n        near[at[a]].add(at[b])\n        near[at[b]].add(at[a])\n    return pynauty.Graph(n, directed=digraph, adjacency_dict={v: sorted(w) for v, w in near.items()})\n\n\ndef wrong(n, edges, digraph):\n    \"\"\"What pynauty says of the graph that is not so: its orbits, their number of maps, or two forms for one graph.\"\"\"\n    g = nauty(n, edges, digraph)\n    _, one, ten, orbits, _ = pynauty.autgrp(g)\n    first = [orbits.index(x) for x in orbits]\n    out = [] if (first, round(one * 10 ** ten)) == by_hand(n, edges) else [(first, round(one * 10 ** ten), by_hand(n, edges))]\n    return out + [\"two forms\"] * (pynauty.certificate(g) != pynauty.certificate(nauty(n, edges, digraph, True)))\n\n\ngraphs = []\nfor n in range(1, 5):\n    places = [(v, v) for v in range(n)] + list(combinations(range(n), 2))\n    graphs += [(n, [e for k, e in enumerate(places) if at >> k & 1]) for at in range(2 ** len(places))]\ngraphs.append((9, [(1, 2), (2, 7), (3, 4), (7, 7), (8, 8)]))\nfor loops in (False, True):\n    those = [g for g in graphs if any(a == b for a, b in g[1]) is loops]\n    for digraph in (False, True):\n        bad = [(g, wrong(*g, digraph)) for g in those if wrong(*g, digraph)]\n        print(f\"{'with' if loops else 'without'} loops, directed={digraph}: wrong on {len(bad)} of {len(those)}\", *bad[:1])",
+  "reproduction_env": "pynauty",
+  "reproduction_output": "to be recorded from the first hosted run",
+  "observed": "On 9 nodes with the edges 1-2, 2-7 and 3-4 and loops at 7 and 8, given with directed=False, autgrp puts node 5 in an orbit of its own and counts one map of the graph onto its node-reversed copy.",
+  "expected": "Nodes 0, 5 and 6 have no edge and are one orbit, and the graph has 12 automorphisms (3! for them, times 2 for the exchange of 3 and 4): every map of the nodes tried.",
+  "evidence": "The announcement of nauty 2.9.1 (nauty mailing list, September 2025): \"It has always been the case that options.digraph needs to be set to TRUE for undirected graphs with loops\"; from that version on two of its interfaces set it themselves. pynauty takes its place from directed=True, and the version here has nauty 2.8.8. A graph with loops given with every edge in both directions and directed=True is the same graph.",
+  "references": [],
+  "last_tested": {
+   "version": "2.8.8 (pynauty 2.8.8.1)",
+   "date": "2026-12-27"
+  }
  }
 ]
