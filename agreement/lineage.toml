@@ -189,8 +189,8 @@ why = "the smallest feedback arc sets, dominating and similar sets as integer pr
 
 [[reviewed]]
 area = "groups"
-imports = ["numpy.linalg.cholesky", "numpy.linalg.eigh", "numpy.linalg.lstsq", "numpy.linalg.solve", "scipy.optimize.minimize", "scipy.optimize.nnls"]
-why = "eigh gives the leading vector that splits a group, which igraph finds with ARPACK; the optimizers start from many points and their best one is polished by exact coordinate steps or restarted until nothing changes, so the value is the optimum and not where one optimizer stopped; lstsq, cholesky, solve and nnls give the limits that the fit approaches, which no tool computes"
+imports = ["numpy.linalg.cholesky", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.lstsq", "numpy.linalg.solve", "scipy.linalg.ldl", "scipy.optimize.minimize", "scipy.optimize.nnls"]
+why = "eigh gives the leading vector that splits a group, which igraph finds with ARPACK, and where a zero is in question the vector is corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here); the optimizers start from many points and their best one is polished by exact coordinate steps or restarted until nothing changes, so the value is the optimum and not where one optimizer stopped; lstsq, cholesky, solve and nnls give the limits that the fit approaches, which no tool computes"
 
 [[reviewed]]
 area = "inference"
@@ -224,8 +224,8 @@ why = "the Newton steps and the standard errors of the relational event model; r
 
 [[reviewed]]
 area = "roles"
-imports = ["numpy.linalg.eigh", "numpy.linalg.inv"]
-why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy", "scipy.linalg.ldl"]
+why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here), which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet"
 
 [[reviewed]]
 area = "spectral"

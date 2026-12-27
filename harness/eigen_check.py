@@ -204,6 +204,8 @@ def sharp_leading(exact, vals: np.ndarray, vecs: np.ndarray) -> np.ndarray:
     RuntimeError where that is not proved."""
     from fractions import Fraction
     n, one = len(exact), 1 << SHARP_BITS
+    if n == 1:
+        return np.ones(1)
     m = np.empty((n, n), dtype=object)
     for i, row in enumerate(exact):
         m[i] = [x.numerator * one // x.denominator for x in row]                   # each off by less than one unit
