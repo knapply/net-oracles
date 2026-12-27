@@ -89,7 +89,7 @@ st_tournament:
     definition:
       call: "[exactly one arc per pair and no loops, every node reaching every other]"
     networkx:
-      call: "[nx.tournament.is_tournament(G), nx.tournament.is_strongly_connected(G)] on the simple DiGraph"
+      call: "[nx.tournament.is_tournament(G), nx.tournament.is_strongly_connected(G) if nx.tournament.is_tournament(G) else NA] on the simple DiGraph"
 
 st_intersection:
   non_numbers: [NA]

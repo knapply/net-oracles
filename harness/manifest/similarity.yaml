@@ -157,7 +157,7 @@ simrank:
     definition:
       call: "the fixed point of s(u, v) = c / (|I(u)| |I(v)|) sum over in-neighbour pairs of s, s(u, u) = 1 (Jeh and Widom 2002), c = 0.9: dense iteration until no entry moves by 1e-15, within 9e-15 of it"
     networkx:
-      call: "nx.simrank_similarity(G) on the simple Graph or DiGraph, every pair (tolerance 1e-4: an iterate, not the fixed point)"
+      call: "nx.simrank_similarity(G), G the simple Graph or DiGraph without weights, every pair (tolerance 1e-4: an iterate, not the fixed point)"
       # NetworkX stops its iteration S <- max(c W' S W, I) when numpy.allclose(previous, new, atol
       # = 1e-4) holds, that is when no entry moved by more than 1e-4 + 1e-5 |new|, at most 1.09e-4
       # off the diagonal (entries there are at most c = 0.9). The map contracts the largest

@@ -20,7 +20,7 @@ tree_mst_weight:
     definition:
       call: "Jarnik-Prim on the dense matrix of lightest edges (trees_definition_oracle.py)"
     networkx:
-      call: "nx.minimum_spanning_tree(M).size(weight = 'weight') on the multigraph"
+      call: "nx.minimum_spanning_tree(M).size(weight = 'weight') on the multigraph, each edge of weight 1"
     networkit:
       call: "nk.graph.KruskalMSF(G with unit weights).getTotalWeight()"
     rustworkx:
