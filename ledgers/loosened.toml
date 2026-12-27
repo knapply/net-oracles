@@ -1959,14 +1959,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "An entry listed among the names whose reference outputs hold a number that is not whole is refused: the bidirectional search gives a length beside its nodes, and under the tolerance of names the last digit of that length was an error."
-items = [
-  "scripts/labels.py: problems(): does abccf8c06eb8 -> 5e63798ba54a",
-]
-
-[[loosened]]
-from = "item"
 why = "What a side leaves of the centralization is the error of its vector, which grows with the inverse of the gap at the leading eigenvalue; no flat tolerance fits every network. The bound is computed from the network for each side. Against values in 40 digits on 218 networks igraph used 0.09 of it at most, the definition 0.12 and graph-tool 0.29, but for one cycle where it is 1.9 times its own share and the pair passes (fuzz/tests/test_conditioned.py, Centralization)."
 items = [
   "centralization_eigenvector: conditioned: none -> eigenvector_centralization",
@@ -3454,18 +3446,42 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before. A group whose leading eigenvalue is near 0 is whole only where the exact matrix has none above 0; with weights far apart one can lie there, and the graph is then undecided, where before the group was called whole and a tool that divides it wrong. A group whose modularity matrix cancels to nothing (every tie of 0.1, self-loops of half of it) is whole: its rounding was read as an eigenvalue above 0, and the group taken for divided or undecided."
+lets_pass = "more"
+why = "Whether a node's component in the leading eigenvector is zero was read from the eigensolver's rounding, which on a path of 427 nodes lies on either side of the threshold by the processor: on some machines the judge then took igraph's division for wrong, which another machine accepts. The component is now worked out beyond double precision, with the same thresholds, so every machine accepts what some did (runner/tests/test_leading_eigen.py, class AnyProcessor, which plants an error in every component). A group whose leading eigenvalue lies below a threshold can be left whole, for the rule that igraph follows; the threshold is 0 unless it is asked for, which is Newman's method as before. A group whose leading eigenvalue is near 0 is whole only where the exact matrix has none above 0; with weights far apart one can lie there, and the graph is then undecided, where before the group was called whole and a tool that divides it wrong."
 items = [
-  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> 10b894e52024",
+  "runner/leading_eigen.py: Divisions.signs(): does d7160b116599 -> c6f962e30fef",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A group whose leading eigenvalue is near 0 is left whole only where the exact matrix has none above 0, and the sign of a small gain is worked out in fractions; with weights far apart the script now has no value where it gave a division that stopped too soon. Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The shorter enumerations of n-cliques, n-clans and k-plexes gave one empty group on a network without nodes; they give none, as before they were rewritten."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 5171fd029d02",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The reference outputs are listed by scandir where every path was an object before: on the 118,410 files of the tree both give the same list in the same order."
+items = [
+  "scripts/golden_audit.py: golden_files(): does 88cb23a7764b -> 49507878ae8a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "For an entry whose answer turns on one question alone, whether its numbers could all be nodes, the search ends at the first output that denies it; an entry asked for more is read whole as before."
+items = [
+  "scripts/labels.py: could_name(): does 11f1a9a62547 -> 77bef03ec6c0",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A group whose leading eigenvalue is near 0 is left whole only where the exact matrix has none above 0, and the sign of a small gain is worked out in fractions; with weights far apart the script now has no value where it gave a division that stopped too soon. Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The shorter enumerations of n-cliques, n-clans and k-plexes gave one empty group on a network without nodes; they give none, as before they were rewritten. A group whose modularity matrix cancels to nothing (every tie of 0.1, self-loops of half of it) is whole: its rounding was read as an eigenvalue above 0, and the group divided or left without a value."
+why = "An entry listed among the names whose reference outputs hold a number that is not whole is refused: the bidirectional search gives a length beside its nodes, and under the tolerance of names the last digit of that length was an error. The numbers of an entry are looked at only as far as its key or tolerance needs; the conditions of the message stay."
 items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 578a8a5b44ac",
+  "scripts/labels.py: problems(): does abccf8c06eb8 -> 27845202fa01",
 ]
 
 [[loosened]]

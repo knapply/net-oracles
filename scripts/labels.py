@@ -69,14 +69,27 @@ def numbers_of(path: Path) -> list[list[float]] | None:
     return out
 
 
-def could_name(entry: str, golden: Path = GOLDEN, top=None) -> tuple[bool, bool, bool]:
+@functools.lru_cache(maxsize=1)
+def committed() -> dict[str, list[Path]]:
+    """{entry: its committed reference outputs}, from one listing: a search of its own for each of 1,700 entries is minutes."""
+    out: dict[str, list[Path]] = {}
+    for f in sorted(GOLDEN.glob("*/*/*.csv")):
+        out.setdefault(f.stem, []).append(f)
+    return out
+
+
+def outputs_of(entry: str, golden: Path) -> list[Path]:
+    return committed().get(entry, []) if golden == GOLDEN else sorted(golden.glob(f"*/*/{entry}.csv"))
+
+
+def could_name(entry: str, every: bool = True, golden: Path = GOLDEN, top=None) -> tuple[bool, bool, bool]:
     """(whole: every number of every output is whole; ranged: they are all numbers of nodes or edges of their
     networks as well, three or more of them somewhere; part: in outputs with rows of several numbers, one column,
-    or one row, is ranged)."""
+    or one row, is ranged). Without `every` only `ranged` is asked, and the first output that denies it ends the search."""
     whole = ranged = seen = many = wide = False
     lines: dict = {}
     first = True
-    for f in golden.glob(f"*/*/{entry}.csv"):
+    for f in outputs_of(entry, golden):
         rows = numbers_of(f)
         if rows is None:
             continue
@@ -85,11 +98,15 @@ def could_name(entry: str, golden: Path = GOLDEN, top=None) -> tuple[bool, bool,
             first = False
         most = max((top or size_of)(f.parent.name), 1)
         wide = wide or any(len(r) > 1 for r in rows)
-        every = [x for r in rows for x in r if math.isfinite(x)]
-        seen = seen or bool(every)
-        many = many or len(set(every)) > 2
-        whole = whole and all(x == int(x) for x in every)
-        ranged = ranged and all(x == int(x) and 0 <= x < most for x in every)
+        finite = [x for r in rows for x in r if math.isfinite(x)]
+        seen = seen or bool(finite)
+        many = many or len(set(finite)) > 2
+        whole = whole and all(x == int(x) for x in finite)
+        ranged = ranged and all(x == int(x) and 0 <= x < most for x in finite)
+        if not every:
+            if not ranged:
+                return False, False, False
+            continue
         for at in (0, 1):                       # by column, and by row within a list of a few
             for i, r in enumerate(rows):
                 for j, x in enumerate(r):
@@ -105,7 +122,7 @@ def could_name(entry: str, golden: Path = GOLDEN, top=None) -> tuple[bool, bool,
 
 def fraction_in(entry: str, golden: Path = GOLDEN) -> str:
     """A reference output of the entry with a number that is not whole, '' where there is none."""
-    for f in sorted(golden.glob(f"*/*/{entry}.csv")):
+    for f in outputs_of(entry, golden):
         if any(math.isfinite(x) and x != int(x) for r in numbers_of(f) or [] for x in r):
             return f"{f.parent.parent.name}/{f.parent.name}"
     return ""
@@ -147,9 +164,9 @@ def problems(manifest: dict, keys: list[dict], explained: list[dict], listed: di
     for e, spec in manifest.items():
         if e in every or spec.get("compare") in ("partition", "sets") or e not in sized and not bounds(spec):
             continue
-        whole, ranged, part = looks(e)
-        wide = any(2 * (float(t.get("abs") or 0) + float(t.get("rel") or 0) * 1e6) >= 0.5 for _w, t in bounds(spec))
-        if (e in sized or wide) and (whole or part) or ranged:
+        reach = e in sized or any(2 * (float(t.get("abs") or 0) + float(t.get("rel") or 0) * 1e6) >= 0.5 for _w, t in bounds(spec))
+        whole, ranged, part = looks(e, reach)
+        if reach and (whole or part) or ranged:
             bad.append(f"{e} has {'a key with a size' if e in sized else 'a tolerance'} and whole numbers: are they names? "
                        "Say so in harness/labels.toml")
     return bad

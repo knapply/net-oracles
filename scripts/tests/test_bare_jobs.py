@@ -34,9 +34,13 @@ RUN = {("oracles.yml", "plan"): None,        # None: every Python command of the
        ("platforms.yml", "oracles"): ("scripts/platforms.py groups",)}
 # A job with a sparse checkout is in RUN, or here with the reason why it cannot run: then its scripts are loaded in that part
 NOT_RUN = {("checks.yml", "nightly"): "it asks GitHub for the last runs"}
-# A command of minutes, by what it reaches in the tree: every definition is loaded, and none is computed
+# A command of minutes, by what it reaches in the tree: every definition is loaded, and none is computed; of the reference outputs
+# those that hold a listed marker are read (test_golden_audit.py reads all of them)
 SHORT = {"python scripts/scaled_entries.py check": "python -c 'import sys; sys.path[:0] = [\"scripts\", \".\", \"harness\", \"harness/oracles\"]; import "
-         "scaled_entries, unit, pathlib; [unit.load_unit(p) for p in sorted(pathlib.Path(\"harness/oracles\").glob(\"*_definition_oracle.py\"))]'"}
+         "scaled_entries, unit, pathlib; [unit.load_unit(p) for p in sorted(pathlib.Path(\"harness/oracles\").glob(\"*_definition_oracle.py\"))]'",
+         "python scripts/golden_audit.py nonnumbers": "python -c 'import sys; sys.path.insert(0, \"scripts\"); import golden_audit as g; "
+         "f = g.golden_files; held = {k[:2] for k in g.load_inband(g.ROOT / g.INBAND)}; "
+         "g.golden_files = lambda root: [x for x in f(root) if (x[1], x[3]) in held]; sys.exit(g.main([\"nonnumbers\"]))'"}
 # What the PyYAML jobs do with a run's artifacts, on the tree as it is: they load late what they use
 LATE = {"oracles.yml run: provenance.py machine": "import provenance as p; p.machine(\"r-1of8\", dict(GITHUB_RUN_ID=\"1\", GITHUB_SHA=40 * \"a\"))",
         "oracles.yml update: provenance.py record": "import provenance as p; p.waits(p.ROOT)",
@@ -144,6 +148,7 @@ class Bare(unittest.TestCase):
         self.assertIn("numpy", self.lacking(("yaml",), ".", f"python {d / 'check.py'}"))
 
     def test_the_commands_of_the_planning_jobs_run(self):
+        short = set(SHORT)
         for (flow, job), only in RUN.items():
             seen, root = 0, self.tree(sparse(flow, job))
             for kit, cwd, line in job_commands(flow, job):
@@ -151,12 +156,14 @@ class Bare(unittest.TestCase):
                     continue
                 c = re.sub(r"^else (.*); fi$", r"\1", line)
                 seen += 1
+                short.discard(c)
                 with self.subTest(job=f"{flow} {job}", command=c):
                     r = self.run_line(kit, cwd, SHORT.get(c, c), root)
                     self.assertNotRegex(r.stderr, r"ModuleNotFoundError|ImportError")
                     if "golden_audit.py missing" not in c:      # red by itself while rows wait for an update
                         self.assertEqual(r.returncode, 0, r.stderr[-1500:] + r.stdout[-500:])
             self.assertTrue(seen, f"{flow} {job}: no command found")
+        self.assertEqual(short, set(), "no job runs these commands any more")
 
     def test_what_the_other_planning_code_loads_late(self):
         for job, code in LATE.items():
@@ -176,7 +183,7 @@ class Bare(unittest.TestCase):
         """The list as it stood on 27 December 2026."""
         listed = sparse("oracles.yml", "audits")
         kit = KITS["harness/tools/locks/main.txt PyYAML numpy scipy networkx"]
-        (line,) = SHORT.values()
+        line = SHORT["python scripts/scaled_entries.py check"]
         r = self.run_line(kit, ".", line, self.tree([p for p in listed if p != "harness/derived"]))
         self.assertRegex(r.stderr, r"No module named 'derived|cannot import name|derived")
         self.assertNotEqual(r.returncode, 0)
