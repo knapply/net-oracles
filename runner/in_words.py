@@ -169,6 +169,75 @@ def leading_eigenvector(weighted, loops, scale, into=True, simple=False, step=0.
     return rule
 
 
+def power_iterate(weighted, tol=1e-9):
+    """x is a step of the power iteration x <- A x / |A x| from all ones, an undirected loop counted once, at which a test
+    |L_k - L_(k-1)| <= tol of the lengths L_k = |A x| can hold. NetworKit stops there, whatever the vector still does.
+    Where the lengths still creep by about tol, the rounding of their last digits says at which of a million steps that is, so
+    no second run gives the same one; the vector is a step of the iteration all the same. In the eigenvectors of A
+    the steps are c_j r_j^k: the step is read from the answer, component by component, and the answer held to it.
+    A length is a root of a sum of squares of sums, off by at most (2 n + 4) u of itself; an error of one step dies out
+    as the other components do, so that at most min(k, 1 / (1 - r)) of them are left. Largest entry 1."""
+    def rule(g, v):
+        import numpy as np
+        n = g.n
+        if g.directed or not n or n > MOST:
+            return None
+        if len(v) != n:
+            return f"{len(v)} numbers for {n} nodes"
+        a = np.zeros((n, n))
+        for s, t, w in g.edges:
+            a[s, t] += w if weighted else 1.0
+            if s != t:
+                a[t, s] = a[s, t]
+        x = np.array(v, dtype=float)
+        if not a.any() or (a < 0).any():
+            return None
+        if not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9:
+            return "no vector of largest entry 1"
+        e, q = np.linalg.eigh(a)
+        big = max(-e[0], e[-1])
+        r, c = e / big, q.sum(axis=0)
+        room = 2 * (2 * n + 4) * UNIT * big
+
+        def step(k):
+            """The step k, largest entry 1, and by how much its length passes the one before: the first, of the ones as they
+            are, passes 0."""
+            z = q @ (c * r ** k)
+            if k == 1:
+                return z / z.max(), first
+            now, old = (c * r ** (k - 1)) ** 2, (c * r ** (k - 2)) ** 2
+            longer = (now * r ** 2).sum() / now.sum()
+            if k == 2:
+                return z / z.max(), big * math.sqrt(longer) - first
+            return z / z.max(), big * (longer - (old * r ** 2).sum() / old.sum()) / (2 * math.sqrt(longer))
+        first = big * math.sqrt(((c * r) ** 2).sum())
+
+        found = q.T @ x
+        lead = np.abs(r) > 1 - 1e-14
+        size = math.sqrt((c[lead] ** 2).sum() / (found[lead] ** 2).sum())
+        tries = set(range(1, 65)) | {10 ** i + j for i in range(3, 10) for j in (0, 1)}
+        with np.errstate(divide="ignore", invalid="ignore"):
+            at = np.log(np.abs(found) * size / np.abs(c)) / np.log(np.abs(r))
+        for j in range(n):
+            if not lead[j] and math.isfinite(at[j]) and 1 <= at[j] < 1e12:
+                tries |= {max(1, int(at[j]) + i) for i in range(-2, 4)}
+        rest = np.abs(r)[~lead].max(initial=0.0)
+        off, best = math.inf, None
+        for k in sorted(tries):
+            y, creep = step(k)
+            far = float(np.abs(y - x).max())
+            if far < off:
+                off, best = far, k
+            if far <= 1e-9 + 8 * n * UNIT * min(k, 1 / max(1 - rest, UNIT)) and abs(creep) <= tol + room:
+                sure = next((i for i in sorted({2 ** i for i in range(1, 40)} | {k - 1, k - 2}) if 0 < i < k
+                             and abs(step(i)[1]) <= tol - room), None)
+                if sure is None:
+                    return ""
+                return f"the step {k} of the iteration, which had to stop at step {sure} or before"
+        return f"no step of the iteration at which it could stop: off by {off:.2g} from step {best}"
+    return rule
+
+
 # ------------------------------------------------------------------ Walktrap
 
 LARGE = 200                     # nodes
@@ -695,6 +764,8 @@ OWN = {
     ("eigenvector_weighted", "pyigraph"): leading_eigenvector(True, **_IGRAPH),
     ("eigenvector", "graphtool"): leading_eigenvector(False, scale="max", **_GRAPHTOOL),
     ("eigenvector_weighted", "graphtool"): leading_eigenvector(True, scale="max", **_GRAPHTOOL),
+    ("eigenvector", "networkit"): power_iterate(False),
+    ("eigenvector_weighted", "networkit"): power_iterate(True),
     ("eigenvector_networkx", "graphtool"): leading_eigenvector(False, scale="unit", **_GRAPHTOOL),
     ("eigenvector_weighted_networkx", "graphtool"): leading_eigenvector(True, scale="unit", **_GRAPHTOOL),
     ("eigenvector_sna", "sna"): leading_eigenvector(False, loops=0, scale="unit", into=False, simple=True,

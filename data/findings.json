@@ -1255,7 +1255,7 @@
   "reproduction_output": "path: 0.408248 0.816497 0.408248, eigenvector 0.500000 0.707107 0.500000\npath: 0.408248 0.816497 0.408248, eigenvector 0.500000 0.707107 0.500000",
   "observed": "0.408248, 0.816497, 0.408248 on the path of 3 nodes, for any tolerance.",
   "expected": "0.5, 0.707107, 0.5, the leading eigenvector of the path; or an error that the iteration did not converge.",
-  "evidence": "On a bipartite graph the adjacency matrix has the eigenvalues r and -r, and an iteration x <- A x swings between two vectors. The function returns the vector it is at, without a sign.",
+  "evidence": "On a bipartite graph the adjacency matrix has the eigenvalues r and -r, and an iteration x <- A x swings between two vectors. The function returns the vector it is at, without a sign. The same stopping rule, which looks at the lengths of the iterates alone, leaves the answer to rounding where they creep: on a complete network of 9 nodes with weights from 3e-6 to 8e5 version 11.3 gives 0.6145 at one node with one thread and 0.9765 with two, where the eigenvector has 0.7782.",
   "references": [
    "bonacich1987power"
   ],

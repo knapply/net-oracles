@@ -2453,7 +2453,7 @@ path: 0.408248 0.816497 0.408248, eigenvector 0.500000 0.707107 0.500000
 path: 0.408248 0.816497 0.408248, eigenvector 0.500000 0.707107 0.500000
 ```
 
-**Notes:** On a bipartite graph the adjacency matrix has the eigenvalues r and -r, and an iteration x &lt;- A x swings between two vectors. The function returns the vector it is at, without a sign.
+**Notes:** On a bipartite graph the adjacency matrix has the eigenvalues r and -r, and an iteration x &lt;- A x swings between two vectors. The function returns the vector it is at, without a sign. The same stopping rule, which looks at the lengths of the iterates alone, leaves the answer to rounding where they creep: on a complete network of 9 nodes with weights from 3e-6 to 8e5 version 11.3 gives 0.6145 at one node with one thread and 0.9765 with two, where the eigenvector has 0.7782.
 
 References: [bonacich1987power](references.html#bonacich1987power)
 
