@@ -906,6 +906,23 @@ class OtherSide(unittest.TestCase):
             right.append(float(sum(1 - h[p, q] / g[p, q] for p in range(4) for q in range(4) if len({p, q, r}) == 3)) / 6)
         self.held("other_is_communicability_betweenness", right)
 
+    def test_communicability_betweenness_the_long_way_round(self):
+        """A ring of 190 nodes: without the node between them two neighbours of it are 188 steps apart, 2! / 188! of the walks'
+        weight, which is 0 in double precision, and the sum was carried on until it gave up (seed 20270131444). The value
+        from the modified Bessel functions I_k(2) in 60 digits, of the ring and of the path that is left."""
+        import math
+        from decimal import Decimal, localcontext
+        n = 190
+        with localcontext() as ctx:
+            ctx.prec = 60
+            bessel = [sum(1 / Decimal(math.factorial(m) * math.factorial(m + k)) for m in range(40)) for k in range(2 * n + 1)]
+            ring = [bessel[d] + bessel[n - d] for d in range(n)]
+            total = sum(1 - (bessel[abs(p - q)] - bessel[p + q] - bessel[2 * n - p - q]) / ring[abs(p - q)]
+                        for p in range(1, n) for q in range(1, n) if p != q)
+            right = float(total / ((n - 1) * (n - 2)))
+        got = causes._communicability_betweenness(causes.Case(n, [(i, (i + 1) % n, 1.0) for i in range(n)], False, [], []))
+        self.assertLess(max(abs(x - right) for x in got), 1e-15)
+
 
 class OneIterationAmongStable(unittest.TestCase):
     """NetworkX's one iteration that ends in stable divisions only (fuzz.md, C34): a tree of 8 nodes."""

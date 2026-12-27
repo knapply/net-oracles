@@ -1958,7 +1958,6 @@ items = [
   "fuzz/causes.py: lengths_tied_edges(): does a78b3695682c -> 6be76b1c1b04",
   "fuzz/causes.py: lengths_tied_edges_strength(): does 2b9f6f1f1676 -> 7de1969f9b23",
   "fuzz/causes.py: lengths_tied_strength(): does f2530e484ca7 -> 0b341175cb74",
-  "fuzz/triage.py: blame(): does 0973fb3c2ee9 -> 7b48323390f8",
 ]
 
 [[loosened]]
@@ -2500,7 +2499,6 @@ lets_pass = "more"
 why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more."
 items = [
   "fuzz/compare.py: difference(): does 2083a623894e -> 7504374fa60a",
-  "fuzz/triage.py: within_fn(): does ba7c82770d65 -> 1f45cea90648",
 ]
 
 [[loosened]]
@@ -2517,7 +2515,6 @@ lets_pass = "fewer"
 why = "A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
 items = [
   "fuzz/triage.py: Judged.__init__(): does 28b4df9e0db6 -> 421ec568307b",
-  "fuzz/triage.py: summary(): does aee4e4dbdced -> 4645af756908",
 ]
 
 [[loosened]]
@@ -2872,14 +2869,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
-items = [
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> f59ced098c68",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
@@ -2908,14 +2897,6 @@ lets_pass = "more"
 why = "The bound for a side that keeps 1 + d for a distance d reaches Borgatti's distance fragmentation, the mean of harmonic centralities; it is computed for each node taken out, and twice the bound, or the same error under another tool's name, still differs. For the four functions that had the bound it is what it was. The spectrum of the weighted Laplacian may name its bound; on another matrix, unweighted or directed the check refuses it. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
   "harness/check_manifest.py: check(): does d209cbfd27bd -> 3ccfe6d44a5d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
-items = [
-  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 55e3b452b855",
 ]
 
 [[loosened]]
@@ -3171,6 +3152,70 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The flow hierarchy of a network without an arc is 0/0, which both sides wrote NA while every other entry writes nan for it. The token changes on both sides together, and NA is allowed no longer, so no number can pass that did not pass before."
+items = [
+  "nxo_flow_hierarchy: non_numbers: + nan",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "NetworkX refuses the flow hierarchy of a network without an arc, and the script writes that refusal as nan, the spelling of every other 0/0, where it wrote NA. The definition writes the same token, so the pair compares as before."
+items = [
+  "harness/oracles/nx_order_networkx_oracle.py: the file: does d9ba611fd743 -> 0f3051b82e18",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The value stands on long rings too, where the sum gave up and its missing answer was an exception that ended the triage; it is the same elsewhere, within rounding, and is held to the Bessel functions of a ring of 190 nodes (fuzz/tests/test_computed_causes.py). timed() names the rule on an exception that passes through it, and raises it as before."
+items = [
+  "fuzz/causes.py: _communicability_betweenness(): does 6c1208ff0f79 -> fe508c68180a",
+  "fuzz/triage.py: timed(): does 0feb9d8d0702 -> fcbffff8a4fe",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A cause that works out both values of the pair, as igraph's rule for equal lengths does, or the right value of the other side, needs no third tool to say who is wrong; before, such a pair of two tools stayed unknown for want of a witness. A key that holds a size alone still needs one. Wrong values are planted on either side (fuzz/tests/test_triage.py, ShortRoutesBackAndForth, CurrentsOnALongPath). A side whose comparison broke is no witness (CauseThatBreaks in fuzz/tests/test_held_to_words.py)."
+items = [
+  "fuzz/triage.py: blame(): does 0973fb3c2ee9 -> 37337a883992",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). The record of a broken rule names it as well."
+items = [
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> b7095cb66042",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). The line names the rule too."
+items = [
+  "fuzz/triage.py: summary(): does aee4e4dbdced -> a3a7a150e193",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more. A reading and a bound that break are named by the exception; what fits is as before."
+items = [
+  "fuzz/triage.py: within_fn(): does ba7c82770d65 -> 7ebc2853277c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). An exception in a cause, a bound, a reading or a comparison ended the triage without a judgement; now the pair it was raised for stays unknown whatever other key would explain it, the others are judged, and the night fails (CauseThatBreaks in fuzz/tests/test_held_to_words.py plants one in each place)."
+items = [
+  "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 227d39a5e79a",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -3184,21 +3229,6 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
-]
-
-[[loosened]]
-from = "item"
-why = "The flow hierarchy of a network without an arc is 0/0, which both sides wrote NA while every other entry writes nan for it. The token changes on both sides together, and NA is allowed no longer, so no number can pass that did not pass before."
-items = [
-  "nxo_flow_hierarchy: non_numbers: + nan",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "NetworkX refuses the flow hierarchy of a network without an arc, and the script writes that refusal as nan, the spelling of every other 0/0, where it wrote NA. The definition writes the same token, so the pair compares as before."
-items = [
-  "harness/oracles/nx_order_networkx_oracle.py: the file: does d9ba611fd743 -> 0f3051b82e18",
 ]
 
 [[loosened]]
