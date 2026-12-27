@@ -3,10 +3,10 @@ together for double precision (runner/hits_spectrum.py: `unresolved`), in intege
 
 The entries of A are doubles, so K = X X^T of a block X of A (hits_spectrum.blocks_of) is an exact
 matrix of integers over a power of two. A block is connected, so K is irreducible and its largest
-eigenvalue rho is simple with a positive eigenvector (Perron-Frobenius). Noda's iteration
-(Numerische Mathematik 17, 1971) finds the two: with s >= rho the matrix s I - K is an M-matrix,
+eigenvalue rho is simple with a positive eigenvector (Perron-Frobenius). Two steps in
+turn find both: with s >= rho the matrix s I - K is an M-matrix,
 y = (s I - K)^-1 x is positive for a positive x, and max_i (K y)_i / y_i is a new and smaller s that
-is still >= rho (Collatz and Wielandt). It converges quadratically and, unlike the power method and
+is still >= rho (z'K = rho z' with z > 0: K y <= s y gives rho z'y <= s z'y). It converges quadratically and, unlike the power method and
 a general shifted inverse iteration, cannot settle on a neighbour's vector however close the
 neighbour is. Elimination on an M-matrix needs no pivoting.
 
@@ -14,8 +14,9 @@ What is checked before a value is given (`leading` returns None otherwise):
 - the block: its rho lies above the rho of every other block that double precision puts level with
   it. min_i and max_i of (K y)_i / y_i enclose rho for any positive y;
 - the vector: for the unit vector y with K y - t y = r, and every other eigenvalue of K below c < t,
-  the sine of the angle between y and the Perron vector is at most |r| / (t - c) (Davis and Kahan
-  1970). That the others lie below c is read off the elimination of K - c I, whose pivots carry the
+  the sine of the angle between y and the Perron vector is at most |r| / (t - c), as the
+  part of y outside is stretched by at least t - c in r.
+  That the others lie below c is read off the elimination of K - c I, whose pivots carry the
   signs of its eigenvalues (Sylvester's law of inertia): one positive, the others negative.
 
 Numbers are fixed point with BITS binary digits after the point, some 120 decimal digits. Each

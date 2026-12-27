@@ -65,8 +65,9 @@ def _parts(a):
 
 
 def _chain(a, parts, tied):
-    """The most tied parts that one path passes: the size of the largest block of the eigenvalue (Rothblum 1975, for a
-    matrix without numbers below 0; no larger than this for any)."""
+    """The most tied parts that one path passes: at least the size of the largest block of the eigenvalue. In the
+    part's own coordinates the matrix less the eigenvalue is block triangular, and only a tied part has a singular block
+    there, once; its powers lose rank no longer than a path can pass such blocks."""
     part_of = {v: i for i, p in enumerate(parts) for v in p}
     most = []
     for i, p in enumerate(parts):               # what a part reaches comes before it

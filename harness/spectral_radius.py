@@ -10,9 +10,10 @@ rounding, k components in a chain (five cycles of two nodes, radius 1: 1.0004). 
 for which a solver may give a small number, and a parameter divided by that is anything.
 
 So each strong component is taken alone. With weights of 0 and more its block B is irreducible, and for every positive
-vector x the radius lies between the least and the largest (B x)_i / x_i (Collatz 1942, Wielandt 1950): x is improved by
-Noda's iteration (1971), x <- (s I - B)^-1 x with s the upper bound, and by steps of x <- (B + s I) x, until the two
-bounds meet to MEET. A symmetric block has its radius from the symmetric eigensolver, whose error is its rounding. With
+vector x the radius lies between the least and the largest (B x)_i / x_i: B has a positive left vector y, y'B = r y', so
+B x <= s x gives r y'x = y'B x <= s y'x, hence r <= s, and the same from below. x is improved by steps of
+x <- (s I - B)^-1 x with s the upper bound, which is positive again and nearer the vector of r, and of x <- (B + s I) x,
+until the two bounds meet to MEET. A symmetric block has its radius from the symmetric eigensolver, whose error is its rounding. With
 weights below 0 there is no such enclosure, and the radius is that of the general eigensolver, with the condition of the
 eigenvalue (1 / |y'x|, x and y its unit vectors on either side) to bound the error. Weights far apart cost both their
 digits, so each solve is of the block balanced by powers of two, D^-1 B D, which has the same eigenvalues and is formed
@@ -28,7 +29,8 @@ DENSE = 3000            # the largest component whose block is formed; a larger 
 
 
 def components(n: int, src, tgt) -> np.ndarray:
-    """The strong component of each node, as a number (Tarjan 1972)."""
+    """The strong component of each node, as a number (one depth-first walk: a component ends at the node
+    that reaches none found before it)."""
     order = np.argsort(src, kind="stable")
     to, first = np.asarray(tgt)[order].tolist(), np.searchsorted(np.asarray(src)[order], np.arange(n + 1)).tolist()
     index, low, comp, stack, found, named = [-1] * n, [0] * n, [-1] * n, [], 0, 0

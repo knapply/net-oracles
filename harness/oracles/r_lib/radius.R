@@ -1,7 +1,8 @@
 # The spectral radius of a matrix, which Katz's and Bonacich's entries take their parameter as a fraction of: the R form
 # of harness/spectral_radius.py, which says why the eigenvalues of the whole matrix are not the way. Each strong component
 # is taken alone: with weights of 0 and more its radius lies between the least and the largest (B x)_i / x_i of every
-# positive x, and Noda's iteration brings the two together. scripts/tests/test_spectral_radius.py holds both forms to
+# positive x, and steps of x <- (s I - B)^-1 x, s the largest, bring the two together.
+# scripts/tests/test_spectral_radius.py holds both forms to
 # the same exact values. Needs igraph, for the strong components.
 spectral_radius <- function(a) {
   a <- unname(as.matrix(a))

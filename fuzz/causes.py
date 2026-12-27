@@ -1729,7 +1729,7 @@ def nx_eigenvector_stops_early_weighted(c) -> bool:
     """nx_eigenvector_stops_early with weights and the 21 steps of nxp_eigenvector_weighted_capped, where the weights lie so far
     apart that no bound follows from the norms of the matrix. That the other side is the Perron vector is read off its elements,
     each to its own size: for a nonnegative matrix and a vector above 0 throughout, the largest eigenvalue lies between the least and the
-    largest of (A'x)_i / x_i (Collatz 1942), here within 1e-10 of each other; and it is the only one of length 1 where the
+    largest of (A'x)_i / x_i (`_perron_in_digits` says why), here within 1e-10 of each other; and it is the only one of length 1 where the
     network is strongly connected."""
     import numpy as np
     if not c.n or len(c.t) != c.n or len(c.o) != c.n or any(w < 0 for _u, _v, w in c.edges):
@@ -1826,8 +1826,9 @@ def tool_of_another_eigenvalue_weighted(c) -> bool:
 def _perron_in_digits(c, start, steps=40) -> tuple[list[float], float] | None:
     """The leading eigenvector x of the weight matrix of a strongly connected digraph without a negative weight, B x = r x, B
     the arcs into each node, at length 1, and r: in 100 digits, for a matrix whose spectrum double precision does not know.
-    Noda's iteration (1971): with t the largest (B x)_v / x_v of a positive x, solve (t I - B) y = x and take y for x. t falls to r,
-    and r lies between the least and the largest of those ratios for every positive x (Collatz and Wielandt), so the end, where
+    With t the largest (B x)_v / x_v of a positive x, solve (t I - B) y = x and take y for x. t falls to r,
+    and r lies between the least and the largest of those ratios for every positive x (with u > 0 and u'B = r u', B x <= t x gives
+    r u'x = u'B x <= t u'x, and so from below), so the end, where
     they are within 1e-40 of one another, needs no trust in the way there. `start` is only where it begins, the ones
     where it has no positive value. None on more than 200 nodes or after `steps` steps."""
     n = c.n
@@ -5686,8 +5687,8 @@ def cycles_left_out_four(c) -> bool:
 
 def _cut_below(adj, inside, k):
     """Fewer than k nodes whose removal parts the nodes `inside` of a simple graph, or None. Such a cut misses one of any k
-    nodes, and that one lies apart from some node it is not tied to (Even 1975); between two nodes, a largest set of paths
-    that share no node gives the least cut (Menger 1927)."""
+    nodes, and that one lies apart from some node it is not tied to; between two nodes, a largest set of paths
+    that share no node gives the least cut (Menger)."""
     inside = set(inside)
     near = {v: adj[v] & inside for v in inside}
     v = min(sorted(inside), key=lambda v: len(near[v]))
@@ -5939,7 +5940,8 @@ def _leaks(c, rows, i: int) -> bool:
     a leak has 0 there, and the sum is 0.
 
     The symmetric eigensolver is exact for A + E, and the length of x_k is at most sin = d / |w - m|, m the nearest eigenvalue
-    of the component and d = 2 sqrt(n) u ||A||_2 (Davis and Kahan 1970; ||E||_2 of a rounding whose elements are not of one
+    of the component and d = 2 sqrt(n) u ||A||_2 (w x - A x = E x, whose part in the component
+    is at least |w - m| |x_k|; ||E||_2 of a rounding whose elements are not of one
     sign: on 2,356 components beside a larger one it was at most 0.28 of that). An x_k beyond it is no rounding. The
     other eigenvalues may add |e^w - e^m| sin^2 each, and the component's own part is right to d times its e^m. A leak read off
     sums of n terms is known to 8 n u of itself."""
@@ -6157,7 +6159,8 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     node g and solves with the Laplacian of the others. The matrix has no positive element off its diagonal and no row
     whose sum is negative, so elimination that takes a tie once cancels nothing but what the ties themselves do: its errors, and
     those of the solves and of the sums on the diagonal, are elements E_kl with row sums e_k = 8 (q_k + 2) u d_k, q_k the
-    number of ties of k and d_k their sum (Higham 2002, chapter 9: |E| <= gamma |L| |U|). They move C, the
+    number of ties of k and d_k their sum (each element of the factors is a sum with one
+    rounding a term, so |E| <= gamma |L| |U|). They move C, the
     inverse, by C E C, and S_v = sum_w (C_vv - 2 C_vw + C_ww) by at most sum_k e_k sum_w (C_kv + C_kw)^2, over 1 - sum_k
     e_k C_kk for the higher orders; C_kv = (R_kg + R_vg - R_kv) / 2, R the resistances, and the largest over g is taken, since the
     order that picks it is the tool's. The 3 n terms of S_v round by 4 (n + 4) u n max R. The value is n / S_v."""
@@ -6625,7 +6628,8 @@ def _katz_system(n, directed, edges, fraction):
 def _katz_digits(fraction):
     def bound(n: int, directed: bool, edges) -> float:
         """How far x of (I - M) x = 1, scaled to length 1, may lie from the right one when it comes from an elimination.
-        That solves (I - M + E) x' = 1, |E| <= n u |L| |U| element by element (Higham 2002, theorem 9.4), so x' - x is
+        That solves (I - M + E) x' = 1, |E| <= n u |L| |U| element by element (one rounding a term
+        of each sum that makes the factors), so x' - x is
         at most (I - M)^-1 |E| x, and (I - M)^-1 = 1 + M + M^2 + ... has no negative element: it takes the row
         sums of the same series."""
         import numpy as np

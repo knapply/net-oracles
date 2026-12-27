@@ -1094,7 +1094,8 @@ def _stress_bound(b, e, k):
 
     The squared distance of two points is C_ii + C_jj - 2 C_ij, C the part of B on the r of the first k axes that have a
     positive eigenvalue (above 2 e). With the gap g to the next eigenvalue the projector on them turns by at most e / (g - e)
-    (Davis and Kahan 1970), so C moves by at most f = 2 l_1 e / (g - e) + e, and an axis at most 2 e long, up to 3 e as computed,
+    (E moves a vector of one side by at least the gap times its part on the other),
+    so C moves by at most f = 2 l_1 e / (g - e) + e, and an axis at most 2 e long, up to 3 e as computed,
     adds 3 e. The squared distance moves by at most 4 (f + 3 e) = h, a distance d by min(h / d, sqrt(h)); a coordinate, a unit vector's
     times the root of l_1, is rounded by tau sqrt(l_1). The numerator is a norm, so it moves by no more than the norm of
     these, and the denominator by that part of itself. None where the axes are not settled."""

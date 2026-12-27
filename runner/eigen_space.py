@@ -15,7 +15,7 @@ eigenvalues lie together, and the characteristic polynomial has one root there (
 A gap however small is no repetition. For a matrix without negative elements the parts of the network do it (its
 components, or the strong components of a digraph): the root of each part is simple (Perron and Frobenius), and the
 vectors without negative elements are the mixtures, by weights not below 0, of one vector for each part with the leading
-root that reaches no other such part (Schneider 1986; harness/perron.py). One such part, and the vector is unique, however
+root that reaches no other such part (harness/perron.py). One such part, and the vector is unique, however
 many share the root. Two parts share it when their matrices are the same or their polynomials have a common root there.
 
 Not decided, and compared as any other value: a digraph with a negative weight (its leading eigenvalue may be one of a
@@ -26,7 +26,7 @@ and a space that double precision does not fix to DETERMINED.
 of the computed space, with the entry's scale and sign, and with no negative element where the matrix has none: the
 centrality is not negative there. A side that stops a power iteration is allowed what its stopping rule leaves: a
 residual r puts a unit vector at most r times the size of the reduced resolvent from the space (1 / gap where the matrix
-is symmetric; Davis and Kahan 1970), and nothing where that is above DETERMINED.
+is symmetric: r is then at least the gap times the part of the vector outside the space), and nothing where that is above DETERMINED.
 """
 from __future__ import annotations
 

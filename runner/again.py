@@ -1311,7 +1311,7 @@ def average_connectivity(g):
 
 def least_cut(g):
     """The fewest nodes that part two others (Menger), n - 1 where all are joined; 1: they do. Of one node more than there
-    are in a least cut one lies outside it (Even 1975), so the pairs of the first nodes will do."""
+    are in a least cut one lies outside it, so the pairs of the first nodes will do."""
     if g.n < 2:
         raise TooLarge
     out, into = near_of(g, "out"), near_of(g, "in")
