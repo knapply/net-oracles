@@ -32,7 +32,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
-from eigen_check import eigen_bound  # noqa: E402
+from eigen_check import eigen_bound, exact_root, exact_vector  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -153,7 +153,26 @@ def fiedler(fx, weighted, normalized, output):
     if n > 2 and not vals[2] - vals[1] > 2 * eigen_bound(L, vals, vecs):
         # beside ties so far apart both are rounding: whether they are equal, and what the vector is, is not seen
         return unit.nothing("the second eigenvalue is not told from the third in double precision")
-    return list(signed(vecs[:, 1]))
+    # Told apart, the vector is still off by the rounding of L over the distance: 5e-9 on a spider of 67 nodes, whose two
+    # eigenvalues lie 7e-6 apart, relatively. It is worked out from the exact matrix (harness/eigen_check.py).
+    x = exact_vector(exact_laplacian(fx, weighted, normalized), vals[1], vecs[:, 1])
+    if x is None:
+        return unit.nothing("the eigenvector is not determined in double precision")
+    return list(signed(x))
+
+
+def exact_laplacian(fx, weighted, normalized):
+    """The matrix of fiedler in fractions, the roots of the normalized one right to 2^-230."""
+    n = fx.n
+    W = [[Fraction(0)] * n for _ in range(n)]
+    for (a, b), w in zip(zip(fx.src, fx.tgt), weights(fx, weighted)):
+        if a != b:
+            W[a][b] += abs(Fraction(w))
+            W[b][a] += abs(Fraction(w))
+    d = [sum(row) for row in W]
+    if normalized:
+        return [[Fraction(1) if i == j else -exact_root(W[i][j] ** 2 / (d[i] * d[j])) for j in range(n)] for i in range(n)]
+    return [[d[i] if i == j else -W[i][j] for j in range(n)] for i in range(n)]
 
 
 # Entries at most this fraction of the largest |entry| count as zero when

@@ -31,6 +31,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, FIXTURES  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import exact_pair  # noqa: E402
 
 ORACLE = "definition"
 AREA = "twomode"
@@ -281,8 +282,11 @@ def twomode_measure(fx, types, e):
             # makes it simple inside a connected component), so every vector of the leading
             # singular subspace is an answer and none is the value
             return unit.nothing("the largest singular value is repeated: no one vector")
-        left, right = np.abs(u[:, 0]), np.abs(vt[0, :])
-        left, right = left / np.linalg.norm(left), right / np.linalg.norm(right)
+        # the solver's vectors are off by its rounding over the distance to the next value, up to 1e-8: worked out from b
+        pair = exact_pair(b, sv[0], u[:, 0], vt[0, :])
+        if pair is None:
+            return unit.nothing("the singular vector is not determined in double precision")
+        left, right = np.abs(pair[0]), np.abs(pair[1])
         out = [0.0] * fx.n
         for i, v in enumerate(rows):
             out[v] = float(left[i])

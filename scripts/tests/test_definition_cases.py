@@ -790,6 +790,74 @@ class CurrentFlowTies(unittest.TestCase):
         self.assertTrue(all(abs(floating[e] / float(x) - 1) < 1e-10 for e, x in exact.items()))
 
 
+def spider(leg):
+    """Three legs from node 0 and at the first node of each a pendant of two nodes, a path on one and two leaves on the others:
+    the second and the third eigenvalue of its Laplacian are nearly equal."""
+    edges, nxt = [], 1
+    for k in range(3):
+        path = [0, *range(nxt, nxt + leg)]
+        nxt += leg
+        edges += list(zip(path, path[1:])) + [(path[1], nxt), (nxt if k == 0 else path[1], nxt + 1)]
+        nxt += 2
+    return nxt, edges
+
+
+class VectorsOfNearEigenvalues(unittest.TestCase):
+    """That an eigenvalue is told from the next does not bound the error of its vector."""
+
+    def test_the_fiedler_vector_of_a_spider(self):
+        """Against inverse iteration in 60 digits; numpy's vector is 1e-10 to 5e-9 off, beyond the entry's tolerance."""
+        import numpy as np
+        from decimal import Decimal, localcontext
+        n, edges = spider(20)
+        lap = np.zeros((n, n))
+        for a, b in edges:
+            lap[a, a] += 1
+            lap[b, b] += 1
+            lap[a, b] = lap[b, a] = -1
+        vals, vecs = np.linalg.eigh(lap)
+        self.assertLess((vals[2] - vals[1]) / vals[2], 1e-5)
+        with localcontext() as c:
+            c.prec = 60
+            x, shift = [Decimal(float(v)) for v in vecs[:, 1]], Decimal(float(vals[1])) * (1 - Decimal("1e-12"))
+            for _ in range(6):
+                m = [[Decimal(float(v)) - (shift if i == j else 0) for j, v in enumerate(row)] + [x[i]] for i, row in enumerate(lap)]
+                for i in reversed(range(n)):            # the leaves first: a tree fills nothing in
+                    for r in range(i):
+                        if m[r][i]:
+                            f = m[r][i] / m[i][i]
+                            m[r] = [a - f * b if b else a for a, b in zip(m[r], m[i])]
+                for i in range(n):
+                    x[i] = (m[i][n] - sum(m[i][j] * x[j] for j in range(i))) / m[i][i]
+                size = sum(v * v for v in x).sqrt() * (1 if x[0] < 0 else -1)
+                x = [v / size for v in x]
+        big = max(abs(v) for v in x)
+        sign = 1 if next(v for v in x if abs(v) > big * Decimal("1e-9")) < 0 else -1
+        close(self, cell("graph_matrices_definition_oracle", "gm_fiedler_vector", graph(n, edges)), [float(sign * v) for v in x], 1e-15)
+
+    def test_plant_the_solver_s_vectors_carry_an_error(self):
+        """Every definition that writes an eigenvector gives the same where the solver's vectors are 1e-8 off."""
+        import numpy as np
+        import eigenvectors_definition_oracle as eigenvectors
+        n, edges = spider(4)
+        plain, arcs = graph(n, edges), graph(n, edges + [(b, a) for a, b in edges[::2]] + [(5, 0)], directed=True)
+        shaken = lambda f: (lambda *a, **k: [x * (1 + 1e-8 * np.cos(np.arange(x.size).reshape(x.shape))) if x.ndim == 2 else x for x in f(*a, **k)])  # noqa: E731
+        entries = [e for e, s in MANIFEST.items() if s["params"].get("fn") in ("gm_fiedler", "graph_eigenvectors", "eigenvector", "hits", "nxp_hits")
+                   and s["params"].get("output") != "value" and not s.get("requires_weights") and not s["params"].get("weighted")]
+        where = {"gm_fiedler": "graph_matrices", "graph_eigenvectors": "eigenvectors", "eigenvector": "topography", "hits": "spectral", "nxp_hits": "nx_power"}
+        asked = [(where[MANIFEST[e]["params"]["fn"]] + "_definition_oracle", e, fx) for e in entries for fx in (plain, arcs)]
+        asked = [(s, e, fx) for s, e, fx in asked if value_or_none(s, e, fx) is not None]
+        self.assertGreater(len(asked), 20)
+        want = [cell(*a) for a in asked]
+        with unittest.mock.patch.object(np.linalg, "eigh", shaken(np.linalg.eigh)), \
+                unittest.mock.patch.object(np.linalg, "eig", shaken(np.linalg.eig)), \
+                unittest.mock.patch.object(np.linalg, "svd", shaken(np.linalg.svd)), \
+                unittest.mock.patch.object(eigenvectors, "certified_eigh", lambda m: (*np.linalg.eigh(m), 0.0)):
+            for a, w in zip(asked, want):
+                with self.subTest(entry=a[1], network=a[2].directed):
+                    close(self, cell(*a), w, 1e-15)
+
+
 class FeedbackSizes(unittest.TestCase):
     """The smallest feedback sets by the exact search, which the definition uses beyond 22 nodes, against every
     subset of a small graph."""

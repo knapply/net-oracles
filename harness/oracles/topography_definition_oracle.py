@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import exact_lengths  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import exact_vector  # noqa: E402
 
 ORACLE = "definition"
 AREA = "topography"
@@ -380,9 +381,10 @@ def centralization(fx, e):
 
 # ---- Eigenvector centrality by dense eigendecomposition ---------------------
 
-def _principal(m, undirected, whole=True):
-    """The eigenvector of the largest eigenvalue of m (x = m x / lambda), any length, or None
+def _principal(exact, undirected, whole=True):
+    """The eigenvector of the largest eigenvalue of `exact` (rows of fractions; x = m x / lambda), any length, or None
     where there is none (see eigenvector)."""
+    m = np.array([[float(x) for x in row] for row in exact]).reshape(len(exact), len(exact))
     n = m.shape[0]
     top = float(np.abs(m).max(initial=0.0))
     if top:                             # the bounds below are for a largest element between 1/2 and 1; a power of 2 rounds nothing
@@ -424,7 +426,7 @@ def _principal(m, undirected, whole=True):
         if len(final) != 1 or len(final[0][1]) == n:
             return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")
         support = final[0][1]
-        sub = _principal(m[np.ix_(support, support)], False, whole=False)
+        sub = _principal([[exact[i][j] for j in support] for i in support], False, whole=False)
         if sub is None:
             return None
         x = np.zeros(n)
@@ -432,10 +434,13 @@ def _principal(m, undirected, whole=True):
         return x
     if n > 1 and not determined(m, vals, vecs, order[0], undirected):
         return unit.nothing("the leading eigenvector is not determined in double precision")
-    x = vecs[:, order[0]].real
+    # the solver's vector is off by up to DETERMINED: worked out from the exact matrix and proved (harness/eigen_check.py)
+    x = exact_vector(exact, float(np.ldexp(lead, math.frexp(top)[1])), vecs[:, order[0]].real)
+    if x is None:
+        return unit.nothing("the leading eigenvector is not determined in double precision")
     if x.sum() < 0:
         x = -x
-    x[np.abs(x) < 1e-13] = 0.0
+    x[np.abs(x) < 1e-17] = 0.0          # what is left of an element that is 0
     return x
 
 
@@ -464,7 +469,7 @@ def eigenvector(fx, e):
         mode = "all"
     loops = e.get("loops", "twice")
     weighted = e.get("weighted", False) and fx.weighted
-    a = np.zeros((n, n))
+    a = [[Fraction(0)] * n for _ in range(n)]
     if e.get("symmetrize"):
         edges = [(s, t, w) for s, t, w in arcs(fx, symmetrize=True) if s < t]
         undirected = True
@@ -481,19 +486,20 @@ def eigenvector(fx, e):
         undirected = True  # direction ignored: A + A^T
     # An undirected loop is two edge endpoints (igraph) or one (NetworkX); a
     # directed loop is one arc.
-    loop_factor = {"twice": 2.0 if undirected else 1.0, "once": 1.0, "ignore": 0.0}[loops]
+    loop_factor = {"twice": 2 if undirected else 1, "once": 1, "ignore": 0}[loops]
     for s, t, w in edges:
-        x = float(w) if weighted else 1.0
+        x = Fraction(w) if weighted else Fraction(1)
         if s == t:
-            a[s, s] += loop_factor * x
+            a[s][s] += loop_factor * x
         elif undirected:
-            a[s, t] += x
-            a[t, s] += x
+            a[s][t] += x
+            a[t][s] += x
         else:
-            a[s, t] += x
+            a[s][t] += x
     # Row i of m sums the scores node i receives.
-    m = a.T if mode == "in" else a
-    x = _principal(m, undirected)
+    a = [list(row) for row in zip(*a)] if mode == "in" else a
+    m = np.array([[float(x) for x in row] for row in a])
+    x = _principal(a, undirected)
     if x is None:
         return None
     if e.get("scale", "max") == "max":

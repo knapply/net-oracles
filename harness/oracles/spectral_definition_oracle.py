@@ -28,6 +28,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import leading_pair  # noqa: E402
 from runner import hits_spectrum  # noqa: E402
 
 ORACLE = "definition"
@@ -144,6 +145,12 @@ def katz(fx, e):
     x = np.linalg.solve(np.eye(n) - alpha * m, beta)
     if (m >= 0).all() and (beta >= 0).all() and (np.abs(beta + alpha * (m @ x) - x) > 1e-13 * np.abs(x)).any():
         x = walks_summed(alpha * m, beta)
+    if (m < 0).any() or (beta < 0).any():       # terms of both signs cancel, and the residual alone does not bound the error
+        system = np.eye(n) - alpha * m
+        inverse = np.linalg.inv(system)
+        if not float(np.abs(np.eye(n) - inverse @ system).sum(axis=1).max()) < 0.5:
+            return unit.nothing("the system is singular in double precision")
+        x = refined(m, alpha, inverse, x, beta)
     if e.get("normalized", True):
         x = x / np.linalg.norm(x)
     return list(x)
@@ -220,8 +227,10 @@ def hits(fx, e):
         return [float("nan")] * n
     if sp.cls != "unique":
         return unit.nothing("the largest singular value is repeated: no one vector")
-    x = hits_spectrum.basis(sp, e["which"])[:, 0]
-    x = np.abs(x)        # the Perron vector of a block: nonnegative, signed by its sum
+    x = leading_pair(fx, sp, e.get("loops", "twice"), w)
+    if x is None:
+        return unit.nothing("the leading singular vector is not determined in double precision")
+    x = x[e["which"]]
     scale = e.get("scale", "max")
     x = x / (x.max() if scale == "max" else x.sum() if scale == "sum" else np.linalg.norm(x))
     return list(x)

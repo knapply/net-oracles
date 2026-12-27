@@ -3000,7 +3000,6 @@ items = [
   "scripts/zero_division.py: Mark.visit_IfExp(): does 8d90ada50b59 -> cfd444233aa4",
   "scripts/zero_division.py: mark_imports(): does 0878500c6644 -> 16bc2f329212",
   "scripts/zero_division.py: marked(): does 929437f19727 -> d9200f51b2a3",
-  "scripts/zero_division.py: problems(): does fa2e26edc7da -> 774de554c521",
 ]
 
 [[loosened]]
@@ -3086,15 +3085,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run. The networks where divisors vanish come first, so that an entry which the clock stops on a larger one has been seen on them, and the check can name the networks that it was not seen on."
-items = [
-  "scripts/zero_division.py: NETWORKS: does 8412174935e8 -> c57c26df79d7",
-  "scripts/zero_division.py: met(): does f0659e349ae3 -> 6c46caaa71ec",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "main() also holds the committed outputs against the register, without reading a script: a number where a tool gives no value, where none has one, or where another entry has none in its place needs a reason. sides() can yield every cell of the networks it is given; its votes read the same cells as before. It names every entry that the clock stopped and the networks it was not judged on."
 items = [
   "scripts/zero_division.py: main(): does 6c0766bb3b50 -> 5816d403af65",
@@ -3137,7 +3127,6 @@ items = [
   "harness/oracles/signed_definition_oracle.py: the file: does 6d58e29a2328 -> f58863dbc5c3",
   "harness/oracles/spatial_definition_oracle.py: the file: does 6322bde23f87 -> bed047df2ef5",
   "harness/oracles/trees_definition_oracle.py: the file: does 42f780d8adb1 -> 0c756827e85f",
-  "harness/oracles/twomode_definition_oracle.py: the file: does d09f33ae756f -> 2dcc9b5af460",
 ]
 
 [[loosened]]
@@ -3262,14 +3251,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> b10ef95f6fd9",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "Two new questions are answered by these scripts, whether the refinement of Weisfeiler and Leman tells two networks apart and the breadth-first order of the edges from one node; the answers to the old ones are as before. Two new questions are answered by these scripts, whether the refinement of Weisfeiler and Leman tells two networks apart and the breadth-first order of the edges from one node; the answers to the old ones are as before. A length falling round a cycle is told by one rule, and the network then has no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
@@ -3286,14 +3267,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 0281955e24c9",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A component of the leading eigenvector counts as zero below 1e-17 of the largest, no longer below 1e-12: it is worked out to 1e-20, so a small one that is not zero has no free side any more."
 items = [
@@ -3306,22 +3279,6 @@ lets_pass = "more"
 why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling. So are the prominent groups whose divisor is 0 or for which there are too few nodes. The scores of local and global consistency are worked out in 50 digits without a subtraction, each with its own digits: a node whose scores are all small has its class, where it had -1, the mark of a node no seed reaches. What a tool gives there is held to that class."
 items = [
   "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 1a988dc77883",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision. A new function says whether a matrix has an eigenvalue above 0, however small; what the others accept is as before."
-items = [
-  "harness/eigen_check.py: the file: does 88742ebe1fae -> 744276588df0",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A leading eigenvalue near 0 beside the weights, and two near each other but small, are named as what double precision does not decide, no longer as no eigenvalue or a repeated one: no value before and now, with the right reason."
-items = [
-  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> 2dcedf65b38f",
 ]
 
 [[loosened]]
@@ -3366,14 +3323,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
-items = [
-  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> b109cb538ae1",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Walktrap follows its walks in 80 digits on more than 40 nodes and falls back on fractions where two costs are nearer than the digits tell: the merges are those of the fractions on 40 random networks and every committed one."
 items = [
@@ -3402,22 +3351,6 @@ lets_pass = "the same"
 why = "The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The extendability of a large double cover asks whether an edge lies in a perfect matching by the strong components beside one such matching, no longer by a new matching for each edge: the same answers on 500 random covers, and an end on a network of 115 nodes. The extendability of a cover of at most 20 nodes comes from Plummer's bound over the sets of nodes, no longer from every matching: the same on 550 random covers, with an end on complete ones."
 items = [
   "harness/oracles/bipartite_nx_definition_oracle.py: the file: does 77e8ecc23758 -> c18a3bb62e2a",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Two eigenvalues are called equal within a share of the size of the matrix's terms, no longer of the matrix itself, which is rounding where they cancel (two nodes with self-loops alone, planted): a repeated eigenvalue there has no vector now. On networks where nothing cancels the size is the same."
-items = [
-  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> b5a038bb0f51",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A Fiedler vector whose eigenvalue lies nearer to the next than the proved error of both is not given; it was the rounding of ties 1e18 apart. No committed value is one."
-items = [
-  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 0f7a3f72b643",
 ]
 
 [[loosened]]
@@ -3532,14 +3465,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
-items = [
-  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> 6d830c4e07d1",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). The record of a broken rule names it as well. A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py). A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
 items = [
   "fuzz/triage.py: triage(): does 2cfcd206d22d -> 26b31685bec8",
@@ -3559,6 +3484,95 @@ lets_pass = "more"
 why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
 items = [
   "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 2654d9107ecb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
+items = [
+  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> b3eba41bfe4d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> b50412bda02e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision. A new function says whether a matrix has an eigenvalue above 0, however small; what the others accept is as before."
+items = [
+  "harness/eigen_check.py: the file: does 88742ebe1fae -> c2a4c2001583",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A Fiedler vector whose eigenvalue lies nearer to the next than the proved error of both is not given; it was the rounding of ties 1e18 apart. No committed value is one."
+items = [
+  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 779380ab2444",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Two eigenvalues are called equal within a share of the size of the matrix's terms, no longer of the matrix itself, which is rounding where they cancel (two nodes with self-loops alone, planted): a repeated eigenvalue there has no vector now. On networks where nothing cancels the size is the same."
+items = [
+  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> 7da5b41a2582",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run. The networks where divisors vanish come first, so that an entry which the clock stops on a larger one has been seen on them, and the check can name the networks that it was not seen on."
+items = [
+  "scripts/zero_division.py: NETWORKS: does 8412174935e8 -> 60c18a440e8e",
+  "scripts/zero_division.py: met(): does f0659e349ae3 -> f665b2cbf530",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run."
+items = [
+  "scripts/zero_division.py: problems(): does fa2e26edc7da -> e2c4ef5e9d82",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. A leading eigenvalue near 0 beside the weights, and two near each other but small, are named as what double precision does not decide, no longer as no eigenvalue or a repeated one: no value before and now, with the right reason."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> e1bddf4099f4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 92433dd25a0d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/twomode_definition_oracle.py: the file: does d09f33ae756f -> 7527ee063791",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 3bec10362e8c",
 ]
 
 [[loosened]]
@@ -4034,7 +4048,6 @@ items = [
   "harmonic_normalized/networkit: differs_when: + one_node",
   "harmonic_normalized/pyigraph: differs_when: + one_node",
   "harness/constant_references.tsv: rows: + ap_nx_anneal_valid, bipartite_color, color_largest_first_valid, color_saturation_largest_first_valid, fluid_groups, gb_d_separated and 31 more (992a5970dd)",
-  "harness/golden_missing.tsv: rows of definition: + definition / real_small_state_migration / bb_mlf_directed, definition / real_small_state_migration / bb_mlf_directed_as_backbone",
   "harness/platforms/reasons.tsv: rows of windows: + windows / script:graphtool_core_oracle.py / *",
   "hierarchy_weighted/definition: undefined_when: + negative_weights",
   "hierarchy_weighted/networkx: undefined_when: + negative_weights",

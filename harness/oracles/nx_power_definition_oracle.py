@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import leading_pair  # noqa: E402
 from runner import hits_spectrum  # noqa: E402
 import perron  # noqa: E402
 import perron_exact  # noqa: E402
@@ -394,7 +395,10 @@ def hits(fx, e):
         near = sorted({b for b, _k in sp.cluster})
         pair = perron_exact.leading([(sp.blocks[b].rows, sp.blocks[b].cols) for b in near], a)
     else:
-        pair = [np.abs(hits_spectrum.basis(sp, which)[:, 0]) for which in ("hubs", "authorities")]
+        pair = leading_pair(fx, sp, "once", fx.weights if e.get("weighted") and fx.weighted else None) if sp.cls == "unique" else None
+        if sp.cls == "unique" and pair is None:
+            raise unit.Declined(UNSETTLED)
+        pair = pair and list(pair.values())
     if sp.cls == "not_unique" or pair is None:
         raise unit.Declined("the largest singular value is repeated: hubs and authorities are not unique")
     out = []
