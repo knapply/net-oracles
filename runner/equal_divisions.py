@@ -140,7 +140,7 @@ class Runs:
 
     def shape(self, part):
         """A name that components share only where one is the other with its nodes renamed, their degrees in the network
-        kept: a tree by its form from its centre (Aho, Hopcroft and Ullman 1974), any other component by itself."""
+        kept: a tree by its form from its centre, any other component by itself."""
         if part not in self.shapes:
             adj: dict = {}
             for u, v in part:

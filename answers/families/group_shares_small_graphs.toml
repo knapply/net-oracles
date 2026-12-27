@@ -9,9 +9,9 @@ measure = "per group: its size, the ends of internal ties, the external ties, th
 covers = ["arcs both ways and repeated edges, each counted",
           "self-loops left out",
           "groups without ties"]
-source = """Coleman (1958), Relational analysis: the observed share of a group's ties that stay inside, against (size -
-1)/(n - 1). Definitions as in harness/manifest/spectral.yaml. No published worked example covers these networks;
-the values are worked here."""
+source = """The observed share of a group's ties that stay inside, against (size - 1)/(n - 1), as netseg
+documents the index that it names after Coleman (1958). Definitions as in harness/manifest/spectral.yaml. No
+published worked example covers these networks; the values are worked here."""
 method = """The group of node v is v mod 3. Every edge or arc without its loops is put down with the groups of its ends: an
 internal tie is counted from both ends (2), an external one once for either group. The line of a group is size,
 internal, external, internal/(internal + external), (size - 1)/(n - 1)."""

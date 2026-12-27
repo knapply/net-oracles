@@ -10,10 +10,10 @@ covers = ["one, two and three dimensions",
           "city-block and Euclidean distance",
           "two nodes at one place",
           "groups of one node"]
-source = """Bachi (1963), Standard distance measures and related methods for spatial analysis, Papers of the Regional
-Science Association 10: the mean centre and the standard distance, the root mean square over all n. The
-coordinates are whole numbers fixed by the rule in harness/oracles/spatial_points.py. No published worked
-example covers these points; the values are worked here."""
+source = """The mean centre and the standard distance, the root mean square over all n, named after Bachi
+(1962), Standard distance measures and related methods for spatial analysis, Papers of the Regional Science
+Association 10. The coordinates are whole numbers fixed by the rule in harness/oracles/spatial_points.py. No
+published worked example covers these points; the values are worked here."""
 method = """The coordinates are written down; the centre is their mean, a fraction; distances from it are fractions (one
 dimension, city block) or square roots of fractions, and the values are written as such."""
 verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]

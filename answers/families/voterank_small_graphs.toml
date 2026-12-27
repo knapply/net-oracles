@@ -10,11 +10,12 @@ covers = ["directed networks: a node is voted for by the nodes it has arcs to",
           "parallel edges, self-loops",
           "ties go to the first node",
           "the end where no node has a vote"]
-source = """Zhang, Chen, Dong and Zhao (2016), Identifying a set of influential spreaders in complex networks, Scientific
-Reports 6, 27823: every node starts with ability 1; the node with the most votes is elected and votes no more;
-its neighbours lose 1/<k>, <k> the mean degree, down to 0. The paper is about undirected simple networks and
-orders no tie; the reading of directed ones and of ties is that of harness/manifest/centrality_extra.yaml. No
-published worked example covers these networks; the values are worked here."""
+source = """Zhang, Chen, Dong and Zhao (2016), Identifying a set of influential spreaders in complex networks,
+Scientific Reports 6, 27823: every node starts with ability 1; the node with the most votes is elected and votes
+no more; its neighbours lose a fraction of their ability, down to 0. The fraction 1/<k>, <k> the mean degree, is
+what the code of NetworkX takes. The reading of directed ones and of ties is that of
+harness/manifest/centrality_extra.yaml. No published worked example covers these networks; the values are worked
+here."""
 method = """Each round: the votes of every node not yet elected are the abilities of its neighbours, one for every edge; the
 most votes wins, and every edge of the elected node takes 1/<k> from the ability at its other end; the winner is
 the first in node order on a tie."""

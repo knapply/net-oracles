@@ -1,5 +1,7 @@
 # The files outside runner/ that the runner reads, beside the reference directory it is given. scripts/refpack.py puts them
 # into the runner asset at these paths; a commit without this list has none. Held by scripts/tests/test_runner_asset.py.
+agreement/delivers.tsv
+agreement/lineage.toml
 data/tools.json
 harness/constant_references.tsv
 harness/eigen_terms.py

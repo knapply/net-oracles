@@ -9,10 +9,10 @@ measure = "the pairs of nodes with a Simmelian tie; the histogram of the degrees
 covers = ["directed networks read whole, by sources and by targets",
           "parallel edges and self-loops",
           "a node or a network without a tie"]
-source = """Krackhardt (1998), Simmelian ties: super strong and sticky (a mutual tie with a third node mutually tied to
-both); Blau (1977); Agresti and Agresti (1978) for the index of qualitative variation; the Gini coefficient as
-the mean absolute difference over twice the mean. Definitions as in harness/manifest/descriptive_more.yaml. No
-published worked example covers these networks; the values are worked here."""
+source = """Named after Krackhardt (1998; Simmelian ties: a mutual tie with a third node mutually tied to both),
+Blau (1977) and Agresti and Agresti (1978; the index of qualitative variation); the Gini coefficient as the mean
+absolute difference over twice the mean. Definitions as in harness/manifest/descriptive_more.yaml. No published
+worked example covers these networks; the values are worked here."""
 method = """Simmelian ties: the triangles of the network of mutual ties are listed and their ties written down. Degrees are
 counted edge by edge, a loop twice (once in each direction); the variance divides by n; the Gini coefficient is
 the sum of the differences over the unordered pairs of nodes, over n times the sum of the degrees. Ego

@@ -8,11 +8,11 @@ title = "Four small networks with a cut node, loops, repeated contacts and two p
 area = "temporal"
 measure = "latest departure and fastest paths under the strict duration rule and bounded waits; Pan and Saramaki average temporal distance and closeness; aggregation, whole and in a window; burstiness, memory and inter-event times"
 covers = ["undirected and directed contacts", "loops (no step of a path, an event of their node once)", "repeated contacts of a pair, in both directions of an undirected one", "several walks for a pair, each best for some starting times", "unreachable pairs, two parts", "a contact active at the window's edge", "gaps that are all equal (B = -1)"]
-source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3)
 (`holme2012temporal`); Pan and Saramaki (2011), Path lengths, correlations, and centrality in temporal networks,
-Phys. Rev. E 84, 016105, Eqs. 1 and 2 (`pan2011path`); Goh and Barabasi (2008), Burstiness and memory in complex
-systems, EPL 81, 48002, Eqs. 1 and 4 (`goh2008burstiness`). No published table gives these values: the contacts are
-the harness's own (harness/derived/temporal.py)."""
+Phys. Rev. E 84, 016105 (`pan2011path`); Goh and Barabasi (2008), Burstiness and memory in complex systems, EPL
+81, 48002 (`goh2008burstiness`). No published table gives these values: the contacts are the harness's own
+(harness/derived/temporal.py)."""
 method = """Edge e of a network with m edges is a contact from s_e = (37 e + 11) mod p, p = max(3, floor(m/3) + 2), to
 s_e + (0, 1, 0, 2, 3, 0, 1)[e mod 7]. The contacts, in the order of the edge list:
 

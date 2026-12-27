@@ -48,13 +48,13 @@ for m in pkgutil.walk_packages(runner.__path__, "runner."):
         if e.name.split(".")[0] in ("runner", "harness", "scripts", "data"):
             raise
         skipped.append(m.name)
-from runner import candidate, config, eigen_space, randomized, ranges, references, verify
+from runner import candidate, config, eigen_space, lineage, randomized, ranges, references, verify
 assert os.path.realpath(runner.__file__).startswith(top + os.sep)
 said = lambda x: hashlib.sha256(repr(sorted(x.items()) if isinstance(x, dict) else sorted(x)).encode()).hexdigest()
 got = {"modules": names, "skipped": skipped}
 for name, value in (("one_source", references.one_source()), ("trivial_references", references.trivial_references()),
                     ("input_independent", references.input_independent()), ("ranges", ranges.live()),
-                    ("libraries", randomized.libraries()), ("relabel", verify.load_relabel()["kinds"])):
+                    ("libraries", randomized.libraries()), ("lineage", lineage.load()), ("relabel", verify.load_relabel()["kinds"])):
     got[name] = [len(value), said(value)]
 got["size_of_terms"] = eigen_space.size_of_terms(3, [(0, 1, 2.0), (1, 2, -1.0)], "laplacian")
 paths = {}                                    # every file named by a constant of a module

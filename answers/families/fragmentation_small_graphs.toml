@@ -9,7 +9,7 @@ measure = "the share of ordered pairs of nodes without a path, direction ignored
 covers = ["direction ignored or followed both ways",
           "nodes without a tie",
           "a network of one node"]
-source = """Borgatti (2006), Identifying sets of key players in a social network, equation 3. Definitions as in
+source = """Borgatti (2006), Identifying sets of key players in a social network. Definitions as in
 harness/manifest/topography.yaml. No published worked example covers these networks; the values are worked here."""
 method = """The components (strong components for the directed form) are read off the edge list; 1 - sum s (s - 1)/(n (n -
 1)) over their sizes s."""

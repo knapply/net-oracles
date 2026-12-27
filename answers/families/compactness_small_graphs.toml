@@ -9,7 +9,7 @@ measure = "the mean over ordered pairs of 1/distance, 0 for a pair without a pat
 covers = ["directed networks, along the arcs",
           "networks in several components",
           "no pair of nodes: no value"]
-source = """Borgatti (2006), Identifying sets of key players in a social network, equation 9 (the distance-weighted form of
+source = """Borgatti (2006), Identifying sets of key players in a social network (the distance-weighted form of
 fragmentation, 1 less this mean); Latora and Marchiori (2001), Efficient behavior of small-world networks,
 Physical Review Letters 87, equation 1, under the name of efficiency. No published worked example covers these
 networks; the values are worked here."""

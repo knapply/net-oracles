@@ -9,10 +9,10 @@ measure = "nodes and edges of triangular lattices, plain and on a torus"
 covers = ["one strip, several strips, odd and even numbers of triangles",
           "no strip and no triangle",
           "the torus, with an odd and an even number of strips"]
-source = """The triangular lattice is the set of points i a + j b with a = (1, 0), b = (1/2, sqrt(3)/2), joined where they
-are at distance 1 (Conway and Sloane 1999, Sphere packings, lattices and groups, chapter 1). How many triangles
-a strip has, where odd rows start and how nodes are numbered is the reading written in
-harness/manifest/generators_ext.yaml, which is NetworkX's; the harness builds the lattice triangle by triangle."""
+source = """The triangular lattice is the set of points i a + j b with a = (1, 0), b = (1/2, sqrt(3)/2), joined
+where they are at distance 1. How many triangles a strip has, where odd rows start and how nodes are numbered is
+the reading written in harness/manifest/generators_ext.yaml, which is NetworkX's; the harness builds the lattice
+triangle by triangle."""
 method = """The points are listed and every pair at distance 1 is an edge. The number of edges is checked by Euler's
 formula, and on the torus by the degree 6 of every node."""
 verified_by = ["computed from the distances of the points; counts by Euler's formula"]

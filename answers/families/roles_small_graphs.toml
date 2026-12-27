@@ -9,10 +9,10 @@ measure = "Hwang's bridging coefficient and bridging centrality; density and squ
 covers = ["degree by distinct neighbours, betweenness by directed paths and with parallel edges as separate paths",
           "tie strength from both directions, repeated arcs and weights",
           "nodes and networks where a divisor is 0"]
-source = """Hwang, Kim, Ramanathan and Zhang (2008) for bridging; Burt (1992), Structural Holes, chapter 2, for hierarchy;
-Freeman (1979) for centralization. The block fit is the squared correlation of the off-diagonal ties with the
-densities of their blocks. Definitions as in harness/manifest/roles.yaml. No published worked example covers
-these networks; the values are worked here."""
+source = """Named after Hwang, Kim, Ramanathan and Zhang (2008; bridging), Burt (1992; hierarchy) and Freeman
+(1978; centralization). The block fit is the squared correlation of the off-diagonal ties with the densities of
+their blocks. Definitions as in harness/manifest/roles.yaml. No published worked example covers these networks;
+the values are worked here."""
 method = """Bridging coefficient: (1/d(v)) over the sum of 1/d(u) over the distinct neighbours u of v, d the number of
 distinct neighbours. Block fit: with p the overall density of N ordered pairs and p_b the density of a block of
 n_b pairs, R^2 = (sum n_b p_b^2 - N p^2)/(N p (1 - p)). Hierarchy: c_ij = (p_ij + sum_q p_iq p_qj)^2 for the N

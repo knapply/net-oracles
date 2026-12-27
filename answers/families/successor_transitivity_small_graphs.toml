@@ -9,8 +9,7 @@ measure = "the share of ordered pairs of successors of a node of which the first
 covers = ["directed networks alone",
           "repeated arcs",
           "networks where no node has two successors"]
-source = """Luce and Perry (1949), A method of matrix analysis of group structure, Psychometrika 14, for transitivity; the
-reading for directed networks, over the successors of each node, is that written in
+source = """The transitivity of directed networks, over the successors of each node, as written in
 harness/manifest/nx_order.yaml. No published worked example covers these networks; the values are worked here."""
 method = """The successors of each node are written down; the sum over v and its successors w of the common successors of v
 and w, over the sum of d (d - 1), d the number of successors."""
