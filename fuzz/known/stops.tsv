@@ -612,7 +612,7 @@ infomap_oracle.py	^refused: no link, no random walk: there is no codelength to s
 graph_theory_powerlaw_oracle.py	^refused: powerlaw flags the fit as failed \(noise_flag\)$		0	the tool says itself that its optimizer did not end: the numbers it still holds are no answer
 automorphisms_nauty_oracle.py	time limit: canonical_relabelings_multi		190	the network is relabelled and canonized many times over
 connectivity_pyigraph_oracle.py	time limit		313	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-groups_definition_oracle.py	time limit: core_periphery_minres,core_periphery_minres_coreness		81	21 starts of a search over n coordinates; on a sparse network it nears its minimum in steps too many to wait for
+groups_definition_oracle.py	time limit: core_periphery_minres,core_periphery_minres_coreness		60	21 starts of a search over n coordinates; on a sparse network it nears its minimum in steps too many to wait for
 communities_definition_oracle.py	time limit: optimal_modularity,optimal_modularity_weighted,optimal_modularity_resolution		20	an exact search with a zero gap: its time doubles with a few nodes more
 pyigraph_oracle.py	time limit: flow_betweenness,flow_betweenness_all_pairs,flow_betweenness_fractional,flow_betweenness_normalized		68	a maximum flow for every triple of nodes
 pyigraph_oracle.py	time limit: kpp_distance_fragmentation_optimum_k2		313	every pair of nodes is taken out, and all distances measured
@@ -638,9 +638,10 @@ communities_definition_oracle.py	^refused: a node whose ties all have weight 0: 
 spectral_matrices_networkx_oracle.py	^refused: MemoryError$	undirected	100	the non-backtracking matrix has a row for each direction of each edge and is made dense: 9,632 rows take beyond the 4 GB of a script
 pyigraph_oracle.py	^declined: none of 100 rewirings is connected$		20	sigma compares with connected rewirings of the network: of the rewirings of a random tree one in twelve is connected at 20 nodes, one in 200 at 40
 readings_definition_oracle.py	^declined: the inverse is not determined in double precision$	negative_weights	0	with weights below 0 the formula inverts a matrix that rounding can make singular
-networkit_oracle.py	^refused: MemoryError: std::bad_alloc$		127	NetworKit's clique number is the longest of all maximal cliques, listed: beyond the 4 GB of a script on 167 nodes where nine pairs in ten are tied
+networkit_oracle.py	^refused: MemoryError: std::bad_alloc$		127	NetworKit gives the maximal cliques, and the clique number as the longest of them, in one list: beyond the 4 GB of a script on 167 nodes where nine pairs in ten are tied
 relations_pyigraph_oracle.py	time limit: nx_edge_betweenness_partition_lawful,nx_girvan_newman_lawful		150	igraph works out the betweenness anew after each edge taken out: a minute on a clique of 150 nodes, minutes on 189
 centrality_extra_definition_oracle.py	^declined: a cycle of length 0: the load passed from predecessor to predecessor has no end$	negative_weights	0	an arc of length -2 and one of 2 back close a cycle of shortest-path arcs
 graph_matrices_definition_oracle.py	^declined: the second eigenvalue is not told from the third in double precision$	weighted	3	a limit of the script: of the work or of the digits
 matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	loops	0	where every node has a self-loop no node may be in the set, and NetworkX refuses the one it starts from
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$		100	igraph lists every maximal clique of the pairs within distance 3 at once: up to 3^(n/3) of them
+community_nx_networkx_oracle.py	failed to map segment from shared object$		100	the 4 GB of a script are full on a dense network, and the system refuses numpy's library its memory, which NetworkX loads only when a function needs it
