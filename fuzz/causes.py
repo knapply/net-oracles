@@ -1700,17 +1700,52 @@ def nx_eigenvector_stops_early(c) -> bool:
         a[v, u] += 1
         if not c.directed and u != v:
             a[u, v] += 1
-    o, x = np.array(c.flat(c.o)), np.full(c.n, 1.0 / c.n)
+    o = np.array(c.flat(c.o))
     r = float(o @ a @ o)
     if not np.isfinite(o).all() or (o < 0).any() or abs(o @ o - 1) > 1e-9 or np.abs(a @ o - r * o).max() > 1e-10 \
             or r < max(np.linalg.eigvals(a).real) - 1e-9:
         return False
-    for _step in range(100):
+    return _where_networkx_stops(c, a, 100)
+
+
+def _where_networkx_stops(c, a, steps) -> bool:
+    """The tool's vector is the first one of x <- (x + a x) / |x + a x| from equal numbers that differs from the last by less
+    than n 1e-6 in all, reached within `steps`."""
+    import numpy as np
+    x = np.full(c.n, 1.0 / c.n)
+    for _step in range(steps):
         last, x = x, x + a @ x
         x = x / np.linalg.norm(x)
         if np.abs(x - last).sum() < c.n * 1e-6:
             return bool(np.abs(np.array(c.flat(c.t)) - x).max() <= 1e-9)
     return False
+
+
+@cause
+def nx_eigenvector_stops_early_weighted(c) -> bool:
+    """nx_eigenvector_stops_early with weights and the 21 steps of nxp_eigenvector_weighted_capped, where the weights lie so far
+    apart that no bound follows from the norms of the matrix. That the other side is the Perron vector is read off its elements,
+    each to its own size: for a nonnegative matrix and a vector above 0 throughout, the largest eigenvalue lies between the least and the
+    largest of (A'x)_i / x_i (Collatz 1942), here within 1e-10 of each other; and it is the only one of length 1 where the
+    network is strongly connected."""
+    import numpy as np
+    if not c.n or len(c.t) != c.n or len(c.o) != c.n or any(w < 0 for _u, _v, w in c.edges):
+        return False
+    a = np.zeros((c.n, c.n))
+    for u, v, w in c.edges:
+        a[v, u] += w
+        if not c.directed and u != v:
+            a[u, v] += w
+    o = np.array(c.flat(c.o))
+    if not np.isfinite(o).all() or (o <= 0).any() or abs(o @ o - 1) > 1e-9:
+        return False
+    reach = (np.eye(c.n) + (a > 0) > 0).astype(float)            # walks of up to 1, 2, 4, ... steps
+    for _ in range(c.n.bit_length()):
+        reach = (reach @ reach > 0).astype(float)
+    share = (a @ o) / o
+    if not (reach > 0).all() or not share.max() - share.min() <= 1e-10 * share.max():
+        return False
+    return _where_networkx_stops(c, a, 21)
 
 
 @cause

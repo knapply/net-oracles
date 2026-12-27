@@ -240,6 +240,17 @@ class Matrices(Held):
         self.assertGreater(np.abs(o - x).max(), 1e-4)
         self.both("nx_eigenvector_stops_early", n, edges, list(x), list(o), [list(o), [x[0] + 1e-6, *x[1:]]], [list(x)])
 
+    def test_an_iteration_that_stops_early_on_weights_far_apart(self):
+        a, b, c = 716055.0, 1.27558e-06, 0.00041024
+        r = (a * b * c) ** (1 / 3)                       # x1 r = a x0, x2 r = b x1, x0 r = c x2
+        o = [r / a, 1.0, b / r]
+        o = [x / math.hypot(*o) for x in o]
+        t = [6.986994963858108e-07, 0.9999999999988638, 1.3357872362375841e-06]            # NetworkX 3.7
+        self.both("nx_eigenvector_stops_early_weighted", 3, [(0, 1, a), (1, 2, b), (2, 0, c)], t, o,
+                  [o, [2 * t[0], *t[1:]], [t[0], t[1], 1.01 * t[2]]], [t, [2 * o[0], *o[1:]]], directed=True)
+        # not strongly connected: a vector above 0 need not be the only one
+        self.assertFalse(holds("nx_eigenvector_stops_early_weighted", 2, [(0, 0, 1.0), (1, 1, 1.0)], [0.6, 0.8], [0.6, 0.8], True))
+
 
 class Voronoi(Held):
     def test_the_modularity_of_the_cells(self):
