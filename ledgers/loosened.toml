@@ -3749,7 +3749,8 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "Nothing. A stated constant holds only where the other side has no value, or at the places it names. The planted statement names every element, so that the plant asks what it asked before: values as declared pass, and one moved value does not."
+lets_pass = "the same"
+why = "A stated constant holds only where the other side has no value, or at the places it names. The planted statement names every element, so that the plant asks what it asked before: values as declared pass, and one moved value does not."
 items = [
   "scripts/agreement.py: declared_canaries(): does 8f624e30938d -> d0043120d9e2",
 ]
