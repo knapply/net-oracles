@@ -3230,7 +3230,7 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	a34afa6dd5a6
+scripts/golden_audit.py	main()	d2376233d5ed
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec

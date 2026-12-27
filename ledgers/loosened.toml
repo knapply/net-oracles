@@ -2852,14 +2852,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both)."
-items = [
-  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> a34afa6dd5a6",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
@@ -3148,6 +3140,14 @@ lets_pass = "the same"
 why = "The definition's search for the maximal cliques ends after 2,000,000 steps, without a value and with its reason; the largest committed network takes 5,368. On a dense graph of a fuzz run (81 nodes, 5,404 arcs) it had taken the time of the whole script, and no definition stood beside the modularity of the tools. Nothing it writes changes (scripts/tests/test_clique_limit.py)."
 items = [
   "harness/oracles/subgroups_definition_oracle.py: the file: does c516531f5f0f -> e29ba60237a6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both). The scripts that may have written a value include one that names its measure from outside its area (communities_networkx_oracle.py writes louvain_modularity, an entry of subgroups). Without it the audit of an update held 294 files of subgroups_networkx_oracle.py for old ones, because the other script had run later. It touches the 96 files of louvain_modularity and louvain_modularity_resolution, which have two possible scripts now and are compared within their entry; where only one of the two ran, they are counted aloud as not told apart."
+items = [
+  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> d2376233d5ed",
 ]
 
 [[loosened]]
