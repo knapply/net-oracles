@@ -1968,22 +1968,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves."
-items = [
-  "harness/oracles/pyigraph_oracle.py: the file: does f9ee8715cd1d -> 59548550e4ad",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most."
-items = [
-  "harness/oracles/bipartite_nx_definition_oracle.py: the file: does 77e8ecc23758 -> 63ed94a9133b",
-]
-
-[[loosened]]
-from = "item"
 why = "What a side leaves of the centralization is the error of its vector, which grows with the inverse of the gap at the leading eigenvalue; no flat tolerance fits every network. The bound is computed from the network for each side. Against values in 40 digits on 218 networks igraph used 0.09 of it at most, the definition 0.12 and graph-tool 0.29, but for one cycle where it is 1.9 times its own share and the pair passes (fuzz/tests/test_conditioned.py, Centralization)."
 items = [
   "centralization_eigenvector: conditioned: none -> eigenvector_centralization",
@@ -2828,14 +2812,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
-items = [
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> f59ced098c68",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
@@ -3090,14 +3066,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more."
-items = [
-  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> 5114d92ab435",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "A script stopped as a whole at the time limit is known where every one of its entries that ran out of time on the network is, since it did not reach its end for them, and a network it did not begin where all its stops at the limit are known; before, each needed a line for the whole script, which let every entry pass."
 items = [
   "fuzz/triage.py: stop_rows(): does 92deec66cdf6 -> d262692aa6fb",
@@ -3274,14 +3242,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/temporal_definition_oracle.py: the file: does 41afaea550db -> 85ccad507fc1",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
 why = "The broadcast time is found without a call per node, the same on 300 random trees. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
   "harness/oracles/traversal_b_definition_oracle.py: the file: does 49c59f06a11e -> 4493fb008198",
@@ -3386,14 +3346,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
-items = [
-  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 06ca041f2e42",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
 why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
   "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> d536a0d39cf1",
@@ -3442,17 +3394,97 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
 items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> a852245b5ae5",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 0281955e24c9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: silence(): does 4aa89160348d -> 1a6ac3de69ce",
 ]
 
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+why = "One more bound on the number of cycles, by the edges that leave each node, so that igraph lists them on more generated networks; the answers are as before."
 items = [
-  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 0281955e24c9",
+  "harness/oracles/cycles_pyigraph_oracle.py: the file: does 26babdcc3f30 -> 26fb5b1f8257",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A refusal with its reason passes through as it is; it was wrapped in a second one, which hid the reason from the list."
+items = [
+  "harness/oracles/tool_common.py: the file: does 599ff5d33e36 -> 9325c7ae4e27",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "On a generated network NetworkX's network simplex is ended after 20 s of processor time (finding F476: it may never return), so that the script's other entries are answered; the committed values are made as before."
+items = [
+  "harness/oracles/traversal_b_networkx_oracle.py: the file: does 1fd693ff91b3 -> dd9f2f0cb5e4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 9ccc5644db1e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> b109cb538ae1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The extendability of a large double cover asks whether an edge lies in a perfect matching by the strong components beside one such matching, no longer by a new matching for each edge: the same answers on 500 random covers, and an end on a network of 115 nodes."
+items = [
+  "harness/oracles/bipartite_nx_definition_oracle.py: the file: does 77e8ecc23758 -> a6089fe7bd1c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Walktrap follows its walks in 80 digits on more than 40 nodes and falls back on fractions where two costs are nearer than the digits tell: the merges are those of the fractions on 40 random networks and every committed one."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 6dcc51e5ac7d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. Where none of 100 rewirings is connected the script says so and gives no value; before, it ended in an error there."
+items = [
+  "harness/oracles/pyigraph_oracle.py: the file: does f9ee8715cd1d -> aefd008ade6f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The fastest walks, the latest departures and the average distances take the latest start of a walk to each arc from one pass over the starts, no longer a search for each: the same answers on 80 random networks and every committed one."
+items = [
+  "harness/oracles/temporal_definition_oracle.py: the file: does 41afaea550db -> 54b72d78a362",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The shorter enumerations of n-cliques, n-clans and k-plexes gave one empty group on a network without nodes; they give none, as before they were rewritten."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 3a3df8562af6",
 ]
 
 [[loosened]]

@@ -438,7 +438,7 @@ def connected_reference(g, niter):
         h.rewire(n=2 * niter * g.ecount(), allowed_edge_types="simple")
         if h.is_connected():
             return h
-    raise RuntimeError("no connected rewiring in 100 draws")
+    raise unit.Declined("none of 100 rewirings is connected")
 
 
 def small_world_sigma(fx, e):

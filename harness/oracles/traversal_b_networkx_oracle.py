@@ -16,6 +16,7 @@ from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+import cpu_limit  # noqa: E402
 import unit  # noqa: E402
 from common import NA  # noqa: E402
 from runner import objects  # noqa: E402
@@ -48,6 +49,14 @@ def summed(M, key):
 NO_ANSWER = ("graph contains a cycle", "graph should be directed acyclic", "graph is not strongly connected", "has no nodes",
              "graph has less than two nodes", "graph is not connected", "is not a tree", "no flow satisfies all node demands",
              "negative cycle with infinite capacity found")
+
+
+def outcome(f):
+    """(True, answered(f)), or (False, the words of the refusal)."""
+    try:
+        return True, answered(f)
+    except unit.Refused as exc:
+        return False, str(exc)
 
 
 def answered(f):
@@ -117,7 +126,11 @@ def compute(spec, fx):
         nx.set_node_attributes(H, 0, "demand")
         H.nodes[0]["demand"] = -1
         H.nodes[n - 1]["demand"] = 1
-        return answered(lambda: [float(nx.network_simplex(H)[0])])
+        # finding F476: beside a cycle of negative length the search may never end. A child process cannot raise here.
+        ok, x = cpu_limit.held(lambda: outcome(lambda: [float(nx.network_simplex(H)[0])]), "network_simplex", fx.name, 20)
+        if ok:
+            return x
+        raise unit.Refused(x)
     if fn == "gb_cycle_count":
         unit.within(n, spec["params"].get("max_nodes", 12))
         return [float(sum(1 for _ in nx.simple_cycles(M)))]

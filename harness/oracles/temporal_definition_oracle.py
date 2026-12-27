@@ -30,6 +30,7 @@ import sys
 from bisect import bisect_left, bisect_right
 from collections import deque
 from fractions import Fraction
+from itertools import islice
 from pathlib import Path
 
 
@@ -102,12 +103,12 @@ class Model:
             times = departures.get(v, [])
             first = (bisect_right if self.strict else bisect_left)(times, arr + self.min_wait)
             self.next.append((first, len(times) if self.max_wait is None else bisect_right(times, arr + self.max_wait)))
-        self._reach = {}
 
-    def bfs(self, starts):
-        """Hop count (1 for the starts) of every arc reachable from `starts`."""
-        depth = {}
-        reached = {}      # without a longest wait: from which place on the arcs out of a node have been reached
+    def bfs(self, starts, depth=None, reached=None):
+        """Hop count (1 for the starts) of every arc reachable from `starts`, beside those of `depth`, which an earlier
+        search reached and whose followers are in it."""
+        depth = {} if depth is None else depth
+        reached = {} if reached is None else reached      # without a longest wait: from which place on the arcs out of a node are in `depth`
         q = deque()
         for s in starts:
             if s not in depth:
@@ -128,16 +129,15 @@ class Model:
     def starts(self, i):
         return [k for k, a in enumerate(self.arcs) if a[0] == i and a[2] >= self.lo]
 
-    def reach(self, a):
-        """For walks whose first arc is a: earliest arrival at each node within the window."""
-        if a not in self._reach:
-            best = {}
-            for b in self.bfs([a]):
-                _, v, _, arr = self.arcs[b]
-                if arr <= self.hi and (v not in best or arr < best[v]):
-                    best[v] = arr
-            self._reach[a] = best
-        return self._reach[a]
+    def latest_starts(self, i):
+        """{arc: the latest departure of a walk from i that ends with it}: the starts are tried from the latest on, and
+        what one reaches first leaves no later one."""
+        latest, depth, reached = {}, {}, {}
+        for a in sorted(self.starts(i), key=lambda k: self.arcs[k][2], reverse=True):
+            before = len(depth)
+            for b in islice(self.bfs([a], depth, reached), before, None):       # a dict keeps the order of arrival
+                latest[b] = self.arcs[a][2]
+        return latest
 
 
 # ---- Paths -------------------------------------------------------------------
@@ -155,15 +155,14 @@ def matrix(md: Model, criterion: str):
                 if arr <= md.hi and (row[v] is None or val < row[v]):
                     row[v] = val
         else:
-            for a in starts:
-                dep = md.arcs[a][2]
-                for v, arr in md.reach(a).items():
-                    val = {"fastest": arr - dep, "latest_departure": dep}[criterion]
-                    better = (row[v] is None
-                              or (val > row[v] if criterion == "latest_departure"
-                                  else val < row[v]))
-                    if better:
-                        row[v] = val
+            # of the walks that end with one arc, the one that leaves last is the fastest
+            for b, dep in md.latest_starts(i).items():
+                _, v, _, arr = md.arcs[b]
+                if arr > md.hi:
+                    continue
+                val = {"fastest": arr - dep, "latest_departure": dep}[criterion]
+                if row[v] is None or (val > row[v] if criterion == "latest_departure" else val < row[v]):
+                    row[v] = val
         row[i] = {"earliest_arrival": md.lo, "latest_departure": md.hi}.get(criterion, 0)
         out.extend(row)
     return out
@@ -179,23 +178,28 @@ def reach_counts(md: Model, direction: str):
             for j in range(n)]
 
 
-def average_distance(md: Model, i: int, j: int):
-    """Pan and Saramaki's average temporal distance from i to j."""
-    pairs = []
-    for a in md.starts(i):
-        r = md.reach(a)
-        if j in r:
-            pairs.append((md.arcs[a][2], r[j]))
-    if not pairs:
-        return None
+def average_distances(md: Model, i: int):
+    """Pan and Saramaki's average temporal distance from i to every node, None where no walk leads."""
+    pairs = [[] for _ in range(md.fx.n)]        # (latest departure, arrival) of the walks into a node, by their last arc
+    for b, dep in md.latest_starts(i).items():
+        _, v, _, arr = md.arcs[b]
+        if arr <= md.hi:
+            pairs[v].append((dep, arr))
+    return [average_distance(md, p) if p else None for p in pairs]
+
+
+def average_distance(md: Model, pairs):
     span = md.hi - md.lo
-    first = min(p[1] for p in pairs)
-    cuts = sorted({md.lo, md.hi} | {p[0] for p in pairs})
-    total = Fraction(0)
-    for x, y in zip(cuts, cuts[1:]):
+    arrive = min(p[1] for p in pairs) + span
+    pairs = sorted(pairs, reverse=True)
+    cuts = sorted({md.lo, md.hi} | {p[0] for p in pairs}, reverse=True)
+    total, k = Fraction(0), 0
+    for y, x in zip(cuts, cuts[1:]):
         # Starting in (x, y], the earliest arrival comes from walks leaving
         # at or after y, or else from the first walk of the next period.
-        arrive = min([p[1] for p in pairs if p[0] >= y] + [first + span])
+        while k < len(pairs) and pairs[k][0] >= y:
+            arrive = min(arrive, pairs[k][1])
+            k += 1
         total += (y - x) * (arrive - (x + y) / 2)
     return total / span
 
@@ -206,8 +210,9 @@ def closeness(md: Model, distances: bool):
         if distances:
             return [0.0 if i == j else math.nan for i in range(n) for j in range(n)]
         return [math.nan] * n
-    tau = [[Fraction(0) if i == j else average_distance(md, i, j) for j in range(n)]
-           for i in range(n)]
+    tau = [average_distances(md, i) for i in range(n)]
+    for i in range(n):
+        tau[i][i] = Fraction(0)
     if distances:
         return [tau[i][j] for i in range(n) for j in range(n)]
     return [sum((1 / tau[i][j] for j in range(n) if j != i and tau[i][j] is not None),

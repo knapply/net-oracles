@@ -25674,6 +25674,24 @@
   "documentation": "R package sna: exported functions and help titles"
  },
  {
+  "measure": "gb_mincost",
+  "tool": "networkx",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. network_simplex may never return where a cycle of negative cost has no limit on its flow (F476). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 12 comparisons with the reference value 12 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: network_simplex may never return where a cycle of negative cost has no limit on its flow (F476).",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "observed": "F476: No answer after 10 s on 3 nodes and 4 edges with whole-number weights. With a capacity of 1000 on every edge the same call answers at once.",
+  "expected": "F476: NetworkXUnbounded, which the documentation promises for a cycle of negative cost whose edges have no limit on their capacity, and which the call raises on most such networks.",
+  "findings": [
+   "F476"
+  ],
+  "comparisons": {
+   "agreeing": 12,
+   "differing": 0
+  }
+ },
+ {
   "measure": "gb_spanner_ok",
   "tool": "networkx",
   "state": "not-judged",

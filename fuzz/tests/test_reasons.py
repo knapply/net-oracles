@@ -88,11 +88,20 @@ def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
     return out
 
 
+def helpers(script: Path) -> list[Path]:
+    """The modules beside the script that it imports: what they say, it says. (Another oracle script, whose entries it
+    reads otherwise, is not one: it has reasons for entries that the script never asks for.)"""
+    if script.suffix == ".R":
+        return []
+    names = {a.name for x in ast.walk(ast.parse(script.read_text(encoding="utf-8"))) if isinstance(x, ast.Import) for a in x.names}
+    return [p for p in (script.parent / f"{n}.py" for n in sorted(names) if not n.endswith("_oracle")) if p.exists()]
+
+
 def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
     out = []
     for s in scripts:
         lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^declined: ")]
-        said = {f"declined: {x}" for x in reasons(s)}
+        said = {f"declined: {x}" for p in (s, *helpers(s)) for x in reasons(p)}
         for x in sorted(said):
             size = triage.SIZE_LIMIT.match(x)
             hit = [r for r in lines if r["output"].search(x)]
@@ -111,7 +120,7 @@ def refusals(scripts: list[Path], stops: list[dict]) -> list[str]:
     out = []
     for s in scripts:
         lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^refused: ")]
-        said = {f"refused: {x}" for x in reasons(s, "unit.Refused")}
+        said = {f"refused: {x}" for p in (s, *helpers(s)) for x in reasons(p, "unit.Refused")}
         out += [f"{s.name}: no line for: {x}" for x in sorted(said) if not any(r["output"].search(x) for r in lines)]
         out += [f"{s.name}: the script never says {r['output'].pattern}" for r in lines
                 if not any(r["output"].search(x) for x in said)]
@@ -132,6 +141,15 @@ class Reasons(unittest.TestCase):
             self.assertEqual(refusals([s], [line]), [])
             self.assertEqual(len(refusals([s], [])), 2)
             self.assertEqual(len(refusals([s], [line, dict(line, output=re.compile("^refused: no nodes$"))])), 1)
+
+    def test_a_reason_of_a_helper_is_the_scripts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_definition_oracle.py"
+            s.write_text("import planted_walk\nimport other_oracle\n")
+            for name, why in (("planted_walk", "no step"), ("other_oracle", "not asked")):
+                (Path(tmp) / f"{name}.py").write_text(f'raise unit.Refused("{why}")\n')
+            self.assertEqual(refusals([s], []), [f"{s.name}: no line for: refused: no step"])
+            self.assertEqual(refusals([s], [{"script": s.name, "output": re.compile("^refused: no step$"), "min_n": 0}]), [])
 
     def test_every_reason_of_the_lane_has_its_line(self):
         scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
