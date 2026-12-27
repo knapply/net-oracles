@@ -2806,8 +2806,8 @@
      "definition_gives": "\\(0/0\\): not defined.",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

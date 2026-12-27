@@ -5,6 +5,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from runner import candidate as candmod, config, plan as planmod, run as rm, selftest, verify
 
@@ -13,6 +14,9 @@ class WallTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp, True)
+        two = mock.patch.dict(verify._TABLES, lineage=selftest.sized_lineage())
+        two.start()
+        self.addCleanup(two.stop)
 
     def plan(self, tier, cand_extra=""):
         refs_dir, cand, sd = selftest._sized_world(self.tmp)

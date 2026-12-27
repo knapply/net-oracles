@@ -33,7 +33,7 @@
 # That is no progress: no network was added and no pair is parted that was not; these pairs are only not looked at.
 # 67 to 68, a rise: swap_connected and NetworkX's reading of it, which has its first values. They part where two loops
 # become one edge, a path of four nodes with a loop at either end, and no network of the corpus has such a swap.
-open_pairs = 68
+open_pairs = 67
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -567,7 +567,7 @@ reason = "The weighted walk follows arcs of positive weight alone: a network whe
 
 [[open]]
 entries = ["automorphism_orbits"]
-with = ["cx_cbc", "cx_cbc_as_graphtool"]
+with = ["cx_cbc_as_graphtool"]
 reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
 
 [[open]]

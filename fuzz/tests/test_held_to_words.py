@@ -204,6 +204,39 @@ class CauseThatBreaks(unittest.TestCase):
         with mock.patch.object(triage, "free_of", on_g(lambda *_a: None, 5)):
             self.held(*self.judged(key, spec=dict(self.SPEC, uniqueness="planted")), "the judging of the pair", "every pair")
 
+    def test_plants_the_steps_around_the_pairs(self):
+        """Whether the entry applies, its answers, the readings and bounds made ready, and what a pair leaves open: each of the five
+        ended the whole night."""
+        from unittest import mock
+        key = {"within": {"abs": 10.0}}
+
+        def where(real, n_of):
+            def f(*a, **named):
+                self.breaks(n_of(*a))
+                return real(*a, **named)
+            return f
+        on_g = lambda at: lambda *a: 2 if a[at] == "g" else 3  # noqa: E731
+        for jobs in (1, 2):
+            for name, n_of in (("named_fn", on_g(1)), ("cond_of", lambda gpath, *_a: 2 if gpath.name == "g" else 3)):
+                with self.subTest(name), mock.patch.object(triage, name, where(getattr(triage, name), n_of)):
+                    self.held(*self.judged(key, jobs=jobs), "the judging of the pair", "every pair")
+            words = {"differs_when": ["one_component", "undirected"], "reason": "planted words"}
+            spec = dict(self.SPEC, oracles={"definition": {}, "x": words})
+            with self.subTest("open_of"), mock.patch.object(triage, "open_of", where(triage.open_of, on_g(2))):
+                res, status = self.judged(key, spec=spec, jobs=jobs)
+                self.assertEqual(status["g"], "unknown")
+                self.assertEqual([(b["graph"], b["side"]) for b in res["broken"]], [("g", "definition / x")])
+                self.assertEqual((res["pairs"]["differs"], sum(res["pairs"].values())), (1, 2), res["pairs"])
+                self.assertTrue(triage.failing(res, set()))
+            # before an answer is known no pair can be named: the entry is, and the other network is judged
+            for name, n_of in (("applies", lambda spec, meta: meta["n"]), ("side_states", on_g(1))):
+                with self.subTest(name), mock.patch.object(triage, name, where(getattr(triage, name), n_of)):
+                    res, status = self.judged(key, jobs=jobs)
+                    self.assertEqual(status, {"h": "known"})
+                    self.assertEqual([(b["graph"], b["entry"], b["side"]) for b in res["broken"]], [("g", "e", "every pair")])
+                    self.assertTrue(triage.failing(res, set()))
+                    self.assertIn("BROKEN e | every pair on g: TypeError", triage.summary(res))
+
     def test_a_side_whose_comparison_broke_is_no_witness(self):
         torn = ("differs", f"{triage.TORN}cause c: TypeError")
         out = {("a", "b"): ("differs", ""), ("a", "definition"): torn, ("b", "definition"): ("agree", "")}

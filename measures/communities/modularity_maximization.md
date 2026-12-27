@@ -241,7 +241,7 @@ Measure id: `leiden`. Original family: Communities.
 
 ## Leiden seeded {#cnx_leiden_seeded}
 
-**Not established for every form.** `nx_leiden_seeded`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `nx_leiden_seeded`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `cnx_leiden_seeded`. Original family: Communities.
 
@@ -403,7 +403,7 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 ## Louvain seeded {#cnx_louvain_seeded}
 
-**Not established for every form.** `nx_louvain_seeded`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `nx_louvain_seeded`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `cnx_louvain_seeded`. Original family: Communities.
 

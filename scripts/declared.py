@@ -40,13 +40,15 @@ differing tagged block without such a wrong value the established value in place
 every block has one, one gives it up), and a block without `expect` by reading the first listed
 block as not listed. Every block of numbers with a one-sided form (`ge`, `le`) also gets a value past the
 end of the measure's range (harness/value_ranges.tsv) that the form's direction leaves open; a block whose
-measure has no such end is a problem. `check` prints "plants N, flagged N" and fails unless the two agree.
+measure has no such end is a problem. Every block with a `values` form gets its constant where none is due
+(runner/places.py): on the first covered network that has such an element, and on a made one. `check` prints "plants N, flagged N" and fails unless the two agree.
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import csv
+import functools
 import itertools
 import json
 import math
@@ -61,7 +63,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import agreement as agr  # noqa: E402
 import refpack  # noqa: E402
-from runner import declared as dmod, judge as judgemod, objects as objmod, ranges, references as refs  # noqa: E402
+from runner import declared as dmod, judge as judgemod, objects as objmod, places, ranges, references as refs  # noqa: E402
 
 HARNESS = ROOT / "harness"
 LIST = HARNESS / "declared_unchecked.tsv"
@@ -201,8 +203,7 @@ def survey(harness: Path = HARNESS, mutate=None, base: dict | None = None) -> tu
                     continue
                 t = planted
             forms = dmod.forms_on(block.get("expect"), g)
-            check = dmod.property_of(forms)
-            graph = graph_of(tree, g) if check else None
+            graph = graph_of(tree, g) if dmod.reads_network(forms) else None
             named = {}
             for nm in dmod.same_as(forms):
                 src, var = refs.golden_source(nm, e)
@@ -231,7 +232,7 @@ def survey(harness: Path = HARNESS, mutate=None, base: dict | None = None) -> tu
                 if oc not in ("agree", "vacuous"):
                     diff[p] = detail
             if len(diff) < len(pool):
-                cell["state"] = "agrees"
+                cell.update(state="agrees", tool=t, others=others, mode=mode)
                 continue
             cell.update(state="differs", tool=t, others=others, mode=mode, row={"abs": r["abs"], "rel": r["rel"]})
             if "expect" not in block:
@@ -500,6 +501,51 @@ def range_plants(decls: dict, cells: dict, harness: Path) -> tuple[int, list[str
     return n, missed
 
 
+def not_due(b: dict, c: dict, graph) -> list | None:
+    """The established vector of a cell with a constant of the block's `values` forms at an element where none is due
+    (runner/places.py) and the established value is another; None where the cell has no such element."""
+    x = next(iter(c["others"].values()), None)
+    if x is None or len(x) != len(c["tool"]):
+        return None
+    forms = dmod.placed([f for f in b["expect"] if "values" in f], x, PLANT_TOL, graph)[0]
+    for i in places.numbers(x):
+        for v in (dmod._number(v) for f in forms for v in f["values"]["is"]):
+            out = [*x[:i], v, *x[i + 1:]]
+            if not judgemod._same(out, x, PLANT_TOL) and not dmod._fits(v, x[i], forms, PLANT_TOL, None, i):
+                return out
+    return None
+
+
+def place_plants(decls: dict, cells: dict, harness: Path) -> tuple[int, int, list[str]]:
+    """(planted on a network, planted on a made one, the ones not refused): a constant where the block's form says none
+    is due, through the survey on the first fixture that can carry it, and for every block on a complete network of four
+    nodes whose values are all 2.5."""
+    target, missed = {}, []
+    graph = functools.cache(functools.partial(graph_of, Tree(harness)))
+    made = objmod.Graph(4, False, [(a, b, 1.0) for a in range(4) for b in range(a)], True)
+    kinds = {k: b for k, b in sorted(decls.items()) if any("values" in f for f in b.get("expect") or [])}
+    for k, b in kinds.items():
+        for f in b["expect"]:
+            if "values" in f:
+                cs, place = dmod.constants(f["values"])
+                x = [2.5] * {"one": 1, "node": 4, "cell": 24}.get(places.RULES[place][0] if places.reads_network(place) else "", 40)
+                i = max(place) + 1 if isinstance(place, list) else 0
+                t = [*x[:i], dmod._number(cs[0]), *x[i + 1:]]
+                if dmod.holds([f], t, x, PLANT_TOL, graph=made)[0] is not False:
+                    missed.append(f"{k[0]}/{k[1]}: {cs[0]} on a network where none is due was not refused")
+        for c in cells.get(k, []):
+            if c.get("others") and c["mode"] == "values" and "same_as" not in {n for f in b["expect"] for n in f}:
+                w = not_due(b, c, lambda g=c["fixture"]: graph(g))
+                if w is not None:
+                    target[k] = c["fixture"], w
+                    break
+    _d, planted = survey(harness, lambda e, o, g, t, others: target[(e, o)][1] if target.get((e, o), ("",))[0] == g else t, cells)
+    for k, (g, _w) in target.items():
+        if not cell_problems(k, decls[k], next(c for c in planted[k] if c["fixture"] == g)):
+            missed.append(f"{k[0]}/{k[1]} on {g}: a constant where none is due was not refused")
+    return len(target), len(kinds), missed
+
+
 def between(c: dict, expect: list):
     """The established vector of a cell with one element 1.5 of the row's tolerances away, which no
     form of `expect` covers: refused at the row's tolerance and let through at the sum of two
@@ -535,7 +581,7 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
         for c in at_hand:
             if c["state"] in ("differs", "alone") and c.get("fits") is True:
                 forms = dmod.forms_on(b["expect"], c["fixture"])
-                graph = graph_of(tree, c["fixture"]) if dmod.property_of(forms) else None
+                graph = graph_of(tree, c["fixture"]) if dmod.reads_network(forms) else None
                 w = wrong(c["tool"], next(iter(c["others"].values()), None), forms, c["mode"], graph,
                           params.get(k[0]), c.get("named"), c.get("tol", PLANT_TOL))
                 if w is not None:
@@ -604,6 +650,8 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
                     missed.append(f"{k[0]}/{k[1]}: a bound on {g}, where the tool agrees, was not refused")
     k, out = range_plants(decls, cells, harness)
     n, missed = n + k, missed + out
+    k, made, out = place_plants(decls, cells, harness)
+    n, missed = n + k + made, missed + out
     return n, n - len(missed), missed
 
 

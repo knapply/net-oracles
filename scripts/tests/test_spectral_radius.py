@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT, ROOT / "harness", ROOT / "harness" / "oracles"):
     sys.path.insert(0, str(p))
 import common  # noqa: E402
+import radius_digits  # noqa: E402
 import spectral_radius as sr  # noqa: E402
 import unit  # noqa: E402
 
@@ -140,6 +141,64 @@ class Exact(unittest.TestCase):
         fx = common.Fixture("x", 3, False, True, [], [0, 0, 1, 1], [1, 1, 2, 1], [1.0, 2.0, 3.0, 0.5])
         a = np.array([[0, 3, 0], [3, 0.5, 3], [0, 3, 0]])
         self.assertLess(off(sr.of_network(fx, True), float(np.linalg.eigvalsh(a)[-1])), 1e-14)
+
+
+class Digits(unittest.TestCase):
+    """harness/radius_digits.py on whole-number matrices S J S^-1 without a zero, whose eigenvalues are those of J."""
+
+    def matrix(self, j, seed, size=2):
+        n, rng = len(j), np.random.default_rng(seed)
+        low, up = (np.eye(n, dtype=object) * 1 + f(rng.integers(-size, size + 1, (n, n)), k).astype(object) for f, k in ((np.tril, -1), (np.triu, 1)))
+
+        def inverse(t):                 # unit triangular: (1 + N)^-1 = 1 - N + N^2 - ...
+            nil, out, term = t - np.eye(n, dtype=object) * 1, np.eye(n, dtype=object) * 1, np.eye(n, dtype=object) * 1
+            for _ in range(n):
+                term = -term.dot(nil)
+                out = out + term
+            return out
+        a = low.dot(up).dot(np.array(j, dtype=object)).dot(inverse(up)).dot(inverse(low))
+        self.assertLess(max(abs(x) for x in a.ravel()), 2 ** 53)
+        return a.astype(float)
+
+    def jordan(self, *values, link=()):
+        j = np.diag(np.array(values, dtype=object))
+        for i in link:
+            j[i, i + 1] = 1
+        return j
+
+    def test_eigenvalues_known_exactly(self):
+        lost = 0
+        for name, j, want in (("one", self.jordan(5, 4, -3, 1), 5.0), ("both signs", self.jordan(5, -5, 3, 1), 5.0),
+                              ("a repeated one below", self.jordan(5, 2, 2, 2, -3, link=(1, 2)), 5.0), ("near", self.jordan(-1000, 999, 3, 1), 1000.0),
+                              ("a complex pair", np.array([[3, -4, 0, 0], [4, 3, 0, 0], [0, 0, 2, 1], [0, 0, 0, 2]], dtype=object), 5.0)):
+            for seed in range(4):
+                a = self.matrix(j, seed)
+                with self.subTest(name, seed=seed):
+                    self.assertLess(off(radius_digits.spectral_radius(a), want), 1e-12)
+                    self.assertLess(off(radius_digits._of_block(a), want), 1e-12)
+                try:
+                    sr.spectral_radius(a)
+                except unit.Declined:
+                    lost += 1
+        self.assertGreater(lost, 5)             # that double precision alone does not settle
+
+    def test_a_repeated_leading_one_is_not_given(self):
+        with self.assertRaisesRegex(unit.Declined, "nor by its digits"):
+            radius_digits.spectral_radius(self.matrix(self.jordan(5, 5, 2, 1, link=(0,)), 1))
+
+    def test_a_component_whose_powers_vanish(self):
+        zero = np.array([[0.0, 0, 1], [0, 0, 1], [2, -2, 0]])
+        self.assertEqual(radius_digits.spectral_radius(zero), 0.0)
+        self.assertLess(off(radius_digits.spectral_radius(chain([zero, cycle(4), zero])), 1.0), 1e-14)
+
+    def test_plant_an_eigenvalue_above_the_one_taken(self):
+        a = self.matrix(self.jordan(5, 4, -3, 1), 1, 1)
+        vals, right = np.linalg.eig(a)
+        other, left = np.linalg.eig(a.T)
+        for value, others, below in ((5, 4, True), (4, 5, False)):
+            x, y = right[:, [np.argmin(abs(vals - value))]], left[:, [np.argmin(abs(other - value))]].T
+            self.assertIs(radius_digits._others_below(a, x, y / (y @ x), others * 1.01), True)
+            self.assertIs(radius_digits._others_below(a, x, y / (y @ x), float(value)), below)
 
 
 class EveryScript(unittest.TestCase):

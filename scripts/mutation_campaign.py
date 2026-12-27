@@ -355,8 +355,10 @@ MUTATIONS = [
     ("sized-judged", "verify.py", "    if ok:\n        return Outcome.match, \"\"\n    return (Outcome.mismatch_shape if shape",
      "    if True:\n        return Outcome.match, \"\"\n    return (Outcome.mismatch_shape if shape", ("SM", "SX", "SU"),
      "what the summary comparison finds is the row's outcome"),
-    ("sized-refused", "verify.py", "                if why is not None:\n                    b.leave_out(", "                if False:\n                    b.leave_out(",
+    ("sized-refused", "verify.py", "                if state == \"refused\":\n                    b.leave_out(", "                if False:\n                    b.leave_out(",
      ("SA",), "a reference of a size that the rule does not admit"),
+    ("sized-one-source", "verify.py", " or sized_sources(sdir, limits, packs, area, spec, key, gid, g, tags)", "", ("SO",),
+     "one library behind the cell of a large network"),
     ("sized-budget", "verify.py", "                    if mine is not None:", "                    if False:", ("SL",), "a row over the candidate's budget"),
     ("sized-counted", "verify.py",
      'head = "overlay." if r.get("overlay") else "sized." if r.get("sized") else ""\n        by.setdefault(head + r["graph"], [])',
@@ -456,6 +458,8 @@ def run_mutant(m, scratch: Path, timeout: int) -> tuple[str, str, str]:
     mid, name, old, new, plants, _what = m
     work = scratch / mid
     shutil.copytree(ROOT / "runner", work / "runner", ignore=shutil.ignore_patterns("__pycache__"))
+    (work / "harness").mkdir()
+    shutil.copy(ROOT / "harness" / "eigen_terms.py", work / "harness")      # what the runner imports from beside it (eigen_space.py)
     path = work / "runner" / name
     path.write_text(path.read_text().replace(old, new))
     seen, tail = run_selftest(work, plants, timeout)

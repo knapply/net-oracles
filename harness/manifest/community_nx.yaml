@@ -258,7 +258,7 @@ nx_kernighan_lin_valid:
         Fewer than two nodes have no bisection.
     networkx:
       call: "the same checks on NetworkX's bisection (nx_kernighan_lin)"
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [1]}}]
       everywhere: "NetworkX's modified form of the method promises the second check on no network, and meets it on most"
       differs_when: [undirected]
       reason: >-

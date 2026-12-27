@@ -60,7 +60,7 @@ Measure id: `cat_community_voronoi`. Original family: Communities.
 
 ## Voronoi {#voronoi}
 
-**Not established for every form.** `voronoi_membership_all`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `voronoi_membership_all`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 **One source on some networks:** `voronoi_all_radius1` on 10 of 14, `voronoi_membership` on 1 of 7, `voronoi_modularity` on 1 of 7, `voronoi_radius1` on 8 of 28, `voronoi_weighted` on 2 of 3.
 

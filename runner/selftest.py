@@ -13,7 +13,7 @@ rows counted apart in rows.toml, each refusal, and an unreviewed overlay change 
 gate's anchor); and the sized plants S* (a sized asset's rows: a mismatch only the summary
 comparison sees, a partition that differs only in its sha256, a golden for an inadmissible size
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
-sized canary, sized rows under both mutations, and a tampered asset refused); the plants N* of what
+sized canary, sized rows under both mutations, one library behind a cell, and a tampered asset refused); the plants N* of what
 the candidate is handed (a path that leads to no golden; a lookup table failing on an input with its
 nodes renamed); and the single-alarm plants J*, L*, Z* (runner/selftest_alarms.py: each check of the
 judge, the load proof, the layers and the sized summaries seen by itself). Each plant must yield
@@ -162,7 +162,7 @@ PLANTS = (
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
-    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
+    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
     "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
     "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF", "JCZ",
@@ -757,12 +757,14 @@ degree:
   tolerance: {rel: 1.0e-9, abs: 0}
   oracles:
     clean: {}
+    twin: {}
 labels:
   params: {fn: components}
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     clean: {}
+    twin: {}
 degree_capped:
   params: {fn: degree}
   tolerance: {rel: 0, abs: 0}
@@ -775,12 +777,18 @@ heavy:
   tolerance: {rel: 1.0e-9, abs: 0}
   oracles:
     clean: {}
+    twin: {}
 """
 
 SIZED_LIMITS = """
 classes: {linear: n_plus_m, paths: nm, dense: n}
 oracles:
   clean:
+    tiers: [mid]
+    max_nodes: 100000
+    max_edges: 1000000
+    budget: {linear: 1000000, paths: 1000000000000, dense: 5000}
+  twin:
     tiers: [mid]
     max_nodes: 100000
     max_edges: 1000000
@@ -814,9 +822,9 @@ def _seal_asset(sd):
 
 def _sized_world(tmp):
     """The overlay world's references and candidate (no overlay; its adapter and entries the sized
-    ones), and a sized asset directory: one generated fixture `s1` of SIZED_N nodes, the clean
-    tool's packed goldens of it (summaries: every vector is longer than FULL_MAX), the manifest and
-    the admission rule. Returns (refs_dir, cand_dir, sized_dir)."""
+    ones), and a sized asset directory: one generated fixture `s1` of SIZED_N nodes, the packed goldens of the
+    clean tool and of its twin, a second library (sized_lineage), so that a value has two sources (summaries:
+    every vector is longer than FULL_MAX), the manifest and the admission rule. Returns (refs_dir, cand_dir, sized_dir)."""
     import gzip
     from runner import references as refs, sized as sizedmod
     refs_dir, cand = _overlay_world(tmp)
@@ -826,7 +834,7 @@ def _sized_world(tmp):
     _sized_entries(cand)
     sd = os.path.join(tmp, "sized-asset")
     fx = os.path.join(sd, "fixtures-sized", "s1")
-    for d in (fx, os.path.join(sd, "manifest"), os.path.join(sd, "sizes"), os.path.join(sd, "golden-sized", "clean")):
+    for d in (fx, os.path.join(sd, "manifest"), os.path.join(sd, "sizes"), os.path.join(sd, "golden-sized", "clean"), os.path.join(sd, "golden-sized", "twin")):
         os.makedirs(d)
     edges = _sized_edges()
     with open(os.path.join(fx, "meta.json"), "w") as f:
@@ -846,10 +854,17 @@ def _sized_world(tmp):
     entries = {"degree": {"summary": sizedmod.summarize(deg)}, "labels": {"summary": sizedmod.summarize(labels)},
                "degree_capped": {"summary": sizedmod.summarize(deg)},
                "heavy": {"summary": sizedmod.summarize([0.0] * SIZED_N)}}
-    with gzip.open(os.path.join(sd, "golden-sized", "clean", "s1.json.gz"), "wt") as f:
-        json.dump({"oracle": "clean", "fixture": "s1", "version": "1", "entries": entries, "skipped": {}}, f)
+    for tool in ("clean", "twin"):
+        with gzip.open(os.path.join(sd, "golden-sized", tool, "s1.json.gz"), "wt") as f:
+            json.dump({"oracle": tool, "fixture": "s1", "version": "1", "skipped": {},
+                       "entries": {k: v for k, v in entries.items() if tool == "clean" or k != "degree_capped"}}, f)
     _seal_asset(sd)
     return refs_dir, cand, sd
+
+
+def sized_lineage(**library):
+    """The table of runner/lineage.py for the stub tools: `clean` and `twin` share no code unless `library` says so."""
+    return {"library": {"clean": "clean", "twin": "twin", **library}, "wrapper": [], "shared": [], "delivers": {}}
 
 
 def _sized_entries(cand, bump=(), swap=(), budget=100000):
@@ -869,6 +884,7 @@ def part_sized(tmp, cfg, res):
     tmp = os.path.join(tmp, "sized")
     os.makedirs(tmp)
     refs_dir, cand_dir, sd = _sized_world(tmp)
+    verify._TABLES["lineage"] = sized_lineage()
     idx = set(sizedmod.sample_indices(SIZED_N))
     hidden = [i for i in range(SIZED_N) if i not in idx]
     # two nodes past every sampled position, in different groups: the swap keeps every count, sum,
@@ -913,7 +929,7 @@ def part_sized(tmp, cfg, res):
             "a golden for an inadmissible size", ok=ok)
     row = got.get("s1/heavy/clean", {})
     probs = summ.get("problems", [])
-    ok = row.get("class") == "size_limited" and any("size_limited = 1 rows, the budget allows 0" in p for p in probs)
+    ok = row.get("class") == "size_limited" and any("size_limited = 2 rows, the budget allows 0" in p for p in probs)
     res.add("SL", "size_limited, over its cap", f"{row.get('class')} {probs[:1]}", "a row over the candidate's budget",
             ok=ok)
     # SG: the plan's sized rows are held to expect/rows.toml under [sized.s1] in gate mode, and a
@@ -923,12 +939,12 @@ def part_sized(tmp, cfg, res):
     with open(os.path.join(cand_dir, "expect", "rows.toml"), "w") as f:
         f.write(verify.shape_text({k: v for k, v in shape.items() if not k.startswith("sized.")}))
     _got, summ = run("sg", gate=True, canaries=True)
-    plan_fail = any(p.startswith("plan: sized.s1: planned (3 rows)") for p in summ.get("problems", []))
+    plan_fail = any(p.startswith("plan: sized.s1: planned (6 rows)") for p in summ.get("problems", []))
     base = os.path.join(tmp, "sized-base")
     shutil.copytree(cand_dir, base)
     with open(os.path.join(cand_dir, "expect", "rows.toml"), "w") as f:
         f.write(verify.shape_text(shape))
-    back = verify.parse_shape(verify.shape_text(shape)) == shape and shape.get("sized.s1", {}).get("rows") == 3
+    back = verify.parse_shape(verify.shape_text(shape)) == shape and shape.get("sized.s1", {}).get("rows") == 6
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         rc = verify.main(["--candidate", cand_dir, "--gate", "--base", base, "--pack", os.path.join(tmp, "none"),
@@ -961,9 +977,23 @@ def part_sized(tmp, cfg, res):
                        [p for p in summ["problems"] if p.startswith("mutation:")])
         except Exception as e:
             seen[m] = f"{type(e).__name__}: {e}"
-    ok = all(v == (2, [], []) for v in seen.values())
-    res.add("SU", "2 sized rows mutated, no survivor", "as expected" if ok else str(seen),
+    ok = all(v == (4, [], []) for v in seen.values())
+    res.add("SU", "4 sized rows mutated, no survivor", "as expected" if ok else str(seen),
             "sized rows under both mutations", ok=ok)
+    # SO: where the two libraries are one, a match agrees with nothing established and a difference is no error; the
+    # canary still lands, so the comparison is seen to work
+    seen = {}
+    verify._TABLES["lineage"] = sized_lineage(twin="clean")
+    for name, kw in (("one-same", {}), ("one-off", {"bump": [hidden[0]]})):
+        got, summ = run(name, gate=True, canaries=True, **kw)
+        seen[name] = [got.get(f"s1/degree/{t}", got.get("error", {})).get("class") for t in ("clean", "twin")] + [
+            v["outcome"] for k, v in got.items() if k.startswith("canary-SZ")] + [
+            sum(v for k, v in ((summ.get("verdict") or {}).get("not_judged") or {}).items() if k.startswith("one_source"))]
+    verify._TABLES["lineage"] = sized_lineage()
+    want = {"one-same": ["one_source"] * 2 + ["mismatch.value"] + [4], "one-off": ["one_source_differs"] * 2 + ["mismatch.value"] + [4]}
+    res.add("SO", "not judged, no agreement", "as expected" if seen == want else str(seen), "one library behind a sized cell",
+            ok=seen == want)
+    del verify._TABLES["lineage"]
     # ST: the asset is held to its own FILES.sha256, and its archive to the pinned sha256
     import tarfile
 

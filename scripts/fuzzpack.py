@@ -633,6 +633,7 @@ def cells(files: Files) -> list[tuple[str, str]]:
 def replay(files: Files, cand: Path) -> dict:
     from compare import between_of, compare, conditioned_of, read_edges, read_values
     import triage
+    from runner import scaled
     with tempfile.TemporaryDirectory() as tmp:
         write_dir(files.held(("known",)), Path(tmp))
         known = triage.load_known(Path(tmp) / "known", bounded=False)
@@ -674,6 +675,12 @@ def replay(files: Files, cand: Path) -> dict:
                     ok, detail = compare(ours, theirs, r["compare"], r["rel"], r["abs"], False,
                                          bool(ospec.get("partial")) and r["flags"] == "partial",
                                          ("candidate", o), None, blocks[ck])
+            if ok and man[e].get("scaled"):         # 0 where the reference has a number, however light the ties that give it
+                meta = json.loads(files[f"graphs/{g}/meta.json"])
+                floor = scaled.least(man[e], [w for *_uv, w in triage.weighted_edges(files[f"graphs/{g}/edges.csv"].decode())]
+                                     if meta["weighted"] else ())
+                zero = scaled.zero_apart(man[e], ours, theirs, floor)
+                ok, detail = not zero, zero or detail
             if ok:
                 rec["outcome"] = "match"
             else:

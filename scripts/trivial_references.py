@@ -5,11 +5,11 @@
 
 An entry can hold a value on a few networks only, where the method leaves no choice, and those can be the networks on
 which an answer without any work is right: every node in the group of its component, all nodes in one group, each in
-its own, zero everywhere, one number for every node. A program that gives that answer then passes every row, and a
+its own, zero everywhere, one number for every node, one bag that holds them all. A program that gives that answer then passes every row, and a
 match says nothing. (An entry whose value is one constant everywhere is harness/constant_references.tsv's, and is
 left out here.) The scan reads the references an entry is judged by (tools/refpack.py: the rows of class
-`value`) and names every entry that one such rule answers on all of them, a network of one node or without a value
-left out. harness/trivial_references.tsv lists them, each with an outcome and the reason:
+`value`) and names every entry that one such rule answers on all of them, a network of one or two nodes or without a value
+left out: there is nothing to choose there (an entry that brings its own input, a generator or a reader, has no such network). harness/trivial_references.tsv lists them, each with an outcome and the reason:
 
     right       the rule is a theorem on every network the entry takes, or the measure itself: why
     fixtures    the measure varies, and none of the networks with a value shows it: what would
@@ -27,8 +27,9 @@ listed one, and on a reason of fewer than 6 words. The rules:
     singletons     each node its own label
     zero           0 everywhere
     one number     a number, the same everywhere on one network, such as its number of nodes, but not 0 throughout
+    one bag        a list of groups with all nodes in one of them, such as a tree decomposition of one bag
     no value       NaN or NA alone, on every network
-    one node       a reference on networks of one node only, where there is nothing to choose
+    one node       a reference on networks of one or two nodes only, where there is nothing to choose
 """
 from __future__ import annotations
 
@@ -40,13 +41,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "harness"), str(ROOT / "tools"), str(ROOT / "scripts")]
 
-from runner import references as refs  # noqa: E402
+from runner import objects, references as refs  # noqa: E402
 
 HARNESS = ROOT / "harness"
 LIST = HARNESS / "trivial_references.tsv"
 OUTCOMES = ("right", "fixtures", "unsettled")
 MIN_WORDS = 6
-RULES = ("components", "strong", "one group", "singletons", "zero", "one number", "no value", "one node")
+RULES = ("components", "strong", "one group", "singletons", "zero", "one number", "one bag", "no value", "one node")
 
 
 def canon(values) -> tuple:
@@ -85,13 +86,40 @@ def parts(n: int, edges, directed: bool) -> tuple[tuple, tuple]:
     return canon(weak), canon(strong)
 
 
-def fits(values, partition: bool, n: int, comps) -> set | None:
-    """The rules that give this reference, or None where it says nothing (no number, or one node)."""
+SMALL = 3                       # below this many nodes a network leaves nothing to choose
+OWN_INPUT = "do not use the fixture graph"
+
+
+def own_input(spec: dict) -> bool:
+    """Whether the entry brings its cases with it (a generator's parameters, a file's text) and one network carries them:
+    how small that network is says nothing of them."""
+    return any(OWN_INPUT in " ".join(str((o or {}).get("undefined_reason", "")).split()) for o in (spec.get("oracles") or {}).values())
+
+
+def one_bag(lines, n: int) -> bool:
+    """Whether one line of the answer names every node, alone or after one number, and no other line says more than the
+    size of a network: a tree decomposition of one bag, a junction tree of one clique."""
+    groups = [g for g in lines if len(g) > 1]
+    return (len(groups) == 1 and any(sorted(g) == list(range(n)) for g in (groups[0], groups[0][1:]))
+            and all(len(g) == 1 and g[0] in (0, 1, n - 1, n) for g in lines if g is not groups[0]))
+
+
+def fits(values, partition: bool, n: int, comps, small: int = SMALL) -> set | None:
+    """The rules that give this reference, or None where it says nothing (no number, or a network of fewer than `small`
+    nodes)."""
+    try:
+        lines = [objects.group(x) for x in objects.lines_of(values)] if len(values) > 1 and values[0] == -math.inf else None
+    except objects.ObjectError:         # a plain vector whose first number is -inf
+        lines = None
+    if lines is not None:
+        if n < small or all(x != x for g in lines for x in g):
+            return None
+        return {"one bag"} if small == SMALL and one_bag(lines, n) else set()
     flat = [x for v in values for x in (v if isinstance(v, tuple) else (v,))]
     if any(isinstance(x, str) for x in flat):
         return set()                     # names, not numbers
     numbers = [x for x in flat if x == x and not math.isinf(x)]
-    if not numbers or n < 2:
+    if not numbers or n < small:
         return None
     if partition:
         if len(flat) != n:
@@ -128,11 +156,12 @@ def scan(rows, manifest: dict, read, graph) -> dict:
         partition = spec.get("compare") == "partition"
         if partition and g not in comps:
             comps[g] = parts(n, edges, directed)
-        now = fits(values, partition, n, comps.get(g))
+        small = 1 if own_input(spec) else SMALL
+        now = fits(values, partition, n, comps.get(g), small)
         if now is None:
             if len(values):
                 void[e].add(g)
-                if n < 2 and any(x == x for v in values for x in (v if isinstance(v, tuple) else (v,))):
+                if n < small and any(x == x for v in values for x in (v if isinstance(v, tuple) else (v,))):
                     single.add(e)
             continue
         seen[e].add(g)

@@ -24,7 +24,8 @@ implementation all lanes read). Write t for the block's own value and x for the 
 |---|---|---|
 | `scale: k` | t = k x, one factor for the whole output; k is neither 0 nor 1 | another normalization (ordered pairs counted twice: `scale: 2`) |
 | `within: {rel, abs}` | t[i] within that distance of x[i] | a tool's own rounding or stopping error, with its measured size; `within: {abs: 0.0038, only_on: [real_small_activsg200]}` holds on the networks listed and is no form on any other |
-| `values: [c, ...]` | t[i] is one of the constants | a degenerate case the tool fills in (0, nan, inf for a node that reaches nobody) |
+| `values: [c, ...]` | t[i] is one of the constants, where x[i] is no value | a degenerate case the tool fills in (0 for the closeness of a node that reaches nobody) |
+| `values: {is: [c, ...], at: PLACE}` | t[i] is one of the constants, at the place named (runner/places.py) | a constant that is due where x has a number: inf for the eccentricity of a node that does not reach every other |
 | `ge: true`, `le: true` | t[i] never below, never above x[i], and both within the measure's range (harness/value_ranges.tsv) | a search that stops early |
 | `permutation: true` | t is x in another order | the same values, listed in the tool's order |
 | `instead: [c, ...]` | t is exactly this whole output, whatever the length of x | a marker the tool's script writes in place of a list (`instead: [-1]` where NetworkX raises) |
@@ -40,6 +41,17 @@ A bound that one network's conditioning calls for says nothing of the others the
 networks (`only_on`). harness/check_manifest.py holds that the difference covers each of them and that every other network it
 covers keeps a form; scripts/declared.py check that on each the tool differs by more than the row's tolerance, by no more
 than the bound, and fits no other form of the block.
+
+A constant is excused only where the convention writes it. At any other element it is wrong, as another number is: a
+0 for the mean distance of a network whose nodes are joined, or for the connectivity beside a cut that fails its check. The
+places: no `at`, the elements where x has no value; `{established: c}`, the elements where x is the number c (`nan`
+for a ratio 0 / 0 that the entry takes as 0); a list of positions among the numbers of the answer, from 0 (the second number of
+`connectivity, check`); or a rule read from the network, `nodes_not_reaching_all` and the others of RULES in
+runner/places.py. Every declared constant of the manifest has such a place; none is taken at its word. Two blocks name
+a position and no cause, because none can be told beforehand: the second check of nx_kernighan_lin_valid (whether a heuristic stops
+before the best exchange) and the counts of vf2pp_iso, where a search misses every mapping on the networks its tags name.
+scripts/declared.py plants each block's constant where none is due, on a network of the corpus that has such an element and on a
+made one, and fails where that passes.
 
 `scale` is read for the whole output: either every element is k times its x[i], or none is, so an output in
 which some elements equal x and others are k times x fits neither (0 fits both). `within`, `values`, `ge` and `le`
@@ -65,7 +77,7 @@ pinned by the pack, and the form is the relation).
 
 An `expect` narrows a waiver without moving its tags: `differs_when: [loops]` with `expect:
 [{values: [0]}]` no longer excuses any difference on a graph with a loop, only a 0 where the
-definition has another value.
+definition has no value.
 
 `same_as` between two tools is weaker than a transform: it shows that two independent
 implementations return the same convention value, not what that value is. It is still a test a

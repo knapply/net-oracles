@@ -1,12 +1,13 @@
 """One source establishes no answer (verify.not_established, harness/one_source.tsv). The plants: a candidate that differs
 from the only source of a cell is not wrong, one that repeats it has not agreed, and beside a second source the same
-wrong value still fails. The list itself: scripts/tests/test_one_source_list.py."""
+wrong value still fails. On a large network, where no definition runs, each cell is asked for its own sources (verify.sized_sources;
+the whole run on a stub asset: selftest.part_sized, plant SO). The list itself: scripts/tests/test_one_source_list.py."""
 import os
 import tempfile
 import unittest
 from unittest import mock
 
-from runner import candidate, config, selftest, verify
+from runner import candidate, config, selftest, sized, verify
 from runner.schema import Outcome
 
 INFO = '''import csv
@@ -89,6 +90,57 @@ class Mutants(unittest.TestCase):
             replay.mutants(d, verify.DEFAULT_REFS, os.path.join(d, "m"), groups="^scalar/abs.rel$", emit=said.append,
                            fixtures={"single_node"})
         self.assertFalse([x for x in said if x.startswith("JUDGE FINDING")], said)
+
+
+class LargeCells(unittest.TestCase):
+    """On a large network each cell is worked out from the asset: a value has two sources only where two lineages agree."""
+    SPEC = {"applies_to": "any", "tolerance": {"rel": 1e-9, "abs": 0},
+            "oracles": {"igraph": {}, "pyigraph": {}, "networkit": {}, "rustworkx": {"differs_when": ["loops"]}, "networkx": {"compare": "ge"}}}
+    LIN = {"library": {"igraph": "igraph", "pyigraph": "igraph", "networkit": "networkit", "rustworkx": "rustworkx", "networkx": "networkx"},
+           "wrapper": [], "shared": [], "delivers": {}}
+
+    def ask(self, sides, spec=None, tags=("undirected",), lin=None, refuse=()):
+        packs = {(o, "g"): {"entries": {"e": v}, "skipped": {}} for o, v in sides.items()}
+        for o in self.SPEC["oracles"]:
+            packs.setdefault((o, "g"), {"entries": {}, "skipped": {}})
+        with mock.patch.dict(verify._TABLES, lineage=lin or self.LIN), \
+                mock.patch.object(sized, "admission", lambda limits, o, *a: "too large" if o in refuse else None):
+            return verify.sized_sources("", {}, packs, "core", spec or self.SPEC, "e", "g", {"n": 9, "m": 9, "tier": "large", "path": ""}, set(tags))
+
+    def test_two_packages_of_one_library_are_one_source(self):
+        full = lambda *v: {"full": list(v)}  # noqa: E731
+        self.assertEqual(self.ask({"igraph": full(1.0, 2.0), "pyigraph": full(1.0, 2.0)}), "igraph")
+        self.assertIsNone(self.ask({"igraph": full(1.0, 2.0), "networkit": full(1.0, 2.0)}))
+        self.assertEqual(self.ask({"igraph": full(1.0, 2.0), "networkit": full(1.0, 2.1)}), "igraph;networkit")
+        # a bound beside it, a value of an inadmissible size and a tool that gives steps alone confirm nothing
+        self.assertEqual(self.ask({"igraph": full(1.0), "networkx": full(1.0)}), "igraph")
+        self.assertEqual(self.ask({"igraph": full(1.0), "networkit": full(1.0)}, refuse=("networkit",)), "igraph")
+        steps = dict(self.LIN, delivers={(o, "e"): ("steps", "x") for o in ("igraph", "networkit")})
+        self.assertEqual(self.ask({"igraph": full(1.0), "networkit": full(1.0)}, lin=steps), "definition")
+        self.assertIsNone(self.ask({"networkx": full(1.0)}))        # only bounds: they hold without a source
+
+    def test_two_that_depart_alike_establish_nothing(self):
+        both = {"applies_to": "any", "tolerance": {"rel": 0, "abs": 0}, "oracles": {"networkit": {"differs_when": ["loops"]},
+                                                                                "rustworkx": {"differs_when": ["loops"]}}}
+        same = {"networkit": {"full": [3.0]}, "rustworkx": {"full": [3.0]}}
+        self.assertEqual(self.ask(same, both, ("undirected", "loops")), "networkit;rustworkx")
+        self.assertIsNone(self.ask(same, both))
+
+    def test_summaries_are_compared(self):
+        import random
+        rng = random.Random(1)
+        v = [rng.random() for _ in range(3000)]
+        w = list(v)
+        w[1234] += 1e-3
+        far, near, same = ({"summary": sized.summarize(x)} for x in (w, [x * (1 + 1e-10) for x in v], v))
+        self.assertEqual(self.ask({"igraph": same, "networkit": far}), "igraph;networkit")
+        self.assertIsNone(self.ask({"igraph": same, "networkit": near}))
+        self.assertEqual(self.ask({"igraph": same, "networkit": {"full": v[:900]}}), "igraph;networkit")
+
+    def test_an_exact_side_is_held_to_its_precision(self):
+        spec = {"applies_to": "any", "tolerance": {"rel": 0, "abs": 0.1}, "oracles": {
+            "igraph": {"precision": {"rel": 0, "abs": 1e-9}}, "networkit": {"precision": {"rel": 0, "abs": 1e-9}}}}
+        self.assertEqual(self.ask({"igraph": {"full": [1.0]}, "networkit": {"full": [1.05]}}, spec), "igraph;networkit")
 
 
 class InformationCentrality(unittest.TestCase):

@@ -157,7 +157,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "ap_nx_ramsey"
     ]
@@ -1208,12 +1208,12 @@
  },
  {
   "measure": "cnx_label_propagation",
-  "state": "no_one_value",
+  "state": "no_work",
   "established_entries": 0,
   "waits": false,
   "open": [
    {
-    "why": "no single value answers this: every right answer has the same properties, and only these are checked",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "nx_label_propagation"
     ]
@@ -1229,7 +1229,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "nx_leiden_seeded"
     ]
@@ -1245,7 +1245,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "nx_louvain_seeded"
     ]
@@ -1318,7 +1318,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "nx_seeded_labels"
     ]
@@ -3381,17 +3381,17 @@
   "waits": false,
   "open": [
    {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "color_smallest_last"
+    ]
+   },
+   {
     "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
     "entries": [
      "color_largest_first",
      "color_largest_first_successors",
      "color_saturation_whole_degree"
-    ]
-   },
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "color_smallest_last"
     ]
    }
   ],
@@ -6293,7 +6293,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "st_coloring"
     ]
@@ -7178,7 +7178,7 @@
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
      "voronoi_membership_all"
     ]

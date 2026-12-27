@@ -130,6 +130,7 @@ networkit_oracle.py	^refused: ValueError: Coverage is undefined for graphs witho
 networkit_oracle.py	^refused: ValueError: Coverage is undefined for graphs without edges	weights_sum_to_0	0	NetworKit takes the modularity from the coverage, a share of the total weight: no edges, or weights that sum to 0
 pyigraph_oracle.py	^refused: igraph._igraph.InternalError: Error at src/paths/\S+: Negative (cycle\b|edge weight \()	negative_weights	0	no shortest distances along a cycle of negative length, which an undirected edge of negative weight is, there and back
 rustworkx_oracle.py	^refused: rustworkx.FailedToConverge: Function failed to converge		0	the power iteration does not settle: a directed graph without a cycle, or two eigenvalues of one size
+rustworkx_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 r_backbone.R	^refused: The entries of `W` must represent edge weights$		0	backbone refuses a matrix of 0 and 1 alone as one without weights: no tie left, or every weight 1
 r_backbone.R	^refused: ('x' must be nonnegative and integer|'p' must be a single number between 0 and 1|'n' must be a positive integer >= 'x')$	negative_weights	0	the marginal likelihood filter tests counts of unit weights, which a negative weight is not
 r_centiserve.R	^refused: Valid alpha is between 0.0-0.2$		0	centiserve::katzcent accepts alpha up to 0.2 only, and the entry's 0.5 / lambda is larger on a sparse graph
@@ -241,6 +242,7 @@ r_roles.R	^declined: fewer than three nodes: the largest sum n - 2 is not above 
 r_roles.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_roles.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_spectral.R	^declined: no nodes$		0	the measure is of what the graph lacks
+r_spectral.R	^refused: (error in evaluating the argument .*: )?the eigenvalue of the largest modulus is not determined in doub	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 r_tnet.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_tnet.R	^declined: no ties of a weight other than 0$		0	the measure is of what the graph lacks
 r_tnet.R	^declined: tnet takes an undirected network here$		0	the tool takes no such input
@@ -359,6 +361,7 @@ graphtool_centrality_oracle.py	^declined: a resistance of 0$	zero_weights	0	the 
 graphtool_centrality_oracle.py	^declined: no edge, or no pair of nodes$		0	the measure is of what the graph lacks
 graphtool_centrality_oracle.py	^declined: a length of 0 or below$		0	shortest paths are counted along lengths above 0
 graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
+graphtool_core_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 approx_centrality_definition_oracle.py	^refused: group closeness needs a connected network of two nodes or more$		0	the measure is not defined on such a graph, and the definition says so
 approximation_definition_oracle.py	^refused: fewer than three nodes: a source would be its own target$		0	the measure is of what the graph lacks
@@ -468,6 +471,7 @@ inference_definition_oracle.py	^declined: no tie to weigh the pairs by$		0	the s
 inference_definition_oracle.py	^declined: no tie: rho is in no term of the model$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 inference_definition_oracle.py	^declined: the likelihood of the logistic model has no maximum$		0	the script's own words, which it works out from the network and the entry's settings
 inference_definition_oracle.py	^declined: the model fits the response exactly: the likelihood has no maximum$		0	the script's own words, which it works out from the network and the entry's settings
+inference_definition_oracle.py	^declined: the spectral radius of the weights is a repeated eigenvalue, and not determined$	negative_weights	0	a limit of the script: an eigensolver has too few digits of a repeated eigenvalue, or of two almost equal ones
 layout_definition_oracle.py	^declined: two nodes at distance 0: the stress divides by it$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 nx_power_definition_oracle.py	^declined: a negative weight: no nonnegative matrix$	negative_weights	0	the measure is not defined with a negative weight or length there
 nx_power_definition_oracle.py	^declined: alpha times the largest eigenvalue is 1 within rounding: whether the sum converges is not decided$		0	a limit of the script: of the work or of the digits
@@ -507,6 +511,7 @@ spatial_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of 
 spectral_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
 spectral_definition_oracle.py	^declined: the system is singular in double precision$		0	a limit of the script: of the work or of the digits
 spectral_definition_oracle.py	^declined: the leading singular vector is not determined in double precision$		0	a limit of the script: of the work or of the digits
+spectral_definition_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 steiner_definition_oracle.py	^declined: more than 10000 shortest paths between two terminals$		0	a limit of the script: of the work or of the digits
 topography_definition_oracle.py	^declined: no positive eigenvalue: no leading eigenvector$		0	the script's own words, which it works out from the network and the entry's settings
 topography_definition_oracle.py	^declined: the distances from a node are 0 in all: no reciprocal$		0	the script's own words, which it works out from the network and the entry's settings
@@ -525,6 +530,7 @@ twomode_definition_oracle.py	^declined: the singular vector is not determined in
 connectivity_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components calls itself once per node, past Python's limit near 1,000 nodes (900 on a path work)
 groups_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components, which gives the lambda sets, calls itself once per node
 spectral_networkx_oracle.py	^declined: the rounding of the sums stays above the step of 1e-13 asked for$		1000	the step our script asks of the iteration is below the rounding of sums over so many nodes; on fewer nodes it is met, and a stop there is seen
+spectral_networkx_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 r_subgroups.R	could not allocate memory .*R_AllocStringBuffer|cannot allocate vector of size		127	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB): a graph of 188 nodes has more than 21 million
 r_manynet.R	^refused: .*'names' attribute \[[0-9]+\] must be the same length as the vector \[0\]		0	netrics 1.2.0 stops where no arc closes a two-path (manifest, simmelian_ties): the answer is an empty list
 r_groups.R	^declined: no one answer:		0	the division follows the start of the eigensolver, which our script shows by its own check: several answers, none of them the value
@@ -567,6 +573,7 @@ matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$		100	igraph lists every maximal clique of the pairs within distance 3 at once: up to 3^(n/3) of them
 community_nx_networkx_oracle.py	failed to map segment from shared object$		100	the 4 GB of a script are full on a dense network, and the system refuses numpy's library its memory, which NetworkX loads only when a function needs it
 networkit_oracle.py	^refused: MemoryError: std::bad_alloc$; from 5700 ties		0	NetworKit gives the maximal cliques, and the clique number as the longest of them, in one list: on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean
+networkit_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$; from 5700 ties		0	igraph lists every maximal clique at once: on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean
 graphtool_search_oracle.py	^declined: two nodes at the same distance: more than one order$		0	the sequence is the tool's choice among nodes at one distance: written where all distances differ or all lengths are equal
 graphtool_search_oracle.py	^declined: the lengths are not one number above 0: the order is a choice of the tool$	weighted	0	the queue of Bellman-Ford serves the nodes in breadth-first order only where every length is the same
@@ -686,3 +693,4 @@ graph_theory_networkx_oracle.py	NodeNotFound: Node 0 not found in graph; of gt_v
 layout_networkx_oracle.py	ValueError: max\(\) iterable argument is empty; of layout_stress_vs_kamada_kawai	null_graph	0	the largest coordinate of no node
 spectral_matrices_networkx_oracle.py	^refused: NetworkXError$; of gmx_adjacency,gmx_laplacian,gmx_normalized_laplacian,gmx_modularity	null_graph	0	NetworkX has no matrix of a graph without nodes
 bipartite_nx_networkx_oracle.py	ValueError: not enough values to unpack \(expected 3, got 0\)$; of birank	ties_on_one_side	0	NetworkX unzips the entries of the matrix of the two sides, and it has none
+graphblas_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it

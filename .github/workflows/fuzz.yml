@@ -43,6 +43,7 @@ on:
       - "runner/cells.py"
       - "runner/declared.py"
       - "runner/guarded.py"
+      - "runner/places.py"
       - "runner/eigen_space.py"
       - "runner/equal_divisions.py"
       - "runner/exact_roots.py"

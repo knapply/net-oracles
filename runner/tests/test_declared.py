@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from runner import cells, declared as d, objects, references as refs
+from runner import cells, declared as d, objects, places, references as refs
 
 TOL = {"abs": 0.0, "rel": 1e-12}
 X = [1.0, 2.0, 3.0]
@@ -15,7 +15,7 @@ X = [1.0, 2.0, 3.0]
 
 class Forms(unittest.TestCase):
     def test_well_formed(self):
-        for e in ([{"scale": 2}], [{"within": {"rel": 1e-6}}], [{"values": [0, "nan", "inf"]}],
+        for e in ([{"scale": 2}], [{"within": {"rel": 1e-6}}], [{"values": [0, "-inf", "inf"]}],
                   [{"ge": True}], [{"le": True}], [{"permutation": True}], [{"same_as": "sna"}],
                   [{"values": [0]}, {"scale": 0.5}], [{"same_as": "2 * sna"}]):
             self.assertEqual(d.problems(e, ("sna",)), [], e)
@@ -51,7 +51,7 @@ class Holds(unittest.TestCase):
         self.assertEqual(d.holds([{"scale": 2}], [0.0, 7.0, 12.0, 14.5, 1.0], x, TOL)[0], False)   # some doubled
         self.assertEqual(d.holds([{"scale": 2}], [2 * v for v in x], x, TOL)[0], True)
         self.assertEqual(d.holds([{"scale": 2}, {"scale": 3}], [0.0, 7.0, 36.0, 14.5, 2.0], x, TOL)[0], False)
-        self.assertEqual(d.holds([{"scale": 2}, {"values": ["nan"]}], [0.0, 7.0, math.nan, 14.5, 2.0], x, TOL)[0], True)
+        self.assertEqual(d.holds([{"scale": 2}, {"values": {"is": ["nan"], "at": [2]}}], [0.0, 7.0, math.nan, 14.5, 2.0], x, TOL)[0], True)
 
     def test_a_form_that_takes_in_every_answer_holds_nothing(self):
         ref, unit = [0.2, 0.9], (0.0, 1.0)
@@ -66,9 +66,59 @@ class Holds(unittest.TestCase):
         self.assertEqual(d.holding(reads_the_tool_alone, "tool", ref), reads_the_tool_alone[2:3])
 
     def test_values_per_element(self):
-        e = [{"values": [0, "nan"]}]
+        e = [{"values": {"is": [0, "nan"], "at": [1, 2]}}]
         self.assertEqual(d.holds(e, [1.0, 0.0, math.nan], X, TOL)[0], True)
         self.assertEqual(d.holds(e, [1.0, 0.5, 3.0], X, TOL)[0], False)
+
+    def test_a_constant_is_due_at_its_place_alone(self):
+        nan, inf = math.nan, math.inf
+        net = lambda n, directed, *edges: objects.Graph(n, directed, [(a, b, w) for a, b, w in edges], True)  # noqa: E731
+        pathway = net(3, True, (0, 1, 1), (1, 2, 1))          # 0 reaches all, 2 is reached by all
+        looped = net(2, False, (0, 1, 1), (1, 1, 1))
+        cold = net(4, False, (0, 1, -1), (1, 2, -1), (2, 0, -1), (2, 3, -1), (3, 3, 5))
+        for form, right, x, g, elsewhere in (
+                ([0], [0.0, 2.0], [nan, 2.0], None, [nan, 0.0]),
+                ({"is": [0], "at": "no_value"}, [0.0, 2.0], [nan, 2.0], None, [nan, 0.0]),
+                ({"is": ["nan"], "at": {"established": 0}}, [nan, 2.0], [0.0, 2.0], None, [0.0, nan]),
+                ({"is": [0], "at": [1]}, [3.0, 0.0], [3.0, 1.0], None, [0.0, 1.0]),
+                # the numbers of two lines, `3 1` and `4 1`: the lengths are none of them
+                ({"is": [0], "at": [1, 3]}, [-inf, 2.0, 2.0, 3.0, 0.0, 2.0, 4.0, 0.0], [-inf, 2.0, 2.0, 3.0, 1.0, 2.0, 4.0, 1.0],
+                 None, [-inf, 2.0, 2.0, 0.0, 1.0, 2.0, 4.0, 1.0]),
+                ({"is": [0], "at": "nodes_not_reaching_all"}, [0.5, 0.0, 0.0], [0.5, 1.0, nan], pathway, [0.0, 1.0, nan]),
+                ({"is": [0], "at": "nodes_not_reached_by_all"}, [0.0, 0.0, 0.5], [nan, 1.0, 0.5], pathway, [nan, 1.0, 0.0]),
+                ({"is": ["inf"], "at": "some_pair_unreached"}, [inf], [2.0], pathway, None),
+                ({"is": ["inf"], "at": "only_node"}, [inf], [nan], net(1, False), None),
+                ({"is": ["nan"], "at": "fewer_than_three_nodes"}, [nan, nan], [0.0, 1.0], looped, None),
+                ({"is": [2], "at": "ends_of_loops"}, [1.0, 0.0, 1.0, 2.0], [1.0, 0.0, 1.0, 0.0], looped, [1.0, 2.0, 1.0, 0.0]),
+                ({"is": ["-inf"], "at": "triangle_nodes_without_positive_weight"}, [-inf, -inf, -inf, 0.0], [1.0, 1.0, 1.0, 0.0],
+                 cold, [1.0, 1.0, 1.0, -inf]),
+                ({"is": ["-inf"], "at": "triangle_without_positive_weight"}, [-inf], [1.0], cold, None)):
+            e = [{"values": form}]
+            self.assertEqual(d.problems(e), [], form)
+            self.assertIs(d.holds(e, right, x, TOL, graph=g)[0], True, form)
+            if elsewhere is not None:
+                self.assertIs(d.holds(e, elsewhere, x, TOL, graph=g)[0], False, form)
+            if g is not None:
+                self.assertTrue(d.reads_network(e))
+                self.assertIs(d.holds(e, right, x, TOL, graph=lambda g=g: g)[0], True, form)
+                self.assertIsNone(d.holds(e, right, x, TOL)[0], form)                          # no network: undecided
+                self.assertIs(d.holds(e, [v + 0.25 for v in x], [3.0] * len(x), TOL)[0], False, form)
+        # on a network where the rule names nothing, the constant is wrong
+        ring = net(3, True, (0, 1, 1), (1, 2, 1), (2, 0, 1))
+        for rule, (kind, _f) in places.RULES.items():
+            x = [2.5] * {"node": 3, "cell": 9, "one": 1, "any": 5}[kind]
+            for i in range(len(x)):
+                self.assertIs(d.holds([{"values": {"is": [0], "at": rule}}], [*x[:i], 0.0, *x[i + 1:]], x, TOL, graph=ring)[0], False, rule)
+        for bad in ({"is": [0]}, {"is": [0], "at": "somewhere"}, {"is": [0], "at": []}, {"is": [0], "at": [-1]}, {"is": [0], "at": [1, 1]},
+                    {"is": [0], "at": {"established": "NA"}}, {"is": [0], "at": {"is": 0}}, {"is": [], "at": [0]}, ["nan"]):
+            self.assertTrue(d.problems([{"values": bad}]), bad)
+
+    def test_two_constants_for_one_missing_value(self):
+        zero, one = [{"values": [0]}], [{"values": [1]}]
+        self.assertIs(d.holds_pair(zero, [0.0, 2.0], one, [1.0, 2.0], TOL)[0], True)        # no value behind either
+        self.assertIs(d.holds_pair(zero, [0.0, 2.0], one, [0.5, 2.0], TOL)[0], False)
+        at = [{"values": {"is": ["nan"], "at": {"established": 0}}}]
+        self.assertIs(d.holds_pair(at, [math.nan], [{"values": {"is": [7], "at": {"established": 0}}}], [7.0], TOL)[0], True)
 
     def test_within_is_a_bound(self):
         e = [{"within": {"abs": 1e-3}}]
@@ -129,7 +179,7 @@ class Holds(unittest.TestCase):
             self.assertEqual(d.holds([{"ge": True}], t, part, TOL, None, "partition")[0], ge, t)
 
     def test_a_bound_entry_is_a_plain_vector(self):
-        self.assertEqual(d.holds([{"values": [0]}], [0.0, 2.0, 3.0], X, TOL, None, "le")[0], True)
+        self.assertEqual(d.holds([{"values": {"is": [0], "at": [0]}}], [0.0, 2.0, 3.0], X, TOL, None, "le")[0], True)
         self.assertEqual(d.holds([{"values": [0]}], [0.5, 2.0, 3.0], X, TOL, None, "le")[0], False)
 
     def test_property_reads_the_answer_and_the_graph(self):
@@ -162,12 +212,12 @@ class Holds(unittest.TestCase):
         self.assertIsNone(d.holds(e, t, X, TOL)[0])
 
     def test_two_documented_sides(self):
-        a, b = [0.0, 2.0, 3.0], [1.0, 4.0, 6.0]
-        self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], b, TOL)[0], True)
-        self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], [1.0, 4.0, 7.0], TOL)[0], False)
+        a, b, zero = [0.0, 2.0, 3.0], [1.0, 4.0, 6.0], [{"values": {"is": [0], "at": [0]}}]
+        self.assertEqual(d.holds_pair(zero, a, [{"scale": 2}], b, TOL)[0], True)
+        self.assertEqual(d.holds_pair(zero, a, [{"scale": 2}], [1.0, 4.0, 7.0], TOL)[0], False)
         # the factor holds for the whole answer: one element equal, the next doubled, is no convention
-        self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], [1.0, 2.0, 6.0], TOL)[0], False)
-        self.assertEqual(d.holds_pair([{"values": [0]}], a, None, X, TOL)[0], True)
+        self.assertEqual(d.holds_pair(zero, a, [{"scale": 2}], [1.0, 2.0, 6.0], TOL)[0], False)
+        self.assertEqual(d.holds_pair(zero, a, None, X, TOL)[0], True)
         self.assertIsNone(d.holds_pair(None, a, None, b, TOL)[0])
 
 

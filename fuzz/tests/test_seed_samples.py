@@ -142,6 +142,7 @@ class RunFamily(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "graphs" / "g").mkdir(parents=True)
+            (root / "graphs" / "g" / "edges.csv").write_text("source,target\n0,1\n")
             (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
                 {"n": 9, "directed": False, "weighted": False, "tags": []}))
             for o, v in (("a", lpa_retention(0, 200)), ("b", planted)):
@@ -175,6 +176,7 @@ class RunFamily(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 root = Path(d)
                 (root / "graphs" / graph).mkdir(parents=True)
+                (root / "graphs" / graph / "edges.csv").write_text("source,target\n0,1\n")
                 (root / "graphs" / graph / "meta.json").write_text(json.dumps(
                     {"n": 9, "directed": False, "weighted": False, "tags": []}))
                 for o, v in (("a", a), ("b", b)):

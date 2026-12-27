@@ -44,7 +44,7 @@ shuffled (and the ends of an undirected row), so neither name, file nor order le
 candidate that looks its answers up by any of them fails; the rows are written to relabel.jsonl and a
 failure is a problem of the run. What it does not show: only value-checked rows (class match) of the listed
 entries and checked objects are asked again, a value of the whole graph is the same either way, so that a
-table kept by the counts of nodes and edges still holds there, and a candidate that knows a public graph by
+table kept by the counts of nodes and edges, or by the degrees, still holds there, and a candidate that knows a public graph by
 its content and computes on any other, or matches the graph to a public one by its structure, passes. It
 shows that the candidate has code for the measures probed, not that every answer came from it.
 
@@ -142,6 +142,7 @@ from runner import estimates as estmod  # noqa: E402
 from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
+from runner import lineage as linmod  # noqa: E402
 from runner import readings as readmod  # noqa: E402
 from runner import renamed  # noqa: E402
 from runner import scaled  # noqa: E402
@@ -836,6 +837,68 @@ def _declaration(gid, key, oracle, os_, tags, declared):
     return None, None, None
 
 
+def sized_record(sdir, limits, packs, spec, key, gid, g, oracle, tags):
+    """What one side holds of an entry on a large network: (state, record, the size rule's words). `left`: a partial, derived
+    or line-wise side; `undefined`; `refused` by the admission rule; else `open`, with the lookup of its golden or None."""
+    os_ = spec["oracles"][oracle] or {}
+    if "/" in oracle or "lines" in os_ or os_.get("partial"):
+        return "left", None, None
+    if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
+            or ("only_on" in os_ and gid not in os_["only_on"])):
+        return "undefined", None, None
+    if (oracle, gid) not in packs:
+        packs[(oracle, gid)] = sizedmod.read_pack(sdir, oracle, gid)
+    rec = sizedmod.lookup(packs[(oracle, gid)], key)
+    why = sizedmod.admission(limits, oracle, spec, os_, g["n"], g["m"], g["tier"])
+    return "open" if why is None else "refused", rec, why
+
+
+def side_tolerance(spec, os_, rec, g):
+    """(rel, abs) of one side of a large network: its own tolerance, the absolute part at the size of its values."""
+    otol = os_.get("tolerance", spec.get("tolerance", {}))
+    rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
+    if spec.get("scaled"):
+        abs_ *= scaled.size(spec, rec[1] if rec is not None and rec[0] in ("full", "summary") else None,
+                            functools.partial(weights_of, g["path"]))
+    return rel, abs_
+
+
+def sized_sources(sdir, limits, packs, area, spec, key, gid, g, tags):
+    """What stands behind one cell of a large network: None where two independent sources agree on its value, else the names
+    of the sources that give one. No definition runs there, so nothing else could establish it. Sources of one lineage
+    (runner/lineage.py) are one, two are compared with the sum of their tolerances as scripts/sized_agreement.py does, and two
+    that the manifest documents to depart from the established value do not make one by agreeing with each other."""
+    if "lineage" not in _TABLES:
+        _TABLES["lineage"] = linmod.load()
+    mode, sides = spec.get("compare", "values"), []
+    for oracle, os_ in spec["oracles"].items():
+        os_ = os_ or {}
+        state, rec, _why = sized_record(sdir, limits, packs, spec, key, gid, g, oracle, tags)
+        if state != "open" or rec is None or rec[0] == "skipped" or os_.get("compare", mode) in ("ge", "le"):
+            continue
+        rel, abs_ = side_tolerance(spec, os_, rec, g)
+        own = os_.get("precision")                      # an exact side counts with what it is exact to
+        if isinstance(own, dict):
+            rel, abs_ = float(own.get("rel", 0)), float(own.get("abs", 0))
+        sides.append((linmod.lineage_of(_TABLES["lineage"], oracle, key, area, gid, os_), rec, rel, abs_,
+                      _declaration(gid, key, oracle, os_, tags, {})[0] is None))
+    for i, (la, ra, rel_a, abs_a, plain_a) in enumerate(sides):
+        for lb, rb, rel_b, abs_b, plain_b in sides[i + 1:]:
+            if la != lb and (plain_a or plain_b) and records_agree(ra, rb, mode, {"rel": rel_a + rel_b, "abs": abs_a + abs_b}):
+                return None
+    return ";".join(sorted({s[0] for s in sides})) or None
+
+
+def records_agree(a, b, mode, tol):
+    """Whether two packed goldens are one answer within `tol`."""
+    if a[0] != b[0]:
+        return False                                    # one is over sized.FULL_MAX values and the other is not
+    if a[0] == "summary":
+        return sizedmod.summaries_agree(a[1], b[1], tol, mode)[0]
+    x, y = (refs.mode_values(r[1], mode) for r in (a, b))
+    return judgemod.compare(x, y, [], dict(judgemod.DEFAULT_TOL, **tol))[0] == Outcome.match
+
+
 def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_out):
     """Plan the rows of one sized directory into `b`: for each fixture of fixtures-sized/, each entry
     of the candidate in that directory's manifest, and each plain oracle (not `<tool>/<entry>`, no
@@ -894,21 +957,19 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                 b.leave_out(NOT_DEFINED_FOR, len(spec.get("oracles") or ()))
                 continue
             tags = set(g["tags"]) | {"directed" if g["directed"] else "undirected"}
+            # the entry as a whole (no small network has two sources that agree), and this cell
+            one_source = load_one_source().get((key, "*")) or sized_sources(sdir, limits, packs, area, spec, key, gid, g, tags)
             for oracle, os_ in spec["oracles"].items():
                 os_ = os_ or {}
-                if "/" in oracle or "lines" in os_ or os_.get("partial"):
+                state, rec, why = sized_record(sdir, limits, packs, spec, key, gid, g, oracle, tags)
+                if state == "left":
                     b.leave_out("sized fixture: a partial, derived or line-wise source")
                     continue
-                if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
-                        or ("only_on" in os_ and gid not in os_["only_on"])):
+                if state == "undefined":
                     b.leave_out("sized fixture: declared undefined there")
                     continue
                 rid = f"{gid}/{key}/{oracle}"
-                if (oracle, gid) not in packs:
-                    packs[(oracle, gid)] = sizedmod.read_pack(sdir, oracle, gid)
-                rec = sizedmod.lookup(packs[(oracle, gid)], key)
-                why = sizedmod.admission(limits, oracle, spec, os_, g["n"], g["m"], g["tier"])
-                if why is not None:
+                if state == "refused":
                     b.leave_out("sized fixture: the admission rule refuses the source at that size")
                     if rec is not None:
                         b.sized_refused.append(f"{rid}: a {rec[0]} golden for a pair the admission rule refuses "
@@ -916,10 +977,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                     continue
                 omode = os_.get("compare", mode)
                 otol = os_.get("tolerance", tol)
-                rel, abs_ = float(otol.get("rel", 0)), float(otol.get("abs", 0))
-                if spec.get("scaled"):
-                    abs_ *= scaled.size(spec, rec[1] if rec is not None and rec[0] in ("full", "summary") else None,
-                                        functools.partial(weights_of, g["path"]))
+                rel, abs_ = side_tolerance(spec, os_, rec, g)
                 special = omode if omode in ("ge", "le") else None
                 decl, documented, waiver = _declaration(gid, key, oracle, os_, tags, declared)
                 limited = None
@@ -979,7 +1037,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                **held_forms(spec, os_, key, gid, declared.get((gid, key, oracle)), decl, waiver, special,
                                             tags, g, lambda name, out=None: sized_output(sdir, name, key, gid, packs, mode)),
                                "has_golden": rec is not None, "pin_id": rid,
-                               "one_source": load_one_source().get((key, "*")),
+                               "one_source": one_source,
                                "constant": key in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
@@ -2458,7 +2516,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
             m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
-            if declmod.property_of(m.get("own_reading") or m.get("expect")):
+            if declmod.reads_network(m.get("own_reading") or m.get("expect")):
                 m["graph"] = graph_of(b, m["fixture"])
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
@@ -2911,7 +2969,8 @@ def _pick_overlay(rows, jmap, records, blobs, b):
 
 def _pick_sized(rows, jmap, records, blobs, b):
     """(row, fault options) of the sized canary: the first sized row, in plan order, that the run
-    judged value-checked (class match) with no declaration and a plain vector (no groups), with a
+    found equal to its reference (class match, or ONE_SOURCE beside a source that stands alone: the plant shows that the
+    comparison works, whatever a match there is worth) with no declaration and a plain vector (no groups), with a
     finite value at the position it is planted in: the first position the summary samples where the
     candidate's value is finite, or the first finite one of a full golden. The value written there is
     max(1, |v|) (1 + 4 rel) + 4 abs past the candidate's own, out of the row's tolerance from any
@@ -2919,7 +2978,7 @@ def _pick_sized(rows, jmap, records, blobs, b):
     (None, None) when there is none."""
     for r in rows:
         m = b.meta.get(r.id)
-        if not m or not m.get("sized") or r.canary or r.info.get("class") != "match" or m["decl"] is not None:
+        if not m or not m.get("sized") or r.canary or r.info.get("class") not in ("match", ONE_SOURCE) or m["decl"] is not None:
             continue
         j, ours, _ref = _vectors(r, jmap, records, blobs)
         if not ours or not refs.is_flat_plain(sizedmod.unflatten(ours, m["mode"])) or m["mode"] == "sets":
@@ -3670,7 +3729,7 @@ def main(argv=None):
     if rl:
         print(f"renamed inputs (seed {rl['seed']}): {rl['rows']} rows asked again on {len(rl['fixtures'])} fixtures "
               f"({rl['rows'] - rl['object_rows'] - rl['graph_rows']} that follow the nodes, {rl['object_rows']} objects, {rl['graph_rows']} "
-              f"of the whole network; the first answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed"
+              f"of the whole network{', which no renaming changes, so that a kept answer holds there too' if rl['graph_rows'] else ''}; the first answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed"
               + (f"; {len(rl['not_asked'])} of these measures found no network that tells" if rl["not_asked"] else ""))
     left = summary.get("unplanned") or {}
     print(f"listed by the manifest and given no row: {sum(left.values())}"
