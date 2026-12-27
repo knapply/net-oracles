@@ -924,8 +924,8 @@
   "partial": [
    {
     "entry": "bb_mlf",
-    "one_source": 3,
-    "of": 6
+    "one_source": 2,
+    "of": 5
    },
    {
     "entry": "bb_mlf_directed",
@@ -1713,7 +1713,7 @@
    {
     "entry": "cx_cbc",
     "one_source": 2,
-    "of": 24
+    "of": 23
    }
   ],
   "unsettled": []

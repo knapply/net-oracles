@@ -33,7 +33,6 @@ bb_disparity_directed	split	backbone;definition	real_small_state_migration repea
 bb_disparity_kept	split	backbone;definition	cut_node_multi
 bb_lans	split	backbone;definition	cut_node_multi twomode_split
 bb_lans_directed	split	backbone;definition	real_small_state_migration repeated_arc_dir
-bb_mlf	single	definition	real_small_senate_month
 bb_mlf	split	backbone;definition	cut_node_multi twomode_split
 bb_mlf_directed	split	backbone;definition	repeated_arc_dir
 bcapprox_all_weighted	split	igraph;networkx	cut_node_multi

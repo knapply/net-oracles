@@ -238,7 +238,7 @@ Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 
 ## Mlf {#cat_mlf}
 
-**One source on some networks:** `bb_mlf` on 3 of 6, `bb_mlf_directed` on 1 of 3.
+**One source on some networks:** `bb_mlf` on 2 of 5, `bb_mlf_directed` on 1 of 3.
 
 Measure id: `cat_mlf`. Original family: Graph theory and combinatorics.
 

@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6575,
+  "uncorroborated_rows": 6574,
   "unexplained_entries": 0,
   "constant_entries": 84,
   "limit_entries": 10
@@ -12,13 +12,13 @@
  "pin": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6575,
+  "uncorroborated_rows": 6574,
   "unexplained_entries": 0,
   "constant_entries": 84,
   "limit_entries": 10
  },
  "raise": {
-  "rows": 2324,
+  "rows": 2323,
   "entries": 3,
   "scope": [
    "cut_node_multi",
@@ -46,18 +46,18 @@
  "constant_entries_checked_on_the_object": 48,
  "rows": {
   "constant": 2581,
-  "corroborated": 32082,
-  "no_value": 357,
+  "corroborated": 32081,
+  "no_value": 350,
   "reading": 6784,
-  "single": 5826,
+  "single": 5825,
   "split": 749,
-  "unchecked": 8791
+  "unchecked": 8800
  },
  "corroborated_by": {
-  "value_checked_rows": 38657,
-  "corroborated_rows": 32082,
+  "value_checked_rows": 38655,
+  "corroborated_rows": 32081,
   "two_tools": 12345,
-  "definition_tool": 18817,
+  "definition_tool": 18816,
   "tool_answer": 280,
   "definition_answer": 640,
   "definition_tool_in_tool_area": 2371,
@@ -1895,10 +1895,10 @@
   ]
  },
  "vectors": {
-  "value": 99143,
-  "uncorroborated": 12094,
+  "value": 99140,
+  "uncorroborated": 12093,
   "uncorroborated_by_oracle": {
-   "definition": 6398,
+   "definition": 6397,
    "networkx": 2693,
    "scipy": 820,
    "pyigraph": 540,
@@ -17301,33 +17301,6 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_greedy",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_group_members",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_value",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "successor_transitivity_small_graphs",
@@ -50244,39 +50217,6 @@
    "why": "no value for the nodes (one label for both is the one community, whatever the label)"
   },
   {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_greedy",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the whole graph given as the group"
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_group_members",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "0 reported for the empty sum"
-  },
-  {
-   "family": "prominent_group_undefined",
-   "fixture": "pair",
-   "entry": "nxo_prominent_value",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "0 reported for the empty sum"
-  },
-  {
    "family": "successor_transitivity_small_graphs",
    "fixture": "pair",
    "entry": "nxo_successor_transitivity",
@@ -73593,7 +73533,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "2769c03bba20c78b781953a3aefdb8406f8fcf6ba736d7c1ebc504e2f0340add",
+   "sha256": "4fee6b7e9493b9e3504d259e30ff050b8e60bff7f8c2164356462562b5e157b9",
    "lines": 57170
   }
  }

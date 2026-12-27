@@ -8024,7 +8024,9 @@
   "differs_when": [
    "multi_edges",
    "loops",
-   "disconnected"
+   "disconnected",
+   "one_node",
+   "two_nodes"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -8051,7 +8053,10 @@
   "weights_required": false,
   "call": "nx.communicability_betweenness_centrality(G)",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "one_node",
+   "two_nodes"
+  ],
   "undefined_when": [
    "disconnected",
    "multi_edges"

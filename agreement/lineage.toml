@@ -198,11 +198,6 @@ imports = ["numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.lstsq", "nu
 why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines"
 
 [[reviewed]]
-area = "nx_order"
-imports = ["numpy.linalg.solve"]
-why = "solve starts the solution of the consistency system, refined with residuals in extended precision; the row is refused where the bound from the residual is above 1e-9, so the solver is checked without itself"
-
-[[reviewed]]
 area = "nx_power"
 imports = ["numpy.linalg.eigvals", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.solve"]
 why = "every solution carries a bound on its error from a residual formed exactly (certified, _bordered), and no value is written where the bound does not settle it, so the check does not rest on LAPACK"

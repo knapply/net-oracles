@@ -104,7 +104,7 @@ bb_lans,backbone,N11d,partial,8,6,0,6,0,0,0,0,2,0,0,backbone;definition,backbone
 bb_lans_as_backbone,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,backbone,-,-,-,0,0
 bb_lans_directed,backbone,N11d,partial,5,3,0,3,0,0,0,0,2,0,0,backbone;definition,backbone;definition,-,-,0,0
 bb_lans_directed_as_backbone,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,backbone,-,-,-,0,0
-bb_mlf,backbone,N11d,partial,6,3,0,3,0,0,0,1,2,0,0,backbone;definition,backbone;definition,-,-,0,0
+bb_mlf,backbone,N11d,partial,5,3,0,3,0,0,0,0,2,0,0,backbone;definition,backbone;definition,-,-,0,0
 bb_mlf_as_backbone,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,backbone,-,-,-,0,0
 bb_mlf_directed,backbone,N11d,partial,3,2,0,2,0,0,0,0,1,0,0,backbone;definition,backbone;definition,-,-,0,0
 bb_mlf_directed_as_backbone,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,backbone,-,-,-,0,0
@@ -365,7 +365,7 @@ cx_bc_subset_nx,centrality_extra,N11d,corroborated,41,41,41,0,0,0,0,0,0,0,0,defi
 cx_bc_subset_nx_normalized,centrality_extra,N11d,partial,41,39,0,39,0,0,0,0,2,0,0,definition;networkx,definition;networkx,-,-,0,0
 cx_bc_subset_nx_weighted,centrality_extra,N11d,partial,13,12,12,0,0,0,0,1,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-,0,0
 cx_bc_subset_nx_weighted_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0
-cx_cbc,centrality_extra,N11d,partial,24,22,18,4,0,0,0,0,2,0,0,centiserve;definition;graphtool;networkx,centiserve;definition;graphtool;networkx,-,-,0,0
+cx_cbc,centrality_extra,N11d,partial,23,21,18,3,0,0,0,0,2,0,0,centiserve;definition;graphtool;networkx,centiserve;definition;graphtool;networkx,-,-,0,0
 cx_cbc_as_graphtool,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,graphtool,-,-,-,0,0
 cx_cfb,centrality_extra,N11d,partial,24,22,18,1,0,3,0,2,0,0,0,answers:disconnected_undefined;definition;graphtool;networkx,answers:disconnected_undefined;definition;graphtool;networkx,disconnected_undefined,-,0,0
 cx_cfb_approx,centrality_extra,N11d,uncorroborated,24,0,0,0,0,0,0,24,0,0,0,networkx,-,-,seeded,0,0
@@ -1162,7 +1162,7 @@ nxo_directed_clustering_weighted,nx_order,N11c,partial,5,4,4,0,0,0,0,0,1,0,0,bct
 nxo_directed_clustering_weighted_as_bctpy,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,bct,-,-,-,0,0
 nxo_directed_clustering_weighted_as_graphblas,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,graphblas,-,-,-,0,0
 nxo_directed_clustering_weighted_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0
-nxo_flow_hierarchy,nx_order,N11c,corroborated,16,16,0,16,0,0,16,0,0,0,1,definition;networkx,definition;networkx,-,-,0,0
+nxo_flow_hierarchy,nx_order,N11c,corroborated,16,16,0,16,0,0,16,0,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 nxo_flow_hierarchy_weighted,nx_order,N11c,corroborated,6,6,0,6,0,0,6,0,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 nxo_harmonic_function,nx_order,N11c,partial,24,21,0,21,0,0,21,0,3,0,0,definition;networkx,definition;networkx,-,-,0,0
 nxo_harmonic_function_30_steps,nx_order,N11c,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0
@@ -1171,11 +1171,11 @@ nxo_kosaraju_order,nx_order,N11c,uncorroborated,14,0,0,0,0,0,0,14,0,0,0,networkx
 nxo_local_global_weighted,nx_order,N11c,partial,8,4,0,4,0,0,4,0,4,0,0,definition;networkx,definition;networkx,-,-,0,0
 nxo_local_global_weighted_12_steps,nx_order,N11c,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0
 nxo_node_reciprocity,nx_order,N11c,corroborated,17,17,17,0,0,0,0,0,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-,0,0
-nxo_prominent_greedy,nx_order,N11c,uncorroborated,24,0,0,0,0,0,0,24,0,0,2,definition;networkx,-,prominent_group_undefined,restated,0,0
+nxo_prominent_greedy,nx_order,N11c,uncorroborated,24,0,0,0,0,0,0,24,0,0,0,definition;networkx,-,prominent_group_undefined,restated,0,0
 nxo_prominent_group,nx_order,N11c,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,tool_order,0,0
-nxo_prominent_group_members,nx_order,N11c,partial,26,19,0,19,0,0,19,7,0,0,2,definition;networkx,definition;networkx,prominent_group_undefined,-,0,0
+nxo_prominent_group_members,nx_order,N11c,partial,26,19,0,19,0,0,19,7,0,0,0,definition;networkx,definition;networkx,prominent_group_undefined,-,0,0
 nxo_prominent_group_options,nx_order,N11c,uncorroborated,6,0,0,0,0,0,0,6,0,0,0,networkx,-,-,tool_order,0,0
-nxo_prominent_value,nx_order,N11c,partial,39,31,0,31,0,0,31,8,0,0,2,definition;networkx,definition;networkx,prominent_group_undefined,-,0,0
+nxo_prominent_value,nx_order,N11c,partial,39,31,0,31,0,0,31,8,0,0,0,definition;networkx,definition;networkx,prominent_group_undefined,-,0,0
 nxo_prominent_value_options,nx_order,N11c,partial,10,4,0,4,0,0,4,4,2,0,0,definition;networkx,definition;networkx,-,-,0,0
 nxo_successor_transitivity,nx_order,N11c,partial,17,5,0,0,5,0,0,12,0,0,0,answers:successor_transitivity_small_graphs;networkx,answers:successor_transitivity_small_graphs;networkx,successor_transitivity_small_graphs,-,0,0
 nxo_triangles,nx_order,N11c,corroborated,24,24,24,0,0,0,0,0,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-,0,0

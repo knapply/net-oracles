@@ -445,7 +445,8 @@ no_reference_entries = 32
 # the definition that repeats a convention of the manifest (the case's `convention`). That is no second source, so
 # the count was too low; no value changed. The latest departure under two rules lost the same case on the same two
 # networks and has a second source there by now.
-uncorroborated_rows = 6575
+# 6575 to 6574: the marginal likelihood filter has no value on the votes of a senate month, whose weights are negative.
+uncorroborated_rows = 6574
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.

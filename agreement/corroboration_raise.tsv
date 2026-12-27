@@ -275,7 +275,6 @@ row	real_small_osm_village	rem_recency_dyad_ties
 row	real_small_osm_village	st_kl
 row	real_small_osm_village	voronoi_all_radius1
 row	real_small_osm_village	voronoi_radius1
-row	real_small_senate_month	bb_mlf
 row	real_small_senate_month	color_independent_set
 row	real_small_senate_month	cx_cfb_approx
 row	real_small_senate_month	cyc_min_basis_check
