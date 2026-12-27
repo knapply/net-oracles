@@ -21,6 +21,8 @@ source	flow_betweenness_fractional	a pair without flow counting 0	sna's document
 source	information_centrality	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
 source	information_centrality_weighted	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
 source	cx_dispersion	leaves the division out	NetworkX's documentation: normalized by the number of common neighbours as long as that is not 0
+source	rw_end	stuck rows absorbing	the documentation of python-igraph's random_walk, stuck = "return": a walk that gets stuck is returned as far as it came, so it ends at the node without a way out; NetworkX divides by that node's number of ways, 0, and fails
+source	rw_end_weighted	stuck rows absorbing	the documentation of python-igraph's random_walk, stuck = "return": a walk that gets stuck is returned as far as it came, so it ends at the node without a way out; NetworkX divides by that node's number of ways, 0, and fails
 convention	closeness_wf	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness_summary	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
@@ -49,6 +51,7 @@ convention	nxo_directed_clustering_weighted	0 at a node with fewer than two part
 unwritten	conn_average_node	no value below two nodes	NetworkX and graph-tool write 0 on one node; NetworkX's help gives the mean over all pairs and says nothing of a network without one, and no written statement of the 0 is known
 unwritten	square_clustering	no value where the denominator is 0	NetworkX and its GraphBLAS backend write 0 at a node without a possible square; NetworkX's help gives the quotient and says nothing of 0 / 0, and no written statement of the 0 is known
 unsettled	cx_cbc	is left out	our reading: the paper defines connected networks (as the entry says); of a pair that no walk joins graph-tool leaves the term out too, centiserve writes NaN and NetworkX refuses the network
+unsettled	cx_kemeny	trace of the fundamental matrix	one node without a tie: its step and its place in the stationary distribution are 0 / 0; NetworkX gives 0, an empty sum over the other eigenvalues, graph-tool refuses a node without a tie, and no text says
 number	cut_measures	no value (0 / 0)	cuts and volumes are counts, and a cut of 0 over a set of nodes that is not empty is 0; every 0/0 among the nine is nan
 number	diameter	largest finite exact distance	every node is at distance 0 from itself: the largest finite distance without an edge is 0; nothing is divided
 number	eccentricity	largest finite exact distance	every node is at distance 0 from itself; nothing is divided
@@ -63,6 +66,43 @@ number	network_autocorrelation_covariance	no value at a lag without pairs	lag 0 
 number	partition_quality	coverage has no value without a tie	the performance is over the pairs of nodes, which are there; the coverage is nan
 number	radius	smallest eccentricity	every node is at distance 0 from itself; nothing is divided
 number	triad_census	direct evaluation of the definition	a count over the sets of three nodes: there is none
+number	avg_deg_conn	nan for a degree with a node that has no neighbour	the 0 is the degree the row speaks of; its mean over the neighbours of nodes without one is nan
+number	avg_deg_conn_out_out	no value for a degree with a node that has no such neighbor	the 0 is the degree the row speaks of; its mean is nan
+number	avg_deg_conn_in_in	no value for a degree with a node that has no such neighbor	the 0 is the degree the row speaks of; its mean is nan
+number	avg_deg_conn_subset	no value for a degree with a node that has no such neighbor	the 0 is the degree the row speaks of; its mean is nan
+number	cx_resistance	L+_ii + L+_jj - 2 L+_ij	a node is at resistance 0 from itself; nothing is divided, and netrankr has no value for one node of any index
+number	cx_communicability	expm of the binary adjacency	the exponential of the matrix 0 is 1; nothing is divided, and netrankr has no value for one node of any index
+number	conn_node_cut	node connectivity	a network in parts is parted by no node at all, 0; a count, and NetworkX refuses such a network
+number	conn_edge_cut	edge connectivity	a network in parts is parted by no edge at all, 0; a count, and NetworkX refuses such a network
+number	betweenness	direct evaluation of the definition	a sum over the pairs of other nodes, of which one node has none; a pair that no path joins has no share to add
+number	gm_fiedler_vector	unit eigenvector of the second smallest eigenvalue	two nodes with a tie have the eigenvalues 0 and 2, each with its vector; the solver behind the tool finds fewer vectors than there are nodes
+number	gm_fiedler_vector_normalized	normalized Laplacian	two nodes with a tie have the eigenvalues 0 and 2, each with its vector; the solver behind the tool finds fewer vectors than there are nodes
+number	kpp_distance_reach_single	(1 + sum over other nodes of 1/d(v, j)) / n	a node that is not reached is at an infinite distance and adds 0 (Borgatti 2006); the divisor is the number of nodes
+number	kpp_distance_reach_single_in	eq. 14 with distances to v	a node that is not reached is at an infinite distance and adds 0 (Borgatti 2006); the divisor is the number of nodes
+number	kpp_distance_reach_optimum_k2	maximum of DR(S)	a node that is not reached is at an infinite distance and adds 0 (Borgatti 2006); the divisor is the number of nodes
+number	flow_betweenness	sum over pairs of other nodes	a sum over the pairs of other nodes, of which one node has none; sna refuses one node
+number	classical_mds_points	two largest eigenvalues	five nodes at one distance from each other have a matrix of distances, whose eigenvalue 1/2 repeats: python-igraph is not asked for that reason
+number	pagerank	(d s + 1 - d) p	a node without an arc out starts again, the term s of the equation, so nothing is divided by its 0 arcs; scikit-network refuses a matrix without entries
+number	pagerank_networkx	(d s + 1 - d) p	a node without an arc out starts again, the term s of the equation, so nothing is divided by its 0 arcs; scikit-network refuses a matrix without entries
+number	pagerank_personalized	dangling nodes following p	a node without an arc out starts again by p, so nothing is divided by its 0 arcs; scikit-network refuses a matrix without entries
+number	pagerank_personalized_networkx	dangling nodes following p	a node without an arc out starts again by p, so nothing is divided by its 0 arcs; scikit-network refuses a matrix without entries
+number	katz	0.5 itself where lambda_max is 0	without a tie x is 1 at every node for any alpha; that alpha is not 0.5 over 0 is written
+number	katz_igraph	without self-loops, unnormalized	without a cycle x is a finite sum for any alpha: 1, and more along an arc; the tool refuses such input by checks of its own
+number	katz_alpha_010	0.5 itself where lambda_max is 0	without a tie x is 1 at every node for any alpha; that alpha is not 0.1 over 0 is written
+number	mixing_matrix	arc counts	counts of arcs, of which there are none; homophily fails on one node
+number	mixing_matrix_nodes	its ties to nodes in each category	counts of ties, of which there are none; homophily fails without a tie
+number	mixing_matrix_nodes_in	category of the sender	counts of ties, of which there are none; homophily fails without a tie
+number	components_weak	transitive closure	each node is a component of its own; nothing is divided, and scikit-network refuses a matrix without entries
+number	components_strong	mutual reachability	each node is a component of its own; nothing is divided, and scikit-network refuses a matrix without entries
+number	closeness	1 / 0	the 1 is that of the node that reaches the other; the other one has no value
+number	closeness_normalized	no value for a node that reaches no other	the 1 is that of the node that reaches the other; the other one has no value
+number	closeness_in	no value for a node that reaches no other	the 1 is that of the node that is reached; the other one has no value
+number	harmonic	sum of 1 / exact distance over other nodes	a sum over the other nodes, of which one node has none
+number	ord_bidir_bfs	textbook search	the path from a node to itself is that node; nothing is divided
+number	ord_bidir_dijkstra	textbook search	the path from a node to itself is that node; nothing is divided
+number	ord_astar	textbook search	the path from a node to itself is that node; nothing is divided
+number	dag_longest_path	node of greatest length	without an arc the longest path is a node; nothing is divided, and several tie, which is why rustworkx is not asked
+number	cx_cfb_raw	unnormalized	a sum over the pairs of other nodes, of which one node has none; the division by (n - 1)(n - 2) / 2 is that of cx_cfb
 site	approx_centrality.closeness_mean_bound	m > 1 -> 0	a single distance does not vary: the variance of a sample of it is 0
 site	bipartite_nx._br	v in succ[u] -> 1	a loop hands back what it took: no divisor is tested
 site	bmatching.optimum	not edges -> 0	the b-matching of a network without a usable edge is empty: no edge, total 0

@@ -26,8 +26,9 @@ such a branch or writes a nan, there or in its committed reference (harness/gold
   DEGENERATE without a division it makes on another network (or with a 0 in the divisor) has a row: `source` or
   `convention` for the entry, or `skipped` with the reason why nothing is divided by 0 there.
 - A second way reads no script, only the committed outputs (`given`). A number of a definition on a network of
-  DEGENERATE is asked for its reason where a tool of its entry writes no value; where no tool of the entry has a
-  value and the text states a quotient; and where the entry is another one but for a constant in place of its nan.
+  DEGENERATE is asked for its reason where a tool of its entry writes no value, in its file or by having none (absent: another
+  tool answers there, and what keeps this one from it is no matter of directions, self-loops or parallel edges); where no tool of
+  the entry has a value and the text states a quotient; and where the entry is another one but for a constant in place of its nan.
   The entry has a row `source` or `convention`, or `number` with the reason why the number is no 0/0.
 - A number at 0/0 for which no written reason is known is not established. Its row is `unsettled`, says what is missing, and is
   printed by every check until the reason is found or the entry gives no value there.
@@ -55,6 +56,7 @@ import ast
 import collections
 import functools
 import importlib.machinery
+import json
 import math
 import multiprocessing
 import os
@@ -543,14 +545,14 @@ def voted(shared: dict, split: dict, listed: list[dict], manifest: dict) -> list
 RULES = ("site", "skipped", "number", "source", "convention", "unwritten", "unsettled")
 
 
-def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=()) -> list[str]:
+def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=(), found=()) -> list[str]:
     """What is wrong: an entry that says nothing of its nan or its number, and a row nothing needs. `slow` are the
-    entries the clock stopped and their scripts."""
+    entries the clock stopped and their scripts; `found` those whose number the committed outputs put in question (given)."""
     out = []
     sites = {(r["what"], r["words"]): r for r in listed if r["rule"] == "site"}
     ruled = {r["what"]: r for r in listed if r["rule"] in ("source", "convention", "unsettled")}
     skipped = {(r["what"], r["words"]) for r in listed if r["rule"] == "skipped"}
-    used = set()
+    used = set(found)
     for r in listed:
         if r["rule"] not in RULES:
             out.append(f"{REGISTER.name}: {r['what']}: rule {r['rule']!r} is none of {', '.join(RULES)}")
@@ -634,6 +636,30 @@ def twins(cells: dict) -> dict:
     return out
 
 
+SCOPE = {"directed", "undirected", "loops", "multi_edges"}      # what a tool's kind of graph leaves out, whatever the divisors are
+
+
+def absent(manifest: dict, cells: dict, golden: Path = common.GOLDEN) -> dict:
+    """{entry: (tool, network)} where a tool is declared to have no value beside a number of the definition that another tool gives
+    too: most tools refuse a 0/0 in this way, and write no nan."""
+    out = {}
+    for e, by_network in cells.items():
+        if (manifest[e].get("params") or {}).get("fn") == "reading":
+            continue
+        tools = {o: b or {} for o, b in manifest[e]["oracles"].items() if o not in ("definition", "published") and "/" not in o}
+        for g in DEGENERATE:
+            if not any(isinstance(x, float) and not math.isnan(x) for x in by_network.get(g, ())):
+                continue
+            meta = json.loads((ROOT / "harness" / "fixtures" / g / "meta.json").read_text())
+            tags = {*meta["tags"], "directed" if meta["directed"] else "undirected"}
+            gone = [o for o in tools if not (golden / o / g / f"{e}.csv").is_file()]
+            for o in gone if len(gone) < len(tools) else ():
+                by = tags & set(tools[o].get("undefined_when") or [])
+                if not by & SCOPE and (by or g in (tools[o].get("undefined_on") or [])):
+                    out.setdefault(e, (o, g))
+    return out
+
+
 def given(manifest: dict, cells: dict, tools_cells, golden: Path = common.GOLDEN) -> dict:
     """{entry: why its number on a network of DEGENERATE is asked for a reason}, from the committed outputs alone."""
     out = {e: f"the number is {x:g} where {one} has no value ({n}) and the two entries are the same elsewhere"
@@ -641,6 +667,8 @@ def given(manifest: dict, cells: dict, tools_cells, golden: Path = common.GOLDEN
     for e, network, ours, said in tools_cells:
         if network in DEGENERATE and isinstance(ours, float) and said.get(None):
             out.setdefault(e, f"{', '.join(sorted(said[None]))} gives no value beside its {ours:g} ({network})")
+    for e, (o, g) in absent(manifest, cells, golden).items():
+        out.setdefault(e, f"{o} is declared to have no value beside it ({g})")
     for e, by_network in cells.items():
         tools = [o for o in manifest[e]["oracles"] if o not in ("definition", "published") and "/" not in o]
         for g in DEGENERATE:
@@ -705,12 +733,12 @@ def main(command: str) -> int:
             elif ("nan",) in taken.get(e, ()) or e in nan:
                 print(e, "no value", "", "", sep="\t")
         return 0
-    bad = problems(entries, taken, nan, listed, set(slow) | {areas[e] for e in slow}) + untagged(manifest)
-    conventions = {r["what"] for r in listed if r["rule"] == "convention"}
     lineage = lineages(areas)
+    asked = given(entries, written(entries), sides(entries, lineage, networks=DEGENERATE))
+    bad = problems(entries, taken, nan, listed, set(slow) | {areas[e] for e in slow}, asked) + untagged(manifest)
+    conventions = {r["what"] for r in listed if r["rule"] == "convention"}
     bad += voted(*votes(sides(entries, lineage), conventions), listed, entries)
-    beside = sides(entries, lineage, networks=DEGENERATE)
-    bad += unreasoned(given(entries, written(entries), beside), listed, entries)
+    bad += unreasoned(asked, listed, entries)
     bad = list(dict.fromkeys(bad))
     for p in bad:
         print(f"::error title=zero division::{p}")
