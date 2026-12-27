@@ -1343,7 +1343,7 @@ items = [
 from = "item"
 why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
 items = [
-  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (8b55e8aae2)",
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (67d43f8c65)",
 ]
 
 [[loosened]]
@@ -1656,26 +1656,10 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks."
-items = [
-  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> bdbe20e54e64",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The same optimum by another way, and still without a tool: Horton's cycles are kept once each as bits, and the cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program."
 items = [
   "harness/oracles/cycles_definition_oracle.py: the file: does 21bca6a78165 -> 93c30fc64500",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script."
-items = [
-  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 15b8a5ef03f1",
 ]
 
 [[loosened]]
@@ -2559,7 +2543,6 @@ from = "item"
 lets_pass = "more"
 why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
 items = [
-  "harness/eigen_check.py: the file: does 88742ebe1fae -> 804c3f361b92",
   "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> 73fd4915fc88",
   "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 52c739410062",
 ]
@@ -3086,6 +3069,47 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py)."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 02a9f637e84f",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 80702ad33e4a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Whether the estimate of a relational event model exists is settled in fractions before the search. Where it does not, there is no value; the search had stopped on some processors at a flat place of a likelihood that rises for ever, and given a coefficient of -72 or of -73 with a standard error of 7e15 or 1e16."
+items = [
+  "harness/oracles/rem_definition_oracle.py: the file: does 5efb1e8c116f -> bc3925086065",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. The leading eigenvector behind the centralization is corrected beyond double precision, which loosens nothing."
+items = [
+  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> 8f4c78b0b166",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision."
+items = [
+  "harness/eigen_check.py: the file: does 88742ebe1fae -> 3f2e4c8beee0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer."
+items = [
+  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> b9edf34aa04f",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -3235,7 +3259,7 @@ items = [
   "constraint_weighted/pyigraph: undefined_when: + negative_weights",
   "core_corona_k1/networkx: differs_when: + directed",
   "core_corona_k2/networkx: differs_when: + directed",
-  "core_periphery_minres_coreness/definition: undefined_on: + empty, single_node",
+  "core_periphery_minres_coreness/definition: undefined_on: + empty, single_node, two_triangles_isolate",
   "core_periphery_minres_coreness/definition: undefined_when: + two_nodes",
   "core_periphery_minres_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, real_small_state_migration",
   "core_periphery_minres_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node",

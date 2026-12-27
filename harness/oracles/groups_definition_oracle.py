@@ -73,6 +73,7 @@ from scipy.optimize import minimize, nnls
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import sharp_leading  # noqa: E402
 
 ORACLE = "definition"
 AREA = None
@@ -509,10 +510,21 @@ class Degenerate(Exception):
     pass
 
 
+def group_matrix(exact, g):
+    """B(g) in fractions: A - k k' / 2m of the group g, its own row sums taken from the diagonal."""
+    k = [sum(row) for row in exact]
+    two_m = sum(k)
+    b = [[exact[i][j] - k[i] * k[j] / two_m for j in g] for i in g]
+    for i, row in enumerate(b):
+        row[i] -= sum(row)
+    return b
+
+
 def leading_eigen(fx, weighted, output, smallest=2):
     """Newman (2006). `smallest`: a group of fewer nodes is not divided (2: every group is tried; the
     readings give 3, igraph's)."""
-    a = np.array([[float(x) for x in row] for row in modularity_matrix(fx, weighted, False)])
+    exact = modularity_matrix(fx, weighted, False)
+    a = np.array([[float(x) for x in row] for row in exact])
     n = fx.n
     k = a.sum(axis=1)
     two_m = k.sum()
@@ -544,6 +556,11 @@ def leading_eigen(fx, weighted, output, smallest=2):
                 raise Degenerate
             u = vecs[:, -1]
             top = np.abs(u).max()
+            if np.abs(u).min() < 1e-7 * top:
+                # How far a component that is zero comes out from it depends on the processor: worked out beyond double
+                # precision from the exact matrix, zero is zero on every machine (harness/eigen_check.py).
+                u = sharp_leading(group_matrix(exact, g), vals, vecs)
+                top = np.abs(u).max()
             # The first of the largest components is positive, so that the rounding does not choose the
             # sign where several have the same size.
             big = int(np.flatnonzero(np.abs(u) > (1 - 1e-9) * top)[0])
@@ -676,6 +693,10 @@ def discrete_cp(fx, links, weighted):
     return [math.nan if best == -np.inf else float(best)]
 
 
+SETTLED = 1e-12     # the last round of steps, relative to the largest c
+APART = 1e-4        # two unit-length corenesses this far apart at an element are two
+
+
 def minres_cp(fx, weighted, output):
     """MINRES by bounded quasi-Newton from several starts; the residual, or
     the unit-norm coreness."""
@@ -707,38 +728,54 @@ def minres_cp(fx, weighted, output):
     rng = np.random.default_rng(2024)
     deg = (a.sum(axis=0) + a.sum(axis=1)) / 2.0
     starts = [deg / max(deg.max(), 1e-12)] + [rng.uniform(0.0, 1.0, fx.n) for _ in range(20)]
-    best = None
-    for c0 in starts:
-        res = minimize(objective, c0, jac=True, method="L-BFGS-B",
-                       bounds=Bounds(0.0, np.inf),
-                       options={"ftol": 1e-15, "gtol": 1e-12, "maxiter": 20000})
-        if best is None or res.fun < best.fun:
-            best = res
+    ends = [minimize(objective, c0, jac=True, method="L-BFGS-B", bounds=Bounds(0.0, np.inf),
+                     options={"ftol": 1e-15, "gtol": 1e-12, "maxiter": 20000}) for c0 in starts]
+    best = min(ends, key=lambda res: res.fun)
     # Polish the best point with exact coordinate minimization, c_i =
     # max(0, sum_j (a_ij + a_ji) c_j / (k sum_j c_j^2)) over j != i, with k = 2
     # for directed and 1 for undirected networks, which makes the result independent of where the
     # quasi-Newton iterations stopped (they differ across platforms on flat
     # objectives such as path10's).
-    c = best.x.copy()
     full = np.zeros((fx.n, fx.n))
     full[mask] = x
-    for _ in range(200000):
-        change = 0.0
-        for i in range(fx.n):
-            others = np.arange(fx.n) != i
-            num = float(full[i, others] @ c[others] + full[others, i] @ c[others])
-            # Each ordered pair is a term when directed, each unordered
-            # pair when undirected.
-            den = (2.0 if fx.directed else 1.0) * float(c[others] @ c[others])
-            new = max(0.0, num / den) if den > 0 else 0.0
-            change = max(change, abs(new - c[i]))
-            c[i] = new
-        if change < 1e-15:
-            break
+
+    def polished(c):
+        c = c.copy()
+        for _ in range(200000):
+            change = 0.0
+            for i in range(fx.n):
+                others = np.arange(fx.n) != i
+                num = float(full[i, others] @ c[others] + full[others, i] @ c[others])
+                # Each ordered pair is a term when directed, each unordered
+                # pair when undirected.
+                den = (2.0 if fx.directed else 1.0) * float(c[others] @ c[others])
+                new = max(0.0, num / den) if den > 0 else 0.0
+                change = max(change, abs(new - c[i]))
+                c[i] = new
+            if change < 1e-15:
+                break
+        return c, change <= SETTLED * float(c.max(initial=0.0))
+
+    def unit_length(c):
+        norm = np.linalg.norm(c)
+        return c / norm if norm > 0 else np.full(fx.n, math.nan)
+    c, settled = polished(best.x)
+    least, out = float(objective(c)[0]), unit_length(c)
     if output == "residual":
-        return [float(objective(c)[0])]
-    norm = np.linalg.norm(c)
-    return list(c / norm) if norm > 0 else [math.nan] * fx.n
+        return [least]
+    if not settled:
+        # A star has no minimizer (the hub's c grows without end, the residual falls to 0): where the steps stop is no value.
+        raise unit.Declined("the search for the coreness does not settle: there may be no minimizer")
+    # Another start may end at another point of the same residual (a mirror image, where the minimizer has not the
+    # network's symmetry). Which of the two came first was decided by the rounding of the search: there is no one
+    # coreness, and the value is nan, as for the networks above.
+    room = 1e-12 * float(x @ x)
+    for res in ends:
+        if res.fun <= least + 1e-7 * float(x @ x) and np.abs(unit_length(res.x) - out).max() > APART:
+            other, _ = polished(res.x)
+            if abs(float(objective(other)[0]) - least) <= room and np.abs(unit_length(other) - out).max() > APART:
+                return [math.nan] * fx.n
+    return list(out)
 
 
 def limit_correlation(x, mask, n):

@@ -21,7 +21,7 @@
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
 # are no events, every value is written as NA (no value); the definition
-# oracle recognizes this by no convergence in 200 iterations. Without events
+# oracle settles this in fractions before it searches. Without events
 # remstats and survival are not asked, and nothing is written for them.
 #
 # Candidate options:

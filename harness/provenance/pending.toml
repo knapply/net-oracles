@@ -23,3 +23,10 @@ why = "The entries say how their numbers go with the weights (scaled), and these
 added = "2026-12-27"
 waits = ["inputs"]
 scripts = ["gephi_oracle.py", "jgrapht_oracle.py", "r_descriptive_more.R"]
+
+[[update]]
+name = "the definitions whose answer followed the processor"
+why = "Whether the leading eigenvector of a division, a Perron vector under very wide weights, a coreness and the estimate of a relational event model have a value no longer depends on the last digits of the machine, and two vectors are exact to those digits. One reference goes: the coreness of two triangles, where either is the core. The other scripts read a changed declaration or import the changed helper (eigen_check.py)."
+added = "2026-12-26"
+waits = ["inputs"]
+scripts = ["cpnet_oracle.py", "eigenvectors_definition_oracle.py", "groups_definition_oracle.py", "groups_networkx_oracle.py", "latent_definition_oracle.py", "models_fit_definition_oracle.py", "nx_power_definition_oracle.py", "nx_shims_definition_oracle.py", "r_groups.R", "readings_definition_oracle.py", "rem_definition_oracle.py", "roles_definition_oracle.py", "sbm_definition_oracle.py", "spectral_definition_oracle.py", "spectral_matrices_definition_oracle.py", "spectral_matrices_networkx_oracle.py", "topography_definition_oracle.py", "trees_random_definition_oracle.py"]
