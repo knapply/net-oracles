@@ -103,6 +103,7 @@ from __future__ import annotations
 
 import difflib
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -126,13 +127,18 @@ def read_pairs(entries: dict) -> set[tuple[str, str]]:
 
 def golden_files(root: Path) -> list[tuple[str, str, str, str]]:
     """(path, oracle, fixture, golden name) of every reference output under harness/golden."""
-    out = []
-    base = root / "harness" / "golden"
-    for p in sorted(base.glob("*/*/*")):
-        if p.is_file() and p.name != "VERSION" and "/.hashes/" not in p.as_posix():
-            out.append((p.relative_to(root).as_posix(), p.parent.parent.name, p.parent.name,
-                        EXT.sub("", p.name)))
-    return out
+    base = root / "harness" / "golden"      # by scandir: 118,000 pathlib objects take ten times as long
+    found = [(o.name, f.name, x.name) for o in _within(base) if o.is_dir() and o.name != ".hashes"
+             for f in _within(o.path) if f.is_dir() and f.name != ".hashes"
+             for x in _within(f.path) if x.name != "VERSION" and x.is_file()]
+    return [(f"harness/golden/{o}/{f}/{x}", o, f, EXT.sub("", x)) for o, f, x in sorted(found)]
+
+
+def _within(folder) -> list:
+    if not os.path.isdir(folder):
+        return []
+    with os.scandir(folder) as held:
+        return list(held)
 
 
 def orphans(root: Path, entries: dict, fixtures: set[str]) -> list[tuple[str, str, str]]:

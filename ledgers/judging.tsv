@@ -3224,6 +3224,7 @@ scripts/golden_audit.py	ROOT	105d73ed2ade
 scripts/golden_audit.py	UNANSWERED	85722438a100
 scripts/golden_audit.py	UNANSWERED_HEADER	4a8c39c3e726
 scripts/golden_audit.py	_live()	db7fbd858570
+scripts/golden_audit.py	_within()	cdb141e50ff1
 scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
@@ -3231,7 +3232,7 @@ scripts/golden_audit.py	check_missing()	bd572494b7f9
 scripts/golden_audit.py	constant()	cbcb7a4bcf1c
 scripts/golden_audit.py	declared_differs()	ae1abe09cd81
 scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
-scripts/golden_audit.py	golden_files()	88cb23a7764b
+scripts/golden_audit.py	golden_files()	49507878ae8a
 scripts/golden_audit.py	graph_size()	708ac6639875
 scripts/golden_audit.py	input_independent_problems()	9154beae7c59
 scripts/golden_audit.py	left_out()	d31ace2231fc
@@ -3354,11 +3355,13 @@ scripts/labels.py	GOLDEN	4150570c5bec
 scripts/labels.py	ROOT	105d73ed2ade
 scripts/labels.py	SIZED	24bf1ca1f9b4
 scripts/labels.py	bounds()	6631548c35c5
-scripts/labels.py	could_name()	11f1a9a62547
-scripts/labels.py	fraction_in()	d13e9e13aa76
+scripts/labels.py	committed()	ccd42391f045
+scripts/labels.py	could_name()	77bef03ec6c0
+scripts/labels.py	fraction_in()	8179c21b1b75
 scripts/labels.py	main()	2dd84296293d
 scripts/labels.py	numbers_of()	bc8e51224c11
-scripts/labels.py	problems()	5e63798ba54a
+scripts/labels.py	outputs_of()	7aad3e3be3ca
+scripts/labels.py	problems()	27845202fa01
 scripts/labels.py	size_of()	5c4325aebc08
 scripts/labels.py	sizes_in()	8e1a4c61de10
 scripts/labels.py	the lines outside every function	97955d1445c0
