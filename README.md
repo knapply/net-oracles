@@ -34,7 +34,7 @@ This repository is a ruler: a neutral public instrument that settles the correct
 - `ledgers/`: why something was changed, and what is held to what it was: every rule held less strictly than before (`loosened.toml`), the digests of the code that judges (`judging.tsv`), who read a source that is said to leave something out (`unsaid.tsv`). No judge reads them (`scripts/tests/test_ledgers.py`).
 - `answers/`: known-answer families, exact values derived by hand with the derivation printed, for measures no second tool offers (format and rules in `answers/README.md`), and `answers/lanes.md`, the entries that still have one source, by lane, each with a suggested second source.
   - `references.bib`: every cited key.
-- `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
+- `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value, sources that agree only where the answer takes no work, or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
 
 ## Regenerate
 

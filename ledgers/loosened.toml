@@ -2261,14 +2261,9 @@ items = [
   "scripts/corroboration.py: NO_ROW_KINDS: does f838c0886a8c -> 87cba0620e3f",
   "scripts/corroboration.py: PLAIN: does 597ea0d99d97 -> f7f45458554d",
   "scripts/corroboration.py: REASON_KINDS: does 71518359fe9c -> 9caeffff791d",
-  "scripts/corroboration.py: STATES: does 551d86ba7d05 -> f7adbd71c281",
   "scripts/corroboration.py: lane_rows(): does 6464912c3f0e -> b2ff4ba16071",
-  "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> e82d5f86c9f6",
   "scripts/corroboration.py: load_reasons(): does 83aa7ef818f3 -> 276cde9fd734",
   "scripts/corroboration.py: measure_states(): does b27970ff2eca -> 199e9c56d3e4",
-  "scripts/corroboration.py: open_entries(): does 9b001232b309 -> 99e6570821b8",
-  "scripts/corroboration.py: plain_reason(): does ebfdf835f8ca -> 8e22b866236d",
-  "scripts/corroboration.py: reason_problems(): does b5033ac01e92 -> d5865428c2b4",
   "scripts/corroboration.py: report(): does 66d2c89c500d -> 853d709feb54",
   "scripts/declared.py: range_plants(): does 0fc341716736 -> 97d1c1d658cb",
   "scripts/refpack.py: manifest(): does e97661823c33 -> bb3c1bd3f9a6",
@@ -2362,22 +2357,6 @@ items = [
   "runner/verify.py: cell_states(): does 9dff43777b78 -> 99152b26b7b5",
   "runner/verify.py: row_group(): does ffee581c1e21 -> c4d230be4759",
   "runner/verify.py: verdict_line(): does 782873985150 -> a309d8226ecd",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The count of limits that two sources share, a state of its own beside the established entries (test_corroboration.py, class Limits). A known-answer case that repeats a convention of the manifest, such as 0 for an isolate, says so and is no longer a second source, so the count of rows that rest on one source rose by two; the list of the cells with one source is written by the count and held by its check (scripts/tests/test_corroboration.py, runner/tests/test_one_source.py)."
-items = [
-  "scripts/corroboration.py: build(): does acb0dde7845a -> 2cb017606a73",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before. It also writes how many limits two independent sources share, as a count of their own that is pinned in both directions. The list of the cells without two sources that agree (harness/one_source.tsv) is one output more that the check holds to the count."
-items = [
-  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> 6c7b82bacc60",
 ]
 
 [[loosened]]
@@ -3560,6 +3539,41 @@ why = "Nothing is established by it: a limit that two independent sources state 
 items = [
   "scripts/declared.py: plants(): does 54191e66013f -> 49e5b62e713b",
   "scripts/declared.py: survey(): does 2c093c68e0fd -> ca56fa221ff2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before. Entries on which sources agree only where the answer takes no work (a marker, a rule without a method, one or two nodes) are a group of their own and no longer count as corroborated or partial; an entry may still name one as the place where its draws are checked."
+items = [
+  "scripts/corroboration.py: STATES: does 551d86ba7d05 -> 8f051721e2ef",
+  "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> 5079e3639d80",
+  "scripts/corroboration.py: open_entries(): does 9b001232b309 -> 949f738fd26b",
+  "scripts/corroboration.py: plain_reason(): does ebfdf835f8ca -> d0b06528b066",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The count of limits that two sources share, a state of its own beside the established entries (test_corroboration.py, class Limits). A known-answer case that repeats a convention of the manifest, such as 0 for an isolate, says so and is no longer a second source, so the count of rows that rest on one source rose by two; the list of the cells with one source is written by the count and held by its check (scripts/tests/test_corroboration.py, runner/tests/test_one_source.py). Entries on which sources agree only where the answer takes no work (a marker, a rule without a method, one or two nodes) are a group of their own and no longer count as corroborated or partial; an entry may still name one as the place where its draws are checked."
+items = [
+  "scripts/corroboration.py: build(): does acb0dde7845a -> b24febb8436b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before. It also writes how many limits two independent sources share, as a count of their own that is pinned in both directions. The list of the cells without two sources that agree (harness/one_source.tsv) is one output more that the check holds to the count. Entries on which sources agree only where the answer takes no work (a marker, a rule without a method, one or two nodes) are a group of their own and no longer count as corroborated or partial; an entry may still name one as the place where its draws are checked."
+items = [
+  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> bf09e6ebbd9a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before. Entries on which sources agree only where the answer takes no work (a marker, a rule without a method, one or two nodes) are a group of their own and no longer count as corroborated or partial; an entry may still name one as the place where its draws are checked."
+items = [
+  "scripts/corroboration.py: reason_problems(): does b5033ac01e92 -> dc182c3534a0",
 ]
 
 [[loosened]]

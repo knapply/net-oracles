@@ -41,6 +41,19 @@ class Scan(unittest.TestCase):
         self.assertIsNone(self.scan({"path": [nan] * 4, "two": [0.0, 0.0, 0.0, 1.0]}, False))
         self.assertIsNone(self.scan({"path": [nan, 1.0, 1.0, nan]}, False))
 
+    def test_a_network_of_two_nodes_hides_nothing(self):
+        inf, nan = float("inf"), float("nan")
+        GRAPHS["pair"] = 2, [(0, 1)], False
+        # an embedding: no value, no tie, and one pair
+        self.assertEqual(self.scan({"path": [nan], "two": [0.0] * 4, "pair": [1.0, 1.0, 1.0, 0.0]}, False), "zero")
+        bag = lambda n: [-inf, 2.0, 1.0, n - 1.0, float(n), *map(float, range(n))]  # noqa: E731
+        self.assertEqual(self.scan({"path": bag(4), "arcs": bag(3), "pair": bag(2)}, False), "one bag")
+        self.assertIsNone(self.scan({"path": bag(4), "arcs": [-inf, 3.0, 1.0, 1.0, 2.0, 0.0, 1.0, 2.0, 1.0, 2.0]}, False))
+        # its own input: the network that carries it says nothing
+        spec = {"oracles": {"definition": {"undefined_reason": "the cases are fixed and do not use the fixture graph"}}}
+        got = tr.scan([{"entry": "e", "fixture": "pair"}], {"e": spec}, lambda r: [3.0, 1.0], GRAPHS.get)
+        self.assertEqual(got, {})
+
     def test_the_list_is_held_to_the_scan(self):
         why = "a reason that is long enough here"
         self.assertEqual(tr.problems({"e": ("zero", 3)}, {"e": ("zero", "unsettled", why)}), [])

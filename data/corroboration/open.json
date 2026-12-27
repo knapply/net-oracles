@@ -31,8 +31,8 @@
   "measures": [
    "ap_nx_ramsey"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "with two nodes or more the order of the nodes chooses among cliques and independent sets of one size; ap_nx_ramsey_valid checks an answer's own properties"
  },
  {
@@ -207,8 +207,8 @@
   "measures": [
    "greedy_color"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "which of several nodes of least degree is removed first is open, and that changes the colours on every other network; color_smallest_last_valid checks a colouring's own properties"
  },
  {
@@ -883,17 +883,17 @@
   "measures": [
    "cnx_label_propagation"
   ],
-  "state": "no_one_value",
-  "why": "no single value answers this: every right answer has the same properties, and only these are checked",
-  "detail": "NetworkX's page for the method does not say which colouring of the nodes it uses, in which order the colours take turns, or how labels are numbered. With every colouring allowed, one label for a whole connected part is a right answer on every network, so returning the connected parts cannot be told from the method, and other right answers differ from it. What each right answer has, a label at every node that is among the most frequent of its neighbours, is computed from the labels a tool answers with, in the entry named here (undirected networks). Checked instead by: label_prop_fixed_point_semisync."
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "one label for each connected part is a right answer of the method on every network as long as any proper colouring is allowed, and the documentation read here sets no bound on its colours; so a program that returns the components cannot be told from the method, and where the answer is the only one it is the components"
  },
  {
   "entry": "nx_leiden_seeded",
   "measures": [
    "cnx_leiden_seeded"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "with two nodes or more the draws choose the partition and the numbers of its groups; nx_leiden_seeded_valid checks an answer's own properties"
  },
  {
@@ -901,8 +901,8 @@
   "measures": [
    "cnx_louvain_seeded"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "the answer is claimed only where one partition alone has no union of two groups that raises the modularity, and there it is the components (none of 216,700 such random networks of 4 to 9 nodes had another); everywhere else the order of the visits chooses. nx_louvain_seeded_valid checks an answer's own properties, which the components of an ordinary network do not have"
  },
  {
@@ -910,8 +910,8 @@
   "measures": [
    "cnx_seeded_labels"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "with two nodes or more the draws choose the labels and their numbers; nx_seeded_labels_valid checks an answer's own properties"
  },
  {
@@ -1554,8 +1554,8 @@
   "measures": [
    "st_coloring"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "with two nodes or more the colours can change places; st_coloring_valid checks a colouring's own properties"
  },
  {
@@ -1626,8 +1626,8 @@
   "measures": [
    "voronoi"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "on the three networks where the search meets no tie the best radius gives the components; a directed network without a tie that parts into more groups would show the method. voronoi_membership has such rows on undirected networks"
  },
  {

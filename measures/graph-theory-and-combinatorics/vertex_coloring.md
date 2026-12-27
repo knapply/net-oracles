@@ -58,7 +58,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Coloring {#st_coloring}
 
-**Not established for every form.** `st_coloring`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `st_coloring`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
@@ -96,7 +96,7 @@ Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
 ## Greedy color {#greedy_color}
 
-**Not established for every form.** `color_largest_first`, `color_largest_first_successors`, `color_saturation_whole_degree`: the answer follows NetworkX's own order or tie rule, which the reference restates. `color_smallest_last`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `color_smallest_last`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool. `color_largest_first`, `color_largest_first_successors`, `color_saturation_whole_degree`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
 **One source on some networks:** `color_independent_set` on 3 of 5.
 

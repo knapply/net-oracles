@@ -3003,6 +3003,7 @@ scripts/corroboration.py	NO_ROUTINE	f08e194b262c
 scripts/corroboration.py	NO_ROW_KINDS	87cba0620e3f
 scripts/corroboration.py	NO_VALUE	e656a121df23
 scripts/corroboration.py	NO_VALUE_STATES	b3e9f337fbb1
+scripts/corroboration.py	NO_WORK	b8a8f7b36d8d
 scripts/corroboration.py	ONE_SOURCE	d3b489debccd
 scripts/corroboration.py	ONE_SOURCE_HEAD	792f8da4b268
 scripts/corroboration.py	ONE_TOOL	9c0c29f0f8ce
@@ -3017,7 +3018,8 @@ scripts/corroboration.py	REASON_KINDS	9caeffff791d
 scripts/corroboration.py	RESULTS	8fc2af024fde
 scripts/corroboration.py	ROOT	105d73ed2ade
 scripts/corroboration.py	ROW_KINDS	a93f4ff21765
-scripts/corroboration.py	STATES	f7adbd71c281
+scripts/corroboration.py	STATES	8f051721e2ef
+scripts/corroboration.py	TRIVIAL	85595b390c53
 scripts/corroboration.py	Tree.__contains__()	d46a26530cf3
 scripts/corroboration.py	Tree.__getitem__()	d886a4581072
 scripts/corroboration.py	Tree.__init__()	b3e9573852cd
@@ -3030,7 +3032,7 @@ scripts/corroboration.py	_covers()	7e938573406c
 scripts/corroboration.py	_num()	d8686597751a
 scripts/corroboration.py	area_of()	276f2a4e234e
 scripts/corroboration.py	basis_of()	7d0fc36d2e25
-scripts/corroboration.py	build()	2cb017606a73
+scripts/corroboration.py	build()	b24febb8436b
 scripts/corroboration.py	case_lines()	97a8cb075a78
 scripts/corroboration.py	case_vector()	38e470e74502
 scripts/corroboration.py	class Tree	6dc72b97770d
@@ -3046,7 +3048,7 @@ scripts/corroboration.py	exact_compare()	c04cf47d23ca
 scripts/corroboration.py	import_review()	f2635f040c6f
 scripts/corroboration.py	lane_of()	6d2f83ca2238
 scripts/corroboration.py	lane_rows()	b2ff4ba16071
-scripts/corroboration.py	lanes_md()	e82d5f86c9f6
+scripts/corroboration.py	lanes_md()	5079e3639d80
 scripts/corroboration.py	limit_plants()	10b0c6107a71
 scripts/corroboration.py	limit_state()	942017cd2584
 scripts/corroboration.py	lineage_of()	358c5b619437
@@ -3067,15 +3069,15 @@ scripts/corroboration.py	moved()	9aed7337eab8
 scripts/corroboration.py	object_checked()	2ec3276b98e9
 scripts/corroboration.py	one_answer()	32c4430bac27
 scripts/corroboration.py	one_source_text()	801a859b5d61
-scripts/corroboration.py	open_entries()	99e6570821b8
-scripts/corroboration.py	open_state()	1c875fd7f3d3
-scripts/corroboration.py	outputs()	6c7b82bacc60
+scripts/corroboration.py	open_entries()	949f738fd26b
+scripts/corroboration.py	open_state()	17ba8c4c6b11
+scripts/corroboration.py	outputs()	bf09e6ebbd9a
 scripts/corroboration.py	parse_plant()	1fde155186f1
-scripts/corroboration.py	plain_reason()	8e22b866236d
+scripts/corroboration.py	plain_reason()	d0b06528b066
 scripts/corroboration.py	positions_of()	5b226c993b68
 scripts/corroboration.py	raise_problems()	e08f0fa16575
 scripts/corroboration.py	readings_tables()	bf93916cec71
-scripts/corroboration.py	reason_problems()	d5865428c2b4
+scripts/corroboration.py	reason_problems()	dc182c3534a0
 scripts/corroboration.py	repeats()	eae05dbe7c99
 scripts/corroboration.py	report()	853d709feb54
 scripts/corroboration.py	restated_of()	8a2257c999d0
@@ -3085,6 +3087,7 @@ scripts/corroboration.py	side_part()	aded63fbdd1a
 scripts/corroboration.py	side_size()	008744ecc66e
 scripts/corroboration.py	steps_reasons()	59562da2e07e
 scripts/corroboration.py	tags_of()	43cfc9ebf3a4
+scripts/corroboration.py	takes_work()	39fc9e90faf1
 scripts/corroboration.py	the lines outside every function	5cd4069d3273
 scripts/corroboration.py	told()	13a912ea80b2
 scripts/corroboration.py	told_apart()	9247e829f5f3
@@ -3667,16 +3670,19 @@ scripts/sized_agreement.py	within_bounds()	444a42aee9fa
 scripts/trivial_references.py	HARNESS	1a2c50fa513c
 scripts/trivial_references.py	LIST	50064536f097
 scripts/trivial_references.py	OUTCOMES	042717be64d2
+scripts/trivial_references.py	OWN_INPUT	897d91f3d718
 scripts/trivial_references.py	ROOT	105d73ed2ade
-scripts/trivial_references.py	RULES	8b88919ece38
+scripts/trivial_references.py	RULES	6e24b82ca3e8
 scripts/trivial_references.py	canon()	952dd27cf17b
-scripts/trivial_references.py	fits()	fef75e75aab2
+scripts/trivial_references.py	fits()	e3971ddfc912
 scripts/trivial_references.py	found()	4cdd8c164998
 scripts/trivial_references.py	listed()	475e3fd0f061
 scripts/trivial_references.py	main()	b6ef6bf427c0
+scripts/trivial_references.py	one_bag()	5638e47feb36
+scripts/trivial_references.py	own_input()	afaaebb32919
 scripts/trivial_references.py	parts()	b4bf9d75b2af
 scripts/trivial_references.py	problems()	aef93f8c1ef2
-scripts/trivial_references.py	scan()	039b2b07ccfb
+scripts/trivial_references.py	scan()	133228bae0dc
 scripts/trivial_references.py	sys.path[:0]	c417f05f11ec
 scripts/trivial_references.py	the lines outside every function	76ff516174b0
 scripts/unread_keys.py	NETWORKS	598bbb5762d7

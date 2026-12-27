@@ -133,7 +133,7 @@ def main(argv: list[str]) -> int:
         return 2
     want = texts()
     if argv == ["list"]:
-        for state in ("one_source", "limit_established", "covered_elsewhere", "no_reference", "no_one_value", "nothing_checked"):
+        for state in ("one_source", "limit_established", "covered_elsewhere", "no_reference", "no_one_value", "no_work", "nothing_checked"):
             names = [x["measure"] for x in json.loads(want["measures.json"]) if x["state"] == state]
             print(f"{state}: {len(names)}\n  " + ", ".join(names))
         return 0

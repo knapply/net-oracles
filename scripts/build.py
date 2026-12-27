@@ -417,6 +417,7 @@ NOT_ESTABLISHED = {
     "no_one_value": "Not established: no one value answers it.",
     "one_source": "Not established: one source.",
     "no_reference": "Not established: no reference value.",
+    "no_work": "Not established: compared only where the answer takes no work.",
     "nothing_checked": "Not established: the comparison checks nothing.",
 }
 
@@ -455,6 +456,7 @@ OPEN_TEXT = {
     "no_one_value": "Several answers are right, or the answer is one tool's own random draw, or the reference is a level chosen here. No source could confirm a value. The detail names what is checked instead.",
     "one_source": "One source, or several that are not independent of each other. An equality between them is not counted as agreement.",
     "no_reference": "No value to hold a tool to: only a limit, a property or the absence of a value is recorded.",
+    "no_work": "Independent sources agree on these entries, but only on networks where the answer takes no work: no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes. A program that knows nothing of the measure gives the same answers there. None of these entries is counted as established.",
     "nothing_checked": "These entries check nothing. The reference is the same on every network, so a match says nothing about the tool that gives it, and no match on them is counted as evidence.",
 }
 
