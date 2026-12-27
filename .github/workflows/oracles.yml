@@ -156,6 +156,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts
+            harness/derived
             harness/oracles
             harness/sizes
             harness/manifest
