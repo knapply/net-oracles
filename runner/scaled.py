@@ -15,6 +15,11 @@ largest finite |x| among the numbers that go with the weights in one way, and th
 ways. It is never more than the number in the manifest: heavy weights widen nothing, and the numbers that do not go
 with the weights (counts, nodes, vectors of length 1) keep at least their bound.
 
+Whose values: where a candidate is judged the reference's alone, so its answer has no say in the bound it is held to. Where two
+tools are compared (triage, agreement, large networks) neither is the reference, and each side's part takes the size of that
+side's own values before the two parts are added. A side far too large brings back at most its own unscaled part, never more
+than the bound there was, and otherwise the parts are in proportion to the two sides' values.
+
 Where all those numbers are 0 (or none is finite) the values have no size. The weights give one: the largest |w| ** p over
 the edges with a weight other than 0. They also give it for a large network's answer of which only a digest is kept, where the
 numbers go with the weights in several ways: a digest does not keep the places. Without such an edge everything is 0, exactly, and there is no size to go by: 1.
