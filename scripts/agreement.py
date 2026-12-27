@@ -531,7 +531,8 @@ UNDECLARED = "; not the declared difference: "
 
 def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict):
     """prove(side): a function of an object check's name giving (holds, detail) of the check on that side's answer
-    (runner/declared.py has_property), each asked once."""
+    (runner/declared.py has_property), each asked once; `prove.graph` gives the network, for a constant whose place is a
+    rule of it (runner/places.py)."""
     @functools.cache
     def graph():
         edges, directed = size[2]()
@@ -540,7 +541,11 @@ def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict):
     @functools.cache
     def ask(name: str, check: str):
         return dmod.has_property(check, graph(), spec.get("params"), sd[name]["values"])
-    return lambda name: functools.partial(ask, name)
+
+    def prove(name: str):
+        return functools.partial(ask, name)
+    prove.graph = graph
+    return prove
 
 
 def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_dir: str, rng=None, prove=None
@@ -581,7 +586,8 @@ def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_di
                               named(docs[a]) if a in docs else None, named(docs[b]) if b in docs else None,
                               "values" if mode in BOUNDS else mode, rng() if rng is not None and any(
                                   dmod.one_sided(x) for x in docs.values()) else None,
-                              *(prove(n) if prove is not None and n in docs else None for n in (a, b)))
+                              *(prove(n) if prove is not None and n in docs else None for n in (a, b)),
+                              graph=getattr(prove, "graph", None))
     return ok, why
 
 

@@ -183,10 +183,13 @@ class DocumentedRows(unittest.TestCase):
     def test_without_one_a_form_that_reads_the_tool_alone_tests_nothing(self):
         nan = float("nan")
         for expect, ref, ours in (([{"instead": ["NA"]}], [verify.cells.NA], [123.0, 456.0]),
-                                  ([{"values": [0, "nan"]}], [0.0, nan, 0.0], [5.0, 1e9, -3.0]),
+                                  ([{"values": {"is": [0, "nan"], "at": [0, 1, 2]}}], [0.0, nan, 0.0], [5.0, 1e9, -3.0]),
                                   ([{"same_as": "x"}], [1.0], [7.0]), ([{"within": {"abs": 1}}], [0.5], [0.9])):
             got = self.row(ours, ref, expect, named={"x": [1.0]}, range=(0.0, 1.0) if ref == [0.5] else None)
             self.assertEqual(got[1], ("manifest", "untested"), expect)
+        # a constant due where there is no value: an answer with a number there is wrong
+        self.assertEqual(self.row([nan, 2.0], [0.0, 2.0], [{"values": [0]}])[1], ("manifest", "untested"))
+        self.assertEqual(self.row([5.0, 2.0], [0.0, 2.0], [{"values": [0]}])[0], Outcome.mismatch_value)
         self.assertEqual(self.row([1.0, 2.0], [2.0, 4.0], [{"scale": 2}])[1], ("manifest", "tested"))
         self.assertEqual(self.row([1.0, 4.0, 3.0], [2.0, 4.0, 6.0], [{"scale": 2}])[0], Outcome.mismatch_value)
         self.assertEqual(self.row([1e12], [1.0], [{"le": True}])[1], ("manifest", "direction"))

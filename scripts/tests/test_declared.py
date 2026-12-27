@@ -167,7 +167,7 @@ class Plants(unittest.TestCase):
         """The first block in order can carry a wrong value; the plant of tags that never differ
         would overwrite it, and the wrong value would be reported as missed."""
         # the count holds one value between one and two tolerances for each block that can carry it
-        for blocks, count in (({"a": [{"scale": 2}], "b": [{"values": [4]}]}, 4),      # both can: one gives it up
+        for blocks, count in (({"a": [{"scale": 2}], "b": [{"values": {"is": [4], "at": [1]}}]}, 6),      # both can: one gives it up; b its constant elsewhere, twice
                               ({"a": [{"scale": 2}], "b": [{"within": {"abs": 1e300}}]}, 3)):   # b admits any number
             with tempfile.TemporaryDirectory() as d:
                 h = self.tree(d, blocks)
@@ -181,7 +181,7 @@ class Plants(unittest.TestCase):
         reading beside it has no output yet, and a wrong value is then undecided, which fails the check too."""
         import json
         with tempfile.TemporaryDirectory() as d:
-            h = self.tree(d, {"a": [{"same_as": "definition/a_as_n"}, {"values": [4]}]})
+            h = self.tree(d, {"a": [{"same_as": "definition/a_as_n"}, {"values": {"is": [4], "at": [1]}}]})
             decls, cells = dc.survey(h)
             self.assertEqual([c["fits"] for c in cells[("a", "networkx")]], [True])
             _d, planted = dc.survey(h, lambda e, o, g, t, others: [0.0, 9.0])
@@ -195,7 +195,7 @@ class Plants(unittest.TestCase):
     def test_the_plant_goes_where_the_reading_is_at_hand(self):
         import shutil
         with tempfile.TemporaryDirectory() as d:
-            h = self.tree(d, {"a": [{"same_as": "definition/a_as_n"}, {"values": [4]}], "b": [{"values": [4]}]})
+            h = self.tree(d, {"a": [{"same_as": "definition/a_as_n"}, {"values": {"is": [4], "at": [1]}}], "b": [{"values": {"is": [4], "at": [1]}}]})
             for root in (h / "fixtures", h / "golden" / "definition", h / "golden" / "networkx"):
                 shutil.copytree(root / "g", root / "h")
             (h / "golden" / "definition" / "h" / "a_as_n.csv").write_text("value\n0\n4\n")
@@ -210,9 +210,22 @@ class Plants(unittest.TestCase):
             self.assertIn(("a", "h", False), seen)
             self.assertNotIn(("a", "g", None), seen)
 
+    def test_a_constant_that_passes_anywhere_is_missed(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            h = self.tree(d, {"b": [{"values": {"is": [4], "at": [1]}}]})
+            decls, cells = dc.survey(h)
+            self.assertEqual(dc.place_plants(decls, cells, h), (1, 1, []))
+            real = dc.not_due(decls["b", "networkx"], cells["b", "networkx"][0], None)
+            self.assertEqual(real, [4.0, 2.0])
+            anywhere = lambda place, other, graph=None, same=None: lambda i, x: True  # noqa: E731
+            with mock.patch.object(dmod.places, "due", anywhere), mock.patch.object(dc, "not_due", lambda b, c, g: real):
+                missed = dc.place_plants(decls, cells, h)[2]
+            self.assertEqual(len(missed), 2, missed)
+
     def test_a_plant_that_the_check_does_not_name_is_missed(self):
         with tempfile.TemporaryDirectory() as d:
-            h = self.tree(d, {"a": [{"scale": 2}], "b": [{"values": [4]}]})
+            h = self.tree(d, {"a": [{"scale": 2}], "b": [{"values": {"is": [4], "at": [1]}}]})
             decls, cells = dc.survey(h)
             real = dc.cell_problems
             dc.cell_problems = lambda k, b, c: []

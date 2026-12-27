@@ -2458,7 +2458,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
             m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
-            if declmod.property_of(m.get("own_reading") or m.get("expect")):
+            if declmod.reads_network(m.get("own_reading") or m.get("expect")):
                 m["graph"] = graph_of(b, m["fixture"])
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))

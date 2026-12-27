@@ -1493,7 +1493,7 @@ class AsDeclared(unittest.TestCase):
 
     def test_the_declared_difference_is_documented(self):
         self.assertEqual(self.status([2.0, 4.0], [{"scale": 2}])[("definition", "x")][0], "documented")
-        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0],
+        self.assertEqual(self.status([0.0, 2.0], [{"values": {"is": [0], "at": [0]}}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0],
                          "documented")
 
     def test_planted_wrong_value_under_the_tag_is_not_documented(self):
@@ -1542,7 +1542,7 @@ class AsDeclared(unittest.TestCase):
 
     def test_the_other_side_of_a_declared_difference_is_judged(self):
         """The tool gives its constant whatever the definition says; only a third side can tell a wrong definition."""
-        fill = [{"values": [0]}]
+        fill = [{"values": {"is": [0], "at": [0]}}]
         for right, third, want in (((1.0, 2.0), None, "other_unjudged"), ((1.0, 2.0), (1.0, 2.0), "documented"),
                                    ((1.0, 2.0), (1.5, 2.0), "other_unjudged")):
             got = self.status([0.0, 2.0], fill, self.WITNESS if third else None, third or ())
@@ -1569,7 +1569,7 @@ class OneSided(unittest.TestCase):
 
     def test_words_never_let_a_value_pass_a_limit(self):
         self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"]}, tags=("loops",)), "differs")
-        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": [4]}]},
+        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": {"is": [4], "at": [0]}}]},
                                       tags=("loops",)), "documented")
 
 

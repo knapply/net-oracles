@@ -2270,9 +2270,7 @@ items = [
   "scripts/corroboration.py: plain_reason(): does ebfdf835f8ca -> 8e22b866236d",
   "scripts/corroboration.py: reason_problems(): does b5033ac01e92 -> d5865428c2b4",
   "scripts/corroboration.py: report(): does 66d2c89c500d -> 853d709feb54",
-  "scripts/declared.py: plants(): does 54191e66013f -> 1a9bbca19904",
   "scripts/declared.py: range_plants(): does 0fc341716736 -> 97d1c1d658cb",
-  "scripts/declared.py: survey(): does 2c093c68e0fd -> 999414f24a29",
   "scripts/refpack.py: manifest(): does e97661823c33 -> bb3c1bd3f9a6",
 ]
 
@@ -2363,7 +2361,6 @@ items = [
   "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> 6d1a804167f3",
   "runner/verify.py: cell_states(): does 9dff43777b78 -> 99152b26b7b5",
   "runner/verify.py: row_group(): does ffee581c1e21 -> c4d230be4759",
-  "runner/verify.py: settle_rows(): does 66d1aaa4d5bd -> fa859b95ce8a",
   "runner/verify.py: verdict_line(): does 782873985150 -> a309d8226ecd",
 ]
 
@@ -2563,14 +2560,6 @@ lets_pass = "fewer"
 why = "A tool that differs from the definition and declares nothing of it there is wrong beside every other side too, and a pair whose declared reading is not at hand is what the definition says of it, where it passed as unjudged (fuzz/tests/test_open_pairs.py)."
 items = [
   "fuzz/triage.py: judge_cell(): does 634863646d40 -> 9fb8cd4c3223",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
-items = [
-  "fuzz/triage.py: prover(): does 357d506b73dc -> f69d1b90e872",
 ]
 
 [[loosened]]
@@ -3390,14 +3379,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right). Where a reading that explains a difference is not at hand, a side whose stopping rule is known in words is asked whether it could give this answer: yes explains the difference, and one that it could not give is a difference that stops the night, no longer a pair left untested (planted in fuzz/tests)."
-items = [
-  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> 356c6df2b513",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. Spectral bipartivity sums the matrix exponential until its terms vanish, where it ended after 400: on 500 nodes with degrees about 300 it gave 0.49999999110 for 0.5. The committed values move in their last digits at most. The extendability of a large double cover asks whether an edge lies in a perfect matching by the strong components beside one such matching, no longer by a new matching for each edge: the same answers on 500 random covers, and an end on a network of 115 nodes. The extendability of a cover of at most 20 nodes comes from Plummer's bound over the sets of nodes, no longer from every matching: the same on 550 random covers, with an end on complete ones."
 items = [
@@ -3531,6 +3512,54 @@ lets_pass = "more"
 why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
 items = [
   "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 2654d9107ecb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
+items = [
+  "runner/declared.py: _fits(): does 5c7bd654019e -> eb44128f3fd1",
+  "runner/declared.py: _unfit(): does a708de8f22a8 -> 44d6dd4e44bd",
+  "runner/declared.py: holds(): does acf9971242ac -> b1fb47fc987c",
+  "runner/declared.py: holds_pair(): does 30f784c463bc -> 729d80f59d0b",
+  "runner/declared.py: problems(): does 547afaf3f6ab -> 13d989b2828c",
+  "runner/declared.py: text(): does a4a40af47964 -> 79b85bfc9b40",
+  "scripts/agreement.py: as_declared(): does d277fbcf28e4 -> 6a7fefbd5802",
+  "scripts/agreement.py: prover(): does a60ecafaf18d -> 7c4209a239a2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right). Where a reading that explains a difference is not at hand, a side whose stopping rule is known in words is asked whether it could give this answer: yes explains the difference, and one that it could not give is a difference that stops the night, no longer a pair left untested (planted in fuzz/tests). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
+items = [
+  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> aa3d32110218",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
+items = [
+  "fuzz/triage.py: prover(): does 357d506b73dc -> 94f83f35ae9f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
+items = [
+  "runner/verify.py: settle_rows(): does 66d1aaa4d5bd -> 352dfb4e9676",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before. A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
+items = [
+  "scripts/declared.py: plants(): does 54191e66013f -> 49e5b62e713b",
+  "scripts/declared.py: survey(): does 2c093c68e0fd -> ca56fa221ff2",
 ]
 
 [[loosened]]

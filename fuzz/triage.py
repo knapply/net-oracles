@@ -602,6 +602,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
         return owned[side]
     owned: dict = {}
     prove.own = own
+    prove.graph = network
     return prove
 
 
@@ -661,7 +662,8 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
                               look(na, docs[na]) if na in docs else None, look(nb, docs[nb]) if nb in docs else None,
                               base_mode, rng() if rng is not None and any(
                                   dmod.one_sided(o.get("expect")) for o in docs.values()) else None,
-                              *(prove(n) if prove is not None and n in docs else None for n in (na, nb)))
+                              *(prove(n) if prove is not None and n in docs else None for n in (na, nb)),
+                              graph=getattr(prove, "graph", None))
     if ok is not True and hasattr(named, "bounds") and mode == "values":
         # equal to the named output within the rounding that the graph's conditioning leaves both
         for n, o, v in (side_a, side_b):

@@ -197,7 +197,7 @@ gmx_incidence:
     graphtool:
       call: "graph_tool.spectral.incidence(g) of the edges read without direction, one column per edge in the fixture's order"
       differs_when: [loops]
-      expect: [{values: [2]}]
+      expect: [{values: {is: [2], at: ends_of_loops}}]
       reason: >-
         graph-tool writes 2 at the node of a self-loop, whose column the entry leaves empty as
         NetworkX does; other columns agree.
