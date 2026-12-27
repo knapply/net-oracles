@@ -70,7 +70,7 @@ def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
     unit.Refused after `refused: `."""
     text = script.read_text(encoding="utf-8")
     if script.suffix == ".R":
-        return set(re.findall(r'\bdecline\(\s*"([^"]+)"', text))
+        return set(re.findall(r'\bdecline\((?:paste\()?\s*"([^"]+)"', text))
     tree, out = ast.parse(text), set()
     names = assigned(tree)
     for call in ast.walk(tree):

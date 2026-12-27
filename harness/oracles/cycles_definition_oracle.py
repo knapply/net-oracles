@@ -59,7 +59,7 @@ def horton_weights(fx, weighted):
         # Horton's candidates are made of shortest paths, and an edge of negative weight, walked
         # there and back, is a negative cycle: no path is shortest, and the walk back along the
         # predecessors would go round it for ever.
-        return unit.nothing("a negative weight: no shortest path, and the candidate cycles are made of them")
+        return unit.nothing("a negative weight: no shortest path, of which the cycles tried are made")
     # Each edge weighs the pair (w exactly, 2^e), added pairwise and compared
     # lexicographically: every strict comparison of the original totals is
     # kept, and the second part makes every path weight distinct (so shortest
