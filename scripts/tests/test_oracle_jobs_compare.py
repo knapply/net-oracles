@@ -108,6 +108,37 @@ class Compare(unittest.TestCase):
         got = {f["path"].rsplit("/", 1)[-1]: f["outcome"] for f in json.loads(rep.read_text())["files"]}
         self.assertEqual(got, {"degree_all.csv": "differs", "wide.csv": "within tolerance", "heur.csv": "bound"})
 
+    def test_a_value_that_moved_past_its_entrys_own_tolerance_arrives(self):
+        """The plant: a definition that is now worked out exactly gives 0 where 9.9e-13 is committed, under a tolerance of
+        1e-14. The update put the old bytes back (the difference is below 1e-9), so the exact value never arrived."""
+        g = self.root / "harness/golden/definition/fx_plain"
+        g.mkdir(parents=True)
+        files = {"exact": ("9.9e-13", "0", True), "loose": ("9.9e-13", "0", False), "light": ("1e-9", "1.0001e-9", True),
+                 "digits": ("0.30000000000000004", "0.3", False), "stated": ("9.9e-13", "0", True)}
+        for k, (old, _new, _) in files.items():
+            (g / f"{k}.csv").write_text(f"value\n{old}\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        for k, (_old, new, _) in files.items():
+            (g / f"{k}.csv").write_text(f"value\n{new}\n")
+        block = {"oracles": {"definition": {}}}
+        entries = {"exact": {"tolerance": {"abs": 1e-14, "rel": 1e-12}, **block}, "loose": {"tolerance": {"abs": 1e-9, "rel": 0}, **block},
+                   # the absolute part goes with the weights: 1e-12 times 1e-9, where 1e-13 is a ten-thousandth of the value
+                   "light": {"tolerance": {"abs": 1e-12, "rel": 1e-9}, "scaled": 1, **block}, "digits": {"tolerance": {"abs": 1e-12, "rel": 0}, **block},
+                   "stated": {"tolerance": {"abs": 1e-3, "rel": 0}, "oracles": {"definition": {"precision": {"abs": 1e-14, "rel": 0}}}}}
+        rep = self.root / "compare.json"
+        with mock.patch.object(oracle_jobs, "_ENTRIES", entries), mock.patch.object(oracle_jobs, "HARNESS", self.root / "harness"):
+            self.assertEqual(oracle_jobs.cmd_compare(rep, None), 0, "a rerun that reproduces to 1e-9 does not fail")
+            page = self.root / "page.md"
+            self.assertEqual(oracle_jobs.cmd_keep_committed(rep, page), 0)
+        for k, (old, new, moved) in files.items():
+            self.assertEqual((g / f"{k}.csv").read_text(), f"value\n{new if moved else old}\n", k)
+            self.assertEqual(f"fx_plain/{k}.csv" in page.read_text(), moved, k)
+
+    def test_a_side_with_a_band_of_its_own_keeps_it(self):
+        for oracle, entry in (("mc", "wide"), ("flat", "wide")):
+            self.assertEqual(self.outcome(oracle, "fx_plain", entry, "value\n0.5\n", "value\n0.50000001\n"), "within tolerance")
+
     def test_an_infinity_matches_only_itself(self):
         tol = (1e-12, 1e-9)
         self.assertTrue(oracle_jobs._close("inf", "inf", tol))

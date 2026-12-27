@@ -1780,14 +1780,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "A tool's own eigenvector that lay off the space before a rerun and lies off it after is a declared deviation that may be another vector in each run; it was reported as different, and now a documented input excuses it. One that leaves the space is still reported."
-items = [
-  "scripts/oracle_jobs.py: compare_bytes(): does 004d9e9f476f -> c8116cf82458",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "An entry whose references write NA for the vector of a repeated eigenvalue is compared number by number in a rerun, for there is one right text; only the kinds without a unique text are judged by the space."
 items = [
@@ -3107,6 +3099,38 @@ lets_pass = "the same"
 why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer."
 items = [
   "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> b9edf34aa04f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
+items = [
+  "scripts/oracle_jobs.py: PROTOCOL_PASS: does e28141e76595 -> f9225723c80f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
+items = [
+  "scripts/oracle_jobs.py: cmd_compare(): does ddcfd363c25f -> 883e01f45493",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
+items = [
+  "scripts/oracle_jobs.py: cmd_keep_committed(): does 55fa361979da -> 709f1cfdcc38",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A tool's own eigenvector that lay off the space before a rerun and lies off it after is a declared deviation that may be another vector in each run; it was reported as different, and now a documented input excuses it. One that leaves the space is still reported. A rerun whose value lies within 1e-9 of the committed one and further from it than the entry holds that side to (its precision or tolerance, the absolute part times the size of the values) is a value that moved: the update commits it, and a definition of the tree that gives such a value no longer agrees with the committed one (scripts/tests/test_oracle_jobs_compare.py plants 9.9e-13 becoming 0 under 1e-14). A check of a run passes it as before."
+items = [
+  "scripts/oracle_jobs.py: compare_bytes(): does 004d9e9f476f -> b9c88fd45fc9",
 ]
 
 [[loosened]]

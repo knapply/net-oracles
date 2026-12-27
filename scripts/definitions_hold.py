@@ -11,7 +11,7 @@ no waiver but a line of harness/definitions_waiting.tsv: `script`, `entry`, `net
 hosted run brings. A listed cell that agrees again is refused, so the list empties with that run.
 
 A cell is held by the rule of a rerun (scripts/oracle_jobs.py compare_bytes): 1e-9, integers exactly, what an entry
-marks sampled within its band. On the networks below the definitions take seconds; they hold loops, parallel edges,
+marks sampled within its band, and never further than the entry's own tolerance. On the networks below the definitions take seconds; they hold loops, parallel edges,
 both directions and two components. A script that cannot be imported, a cell that raises and a committed
 output the script no longer writes are problems as well. Plants: scripts/tests/test_definitions_hold.py."""
 import argparse

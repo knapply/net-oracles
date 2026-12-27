@@ -23,7 +23,7 @@ name: oracles
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch
 #   oracles/<run id> for review; main is never written. An output within the
-#   rerun tolerance keeps its committed bytes (oracle_jobs.py keep-committed).
+#   rerun tolerance and its entry's own keeps its committed bytes (oracle_jobs.py keep-committed).
 # reproduce (dispatch only): as verify, then cut a reference pack from this
 #   commit with every regenerated output in place and compare it cell by cell
 #   (scripts/reproduce.py) with the published pack `reference` (checked

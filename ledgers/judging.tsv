@@ -3355,11 +3355,12 @@ scripts/oracle_jobs.py	Item	8e664996a29a
 scripts/oracle_jobs.py	KEEP_COMMITTED	68e5c24aa603
 scripts/oracle_jobs.py	KEPT_WITH_CANDIDATES	29a986af3e72
 scripts/oracle_jobs.py	MENDED	233510399a0f
+scripts/oracle_jobs.py	MOVED	010f0975c0da
 scripts/oracle_jobs.py	NOT_ATTEMPTED	103d6c1eb919
 scripts/oracle_jobs.py	NOT_PLANNED	1fa45bd3f5ff
 scripts/oracle_jobs.py	NO_ONE_ANSWER	d19f41c43792
 scripts/oracle_jobs.py	ORACLES	0584fdb14cb0
-scripts/oracle_jobs.py	PROTOCOL_PASS	e28141e76595
+scripts/oracle_jobs.py	PROTOCOL_PASS	f9225723c80f
 scripts/oracle_jobs.py	ROOT	105d73ed2ade
 scripts/oracle_jobs.py	R_PKG_RE	22a692a9b5c5
 scripts/oracle_jobs.py	R_RUN_RE	da961e40563c
@@ -3388,12 +3389,12 @@ scripts/oracle_jobs.py	carry_over()	87bb6939630c
 scripts/oracle_jobs.py	changed_outputs()	3995ad6deb8b
 scripts/oracle_jobs.py	check_jobs()	2f15df5b882c
 scripts/oracle_jobs.py	classify()	63d3f659568c
-scripts/oracle_jobs.py	cmd_compare()	ddcfd363c25f
+scripts/oracle_jobs.py	cmd_compare()	883e01f45493
 scripts/oracle_jobs.py	cmd_guard_sized()	93c215170def
-scripts/oracle_jobs.py	cmd_keep_committed()	55fa361979da
+scripts/oracle_jobs.py	cmd_keep_committed()	709f1cfdcc38
 scripts/oracle_jobs.py	cmd_protocol_check()	6e1b2b86a44d
 scripts/oracle_jobs.py	cmd_run()	88b8d77cdfb0
-scripts/oracle_jobs.py	compare_bytes()	c8116cf82458
+scripts/oracle_jobs.py	compare_bytes()	b9c88fd45fc9
 scripts/oracle_jobs.py	declared_oracles()	563a2d04c3b4
 scripts/oracle_jobs.py	documented_input()	818948ce7f96
 scripts/oracle_jobs.py	entries()	80268101e7f7
@@ -3410,6 +3411,7 @@ scripts/oracle_jobs.py	mark_unplanned()	15c24d6231ff
 scripts/oracle_jobs.py	needs()	e8f6f1777bb5
 scripts/oracle_jobs.py	no_answer()	b864a31cd940
 scripts/oracle_jobs.py	no_value()	365b99bd7811
+scripts/oracle_jobs.py	own_tolerance()	17311f64a962
 scripts/oracle_jobs.py	parse_path()	21485310a990
 scripts/oracle_jobs.py	protocol_check()	4a5d2e8b5cf9
 scripts/oracle_jobs.py	r_packages()	44ed699b17eb

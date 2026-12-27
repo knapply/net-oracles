@@ -121,7 +121,8 @@ anything differs, so a scheduled run that cannot reproduce the committed outputs
 as a failure.
 
 `keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
-committed bytes back in every file that compare's REPORT classified `within tolerance`, `bound` or
+committed bytes back in every file that compare's REPORT classified `within tolerance` (the smaller of 1e-9 and what the
+entry holds the side to; a value that moved further, by less than 1e-9, is `moved within 1e-9`, and the new one is committed), `bound` or
 `subspace` (a value that is not unique, rewritten as another valid vector): the rerun reproduced the committed output by the rule a verify run applies (last
 digits within the rerun tolerance; a heuristic's bound of the same shape), so it is no change to
 commit. Without this an update run on another CPU or BLAS kernel rewrote hundreds of files of
@@ -358,6 +359,45 @@ def rerun_tolerance(e: dict, oracle: str) -> tuple[tuple[float, float], bool]:
         return (TOL, TOL), False
     t = oe.get("tolerance") or e.get("tolerance") or {}
     return (max(2 * float(t.get("abs", 0)), TOL), max(2 * float(t.get("rel", 0)), TOL)), True
+
+
+def own_tolerance(path: str, old: bytes, new: bytes) -> tuple[float, float] | None:
+    """(abs, rel) within which the committed bytes stand for what a rerun wrote: the smaller of TOL and what the side is
+    held to, its `precision` where it states one, else its tolerance, the absolute part times the size of the values
+    where they go with the weights (runner/scaled.py; the smaller size of the two). None for a side whose tool cannot
+    reproduce its digits (`sampled`, `rerun`): there the band of rerun_tolerance stands alone, and for a file of no entry."""
+    where = parse_path(path)
+    e = entries().get(where[2]) if where else None
+    if not e:
+        return None
+    oracle, fixture, _key = where
+    oe = (e.get("oracles") or {}).get(oracle)
+    oe = oe if isinstance(oe, dict) else {}
+    if oe.get("sampled") or oe.get("rerun"):
+        return None
+    precise = oe.get("precision")
+    t = precise if isinstance(precise, dict) else oe.get("tolerance") or e.get("tolerance") or {}
+    abs_, rel = float(t.get("abs", 0)), float(t.get("rel", 0))
+    if e.get("scaled"):
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from runner import scaled
+
+        def number(c):
+            try:
+                return float(c)
+            except ValueError:
+                return math.nan
+
+        def weights():
+            for d in ("fixtures", "fixtures-extra"):
+                f = HARNESS / d / fixture / "edges.csv"
+                if f.exists():
+                    return [float(x["weight"]) for x in csv.DictReader(f.read_text().splitlines()) if x.get("weight")]
+            return []
+        sizes = [scaled.size(e, [number(x) for row in (_rows(b, path) or [])[1:] for c in row for x in c.split()], weights) for b in (old, new)]
+        abs_ *= min(sizes)
+    return min(abs_, TOL), min(rel, TOL)
 
 
 def sampled(path: str) -> bool:
@@ -1137,6 +1177,9 @@ INT_RE = re.compile(r"[+-]?\d+")
 # the committed file of a value that is not unique was no answer (off the subspace, or hubs and
 # authorities of two solutions) and the rerun's is one: it passes, and is written, not put back
 MENDED = "subspace, committed not valid"
+# a rerun reproduced the value to 1e-9, and yet further from the committed one than the entry holds the side to: 9.9e-13
+# where a definition is now worked out exactly and gives 0. It passes, and the new value is committed, not put back.
+MOVED = "moved within 1e-9"
 
 
 def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) -> bool:
@@ -1213,7 +1256,8 @@ def compare_bytes(old: bytes, new: bytes, path: str, read=None) -> str:
         elif mode == "partition":
             a, b = _canonical_partition(a), _canonical_partition(b)
         if _same(a, b, tol, exact_int=not sampled(path)):
-            return "within tolerance"
+            own = own_tolerance(path, old, new)
+            return "within tolerance" if own is None or _same(a, b, own, exact_int=True) else MOVED
     if subspace_rule(path) is not None:
         before = subspace_holds(old, path, read and (lambda p: read("old", p)))
         if subspace_holds(new, path, read and (lambda p: read("new", p))):
@@ -1336,6 +1380,10 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
         text += (f"Left as written: {len(new_version)} reproduced file(s) of tools whose version moved "
                  f"({', '.join(sorted(moved))}), so their outputs are the new version's:\n"
                  + "".join(f"- `{p}`\n" for p in new_version[:50]))
+    came = [f["path"] for f in files if f["outcome"] == MOVED]
+    if came:
+        text += (f"Moved: {len(came)} file(s) differ by less than 1e-9 and by more than their entry's own tolerance, so the new "
+                 "values are committed:\n" + "".join(f"- `{p}`\n" for p in came))
     print(text)
     if summary:
         with summary.open("a") as f:
@@ -1351,7 +1399,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     for _, c in data:
         counts[c] = counts.get(c, 0) + 1
     bad = [(p, c) for p, c in data if c in ("differs", "removed")]
-    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace", MENDED)]
+    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace", MENDED, MOVED)]
     lines = ["| Outcome | Files |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())]
     # every changed file is counted: a run that wrote only a tool's VERSION and its input record
@@ -1387,7 +1435,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     return 1 if bad or versions else 0
 
 
-PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace", MENDED)   # what compare passes
+PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace", MENDED, MOVED)   # what compare passes
 
 
 def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, str]]:
