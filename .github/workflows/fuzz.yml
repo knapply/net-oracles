@@ -59,6 +59,7 @@ on:
       - "runner/in_words.py"
       - "runner/ranges.py"
       - "runner/references.py"
+      - "harness/eigen_terms.py"     # runner/eigen_space.py reads it
       - "harness/perron.py"          # fuzz/causes.py reads it
       - "harness/laplacian.py"       # fuzz/compare.py reads it
       - "harness/value_ranges.tsv"

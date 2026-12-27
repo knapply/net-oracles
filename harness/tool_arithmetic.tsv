@@ -87,7 +87,7 @@ distance_measures_networkx_oracle.py	return [number(lambda: 0.5 * nx.hyper_wiene
 eigenvectors_networkx_oracle.py	largest = np.abs(v).max()	input	-	a vector of unit length already, or the entry that decides its sign
 eigenvectors_networkx_oracle.py	return -v if v[first] < 0 else v	scale	eig_normalized_laplacian,eig_signless_largest,eig_modularity_largest	signed	the matrix solved by our script, the eigenvectors turned to a fixed sign	the matrix alone, no eigenvector
 eigenvectors_networkx_oracle.py	return lap + 2 * adj	formula	-	L + 2 A, from two NetworkX matrices
-eigenvectors_networkx_oracle.py	tol = GAP * (float(np.abs(m).sum(axis=1).max()) or 1.0)	input	-	tolerance or guard
+eigenvectors_networkx_oracle.py	tol = GAP * of_fixture(fx, e) # NetworkX's matrix may hold rounding for 0	input	-	tolerance or guard
 eigenvectors_networkx_oracle.py	v = v / np.linalg.norm(v)	input	-	a vector of unit length already, or the entry that decides its sign
 epidemics_eon_oracle.py	final += r_count[-1] / fx.n	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	last = int(np.searchsorted(t, a, side="right")) - 1	input	-	count, numbering or bound: no answer is changed
