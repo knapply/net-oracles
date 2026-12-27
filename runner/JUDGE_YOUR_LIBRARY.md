@@ -1,7 +1,7 @@
 # Judge your own library
 
 You have a library that computes network measures and want to know which of its answers are right. You write three
-small files outside this repository; the runner starts your library, gives it 37 graphs, and compares every answer
+small files outside this repository; the runner starts your library, gives it 41 graphs, and compares every answer
 with those of established tools, published tables and direct evaluations of the definitions. Nothing is installed
 into your library and nothing is published.
 
@@ -192,6 +192,9 @@ python3 -m runner verify --candidate mylib --out mylib-out --pin
 python3 -m runner verify --candidate mylib --out mylib-out
 ```
 
+A row whose source differs in a documented way is first judged once your value has a pin, so the run with `--pin` can name a few rows
+that the one before did not; its `readings.toml` has them, to be copied as before.
+
 If your library does not take some kind of graph, say so once, in `mylib/expect/declined.toml`:
 
 ```toml
@@ -330,3 +333,59 @@ The forms that need a word more than the manifest's line, each with an answer th
 | `cr_cycle_valid` | `0->1 1->0 1->2 2->1` | `[0.5, 2, 3]`: the least ratio, then the positions of the cycle's edges in their order; edge `e` costs `(7e + 3) % 11 - 3` and takes `1 + e % 3` |
 | `cr_cycle_valid_karp` | `0->1 1->0 1->2 2->1` | `[3.5, 0, 1]`: the same for the greatest mean cost |
 | `ap_nx_random_valid` | `0-1 1-2 0-2 2-3 3-4` | `[2, 2, 4, 93, 3, 3, 1, 2, 4, 2, 2, 4]`: a maximal independent set after its size; how many of 200 draws (a node, two of its neighbours) closed a triangle; a lower bound on the diameter; two cuts, each its size, the number of nodes on one side and those nodes |
+
+## 8. Hold every release to it: the gate
+
+A run as in step 2 judges by the references of the checkout, says what it finds and lets you narrow it. `--gate` is the form for a
+release: the references come from one archive that is named by its sha256, nothing can be left out, and what your library is
+held to is read from a copy that the change under test cannot touch. It asks for four things more.
+
+1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (some minutes; the published
+   packs up to 2026.12.5 are in an older format, which this runner refuses). `TAG` is a version of your choice in the form `2026.12.7`.
+
+   ```sh
+   pip install --require-hashes -r packs/requirements.txt
+   python3 scripts/refpack.py build TAG --commit COMMIT --out dist
+   sha256sum dist/refpack-TAG.tar.zst
+   ```
+
+   ```toml
+   # gate file: pin.toml
+   tag = "TAG"
+   commit = "COMMIT"
+   refpack_sha256 = "SHA256"
+   ```
+
+2. A build id that your adapter reports, as in step 5: `hello()` in `adapter.py`, `build` in `candidate.toml`.
+
+3. The number of rows, so that one that goes missing fails, and how many rows of each kind that is not compared by value you accept.
+   The first command writes `expect/rows.toml` from the pack (again when the pin moves or `entries.toml` changes on purpose). The second file
+   is yours to write; a kind it does not name may have no row. The gate names each kind that is over it and its number.
+
+   ```sh
+   python3 -m runner verify --candidate mylib --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --write-expect
+   ```
+
+   ```toml
+   # gate file: expect/budget.toml
+   [verify]
+   ```
+
+   Rows with no established answer are not passed over: your value there is written to `expect/pins.tsv` by a run with `--pin`, and a later value
+   that differs from it fails as drift.
+
+   ```sh
+   python3 -m runner verify --candidate mylib --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --pin
+   ```
+
+4. The protected copy, `--base`: your candidate's directory as it was reviewed last, in a release job the one of the branch you merge into.
+   `pin.toml`, `entries.toml`, `overlay.yaml` and `expect/` are read from there, and the gate fails and names each file that differs in the change under
+   test. To change one on purpose, run it once with `--accept-expect-change`, which prints the difference for a person to read.
+
+```sh
+cp -r mylib mylib-base
+python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --out gate-out
+```
+
+`gate-out` has to be new or empty. `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
+the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone.
