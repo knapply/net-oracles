@@ -1,11 +1,11 @@
 {
- "inputs": "69ff6cefd99d067516a68af1cafafab32c1c32c5ee8fc33abf5212a270ab12c0",
+ "inputs": "477ab53aecedb92515196e88aaabeb97405a03b1bd83eaec2b23a58809c8f128",
  "oracles": [
   "pyigraph"
  ],
  "parts": {
-  "script": "c87934e4d8f2d4581f447200c80ea8ced6159378fd5bc95bf903eaeadac852ac",
-  "helpers": "53d65aa6a713f74e653c6d2289266f0525d64cfcdda1c8af545cf064e340bef0",
+  "script": "172eb625e6f5365e135246f078c8839c94355af39f421e3dde35724406f89ea7",
+  "helpers": "eb766783f08fc9f7bb4c632dd06a227ea67ce659ce388c9d6ffc33f8235d47c2",
   "lock": "e3438cce7f9332b0ac621a3cd9205b1014f7c7a715972d8ec2a54a03af76dcd1",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
   "manifest": "964e4ef932b6ac5d5e557a82748c04b88470a52e70bbeeb286dfdc3878056bf0"
