@@ -580,23 +580,24 @@ def _me(fx, e):
                 stack.append(w)
     if len(seen) < n or not perfect_matchings_exist(n, cover, ()):
         raise unit.Refused(NO_EXTENDABILITY)
-    # k-extendable: every matching of k edges lies in a perfect matching.
-    k = 0
-    while True:
-        bad = False
-        for m in itertools.combinations(cover, k + 1):
-            nodes = [x for edge in m for x in edge]
-            if len(set(nodes)) < len(nodes):
-                continue
-            if not perfect_matchings_exist(n, cover, nodes):
-                bad = True
-                break
-        if bad:
-            break
-        k += 1
-        if 2 * (k + 1) > n:
-            break
-    return [k]
+    return [extendability(range(0, n, 2), nb)]
+
+
+def extendability(left, nb):
+    """The largest k such that every matching of k edges of a connected bipartite graph with a perfect matching lies in one.
+    Taking the ends of k edges away leaves a perfect matching whichever they are exactly when every set X of 1 to h - k
+    of the h left nodes has |X| + k neighbours or more (Plummer 1986; Hall's condition on what is left). So a set short of
+    neighbours allows no k above |N(X)| - |X|, and one that has them all rules out nothing."""
+    left = list(left)
+    seen = [0] * (1 << len(left))                       # the neighbours of each set of left nodes, as bits
+    best = len(left)
+    every = sum(1 << w for w in {w for u in left for w in nb[u]})
+    for x in range(1, len(seen)):
+        low = (x & -x).bit_length() - 1
+        seen[x] = seen[x & (x - 1)] | sum(1 << w for w in nb[left[low]])
+        if seen[x] != every:
+            best = min(best, seen[x].bit_count() - x.bit_count())
+    return best
 
 
 def _rows(values):

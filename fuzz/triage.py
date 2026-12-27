@@ -611,7 +611,7 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     """Whether a pair that differs, with a side whose block documents a difference on the graph,
     differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
     documenting side without an `expect` is held to what its words say where a rule tells (`prove.own(name)`,
-    runner/in_words.py), else taken at its word (the blocks without one
+    runner/in_words.py; one with an `expect` that does not hold, or cannot be laid beside it, is asked the same), else taken at its word (the blocks without one
     are listed in harness/declared_unchecked.tsv), and `why` says so: WORDS, or UNREAD where the form cannot be laid
     beside the answer. Where every documenting side has one, the pair
     is documented only when the values fit: the other side's value in a declared form, or the
@@ -667,6 +667,13 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
                 if bounds is not None and isinstance(w, list) and compare(v, w, mode, rel, abs_, False, False,
                                                                           (n, nm), None, bounds)[0]:
                     return True, ""
+    if ok is not True and hasattr(prove, "own"):
+        # a side whose answer no second run need give (it hangs on rounding) has a rule that says which answers there are
+        said = [prove.own(n) for n in docs]
+        if None not in said and any(said):
+            return False, "; ".join(f"{n} gives {w}" for n, w in zip(docs, said) if w)
+        if None not in said:
+            return True, ""
     return ok, why
 
 

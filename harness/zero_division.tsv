@@ -162,6 +162,7 @@ skipped	groups.compactness	1 / d[i][j]	no node reaches another: a sum without a 
 skipped	groups.girvan_newman	through / sigma[s][t]	no edge: nothing to remove
 skipped	groups.group_matrix	k[i] * k[j] / two_m	no edge or two nodes: no division is tried, and the nodes stay as they are
 skipped	groups.leading_eigen	np.abs(b).sum() / len(g)	no edge or two nodes: no division is tried, and the nodes stay as they are
+skipped	groups.leading_eigen	(np.abs(b) + np.abs(by_chance)).sum() / len(g)	no edge or two nodes: no division is tried, and the nodes stay as they are
 skipped	groups.leading_eigen	np.outer(k[g], k[g]) / two_m	no edge or two nodes: no division is tried, and the nodes stay as they are
 skipped	groups.minres_cp	deg / max(deg.max(), 1e-12)	every pair has the same value: the least residual is known without the search
 skipped	groups.modularity	q / two_m	no edge: the modularity has no value and the partition is that of the start, every node alone
@@ -221,7 +222,7 @@ skipped	spectral.shares	internal / total	nan for a group without ties and for a 
 skipped	steiner_exact.integer_programme	Fraction(w, top)	one terminal or no edge: nothing to join, a least weight of 0
 skipped	steiner_exact.optimum	Fraction(least, unit)	one terminal or no edge: nothing to join, a least weight of 0
 skipped	structure_nx.edge_program	1000000.0 / most	no edge: the matching is empty and the solver is not run
-skipped	temporal.average_distance	total / span	no walk between the two nodes: the distance is infinite and written as no value
+skipped	temporal.average_distance	Fraction(twice) / (2 * span)	no walk between the two nodes: the distance is infinite and written as no value
 skipped	temporal.bm	(sigma - float(mu)) / (sigma + float(mu))	nan where the gaps are too few or do not vary; the number beside it counts the events
 skipped	temporal.bm	float(cov) / math.sqrt(v1 * v2)	nan where the gaps are too few or do not vary; the number beside it counts the events
 skipped	temporal.bm	sum(((p - m1) * (q - m2) for p, q in zip(x, y)), Fraction(0)) / (k - 1)	nan where the gaps are too few or do not vary; the number beside it counts the events

@@ -1,6 +1,6 @@
 """The rules of runner/in_words.py. runner/tests/data/in_words.json holds answers that the tools gave on networks of the
-nightly fuzz runs of seeds 20261221000 to 20261226000, right ones and wrong ones, each with what its rule says; the wrong
-ones are findings of fuzz.md (O15, O60). Beside them the committed values, and wrong answers made of the right ones."""
+nightly fuzz runs of seeds 20261221000 to 20261226000 (the eigenvectors of NetworKit: seed 20270203777), right ones and
+wrong ones, each with what its rule says; the wrong ones are findings of fuzz.md (O15, O60). Beside them the committed values, and wrong answers made of the right ones."""
 import json
 import math
 import sys
@@ -100,7 +100,7 @@ class Vectors(unittest.TestCase):
     def test_plants_a_vector_of_another_eigenvalue_the_zero_vector_and_one_of_another_size(self):
         import numpy as np
         other = 0
-        for c, g in cases(*EIGEN):
+        for c, g in cases(*(k for k in EIGEN if k[1] != "networkit")):        # a step of an iteration is no eigenvector
             v = np.array(c["values"], dtype=float)
             if not any(w for *_e, w in g.edges):
                 continue                        # the zero vector graph-tool documents where the matrix is 0
@@ -115,6 +115,25 @@ class Vectors(unittest.TestCase):
                     self.assertIn("no eigenvector of the largest", said(c, g, list(x)), (c, r))
                     other += 1
         self.assertGreater(other, 20)
+
+    def test_a_step_at_which_the_iteration_had_to_go_on_or_had_stopped(self):
+        """Ties of 1 and 2 on a path of three nodes and a loop of 1 at its end, by hand: the iteration stops where two
+        lengths agree to 1e-9. Ten steps before that and ten after it no run of NetworKit ends."""
+        import numpy as np
+        g = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 2.0), (0, 0, 1.0)], True)
+        a, x, last, steps, stop = np.array([[1.0, 1, 0], [1, 0, 2], [0, 2, 0]]), np.ones(3), 0.0, [], None
+        while stop is None or len(steps) < stop + 11:
+            y = a @ x
+            size = math.sqrt(y @ y)
+            x = y / size
+            steps.append(list(x / x.max()))
+            if stop is None and abs(size - last) <= 1e-9:
+                stop = len(steps) - 1
+            last = size
+        rule = in_words.OWN["eigenvector_weighted", "networkit"]
+        self.assertEqual(rule(g, steps[stop]), "")
+        self.assertIn("no step", rule(g, steps[stop - 10]))
+        self.assertIn("had to stop", rule(g, steps[stop + 10]))
 
     def test_a_vector_that_turns_belongs_to_a_period(self):
         """Ties 0 -> 1 -> 2 -> 0: the eigenvector is the same at each node, and a plain power iteration gives back any x after

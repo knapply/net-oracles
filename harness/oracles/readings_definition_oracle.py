@@ -1981,8 +1981,18 @@ def sna_information(fx, e):
         return [math.nan if v in at else 0.0 for v in range(n)]
     k = len(kept)
     diag = roles_definition_oracle.exact_inverse_diagonal({(at[s], at[t]): float(w) for (s, t), w in tie.items()}, k)
+    if diag is None:            # tie values so far apart that no inverse in doubles is near enough to begin with
+        if min(tie.values()) < 0:
+            return unit.nothing("the inverse is not determined in double precision")
+        m = np.zeros((k, k))
+        for (s, t), w in tie.items():
+            m[at[s], at[t]] = m[at[t], at[s]] = float(w)
+        # from the sums S of the resistances from a node: C_ii = 1 / k^2 + (S_i - T0) / k, T0 = sum of all S / 2 k
+        far = [Fraction(float(x)) for x in laplacian.resistances(m).sum(axis=1)]
+        least = sum(far) / (2 * k)
+        diag = [Fraction(1, k * k) + (x - least) / k for x in far]
     # every row of the inverse adds up to 1 / k
-    return diag and [float(1 / (diag[at[v]] + (sum(diag) - Fraction(2, k)) / n)) if v in at else 0.0 for v in range(n)]
+    return [float(1 / (diag[at[v]] + (sum(diag) - Fraction(2, k)) / n)) if v in at else 0.0 for v in range(n)]
 
 
 @rule("tnet_strength", "output")

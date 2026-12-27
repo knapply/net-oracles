@@ -32,6 +32,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
+from eigen_check import eigen_bound  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -149,6 +150,9 @@ def fiedler(fx, weighted, normalized, output):
         return [vals[1]]
     if n > 2 and not vals[2] - vals[1] > GAP * (abs(vals[2]) or 1.0):
         return [NA]
+    if n > 2 and not vals[2] - vals[1] > 2 * eigen_bound(L, vals, vecs):
+        # beside ties so far apart both are rounding: whether they are equal, and what the vector is, is not seen
+        return unit.nothing("the second eigenvalue is not told from the third in double precision")
     return list(signed(vecs[:, 1]))
 
 

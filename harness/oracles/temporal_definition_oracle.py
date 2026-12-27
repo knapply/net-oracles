@@ -30,7 +30,6 @@ import sys
 from bisect import bisect_left, bisect_right
 from collections import deque
 from fractions import Fraction
-from itertools import islice
 from pathlib import Path
 
 
@@ -53,25 +52,31 @@ def mark(v) -> float:
     return float(v)
 
 
+def exact(x):
+    """The number as a whole one, on which Python is ten times faster, or else as a fraction. A quotient needs `Fraction`."""
+    x = Fraction(x)
+    return int(x) if x.denominator == 1 else x
+
+
 # ---- Contacts, arcs, and the waiting rule ------------------------------------
 
 class Model:
     def __init__(self, fx, e):
         start, end = contact_times(fx, e.get("instantaneous", False))
         self.fx = fx
-        self.start = [Fraction(int(s)) for s in start]
-        self.end = [Fraction(int(x)) for x in end]
+        self.start = [int(s) for s in start]
+        self.end = [int(x) for x in end]
         traversal = e.get("traversal", "zero")
-        self.min_wait = Fraction(e.get("min_wait", 0))
-        self.max_wait = None if "max_wait" not in e else Fraction(e["max_wait"])
+        self.min_wait = exact(e.get("min_wait", 0))
+        self.max_wait = None if "max_wait" not in e else exact(e["max_wait"])
         self.strict = e.get("strict", False)
 
         def lam(c):
             if traversal == "zero":
-                return Fraction(0)
+                return 0
             if traversal == "duration":
                 return self.end[c] - self.start[c]
-            return Fraction(traversal)
+            return exact(traversal)
 
         m = len(fx.src)
         self.arcs = []  # (from, to, dep, arr)
@@ -84,11 +89,11 @@ class Model:
             if not fx.directed:
                 self.arcs.append((v, u, self.start[c], arr))
         if "start" in e:
-            self.lo = Fraction(e["start"])
+            self.lo = exact(e["start"])
         else:
-            self.lo = min(self.start) if m else Fraction(0)
+            self.lo = min(self.start) if m else 0
         if "end" in e:
-            self.hi = Fraction(e["end"])
+            self.hi = exact(e["end"])
         else:
             self.hi = max(self.start[c] + lam(c) for c in range(m)) if m else self.lo
         # the arcs out of each node by departure, and for each arc the stretch of those that may follow it
@@ -104,38 +109,40 @@ class Model:
             first = (bisect_right if self.strict else bisect_left)(times, arr + self.min_wait)
             self.next.append((first, len(times) if self.max_wait is None else bisect_right(times, arr + self.max_wait)))
 
-    def bfs(self, starts, depth=None, reached=None):
-        """Hop count (1 for the starts) of every arc reachable from `starts`, beside those of `depth`, which an earlier
-        search reached and whose followers are in it."""
-        depth = {} if depth is None else depth
-        reached = {} if reached is None else reached      # without a longest wait: from which place on the arcs out of a node are in `depth`
-        q = deque()
-        for s in starts:
-            if s not in depth:
-                depth[s] = 1
-                q.append(s)
-        while q:
-            a = q.popleft()
+    def bfs(self, starts):
+        """Hop count (1 for the starts) of every arc reachable from `starts`."""
+        depth = {}
+        self.search(starts, depth, {})
+        return depth
+
+    def search(self, starts, depth, reached):
+        """The arcs reachable from `starts` that are not in `depth` yet, put there with their hop counts. Earlier searches
+        reached those in `depth`, and whatever may follow them. `reached`: without a longest wait, from which place on
+        the arcs out of a node are in `depth`."""
+        new = [s for s in starts if s not in depth]
+        depth.update(dict.fromkeys(new, 1))
+        for a in new:                       # grows as it is read
             v, (first, last) = self.arcs[a][1], self.next[a]
             if self.max_wait is None:
                 last = reached.get(v, last)
-                reached[v] = min(first, last)
+                if first >= last:
+                    continue
+                reached[v] = first
             for b in self.out.get(v, [])[first:last]:
                 if b not in depth:
                     depth[b] = depth[a] + 1
-                    q.append(b)
-        return depth
+                    new.append(b)
+        return new
 
     def starts(self, i):
-        return [k for k, a in enumerate(self.arcs) if a[0] == i and a[2] >= self.lo]
+        return [k for k in self.out.get(i, []) if self.arcs[k][2] >= self.lo]
 
     def latest_starts(self, i):
         """{arc: the latest departure of a walk from i that ends with it}: the starts are tried from the latest on, and
         what one reaches first leaves no later one."""
         latest, depth, reached = {}, {}, {}
-        for a in sorted(self.starts(i), key=lambda k: self.arcs[k][2], reverse=True):
-            before = len(depth)
-            for b in islice(self.bfs([a], depth, reached), before, None):       # a dict keeps the order of arrival
+        for a in reversed(self.starts(i)):              # they are in the order of departure
+            for b in self.search([a], depth, reached):
                 latest[b] = self.arcs[a][2]
         return latest
 
@@ -193,15 +200,15 @@ def average_distance(md: Model, pairs):
     arrive = min(p[1] for p in pairs) + span
     pairs = sorted(pairs, reverse=True)
     cuts = sorted({md.lo, md.hi} | {p[0] for p in pairs}, reverse=True)
-    total, k = Fraction(0), 0
+    twice, k = 0, 0                     # twice the integral
     for y, x in zip(cuts, cuts[1:]):
         # Starting in (x, y], the earliest arrival comes from walks leaving
         # at or after y, or else from the first walk of the next period.
         while k < len(pairs) and pairs[k][0] >= y:
             arrive = min(arrive, pairs[k][1])
             k += 1
-        total += (y - x) * (arrive - (x + y) / 2)
-    return total / span
+        twice += (y - x) * (2 * arrive - x - y)
+    return Fraction(twice) / (2 * span)
 
 
 def closeness(md: Model, distances: bool):
@@ -221,21 +228,23 @@ def closeness(md: Model, distances: bool):
 
 # ---- Slicing and aggregation -------------------------------------------------
 
-def active_at(s, e, t):
-    return (s == e == t) or (s <= t < e)
-
-
 def active_in(s, e, a, b):
     if s == e:
         return a <= s < b
     return s < b and e > a
 
 
-def grid(md: Model):
+def active(md: Model):
+    """The contacts active at each half unit from 1 before the first to 1 after the last: from their start until before their
+    end, and one without a duration at its time."""
     if not md.start:
-        return [Fraction(0)]
-    lo, hi = min(md.start) - 1, max(md.end) + 1
-    return [lo + Fraction(k, 2) for k in range(int(2 * (hi - lo)) + 1)]
+        return [()]
+    lo, hi = 2 * min(md.start) - 2, 2 * max(md.end) + 2
+    rows = [[] for _ in range(hi - lo + 1)]
+    for c, (s, e) in enumerate(zip(md.start, md.end)):
+        for t in range(2 * s, 2 * e) if s != e else (2 * s,):
+            rows[t - lo].append(c)
+    return [tuple(x) for x in rows]
 
 
 def series(md: Model, width, step):
@@ -259,14 +268,14 @@ def aggregate(md: Model, window):
         u, v = fx.src[c], fx.tgt[c]
         key = (u, v) if fx.directed else (min(u, v), max(u, v))
         if key not in groups:
-            groups[key] = {"from": u, "to": v, "count": 0, "duration": Fraction(0),
+            groups[key] = {"from": u, "to": v, "count": 0, "duration": 0,
                            "first": s, "last": e, "order": c}
         g = groups[key]
         g["count"] += 1
         if window is None:
             g["duration"] += e - s
         else:
-            g["duration"] += max(Fraction(0), min(e, window[1]) - max(s, window[0]))
+            g["duration"] += max(0, min(e, window[1]) - max(s, window[0]))
         g["first"] = min(g["first"], s)
         g["last"] = max(g["last"], e)
     return sorted(groups.values(), key=lambda g: g["order"])
@@ -326,12 +335,12 @@ def burstiness(md: Model, scope: str, mode: str):
             rows.append((len(times), mark(b), mark(m)))
         return rows
     fx = md.fx
-    rows = []
+    rows, at = [], {}
+    for u, v, t in zip(fx.src, fx.tgt, md.start):
+        at.setdefault((u, v) if fx.directed else (min(u, v), max(u, v)), []).append(t)
     for g in aggregate(md, None):
-        key = (g["from"], g["to"])
-        times = sorted(md.start[c] for c in range(len(fx.src))
-                       if (fx.src[c], fx.tgt[c]) == key
-                       or (not fx.directed and (fx.tgt[c], fx.src[c]) == key))
+        u, v = g["from"], g["to"]
+        times = sorted(at[(u, v) if fx.directed else (min(u, v), max(u, v))])
         b, m = bm(times)
         rows.append((g["from"], g["to"], len(times), mark(b), mark(m)))
     return rows
@@ -358,14 +367,13 @@ def compute(fx, e):
     if fn == "temporal_average_distance":
         return [mark(v) for v in closeness(md, True)]
     if fn == "temporal_active":
-        return [tuple(c for c in range(len(fx.src)) if active_at(md.start[c], md.end[c], t))
-                for t in grid(md)]
+        return active(md)
     if fn == "temporal_windows":
         return [tuple(c for c in range(len(fx.src)) if active_in(md.start[c], md.end[c], a, b))
-                for a, b in series(md, Fraction(e["width"]), Fraction(e["step"]))]
+                for a, b in series(md, exact(e["width"]), exact(e["step"]))]
     if fn == "temporal_aggregate":
         w = e.get("window")
-        w = None if w is None else (Fraction(w[0]), Fraction(w[1]))
+        w = None if w is None else (exact(w[0]), exact(w[1]))
         return [(g["from"], g["to"], g["count"], g["duration"], g["first"], g["last"])
                 for g in aggregate(md, w)]
     if fn == "temporal_burstiness":

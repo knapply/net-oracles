@@ -36,6 +36,7 @@ import scipy.linalg
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
+from eigen_terms import of_fixture  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "eigenvectors"
@@ -101,7 +102,7 @@ def eigenpairs(fx, e):
     count = min(int(e.get("count", 2)), n)
     vals, vecs = scipy.linalg.eigh(m, driver="evr")
     order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
-    tol = GAP * (float(np.abs(m).sum(axis=1).max()) or 1.0)
+    tol = GAP * of_fixture(fx, e)      # NetworkX's matrix may hold rounding for 0
     chosen = order[:count]
     values = [float(vals[i]) for i in chosen]
     simple = [0 if any(abs(vals[i] - vals[j]) <= tol for j in range(n) if j != i) else 1

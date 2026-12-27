@@ -36,6 +36,7 @@ import math
 import os
 from fractions import Fraction
 
+from harness.eigen_terms import size_of_terms
 from runner import cells, exact_roots
 
 KIND, PAIRS = "eigenvector", "eigenpairs"
@@ -101,7 +102,9 @@ def pairs_matrix(params: dict, n: int, edges, weights, directed: bool):
             return None
         exact = of(lambda i: Fraction(d[i] > 0), -1, lambda i, j: 1 / d[i] if d[i] else 0)
         h = np.array([1 / math.sqrt(x) if x else 0.0 for x in d])
-        return np.diag([float(x > 0) for x in d]) - h[:, None] * np.array(a, dtype=float) * h[None, :], exact, a
+        m = -h[:, None] * np.array(a, dtype=float) * h[None, :]
+        np.fill_diagonal(m, [float(exact[i][i]) for i in range(n)])         # 0 where a node has self-loops alone
+        return m, exact, a
     if kind == "modularity":
         total = sum(d)
         if not total:
@@ -399,7 +402,10 @@ def slots_of(params: dict, n: int, edges, weights, directed: bool) -> Slots | No
         return None
     m, exact, a = built
     vals, vecs = np.linalg.eigh(m)
-    size, scale = float(abs(vals).max()), (float(abs(m).sum(axis=1).max()) or 1.0)
+    size = float(abs(vals).max())
+    kind = ("normalized_laplacian" if params.get("normalized") else "laplacian") if fiedler else params["kind"]
+    ws = weights if weights is not None and params.get("weighted") else [1.0] * len(edges)
+    scale = size_of_terms(n, [(u, v, w) for (u, v), w in zip(edges, ws) if not (fiedler and u == v)], kind)
     if fiedler:
         if vals[1] <= NEAR * scale:
             return None                              # not connected: the entry has no vector there
