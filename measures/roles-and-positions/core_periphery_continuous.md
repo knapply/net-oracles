@@ -46,7 +46,7 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 **Not established for every form.** `core_periphery_minres_vs_cpnet`: the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry.
 
-**One source on some networks:** `core_periphery_correlation` on 35 of 38, `core_periphery_minres` on 7 of 38, `core_periphery_minres_coreness` on 5 of 33.
+**One source on some networks:** `core_periphery_correlation` on 35 of 38, `core_periphery_minres` on 7 of 38, `core_periphery_minres_coreness` on 5 of 32.
 
 Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 

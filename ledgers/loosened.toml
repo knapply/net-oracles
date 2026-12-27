@@ -1062,7 +1062,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + checked_in=[\"ap_nx_anneal_valid\"] entry=ap_nx_anneal kind=seeded, checked_in=[\"ap_nx_random_valid\"] entry=ap_nx_random kind=seeded, checked_in=[\"label_prop_fixed_point_semisync\"] entry=nx_label_propagat... (7696ebf49c), checked_in=[\"layout_random_distribution\"] entry=layout_random_distribu... (c37fa3d172), checked_in=[\"layout_random_properties\"] entry=layout_random_properties kind=no_one_value, checked_in=[\"rst_edge_freq\", \"rst_pair_freq\"] entry=rst_chi_square kind=chosen_level and 26 more (d15a53b61a)",
+  "agreement/no_second_source.toml: [[entry]]: + checked_in=[\"ap_nx_anneal_valid\"] entry=ap_nx_anneal kind=seeded, checked_in=[\"ap_nx_random_valid\"] entry=ap_nx_random kind=seeded, checked_in=[\"label_prop_fixed_point_semisync\"] entry=nx_label_propagat... (7696ebf49c), checked_in=[\"layout_random_distribution\"] entry=layout_random_distribu... (c37fa3d172), checked_in=[\"layout_random_properties\"] entry=layout_random_properties kind=no_one_value, checked_in=[\"rst_edge_freq\", \"rst_pair_freq\"] entry=rst_chi_square kind=chosen_level and 28 more (99282c6d81)",
 ]
 
 [[loosened]]

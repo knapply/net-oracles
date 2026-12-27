@@ -3,11 +3,11 @@
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
   "uncorroborated_entries": 121,
-  "no_reference_entries": 34,
+  "no_reference_entries": 32,
   "uncorroborated_rows": 6577,
   "unexplained_entries": 0,
   "constant_entries": 84,
-  "limit_entries": 8
+  "limit_entries": 10
  },
  "pin": {
   "uncorroborated_entries": 121,
@@ -37,8 +37,8 @@
  "entries": {
   "constant": 84,
   "corroborated": 900,
-  "limit-established": 8,
-  "no-reference": 34,
+  "limit-established": 10,
+  "no-reference": 32,
   "partial": 382,
   "reading": 250,
   "uncorroborated": 121
@@ -46,18 +46,18 @@
  "constant_entries_checked_on_the_object": 48,
  "rows": {
   "constant": 2581,
-  "corroborated": 32081,
+  "corroborated": 32080,
   "no_value": 357,
-  "reading": 6760,
+  "reading": 6784,
   "single": 5826,
   "split": 751,
-  "unchecked": 8814
+  "unchecked": 8791
  },
  "corroborated_by": {
-  "value_checked_rows": 38658,
-  "corroborated_rows": 32081,
+  "value_checked_rows": 38657,
+  "corroborated_rows": 32080,
   "two_tools": 12345,
-  "definition_tool": 18816,
+  "definition_tool": 18815,
   "tool_answer": 280,
   "definition_answer": 640,
   "definition_tool_in_tool_area": 2371,
@@ -616,6 +616,10 @@
    "steiner_bounds_mehlhorn_weighted"
   ],
   [
+   "swap_connected",
+   "swap_connected_as_networkx"
+  ],
+  [
    "symmetrize_strong_as_igraph",
    "symmetrize_strong_as_networkx"
   ],
@@ -667,7 +671,7 @@
    "entry": "cr_mean_weighted_min",
    "a": "boost",
    "b": "definition",
-   "abs": 2e-14,
+   "abs": 1.0000000000009859e-14,
    "rel": 2e-12,
    "detail": "mismatch.value: index 0: 0.0 against 9.858740343191008e-13"
   },
@@ -676,7 +680,7 @@
    "entry": "cr_mean_weighted_min",
    "a": "boost",
    "b": "definition",
-   "abs": 2e-14,
+   "abs": 1.0000000000009552e-14,
    "rel": 2e-12,
    "detail": "mismatch.value: index 0: 0.0 against 9.552058850923612e-13"
   }
@@ -1794,6 +1798,16 @@
     "networks": 8,
     "both": 8,
     "equal": 8
+   },
+   "infomap_native": {
+    "networks": 21,
+    "both": 7,
+    "equal": 7
+   },
+   "infomap_native_weighted": {
+    "networks": 7,
+    "both": 1,
+    "equal": 1
    }
   },
   "plants": [
@@ -1834,6 +1848,26 @@
    },
    {
     "entry": "blockmodel_search_generalized_k3",
+    "plant": "off by a unit",
+    "ok": true
+   },
+   {
+    "entry": "infomap_native",
+    "plant": "copied",
+    "ok": true
+   },
+   {
+    "entry": "infomap_native",
+    "plant": "off by a unit",
+    "ok": true
+   },
+   {
+    "entry": "infomap_native_weighted",
+    "plant": "copied",
+    "ok": true
+   },
+   {
+    "entry": "infomap_native_weighted",
     "plant": "off by a unit",
     "ok": true
    },
@@ -1880,7 +1914,7 @@
   ]
  },
  "vectors": {
-  "value": 99145,
+  "value": 99143,
   "uncorroborated": 12098,
   "uncorroborated_by_oracle": {
    "definition": 6400,
@@ -1959,7 +1993,8 @@
   "communities": {
    "constant": 11,
    "corroborated": 19,
-   "no-reference": 6,
+   "limit-established": 2,
+   "no-reference": 4,
    "partial": 19,
    "uncorroborated": 4
   },
@@ -2247,7 +2282,7 @@
  },
  "lanes": {
   "N11a": 37,
-  "N11b": 76,
+  "N11b": 74,
   "N11c": 123,
   "N11d": 301
  },
@@ -2981,7 +3016,7 @@
  },
  "readings": {
   "entries": 250,
-  "rows": 6760,
+  "rows": 6784,
   "by_lineage": {
    "backbone": 7,
    "bct": 23,
@@ -73579,7 +73614,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "aa8144443959e4001551a1c5965908b28057fefb940c7d85b495537e05919127",
+   "sha256": "eb8756ba4bf63a9f0905660e8de2007887eda2c6cf68e15338524383b53153d1",
    "lines": 57170
   }
  }
