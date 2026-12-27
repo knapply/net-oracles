@@ -482,7 +482,7 @@ def plant_judge_hole():
     judgemod._eq = wide
 
 
-def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=None, emit=print):
+def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=None, emit=print, fixtures=None):
     import re
     t0 = time.time()
     cand = candmod.load(cand_dir)
@@ -502,11 +502,11 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
     ex = verify.SessionExecutor(cfg, None, out_dir=out, emit=lambda s: print(s, file=sys.stderr, flush=True))
     try:
         run = {"id": ex.run_id, "commit": ex.commit, "started": "", "cache": "miss", "origin_run": None}
-        b = verify.build(cand, refs_dir, refs.label(refs_dir), dict(ex.host, calib=None), run, emit=lambda s: None)
+        b = verify.build(cand, refs_dir, refs.label(refs_dir), dict(ex.host, calib=None), run, fixtures, emit=lambda s: None)
         by_group = {}
         for r in b.spec["rows"]:
-            if r["id"] in unanswerable:
-                continue
+            if r["id"] in unanswerable or verify.by_one_source(b.meta[r["id"]]):
+                continue                # and a row with one source is not judged, whatever value is planted there
             k, t = info[r["id"]]
             by_group.setdefault((k, t), []).append(r)
         keys = sorted(k for k in by_group if k[0] != "object_check")   # no golden is an object to plant in

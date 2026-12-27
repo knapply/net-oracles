@@ -122,5 +122,26 @@ class Certificate(unittest.TestCase):
         twice[:, 3] = twice[:, 4]
         self.assertEqual(ec.split_bound(m, vals, twice), float("inf"))
 
+class Vectors(unittest.TestCase):
+    def test_a_known_vector_of_a_matrix_that_is_not_symmetric(self):
+        # eigenvalues 1, 1 + 1e-7 and 3; for the second (1, 1e-7, 0) over 1
+        near = Fraction(1, 10 ** 7)
+        m = [[Fraction(1), Fraction(1), 0], [0, 1 + near, 0], [0, 0, Fraction(3)]]
+        got = ec.exact_vector(m, float(1 + near), np.array([1.0, 1.1e-7, 1e-12]))
+        self.assertLess(max(abs(Fraction(float(a)) - b) for a, b in zip(got, (1, near, 0))), Fraction(1, 10 ** 17))
+
+    def test_plants_nothing_is_proved(self):
+        """A repeated eigenvalue has no one vector; a start far from every vector, and one that is no number, prove none."""
+        twice = [[Fraction(2), 0, 0], [0, Fraction(2), 0], [0, 0, Fraction(1)]]
+        self.assertIsNone(ec.exact_vector(twice, 2.0, np.array([1.0, 0.0, 0.0])))
+        self.assertIsNone(ec.exact_vector([[Fraction(0)] * 2] * 2, 0.0, np.array([1.0, 0.0])))
+        self.assertIsNone(ec.exact_vector([[Fraction(1), 0], [0, Fraction(2)]], 1.0, np.array([math.nan, 1.0])))
+
+    def test_the_root_and_the_pair(self):
+        self.assertLess(abs(ec.exact_root(Fraction(2, 7)) ** 2 - Fraction(2, 7)), Fraction(1, 2 ** 229))
+        u, v = ec.exact_pair([[Fraction(3), 0], [0, Fraction(2)], [0, 0]], 3.0, np.array([1, 1e-9, 1e-9]), np.array([1, -1e-9]))
+        self.assertLess(max(abs(u - [1, 0, 0]).max(), abs(v - [1, 0]).max()), 1e-18)
+
+
 if __name__ == "__main__":
     unittest.main()

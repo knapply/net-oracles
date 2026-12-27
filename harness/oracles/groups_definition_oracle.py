@@ -562,7 +562,8 @@ def leading_eigen(fx, weighted, output, smallest=2):
                 if rises(group_matrix(exact, g), vals, vecs):
                     raise Degenerate
                 continue
-            if gap < 1e-7 * scale:
+            # The solver's vector is off by about the rounding of the terms over the gap: 1e-7 at the most here.
+            if gap < max(1e-7 * scale, 1e-9 * terms):
                 raise Degenerate
             u = vecs[:, -1]
             top = np.abs(u).max()
@@ -583,7 +584,7 @@ def leading_eigen(fx, weighted, output, smallest=2):
             # the entry's `uniqueness`); here to the non-positive one.
             s = np.where(u > 1e-17 * top, 1.0, -1.0)
             gain = s @ b @ s
-            if gain <= 1e-10 * scale * len(g):          # near 0: its sign in fractions
+            if gain <= max(1e-10 * scale, 1e-13 * terms) * len(g):          # near 0: its sign in fractions
                 sides = [int(x) for x in s]
                 if sum(x * y * z for x, row in zip(sides, group_matrix(exact, g)) for y, z in zip(sides, row)) <= 0:
                     continue

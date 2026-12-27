@@ -175,7 +175,8 @@ class Divisions:
                     self.matrix(nodes), vals[-2], 1e-13 * float(terms.sum(axis=1).max())):
                 raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is above 0 by too little")
             if vals[-1] > low and vals[-1] >= self.least:
-                if vals[-1] - vals[-2] < GAP * scale:
+                # the solver's vector is off by about the rounding of the terms over the gap: 1e-7 at the most here
+                if vals[-1] - vals[-2] < max(GAP * scale, 1e-9 * terms.sum() / len(nodes)):
                     raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is repeated")
                 u = vecs[:, -1] / np.abs(vecs[:, -1]).max()
                 if np.abs(u).min() < SMALL:

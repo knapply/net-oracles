@@ -172,7 +172,7 @@ oracles.yml	run	push,schedule,workflow_dispatch	python3 scripts/oracle_jobs.py p
 oracles.yml	run	push,schedule,workflow_dispatch	shared=$(python3 scripts/oracle_jobs.py protocol-tools --shared)
 oracles.yml	unwritten	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
 oracles.yml	unwritten	push,schedule,workflow_dispatch	python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" --reports artifacts written.txt
-oracles.yml	update	workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+oracles.yml	update	workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML numpy
 oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt" --applied "$RUNNER_TEMP/outputs-applied.json"
 oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
 oracles.yml	update	workflow_dispatch	python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
@@ -211,6 +211,13 @@ platforms.yml	runner	push,workflow_dispatch	python -m runner verify --candidate 
 platforms.yml	runner	push,workflow_dispatch	python -m runner.known check
 platforms.yml	runner	push,workflow_dispatch	python -m unittest discover -s runner/tests -t . -v 2>&1 | tee tests.txt | tail -n 60
 platforms.yml	runner	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	asset	push,workflow_dispatch	if python scripts/asset_alone.py --plant --into "$RUNNER_TEMP/planted" 2>planted.log > planted.txt; then
+replay.yml	asset	push,workflow_dispatch	python -m runner selftest 2>../selftest.log | tee ../selftest.txt | tail -n 1 | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	asset	push,workflow_dispatch	python -m runner.replay mutants --candidate ../whole --refs "$refs" --out ../mutants --shard 0/4 --jobs 4 2>../mutants.log | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	asset	push,workflow_dispatch	python -m runner.replay prepare --refs "$refs" --out ../whole
+replay.yml	asset	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	asset	push,workflow_dispatch	python scripts/asset_alone.py --into "$RUNNER_TEMP/alone" 2>alone.log | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	asset	push,workflow_dispatch	python scripts/opened.py check replay.yml
 replay.yml	coverage	push,workflow_dispatch	if python -m runner.replay unanswerable --candidate cand --list list.tsv > planted.txt; then
 replay.yml	coverage	push,workflow_dispatch	python -m runner.garbage | tee -a "$GITHUB_STEP_SUMMARY"
 replay.yml	coverage	push,workflow_dispatch	python -m runner.replay coverage --candidate cand $args | tee -a "$GITHUB_STEP_SUMMARY"

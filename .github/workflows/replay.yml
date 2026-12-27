@@ -15,6 +15,9 @@ name: replay
 #   runner/unanswerable.tsv, and a planted list with one row exchanged must fail;
 # - garbage: the cells without a failing row when every answer is wrong, pinned and declared
 #   (runner/garbage.py): none held, each listed by name with why (runner/garbage.tsv);
+# - asset: the runner asset of this commit, packed, unpacked outside the tree and run there: its selftest, a shard of the
+#   mutants, and the verdicts on the replay candidate, which must be the tree's row by row (scripts/asset_alone.py), proved
+#   on an asset with an empty list;
 # - example: examples/candidate-networkx through the verify path a real candidate uses (its
 #   pin.toml, entries.toml, overlay.yaml and expect/) on the small tier of the pack it pins, with
 #   the candidate-agnosticism test (runner/tests/test_candidate_agnostic.py).
@@ -26,6 +29,8 @@ on:
       - "harness/**"
       - "examples/**"
       - "scripts/refpack.py"
+      - "scripts/asset_alone.py"
+      - "data/tools.json"
       - ".github/workflows/replay.yml"
 
 permissions:
@@ -197,6 +202,43 @@ jobs:
             mutants-${{ matrix.shard }}/matrix.json
             mutants-${{ matrix.shard }}.log
           retention-days: 14
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check replay.yml
+
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: The asset judges as the tree does
+        run: |
+          set -o pipefail
+          python scripts/asset_alone.py --into "$RUNNER_TEMP/alone" 2>alone.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: An asset with an empty list is caught
+        if: ${{ !cancelled() }}
+        run: |
+          if python scripts/asset_alone.py --plant --into "$RUNNER_TEMP/planted" 2>planted.log > planted.txt; then
+            echo "::error title=replay::an asset whose list of single sources is empty passed"; exit 1
+          fi
+          grep -q "^FAIL .*'one_source') in the tree, .*'match') in the asset" planted.txt
+          tail -n 1 planted.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The selftest and a shard of the mutants from the unpacked asset
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          refs="$PWD/harness"
+          unset PYTHONPATH
+          cd "$RUNNER_TEMP/alone/asset"
+          python -m runner selftest 2>../selftest.log | tee ../selftest.txt | tail -n 1 | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -Eq '^plants ([0-9]+), flagged \1  ' ../selftest.txt
+          python -m runner.replay prepare --refs "$refs" --out ../whole
+          python -m runner.replay mutants --candidate ../whole --refs "$refs" --out ../mutants --shard 0/4 --jobs 4 \
+            2>../mutants.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Every file read here starts this workflow
         if: ${{ !cancelled() }}
         run: python scripts/opened.py check replay.yml

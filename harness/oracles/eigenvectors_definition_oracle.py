@@ -15,6 +15,7 @@ top: for the largest, no eigenvalue is above it. Encoding: see manifest/eigenvec
 from __future__ import annotations
 
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +23,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
-from eigen_check import certified_eigh, certify_position  # noqa: E402
+from eigen_check import certified_eigh, certify_position, exact_root, exact_vector  # noqa: E402
 from eigen_terms import of_fixture  # noqa: E402
 import unit  # noqa: E402
 
@@ -66,6 +67,31 @@ def matrix(fx, kind: str, weighted: bool) -> np.ndarray | None:
     raise ValueError(kind)
 
 
+def exact_matrix(fx, kind: str, weighted: bool) -> list:
+    """`matrix` in fractions, the roots of the normalized Laplacian right to 2^-230."""
+    n = fx.n
+    a = [[Fraction(0)] * n for _ in range(n)]
+    ws = fx.weights if (weighted and fx.weights is not None) else [1] * len(fx.src)
+    for u, v, w in zip(fx.src, fx.tgt, ws):
+        for i, j in {(u, v), (v, u)}:
+            a[i][j] += Fraction(w)
+    d = [sum(row) for row in a]
+    if kind == "adjacency":
+        return a
+    if kind == "laplacian":
+        return [[(d[i] if i == j else 0) - x for j, x in enumerate(row)] for i, row in enumerate(a)]
+    if kind == "signless_laplacian":
+        return [[(d[i] if i == j else 0) + x for j, x in enumerate(row)] for i, row in enumerate(a)]
+    if kind == "normalized_laplacian":
+        def cell_(i, j, x):
+            if i == j:
+                return 1 - x / d[i] if d[i] > 0 else Fraction(0)
+            return (-1 if x > 0 else 1) * exact_root(x * x / (d[i] * d[j])) if x and d[i] > 0 and d[j] > 0 else Fraction(0)
+        return [[cell_(i, j, x) for j, x in enumerate(row)] for i, row in enumerate(a)]
+    total = sum(d)                                      # modularity
+    return [[x - d[i] * d[j] / total for j, x in enumerate(row)] for i, row in enumerate(a)]
+
+
 def signed(v: np.ndarray) -> np.ndarray:
     v = v / np.linalg.norm(v)
     largest = np.abs(v).max()
@@ -92,10 +118,16 @@ def eigenpairs(fx, e) -> list[float] | None:
         others = [vals[j] for j in range(n) if j != i]
         simple.append(0 if any(abs(vals[i] - o) <= tol for o in others) else 1)
     skip = int(e.get("skip", 0))
+    # That an eigenvalue is told from the others does not bound the error of its vector, which is the rounding of the
+    # matrix over the distance to them: up to 1e-8 at GAP. Each vector is worked out from the exact matrix and proved.
+    exact = exact_matrix(fx, e["kind"], bool(e.get("weighted"))) if any(simple[skip:]) else None
     out = values[skip:] + [float(s) for s in simple[skip:]]
     for slot in range(skip, count):
         if simple[slot]:
-            out += [float(x) for x in signed(vecs[:, chosen[slot]])]
+            x = exact_vector(exact, vals[chosen[slot]], vecs[:, chosen[slot]])
+            if x is None:
+                return unit.nothing("an eigenvector is not determined in double precision")
+            out += [float(t) for t in signed(x)]
         else:
             out += [NA] * n
     return out

@@ -1,6 +1,6 @@
 # Where an oracle script of the fuzz ends in an error or at a limit, and loses the graph (fuzz/triage.py, Silence).
 # output: a pattern of the last lines of its output, or `time limit`, or `time limit: ENTRY,ENTRY` for those entries; when: tags the graph has, all of them;
-# where the time goes with the edges and not with the nodes, `time limit: ENTRY,ENTRY; from N ties`, N the edges at which the entry takes a quarter of the limit where nothing else runs, or just below the fewest it was stopped at;
+# where the time or the memory goes with the edges and not with the nodes, the output ends in `; from N ties`, N the edges at which the entry takes a quarter of the limit where nothing else runs, or just below the fewest it was stopped at;
 # min_n: its least number of nodes. A stop on no line fails the night.
 script	output	when	min_n	reason
 *	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
@@ -87,7 +87,6 @@ trees_networkx_oracle.py	NetworkXError: start is not in G	null_graph	0	an entry 
 trees_networkx_oracle.py	NetworkXPointlessConcept: LCA meaningless on null graphs\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 trees_random_definition_oracle.py	LinAlgError: Singular matrix	zero_weights	0	an entry of the script has no answer, and ends in an error, with weights of 0
 trees_random_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
-twomode_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	one_node	0	an entry of the script divides by zero on one node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
 walks_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
@@ -195,6 +194,8 @@ paths_networkx_oracle.py	NodeNotFound: (Node 0 is not found in the graph|Source 
 resilience_networkx_oracle.py	NodeNotFound: Node 0 not found in graph|TypeError: 'int' object is not iterable	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 structure_nx_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 traversal_b_networkx_oracle.py	NetworkXError: Graph has no nodes or edges|NetworkXPointlessConcept: Graph G must contain at least one node\.|ValueError: math domain error	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
+twomode_networkx_oracle.py	NetworkXError: row_order is empty list	twomode,edgeless	0	one of the two modes has no nodes, and NetworkX makes no biadjacency matrix without a row; the projection has no ties there
+twomode_networkx_oracle.py	the size of the nodes to project onto \(\d+\) is >= the graph size	twomode,edgeless	0	one of the two modes has no nodes, and NetworkX refuses to project a network onto all its nodes; the projection has no ties there
 twomode_networkx_oracle.py	NetworkXError: row_order is empty list|ZeroDivisionError: integer division or modulo by zero|is >= the graph size \(0\)	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 centrality_extra_networkx_oracle.py	RuntimeError: Factor is exactly singular	zero_weights	0	a node whose ties all weigh 0 is cut off in the weighted Laplacian, which is then singular
 subgroups_networkx_oracle.py	time limit		127	the maximal cliques themselves: a messy graph of 188 nodes (density 0.74) has more than 21 million, and NetworkX lists every one; one of 127 nodes (density 0.78) passes the limit as well
@@ -646,3 +647,5 @@ graph_matrices_definition_oracle.py	^declined: the second eigenvalue is not told
 matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	loops	0	where every node has a self-loop no node may be in the set, and NetworkX refuses the one it starts from
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$		100	igraph lists every maximal clique of the pairs within distance 3 at once: up to 3^(n/3) of them
 community_nx_networkx_oracle.py	failed to map segment from shared object$		100	the 4 GB of a script are full on a dense network, and the system refuses numpy's library its memory, which NetworkX loads only when a function needs it
+networkit_oracle.py	^refused: MemoryError: std::bad_alloc$; from 5700 ties		0	NetworKit gives the maximal cliques, and the clique number as the longest of them, in one list: on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean
+pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$; from 5700 ties		0	igraph lists every maximal clique at once: on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean

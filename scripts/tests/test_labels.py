@@ -28,7 +28,7 @@ class Labels(unittest.TestCase):
     MANIFEST = {"nodes": entry(), "rows": entry({"rel": 1e-12, "abs": 0}), "count": entry(), "new": entry(),
                 "real": entry({"rel": 1e-9, "abs": 0}), "split": entry(compare="partition")}
 
-    def found(self, manifest=(), keys=(), explained=(), looks=lambda e: (e == "new", e == "new", False),
+    def found(self, manifest=(), keys=(), explained=(), looks=lambda e, _every: (e == "new", e == "new", False),
               fraction=lambda e: "") -> list[str]:
         return labels.problems({**self.MANIFEST, **dict(manifest)}, list(keys), list(explained), LISTED, looks, fraction)
 
@@ -58,7 +58,7 @@ class Labels(unittest.TestCase):
                 ("a number that is not whole", {"fraction": lambda e: "tool/g" * (e in ("nodes", "rows"))}),
                 ("is no entry of the manifest", {"manifest": {}, "listed": 1})):
             if more.pop("listed", None):
-                got = labels.problems({k: v for k, v in self.MANIFEST.items() if k != "count"}, [], [], LISTED, lambda e: (False,) * 3, lambda e: "")
+                got = labels.problems({k: v for k, v in self.MANIFEST.items() if k != "count"}, [], [], LISTED, lambda e, _every: (False,) * 3, lambda e: "")
             else:
                 got = self.found(**more)
             self.assertEqual(len(got), 1, (say, more, got))
@@ -79,7 +79,8 @@ class Labels(unittest.TestCase):
             for e, want in (("nodes", (True, True, False)), ("pairs", (True, True, False)), ("many", (True, False, False)),
                             ("flags", (True, False, False)), ("share", (False, False, False)), ("beside", (False, False, True)),
                             ("group", (False, False, True))):
-                self.assertEqual(tuple(map(bool, labels.could_name(e, Path(d), lambda g: 6))), want, e)
+                self.assertEqual(tuple(map(bool, labels.could_name(e, True, Path(d), lambda g: 6))), want, e)
+                self.assertEqual(bool(labels.could_name(e, False, Path(d), lambda g: 6)[1]), want[1], e)
 
     def test_a_length_beside_names_is_found(self):
         """The nodes of a path and its length, in one column: the entry ord_bidir_dijkstra as it stood among the names."""

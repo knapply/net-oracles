@@ -136,7 +136,7 @@ contradicted, `known` when one stands, else `unknown`: a disagreement nobody has
 Silence. A tool that writes nothing on a graph disagrees with nobody, so it has rows of its own:
 `stopped` (an oracle script ended in an error or at its time limit there, or this entry of it ended in an error,
 scripts.json or status.json of the run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason; at a time limit the line may name the entries it speaks of, `time limit: ENTRY,ENTRY`,
-so that another entry that slows down is seen, and end in `; from N ties` where the time goes with the edges) and `silent` (a tool
+so that another entry that slows down is seen; a line may end in `; from N ties` where the time or the memory goes with the edges) and `silent` (a tool
 that answers the entry on some graph of the run wrote nothing on this one, though no script of it
 stopped there and the manifest declares nothing; known by fuzz/known/silent.tsv: tool, entry, and the
 tags or the size on which it has none, or `*` and `*` for a network on which any tool may write nothing: one without nodes),
@@ -398,7 +398,7 @@ SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
 TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it, that ran out of time
 OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
 SLOW = TIME_LIMIT + ": "        # an `output` that names the entries, parted by commas, whose time limit it speaks of
-TIES = re.compile(r"; from (\d+) ties$")        # and at its end the least number of edges, where the time goes with them
+TIES = re.compile(r"; from (\d+) ties$")        # at the end of an `output`: the least number of edges, where time or memory goes with them
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
@@ -407,9 +407,10 @@ def load_silences(kdir: Path = KNOWN) -> tuple[list[dict], dict[tuple[str, str],
     stops = table(kdir / "stops.tsv", STOP_COLS)
     silent: dict = defaultdict(list)
     for r in stops:
-        least = TIES.search(r["output"]) if r["output"].startswith(SLOW) else None
+        least = TIES.search(r["output"])
         r["ties"] = int(least.group(1)) if least else 0
-        r["slow"] = set(TIES.sub("", r["output"])[len(SLOW):].split(",")) if r["output"].startswith(SLOW) else set()
+        r["output"] = TIES.sub("", r["output"])
+        r["slow"] = set(r["output"][len(SLOW):].split(",")) if r["output"].startswith(SLOW) else set()
         r["output"] = re.compile(TIME_LIMIT if r["slow"] else r["output"])
     lines = table(kdir / "silent.tsv", SILENT_COLS)
     for r in stops + lines:
@@ -1053,7 +1054,7 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
             said = [(s, x) for s, x in reasons.get((g, e, o), []) if s in mine]
             if said:
                 how, why = "declined", said[0][1]
-                known = known or all(listed(stops, s, x, tags, n) for s, x in said)
+                known = known or all(listed(stops, s, x, tags, n, e, metas[g].get("ties", 0)) for s, x in said)
             status = "known" if known else "unknown"
         out.append({"graph": g, "entry": e, "tool": o, "how": how, "status": status, "why": why})
     return out

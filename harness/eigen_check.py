@@ -263,3 +263,107 @@ def sharp_leading(exact, vals: np.ndarray, vecs: np.ndarray) -> np.ndarray:
         step = vecs[:, :-1] @ (step / (vals[-1] - vals[:-1]))
         y += np.array([int(Fraction(float(x)) * size) for x in step], dtype=object)
     raise RuntimeError(f"the leading eigenvector of a {n} x {n} matrix is not proved to {SHARP:g}")
+
+
+# Any eigenvector of a definition that writes it. That an eigenvalue is told from the others does not bound the error of
+# its vector: that is about the rounding of the matrix over the distance to the next eigenvalue, 5e-9 for the Fiedler
+# vector of a spider of 67 nodes whose second and third eigenvalues lie 4e-6 apart, relatively, where the entry allows
+# 1e-9. `exact_vector` solves F(x, l) = (M x - l x, x_k - 1) = 0 by Newton's method from an eigensolver's pair, the
+# residual formed in whole numbers from the exact matrix. Its last step proves the vector (Newton and Kantorovich): with
+# C the computed inverse of the derivative J of F at a point z0, largest row sums and elements throughout,
+#
+#     q = |C F(z)|,   e = |I - C J| + |C| * (what J changes by between z0 and any point within 2 q of z)  < 1/2
+#
+# make z - C F(z) a contraction of the ball of radius 2 q around z into itself: there is one eigenpair in it, and each element
+# of x is within 2 q of that eigenvector's. M need not be symmetric.
+EXACT = 1e-18                   # the largest 2 q accepted, the largest element of x being about 1
+
+
+def exact_root(q):
+    """The square root of the fraction q >= 0, right to 2^-230."""
+    from fractions import Fraction
+    from math import isqrt
+    return Fraction(isqrt((q.numerator << 460) // q.denominator), 1 << 230)
+
+
+def exact_vector(exact, value: float, vec: np.ndarray) -> np.ndarray | None:
+    """The eigenvector of the square matrix `exact` (rows of fractions or whole numbers) next to the eigenpair (value,
+    vec) of an eigensolver, its largest element 1 and each element right to EXACT; None where that is not proved."""
+    from fractions import Fraction
+    n, one = len(exact), 1 << SHARP_BITS
+    top = max((abs(Fraction(x)) for row in exact for x in row), default=Fraction(0))
+    if n < 2 or not top or not np.isfinite(vec).all():
+        return np.ones(n) if n == 1 else None
+    size = Fraction(2) ** (top.numerator.bit_length() - top.denominator.bit_length())    # a power of 2 near the largest element
+    rows = [[(j, int(Fraction(x) / size * one)) for j, x in enumerate(row) if x] for row in exact]  # each off by less than a unit
+    m = np.zeros((n, n))
+    for i, row in enumerate(rows):
+        for j, x in row:
+            m[i, j] = float(Fraction(x, one))
+    k = int(np.argmax(np.abs(vec)))
+    y = [int(Fraction(float(x)) * one) for x in vec / vec[k]]
+    y[k] = one
+    t = int(Fraction(float(value)) / size * one)
+    units = (n + 3) * 4.0 / one                             # the rounding of an element of F, |x| and |l| being below 2 n
+    for _ in range(12):
+        z0, l0 = np.array([float(Fraction(x, one)) for x in y]), float(Fraction(t, one))
+        j = np.zeros((n + 1, n + 1))
+        j[:n, :n] = m - l0 * np.eye(n)
+        j[:n, n], j[n, k] = -z0, 1.0
+        try:
+            c = np.linalg.inv(j)
+        except np.linalg.LinAlgError:
+            return None
+        if not np.isfinite(c).all():
+            return None
+        most = float(np.abs(c).sum(axis=1).max())
+        # the second term: the rounding of the product and of the elements of J
+        rest = float(np.abs(np.eye(n + 1) - c @ j).sum(axis=1).max()) + (n + 4) * 2 * U * most * float(np.abs(j).sum(axis=1).max())
+        for again in range(3):
+            f = [(sum(x * y[i] for i, x in row) >> SHARP_BITS) - (t * y[r] >> SHARP_BITS) for r, row in enumerate(rows)] + [0]
+            big = max(abs(x) for x in f) or 1
+            step = c @ np.array([float(Fraction(x, big)) for x in f])
+            scale = float(Fraction(big, one))
+            q = float(np.abs(step).max()) * scale * (1 + 1e-9) + most * ((n + 4) * U * scale + units)
+            moved = max(max(abs(float(Fraction(a, one)) - b) for a, b in zip(y, z0)), abs(float(Fraction(t, one)) - l0)) + 2 * q + 2 * U
+            if rest + 2 * most * moved < 0.5 and 2 * q <= EXACT:
+                return np.array([float(Fraction(x, one)) for x in y])
+            y = [a - int(Fraction(float(s)) * big) for a, s in zip(y, step)]
+            t -= int(Fraction(float(step[n])) * big)
+            y[k] = one
+            if max(abs(x) for x in y) > 2 * one or abs(t) > 4 * n * one:
+                return None
+    return None
+
+
+def exact_pair(exact, value: float, left: np.ndarray, right: np.ndarray):
+    """(left, right) singular vectors, of length 1, of the matrix `exact` (rows of fractions) next to the singular triple of
+    an eigensolver, as `exact_vector` of [[0, X], [X', 0]] gives them; None where that does not prove them."""
+    r, c = len(exact), len(exact[0])
+    whole = [[0] * r + list(row) for row in exact] + [[row[j] for row in exact] + [0] * c for j in range(c)]
+    x = exact_vector(whole, value, np.concatenate([left, right]))
+    return None if x is None else (x[:r] / np.linalg.norm(x[:r]), x[r:] / np.linalg.norm(x[r:]))
+
+
+def leading_pair(fx, sp, loops, w):
+    """{"hubs", "authorities"}: the leading singular vectors where sp (hits_spectrum.classify) finds one alone, worked out
+    from the exact matrix: the solver's are off by its rounding over the distance to the next singular value, which may be
+    up to 1e-5 (hits_spectrum.DETERMINED). None where they are not proved."""
+    block = sp.blocks[sp.cluster[0][0]]
+    from fractions import Fraction
+    ties = {}
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        x = Fraction(1) if w is None else Fraction(w[i])
+        if s == t:
+            ties[s, s] = ties.get((s, s), 0) + x * ({"twice": 2, "once": 1, "ignore": 0}[loops] if not fx.directed or loops == "ignore" else 1)
+            continue
+        for a, b in [(s, t)] + [(t, s)] * (not fx.directed):
+            ties[a, b] = ties.get((a, b), 0) + x
+    pair = exact_pair([[ties.get((i, j), 0) for j in block.cols] for i in block.rows], block.s[0], block.u[:, 0], block.vt[0])
+    if pair is None:
+        return None
+    out = {}
+    for which, nodes, x in (("hubs", block.rows, pair[0]), ("authorities", block.cols, pair[1])):
+        out[which] = np.zeros(fx.n)
+        out[which][nodes] = np.abs(x)        # the Perron vector of a block: nonnegative
+    return out

@@ -46,6 +46,7 @@ convention	gmx_transition	a row without weight stays 0	NetworkX, graph-tool and 
 convention	clustering_zero	0 below two neighbors	NetworkX, BCT, graph-tool and NetworKit give 0, and igraph's documentation offers it by name
 convention	clustering_onnela	0 below two neighbors	NetworkX and BCT give 0, as in clustering_zero
 convention	closeness_wf_weighted	0 for a node that no other reaches	NetworkX and NetworKit give 0; with a share of the others in the formula the empty domain has share 0
+convention	twomode_closeness	0 for a node without a tie	NetworkX gives 0 and writes the share of the nodes reached as a factor of the formula, which is 0 there, as in closeness_wf
 convention	proximity_prestige_weighted	0 for an empty domain	NetworkX and NetworKit give 0; with a share of the others in the formula the empty domain has share 0
 convention	nxo_directed_clustering_weighted	0 at a node with fewer than two partners	NetworkX and BCT give 0, and igraph's documentation offers it by name
 unwritten	conn_average_node	no value below two nodes	NetworkX and graph-tool write 0 on one node; NetworkX's help gives the mean over all pairs and says nothing of a network without one, and no written statement of the 0 is known
@@ -130,7 +131,7 @@ site	nx_order.through	x != z and dist[x][z] is None -> 0	a pair without a path a
 site	nx_shims.cd_index	weighted -> 1	without weights every citation counts 1
 site	partitions_exact.voronoi	inside + boundary == 0 -> 0	the density only orders the choice of generators, and a node without ties is always one
 site	partitions_exact.voronoi	lo <= 1 -> 0	the length of an edge with an end of degree 1: its clustering coefficient is without bound
-site	partitions_exact.walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
+site	partitions_exact._walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
 site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that is not 0
 site	positions.holes	total[i] -> 0	the shares of a node without contacts; its value is nan
 site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0
@@ -202,6 +203,7 @@ skipped	groups.compactness	1 / d[i][j]	no node reaches another: a sum without a 
 skipped	groups.girvan_newman	through / sigma[s][t]	no edge: nothing to remove
 skipped	groups.group_matrix	k[i] * k[j] / two_m	no edge or two nodes: no division is tried, and the nodes stay as they are
 skipped	groups.leading_eigen	np.abs(b).sum() / len(g)	no edge or two nodes: no division is tried, and the nodes stay as they are
+skipped	groups.leading_eigen	(np.abs(b) + np.abs(by_chance)).sum() / len(g)	no edge or two nodes: no division is tried, and the nodes stay as they are
 skipped	groups.leading_eigen	np.outer(k[g], k[g]) / two_m	no edge or two nodes: no division is tried, and the nodes stay as they are
 skipped	groups.minres_cp	deg / max(deg.max(), 1e-12)	every pair has the same value: the least residual is known without the search
 skipped	groups.modularity	q / two_m	no edge: the modularity has no value and the partition is that of the start, every node alone
@@ -226,14 +228,15 @@ skipped	nx_order.between	Fraction(sigma[x][y] * sigma[y][z], sigma[x][z])	the no
 skipped	nx_order.label_spreading	acc / M[r][r]	no node without a label is joined to one with a label: no equation to solve
 skipped	nx_power._perron_vector	us / Fraction(ux)	a step that improves the root; the first vector is already within the bound
 skipped	nx_power.pagerank	a[u] / s[u]	a node without outgoing weight: the walk leaves it by the personalization, as NetworkX's documentation says of dangling nodes
-skipped	partitions_exact.delta	Fraction(size[a] * size[b], size[a] + size[b])	no two communities are joined: no merge to weigh
-skipped	partitions_exact.delta	Fraction(size[a] * size[b], size[a] + size[b]) * r2 / n	no two communities are joined: no merge to weigh
+skipped	partitions_exact.delta	r2 * (size[a] * size[b]) / ((size[a] + size[b]) * n)	no two communities are joined: no merge to weigh
 skipped	partitions_exact.modularity	gamma * sum((o * i_ for o, i_ in groups.values())) / total	no edge: the modularity has no value and every node stays alone
 skipped	partitions_exact.modularity	q / total	no edge: the modularity has no value and every node stays alone
 skipped	partitions_exact.voronoi	Fraction(inside, inside + boundary)	no edge: no length and no density, and every node is a generator
 skipped	partitions_exact.voronoi	Fraction(lo - 1, len(nb[s] & nb[t]) + 1)	no edge: no length and no density, and every node is a generator
-skipped	partitions_exact.walktrap	(sa * vec[a].get(k, 0) + sb * vec[b].get(k, 0)) / (sa + sb)	no two communities are joined: no merge; a node without ties has the loop of weight 1 the method adds
-skipped	partitions_exact.walktrap	total / count	no two communities are joined: no merge; a node without ties has the loop of weight 1 the method adds
+skipped	partitions_exact._walktrap	(sa * vec[a].get(k, 0) + sb * vec[b].get(k, 0)) / (sa + sb)	no two communities are joined: no merge; a node without ties has the loop of weight 1 the method adds
+skipped	partitions_exact._walktrap	total / count	no two communities are joined: no merge; a node without ties has the loop of weight 1 the method adds
+skipped	partitions_exact._walktrap	room / number(min(deg))	the room between two costs, asked only above 40 nodes, where the costs are worked out in digits first; the least strength is above 0, for a node of strength 0 is refused before
+skipped	partitions_exact.walktrap	Decimal(q.numerator) / Decimal(q.denominator)	a fraction written in digits, only above 40 nodes; the denominator of a fraction is 1 or more
 skipped	paths.edge_lengths	1 / Fraction(x)	no edge: no length to take
 skipped	positions.exact_correlation	Fraction(m * sum((u * u for u in x)) - sx * sx, m)	nan where a profile does not vary
 skipped	positions.exact_correlation	Fraction(m * sum((u * v for u, v in zip(x, y))) - sx * sy, m)	nan where a profile does not vary
@@ -260,7 +263,7 @@ skipped	spectral.shares	internal / total	nan for a group without ties and for a 
 skipped	steiner_exact.integer_programme	Fraction(w, top)	a least weight of 0: the terminals are joined by edges of weight 0, and that is the answer
 skipped	steiner_exact.optimum	Fraction(least, unit)	one terminal or no edge: nothing to join, a least weight of 0
 skipped	structure_nx.edge_program	1000000.0 / most	no edge: the matching is empty and the solver is not run
-skipped	temporal.average_distance	total / span	no walk between the two nodes: the distance is infinite and written as no value
+skipped	temporal.average_distance	Fraction(twice) / (2 * span)	no walk between the two nodes: the distance is infinite and written as no value
 skipped	temporal.bm	(sigma - float(mu)) / (sigma + float(mu))	nan where the gaps are too few or do not vary; the number beside it counts the events
 skipped	temporal.bm	float(cov) / math.sqrt(v1 * v2)	nan where the gaps are too few or do not vary; the number beside it counts the events
 skipped	temporal.bm	sum(((p - m1) * (q - m2) for p, q in zip(x, y)), Fraction(0)) / (k - 1)	nan where the gaps are too few or do not vary; the number beside it counts the events

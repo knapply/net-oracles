@@ -222,7 +222,7 @@ twomode_density:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "distinct ties / (n1 n2), counted in the incidence matrix"
+      call: "distinct ties / (n1 n2), counted in the incidence matrix; 0/0, no value, where a mode has no nodes"
       undefined_when: &onemode [onemode]
       undefined_reason: &onemode_reason one-mode network (no node types)
     networkx:
@@ -245,7 +245,7 @@ twomode_degree:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "distinct partners / size of the other mode (Borgatti and Everett 1997)"
+      call: "distinct partners / size of the other mode (Borgatti and Everett 1997); 0/0, no value, where the other mode has no nodes"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
@@ -287,7 +287,7 @@ twomode_closeness_ignore:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "(n_i + 2(n_o - 1)) / S over reachable nodes"
+      call: "(n_i + 2(n_o - 1)) / S over reachable nodes; no value for a node that reaches no other"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
@@ -307,7 +307,7 @@ twomode_closeness_raw:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "1 / S"
+      call: "1 / S; no value for a node that reaches no other"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     igraph:
@@ -321,7 +321,7 @@ twomode_betweenness:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "betweenness by exact path counting / b_max of Borgatti and Everett (1997)"
+      call: "betweenness by exact path counting / b_max of Borgatti and Everett (1997); no value where b_max is 0, that is where no node of these two modes could lie between others"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:

@@ -9,7 +9,8 @@ The verify lane asks a candidate again on networks whose nodes it has renamed (r
 which answers are due there without a reference for them. An entry qualifies when its definition, run on NETWORKS and on
 RENAMINGS renamings of each (rows in another order, the ends of undirected ties swapped), gives every time
 what one of the kinds of runner/renamed.py says (one value per node in the renamed order, a list of the renamed nodes, the
-same value, ...), at the entry's own tolerance. An entry whose values settle a tie by a node's number, name a node or read a list of nodes in
+same value, ...), at the entry's own tolerance, its absolute part times the size of the first run's values where
+the entry says `scaled` (runner/scaled.py). An entry whose values settle a tie by a node's number, name a node or read a list of nodes in
 its parameters does none of it on some network and is left out: nobody has to judge which those are. So is one that gives
 nothing on every network, or a value on fewer than MIN_NETWORKS.
 """
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "harness"), str(ROOT / "scripts")]
 
 import run_oracles as ro  # noqa: E402
-from runner import judge, references as refs, renamed, verify  # noqa: E402
+from runner import judge, references as refs, renamed, scaled, verify  # noqa: E402
 
 NETWORKS = ("karate", "kite", "florentine", "two_cliques", "gnp_und_sparse", "multi_loops_und", "weighted_und", "real_weights_und",
             "cut_node_multi", "gnp_dir_sparse", "multi_loops_dir", "weighted_dir", "real_weights_dir", "repeated_arc_dir",
@@ -49,6 +50,14 @@ def follows(was: list, now: list, mode: str, tol: dict, r: renamed.Renaming) -> 
     """The kinds (runner/renamed.py) under which `now`, the values on the renamed network, is what `was` says it is."""
     want = {k: renamed.of(k, was, mode, r) for k in renamed.KINDS}
     return {k for k, w in want.items() if w is not None and judge._same(now, w, tol)}
+
+
+def tolerance(spec: dict, was: list, weights) -> dict:
+    """The entry's or its definition's bound, the wider. `was`: the values on the network as it stands, whose size the absolute part
+    takes where the entry's values go with the weights: 1e-9 would let any answer of that size follow every kind."""
+    sides = [spec.get("tolerance") or {}, (spec["oracles"].get("definition") or {}).get("tolerance") or {}]
+    tol = {k: max(float(s.get(k, 0)) for s in sides) for k in ("abs", "rel")}
+    return dict(judge.DEFAULT_TOL, **scaled.times(tol, scaled.size(spec, was, weights)))
 
 
 def kind_of(found: list[set[str]]) -> str | None:
@@ -101,11 +110,11 @@ def measure(script: Path, networks, renamings: int, tmp: Path, seconds: float) -
             spec = specs.get(e)
             if spec is None or spec.get("object") or spec.get("compare") == "distribution":
                 continue
-            mode, tol = spec.get("compare", "values"), {"abs": 0.0, "rel": 0.0, **(spec.get("tolerance") or {})}
-            side = (spec["oracles"].get("definition") or {}).get("tolerance")
-            tol = dict(judge.DEFAULT_TOL, **{k2: max(float(tol.get(k2, 0)), float((side or {}).get(k2, 0))) for k2 in ("abs", "rel")})
+            mode, tol = spec.get("compare", "values"), {}
             try:
-                a, b = (refs.mode_values(refs.parse_golden(str(x[g, e])), mode) for x in (was, now))
+                raw = [refs.parse_golden(str(x[g, e])) for x in (was, now)]
+                a, b = (refs.mode_values(x, mode) for x in raw)
+                tol = tolerance(spec, raw[0], lambda: verify.weights_of(str(base / g / "edges.csv")))
             except (KeyError, ValueError):
                 a = b = None            # a value on one of the two alone: the answer depends on the numbering
             out.setdefault(e, []).append((g, sorted(follows(a, b, mode, tol, perms[k, g])) if a is not None else []))

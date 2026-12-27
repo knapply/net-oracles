@@ -41,6 +41,7 @@ had, quality honest) and RNOND (the answers of the seeds rotated by a draw from 
 system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
 """
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -553,6 +554,13 @@ SCREEN_BLOCKS = 2
 SCREEN_ALPHA = 0.01
 
 
+def libraries(path=os.path.join(config.REPO, "data", "tools.json")):
+    """{tool: its library} of data/tools.json: two oracles of one library are one source. A missing file is an error,
+    since every tool would then count as its own source."""
+    with open(path) as f:
+        return {t["id"]: t.get("library") or t["id"] for t in json.load(f) if isinstance(t, dict) and "id" in t}
+
+
 def reference_rows(refs_dir):
     """Every pair of oracle samples of an entry from different libraries, per lane fixture: the
     reference tools against each other, in two steps.
@@ -581,14 +589,7 @@ def reference_rows(refs_dir):
     finding with the cause) lists only the fixtures where that side differs from another, and neither
     vouches for the others' lists nor is vouched for by them."""
     from runner import verify
-    try:
-        import json as _json
-        with open(os.path.join(config.REPO, "data", "tools.json")) as f:
-            tools = _json.load(f)
-        # data/tools.json is a list of tools (id, library); two oracles of one library are one source
-        library = {t["id"]: t.get("library") or t["id"] for t in tools if isinstance(t, dict) and "id" in t}
-    except (OSError, ValueError):
-        library = {}
+    library = libraries()
     corpus = verify.corpus(refs_dir)
     rows = []
     for _a, key, spec in entries(refs_dir):
@@ -842,7 +843,6 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
     """A reference directory (karate, one entry `stub_seeds` whose one oracle `stub` holds the
     sample of runner.adapters.stub_random over seeds 0..seeds-1) and a candidate that is the same
     method (runner.adapters.stub_random, answering the lane's own seeds): correct in law."""
-    import json
     from runner.adapters import stub_random
     refs_dir = os.path.join(tmp, "randomized-refs")
     dst = os.path.join(refs_dir, "fixtures", SELFTEST_FIXTURE)

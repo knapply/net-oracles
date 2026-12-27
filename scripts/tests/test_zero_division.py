@@ -84,6 +84,10 @@ class Problems(unittest.TestCase):
         self.assertEqual(zd.problems(m, taken, set(), said), [])
         self.assertEqual(zd.problems(m, taken, set(), [row("site", "m.share", "total == 0 -> 0")]), [])
 
+    def test_a_definition_that_divides_by_zero(self):
+        self.assertIn("ends in a division by 0 on second_mode_empty",
+                      zd.problems({"t": entry("x")}, {"t": {("stops", "second_mode_empty")}}, set(), [])[0])
+
     def test_a_row_nothing_needs_and_a_row_without_a_reason(self):
         m = {"t": entry("x")}
         self.assertEqual(len(zd.problems(m, {}, set(), [row("convention", "t", "x"), row("site", "m.f", "a -> 0")])), 2)
@@ -198,6 +202,13 @@ class Skipped(Planted):
             fx = zd.barely(name)
             self.assertEqual((fx.n, fx.directed, len(fx.src), fx.weighted), (n, directed, len(edges), True))
             self.assertEqual("edgeless" in fx.tags, not edges)
+            self.assertEqual("twomode" in fx.tags, name in zd.MODES)
+
+    def test_plant_a_division_by_the_nodes_of_the_other_mode(self):
+        """twomode_degree as it stood: the crash is named, and the scripts find the modes of a network made here."""
+        import twomode_definition_oracle as twomode
+        self.names["by_guard"] = lambda fx: 1 / twomode.node_types(fx).count(1) if "twomode" in fx.tags else 0.5
+        self.assertEqual(self.found("by_guard", networks=("second_mode_empty", "first_mode_empty"))["by_guard"], {("stops", "second_mode_empty")})
 
     def test_each_needs_its_row(self):
         m, h = {"t": entry("the share; 0 without a tie")}, ("skipped", "m", "by_guard", "1 / d")

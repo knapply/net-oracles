@@ -201,6 +201,22 @@ class AnyProcessor(unittest.TestCase):
             fx = common.Fixture("plant", n, False, True, [], [i for i, _j in edges], [j for _i, j in edges], ws)
             self.assertEqual(groups.leading_eigen(fx, True, "membership"), [0] * n)
 
+    def test_ties_all_but_in_proportion_have_no_vector_in_double_precision(self):
+        """Ties within some 1e-12 of proportion to the strengths: B(g) has an eigenvalue above 0, and is far smaller than
+        the terms it is the difference of. The solver put node 3 with 4 and 5; in 40 digits it belongs with 0, 1, 2 and 6."""
+        import groups_definition_oracle as groups
+        ws = [0.00500000000000045, 0.03000000000003507, 0.010000000000018492, 0.010000000000003213,
+              0.02000000000001567, 0.03000000000003272, 0.010000000000009675, 0.045000000000030724,
+              0.030000000000034544, 0.030000000000023314, 0.06000000000008416, 0.09000000000005427,
+              0.030000000000027203, 0.0050000000000046336, 0.010000000000017594, 0.0200000000000136,
+              0.030000000000048013, 0.01000000000000931, 0.005000000000001368, 0.020000000000031437,
+              0.030000000000036522, 0.010000000000011604, 0.02000000000003179, 0.06000000000010749,
+              0.020000000000017865, 0.045000000000089975, 0.03000000000001987, 0.005000000000009426]
+        edges = [(i, j) for i in range(7) for j in range(i, 7)]
+        self.assertRaises(le.Unresolved, le.Divisions(7, edges, ws).signs, frozenset(range(7)))
+        fx = common.Fixture("plant", 7, False, True, [], [i for i, _j in edges], [j for _i, j in edges], ws)
+        self.assertRaises(groups.Degenerate, groups.leading_eigen, fx, True, "membership")
+
     def test_a_small_component_that_is_not_zero_stays_undecided(self):
         """A path of five whose last tie is 1 + 1e-9: the middle node's component is small, and it has a sign."""
         for weight, zero in ((1.0, True), (1 + 1e-9, False)):

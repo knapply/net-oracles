@@ -808,7 +808,7 @@ fuzz/triage.py	load_case()	e7ba6d45e15e
 fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
 fuzz/triage.py	load_open()	251dea7d2ffb
-fuzz/triage.py	load_silences()	6d830c4e07d1
+fuzz/triage.py	load_silences()	b3eba41bfe4d
 fuzz/triage.py	lost_to()	02e11c6006cd
 fuzz/triage.py	main()	4be0e8163b0a
 fuzz/triage.py	meets()	3596fa420c17
@@ -839,7 +839,7 @@ fuzz/triage.py	scripts_of()	5ab053bb3538
 fuzz/triage.py	settled()	5af2ec3eca5e
 fuzz/triage.py	side_states()	0129522bd5ff
 fuzz/triage.py	silence()	1a6ac3de69ce
-fuzz/triage.py	silence_rows()	b109cb538ae1
+fuzz/triage.py	silence_rows()	b50412bda02e
 fuzz/triage.py	slowest()	ffd07f24b24a
 fuzz/triage.py	stop_rows()	fa3934e33738
 fuzz/triage.py	subspace_pair()	1789ce0cee46
@@ -928,7 +928,7 @@ harness/derived/models.py	the file	32542cc55193
 harness/derived/nx_shims.py	the file	297ac43a6691
 harness/derived/rem.py	the file	be60697c3569
 harness/derived/temporal.py	the file	3c2e8e85e174
-harness/eigen_check.py	the file	744276588df0
+harness/eigen_check.py	the file	c2a4c2001583
 harness/eigen_terms.py	the file	8603c6a4dbf0
 harness/exact_lengths.py	the file	dcde4784083a
 harness/forced.py	the file	97e361cc3ea1
@@ -994,7 +994,7 @@ harness/oracles/descriptive_more_networkx_oracle.py	the file	4eace8b26633
 harness/oracles/descriptive_networkx_oracle.py	the file	b39bcd4411b8
 harness/oracles/distance_measures_definition_oracle.py	the file	50ea48bd95b0
 harness/oracles/distance_measures_networkx_oracle.py	the file	0bc885a009fc
-harness/oracles/eigenvectors_definition_oracle.py	the file	b5a038bb0f51
+harness/oracles/eigenvectors_definition_oracle.py	the file	7da5b41a2582
 harness/oracles/eigenvectors_networkx_oracle.py	the file	42dc6ff2602a
 harness/oracles/epidemics_definition_oracle.py	the file	e03a1dbc3c77
 harness/oracles/epidemics_eon_oracle.py	the file	b59bd50b0911
@@ -1007,7 +1007,7 @@ harness/oracles/generators_ext_definition_oracle.py	the file	4294b064852d
 harness/oracles/generators_ext_networkx_oracle.py	the file	68cac187f0d7
 harness/oracles/generators_ext_rustworkx_oracle.py	the file	7622eb0a86b8
 harness/oracles/gephi_oracle.py	the file	ed5f39160342
-harness/oracles/graph_matrices_definition_oracle.py	the file	0f7a3f72b643
+harness/oracles/graph_matrices_definition_oracle.py	the file	779380ab2444
 harness/oracles/graph_matrices_networkx_oracle.py	the file	965e4522d625
 harness/oracles/graph_theory_definition_oracle.py	the file	6d631a85252c
 harness/oracles/graph_theory_networkx_oracle.py	the file	9e7ac7243d1c
@@ -1021,7 +1021,7 @@ harness/oracles/graphtool_more_oracle.py	the file	874d0a572ed5
 harness/oracles/graphtool_oracle.py	the file	aa46225644d2
 harness/oracles/graphtool_search_oracle.py	the file	8f5ccb7da97a
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	578a8a5b44ac
+harness/oracles/groups_definition_oracle.py	the file	5171fd029d02
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
@@ -1057,7 +1057,7 @@ harness/oracles/nauty_oracle.py	the file	235e00e42c34
 harness/oracles/networkit_oracle.py	the file	c83e99034754
 harness/oracles/nx_order_definition_oracle.py	the file	1a988dc77883
 harness/oracles/nx_order_networkx_oracle.py	the file	c0a617a91921
-harness/oracles/nx_power_definition_oracle.py	the file	0281955e24c9
+harness/oracles/nx_power_definition_oracle.py	the file	3bec10362e8c
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
 harness/oracles/nx_shims_definition_oracle.py	the file	9e7b02549b7c
@@ -1129,7 +1129,7 @@ harness/oracles/sknetwork_oracle.py	the file	c45e6c093ced
 harness/oracles/spatial_definition_oracle.py	the file	bed047df2ef5
 harness/oracles/spatial_points.py	the file	07b5232bc5b4
 harness/oracles/spatial_scipy_oracle.py	the file	42e5e3e9e4c3
-harness/oracles/spectral_definition_oracle.py	the file	b10ef95f6fd9
+harness/oracles/spectral_definition_oracle.py	the file	92433dd25a0d
 harness/oracles/spectral_matrices_definition_oracle.py	the file	e5ec3827ee08
 harness/oracles/spectral_matrices_networkx_oracle.py	the file	c4f3a1c2134b
 harness/oracles/spectral_networkx_oracle.py	the file	f48329a470f1
@@ -1153,7 +1153,7 @@ harness/oracles/temporal_definition_oracle.py	the file	1dc1576a1d85
 harness/oracles/temporal_pathpy_oracle.py	the file	6dfa4dde6c4e
 harness/oracles/temporal_reticula_oracle.py	the file	f8e575844193
 harness/oracles/tool_common.py	the file	9325c7ae4e27
-harness/oracles/topography_definition_oracle.py	the file	2dcedf65b38f
+harness/oracles/topography_definition_oracle.py	the file	e1bddf4099f4
 harness/oracles/topography_networkx_oracle.py	the file	a0fe19f3be85
 harness/oracles/traversal_b_definition_oracle.py	the file	4493fb008198
 harness/oracles/traversal_b_networkx_oracle.py	the file	dd9f2f0cb5e4
@@ -1165,7 +1165,7 @@ harness/oracles/trees_networkx_oracle.py	the file	5bdcc8756964
 harness/oracles/trees_random_definition_oracle.py	the file	96bc55c72eb6
 harness/oracles/trees_random_networkx_oracle.py	the file	d376bcdebcdc
 harness/oracles/trees_rustworkx_oracle.py	the file	91f2f6eae827
-harness/oracles/twomode_definition_oracle.py	the file	2dcc9b5af460
+harness/oracles/twomode_definition_oracle.py	the file	7527ee063791
 harness/oracles/twomode_networkx_oracle.py	the file	58ad8e4fa3b2
 harness/oracles/walks_networkx_oracle.py	the file	2977ef652a34
 harness/oracles/worlds_definition_oracle.py	the file	710946712b29
@@ -1880,7 +1880,7 @@ runner/leading_eigen.py	Divisions.free()	16bcb8d78c4a
 runner/leading_eigen.py	Divisions.matrix()	7ee95b41b9d7
 runner/leading_eigen.py	Divisions.part()	8f3029c4cbf9
 runner/leading_eigen.py	Divisions.raises()	1db8f2c09bc2
-runner/leading_eigen.py	Divisions.signs()	10b894e52024
+runner/leading_eigen.py	Divisions.signs()	c6f962e30fef
 runner/leading_eigen.py	Divisions.summary()	9fb25ac32a03
 runner/leading_eigen.py	Divisions.valid()	ca641ffe84c4
 runner/leading_eigen.py	Divisions.values()	b5361524adf3
@@ -2291,20 +2291,21 @@ runner/randomized.py	family_size()	003406c7c0d2
 runner/randomized.py	judge_distributions()	dab8f4613cba
 runner/randomized.py	judge_group()	f01d9593c927
 runner/randomized.py	lane_fixtures()	418903de9e22
+runner/randomized.py	libraries()	612daadc8e2f
 runner/randomized.py	load_pins()	40a4a18f19ec
 runner/randomized.py	main()	78e9f2c01d56
 runner/randomized.py	mutation_survivors()	0ba11d4d1257
 runner/randomized.py	plant_rows()	7ae1ee99767f
 runner/randomized.py	plant_targets()	096362dd110b
 runner/randomized.py	reference_blocks()	1c6f70e5369c
-runner/randomized.py	reference_rows()	ddab8d4e4122
+runner/randomized.py	reference_rows()	e22e89deac7f
 runner/randomized.py	reference_sample()	f66529b23828
 runner/randomized.py	run_lane()	8c38e74bb684
 runner/randomized.py	seed_pair()	9c81a834b44b
 runner/randomized.py	seeds_entry()	6e8c3a8afb70
 runner/randomized.py	seeds_side()	55c8dc227328
 runner/randomized.py	selftest()	6afe2dde926a
-runner/randomized.py	selftest_world()	697c6190b183
+runner/randomized.py	selftest_world()	fe8652caa3d8
 runner/randomized.py	spec_problems()	bbab117e2dec
 runner/randomized.py	threads_for()	c5e1a72ec486
 runner/randomized.py	write_pins()	3e887c02f3ba
@@ -2315,7 +2316,7 @@ runner/ranges.py	SYMBOLS	d1b15fd0ab5d
 runner/ranges.py	_end()	a32894f96564
 runner/ranges.py	at()	f3c783794008
 runner/ranges.py	file_weights()	5b7653b85406
-runner/ranges.py	live()	06c369bb04fc
+runner/ranges.py	live()	deb73165c473
 runner/ranges.py	load()	e80f5bcaf317
 runner/ranges.py	of()	85e5112c2c37
 runner/ranges.py	outside()	b88b7fec3ab9
@@ -2364,15 +2365,16 @@ runner/references.py	format_problems()	7f438db399a6
 runner/references.py	golden_path()	7401ef827f25
 runner/references.py	golden_source()	db3c07cb007d
 runner/references.py	independence()	d07e8eb7635f
-runner/references.py	input_independent()	449940f2687b
+runner/references.py	input_independent()	d13c8c3aac2c
 runner/references.py	is_flat_plain()	39dd39790043
 runner/references.py	label()	e8d16e2e6d23
 runner/references.py	lines_of()	a9927813789a
+runner/references.py	listed()	483701eb0874
 runner/references.py	load_manifest()	5d4fc23d4a06
 runner/references.py	load_overlay()	67d9bfa75b0e
 runner/references.py	marker_row()	983b549550fd
 runner/references.py	mode_values()	1b03deb8958f
-runner/references.py	one_source()	e006aab63c51
+runner/references.py	one_source()	13f73ff4b200
 runner/references.py	open_pack()	56b0cad1935c
 runner/references.py	oracle_version()	360e506070ad
 runner/references.py	overlay_problem()	1236677292bb
@@ -2385,7 +2387,7 @@ runner/references.py	received()	6c3f676e1499
 runner/references.py	reference_block()	a6d2506b77d7
 runner/references.py	reference_key()	35f16fe49c39
 runner/references.py	reference_record()	b05e4fd09ebc
-runner/references.py	trivial_references()	624d846a03d1
+runner/references.py	trivial_references()	3bd62c4a351b
 runner/references.py	unknown_fixtures()	4bb8d83c5620
 runner/references.py	yaml_load()	0279b867550c
 runner/renamed.py	KINDS	99b0df90723d
@@ -2736,6 +2738,7 @@ runner/verify.py	beside()	b7867d93da11
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	build()	84048c6f3975
 runner/verify.py	build_sized()	361bf49deb01
+runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	cannot_fail()	056d8102a581
 runner/verify.py	cell_counts()	7ec5f9db24e7
 runner/verify.py	cell_states()	99152b26b7b5
@@ -2783,7 +2786,7 @@ runner/verify.py	named_output()	aa85e8703983
 runner/verify.py	needs_pin()	ed82271a26f2
 runner/verify.py	no_information()	933878da7900
 runner/verify.py	not_a_pass()	728ba83e32fa
-runner/verify.py	not_established()	7fb2c55ec863
+runner/verify.py	not_established()	8f9b5f8fefad
 runner/verify.py	object_checks()	5732057e71bc
 runner/verify.py	open_sized()	b7334e6278e7
 runner/verify.py	ordered_outcome()	015b6b3cfabd
@@ -3229,6 +3232,7 @@ scripts/golden_audit.py	ROOT	105d73ed2ade
 scripts/golden_audit.py	UNANSWERED	85722438a100
 scripts/golden_audit.py	UNANSWERED_HEADER	4a8c39c3e726
 scripts/golden_audit.py	_live()	db7fbd858570
+scripts/golden_audit.py	_within()	cdb141e50ff1
 scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
@@ -3236,7 +3240,7 @@ scripts/golden_audit.py	check_missing()	bd572494b7f9
 scripts/golden_audit.py	constant()	cbcb7a4bcf1c
 scripts/golden_audit.py	declared_differs()	ae1abe09cd81
 scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
-scripts/golden_audit.py	golden_files()	88cb23a7764b
+scripts/golden_audit.py	golden_files()	49507878ae8a
 scripts/golden_audit.py	graph_size()	708ac6639875
 scripts/golden_audit.py	input_independent_problems()	9154beae7c59
 scripts/golden_audit.py	left_out()	d31ace2231fc
@@ -3359,11 +3363,13 @@ scripts/labels.py	GOLDEN	4150570c5bec
 scripts/labels.py	ROOT	105d73ed2ade
 scripts/labels.py	SIZED	24bf1ca1f9b4
 scripts/labels.py	bounds()	6631548c35c5
-scripts/labels.py	could_name()	11f1a9a62547
-scripts/labels.py	fraction_in()	d13e9e13aa76
+scripts/labels.py	committed()	ccd42391f045
+scripts/labels.py	could_name()	77bef03ec6c0
+scripts/labels.py	fraction_in()	8179c21b1b75
 scripts/labels.py	main()	2dd84296293d
 scripts/labels.py	numbers_of()	bc8e51224c11
-scripts/labels.py	problems()	5e63798ba54a
+scripts/labels.py	outputs_of()	7aad3e3be3ca
+scripts/labels.py	problems()	27845202fa01
 scripts/labels.py	size_of()	5c4325aebc08
 scripts/labels.py	sizes_in()	8e1a4c61de10
 scripts/labels.py	the lines outside every function	97955d1445c0
@@ -3484,6 +3490,7 @@ scripts/order_dependence.py	triple()	79c7b83c78bc
 scripts/order_dependence.py	value_group()	615d5a852297
 scripts/order_dependence.py	value_pair()	c8d34713f2e3
 scripts/order_dependence.py	witnesses()	7577a897bad4
+scripts/refpack.py	BESIDE	d89374e115cd
 scripts/refpack.py	CLASSES	62a8d5434e7f
 scripts/refpack.py	COMPLETE_FROM	f646fe6ef8d3
 scripts/refpack.py	PACK_DIRS	4ae01e254d92
@@ -3495,7 +3502,7 @@ scripts/refpack.py	SOURCES	d8503fae0153
 scripts/refpack.py	_GEN	4ce27a028d6b
 scripts/refpack.py	_LIC	c782c8ec8fbb
 scripts/refpack.py	applies()	e19a6efc2c46
-scripts/refpack.py	build()	7eebb58dff66
+scripts/refpack.py	build()	99624638f945
 scripts/refpack.py	check_listing()	c8fd1d1c1f0f
 scripts/refpack.py	edge_weights()	469d46264640
 scripts/refpack.py	expect_toml()	077a87853113
@@ -3515,7 +3522,8 @@ scripts/refpack.py	read_tar_zst()	616deaed688a
 scripts/refpack.py	real_pack_problem()	bdc3614e37d2
 scripts/refpack.py	rows()	15f19497b415
 scripts/refpack.py	rows_tsv()	31c5fd6a1ffc
-scripts/refpack.py	runner_tree()	a8fa22cd9cea
+scripts/refpack.py	runner_paths()	7c7ec0453bf0
+scripts/refpack.py	runner_tree()	00c41eee082a
 scripts/refpack.py	sha()	8d2438161262
 scripts/refpack.py	sized_build()	bde9f708f587
 scripts/refpack.py	sized_provenance()	0467b6a400f6
@@ -3527,7 +3535,7 @@ scripts/refpack.py	tree_files()	cc280c8e7ae6
 scripts/refpack.py	unreferenced()	14e3932d69dc
 scripts/refpack.py	unreferenced_problem()	0a1dc0d280ac
 scripts/refpack.py	verify()	0b2b8381a857
-scripts/refpack.py	verify_runner()	fbd3b4102959
+scripts/refpack.py	verify_runner()	dd03f7fe9e18
 scripts/refpack.py	version_key()	139bc5dd701e
 scripts/refpack.py	write_tar_zst()	fd41a305e0a3
 scripts/renaming.py	FEW	0eb4597968c0
@@ -3541,10 +3549,11 @@ scripts/renaming.py	kind_of()	a0ca4e4ce62a
 scripts/renaming.py	kinds()	7baa44d661a3
 scripts/renaming.py	load()	ba242c2bbe84
 scripts/renaming.py	main()	51b080e11a69
-scripts/renaming.py	measure()	a892ebf5231a
+scripts/renaming.py	measure()	deb80b77c332
 scripts/renaming.py	rename_network()	53538863db33
 scripts/renaming.py	sys.path[:0]	e4cdc4f1fe22
 scripts/renaming.py	the lines outside every function	e3e8158c5b6c
+scripts/renaming.py	tolerance()	6ec5bf3ae1dc
 scripts/scaled_entries.py	REAL	e6b769c16f56
 scripts/scaled_entries.py	ROOT	105d73ed2ade
 scripts/scaled_entries.py	TABLE	ac93446c74d3
@@ -3666,7 +3675,7 @@ scripts/unread_keys.py	sys.path[:0]	e4cdc4f1fe22
 scripts/unread_keys.py	the lines outside every function	76ff516174b0
 scripts/unread_keys.py	written()	862118c748a5
 scripts/zero_division.py	BARE	7b605091bb71
-scripts/zero_division.py	BARELY	329159ea6210
+scripts/zero_division.py	BARELY	0c1b01ebe9ed
 scripts/zero_division.py	DEGENERATE	fdb76fcbf963
 scripts/zero_division.py	Divisions.__init__()	597b221dbb30
 scripts/zero_division.py	Divisions.visit()	55731ab32e0d
@@ -3675,12 +3684,13 @@ scripts/zero_division.py	HITS	7b605091bb71
 scripts/zero_division.py	MADE	7b605091bb71
 scripts/zero_division.py	MEANS	9af64d45b2ec
 scripts/zero_division.py	MEMOS	26507fcb9517
+scripts/zero_division.py	MODES	a2de51f23890
 scripts/zero_division.py	Mark.__init__()	2e415adcf6a6
 scripts/zero_division.py	Mark.visit_FunctionDef()	c040eaead662
 scripts/zero_division.py	Mark.visit_If()	97d46bc05cc5
 scripts/zero_division.py	Mark.visit_IfExp()	cfd444233aa4
 scripts/zero_division.py	Mark.wrap()	66e1b717a142
-scripts/zero_division.py	NETWORKS	c57c26df79d7
+scripts/zero_division.py	NETWORKS	60c18a440e8e
 scripts/zero_division.py	NONE	2cfff1b601cd
 scripts/zero_division.py	OPTIONS	95d40d1184b9
 scripts/zero_division.py	ORACLES	9e1675ca6a8a
@@ -3690,8 +3700,9 @@ scripts/zero_division.py	ROOT	105d73ed2ade
 scripts/zero_division.py	RULES	0c2ea471f613
 scripts/zero_division.py	SUMMED	7b605091bb71
 scripts/zero_division.py	SUMS	5efe7ead88a4
+scripts/zero_division.py	TMP	62ff14957b64
 scripts/zero_division.py	WHOLE	7b605091bb71
-scripts/zero_division.py	barely()	636d86ddd8f0
+scripts/zero_division.py	barely()	83134d604d34
 scripts/zero_division.py	class Divisions	e503e8da0994
 scripts/zero_division.py	class Mark	e503e8da0994
 scripts/zero_division.py	class Slow	ca6dae1d1e36
@@ -3707,12 +3718,12 @@ scripts/zero_division.py	made()	070ac161e24e
 scripts/zero_division.py	main()	5816d403af65
 scripts/zero_division.py	mark_imports()	16bc2f329212
 scripts/zero_division.py	marked()	d9200f51b2a3
-scripts/zero_division.py	met()	6c46caaa71ec
+scripts/zero_division.py	met()	f665b2cbf530
 scripts/zero_division.py	met_beside()	2510f045721a
 scripts/zero_division.py	named()	bc33b8d356f1
 scripts/zero_division.py	nan_in()	a4d1ee13d9ea
 scripts/zero_division.py	number_in()	304a50daf1d6
-scripts/zero_division.py	problems()	774de554c521
+scripts/zero_division.py	problems()	e2c4ef5e9d82
 scripts/zero_division.py	quotients()	cf85389adf0b
 scripts/zero_division.py	rows()	aae1ddb1fa47
 scripts/zero_division.py	script_of()	ae76b21eb27f

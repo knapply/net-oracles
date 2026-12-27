@@ -490,18 +490,20 @@ CONSTANT_LIST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__f
                              "harness", "constant_references.tsv")
 
 
-def input_independent(path=CONSTANT_LIST):
-    """The names harness/constant_references.tsv marks input_independent (none without the list)."""
-    out = set()
+def listed(path):
+    """The lines of a list of harness/ that says how rows are counted, without its comments. A missing file is an error:
+    read as an empty list, it counted rows as agreed that rest on one source or on a trivial answer."""
     try:
-        with open(path) as fh:
-            for line in fh:
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) >= 3 and not line.startswith("#") and parts[2] == INPUT_INDEPENDENT:
-                    out.add(parts[0])
+        with open(path) as f:
+            return [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
     except FileNotFoundError:
-        pass
-    return out
+        raise ReferenceError_(f"{path} is missing: it says how rows are counted, and the runner reads it beside runner/ "
+                              "(runner/asset_files.txt)") from None
+
+
+def input_independent(path=CONSTANT_LIST):
+    """The names harness/constant_references.tsv marks input_independent."""
+    return {r[0] for r in listed(path) if len(r) >= 3 and r[2] == INPUT_INDEPENDENT}
 
 
 def classed_constant(refs, names=None, path=CONSTANT_LIST):
@@ -523,11 +525,7 @@ UNCHECKED = ("fixtures", "unsettled")
 def trivial_references(path=TRIVIAL_LIST):
     """{golden name: the rule} of the entries whose reference is a trivial answer, such as the components, on every
     network that has one, where that says nothing about a candidate (scripts/trivial_references.py)."""
-    if not os.path.exists(path):
-        return {}
-    with open(path) as f:
-        rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
-    return {r[0]: r[1] for r in rows[1:] if r[2] in UNCHECKED}
+    return {r[0]: r[1] for r in listed(path)[1:] if r[2] in UNCHECKED}
 
 
 ONE_SOURCE_LIST = os.path.join(os.path.dirname(CONSTANT_LIST), "one_source.tsv")
@@ -537,11 +535,7 @@ def one_source(path=ONE_SOURCE_LIST):
     """{(entry, fixture): the sources} of the cells whose value rests on one source, or on several of which no two
     agree (harness/one_source.tsv, written by scripts/corroboration.py from its rows); fixture "*": every cell of the
     entry, its sized ones too."""
-    if not os.path.exists(path):
-        return {}
-    with open(path) as f:
-        rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
-    return {(r[0], g): r[2] for r in rows[1:] for g in r[3].split(" ")}
+    return {(r[0], g): r[2] for r in listed(path)[1:] for g in r[3].split(" ")}
 
 
 def file_digest(path):

@@ -28,7 +28,10 @@ A pack is cut from the tree of harness/ at one commit, read from git objects
     runner-TAG.tar.zst    from 2026.12.2 on: runner/ (judge, planner, executor,
                           selftest, adapters, catalog, tests) and
                           examples/candidate-networkx/ at the same commit, at
-                          their repository paths (no __pycache__), with
+                          their repository paths (no __pycache__), and the
+                          files of the commit's runner/asset_files.txt: what
+                          the runner reads outside runner/ (a commit without
+                          that list has none), with
                           RUNNER.json and FILES.sha256; extracted, it runs
                           `python3 -m runner selftest` and the example.
                           PACK.json names it (runner_asset) and records its
@@ -103,6 +106,7 @@ ZSTD_LEVEL = 19
 RUNNER_FROM = (2026, 12, 2)
 COMPLETE_FROM = (2026, 12, 6)
 RUNNER_PATHS = ("runner", "examples/candidate-networkx")
+BESIDE = "runner/asset_files.txt"        # the commit's own list, so that the asset of an earlier commit keeps its bytes
 PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized", "provenance")
 CLASSES = ("value", "bound", "documented", "undefined")
 
@@ -160,12 +164,24 @@ def tree_files(commit: str, paths: tuple[str, ...]) -> dict[str, tuple[bytes, bo
     return out
 
 
-def runner_tree(commit: str) -> dict[str, tuple[bytes, bool]]:
-    """The files of the runner asset at the commit; every path of RUNNER_PATHS must exist there."""
+def runner_paths(commit: str) -> tuple[str, ...]:
+    """RUNNER_PATHS and the files that the commit's runner reads outside runner/."""
     try:
-        files = tree_files(commit, RUNNER_PATHS)
+        text = git("show", f"{commit}:{BESIDE}")
     except subprocess.CalledProcessError:
+        return RUNNER_PATHS
+    return (*RUNNER_PATHS, *(ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")))
+
+
+def runner_tree(commit: str) -> dict[str, tuple[bytes, bool]]:
+    """The files of the runner asset at the commit; every one of runner_paths must exist there."""
+    paths = runner_paths(commit)
+    try:
+        files = tree_files(commit, paths)
+    except subprocess.CalledProcessError as e:
         files = {}
+        if (missing := [p for p in paths[len(RUNNER_PATHS):] if p in e.stderr.decode()]):
+            sys.exit(f"{commit}: {BESIDE} names {', '.join(missing)}, which the commit does not have")
     for p in RUNNER_PATHS:
         if not any(k.startswith(p + "/") for k in files):
             sys.exit(f"{commit}: no {p}/ tree (a pack from {'.'.join(map(str, RUNNER_FROM))} on carries it)")
@@ -442,7 +458,7 @@ def build(tag: str, commit: str, out: Path) -> dict:
         rtree = runner_tree(commit)
         run = {k: v[0] for k, v in rtree.items()}
         rmeta = {"schema": PACK_SCHEMA, "kind": "runner", "version": tag, "source_commit": commit,
-                 "paths": list(RUNNER_PATHS), "refpack_asset": f"refpack-{tag}.tar.zst",
+                 "paths": list(runner_paths(commit)), "refpack_asset": f"refpack-{tag}.tar.zst",
                  "files": len(run), "files_sha256": sha(files_sha256(run))}
         run["RUNNER.json"] = (json.dumps(rmeta, indent=1, sort_keys=True) + "\n").encode()
         run["FILES.sha256"] = files_sha256(run)
@@ -697,8 +713,10 @@ def verify_runner(pack_path: Path, meta: dict, commit: str, have_commit: bool) -
         rmeta = json.loads(run["RUNNER.json"])
     except (KeyError, ValueError):
         return errs + ["runner: no readable RUNNER.json"]
+    beside = run.get(BESIDE, b"").decode().splitlines()
+    paths = (*RUNNER_PATHS, *(ln for ln in beside if ln.strip() and not ln.startswith("#")))
     want = {"schema": PACK_SCHEMA, "kind": "runner", "version": version, "source_commit": meta.get("harness_commit"),
-            "paths": list(RUNNER_PATHS), "refpack_asset": pack_path.name}
+            "paths": list(paths), "refpack_asset": pack_path.name}
     for k, v in want.items():
         if rmeta.get(k) != v:
             errs.append(f"RUNNER.json: {k} {rmeta.get(k)!r}, expected {v!r}")
@@ -706,20 +724,20 @@ def verify_runner(pack_path: Path, meta: dict, commit: str, have_commit: bool) -
     if rmeta.get("files") != len(tree) or rmeta.get("files_sha256") != sha(files_sha256(tree)):
         errs.append("RUNNER.json: files or files_sha256 do not follow from the archive")
     for p in sorted(tree):
-        if not any(p.startswith(r + "/") for r in RUNNER_PATHS) or "__pycache__" in p.split("/"):
+        if not any(p == r or p.startswith(r + "/") for r in paths) or "__pycache__" in p.split("/"):
             errs.append(f"runner: unexpected file {p}")
     if have_commit:
         try:
-            git_tree = {k: v[0] for k, v in tree_files(commit, RUNNER_PATHS).items()}
+            git_tree = {k: v[0] for k, v in tree_files(commit, runner_paths(commit)).items()}
         except subprocess.CalledProcessError:
-            return errs + [f"runner: {commit} has no {', '.join(RUNNER_PATHS)}"]
+            return errs + [f"runner: {commit} has no {', '.join(paths)}"]
         for p in sorted(set(git_tree) ^ set(tree)):
             errs.append(f"runner: {p}: {'missing from the archive' if p in git_tree else 'not in the commit'}")
         for p in sorted(set(git_tree) & set(tree)):
             if sha(git_tree[p]) != sha(tree[p]):
                 errs.append(f"runner: {p}: sha256 differs from the commit's file")
         if not set(git_tree) ^ set(tree):
-            print(f"{len(git_tree)} files of {', '.join(RUNNER_PATHS)} at {commit[:12]} in the runner asset")
+            print(f"{len(git_tree)} files of {', '.join(paths)} at {commit[:12]} in the runner asset")
     return errs
 
 

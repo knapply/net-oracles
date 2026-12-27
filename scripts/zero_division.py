@@ -41,10 +41,11 @@ A tool that gives a number where an entry has no value declares it (`expect: [{v
 case (edgeless, one_node, null_graph), which a random graph carries too, and not by the names of networks nor by
 `edge_case`, which also holds of two joined nodes, where a 0 would be wrong.
 
-The committed networks hold no undirected one without an edge or with one alone, and none of them with weights: BARELY makes them.
+The committed networks hold no undirected one without an edge or with one alone, none of them with weights, and none of two modes
+of which one has no nodes: BARELY makes them. A definition that ends in a ZeroDivisionError on one of them is a problem.
 
 Boundary: a branch that no network of NETWORKS and no committed reference reaches is not seen, and a
-division that Python itself refuses is an error of the script, not a value. A division that a script makes for some
+division that Python itself refuses is an error of the script. A division that a script makes for some
 nodes of a network and leaves out for others is seen on DEGENERATE alone. A quotient that a library makes (an inverse, a solver) is no
 division of a script. The second way is silent where every tool
 writes the definition's number and no entry has nan in its place: only the first sees those.
@@ -63,6 +64,7 @@ import os
 import re
 import signal
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -75,11 +77,14 @@ import unit  # noqa: E402
 ORACLES = ROOT / "harness" / "oracles"
 REGISTER = ROOT / "harness" / "zero_division.tsv"
 # the small ones first: the clock stops an entry on the larger
-NETWORKS = ("empty", "single_node", "pair", "no_ties_und", "one_tie_und", "one_arc_weighted", "star8", "path10",
+NETWORKS = ("empty", "single_node", "pair", "no_ties_und", "one_tie_und", "one_arc_weighted", "second_mode_empty", "first_mode_empty", "star8", "path10",
             "two_triangles_isolate", "complete5_dir", "weighted_dir", "twomode_split", "southern_women", "weighted_und")
 DEGENERATE = NETWORKS[:3]       # no edge, one node, one arc: the divisors of most formulas are 0 on one of them
 # the corpus has no undirected network without an edge or with one alone, and none of them with weights: made here
-BARELY = {"no_ties_und": (5, False, []), "one_tie_und": (2, False, [(0, 1)]), "one_arc_weighted": (2, True, [(0, 1)])}
+BARELY = {"no_ties_und": (5, False, []), "one_tie_und": (2, False, [(0, 1)]), "one_arc_weighted": (2, True, [(0, 1)]),
+          "second_mode_empty": (1, False, []), "first_mode_empty": (2, False, [])}
+MODES = {"second_mode_empty": [0], "first_mode_empty": [1, 1]}
+TMP = tempfile.TemporaryDirectory(prefix="zero-division-")
 MEANS = ("mean", "average", "fmean", "divide", "true_divide")       # np.mean(x), x.mean(): divisions without a sign
 SECONDS = 4             # for one entry on one network: a slow search is not needed here
 NONE = re.compile(r"\bno value|\bno number|\bnan\b|\bundefined\b|\bnot defined\b|\b0 ?/ ?0\b", re.I)
@@ -384,8 +389,14 @@ def script_of(area: str) -> Path:
 
 def barely(name: str) -> common.Fixture:
     n, directed, edges = BARELY[name]
-    w = [2.0] * len(edges)
-    return common.Fixture(name, n, directed, True, sorted(common.structure_tags(n, edges, directed, w, None)),
+    w, types = [2.0] * len(edges), MODES.get(name)
+    if types:           # the scripts read the modes from the network's directory: its name is a path, which FIXTURES / name is then
+        d = Path(TMP.name) / name
+        d.mkdir(exist_ok=True)
+        (d / "meta.json").write_text(json.dumps({"n": n, "directed": directed, "type": types}))
+        (d / "edges.csv").write_text("from,to\n")
+        name = str(d)
+    return common.Fixture(name, n, directed, True, sorted(common.structure_tags(n, edges, directed, w, types)),
                           [a for a, _b in edges], [b for _a, b in edges], w)
 
 
@@ -419,13 +430,15 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
             try:
                 value = UNITS[area].cell(e, spec, fx)
             except Slow:
-                slow[e] = fx.name
+                slow[e] = Path(fx.name).name
                 break
             except (unit.Refused, unit.Declined, FileNotFoundError):    # no answer; a file of its own networks
                 continue
-            except Exception:       # an error is no number; on the committed networks it is a fault of the script
-                if fx.name not in BARELY:
+            except Exception as x:      # an error is no number; on the committed networks it is a fault of the script
+                if Path(fx.name).name not in BARELY:
                     raise
+                if isinstance(x, ZeroDivisionError):
+                    out[e].add(("stops", Path(fx.name).name))
                 continue
             finally:
                 signal.setitimer(signal.ITIMER_PROF, 0)
@@ -433,7 +446,7 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
                 continue
             out[e] |= HITS
             divided |= MADE
-            if fx.name in (*DEGENERATE, *BARELY) and number_in(value):
+            if Path(fx.name).name in (*DEGENERATE, *BARELY) and number_in(value):
                 bare.add(frozenset(WHOLE | {x for x in SUMMED if x not in BARE}))
             if nan_in(value):
                 out[e].add(("nan",))
@@ -563,6 +576,7 @@ def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=(),
         said = text(e, manifest)
         if (("nan",) in hits or e in nan) and not NONE.search(said):
             out.append(f"{e}: its definition writes nan, and its text does not say where it has no value")
+        out += [f"{e}: its definition ends in a division by 0 on {h[1]}" for h in sorted(hits) if h[0] == "stops"]
         for h in sorted(x for x in hits if x[0] == "skipped"):
             keys = {(f"{h[1]}.{h[2]}", h[3]), (e, h[3])} & skipped
             used |= keys
@@ -573,7 +587,7 @@ def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=(),
             elif not keys:
                 out.append(f"{e}: gives a number on a network of {', '.join((*DEGENERATE, *BARELY))} without the division {h[3]!r} "
                            f"({h[1]}.{h[2]}) it makes elsewhere, and {REGISTER.name} does not say why")
-        for h in sorted(x for x in hits if len(x) > 1 and x[-1] != "nan" and x[0] != "skipped"):
+        for h in sorted(x for x in hits if len(x) > 1 and x[-1] != "nan" and x[0] not in ("skipped", "stops")):
             branch = (f"{h[0]}.{h[1]}", f"{h[2]} -> {h[3]}")
             if branch in sites:
                 used.add(branch)
