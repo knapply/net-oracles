@@ -19,8 +19,9 @@ open_silences = 0
 # lines of silent.tsv and stops.tsv marked `sometimes`: the tool answers on some of the networks they are of, and nothing that the
 # network shows tells which. Three iterations that end at their limit (Gephi's two, six lines; ARPACK's, one), NetworkX's Dijkstra
 # beside negative weights, whose refusal goes by the order of the nodes (three), a node drawn at random that has a loop, a start
-# that cancels, a matrix without an inverse whose factorization is refused or comes out as rounding (four), and igraph's search for a radius (two)
-sometimes_silences = 18
+# that cancels, a matrix without an inverse whose factorization is refused or comes out as rounding (four), igraph's
+# search for a radius (two), and a sum of weights that is 0 at a node which the formula may or may not reach (two)
+sometimes_silences = 20
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work

@@ -39,10 +39,10 @@ class Network:
         return out
 
 
-def acyclic(g: Network) -> bool:
-    """Whether no walk along the arcs comes back, a loop included."""
+def acyclic(g: Network, but_0=False) -> bool:
+    """Whether no walk along the arcs comes back, a loop included (with `but_0`: along those whose weights are not 0)."""
     into, after = defaultdict(int), defaultdict(list)
-    for a, b in g.edges:
+    for a, b in [e for e, w in zip(g.edges, g.weights) if w or not but_0]:
         into[b] += 1
         after[a].append(b)
     free, seen = [v for v in range(g.n) if not into[v]], 0
@@ -206,6 +206,9 @@ SAID = [(re.compile(p), so) for p, so in (
     (r"^(?:a resistance of 0|every weight 0)\b", lambda g, m: 0 in g.weights),
     (r"^(?:the weights|the arcs) (?:add up to|weigh) 0\b", lambda g, m: sum(g.weights) == 0 or not g.ties),
     (r"^fractional weights\b", lambda g, m: any(w.denominator != 1 for w in g.weights)),
+    (r"^a weight of 0 or below\b", lambda g, m: any(w <= 0 for w in g.weights)),
+    (r"^two nodes at distance 0\b", lambda g, m: any(w <= 0 for *_ab, w in g.ties)),
+    (r"^no cycle\b", lambda g, m: acyclic(g, True) if g.directed else not any(g.weights)),
     (r"^more than one component\b", lambda g, m: parts(g) > 1),
 )]
 

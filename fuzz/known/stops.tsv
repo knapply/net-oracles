@@ -434,16 +434,16 @@ readings_definition_oracle.py	^declined: NetworkX's search for ten swaps is out 
 readings_definition_oracle.py	^declined: NetworkX stops with an error: it takes back one edge twice$	loops	0	the reading follows NetworkX's connected swap draw by draw, and NetworkX removes the one edge it made of two loops twice where it takes that swap back (F461)
 rewiring_networkx_oracle.py	^refused: NetworkX raises NetworkXError: The edge \d+-\d+ is not in the graph	loops	0	the connected swap made one edge of two loops and removes it twice where it takes that swap back (F461)
 readings_definition_oracle.py	^declined: NetworKit's iteration has not come to rest in 10000 steps$		0	the reading follows NetworKit's Katz iteration until it stops, and has no value where neither a stop nor a repeated iterate comes in that many steps
-approx_centrality_definition_oracle.py	^declined: a node that others do not reach: the harmonic group is of a connected network$		0	the script says it: the measure has no value there
-approx_centrality_definition_oracle.py	^declined: a weight of 0 or below is no length$		0	the script says it: the measure has no value there
-approx_centrality_definition_oracle.py	^declined: fewer than two nodes: no group and a node outside it$		0	the script says it: the measure has no value there
+approx_centrality_definition_oracle.py	^declined: a node that others do not reach: the harmonic group is of a connected network$		0	the script's own words, which it works out from the network and the entry's settings
+approx_centrality_definition_oracle.py	^declined: a weight of 0 or below is no length$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+approx_centrality_definition_oracle.py	^declined: fewer than two nodes: no group and a node outside it$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 backbone_definition_oracle.py	^declined: a negative weight is no count of draws$	negative_weights	0	the measure is not defined with a negative weight or length there
 backbone_definition_oracle.py	^declined: more than 200000 terms of the binomial tail$		0	a limit of the script: of the work or of the digits
 blockmodels_definition_oracle.py	^declined: fewer nodes than groups, or more than 12: every partition is tried$		0	a limit of the script: of the work or of the digits
 blockmodels_definition_oracle.py	^declined: more than 80 nodes$		81	size limit of the script
 centrality_extra_definition_oracle.py	^declined: a resistance of 0: its conductance has no number$	zero_weights	0	the measure divides by the weight
 centrality_extra_definition_oracle.py	^declined: more than 80 nodes$		81	size limit of the script
-communities_definition_oracle.py	^declined: no weight between nodes: the modularity divides by it$		0	the script says it: the measure has no value there
+communities_definition_oracle.py	^declined: no weight between nodes: the modularity divides by it$		0	the script's own words, which it works out from the network and the entry's settings
 community_nx_definition_oracle.py	^declined: the outcomes of tied removals are too many to list$		0	a limit of the script: of the work or of the digits
 community_nx_definition_oracle.py	^declined: tied edges, and the choice among them changes the partition$		0	several answers are right, and the script gives none of them as the value
 core_definition_oracle.py	^declined: a cycle of negative length: no shortest path$	negative_weights	0	the measure is not defined with a negative weight or length there
@@ -452,29 +452,29 @@ css_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the 
 cycles_definition_oracle.py	^declined: a negative weight: no shortest path, of which the cycles tried are made$	negative_weights	0	the measure is not defined with a negative weight or length there
 cycles_definition_oracle.py	^declined: more than 15 nodes$		16	size limit of the script
 eigenvectors_definition_oracle.py	^declined: a strength below 0 has no root$	negative_weights	0	the measure is not defined with a negative weight or length there
-eigenvectors_definition_oracle.py	^declined: the weights add up to 0: no modularity matrix$		0	the script says it: the measure has no value there
+eigenvectors_definition_oracle.py	^declined: the weights add up to 0: no modularity matrix$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 eigenvectors_definition_oracle.py	^declined: an eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
-ergm_definition_oracle.py	^declined: fewer than three nodes: the terms name or need a third$		0	the script says it: the measure has no value there
-ergm_definition_oracle.py	^declined: no side given for the nodes$		0	the script says it: the measure has no value there
+ergm_definition_oracle.py	^declined: fewer than three nodes: the terms name or need a third$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+ergm_definition_oracle.py	^declined: no side given for the nodes$		0	the script's own words, which it works out from the network and the entry's settings
 graph_matrices_definition_oracle.py	^declined: a strength below 0 has no root$	negative_weights	0	the measure is not defined with a negative weight or length there
 graph_theory_definition_oracle.py	^declined: a cycle of negative length: no nearest center$	negative_weights	0	the measure is not defined with a negative weight or length there
 groups_definition_oracle.py	^declined: fewer nodes than groups, or more than 200000 partitions$		0	a limit of the script: of the work or of the digits
 groups_definition_oracle.py	^declined: more than 200000 cores to try$		0	a limit of the script: of the work or of the digits
-groups_definition_oracle.py	^declined: no weight between nodes: the modularity divides by it$		0	the script says it: the measure has no value there
-groups_definition_oracle.py	^declined: ties between all or none of the pairs: no correlation$		0	the script says it: the measure has no value there
-groups_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script says it: the measure has no value there
-inference_definition_oracle.py	^declined: every value alike: the autocorrelation divides by their variance$		0	the script says it: the measure has no value there
-inference_definition_oracle.py	^declined: no tie to weigh the pairs by$		0	the script says it: the measure has no value there
-inference_definition_oracle.py	^declined: no tie: rho is in no term of the model$		0	the script says it: the measure has no value there
-inference_definition_oracle.py	^declined: the likelihood of the logistic model has no maximum$		0	the script says it: the measure has no value there
-inference_definition_oracle.py	^declined: the model fits the response exactly: the likelihood has no maximum$		0	the script says it: the measure has no value there
-layout_definition_oracle.py	^declined: two nodes at distance 0: the stress divides by it$		0	the script says it: the measure has no value there
+groups_definition_oracle.py	^declined: no weight between nodes: the modularity divides by it$		0	the script's own words, which it works out from the network and the entry's settings
+groups_definition_oracle.py	^declined: ties between all or none of the pairs: no correlation$		0	the script's own words, which it works out from the network and the entry's settings
+groups_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+inference_definition_oracle.py	^declined: every value alike: the autocorrelation divides by their variance$		0	the script's own words, which it works out from the network and the entry's settings
+inference_definition_oracle.py	^declined: no tie to weigh the pairs by$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+inference_definition_oracle.py	^declined: no tie: rho is in no term of the model$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+inference_definition_oracle.py	^declined: the likelihood of the logistic model has no maximum$		0	the script's own words, which it works out from the network and the entry's settings
+inference_definition_oracle.py	^declined: the model fits the response exactly: the likelihood has no maximum$		0	the script's own words, which it works out from the network and the entry's settings
+layout_definition_oracle.py	^declined: two nodes at distance 0: the stress divides by it$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 nx_power_definition_oracle.py	^declined: a negative weight: no nonnegative matrix$	negative_weights	0	the measure is not defined with a negative weight or length there
 nx_power_definition_oracle.py	^declined: alpha times the largest eigenvalue is 1 within rounding: whether the sum converges is not decided$		0	a limit of the script: of the work or of the digits
 nx_power_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of the script
-nx_power_definition_oracle.py	^declined: no cycle: every eigenvalue is 0, no leading eigenvector$		0	the script says it: the measure has no value there
+nx_power_definition_oracle.py	^declined: no cycle: every eigenvalue is 0, no leading eigenvector$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 nx_power_definition_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
-nx_power_definition_oracle.py	^declined: one node: the weights of the restart add up to 0$		0	the script says it: the measure has no value there
+nx_power_definition_oracle.py	^declined: one node: the weights of the restart add up to 0$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 nx_power_definition_oracle.py	^declined: the largest eigenvalue is repeated: not unique$		0	several answers are right, and the script gives none of them as the value
 nx_power_definition_oracle.py	^declined: the largest singular value is repeated: hubs and authorities are not unique$		0	several answers are right, and the script gives none of them as the value
 nx_power_definition_oracle.py	^declined: the solution is not certified in double precision$		0	a limit of the script: of the work or of the digits
@@ -483,42 +483,43 @@ nx_shims_definition_oracle.py	^declined: a cycle of negative length: no shortest
 paths_definition_oracle.py	^declined: a cycle of negative length: no shortest paths$	negative_weights	0	the measure is not defined with a negative weight or length there
 paths_definition_oracle.py	^declined: more than 2000000 steps along edges of length 0 to list the shortest paths$		0	a limit of the script: of the work or of the digits
 readings_definition_oracle.py	^declined: a leading eigenvector that is not unique splits the network$		0	several answers are right, and the script gives none of them as the value
-readings_definition_oracle.py	^declined: a node without a step to take, or one out of reach$		0	the script says it: the measure has no value there
-readings_definition_oracle.py	^declined: no edge: cdlib divides by their number$		0	the script says it: the measure has no value there
-readings_definition_oracle.py	^declined: no tie between two nodes: the backend stops$		0	the script says it: the measure has no value there
-readings_definition_oracle.py	^declined: no tie of a weight other than 0$		0	the script says it: the measure has no value there
-readings_definition_oracle.py	^declined: no weight along the ties: nothing to scale by$		0	the script says it: the measure has no value there
-readings_definition_oracle.py	^declined: no weight: NetworKit stops$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: a node without a step to take, or one out of reach$		0	the script's own words, which it works out from the network and the entry's settings
+readings_definition_oracle.py	^declined: no edge: cdlib divides by their number$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+readings_definition_oracle.py	^declined: no tie between two nodes: the backend stops$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+readings_definition_oracle.py	^declined: no tie of a weight other than 0$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+readings_definition_oracle.py	^declined: no weight along the ties: nothing to scale by$		0	the script's own words, which it works out from the network and the entry's settings
+readings_definition_oracle.py	^declined: no weight: NetworKit stops$		0	the script's own words, which it works out from the network and the entry's settings
 readings_definition_oracle.py	^declined: the iteration has not come to rest$		0	a limit of the script: of the work or of the digits
 readings_definition_oracle.py	^declined: the time limit of a reading on a generated network$		0	a limit of the script: of the work or of the digits
-readings_definition_oracle.py	^declined: the tool's formula divides by 0$		0	the script says it: the measure has no value there
-readings_definition_oracle.py	^declined: triads whose middle node is a matter of the order of the nodes$		0	the script says it: the measure has no value there
-resilience_definition_oracle.py	^declined: a node that no member of the group reaches$		0	the script says it: the measure has no value there
-resilience_definition_oracle.py	^declined: every distance from the group is 0: no reciprocal$		0	the script says it: the measure has no value there
+readings_definition_oracle.py	^declined: the tool's formula divides by 0$; of constraint_weighted_as_networkx,effective_size_weighted_as_networkx	negative_weights,sometimes	0	NetworkX divides by the added weights of a node, or by its largest one, which is 0 where they cancel or are all 0; which nodes its sum reaches goes by the ties of their neighbours
+readings_definition_oracle.py	^declined: the tool's formula divides by 0$; of constraint_weighted_as_networkx,effective_size_weighted_as_networkx	zero_weights,sometimes	0	NetworkX divides by the added weights of a node, or by its largest one, which is 0 where they cancel or are all 0; which nodes its sum reaches goes by the ties of their neighbours
+readings_definition_oracle.py	^declined: triads whose middle node is a matter of the order of the nodes$		0	the script's own words, which it works out from the network and the entry's settings
+resilience_definition_oracle.py	^declined: a node that no member of the group reaches$		0	the script's own words, which it works out from the network and the entry's settings
+resilience_definition_oracle.py	^declined: every distance from the group is 0: no reciprocal$		0	the script's own words, which it works out from the network and the entry's settings
 roles_definition_oracle.py	^declined: a strength below 0: 1 / w is no length$	negative_weights	0	the measure is not defined with a negative weight or length there
 roles_definition_oracle.py	^declined: more than 2000000 steps along edges of length 0 to list the shortest paths$		0	a limit of the script: of the work or of the digits
-roles_definition_oracle.py	^declined: the distances to a node are 0 in all: no reciprocal$		0	the script says it: the measure has no value there
+roles_definition_oracle.py	^declined: the distances to a node are 0 in all: no reciprocal$		0	the script's own words, which it works out from the network and the entry's settings
 roles_definition_oracle.py	^declined: the largest eigenvalue is repeated: no one eigenvector$		0	several answers are right, and the script gives none of them as the value
-roles_definition_oracle.py	^declined: two eigenvalues alike where the dimensions are cut off: no one configuration$		0	the script says it: the measure has no value there
-signed_definition_oracle.py	^declined: fewer than two nodes: the index divides by n - 1$		0	the script says it: the measure has no value there
-signed_definition_oracle.py	^declined: the system of the index is singular$		0	the script says it: the measure has no value there
+roles_definition_oracle.py	^declined: two eigenvalues alike where the dimensions are cut off: no one configuration$		0	the script's own words, which it works out from the network and the entry's settings
+signed_definition_oracle.py	^declined: fewer than two nodes: the index divides by n - 1$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
+signed_definition_oracle.py	^declined: the system of the index is singular$		0	the script's own words, which it works out from the network and the entry's settings
 spatial_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script
 spectral_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
 spectral_definition_oracle.py	^declined: the system is singular in double precision$		0	a limit of the script: of the work or of the digits
 spectral_definition_oracle.py	^declined: the leading singular vector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 steiner_definition_oracle.py	^declined: more than 10000 shortest paths between two terminals$		0	a limit of the script: of the work or of the digits
-topography_definition_oracle.py	^declined: no positive eigenvalue: no leading eigenvector$		0	the script says it: the measure has no value there
-topography_definition_oracle.py	^declined: the distances from a node are 0 in all: no reciprocal$		0	the script says it: the measure has no value there
+topography_definition_oracle.py	^declined: no positive eigenvalue: no leading eigenvector$		0	the script's own words, which it works out from the network and the entry's settings
+topography_definition_oracle.py	^declined: the distances from a node are 0 in all: no reciprocal$		0	the script's own words, which it works out from the network and the entry's settings
 topography_definition_oracle.py	^declined: the elements add up to 0: nothing fixes the sign$		0	several answers are right, and the script gives none of them as the value
 topography_definition_oracle.py	^declined: the largest eigenvalue is repeated: no one eigenvector$		0	several answers are right, and the script gives none of them as the value
 topography_definition_oracle.py	^declined: the largest eigenvalue is too small beside the weights to be told from 0$		0	a limit of the script: of the work or of the digits
 topography_definition_oracle.py	^declined: the largest element is reached with both signs: nothing fixes the sign$		0	several answers are right, and the script gives none of them as the value
 topography_definition_oracle.py	^declined: the leading eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
-topography_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script says it: the measure has no value there
+topography_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 traversal_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$	negative_weights	0	the measure is not defined with a negative weight or length there
 traversal_networkx_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
 trees_definition_oracle.py	^declined: more than 300000 choices of an entering arc per node$		0	a limit of the script: of the work or of the digits
-twomode_definition_oracle.py	^declined: no ties: every vector is a singular vector$		0	the script says it: the measure has no value there
+twomode_definition_oracle.py	^declined: no ties: every vector is a singular vector$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 twomode_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
 twomode_definition_oracle.py	^declined: the singular vector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 connectivity_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components calls itself once per node, past Python's limit near 1,000 nodes (900 on a path work)

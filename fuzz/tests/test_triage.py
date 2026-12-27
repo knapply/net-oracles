@@ -1889,7 +1889,8 @@ class Silence(unittest.TestCase):
         line = "a_networkx_oracle.py\t^declined: \t\t0\tany reason\n"
         for said, n, so in (("no nodes", 1, False), ("no ties: nothing to share", 6, True), ("no ties, or a model that fits", 6, True), ("a negative weight: no length", 1, False),
                             ("more than 5 nodes", 6, True), ("more than 5 nodes", 5, False), ("fewer than two nodes", 1, True), ("fewer than two nodes: no pair", 2, False),
-                            ("a self-loop: not simple", 1, True), ("parallel edges: which", 2, False), ("more than one component", 1, False), ("more than one component", 2, True)):
+                            ("a self-loop: not simple", 1, True), ("parallel edges: which", 2, False), ("a weight of 0 or below is no length", 1, False), ("two nodes at distance 0: no reciprocal", 2, False),
+                            ("no cycle: every eigenvalue is 0", 1, False), ("more than one component", 1, False), ("more than one component", 2, True)):
             ran = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [{"graph": "h", "entry": "e", "oracle": "networkx", "tail": f"declined: {said}"}]}})
             rows, _st, text = self.judge(self.V, ran, stops=line, n=n)
             self.assertEqual(rows["networkx", "h"], ("declined", "known" if so else "unknown"), (said, n))
