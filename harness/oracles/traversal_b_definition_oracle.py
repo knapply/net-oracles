@@ -605,7 +605,8 @@ def compute(spec, fx):
             return NONE
 
         # t[(v, p)]: the calls v needs for its side of the tree without the neighbour p: v calls its other neighbours
-        # in the order of what they need, the most first (Slater, Cockayne and Hedetniemi 1981). First the sides that
+        # in the order of what they need, the most first (an exchange of two neighbours called in the
+        # other order never ends sooner). First the sides that
         # point away from node 0, from the leaves up; then those that point to it, from node 0 down.
         order, parent = [0], {0: None}
         for v in order:

@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 from eigen_check import leading_pair  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 from runner import hits_spectrum  # noqa: E402
 
 ORACLE = "definition"
@@ -89,12 +90,6 @@ def adjacency(fx, weighted=False, loops="twice", undirected=False, simple=False)
 
 
 SOLVED = 1e-12         # how far, relative to its size, a solution of the PageRank system may be from the exact one
-
-
-def spectral_radius(a):
-    if a.shape[0] == 0:
-        return 0.0
-    return float(max(abs(np.linalg.eigvals(a))))
 
 
 # ---- Walk-based measures ----------------------------------------------------------

@@ -34,6 +34,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 import cell_limit  # noqa: E402
 
 ORACLE = "definition"
@@ -415,7 +416,7 @@ def lnam(fx, e):
         # Signed weights: the absolute row sums overstate the spectral radius (100 against 2.30
         # on real_small_senate_month, where the maximum would sit on the bound), so the
         # spectral radius itself bounds the interval.
-        r = float(np.abs(np.linalg.eigvals(w)).max())
+        r = spectral_radius(w)
     hi = 1.0 / r if r > 0 else 1.0
     lo = -hi
     if exact_fit(w, y, x, model, lo, hi):

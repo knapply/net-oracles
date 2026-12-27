@@ -169,8 +169,8 @@ why = "inv only orders the edges by current flow: the edges near the largest sco
 
 [[reviewed]]
 area = "eigenvectors"
-imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "scipy.linalg.ldl"]
-why = "the eigenpairs of eigh are returned only with a bound on their distance from the exact ones that rests on matrix products alone (harness/eigen_check.py), so a tool that calls the same LAPACK routine is held to more than that routine; eigvalsh and ldl count and place eigenvalues for that check"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy.linalg.ldl"]
+why = "the eigenpairs of eigh are returned only with a bound on their distance from the exact ones that rests on matrix products alone (harness/eigen_check.py), so a tool that calls the same LAPACK routine is held to more than that routine; eigvalsh and ldl count and place eigenvalues for that check; each vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual"
 
 [[reviewed]]
 area = "ergm"
@@ -179,8 +179,8 @@ why = "solve takes the Newton steps, and the fit is accepted by the size of the 
 
 [[reviewed]]
 area = "graph_matrices"
-imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "scipy", "scipy.linalg.ldl"]
-why = "eigh gives the second eigenvector of the Laplacian, and a bound on its error by matrix products alone (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here) says whether the eigenvalue is told from the next; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy", "scipy.linalg.ldl"]
+why = "eigh gives the second eigenvector of the Laplacian, and a bound on its error by matrix products alone (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here) says whether the eigenvalue is told from the next; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition; the vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual"
 
 [[reviewed]]
 area = "graph_theory"
@@ -189,18 +189,18 @@ why = "the smallest feedback arc sets, dominating and similar sets as integer pr
 
 [[reviewed]]
 area = "groups"
-imports = ["numpy.linalg.cholesky", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.lstsq", "numpy.linalg.solve", "scipy.linalg.ldl", "scipy.optimize.minimize", "scipy.optimize.nnls"]
-why = "eigh gives the leading vector that splits a group, which igraph finds with ARPACK, and where a zero is in question the vector is corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here); the optimizers start from many points and their best one is polished by exact coordinate steps or restarted until nothing changes, so the value is the optimum and not where one optimizer stopped; lstsq, cholesky, solve and nnls give the limits that the fit approaches, which no tool computes"
+imports = ["numpy.linalg.cholesky", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.solve", "scipy.linalg.ldl", "scipy.optimize.minimize", "scipy.optimize.nnls"]
+why = "eigh gives the leading vector that splits a group, which igraph finds with ARPACK, and where a zero is in question the vector is corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here); the optimizers start from many points and their best one is polished by exact coordinate steps or restarted until nothing changes, so the value is the optimum and not where one optimizer stopped; lstsq, cholesky, solve and nnls give the limits that the fit approaches, which no tool computes; inv belongs to a function of harness/eigen_check.py that is not used here"
 
 [[reviewed]]
 area = "inference"
-imports = ["numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
-why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines"
+imports = ["numpy.linalg.eig", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
+why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines; eig and eigvalsh belong to the spectral radius, which bounds the interval that rho is looked for in and is no part of the value"
 
 [[reviewed]]
 area = "nx_power"
-imports = ["numpy.linalg.eigvals", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.solve"]
-why = "every solution carries a bound on its error from a residual formed exactly (certified, _bordered), and no value is written where the bound does not settle it, so the check does not rest on LAPACK"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvals", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.solve", "scipy.linalg.ldl"]
+why = "every solution carries a bound on its error from a residual formed exactly (certified, _bordered), and no value is written where the bound does not settle it, so the check does not rest on LAPACK; hubs and authorities are worked out from the exact matrix and proved to 1e-18 (harness/eigen_check.py, whose eigh and ldl are not used here)"
 
 [[reviewed]]
 area = "random_walks"
@@ -224,13 +224,13 @@ why = "inv starts an inverse that is corrected in exact integers until its resid
 
 [[reviewed]]
 area = "spectral"
-imports = ["numpy.linalg.cond", "numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.solve"]
-why = "NetworkX's katz_centrality_numpy and the solve() of R, on which the power centrality stands, are the same LAPACK routine as solve: its solutions are therefore checked by their residuals, for Katz against the sum over the walks element by element, for PageRank by the bound for a stochastic matrix, for the power centrality through an approximate inverse, and refused where the check fails"
+imports = ["numpy.linalg.cond", "numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.solve", "scipy.linalg.ldl"]
+why = "NetworkX's katz_centrality_numpy and the solve() of R, on which the power centrality stands, are the same LAPACK routine as solve: its solutions are therefore checked by their residuals, for Katz against the sum over the walks element by element, for PageRank by the bound for a stochastic matrix, for the power centrality through an approximate inverse, and refused where the check fails; hubs and authorities are worked out from the exact matrix and proved to 1e-18 (harness/eigen_check.py, whose eigh and ldl are not used here); eig and eigvalsh give the spectral radius of a network with weights below 0, with a bound on its error, and without such weights it lies between two proved bounds (harness/spectral_radius.py): it is a parameter given to every tool, not an answer"
 
 [[reviewed]]
 area = "spectral_matrices"
-imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.slogdet", "scipy.linalg.ldl"]
-why = "the spectra are certified by matrix products alone (harness/eigen_check.py); slogdet gives the zeta function's determinant, which no tool of the area computes from the same matrix, and whether it is 0 is decided in whole numbers"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.slogdet", "scipy.linalg.ldl"]
+why = "the spectra are certified by matrix products alone (harness/eigen_check.py); slogdet gives the zeta function's determinant, which no tool of the area computes from the same matrix, and whether it is 0 is decided in whole numbers; inv belongs to a function of harness/eigen_check.py that is not used here"
 
 [[reviewed]]
 area = "steiner"
@@ -244,13 +244,13 @@ why = "the best matchings, covers and factors as integer programs (HiGHS), round
 
 [[reviewed]]
 area = "topography"
-imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.inv"]
-why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines"
+imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy.linalg.ldl"]
+why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines; the vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual (harness/eigen_check.py, whose eigvalsh and ldl are not used here)"
 
 [[reviewed]]
 area = "twomode"
-imports = ["numpy.linalg.svd"]
-why = "the leading singular vectors of the incidence matrix; no tool of the area answers the entry by a singular value decomposition"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.svd", "scipy.linalg.ldl"]
+why = "the leading singular vectors of the incidence matrix; no tool of the area answers the entry by a singular value decomposition; the pair of vectors is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual (harness/eigen_check.py, whose other routines are not used here)"
 
 [[tool_area]]
 area = "nx_shims"

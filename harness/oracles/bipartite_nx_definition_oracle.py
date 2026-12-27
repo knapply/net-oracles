@@ -586,7 +586,7 @@ def _me(fx, e):
 def extendability(left, nb):
     """The largest k such that every matching of k edges of a connected bipartite graph with a perfect matching lies in one.
     Taking the ends of k edges away leaves a perfect matching whichever they are exactly when every set X of 1 to h - k
-    of the h left nodes has |X| + k neighbours or more (Plummer 1986; Hall's condition on what is left). So a set short of
+    of the h left nodes has |X| + k neighbours or more (Hall's condition on what is left). So a set short of
     neighbours allows no k above |N(X)| - |X|, and one that has them all rules out nothing."""
     left = list(left)
     seen = [0] * (1 << len(left))                       # the neighbours of each set of left nodes, as bits

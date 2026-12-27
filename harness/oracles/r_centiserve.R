@@ -35,6 +35,7 @@ environment(communibet_shimmed) <- list2env(
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 source(file.path(root, "oracles", "r_lib", "declared.R"))   # declared_skip: the real small networks
+source(file.path(root, "oracles", "r_lib", "radius.R"))     # spectral_radius: the parameter of Katz and Bonacich
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 
@@ -183,8 +184,6 @@ run_oracle <- function(oracle, version, compute) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
-lambda_max <- function(m) if (length(m)) max(Mod(eigen(m, only.values = TRUE)$values)) else 0
-
 compute <- function(variant, spec, fx) {
   e <- spec$params
   if (fx$n < 2) return(decline("fewer than two nodes"))
@@ -206,7 +205,7 @@ compute <- function(variant, spec, fx) {
     katz = if (identical(e$loops, "ignore") && !isTRUE(e$normalized) && is.null(e$beta) &&
                identical(e$mode, "in") && !w) {
       m <- adjacency(fx, loops = FALSE)
-      lam <- lambda_max(m)
+      lam <- spectral_radius(m)
       alpha <- if (lam > 0) e$alpha_fraction / lam else e$alpha_fraction
       centiserve::katzcent(igraph::simplify(g, remove.multiple = FALSE, remove.loops = TRUE),
                            alpha = alpha)

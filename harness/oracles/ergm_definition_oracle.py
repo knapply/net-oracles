@@ -232,9 +232,8 @@ def no_finite_maximum(r):
     """Whether the likelihood of an exponential family has no unique finite maximum, from the rows
     r_i = (statistics of what was observed) - (statistics of an alternative): there is none when
     some direction b gives r_i . b >= 0 for every row, with one of them above 0 (the likelihood
-    rises for ever along b: Albert and Anderson 1984 for the logistic model, where the data are
-    separated; Barndorff-Nielsen 1978, the observed statistics on the boundary of their convex
-    hull), or when a direction leaves every row at 0. A linear programme; the direction it returns
+    rises for ever along b: the observed statistics lie on the boundary of the convex
+    hull of all), or when a direction leaves every row at 0. A linear programme; the direction it returns
     is checked on the rows themselves."""
     r = np.unique(np.asarray(r, dtype=float), axis=0)
     if np.linalg.matrix_rank(r) < r.shape[1]:

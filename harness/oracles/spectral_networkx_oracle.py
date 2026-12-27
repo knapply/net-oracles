@@ -21,6 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "spectral"
@@ -99,7 +100,7 @@ def compute(spec, fx):
             return None
         s = summed(fx, bool(weight))
         a = nx.to_numpy_array(s, nodelist=list(nodes), weight="weight")
-        lam = max(abs(np.linalg.eigvals(a))) if n else 0.0
+        lam = spectral_radius(a)
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         x = nx.katz_centrality_numpy(s, alpha=alpha, beta=1.0, weight="weight",
                                      normalized=e.get("normalized", True))

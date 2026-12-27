@@ -194,9 +194,10 @@ TIED = 1e-12     # how small, beside its terms, a sum of recencies or decayed we
 def rising(obs, rows, p):
     """The directions b along which no event becomes less likely: r . b >= 0 for every row r = (statistics of the
     observed dyad) - (statistics of a dyad at risk). The partial likelihood has a finite and only maximum just where
-    b = 0 is the only one: along any other it rises for ever, or stays the same (Albert and Anderson 1984, for
-    choices among several; Barndorff-Nielsen 1978). Returns the generators of that cone, lines and rays; none is left where the
-    estimate exists. The cone is cut by one row at a time (the double description of Motzkin et al. 1953), the row
+    b = 0 is the only one: along any other it rises for ever, or stays the same: it is a sum of
+    -log(1 + sum exp(-r . b)), concave in b, and falls in the end along every direction with an r . b below 0.
+    Returns the generators of that cone, lines and rays; none is left where the
+    estimate exists. The cone is cut by one row at a time (each keeps the generators on its side and joins the pairs across it), the row
     that the generators miss by most, in fractions: counts are whole, so that nothing is rounded; with recencies or
     decayed weights a sum within TIED of its terms counts as 0."""
     whole = all(np.array_equal(X, np.rint(X)) for X in rows)

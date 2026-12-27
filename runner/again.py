@@ -676,7 +676,9 @@ def leading_vector(weighted, loops, into, simple=False, unit=False):
             return None
         if not left:
             return None
-        values = np.linalg.eigvals(a)
+        from runner.in_words import _parts
+        # part by part: an eigenvalue that parts share where one feeds the next, the solver returns for the whole only to 4e-4 or so
+        values = np.concatenate([np.linalg.eigvals(a[np.ix_(p, p)]) for p in _parts(a)])
         top = max(values.real)
         if top <= 1e-9 * abs(a).max():
             return None
@@ -1326,7 +1328,7 @@ def average_connectivity(g):
 
 def least_cut(g):
     """The fewest nodes that part two others (Menger), n - 1 where all are joined; 1: they do. Of one node more than there
-    are in a least cut one lies outside it (Even 1975), so the pairs of the first nodes will do."""
+    are in a least cut one lies outside it, so the pairs of the first nodes will do."""
     if g.n < 2:
         raise TooLarge
     out, into = near_of(g, "out"), near_of(g, "in")

@@ -509,7 +509,7 @@ def label_spreading(fx, e, rel=1e-9):
 def consistent_scores(fx, e, seeds, classes):
     """F* = (I - alpha S)^-1 Y, one row a node, in 50 digits. With F* = D^1/2 G the system is (D - alpha W) G = D^1/2 Y, whose
     diagonal is at every node alpha times its ties and 1 - alpha times its strength over. The nodes are
-    eliminated by their ties and that excess, never by a difference (Grassmann, Taksar and Heyman 1985): every number is
+    eliminated by their ties and that excess, never by a difference: every number is
     a sum of products of numbers of 0 or more, so that each score has its own digits however small it is
     beside the others, and is 0 just where no seed reaches the node."""
     k = len(classes)

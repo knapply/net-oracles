@@ -233,8 +233,8 @@ def min_node_cut(fx, weights):
 def least_cost_flow(fx, cap, cost):
     """[F, C]: the value of a maximum flow from 0 to n - 1 and the least cost of a flow of that value, `cost` whole numbers. In
     whole numbers throughout, the capacities in one unit: every arc of negative cost is filled, and what the nodes then have too
-    much or too little of goes along cheapest paths of the residual network, all that fits at each length (the primal-dual method
-    of Ford and Fulkerson 1962). The answer proves itself: the flow keeps every capacity and every balance, and under the
+    much or too little of goes along cheapest paths of the residual network, all that fits at each length.
+    The answer proves itself: the flow keeps every capacity and every balance, and under the
     final potentials no arc with room left has a reduced cost below 0, so that none costs less."""
     most = maximum_flow(fx, [0], [fx.n - 1], cap)
     if most is None:

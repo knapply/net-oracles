@@ -89,7 +89,7 @@ def negative_cycle(fx, length):
 
 def minimum_ratio(fx, c, t):
     """The least cost / time of a cycle, in fractions: from an upper bound on, a cycle that is cheaper than the ratio at hand
-    gives the next one, until no cycle is (Lawler 1976, without his bisection)."""
+    gives the next one, until no cycle is."""
     cost, time_ = [Fraction(x) for x in c], [Fraction(x) for x in t]
     ratio = max(map(abs, cost)) / min(time_) + 1
     while True:

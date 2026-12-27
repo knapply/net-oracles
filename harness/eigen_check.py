@@ -38,7 +38,7 @@ and only the last two, whose factors X2 and Y2 are about 2^-21 times smaller, ro
 V diag(L).
 
 For a simple eigenvalue whose distance to the rest of the spectrum is d, the angle between its
-computed and exact vector is at most ||F|| / (d - ||F||) (Davis and Kahan).
+computed and exact vector is at most ||F|| / (d - ||F||).
 """
 from __future__ import annotations
 
@@ -226,7 +226,8 @@ def certify_position(m: np.ndarray, value: float, rank: int) -> None:
 # are written for: 3e-13 or 1.2e-12 in the middle of a path of 427 nodes, on either side of a threshold of 1e-12.
 # `sharp_leading` corrects the vector until its residual, formed in whole numbers from the exact matrix, proves it: for
 # the vector y, a number t and r = M y - t y, the sine of the angle between y and the leading eigenvector is at most
-# |r| / (t - c) when every other eigenvalue lies below c < t (Davis and Kahan 1970).
+# |r| / (t - c) when every other eigenvalue lies below c < t: the part of y outside is stretched
+# by at least t - c in r.
 SHARP_BITS = 200                # after the binary point, some 60 decimal digits
 SHARP = 1e-20                   # the largest bound accepted
 

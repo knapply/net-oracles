@@ -230,7 +230,7 @@ def edge_disjoint_paths(adj, s, t):
 
 def connectivity(fx):
     """The edge connectivity of every pair. n - 1 of them, each with a smallest cut, give all the
-    others (Gomory and Hu 1961; without shrinking the network, Gusfield 1990): in the tree they make,
+    others (a Gomory-Hu tree, made without shrinking the network): in the tree they make,
     that of a pair is the least on the path between the two."""
     adj = simple_adjacency(fx)
     m = [[0] * fx.n for _ in range(fx.n)]

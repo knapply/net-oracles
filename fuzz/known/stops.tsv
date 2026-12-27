@@ -452,6 +452,7 @@ cycles_definition_oracle.py	^declined: a negative weight: no shortest path, of w
 cycles_definition_oracle.py	^declined: more than 15 nodes$		16	size limit of the script
 eigenvectors_definition_oracle.py	^declined: a strength below 0 has no root$	negative_weights	0	the measure is not defined with a negative weight or length there
 eigenvectors_definition_oracle.py	^declined: the weights add up to 0: no modularity matrix$		0	the script says it: the measure has no value there
+eigenvectors_definition_oracle.py	^declined: an eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 ergm_definition_oracle.py	^declined: fewer than three nodes: the terms name or need a third$		0	the script says it: the measure has no value there
 ergm_definition_oracle.py	^declined: no side given for the nodes$		0	the script says it: the measure has no value there
 graph_matrices_definition_oracle.py	^declined: a strength below 0 has no root$	negative_weights	0	the measure is not defined with a negative weight or length there
@@ -503,6 +504,7 @@ signed_definition_oracle.py	^declined: the system of the index is singular$		0	t
 spatial_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script
 spectral_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
 spectral_definition_oracle.py	^declined: the system is singular in double precision$		0	a limit of the script: of the work or of the digits
+spectral_definition_oracle.py	^declined: the leading singular vector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 steiner_definition_oracle.py	^declined: more than 10000 shortest paths between two terminals$		0	a limit of the script: of the work or of the digits
 topography_definition_oracle.py	^declined: no positive eigenvalue: no leading eigenvector$		0	the script says it: the measure has no value there
 topography_definition_oracle.py	^declined: the distances from a node are 0 in all: no reciprocal$		0	the script says it: the measure has no value there
@@ -517,6 +519,7 @@ traversal_networkx_oracle.py	^declined: no nodes$	null_graph	0	the measure is of
 trees_definition_oracle.py	^declined: more than 300000 choices of an entering arc per node$		0	a limit of the script: of the work or of the digits
 twomode_definition_oracle.py	^declined: no ties: every vector is a singular vector$		0	the script says it: the measure has no value there
 twomode_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
+twomode_definition_oracle.py	^declined: the singular vector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 connectivity_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components calls itself once per node, past Python's limit near 1,000 nodes (900 on a path work)
 groups_networkx_oracle.py	RecursionError		900	finding F028: k_edge_components, which gives the lambda sets, calls itself once per node
 spectral_networkx_oracle.py	^declined: the rounding of the sums stays above the step of 1e-13 asked for$		1000	the step our script asks of the iteration is below the rounding of sums over so many nodes; on fewer nodes it is met, and a stop there is seen
@@ -557,6 +560,7 @@ networkit_oracle.py	^refused: MemoryError: std::bad_alloc$		127	NetworKit gives 
 relations_pyigraph_oracle.py	time limit: nx_edge_betweenness_partition_lawful,nx_girvan_newman_lawful		150	igraph works out the betweenness anew after each edge taken out: a minute on a clique of 150 nodes, minutes on 189
 centrality_extra_definition_oracle.py	^declined: a cycle of length 0: the load passed from predecessor to predecessor has no end$	negative_weights	0	an arc of length -2 and one of 2 back close a cycle of shortest-path arcs
 graph_matrices_definition_oracle.py	^declined: the second eigenvalue is not told from the third in double precision$	weighted	3	a limit of the script: of the work or of the digits
+graph_matrices_definition_oracle.py	^declined: the eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	loops	0	where every node has a self-loop no node may be in the set, and NetworkX refuses the one it starts from
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$		100	igraph lists every maximal clique of the pairs within distance 3 at once: up to 3^(n/3) of them
 community_nx_networkx_oracle.py	failed to map segment from shared object$		100	the 4 GB of a script are full on a dense network, and the system refuses numpy's library its memory, which NetworkX loads only when a function needs it
