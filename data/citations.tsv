@@ -111,16 +111,20 @@ harness/oracles/codelength_exact.py	Rosvall and Bergstrom 2008	abstract	arXiv 07
 harness/oracles/graphtool_centrality_oracle.py	Peixoto 2014	record	doi 10.6084/m9.figshare.1164194	named alone
 harness/oracles/steiner_exact.py	Dreyfus and Wagner 1971	paper	web.vu.lt/mif/s.jukna/tropical/Dreyfus-Wagner.pdf	a dynamic programme over the subsets of the terminals and one more node
 harness/oracles/trees_random_definition_oracle.py	Bareiss 1968	second	en.wikipedia.org/wiki/Bareiss_algorithm; doi 10.1090/s0025-5718-1968-0226829-0	every division leaves no rest
+runner/again.py	Backstrom and Kleinberg 2014	paper	arXiv 1310.6753	pairs of common friends that have no tie and no common neighbour apart from the two; the rest is as NetworkX documents it
 runner/again.py	Barber 2007	abstract	arXiv 0707.1616	a modularity with a null model of its own for two-mode networks
 runner/again.py	Borgatti and Everett 1997	second	olizardo.github.io/SOCIOL208/cent-tm.html, which works its table 1 out	closeness of a two-mode network over N + 2 (M - 1)
 runner/again.py	Burt 1992	second	arXiv 2511.05122	constraint as the squared sum of the direct and the indirect shares; hierarchy as an index of Coleman and Theil
+runner/again.py	Chu and Liu 1965	second	en.wikipedia.org/wiki/Edmonds%27_algorithm; Scientia Sinica 14, 1396-1400	a spanning arborescence of least weight, by contracting cycles
 runner/again.py	Clauset, Newman and Moore 2004	paper	arXiv cond-mat/0408187	groups joined by the greatest gain of modularity
 runner/again.py	Dianati 2016	abstract	arXiv 1503.04085	the weights as T single ties given to pairs at random; the binomial is as the tool documents it
 runner/again.py	Eagle, Macy and Claxton 2010	second	arXiv 1011.0208, a comment that gives the formula	the entropy of the shares over the logarithm of the number of ties
+runner/again.py	Edmonds 1967	paper	nvlpubs.nist.gov, J. Res. NBS 71B, 233	branchings of greatest weight, which need not span
 runner/again.py	Estrada and Hatano 2008	record	arXiv 0707.0756	named alone
 runner/again.py	Estrada, Higham and Hatano 2009	abstract	arXiv 0905.4102	a betweenness from the exponential of the adjacency matrix
 runner/again.py	Everett and Borgatti 1999	abstract	scholars.uky.edu, J. Math. Sociol. 23(3), 181-201	degree, closeness and betweenness of a group
 runner/again.py	Everett and Borgatti 2014	abstract	scholars.uky.edu, Social Networks 38, 111-120	a centrality for positive and negative ties; the formula is as signnet documents it
+runner/again.py	Fagiolo 2007	abstract	arXiv physics/0612169	the clustering coefficient of directed and weighted networks
 runner/again.py	Foti, Hughes and Rockmore 2011	abstract	PMC3035633	an edge is judged by the weights at its node, without a null model
 runner/again.py	Freeman 1977	abstract	bibsonomy, doi 10.2307/3033543	a node is central where it lies on the shortest paths between others
 runner/again.py	Funk and Owen-Smith 2017	abstract	doi 10.1287/mnsc.2015.2366	an index of how far an invention consolidates or destabilizes what it builds on
@@ -132,11 +136,13 @@ runner/again.py	Krackhardt and Stern 1988	second	arXiv 2208.01208; doi 10.2307/2
 runner/again.py	Latapy, Magnien and Del Vecchio 2008	record	arXiv cond-mat/0611631	named alone
 runner/again.py	Newman 2003	paper	arXiv cond-mat/0209450, equation 2	(Tr e - |e^2|) / (1 - |e^2|)
 runner/again.py	Newman 2004	abstract	arXiv cond-mat/0407503	a weighted network taken as one with several ties per pair
+runner/again.py	Onnela et al. 2005	abstract	arXiv cond-mat/0408629	the intensity of a subgraph is the geometric mean of its weights
 runner/again.py	Piraveenan, Prokopenko and Hossain 2013	abstract	PMC3551907	betweenness weighted by the states of the nodes; the formula is as NetworkX documents it
 runner/again.py	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
 runner/again.py	Qi et al. 2012	second	documentation of networkx.laplacian_centrality; doi 10.1016/j.ins.2011.12.027	the drop of the Laplacian energy without the node
 runner/again.py	Robins and Alexander 2004	second	documentation of networkx robins_alexander_clustering	four times the 4-cycles over the paths of three ties
 runner/again.py	Rosvall, Axelsson and Bergstrom 2009	abstract	arXiv 0906.1405	the map equation; its terms are as Infomap documents them
+runner/again.py	Rothblum 1975	second	arXiv math/9802107, which states it as his theorem 3.1(2)	the index of the spectral radius is the length of the longest chain of classes that have it
 runner/again.py	Serrano, Boguna and Vespignani 2009	second	arXiv 0907.2393 and the abstract, arXiv 0904.2389	the share of a tie against shares drawn uniformly
 runner/again.py	Stephenson and Zelen 1989	record	Scilit, doi 10.1016/0378-8733(89)90016-6	named alone
 runner/again.py	Vinh, Epps and Bailey 2010	abstract	jmlr.org/papers/v11/vinh10a.html	the information of two divisions corrected for chance

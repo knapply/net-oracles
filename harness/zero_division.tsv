@@ -77,9 +77,9 @@ number	conn_edge_cut	edge connectivity	a network in parts is parted by no edge a
 number	betweenness	direct evaluation of the definition	a sum over the pairs of other nodes, of which one node has none; a pair that no path joins has no share to add
 number	gm_fiedler_vector	unit eigenvector of the second smallest eigenvalue	two nodes with a tie have the eigenvalues 0 and 2, each with its vector; the solver behind the tool finds fewer vectors than there are nodes
 number	gm_fiedler_vector_normalized	normalized Laplacian	two nodes with a tie have the eigenvalues 0 and 2, each with its vector; the solver behind the tool finds fewer vectors than there are nodes
-number	kpp_distance_reach_single	(1 + sum over other nodes of 1/d(v, j)) / n	a node that is not reached is at an infinite distance and adds 0 (Borgatti 2006); the divisor is the number of nodes
-number	kpp_distance_reach_single_in	eq. 14 with distances to v	a node that is not reached is at an infinite distance and adds 0 (Borgatti 2006); the divisor is the number of nodes
-number	kpp_distance_reach_optimum_k2	maximum of DR(S)	a node that is not reached is at an infinite distance and adds 0 (Borgatti 2006); the divisor is the number of nodes
+number	kpp_distance_reach_single	(1 + sum over other nodes of 1/d(v, j)) / n	a node that is not reached is at an infinite distance and adds 0, the reciprocal of it; the divisor is the number of nodes
+number	kpp_distance_reach_single_in	eq. 14 with distances to v	a node that is not reached is at an infinite distance and adds 0, the reciprocal of it; the divisor is the number of nodes
+number	kpp_distance_reach_optimum_k2	maximum of DR(S)	a node that is not reached is at an infinite distance and adds 0, the reciprocal of it; the divisor is the number of nodes
 number	flow_betweenness	sum over pairs of other nodes	a sum over the pairs of other nodes, of which one node has none; sna refuses one node
 number	classical_mds_points	two largest eigenvalues	five nodes at one distance from each other have a matrix of distances, whose eigenvalue 1/2 repeats: python-igraph is not asked for that reason
 number	pagerank	(d s + 1 - d) p	a node without an arc out starts again, the term s of the equation, so nothing is divided by its 0 arcs; scikit-network refuses a matrix without entries

@@ -1402,7 +1402,7 @@ from = "item"
 why = "The count was too low before. A definition that restates one tool's procedure, and a value that our own script computed in a tool's name, had each counted as a second source (agreement/lineage.toml, agreement/delivers.tsv). They no longer do, so 121 entries and 6575 rows are shown to rest on one source, after the update of December 2026 gave many a second one. 93 rows lost a source with it, nearly all where 0 / 0 has no value and a tool writes a number (agreement/corroboration_lost.tsv); every step is in the comments above the pin."
 items = [
   "agreement/corroboration_pin.toml: uncorroborated_entries: 8 -> 121",
-  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 6574",
+  "agreement/corroboration_pin.toml: uncorroborated_rows: 2358 -> 6576",
 ]
 
 [[loosened]]

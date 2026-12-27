@@ -200,9 +200,16 @@
  {
   "measure": "ap_tw_min_degree",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "ap_tw_min_degree"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -929,8 +936,8 @@
    },
    {
     "entry": "bb_mlf_directed",
-    "one_source": 1,
-    "of": 3
+    "one_source": 2,
+    "of": 4
    }
   ],
   "unsettled": []
@@ -1712,8 +1719,8 @@
   "partial": [
    {
     "entry": "cx_cbc",
-    "one_source": 2,
-    "of": 23
+    "one_source": 3,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -1935,9 +1942,17 @@
  {
   "measure": "cx_reaching",
   "state": "established",
-  "established_entries": 4,
+  "established_entries": 2,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "cx_reaching_global_weighted",
+     "cx_reaching_local_weighted"
+    ]
+   }
+  ],
   "partial": [
    {
     "entry": "cx_reaching_global",
@@ -1945,19 +1960,9 @@
     "of": 41
    },
    {
-    "entry": "cx_reaching_global_weighted",
-    "one_source": 3,
-    "of": 4
-   },
-   {
     "entry": "cx_reaching_local",
     "one_source": 2,
     "of": 41
-   },
-   {
-    "entry": "cx_reaching_local_weighted",
-    "one_source": 3,
-    "of": 4
    }
   ],
   "unsettled": []
@@ -2428,31 +2433,20 @@
  {
   "measure": "ei_index",
   "state": "established",
-  "established_entries": 6,
+  "established_entries": 2,
   "waits": false,
-  "open": [],
-  "partial": [
+  "open": [
    {
-    "entry": "ei_index_group",
-    "one_source": 39,
-    "of": 41
-   },
-   {
-    "entry": "ei_index_group_homophily",
-    "one_source": 39,
-    "of": 41
-   },
-   {
-    "entry": "ei_index_group_out",
-    "one_source": 16,
-    "of": 17
-   },
-   {
-    "entry": "ei_index_node_homophily",
-    "one_source": 39,
-    "of": 41
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "ei_index_group",
+     "ei_index_group_homophily",
+     "ei_index_group_out",
+     "ei_index_node_homophily"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -2862,10 +2856,17 @@
  },
  {
   "measure": "gb_d_separated",
-  "state": "established",
-  "established_entries": 1,
+  "state": "nothing_checked",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "entries": [
+     "gb_d_separated"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -4995,16 +4996,17 @@
  {
   "measure": "nxs_cd_index",
   "state": "established",
-  "established_entries": 3,
+  "established_entries": 2,
   "waits": false,
-  "open": [],
-  "partial": [
+  "open": [
    {
-    "entry": "nxs_cd_index_delta3_weighted",
-    "one_source": 16,
-    "of": 17
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "nxs_cd_index_delta3_weighted"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -5140,9 +5142,16 @@
  {
   "measure": "nxs_fw_tree",
   "state": "established",
-  "established_entries": 4,
+  "established_entries": 2,
   "waits": false,
   "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "nxs_fw_tree_valid",
+     "nxs_fw_tree_valid_negative"
+    ]
+   },
    {
     "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
     "entries": [
@@ -5729,7 +5738,7 @@
  {
   "measure": "random_spanning_tree",
   "state": "established",
-  "established_entries": 8,
+  "established_entries": 6,
   "waits": false,
   "open": [
    {
@@ -5737,6 +5746,13 @@
     "entries": [
      "rst_edge_freq_weighted",
      "rst_pair_freq_weighted"
+    ]
+   },
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "rst_edge_freq",
+     "rst_pair_freq"
     ]
    },
    {
@@ -5748,11 +5764,6 @@
   ],
   "partial": [
    {
-    "entry": "rst_edge_freq",
-    "one_source": 19,
-    "of": 20
-   },
-   {
     "entry": "rst_edge_freq_nx",
     "one_source": 16,
     "of": 20
@@ -5761,11 +5772,6 @@
     "entry": "rst_edge_freq_nx_weighted",
     "one_source": 6,
     "of": 7
-   },
-   {
-    "entry": "rst_pair_freq",
-    "one_source": 19,
-    "of": 20
    },
    {
     "entry": "rst_pair_freq_nx",
@@ -5875,16 +5881,17 @@
  {
   "measure": "regular_equivalence",
   "state": "established",
-  "established_entries": 3,
+  "established_entries": 2,
   "waits": false,
-  "open": [],
-  "partial": [
+  "open": [
    {
-    "entry": "regular_equivalence_weighted",
-    "one_source": 14,
-    "of": 15
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "regular_equivalence_weighted"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -5930,9 +5937,16 @@
  {
   "measure": "rem_statistic",
   "state": "established",
-  "established_entries": 44,
+  "established_entries": 43,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "rem_recency_dyad_ties"
+    ]
+   }
+  ],
   "partial": [
    {
     "entry": "rem_cyclic_product",
@@ -5942,11 +5956,6 @@
    {
     "entry": "rem_inertia_type1",
     "one_source": 1,
-    "of": 39
-   },
-   {
-    "entry": "rem_recency_dyad_ties",
-    "one_source": 38,
     "of": 39
    },
    {
@@ -6144,15 +6153,17 @@
  {
   "measure": "small_world",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
-  "partial": [
+  "open": [
    {
-    "entry": "small_world_omega",
-    "one_source": 7,
-    "of": 8
-   },
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "small_world_omega"
+    ]
+   }
+  ],
+  "partial": [
    {
     "entry": "small_world_sigma",
     "one_source": 2,
@@ -6200,9 +6211,15 @@
  {
   "measure": "spinglass",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
   "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "spinglass_quality"
+    ]
+   },
    {
     "why": "the value is one random run of a single tool, which no other run repeats",
     "entries": [
@@ -6211,13 +6228,7 @@
     ]
    }
   ],
-  "partial": [
-   {
-    "entry": "spinglass_quality",
-    "one_source": 17,
-    "of": 19
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -6238,9 +6249,16 @@
  {
   "measure": "st_asteroidal",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "st_asteroidal"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6352,9 +6370,17 @@
  {
   "measure": "st_embedding",
   "state": "established",
-  "established_entries": 5,
+  "established_entries": 3,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "pl_embedding",
+     "st_embedding"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6369,25 +6395,33 @@
  },
  {
   "measure": "st_fill",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_work",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
-  "partial": [
+  "open": [
    {
-    "entry": "st_fill",
-    "one_source": 22,
-    "of": 24
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "st_fill"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
   "measure": "st_hampath",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "st_hampath"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6403,9 +6437,16 @@
  {
   "measure": "st_junction",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 1,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "st_junction"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },

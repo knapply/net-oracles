@@ -45,6 +45,15 @@
   "detail": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX. Checked instead by: ap_nx_random_valid."
  },
  {
+  "entry": "ap_tw_min_degree",
+  "measures": [
+   "ap_tw_min_degree"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "the tree of a complete network is one bag of all nodes, of width n - 1; on every other network the bags have a free order; ap_tw_min_degree_valid checks a decomposition's own properties"
+ },
+ {
   "entry": "bcapprox_mean",
   "measures": [
    "betweenness_approx"
@@ -320,6 +329,24 @@
   "detail": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb, and cx_cfb_approx_exact holds an estimate to it within epsilon."
  },
  {
+  "entry": "cx_reaching_global_weighted",
+  "measures": [
+   "cx_reaching"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 4 networks, and none of these takes work."
+ },
+ {
+  "entry": "cx_reaching_local_weighted",
+  "measures": [
+   "cx_reaching"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 4 networks, and none of these takes work."
+ },
+ {
   "entry": "dm_hyper_wiener_networkx",
   "measures": [
    "dm_index"
@@ -327,6 +354,42 @@
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
   "detail": "NetworkX's reading: the indices are published for unweighted graphs, and the weighted form (weighted distances with unweighted degrees) and the hyper-Wiener index without its factor 1/2 are what NetworkX returns What would corroborate it: a second tool that sums over ordered pairs itself, or weights the published indices so; graph-tool returns the published hyper-Wiener index, half of NetworkX's number, and is no source for the double (dm_hyper_wiener holds the published form)"
+ },
+ {
+  "entry": "ei_index_group",
+  "measures": [
+   "ei_index"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 2 of its 41 networks, and none of these takes work."
+ },
+ {
+  "entry": "ei_index_group_homophily",
+  "measures": [
+   "ei_index"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 2 of its 41 networks, and none of these takes work."
+ },
+ {
+  "entry": "ei_index_group_out",
+  "measures": [
+   "ei_index"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 17 networks, and none of these takes work."
+ },
+ {
+  "entry": "ei_index_node_homophily",
+  "measures": [
+   "ei_index"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 2 of its 41 networks, and none of these takes work."
  },
  {
   "entry": "eig_normalized_laplacian",
@@ -472,6 +535,15 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the least cut of the split digraph; the split and its capacities are the script's; pyigraph gives the least cut of the split digraph; the split and its capacities are the script's"
+ },
+ {
+  "entry": "gb_d_separated",
+  "measures": [
+   "gb_d_separated"
+  ],
+  "state": "nothing_checked",
+  "why": "the reference is the same on every network, so a match says nothing about the tool",
+  "detail": "three acyclic networks of the fixtures have a value and on each node 1 separates the first and the last node: a fixture where it does not would take it off this list"
  },
  {
   "entry": "gb_dedensify",
@@ -960,6 +1032,15 @@
   "detail": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate). Established by: nxo_prominent_value_options (two sources agree on 4 of its 10 networks)."
  },
  {
+  "entry": "nxs_cd_index_delta3_weighted",
+  "measures": [
+   "nxs_cd_index"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 17 networks, and none of these takes work."
+ },
+ {
   "entry": "nxs_colliders_order",
   "measures": [
    "nxs_colliders"
@@ -1068,6 +1149,24 @@
   "detail": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
  },
  {
+  "entry": "nxs_fw_tree_valid",
+  "measures": [
+   "nxs_fw_tree"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "which shortest path is kept among equal ones is open, so an answer is one 1 for each pair that a path joins, which the candidate writes itself: a match shows that it knows these pairs, not that its paths are right"
+ },
+ {
+  "entry": "nxs_fw_tree_valid_negative",
+  "measures": [
+   "nxs_fw_tree"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "which shortest path is kept among equal ones is open, so an answer is one 1 for each pair that a path joins, which the candidate writes itself: a match shows that it knows these pairs, not that its paths are right"
+ },
+ {
   "entry": "nxs_recursive_cycles",
   "measures": [
    "nxs_recursive_cycles"
@@ -1111,6 +1210,15 @@
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "0 by construction on every graph: the lengths are reweighted by a potential (Johnson's reweighting), which never leaves a negative cycle; the value states that. The discriminating rows are paths_negative_cycle_shift, which varies."
+ },
+ {
+  "entry": "pl_embedding",
+  "measures": [
+   "st_embedding"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "a value stands where the network is not planar, has no tie, or is one pair: a test of planarity answers all of them, and no node with two neighbours has its ring compared; pl_embedding_valid checks an embedding's own properties"
  },
  {
   "entry": "pn_centrality_coupled",
@@ -1239,6 +1347,24 @@
   "detail": "the value is a contract (degrees kept, connected, as many edges) with -1 under the conditions in which NetworkX's own procedure refuses, on a result only NetworkX produced What would corroborate it: a second tool's rewiring judged by the same contract, or an exhaustive search on small graphs for whether a swap exists at all"
  },
  {
+  "entry": "regular_equivalence_weighted",
+  "measures": [
+   "regular_equivalence"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 15 networks, and none of these takes work."
+ },
+ {
+  "entry": "rem_recency_dyad_ties",
+  "measures": [
+   "rem_statistic"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 39 networks, and none of these takes work."
+ },
+ {
   "entry": "rst_chi_square",
   "measures": [
    "random_spanning_tree"
@@ -1248,6 +1374,15 @@
   "detail": "The reference is 1e-4, the level at which the test of the drawn trees against all trees rejects: a number chosen here, the same on every network, which no source can confirm. What the draws must give, the share of trees that hold an edge or a pair of edges, is a quantity and is compared in the entries named here. Checked instead by: rst_edge_freq, rst_pair_freq."
  },
  {
+  "entry": "rst_edge_freq",
+  "measures": [
+   "random_spanning_tree"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 20 networks, and none of these takes work."
+ },
+ {
   "entry": "rst_edge_freq_weighted",
   "measures": [
    "random_spanning_tree"
@@ -1255,6 +1390,15 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the resistance distance; the probability of an edge from it is the script's formula (no tree is drawn)"
+ },
+ {
+  "entry": "rst_pair_freq",
+  "measures": [
+   "random_spanning_tree"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 20 networks, and none of these takes work."
  },
  {
   "entry": "rst_pair_freq_weighted",
@@ -1350,6 +1494,15 @@
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "As sbm_sample_check for the degree-corrected model: checks of the candidate's own chain, each 1 by construction; the posterior itself is checked in sbm_posterior_dc. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object."
+ },
+ {
+  "entry": "small_world_omega",
+  "measures": [
+   "small_world"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 1 of its 8 networks, and none of these takes work."
  },
  {
   "entry": "spatial_edge_lengths_ll2_chord",
@@ -1550,6 +1703,24 @@
   "detail": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible. igraph states no energy for this null model (the script counts it on igraph's partition), so there is no stated value to hold to its partition."
  },
  {
+  "entry": "spinglass_quality",
+  "measures": [
+   "spinglass"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 2 of its 19 networks, and none of these takes work."
+ },
+ {
+  "entry": "st_asteroidal",
+  "measures": [
+   "st_asteroidal"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "every network here has no asteroidal triple or several; one with exactly one, such as a claw with each edge subdivided once, would hold an answer to a triple. st_asteroidal_valid checks an answer's own triple"
+ },
+ {
   "entry": "st_coloring",
   "measures": [
    "st_coloring"
@@ -1557,6 +1728,42 @@
   "state": "no_work",
   "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "with two nodes or more the colours can change places; st_coloring_valid checks a colouring's own properties"
+ },
+ {
+  "entry": "st_embedding",
+  "measures": [
+   "st_embedding"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "a value stands where the network is not planar, has no tie, or is one pair: a test of planarity answers all of them, and no node with two neighbours has its ring compared; st_embedding_euler checks an embedding by Euler's formula"
+ },
+ {
+  "entry": "st_fill",
+  "measures": [
+   "st_fill"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "Sources agree on 2 of its 24 networks, and none of these takes work."
+ },
+ {
+  "entry": "st_hampath",
+  "measures": [
+   "st_hampath"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "the only tournament here is one arc; a tournament of more nodes without a cycle has one Hamiltonian path too and would show the search; st_hampath_valid checks an answer as a path"
+ },
+ {
+  "entry": "st_junction",
+  "measures": [
+   "st_junction"
+  ],
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "the junction tree of a complete network is one clique of all nodes; on every other network the cliques have a free order; st_junction_valid checks an answer's own tree"
  },
  {
   "entry": "st_tsp",

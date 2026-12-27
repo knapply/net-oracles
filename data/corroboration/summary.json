@@ -4,21 +4,23 @@
  "counts": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6574,
+  "uncorroborated_rows": 6576,
   "unexplained_entries": 0,
-  "constant_entries": 84,
-  "limit_entries": 10
+  "constant_entries": 102,
+  "limit_entries": 10,
+  "trivial_entries": 14
  },
  "pin": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6574,
+  "uncorroborated_rows": 6576,
   "unexplained_entries": 0,
-  "constant_entries": 84,
-  "limit_entries": 10
+  "constant_entries": 102,
+  "limit_entries": 10,
+  "trivial_entries": 14
  },
  "raise": {
-  "rows": 2323,
+  "rows": 2324,
   "entries": 3,
   "scope": [
    "cut_node_multi",
@@ -35,36 +37,37 @@
   ]
  },
  "entries": {
-  "constant": 84,
-  "corroborated": 901,
+  "constant": 102,
+  "corroborated": 883,
   "limit-established": 10,
   "no-reference": 32,
-  "partial": 381,
+  "partial": 367,
   "reading": 250,
+  "trivial": 14,
   "uncorroborated": 121
  },
- "constant_entries_checked_on_the_object": 48,
+ "constant_entries_checked_on_the_object": 57,
  "rows": {
-  "constant": 2581,
-  "corroborated": 32081,
-  "no_value": 350,
-  "reading": 6784,
+  "constant": 2942,
+  "corroborated": 31721,
+  "no_value": 356,
+  "reading": 6785,
   "single": 5825,
-  "split": 749,
-  "unchecked": 8800
+  "split": 751,
+  "unchecked": 8790
  },
  "corroborated_by": {
-  "value_checked_rows": 38655,
-  "corroborated_rows": 32081,
-  "two_tools": 12345,
-  "definition_tool": 18816,
+  "value_checked_rows": 38297,
+  "corroborated_rows": 31721,
+  "two_tools": 12278,
+  "definition_tool": 18523,
   "tool_answer": 280,
   "definition_answer": 640,
-  "definition_tool_in_tool_area": 2371,
+  "definition_tool_in_tool_area": 2195,
   "tool_areas": {
    "approximation": {
     "lineage": "networkx",
-    "rows": 5
+    "rows": 0
    },
    "bipartite_nx": {
     "lineage": "networkx",
@@ -76,15 +79,15 @@
    },
    "nx_order": {
     "lineage": "networkx",
-    "rows": 103
+    "rows": 104
    },
    "nx_shims": {
     "lineage": "networkx",
-    "rows": 1035
+    "rows": 954
    },
    "structure_nx": {
     "lineage": "networkx",
-    "rows": 546
+    "rows": 455
    }
   },
   "meaning": {
@@ -102,17 +105,17 @@
    "steps": 182,
    "value": 2205
   },
-  "corroborated_rows_of_objects_alone": 1654
+  "corroborated_rows_of_objects_alone": 1407
  },
  "corroborated_rows_of_markers": {
-  "answer": 614,
-  "nan_or_empty": 950,
+  "answer": 361,
+  "nan_or_empty": 947,
   "number": 48,
-  "refused": 170
+  "refused": 157
  },
  "told_apart": {
-  "corroborated_entries": 901,
-  "counted_once": 821
+  "corroborated_entries": 883,
+  "counted_once": 805
  },
  "repeats": [
   [
@@ -552,11 +555,6 @@
   [
    "paths_floyd_warshall_shift",
    "paths_johnson_shift"
-  ],
-  [
-   "pl_embedding",
-   "pl_embedding_smallest",
-   "st_embedding"
   ],
   [
    "pl_planar",
@@ -1895,15 +1893,15 @@
   ]
  },
  "vectors": {
-  "value": 99140,
-  "uncorroborated": 12093,
+  "value": 98358,
+  "uncorroborated": 12098,
   "uncorroborated_by_oracle": {
-   "definition": 6397,
+   "definition": 6399,
    "networkx": 2693,
    "scipy": 820,
    "pyigraph": 540,
    "tsna": 308,
-   "sna": 231,
+   "sna": 234,
    "remstats": 185,
    "stats": 157,
    "homophily": 156,
@@ -1929,8 +1927,7 @@
    "partial": 3
   },
   "approximation": {
-   "constant": 6,
-   "corroborated": 1,
+   "constant": 7,
    "no-reference": 4,
    "partial": 8
   },
@@ -1962,8 +1959,9 @@
   },
   "centrality_extra": {
    "corroborated": 18,
-   "partial": 40,
+   "partial": 38,
    "reading": 1,
+   "trivial": 2,
    "uncorroborated": 1
   },
   "combinatorial": {
@@ -1975,7 +1973,8 @@
    "corroborated": 19,
    "limit-established": 2,
    "no-reference": 4,
-   "partial": 19,
+   "partial": 18,
+   "trivial": 1,
    "uncorroborated": 4
   },
   "community_nx": {
@@ -2055,8 +2054,8 @@
    "partial": 6
   },
   "graph_theory": {
-   "constant": 7,
-   "corroborated": 15,
+   "constant": 8,
+   "corroborated": 14,
    "limit-established": 4,
    "partial": 7,
    "uncorroborated": 6
@@ -2125,9 +2124,10 @@
    "partial": 4
   },
   "nx_shims": {
-   "constant": 2,
-   "corroborated": 36,
-   "partial": 6,
+   "constant": 4,
+   "corroborated": 34,
+   "partial": 5,
+   "trivial": 1,
    "uncorroborated": 16
   },
   "orderings": {
@@ -2140,7 +2140,8 @@
    "partial": 4
   },
   "planarity": {
-   "corroborated": 8,
+   "constant": 6,
+   "corroborated": 2,
    "partial": 2,
    "uncorroborated": 1
   },
@@ -2160,7 +2161,8 @@
   },
   "rem": {
    "corroborated": 36,
-   "partial": 15
+   "partial": 14,
+   "trivial": 1
   },
   "resilience": {
    "corroborated": 12,
@@ -2169,12 +2171,14 @@
   },
   "rewiring": {
    "corroborated": 1,
-   "partial": 5,
+   "partial": 4,
+   "trivial": 1,
    "uncorroborated": 3
   },
   "roles": {
    "corroborated": 25,
-   "partial": 14,
+   "partial": 13,
+   "trivial": 1,
    "uncorroborated": 2
   },
   "sbm": {
@@ -2196,7 +2200,8 @@
   },
   "spectral": {
    "corroborated": 41,
-   "partial": 12
+   "partial": 8,
+   "trivial": 4
   },
   "spectral_matrices": {
    "corroborated": 14,
@@ -2209,10 +2214,11 @@
    "partial": 2
   },
   "structure_nx": {
-   "constant": 7,
-   "corroborated": 21,
+   "constant": 14,
+   "corroborated": 14,
    "no-reference": 1,
-   "partial": 6
+   "partial": 5,
+   "trivial": 1
   },
   "subgroups": {
    "corroborated": 11,
@@ -2232,8 +2238,8 @@
    "uncorroborated": 1
   },
   "traversal_b": {
-   "constant": 1,
-   "corroborated": 24,
+   "constant": 2,
+   "corroborated": 23,
    "partial": 2,
    "uncorroborated": 1
   },
@@ -2244,7 +2250,8 @@
   "trees_random": {
    "constant": 2,
    "no-reference": 1,
-   "partial": 6,
+   "partial": 4,
+   "trivial": 2,
    "uncorroborated": 2
   },
   "twomode": {
@@ -2988,14 +2995,15 @@
   "by_status": {
    "constant": 1,
    "corroborated": 45,
-   "partial": 55,
+   "partial": 52,
+   "trivial": 3,
    "uncorroborated": 55
   },
   "rows_one_source": 2399
  },
  "readings": {
   "entries": 250,
-  "rows": 6784,
+  "rows": 6785,
   "by_lineage": {
    "backbone": 7,
    "bct": 23,
@@ -17301,6 +17309,33 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_group_members",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_value",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "successor_transitivity_small_graphs",
@@ -50217,6 +50252,39 @@
    "why": "no value for the nodes (one label for both is the one community, whatever the label)"
   },
   {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole graph given as the group"
+  },
+  {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_group_members",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 reported for the empty sum"
+  },
+  {
+   "family": "prominent_group_undefined",
+   "fixture": "pair",
+   "entry": "nxo_prominent_value",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0 reported for the empty sum"
+  },
+  {
    "family": "successor_transitivity_small_graphs",
    "fixture": "pair",
    "entry": "nxo_successor_transitivity",
@@ -73533,7 +73601,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4fee6b7e9493b9e3504d259e30ff050b8e60bff7f8c2164356462562b5e157b9",
+   "sha256": "4d6bc95d752cec1d010d62cb6bce4ade8fab96333a8dee317acd86ef028149cd",
    "lines": 57170
   }
  }

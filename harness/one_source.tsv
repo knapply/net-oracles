@@ -35,7 +35,7 @@ bb_disparity_kept	split	backbone;definition	cut_node_multi
 bb_lans	split	backbone;definition	cut_node_multi twomode_split
 bb_lans_directed	split	backbone;definition	real_small_state_migration repeated_arc_dir
 bb_mlf	split	backbone;definition	cut_node_multi twomode_split
-bb_mlf_directed	split	backbone;definition	repeated_arc_dir
+bb_mlf_directed	split	backbone;definition	real_small_state_migration repeated_arc_dir
 bcapprox_all_weighted	split	igraph;networkx	cut_node_multi
 betweenness_weighted	single	definition	real_small_bea_use71
 bipartite_modularity	split	definition;networkx	single_node
@@ -92,6 +92,7 @@ cx_bc_sampled_weighted	single	definition	real_small_bea_use71
 cx_bc_subset_nx_normalized	split	definition;networkx	pair single_node
 cx_bc_subset_nx_weighted	single	definition	real_small_bea_use71
 cx_cbc	split	centiserve;definition;graphtool	cut_node_multi multi_loops_und
+cx_cbc	split	definition;graphtool	single_node
 cx_cfb	single	definition	single_node twomode_split
 cx_cfb_approx	single	networkx	* complete6 cut_node_multi davis_twomode florentine gnp_und_dense gnp_und_sparse karate kite les_miserables multi_loops_und path10 real_small_activsg200 real_small_senate_month real_weights_und single_node southern_women star8 two_cliques two_triangles_isolate twomode_random twomode_split twomode_weighted uniform_weights weighted_und
 cx_cfb_approx_exact	single	definition	cut_node_multi gnp_und_sparse multi_loops_und single_node two_triangles_isolate twomode_split

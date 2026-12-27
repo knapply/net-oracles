@@ -325,6 +325,7 @@ row	real_small_senate_month	walktrap_merges
 row	real_small_state_migration	ap_node_connectivity_any
 row	real_small_state_migration	bb_disparity_directed
 row	real_small_state_migration	bb_lans_directed
+row	real_small_state_migration	bb_mlf_directed
 row	real_small_state_migration	concor
 row	real_small_state_migration	concor_depth2
 row	real_small_state_migration	constraint_weighted
