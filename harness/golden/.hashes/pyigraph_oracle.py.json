@@ -1,10 +1,10 @@
 {
- "inputs": "477ab53aecedb92515196e88aaabeb97405a03b1bd83eaec2b23a58809c8f128",
+ "inputs": "88a06baccefe6535ac8cf6653d7897181678184216bc7609c56e04b8df09456b",
  "oracles": [
   "pyigraph"
  ],
  "parts": {
-  "script": "172eb625e6f5365e135246f078c8839c94355af39f421e3dde35724406f89ea7",
+  "script": "fcfc13e62feecd9a773470bb80a8968a0fd829bc635f4acf450a1d1335abf1f7",
   "helpers": "eb766783f08fc9f7bb4c632dd06a227ea67ce659ce388c9d6ffc33f8235d47c2",
   "lock": "e3438cce7f9332b0ac621a3cd9205b1014f7c7a715972d8ec2a54a03af76dcd1",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
