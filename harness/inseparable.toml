@@ -33,7 +33,9 @@
 # That is no progress: no network was added and no pair is parted that was not; these pairs are only not looked at.
 # 67 to 68, a rise: swap_connected and NetworkX's reading of it, which has its first values. They part where two loops
 # become one edge, a path of four nodes with a loop at either end, and no network of the corpus has such a swap.
-open_pairs = 67
+# 68 to 67: the orbits and the communicability betweenness part on one node, where the second has no value.
+# 67 to 63: the two planar embeddings are in harness/trivial_references.tsv now; again no pair is parted that was not.
+open_pairs = 63
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -526,10 +528,6 @@ entries = ["nx_greedy_modularity", "nx_naive_greedy_exact"]
 reason = "One rule, the merge that raises modularity most: joining two communities without an edge between them never raises it, so leaving such pairs out changes nothing. Each has a reference only where the order of equal merges does not matter."
 
 [[equal]]
-entries = ["pl_embedding", "pl_embedding_smallest", "st_embedding"]
-reason = "The rings of one planar embedding. They differ in the neighbour that a ring is written from, and the first and the third have a reference only where no node has two neighbours, or where the network is not planar."
-
-[[equal]]
 entries = ["conn_local_edge", "gb_edge_disjoint_as_networkx"]
 reason = "The smallest number of edges whose removal cuts node 0 from the last node, and the largest number of paths between them that share no edge, both on the network with parallel edges counted once (Menger's theorem)."
 
@@ -749,11 +747,6 @@ reason = "A count of ties out of place and a sum of weights: a second directed n
 entries = ["nx_eppstein"]
 with = ["automorphism_orbits_colored", "conn_k_edge_components_2", "conn_k_edge_components_3", "gb_k_edge_subgraphs", "regular_equivalence_seed"]
 reason = "A matching has a reference only where it is the one maximum matching, on a path of ten nodes, where every node stands on a line of its own, as it does in a partition into single nodes: a two-mode network with one maximum matching on which the partition has a class of two nodes."
-
-[[open]]
-entries = ["gb_broadcast_time", "gt_tsp_christofides_tour"]
-with = ["pl_embedding", "st_embedding"]
-reason = "Neither has a value on the networks both cover (no tree, not connected, not planar): a network of separate edges, whose embedding is forced while no broadcast and no tour exists."
 
 [[open]]
 entries = ["ergm_terms_change_sums_bipartite", "ergm_terms_change_sums_bipartite_as_ergm"]

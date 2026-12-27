@@ -217,6 +217,7 @@ UNREAD = {
     "harness/solvers.tsv": "scripts/tests/test_scaled_weights.py: each script that calls a solver has a line, and the answers follow the weights", "harness/sizes/*": "digests and sources of the large networks: "
     "scripts/refpack.py and harness/sizes/selftest.py", "harness/tools/*": "installs what the locks name",
     "fuzz/known/teeth.json": "scripts/key_teeth.py makes it anew and compares", "runner/tests/*": "data of the tests",
+    "runner/asset_files.txt": "scripts/tests/test_runner_asset.py: it names every file outside runner/ that the runner opens",
     "*/__init__.py": "empty",
 }
 COMMAND = re.compile(r"(?:^|[\s(&|;])(?:python3?|Rscript|bash|test|grep -[a-zA-Z]*q[a-zA-Z]*|exit) ")
