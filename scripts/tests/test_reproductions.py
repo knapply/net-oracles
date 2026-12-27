@@ -43,6 +43,8 @@ class Reproductions(unittest.TestCase):
                 ("never defines nx", dict(reproduction="print(nx.path_graph(2).size())")),
                 ("never defines ig", dict(reproduction="def f():\n    return ig.Graph()\nprint(f())")),
                 ("does not parse", dict(reproduction="power_law_fit gives xmin = 3 where 5 has the smaller distance")),
+                ("does not install numba, which", dict(reproduction="import numba\nimport networkx as nx\nprint(nx.path_graph(2).size())")),
+                ("sknetwork does not install networkx, which", dict(reproduction_env="sknetwork")),
                 ("prints nothing", dict(reproduction="import networkx as nx\nnx.path_graph(2)")),
                 ("is empty", dict(reproduction_output=" ")),
                 ("is empty", dict(reproduction_output="?")),
@@ -178,7 +180,7 @@ class Reproductions(unittest.TestCase):
 
     def test_the_environment_installs_the_tool(self):
         self.assertIn("does not install pyigraph", problems(tool="pyigraph", version="1.0.0"))
-        self.assertNotIn("does not install", problems(tool="pyigraph", version="1.0.0", reproduction_env="pyigraph"))
+        self.assertNotIn("does not install", problems(tool="pyigraph", version="1.0.0", reproduction_env="pyigraph", reproduction="import igraph\nprint(igraph.Graph(2))"))
 
     def test_a_program_that_prints_something_else_fails(self):
         """Run for real, with a program that needs no tool."""

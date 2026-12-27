@@ -4,15 +4,36 @@
 # job removes what has arrived; an entry nothing waits for fails the check.
 
 [[update]]
-name = "the exact limits of Infomap's entries and of the Steiner trees"
-why = "The least codelength over every partition and the least Steiner tree by two methods are new (codelength_exact.py, steiner_exact.py). They bring the limits of the four Infomap entries on their small networks, of infomap_codelength on three more, and the Steiner limits to the last digit; the other scripts only read a changed declaration, import a changed helper, or have a record hashed by the earlier rule."
-added = "2026-12-26"
+name = "the scripts that read how an entry's numbers go with the weights"
+why = "The entries say how their numbers go with the weights (scaled), and these four scripts read every key of an entry, so their records are of another text. No value of theirs is expected to move."
+added = "2026-12-27"
 waits = ["inputs"]
-scripts = ["blockmodels_definition_oracle.py", "boost_oracle.py", "communities_definition_oracle.py", "communities_leidenalg_oracle.py", "communities_networkit_oracle.py", "communities_networkx_oracle.py", "communities_pyigraph_oracle.py", "infomap_oracle.py", "latent_definition_oracle.py", "models_fit_definition_oracle.py", "networkit_oracle.py", "nx_shims_definition_oracle.py", "r_communities.R", "readings_definition_oracle.py", "relations_pyigraph_oracle.py", "rem_definition_oracle.py", "rustworkx_oracle.py", "sbm_definition_oracle.py", "steiner_definition_oracle.py", "steiner_networkx_oracle.py", "trees_random_definition_oracle.py"]
+scripts = ["boost_oracle.py", "gephi_oracle.py", "jgrapht_oracle.py", "r_descriptive_more.R"]
 
 [[update]]
-name = "the scripts changed with the keys of the seeds of 26 December 2026"
-why = "Answers that scale with the weights, two eccentricities within the rounding of a sum, and definitions held where double precision ends: these scripts, their helpers or their declarations changed; the reading of a connected swap of two loops (swap_connected_as_networkx) gets its first values."
+name = "the definitions whose answer followed the processor"
+why = "Whether the leading eigenvector of a division, a Perron vector under very wide weights, a coreness and the estimate of a relational event model have a value no longer depends on the last digits of the machine, and two vectors are exact to those digits. One reference is gone: the coreness of two triangles, where either is the core. The other scripts read a changed declaration or import the changed helper (eigen_check.py)."
 added = "2026-12-26"
 waits = ["inputs"]
-scripts = ["approximation_networkx_oracle.py", "bipartite_nx_networkx_oracle.py", "bmatching_definition_oracle.py", "community_nx_definition_oracle.py", "community_nx_networkx_oracle.py", "cycle_ratio_definition_oracle.py", "cycles_definition_oracle.py", "cycles_networkx_oracle.py", "eigenvectors_definition_oracle.py", "eigenvectors_networkx_oracle.py", "flow_definition_oracle.py", "graph_matrices_definition_oracle.py", "graph_matrices_networkx_oracle.py", "graphtool_core_oracle.py", "graphtool_more_oracle.py", "groups_definition_oracle.py", "groups_networkx_oracle.py", "matching_definition_oracle.py", "matching_networkx_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "nx_shims_networkx_oracle.py", "paths_networkx_oracle.py", "planarity_boost_oracle.py", "planarity_definition_oracle.py", "planarity_networkx_oracle.py", "positions_definition_oracle.py", "r_core.R", "r_groups.R", "r_roles.R", "r_topography.R", "roles_definition_oracle.py", "roles_networkx_oracle.py", "spectral_matrices_definition_oracle.py", "spectral_matrices_networkx_oracle.py", "structure_nx_definition_oracle.py", "structure_nx_networkx_oracle.py", "topography_definition_oracle.py", "traversal_b_networkx_oracle.py"]
+scripts = ["cpnet_oracle.py", "eigenvectors_definition_oracle.py", "groups_definition_oracle.py", "groups_networkx_oracle.py", "latent_definition_oracle.py", "models_fit_definition_oracle.py", "nx_power_definition_oracle.py", "nx_shims_definition_oracle.py", "r_groups.R", "readings_definition_oracle.py", "rem_definition_oracle.py", "roles_definition_oracle.py", "sbm_definition_oracle.py", "spectral_definition_oracle.py", "spectral_matrices_definition_oracle.py", "spectral_matrices_networkx_oracle.py", "topography_definition_oracle.py", "trees_random_definition_oracle.py"]
+
+[[update]]
+name = "the networks with loops as nauty reads them"
+why = "An undirected network with a loop is given to nauty as a directed one, for its undirected reading loses the loop; both scripts import the helper."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["automorphisms_nauty_oracle.py", "nauty_oracle.py"]
+
+[[update]]
+name = "the exact least mean cycle ratio, held back by the rule of digits"
+why = "cr_mean_weighted_min is exactly 0 on two real networks where 9.9e-13 and 9.5e-13 stand. The run of 26 December computed the 0, and the update put the committed bytes back, for they lay within 1e-9; it now commits a value that moved further than its entry allows. The record of the script is the one its standing values were computed under."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["cycle_ratio_definition_oracle.py"]
+
+[[update]]
+name = "the limit of the search for the maximal cliques"
+why = "The search ends without a value after 2,000,000 steps, so that the entries after it have their turn on a dense network. No committed network takes more than 5,368 steps, so no value moves."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["subgroups_definition_oracle.py"]

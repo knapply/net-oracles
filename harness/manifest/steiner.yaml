@@ -183,6 +183,7 @@ steiner_bounds_mehlhorn_weighted:
   # open side: as steiner_bounds_mehlhorn
   other_side: {abs: 0, rel: 0.6}
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "as steiner_bounds_mehlhorn with the edge weights"
@@ -216,6 +217,7 @@ steiner_bounds_kou_weighted:
   # open side: as steiner_bounds_mehlhorn
   other_side: {abs: 0, rel: 0.6}
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "as steiner_bounds_mehlhorn with the edge weights"

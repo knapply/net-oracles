@@ -70,6 +70,7 @@ reference_lattice	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6
 reference_random	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0
 rws_nodes	rws_nodes_weighted	8 directed 0-1:0.0 1-2:2.0 1-3:1.0 7-5:2.0	1 4.0 1.0	1 4.0 1.0
 small_world_omega	twomode_density	5 undirected 4-2:2.0 3-0:1.0 3-1:2.0 3-2:1.0 4-0:1.0 modes 11100	0 1.0319140624999998 0.8333333333333334	0 1.0319140624999998 0.8333333333333334
+swap_connected	swap_connected_as_networkx	4 undirected 0-1 1-2 2-3 0-0 3-3	3 1.0 0.0	3 1.0 0.0
 swap_double	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0
 tree_min_arborescence	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 nan 0.745133	0 nan 0.745133
 tree_minimal_branching	tree_minimal_branching_as_networkx	4 directed 3-3:2.12875e-05 2-1:1.08489 2-3:0.0178173 0-2:0.00125884 2-3:0.389484 1-1:1.48336e-06 2-1:397087.0	0 1.1039661399999998 1.1039661400718614	0 1.1039661399999998 1.1039661400718614

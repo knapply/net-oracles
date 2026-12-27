@@ -35,6 +35,7 @@ mixing_degree_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [1, 1, 0]
   oracles:
     definition:
       call: "pair counts of strengths (assortativity_definition_oracle.py)"

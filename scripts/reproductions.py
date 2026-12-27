@@ -126,6 +126,19 @@ def undefined_names(code: str) -> list[str]:
     return sorted(read - bound)
 
 
+# module -> the package that installs it, where the names differ
+INSTALLS = {"bct": "bctpy", "sknetwork": "scikit-network"}
+
+
+def not_installed(code: str, lock: Path) -> list[str]:
+    """The packages that the program imports and the lock of its environment does not install."""
+    names: set[str] = set()
+    for n in ast.walk(ast.parse(code)):
+        names |= {a.name for a in n.names} if isinstance(n, ast.Import) else {n.module or ""} if isinstance(n, ast.ImportFrom) else set()
+    has = {m.lower() for m in re.findall(r"(?m)^([\w.-]+)==", lock.read_text())}
+    return sorted(m for m in {x.partition(".")[0] for x in names} - set(sys.stdlib_module_names) if INSTALLS.get(m, m).lower() not in has)
+
+
 def literal(n: ast.AST | None) -> str | None:
     """The number, or the word for a missing value, that an expression is."""
     if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
@@ -236,6 +249,9 @@ def problems_of(f: dict) -> list[str]:
         here = LOCKS / "main.txt" if env == "main" else ENVS / f"{env}.txt"
         if lock and env != "graph-tool" and lock != here:
             out.append(f"the environment {env} does not install {f['tool']}: {lock.name} does")
+        absent = not_installed(code, here) if env != "graph-tool" else []
+        if absent:
+            out.append(f"the environment {env} does not install {', '.join(absent)}, which the program imports")
         missing = undefined_names(code)
         if missing:
             out.append(f"the program never defines {', '.join(missing)}")

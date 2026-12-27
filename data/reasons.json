@@ -19486,7 +19486,7 @@
   "short": "Wrong on some inputs: Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart (F409).",
   "reason_incomplete": false,
   "tool_version": "4.6",
-  "observed": "F409: -0.0373 at the end node of the undirected path of 24 nodes and 0.0953 at its neighbour: a share of walks below 0",
+  "observed": "F409: On the undirected path of 24 nodes -0.037 at the end node and 0.095 at its neighbour on one machine, -0.030 and 0.129 on another: rounding, whose digits hang on the linear algebra library, and a share of walks below 0",
   "expected": "F409: 0.0016 and 0.0886, from a sum of terms that are not negative; the same path with an arc each way gives them",
   "findings": [
    "F409"

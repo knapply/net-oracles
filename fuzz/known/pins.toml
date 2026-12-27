@@ -41,7 +41,9 @@ toothless_keys = 3
 # 28 to 35 (hosted-causes): seven new keys of 25 December 2026. Five are the rounding of currents and of information on a path
 # of 2,517 nodes, too large to record; of two the values of the other side are held, and an order that the tool takes from its
 # own search is not computed
-loose_keys = 35
+# 35 to 39 (scaled-tolerance): roundings of 0, and two terms that cancel, on weights where the absolute part of the bound let every
+# such value pass before any key was asked. The bound is now of the size of the values, so these keys are met there
+loose_keys = 39
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division

@@ -151,6 +151,7 @@ strength_all:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: WeightedDegree.execute(graphModel), node column 'weighted degree' (oracles/system/gephi/Oracle.java)"

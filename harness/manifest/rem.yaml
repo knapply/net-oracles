@@ -21,7 +21,7 @@
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
 # are no events, every value is written as NA (no value); the definition
-# oracle recognizes this by no convergence in 200 iterations. Without events
+# oracle settles this in fractions before it searches. Without events
 # remstats and survival are not asked, and nothing is written for them.
 #
 # Candidate options:
@@ -756,6 +756,7 @@ rem_inertia_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -775,6 +776,7 @@ rem_transitive_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -794,6 +796,7 @@ rem_shared_out_weighted_decay:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"

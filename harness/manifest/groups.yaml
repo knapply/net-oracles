@@ -912,8 +912,9 @@ core_periphery_minres_coreness:
         No difference is declared: psych gives the same vector on the fixtures with structurally
         alike nodes that both sides answer. The coreness is not unique where there is no minimizer
         (see core_periphery_minres) and where the minimizer is not invariant under the graph's
-        symmetry (path10 reversed: a mirror image with the same residual).
-      undefined_on: [star8, pair, path10, empty, single_node, real_small_activsg200,
+        symmetry (path10 reversed: a mirror image with the same residual). The script writes nan where two of
+        its 21 starts end in different corenesses of the same residual.
+      undefined_on: [star8, pair, path10, two_triangles_isolate, empty, single_node, real_small_activsg200,
                      real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [two_nodes]
       undefined_reason: >-
@@ -925,7 +926,8 @@ core_periphery_minres_coreness:
         (the script writes nan for such a network elsewhere); on path10 the minimizer is not
         symmetric, so its mirror image (nodes in reverse order) is a second minimizer with
         the same residual, and which one is found depends on the start (the oracle script
-        skips these fixtures). activsg200 (200
+        skips these fixtures). On two_triangles_isolate either triangle can be the core, with the same
+        residual. activsg200 (200
         nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges), go_slim (61 nodes, 53
         edges): the measure is an exhaustive
         search (its cost grows exponentially or with a high power of the size), and it did
@@ -953,11 +955,12 @@ core_periphery_minres_coreness:
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_osm_village, real_small_state_migration,
-        real_weights_dir, real_weights_und, southern_women, two_triangles_isolate,
-        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         As for core_periphery_minres, less the fixtures where the coreness is not unique or
-        psych stops above the minimum: pair (only the product c_1 c_2 is determined), empty
+        psych stops above the minimum: pair (only the product c_1 c_2 is determined),
+        two_triangles_isolate (either triangle is the core; psych and the definition had taken the same one, which
+        showed nothing), empty
         (every c with at most one positive entry fits), path10
         and go_slim (psych's residual is not the minimum there, see core_periphery_minres), and
         senate_month (psych ends with an error there, see core_periphery_minres).
@@ -1112,6 +1115,7 @@ compactness_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
+  scaled: -1
   conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:

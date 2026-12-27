@@ -191,19 +191,22 @@ be the best one."""
 
 [[entry]]
 entry = "infomap_native"
-kind = "bound"
-reason = """Every side is a bound on an answer's value: the length of the partition Infomap's own search
-ends with, and beside it the least length of any partition of the same flow, every one listed
-(codelength_exact.py), on the networks of at most ten nodes. Its first values come with the next hosted run;
-where the two then have one length, the limit is established."""
+kind = "limit"
+reason = """The least codelength of any partition of the network's flow. First source: the script written here lists
+every partition of the flow and takes the least length (codelength_exact.py), on networks of at most ten nodes.
+Second source: Infomap's own search with its own length ends at the same number. On larger networks Infomap's
+best result stands alone, a limit nobody has confirmed.
+The limit is right where both have it; that an answer meets it does not show the answer to be the best one."""
 
 [[entry]]
 entry = "infomap_native_weighted"
-kind = "bound"
-reason = """Every side is a bound on an answer's value: the length of the partition Infomap's own search
-ends with, and beside it the least length of any partition of the same flow, every one listed
-(codelength_exact.py), on the networks of at most ten nodes. Its first values come with the next hosted run;
-where the two then have one length, the limit is established."""
+kind = "limit"
+reason = """The least codelength of any partition of the network's flow with its weights. First source: the script written here lists
+every partition of the flow and takes the least length (codelength_exact.py), on networks of at most ten nodes.
+Second source: Infomap's own search with its own length ends at the same number. That is one network,
+twomode_split: of the others one has a loop, which is read in two ways, and the rest have more nodes, where Infomap's best
+result stands alone.
+The limit is right where both have it; that an answer meets it does not show the answer to be the best one."""
 
 [[entry]]
 entry = "infomap_partition"

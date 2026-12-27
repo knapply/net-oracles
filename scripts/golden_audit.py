@@ -633,6 +633,8 @@ def beneath_problems(root: Path, entries: dict, metas: dict[str, dict], estimate
                 if not path.exists() or not planned(spec, ospec or {}, fixture, meta):
                     continue
                 top = max(finite_numbers(path), default=0)
+                if spec.get("scaled"):      # the bound follows the values, so 0 passes for none of them
+                    continue
                 others = [root / "harness" / "golden" / o / fixture / f"{k}.csv" for o in spec["oracles"] if o != oracle]
                 bound = room <= 10 * top and any(p.exists() and max(finite_numbers(p), default=1) == 0 for p in others)
                 if ROUNDING < top <= room and not bound:
@@ -801,13 +803,13 @@ def main(argv: list[str]) -> int:
         due: set[str] = set()
         if files[:1] == ["--reports"]:
             import value_trail
-            scripts, known = value_trail.script_areas(ROOT), {}
+            scripts, across, known = value_trail.script_areas(ROOT), value_trail.across_areas(ROOT, oj.entries()), {}
 
             def owners(path: str) -> list[str]:
                 oracle, _fixture, key = oj.parse_path(path)
                 who = (oracle, key)
                 if who not in known:
-                    known[who] = value_trail.scripts_of(*who, scripts, areas)
+                    known[who] = value_trail.scripts_of(*who, scripts, areas, across)
                 return known[who]
             due, unsure = still_due(value_trail.read_listing(ROOT), owners, left_out(Path(files[1])))
             if unsure:

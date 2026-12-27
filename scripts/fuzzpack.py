@@ -259,10 +259,20 @@ def graph_metas(files: Files) -> dict[str, dict]:
     return out
 
 
+def values_of(data: bytes) -> list:
+    """The values of a value file."""
+    from compare import read_values
+    with tempfile.NamedTemporaryFile("wb", suffix=".csv") as t:
+        t.write(data)
+        t.flush()
+        return read_values(t.name)
+
+
 def rows(files: Files) -> list[dict]:
     """One row per (graph, entry, oracle) that has a value file or is declared undefined."""
     from compare import documented, undefined
-    from triage import applies, tags_of
+    from triage import applies, tags_of, weighted_edges
+    from runner import scaled
     man = manifest_of(files)
     out = []
     for g, meta in graph_metas(files).items():
@@ -289,9 +299,13 @@ def rows(files: Files) -> list[dict]:
                     klass = "value"
                 t = ospec["tolerance"] if "tolerance" in ospec else (spec.get("tolerance") or {})
                 t = t or {}
+                size = 1.0
+                if spec.get("scaled") and has:
+                    size = scaled.size(spec, values_of(files[path]), lambda g=g, meta=meta: [
+                        w for *_uv, w in weighted_edges(files[f"graphs/{g}/edges.csv"].decode())] if meta["weighted"] else [])
                 out.append({"id": f"{g}/{entry}/{o}", "graph": g, "entry": entry, "oracle": o,
                             "compare": ospec.get("compare", mode), "rel": float(t.get("rel", 0)),
-                            "abs": float(t.get("abs", 0)), "class": klass,
+                            "abs": float(t.get("abs", 0)) * size, "class": klass,
                             "flags": "partial" if ospec.get("partial") and mode == "values" else "-",
                             "file": path if has else "-", "sha256": sha(files[path]) if has else "-"})
     return sorted(out, key=lambda r: r["id"])
@@ -637,10 +651,7 @@ def replay(files: Files, cand: Path) -> dict:
             rec["outcome"] = "missing"
         else:
             ours = read_values(cand / g / f"{e}.csv")
-            with tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False) as t:
-                t.write(files[r["file"]])
-            theirs = read_values(t.name)
-            Path(t.name).unlink()
+            theirs = values_of(files[r["file"]])
             ospec = man[e]["oracles"][o] or {}
             between = None
             if man[e].get("between_components"):

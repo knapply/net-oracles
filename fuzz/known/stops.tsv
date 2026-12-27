@@ -189,6 +189,7 @@ steiner_definition_oracle.py	time limit		409	the time limit of one graph or the 
 structure_nx_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 structure_nx_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 subgroups_definition_oracle.py	time limit		94	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+subgroups_definition_oracle.py	^declined: more than 2000000 steps of the search for the maximal cliques$		0	a dense network can have exponentially many maximal cliques: the search has a limit, so that it does not take the time of the entries after it
 topography_definition_oracle.py	time limit		93	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 topography_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 traversal_b_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -275,6 +276,7 @@ groups_definition_oracle.py	^declined: fewer nodes than groups$		0	the measure i
 groups_definition_oracle.py	^declined: more candidate sets than are listed \(MAX_SETS, MAX_MUTUAL_STEPS\)$		0	the optimum is found by listing every candidate, up to the limit in the script
 groups_definition_oracle.py	^declined: more than 200000 partitions into the groups asked for$		0	the optimum is found by listing every candidate, up to the limit in the script
 groups_definition_oracle.py	^declined: more than 200000 splits into core and periphery$		0	the optimum is found by listing every candidate, up to the limit in the script
+groups_definition_oracle.py	^declined: the search for the coreness does not settle: there may be no minimizer$		0	the best fit is only approached and never reached, as on a star
 groups_definition_oracle.py	^declined: two nodes at distance 0: 1 / d has no value$		0	the formula divides by the value or takes a shortest path that does not exist
 groups_networkx_oracle.py	^declined: a tie between best mergers, broken otherwise than by the definition's rule$		0	the definition leaves several answers, and the tools choose by their own order
 inference_definition_oracle.py	^declined: fewer than two nodes: no dyads$		0	the measure is of what the graph lacks

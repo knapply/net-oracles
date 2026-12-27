@@ -217,7 +217,7 @@ import causes as cmod  # noqa: E402
 from harness.common import all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
 from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique  # noqa: E402
-from runner import objects as objmod, pairs as pmod, ranges, references as refs  # noqa: E402
+from runner import objects as objmod, pairs as pmod, ranges, references as refs, scaled  # noqa: E402
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -1045,6 +1045,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
         files.next()
         memo: dict = {}
         st = side_states(spec, g, tags, vdir, entry, files)
+        spec = scaled.settled(spec, st, lambda: [w for _u, _v, w in graph_of(gdir / g, meta, blocks)[0]])  # noqa: B023
         between = None
         if spec.get("between_components"):
             kind = spec["between_components"]
@@ -1230,7 +1231,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "broken": [dict(zip(("graph", "entry", "side", "error"), x)) for x in broken],
             "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
-                                                {e: tolerance(s, {}) for e, s in manifest.items()})
+                                                lambda e, g, want: tolerance(scaled.settled(manifest[e], {"definition": want}, lambda: [
+                                                    w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
             + check_witnesses(graphs, per_graph, manifest, states),
             **silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large),
                       set(tool_versions(vdir)))}
@@ -1648,15 +1650,15 @@ def versions_moved(case: dict, versions: dict) -> str:
                      for t, v in sorted(case.get("versions", {}).items()) if versions.get(t) != v)
 
 
-def excused(case: dict, entry: str, sides: dict, rows: list[dict], versions: dict, tol: tuple[float, float]) -> str | None:
+def excused(case: dict, entry: str, sides: dict, rows: list[dict], versions: dict, tol) -> str | None:
     """The result of an unstable or not runnable case that did not reproduce, None when neither reason holds.
-    `sides`: {oracle: its values, or why it has none}; `rows`: every disagreement of the entry on the graph."""
+    `sides`: {oracle: its values, or why it has none}; `rows`: every disagreement of the entry on the graph; `tol(values)`: the bound beside the case's values."""
     others = {o: s for o, s in sides.items() if o != case["tool"]}
     if case.get("not_runnable") and isinstance(sides.get(case["tool"]), list) \
             and others and not any(isinstance(s, list) for s in others.values()):
         kind, why = "not runnable", case["not_runnable"]
         want = [tuple(map(float, x)) if isinstance(x, list) else float(x) for x in case["value"][entry]]
-        ok, detail = compare(sides[case["tool"]], want, "values", *tol, False, False, (case["tool"], "the case"))
+        ok, detail = compare(sides[case["tool"]], want, "values", *tol(want), False, False, (case["tool"], "the case"))
         if not ok:
             return f"not reproduced: {case['tool']} no longer gives the case's value: {detail}"
     elif case.get("unstable") and sides and all(isinstance(s, list) for s in sides.values()):
@@ -1706,7 +1708,8 @@ def theirs(r: dict, tool: str) -> bool:
     return r["outcome"] in pmod.AS_DECLARED and tool != ANY and bool(r.get("documented_by")) and tool not in r["documented_by"]
 
 
-def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, tols=None) -> list[dict]:
+def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, bound=None) -> list[dict]:
+    """`bound(entry, graph, values)`: the entry's (rel, abs) beside these values of the case (0 without it)."""
     out = []
     for g in graphs:
         if not g.startswith("case-"):
@@ -1730,7 +1733,7 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
             sides = (states or {}).get((g, case["entry"]), {})
             reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides) \
                 if case.get("settled") else None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
-                                              versions or {}, (tols or {}).get(entry, (0.0, 0.0)))
+                                              versions or {}, lambda want, e=entry, g=g: bound(e, g, want) if bound else (0.0, 0.0))
             if reason is not None:
                 res = reason
             elif hit:

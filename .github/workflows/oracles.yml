@@ -23,7 +23,7 @@ name: oracles
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch
 #   oracles/<run id> for review; main is never written. An output within the
-#   rerun tolerance keeps its committed bytes (oracle_jobs.py keep-committed).
+#   rerun tolerance and its entry's own keeps its committed bytes (oracle_jobs.py keep-committed).
 # reproduce (dispatch only): as verify, then cut a reference pack from this
 #   commit with every regenerated output in place and compare it cell by cell
 #   (scripts/reproduce.py) with the published pack `reference` (checked
@@ -156,6 +156,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts
+            harness/derived
             harness/oracles
             harness/sizes
             harness/manifest
@@ -176,7 +177,7 @@ jobs:
           python-version: "3.12"
       - name: Pinned downloads refuse other bytes (planted faults of harness/tools/pinned_fetch.py)
         run: python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
-      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML numpy scipy networkx     # the last three for the definitions
         if: ${{ !cancelled() }}
       # The manifest's check and the versions read reference outputs, which an update is there to renew: in mode
       # update they are judged on the tree the update would commit (scripts/update_audits.py, job update).
@@ -184,6 +185,11 @@ jobs:
         if: ${{ !cancelled() && env.MODE != 'update' }}
         working-directory: harness
         run: python check_manifest.py
+      - name: A bound beside values that go with the weights goes with them too (the definitions run on lighter weights)
+        if: ${{ !cancelled() }}
+        env:
+          OPENBLAS_NUM_THREADS: 1
+        run: python scripts/scaled_entries.py check
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py orphans

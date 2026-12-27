@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import json
 import os
 import subprocess
@@ -183,7 +184,9 @@ def told(r: separation.References, a: str, b: str, g: str) -> dict | None:
         mode, rel, abs_ = r.rule[entry]
         form = "values" if mode in ("ge", "le") else mode
         x, y = r.vectors(a, g, form), r.vectors(b, g, form)
-        out[field] = place(x[0], y[0], rel, abs_) if x and y else None
+        own = x if entry == a else y
+        size = separation.scaled.size(r.manifest[entry], own[0], functools.partial(r.weights, g)) if own else 1.0
+        out[field] = place(x[0], y[0], rel, abs_ * size) if x and y else None
         if out[field] is None:
             return None
     return out

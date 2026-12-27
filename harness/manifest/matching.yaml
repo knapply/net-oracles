@@ -48,6 +48,7 @@ matching_max_weight:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 1, 0]
   oracles:
     definition:
       call: "(size, weight) of a heaviest matching by exhaustive search (n <= 20) (matching_definition_oracle.py)"
@@ -74,6 +75,7 @@ matching_max_weight_card:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 1, 0]
   oracles:
     definition:
       call: "the heaviest among the largest matchings by exhaustive search (n <= 20) (matching_definition_oracle.py)"
@@ -100,6 +102,7 @@ matching_min_weight:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 1, 0]
   oracles:
     definition:
       call: "the lightest among the largest matchings by exhaustive search (n <= 20) (matching_definition_oracle.py)"

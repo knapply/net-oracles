@@ -30,3 +30,6 @@ names what the committed networks never show and what would show it.
   properties holds it.
 - A planar network whose rotation at each node is forced up to reflection or free of choice (disjoint edges, a
   cycle), for `pl_embedding` and `st_embedding`: elsewhere several embeddings are right.
+- A path of four nodes with a loop at either end (0-1, 1-2, 2-3, 0-0, 3-3), for `swap_connected`: NetworkX makes one
+  edge of the two loops there, and on every network of today its reading `swap_connected_as_networkx` equals the
+  definition. With it the pair leaves the open ones of `harness/inseparable.toml` (68 to 67).

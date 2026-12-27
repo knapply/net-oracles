@@ -58,6 +58,7 @@ from common import DEFINITION_VERSION  # noqa: E402
 import exact_lengths  # noqa: E402
 import laplacian  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import sharp_leading  # noqa: E402
 
 ORACLE = "definition"
 AREA = "roles"
@@ -542,7 +543,9 @@ def eigenvector_centralization(fx, normalized):
     vals, vecs = np.linalg.eigh(a)
     if n > 1 and vals[-1] - vals[-2] < 1e-9 * max(1.0, abs(vals[-1])):
         return None
-    v = vecs[:, -1]
+    # beyond double precision: the eigensolver's rounding follows the processor, and on a regular network, whose value
+    # is 0, it was all there was of it (4e-15 or 2e-14 on a drawn one of 17 nodes)
+    v = sharp_leading([[Fraction(int(x)) for x in row] for row in a], vals, vecs)
     v = v if v.sum() > 0 else -v
     scores = v / np.abs(v).max()
     scores[np.abs(scores) < 1e-13] = 0.0

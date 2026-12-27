@@ -195,7 +195,8 @@ def _bordered(a, rho, k, x0=None):
     """The solution x of (a - rho I + e_k e_k') x = e_k, rho an exact rational, with a bound on
     its error: (x, err, |inverse|, s) or None, s the exact (a - rho I) x as fractions. The matrix
     is factorized in double precision at float(rho); x is then refined with residuals formed
-    exactly, at the exact rho, until the residual stops shrinking, so the error left is that of
+    exactly, at the exact rho, until the correction stops shrinking (the residual itself can stop at the
+    rounding of the rows of heavy weights while light rows are still wrong, by the processor's kernels), so the error left is that of
     the last correction and not of the factorization: every element of x - x* is at most
     ||inv r|| / (1 - defect) (as in `certified`), with defect bounding ||I - inv m|| for the exact
     m (the rounding of the diagonal, eps rho, is added to it)."""
@@ -226,11 +227,12 @@ def _bordered(a, rho, k, x0=None):
         s = shifted(x)
         r = np.array([float((1 if i == k else 0) - s[i] - (Fraction(float(x[k])) if i == k else 0))
                       for i in range(n)])
-        size = float(np.abs(r).max())
+        step = inv @ r
+        size = float(np.abs(step).max())
         if best is not None and size >= best[0]:
             break
         best = (size, x.copy(), r, s)
-        x = x + inv @ r
+        x = x + step
     _size, x, r, s = best
     worst = float(np.abs(inv @ r).max()) + float((absinv @ ((n + 1) * EPS * np.abs(r))).max())
     return x, np.full(n, worst / (1 - defect)), absinv / (1 - defect), s
