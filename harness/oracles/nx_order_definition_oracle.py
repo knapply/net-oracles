@@ -58,7 +58,7 @@ def triangles(fx):
 
 def flow_hierarchy(fx, weighted):
     if not fx.src:
-        return [NA]
+        return [math.nan]       # a share of no arc: 0/0
     n = fx.n
     reach = [[False] * n for _ in range(n)]
     for i in range(n):

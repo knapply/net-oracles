@@ -2320,8 +2320,6 @@ items = [
   "scripts/declared.py: range_plants(): does 0fc341716736 -> 97d1c1d658cb",
   "scripts/declared.py: survey(): does 2c093c68e0fd -> 999414f24a29",
   "scripts/refpack.py: manifest(): does e97661823c33 -> bb3c1bd3f9a6",
-  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> c2632b334d56",
-  "scripts/zero_division.py: sides(): does cc77776874c6 -> 85066d186af1",
 ]
 
 [[loosened]]
@@ -2648,14 +2646,6 @@ why = "The check of a computed eigenvalue or vector took a scale of at least 1 a
 items = [
   "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> a9d87f3e6dbf",
   "harness/oracles/graph_matrices_networkx_oracle.py: the file: does 3ef1fda6e3e0 -> 965e4522d625",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare."
-items = [
-  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> db35ea771cca",
 ]
 
 [[loosened]]
@@ -3151,6 +3141,36 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run."
+items = [
+  "scripts/zero_division.py: Mark.visit_IfExp(): does 8d90ada50b59 -> cfd444233aa4",
+  "scripts/zero_division.py: NETWORKS: does 8412174935e8 -> a879a3f7ccbb",
+  "scripts/zero_division.py: mark_imports(): does 0878500c6644 -> 16bc2f329212",
+  "scripts/zero_division.py: marked(): does 929437f19727 -> d9200f51b2a3",
+  "scripts/zero_division.py: met(): does f0659e349ae3 -> bce860fb69bf",
+  "scripts/zero_division.py: problems(): does fa2e26edc7da -> 774de554c521",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "main() also holds the committed outputs against the register, without reading a script: a number where a tool gives no value, where none has one, or where another entry has none in its place needs a reason. sides() can yield every cell of the networks it is given; its votes read the same cells as before."
+items = [
+  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> f158bcf8ce07",
+  "scripts/zero_division.py: sides(): does cc77776874c6 -> f0d1dbfb804d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling."
+items = [
+  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 79a5b970d206",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -3164,6 +3184,21 @@ why = "The O20 case marked unstable: NetworkX's ARPACK start varies from call to
 commits = ["c1b57cf86"]
 items = [
   "fuzz/cases/eigenvector_networkx--networkx--d41467c7: unstable: none -> NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts fro... (66a59032c1)",
+]
+
+[[loosened]]
+from = "item"
+why = "The flow hierarchy of a network without an arc is 0/0, which both sides wrote NA while every other entry writes nan for it. The token changes on both sides together, and NA is allowed no longer, so no number can pass that did not pass before."
+items = [
+  "nxo_flow_hierarchy: non_numbers: + nan",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "NetworkX refuses the flow hierarchy of a network without an arc, and the script writes that refusal as nan, the spelling of every other 0/0, where it wrote NA. The definition writes the same token, so the pair compares as before."
+items = [
+  "harness/oracles/nx_order_networkx_oracle.py: the file: does d9ba611fd743 -> 0f3051b82e18",
 ]
 
 [[loosened]]

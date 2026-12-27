@@ -7,12 +7,23 @@
 #               convention is written down; `words` stand in its text, `why` says who gives what
 #   site        a branch of a definition script that hands out a constant beside a quotient and is no
 #               zero divisor: `what` is script.function, `words` the test and the constant
+#   skipped     a division that an entry leaves out on a network where divisors vanish and still writes a number, though
+#               nothing is 0/0 there: `what` is script.function or the entry, `words` the division
+#   number      an entry whose number the committed outputs put in question (a tool gives no value beside it, none has one
+#               there, or it is another entry but for a constant): `why` says why the number is no 0/0
+#   unsettled   a number at 0/0 for which no written reason is known: not established; `why` says what is missing
 #
-# For source, convention and unwritten `what` is the entry and `words` stand in its text (or in that of an entry
+# For source, convention, unwritten, number and unsettled `what` is the entry and `words` stand in its text (or in that of an entry
 # it names). An entry that gives no value there needs no row: its text says so, and the check reads it.
 rule	what	words	why
-unwritten	conn_average_node	no value below two nodes	NetworkX and graph-tool write 0 on one node; NetworkX's help gives the mean over all pairs and says nothing of a network without one, and no written statement of the 0 is known
-unwritten	square_clustering	no value where the denominator is 0	NetworkX and its GraphBLAS backend write 0 at a node without a possible square; NetworkX's help gives the quotient and says nothing of 0 / 0, and no written statement of the 0 is known
+source	transitivity_networkx	0 without connected triples	igraph's documentation offers the 0 for a network without a connected triple by name (mode zero), beside no value, which the entry transitivity holds
+source	flow_betweenness_fractional	a pair without flow counting 0	sna's documentation of flowbet: 0/0 flow ratios are treated as 0, as in shortest-path betweenness
+source	information_centrality	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
+source	information_centrality_weighted	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
+source	bb_disparity	1 at a node of degree 1	Serrano, Boguna and Vespignani 2009: an end with a single tie never keeps it, so its probability is 1; the tie stands or falls by its other end
+source	bb_disparity_kept	1 at an end with a single tie	Serrano, Boguna and Vespignani 2009: an end with a single tie never keeps it, so its probability is 1; the tie stands or falls by its other end
+source	bb_disparity_directed	1 at an end with a single arc	Serrano, Boguna and Vespignani 2009: an end with a single tie never keeps it, so its probability is 1; the tie stands or falls by its other end
+source	cx_dispersion	leaves the division out	NetworkX's documentation: normalized by the number of common neighbours as long as that is not 0
 convention	closeness_wf	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness_summary	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
@@ -33,6 +44,28 @@ convention	gmx_normalized_laplacian	a node of degree 0 has a row of zeros	Networ
 convention	gmx_normalized_laplacian_weighted	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
 convention	gsp_normalized_laplacian	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
 convention	gmx_transition	a row without weight stays 0	NetworkX, graph-tool and scikit-network leave the row at 0
+convention	clustering_zero	0 below two neighbors	NetworkX, BCT, graph-tool and NetworKit give 0, and igraph's documentation offers it by name
+convention	clustering_onnela	0 below two neighbors	NetworkX and BCT give 0, as in clustering_zero
+convention	closeness_wf_weighted	0 for a node that no other reaches	NetworkX and NetworKit give 0; with a share of the others in the formula the empty domain has share 0
+convention	proximity_prestige_weighted	0 for an empty domain	NetworkX and NetworKit give 0; with a share of the others in the formula the empty domain has share 0
+convention	nxo_directed_clustering_weighted	0 at a node with fewer than two partners	NetworkX and BCT give 0, and igraph's documentation offers it by name
+unwritten	conn_average_node	no value below two nodes	NetworkX and graph-tool write 0 on one node; NetworkX's help gives the mean over all pairs and says nothing of a network without one, and no written statement of the 0 is known
+unwritten	square_clustering	no value where the denominator is 0	NetworkX and its GraphBLAS backend write 0 at a node without a possible square; NetworkX's help gives the quotient and says nothing of 0 / 0, and no written statement of the 0 is known
+unsettled	cx_cbc	0 on one and on two nodes	NetworkX's documentation calls C the number of terms of the sum, which is 0 below three nodes, and says nothing of 0/0; the tools write 0, and betweenness_normalized has no value there
+number	cut_measures	no value (0 / 0)	cuts and volumes are counts, and a cut of 0 over a set of nodes that is not empty is 0; every 0/0 among the nine is nan
+number	diameter	largest finite exact distance	every node is at distance 0 from itself: the largest finite distance without an edge is 0; nothing is divided
+number	eccentricity	largest finite exact distance	every node is at distance 0 from itself; nothing is divided
+number	effective_size	Burt's formula	one contact: it is redundant with no other, so 1 contact less an empty sum
+number	efficiency	divided by the number of contacts	one contact: an effective size of 1 over 1
+number	ergm_sim_undirected	exact expectation	one node has one graph, without a tie: the counts of that graph are 0
+number	group_shares	nan where the denominator is 0	the numbers are the counts; every share over 0 is nan
+number	mean_distance_connected	infinite if some node does not reach every other	a mean with an infinite distance in it is infinite; without a pair it is nan
+number	motif_census_3	every 3-subset	a count over the sets of three nodes: there is none
+number	motif_census_3_directed	every 3-subset	a count over the sets of three nodes: there is none
+number	network_autocorrelation_covariance	no value at a lag without pairs	lag 0 pairs every node with itself: the variance, 0 for one node; every lag without a pair is nan
+number	partition_quality	coverage has no value without a tie	the performance is over the pairs of nodes, which are there; the coverage is nan
+number	radius	smallest eccentricity	every node is at distance 0 from itself; nothing is divided
+number	triad_census	direct evaluation of the definition	a count over the sets of three nodes: there is none
 site	approx_centrality.closeness_mean_bound	m > 1 -> 0	a single distance does not vary: the variance of a sample of it is 0
 site	bipartite_nx._br	v in succ[u] -> 1	a loop hands back what it took: no divisor is tested
 site	bmatching.optimum	not edges -> 0	the b-matching of a network without a usable edge is empty: no edge, total 0
@@ -56,12 +89,14 @@ site	nx_order.between	dist[x][y] is None or dist[y][z] is None or dist[x][z] is 
 site	nx_order.prominent_weighted_value	dist[s][t] is not None -> 0	a pair without a path adds no term to the sum
 site	nx_order.through	x != z -> 0	two different ends have no path of length 0
 site	nx_order.through	x != z -> 1	a node is on the one path from itself to itself
+site	nx_order.through	x != z and dist[x][z] is None -> 0	a pair without a path adds no term to the sum
 site	nx_shims.cd_index	weighted -> 1	without weights every citation counts 1
 site	partitions_exact.voronoi	inside + boundary == 0 -> 0	the density only orders the choice of generators, and a node without ties is always one
 site	partitions_exact.voronoi	lo <= 1 -> 0	the length of an edge with an end of degree 1: its clustering coefficient is without bound
 site	partitions_exact.walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
 site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that is not 0
 site	positions.holes	total[i] -> 0	the shares of a node without contacts; its value is nan
+site	rem.rising	whole -> 0	the allowance for rounding of a sum: whole numbers are added without any
 site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0
 site	roles.hierarchy	tot[i] -> 0	the shares of a node without contacts; its value is nan
 site	spatial.to_distance	key -> 0	a key of 0 is a distance of 0: the root of 0
@@ -71,3 +106,135 @@ site	temporal.closeness	i == j -> 0	the distance of a node to itself
 site	topography.centralization	r < n - 1 or n < 2 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
 site	topography.closeness	r < n - 1 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
 site	traversal_b.compute	p is None -> 0	a network in several parts has no spanning tree: a count of 0
+skipped	approx_centrality.betweenness	Fraction(ss[v] * sv[t], ss[t])	no shortest path has another node inside it here: a sum without a term; the divisor counts the shortest paths of a pair and is 1 or more
+skipped	approx_centrality.harmonic	Fraction(1, d)	no other node is reached: a sum without a term; the divisor is a distance above 0
+skipped	approximation._dn	edges / len(left)	a network without an edge has the density 0: its edges over its nodes are 0 / n, which the search starts from
+skipped	assortativity.compute	s / d	a degree whose nodes have no neighbour to average over has nan beside it; the numbers are the degrees
+skipped	assortativity.compute	sum((s / d for s, d in c)) / len(c)	a degree whose nodes have no neighbour to average over has nan beside it; the numbers are the degrees
+skipped	bmatching.optimum	1000000.0 / w.max()	no usable edge: the matching is empty and the solver is not run
+skipped	centrality_extra.arc_share	Fraction(self.sigma[s][u] * self.sigma[v][t], self.sigma[s][t])	no shortest path of the pair takes the arc: a share of 0; the divisor counts the paths of a pair and is 1 or more
+skipped	centrality_extra.conductances	1.0 / w	no edge: a sum without a term; a length of 0 is declared undefined
+skipped	centrality_extra.kemeny	sum((d[i] * d[j] * r[i, j] for i in range(fx.n) for j in range(i))) / d.sum()	one node: the walk is at its only target from the start, a mean of 0 steps
+skipped	centrality_extra.load	f / len(preds[w])	no shortest path has another node inside it: nothing is passed on; the divisor counts the predecessors of a node that is reached
+skipped	centrality_extra.node_share	Fraction(self.sigma[s][v] * self.sigma[v][t], self.sigma[s][t])	no shortest path has the node inside it: a share of 0; the divisor counts the paths of a pair and is 1 or more
+skipped	centrality_extra.reaching	1 / p.d[v][u]	the formula of the other direction, or no arc, which has no value
+skipped	centrality_extra.reaching	Fraction(sum((1 for u in range(n) if u != v and p.d[v][u] is not None)), n - 1)	the formula of the other direction, or no arc, which has no value
+skipped	centrality_extra.reaching	sum((1 / p.d[v][u] for u in range(n) if u != v and p.d[v][u] is not None), Fraction(0)) / (n - 1)	the formula of the other direction, or no arc, which has no value
+skipped	centrality_extra.trophic_levels	m[i][k] / m[i][i]	elimination over the nodes with an incoming arc; every node here is a source, of level 1 by definition
+skipped	codelength_exact.flow	(x + y) / total	the flow of an undirected network; a directed one takes the walk with teleportation, and a network without an edge has no value
+skipped	codelength_exact.flow	w / total	the flow of an undirected network; a directed one takes the walk with teleportation, and a network without an edge has no value
+skipped	community_nx._mod	d * d / (2 * total) ** 2	the other direction's formula, or no edge, which is nan
+skipped	community_nx._mod	so * si / total ** 2	the other direction's formula, or no edge, which is nan
+skipped	community_nx.betweenness	Fraction(sigma[v], sigma[w])	no edge: no path to share
+skipped	community_nx.cf_exact_scores	Fraction(sum((y * (m + 1 - 2 * (i + 1)) for i, y in enumerate(r))), 2 * det)	no edge: no current; the divisor is a determinant that counts spanning trees
+skipped	core.arcs	1 / w	no edge: no length to take
+skipped	core.betweenness	Fraction(1, pairs)	the factor of the other direction; below three nodes the value is nan
+skipped	core.betweenness	Fraction(2, pairs)	the factor of the other direction; below three nodes the value is nan
+skipped	css.accuracy	Fraction(sum((s[i][j] for i, j in ones)), len(ones))	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	css.accuracy	Fraction(sum((s[i][j] for i, j in zeros)), len(zeros))	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	cut_measures.compute	1 / Fraction(x)	a cut of 0 over 0 is nan, a cut above 0 over 0 infinite; the numbers beside them are cuts and volumes
+skipped	descriptive.mean_distance	sum(pairs, Fraction(0)) / len(pairs)	a pair at an infinite distance makes the mean infinite; without a pair it is nan
+skipped	descriptive.path_arcs	1 / w	no edge: no length to take
+skipped	descriptive_more.ego_composition	Fraction(1, k)	nan for a node without contacts, and for one kind of contact where its divisor is 0; the numbers beside them are counts
+skipped	descriptive_more.ego_composition	Fraction(c, total)	nan for a node without contacts, and for one kind of contact where its divisor is 0; the numbers beside them are counts
+skipped	descriptive_more.ego_composition	Fraction(counts[levels.index(code[v])], total)	nan for a node without contacts, and for one kind of contact where its divisor is 0; the numbers beside them are counts
+skipped	descriptive_more.ego_composition	blau / (1 - Fraction(1, k))	nan for a node without contacts, and for one kind of contact where its divisor is 0; the numbers beside them are counts
+skipped	descriptive_more.krackhardt	Fraction(excess, most_excess)	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	descriptive_more.krackhardt	Fraction(mutual, linked)	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	descriptive_more.ratio	Fraction(a) / Fraction(b)	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	distance_measures.compute	1 / d[i][j]	no other node is reached: a sum without a term; the divisor is a distance above 0
+skipped	distance_measures.compute	n * (n - 1) / inv	no node reaches another: n (n - 1) over a sum of 0 is infinite, no 0/0; one node alone has nan
+skipped	distance_measures.lengths	1 / Fraction(fx.weights[i])	no edge: no length to take
+skipped	eigenvectors.signed	v / np.linalg.norm(v)	no edge: every vector is an eigenvector, and none is written (nan); the numbers beside them are eigenvalues
+skipped	epidemics.record	(state == x).mean()	a small network is solved exactly, over its states; the divisor is the number of simulated runs times the nodes
+skipped	ergm.choose	c * (d - t) / (t + 1)	a count of pairs built up by factors; the divisor is the number of the factor, 1 or more
+skipped	ergm.pct	100 * t / (tp - 2 * t)	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	ergm.undirected_term	((x - x.mean()) * (y - y.mean())).mean()	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	ergm.undirected_term	((x - x.mean()) * (y - y.mean())).mean() / (sx * sy)	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	ergm.undirected_term	(d[ei] * d[ej]).sum() / (2 * m_edges)	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	ergm.undirected_term	x.mean()	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	ergm.undirected_term	y.mean()	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	flow_betweenness	Fraction(lost) / f	the entry divides by the total flow or its greatest, not by the flow of a pair
+skipped	flow_betweenness_all_pairs	Fraction(lost) / f	the entry divides by the total flow or its greatest, not by the flow of a pair
+skipped	flow_betweenness_capacity	Fraction(lost) / f	the entry divides by the total flow or its greatest, not by the flow of a pair
+skipped	graph_matrices.fiedler	1 / np.sqrt(d)	several components: the second eigenvalue is 0, however the matrix is scaled
+skipped	groups.compactness	1 / d[i][j]	no node reaches another: a sum without a term over n (n - 1) pairs
+skipped	groups.girvan_newman	through / sigma[s][t]	no edge: nothing to remove
+skipped	groups.group_matrix	k[i] * k[j] / two_m	no edge or two nodes: no division is tried, and the nodes stay as they are
+skipped	groups.leading_eigen	np.abs(b).sum() / len(g)	no edge or two nodes: no division is tried, and the nodes stay as they are
+skipped	groups.leading_eigen	np.outer(k[g], k[g]) / two_m	no edge or two nodes: no division is tried, and the nodes stay as they are
+skipped	groups.minres_cp	deg / max(deg.max(), 1e-12)	every pair has the same value: the least residual is known without the search
+skipped	groups.minres_cp	num / den	every pair has the same value: the least residual is known without the search
+skipped	groups.modularity	q / two_m	no edge: the modularity has no value and the partition is that of the start, every node alone
+skipped	groups.polished	num / den	every pair has the same value: the least residual is known without the search
+skipped	groups.small_world_observed	Fraction(sum(tri), sum(triples))	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	groups.unit_length	c / norm	every pair has the same value: the least residual is known without the search
+skipped	latent.evaluate	W / D	the pull of a node on itself, at distance 0, is left out of the sum over the others
+skipped	layout.stress_value	(e - dist) / dist	no pair at a finite distance: a sum without a term; the divisor is a distance above 0
+skipped	linkpred.compute	1 / math.log(deg[w])	no common neighbour: a sum without a term; a common neighbour has two neighbours or more
+skipped	linkpred.compute	Fraction(1, deg[w])	no common neighbour: a sum without a term; a common neighbour has two neighbours or more
+skipped	linkpred.compute	Fraction(len(cn), union)	nan where neither node has a neighbour; the numbers beside it name the pair
+skipped	linkpred.compute	Fraction(n, d)	the two nodes are not joined by a path: the reciprocal of an infinite distance is 0
+skipped	linkpred.compute	Fraction(within) / (len(cn) - within + delta)	the two nodes are in different communities: no common neighbour is in the community of both, and delta keeps the divisor above 0
+skipped	map_equation.map_equation	(1 - ta) * outside / out_w[a]	the flow of the other direction, or a node without ties, where the walk always teleports; no weight at all has no value
+skipped	map_equation.map_equation	(1 - tau) * x / out_w[a]	the flow of the other direction, or a node without ties, where the walk always teleports; no weight at all has no value
+skipped	map_equation.map_equation	exit_w.get(c, 0.0) / total	the flow of the other direction, or a node without ties, where the walk always teleports; no weight at all has no value
+skipped	map_equation.map_equation	size[c] / n	the flow of the other direction, or a node without ties, where the walk always teleports; no weight at all has no value
+skipped	map_equation.map_equation	ta / n	the flow of the other direction, or a node without ties, where the walk always teleports; no weight at all has no value
+skipped	map_equation.map_equation	x / total	the flow of the other direction, or a node without ties, where the walk always teleports; no weight at all has no value
+skipped	nx_order._group_betweenness	Fraction(sigma[t] - avoid[t], sigma[t])	no shortest path has the group inside it: a sum without a term; the divisor counts the paths of a pair and is 1 or more
+skipped	nx_order.between	Fraction(sigma[x][y] * sigma[y][z], sigma[x][z])	the node lies on no shortest path of the pair: a share of 0; the divisor counts the paths of a pair and is 1 or more
+skipped	nx_order.label_spreading	acc / M[r][r]	no node without a label is joined to one with a label: no equation to solve
+skipped	nx_power._perron_vector	us / Fraction(ux)	a step that improves the root; the first vector is already within the bound
+skipped	nx_power.pagerank	a[u] / s[u]	a node without outgoing weight: the walk leaves it by the personalization, as NetworkX's documentation says of dangling nodes
+skipped	partitions_exact.delta	Fraction(size[a] * size[b], size[a] + size[b])	no two communities are joined: no merge to weigh
+skipped	partitions_exact.delta	Fraction(size[a] * size[b], size[a] + size[b]) * r2 / n	no two communities are joined: no merge to weigh
+skipped	partitions_exact.modularity	gamma * sum((o * i_ for o, i_ in groups.values())) / total	no edge: the modularity has no value and every node stays alone
+skipped	partitions_exact.modularity	q / total	no edge: the modularity has no value and every node stays alone
+skipped	partitions_exact.voronoi	Fraction(inside, inside + boundary)	no edge: no length and no density, and every node is a generator
+skipped	partitions_exact.voronoi	Fraction(lo - 1, len(nb[s] & nb[t]) + 1)	no edge: no length and no density, and every node is a generator
+skipped	partitions_exact.walktrap	(sa * vec[a].get(k, 0) + sb * vec[b].get(k, 0)) / (sa + sb)	no two communities are joined: no merge; a node without ties has the loop of weight 1 the method adds
+skipped	partitions_exact.walktrap	total / count	no two communities are joined: no merge; a node without ties has the loop of weight 1 the method adds
+skipped	paths.edge_lengths	1 / Fraction(x)	no edge: no length to take
+skipped	positions.exact_correlation	Fraction(m * sum((u * u for u in x)) - sx * sx, m)	nan where a profile does not vary
+skipped	positions.exact_correlation	Fraction(m * sum((u * v for u, v in zip(x, y))) - sx * sy, m)	nan where a profile does not vary
+skipped	positions.exact_correlation	Fraction(m * sum((v * v for v in y)) - sy * sy, m)	nan where a profile does not vary
+skipped	positions.exact_correlation	float(sxy) / math.sqrt(float(sxx * syy))	nan where a profile does not vary
+skipped	positions.holes	p[i][q] * z[j][q] / mx	a single contact has no other contact to be redundant with: a sum without a term
+skipped	resilience.flow_table	raw[v] / denom	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	resilience.flow_table	x / largest	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	resilience.flow_table	x / total	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
+skipped	resilience.group	Fraction(avoid[t], sigma[t])	no shortest path avoids or meets the group: a sum without a term; the divisor counts the paths of a pair and is 1 or more
+skipped	resilience.kpp	Fraction(1) / d[i][j]	no other node is reached: a sum without a term; the divisor is a distance above 0
+skipped	resilience.kpp	Fraction(1) / x	no other node is reached: a sum without a term; the divisor is a distance above 0
+skipped	roles.arcs	1 / w	no edge: no length to take
+skipped	roles.block_model	cov * cov / (vx * vy)	the fit is nan where the blocks do not vary; the number beside it is the density
+skipped	roles.node_betweenness	Fraction(sigma[s][v] * sigma[v][t], sigma[s][t])	no shortest path has another node inside it here: a sum without a term; the divisor counts the shortest paths of a pair and is 1 or more
+skipped	spatial.atan	t / (1 + (1 + t * t).sqrt())	the angle is small enough for the series: no halving; the divisor is above 1
+skipped	spatial.atan2	y / -x	the point is not in the quadrant that divides so
+skipped	spatial.centroid_distance	1 / pd	arithmetic of a distance that is not 0; a distance of 0 is its own answer
+skipped	spatial.to_distance	1 / p	arithmetic of a distance that is not 0; a distance of 0 is its own answer
+skipped	spectral.pagerank	a[j, :] / out[j]	a node without outgoing weight: the walk leaves it by the vector the entry names, as NetworkX's documentation says of dangling nodes
+skipped	spectral.relative	float(e[key + '_fraction']) / lam	the largest eigenvalue is 0: a parameter, not a value: every one is allowed then, as the series ends, and all tools of the entry are given the fraction itself
+skipped	spectral.shares	(size - 1) / (fx.n - 1)	nan for a group without ties and for a single node; the numbers beside them are counts
+skipped	spectral.shares	internal / total	nan for a group without ties and for a single node; the numbers beside them are counts
+skipped	steiner_exact.integer_programme	Fraction(w, top)	one terminal or no edge: nothing to join, a least weight of 0
+skipped	steiner_exact.optimum	Fraction(least, unit)	one terminal or no edge: nothing to join, a least weight of 0
+skipped	structure_nx.edge_program	1000000.0 / most	no edge: the matching is empty and the solver is not run
+skipped	temporal.average_distance	total / span	no walk between the two nodes: the distance is infinite and written as no value
+skipped	temporal.bm	(sigma - float(mu)) / (sigma + float(mu))	nan where the gaps are too few or do not vary; the number beside it counts the events
+skipped	temporal.bm	float(cov) / math.sqrt(v1 * v2)	nan where the gaps are too few or do not vary; the number beside it counts the events
+skipped	temporal.bm	sum(((p - m1) * (q - m2) for p, q in zip(x, y)), Fraction(0)) / (k - 1)	nan where the gaps are too few or do not vary; the number beside it counts the events
+skipped	temporal.closeness	1 / tau[i][j]	no other node is reached: the reciprocals of infinite distances add up to 0
+skipped	temporal.mean	sum(x, Fraction(0)) / len(x)	too few events for a gap: nan; the number beside it counts the events
+skipped	temporal.var	sum(((v - mu) ** 2 for v in x), Fraction(0)) / len(x)	too few events for a gap: nan; the number beside it counts the events
+skipped	topography.angle_of	np.outer(x, y) / yx	a symmetric matrix: its left and right eigenvectors are the same, and their product is not asked for
+skipped	topography.betweenness	Fraction(sigma[s][v] * sigma[v][t], sigma[s][t])	no shortest path has another node inside it here: a sum without a term; the divisor counts the shortest paths of a pair and is 1 or more
+skipped	topography.centralization	Fraction(n - 1) / total	no node reaches all others: 1 over an infinite sum is 0
+skipped	topography.closeness	Fraction(n - 1) / total	no node reaches all others: 1 over an infinite sum is 0, as in sna; a node that reaches nobody has the row of its entry
+skipped	topography.distances	1 / w	no edge: no length to take
+skipped	topography.freeman_max	Fraction((n - 1) * (n - 2), 2 * n - 3)	the greatest sum of another mode or direction; a greatest sum of 0 gives nan
+skipped	topography.harmonic	1 / d[i][j]	no other node is reached: a sum without a term; the divisor is a distance above 0
+skipped	traversal_b.compute	A[r][i] / A[i][i]	a network in several parts has no spanning tree, and one or two nodes need no elimination: a count, not a quotient
+skipped	twomode.node_betweenness	Fraction(sigma[s][x] * sigma[x][t], sigma[s][t])	no shortest path has another node inside it here: a sum without a term; the divisor counts the shortest paths of a pair and is 1 or more
+skipped	worlds.world_values	Fraction(1, x)	no other node is reached: a sum without a term; the divisor is a distance above 0

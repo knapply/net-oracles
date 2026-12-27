@@ -122,13 +122,13 @@ nxo_biconnected_order:
       undefined_reason: as for NetworkX, whose multigraph adjacency order is not the edge order
 
 nxo_flow_hierarchy:
-  non_numbers: [NA]
+  non_numbers: [nan]
   params: {fn: nxo_flow_hierarchy}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "1 - (arcs inside strongly connected components) / arcs"
+      call: "1 - (arcs inside strongly connected components) / arcs; no value without an arc (0 / 0)"
     networkx:
       call: "nx.flow_hierarchy(G)"
 
@@ -139,7 +139,7 @@ nxo_flow_hierarchy_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "1 - (weight inside strongly connected components) / total weight"
+      call: "1 - (weight inside strongly connected components) / total weight; no value where that is 0 (0 / 0)"
     networkx:
       call: "nx.flow_hierarchy(G, weight = 'weight')"
 

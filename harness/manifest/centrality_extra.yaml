@@ -1121,7 +1121,7 @@ cx_cbc:
   tolerance: {rel: 5.0e-9, abs: 1.0e-11}
   oracles:
     definition:
-      call: "Estrada, Higham and Hatano (2009): the share of the communicability e^A of each pair that passes the node, e^A minus the exponential without the node's edges, summed as a series over the walks split at their first visit to the node (non-negative terms, extended precision)"
+      call: "Estrada, Higham and Hatano (2009): the share of the communicability e^A of each pair that passes the node, e^A minus the exponential without the node's edges, summed as a series over the walks split at their first visit to the node (non-negative terms, extended precision); 0 on one and on two nodes, where no pair of other nodes is left and the sum and its factor C are both 0"
     networkx:
       call: "nx.communicability_betweenness_centrality(G)"
       differs_on: [real_small_senate_month]
@@ -1442,7 +1442,7 @@ cx_dispersion:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "pairs of common neighbors that are not adjacent and share no neighbor of u but u and v"
+      call: "pairs of common neighbors that are not adjacent and share no neighbor of u but u and v, over the number of common neighbors; 0 for two nodes without a common neighbor, where NetworkX's documentation leaves the division out"
       undefined_when: [directed, loops]
       undefined_reason: >-
         Dispersion is defined for undirected networks without self-loops.

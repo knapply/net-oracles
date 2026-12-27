@@ -1043,8 +1043,8 @@ harness/oracles/motifs_directed4_pyigraph_oracle.py	the file	2ff0124f4050
 harness/oracles/nauty_limit.py	the file	041323309195
 harness/oracles/nauty_oracle.py	the file	235e00e42c34
 harness/oracles/networkit_oracle.py	the file	c83e99034754
-harness/oracles/nx_order_definition_oracle.py	the file	db35ea771cca
-harness/oracles/nx_order_networkx_oracle.py	the file	d9ba611fd743
+harness/oracles/nx_order_definition_oracle.py	the file	79a5b970d206
+harness/oracles/nx_order_networkx_oracle.py	the file	0f3051b82e18
 harness/oracles/nx_power_definition_oracle.py	the file	80702ad33e4a
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
@@ -3645,42 +3645,70 @@ scripts/unread_keys.py	step()	f500ca5be9c4
 scripts/unread_keys.py	sys.path[:0]	e4cdc4f1fe22
 scripts/unread_keys.py	the lines outside every function	76ff516174b0
 scripts/unread_keys.py	written()	862118c748a5
+scripts/zero_division.py	BARE	7b605091bb71
+scripts/zero_division.py	BARELY	329159ea6210
+scripts/zero_division.py	DEGENERATE	fdb76fcbf963
+scripts/zero_division.py	Divisions.__init__()	597b221dbb30
+scripts/zero_division.py	Divisions.visit()	55731ab32e0d
+scripts/zero_division.py	Divisions.visit_FunctionDef()	a850d21004c2
 scripts/zero_division.py	HITS	7b605091bb71
+scripts/zero_division.py	MADE	7b605091bb71
+scripts/zero_division.py	MEANS	9af64d45b2ec
+scripts/zero_division.py	MEMOS	26507fcb9517
 scripts/zero_division.py	Mark.__init__()	2e415adcf6a6
 scripts/zero_division.py	Mark.visit_FunctionDef()	c040eaead662
 scripts/zero_division.py	Mark.visit_If()	97d46bc05cc5
-scripts/zero_division.py	Mark.visit_IfExp()	8d90ada50b59
+scripts/zero_division.py	Mark.visit_IfExp()	cfd444233aa4
 scripts/zero_division.py	Mark.wrap()	66e1b717a142
-scripts/zero_division.py	NETWORKS	8412174935e8
+scripts/zero_division.py	NETWORKS	a879a3f7ccbb
 scripts/zero_division.py	NONE	2cfff1b601cd
 scripts/zero_division.py	OPTIONS	95d40d1184b9
 scripts/zero_division.py	ORACLES	9e1675ca6a8a
+scripts/zero_division.py	QUOTIENT	446a70072632
 scripts/zero_division.py	REGISTER	5af13c589b3d
 scripts/zero_division.py	ROOT	105d73ed2ade
+scripts/zero_division.py	RULES	0c2ea471f613
+scripts/zero_division.py	SUMMED	7b605091bb71
+scripts/zero_division.py	SUMS	5efe7ead88a4
+scripts/zero_division.py	WHOLE	7b605091bb71
+scripts/zero_division.py	barely()	636d86ddd8f0
+scripts/zero_division.py	class Divisions	e503e8da0994
 scripts/zero_division.py	class Mark	e503e8da0994
 scripts/zero_division.py	class Slow	ca6dae1d1e36
 scripts/zero_division.py	constant()	b81c76799aaf
 scripts/zero_division.py	decides()	70b891d6ef50
 scripts/zero_division.py	definitions()	bb9adce3f7c2
+scripts/zero_division.py	divides()	76fc0a3cd78a
+scripts/zero_division.py	find_memos()	adfbd4c3e687
+scripts/zero_division.py	fresh()	0b5aa62ff468
+scripts/zero_division.py	given()	d817be8b94b2
 scripts/zero_division.py	lineages()	b40fa671227f
-scripts/zero_division.py	main()	c2632b334d56
-scripts/zero_division.py	mark_imports()	0878500c6644
-scripts/zero_division.py	marked()	929437f19727
-scripts/zero_division.py	met()	f0659e349ae3
+scripts/zero_division.py	made()	070ac161e24e
+scripts/zero_division.py	main()	f158bcf8ce07
+scripts/zero_division.py	mark_imports()	16bc2f329212
+scripts/zero_division.py	marked()	d9200f51b2a3
+scripts/zero_division.py	met()	bce860fb69bf
 scripts/zero_division.py	met_beside()	d79b87a1d338
 scripts/zero_division.py	named()	bc33b8d356f1
 scripts/zero_division.py	nan_in()	a4d1ee13d9ea
-scripts/zero_division.py	problems()	fa2e26edc7da
+scripts/zero_division.py	number_in()	304a50daf1d6
+scripts/zero_division.py	problems()	774de554c521
 scripts/zero_division.py	quotients()	cf85389adf0b
 scripts/zero_division.py	rows()	aae1ddb1fa47
 scripts/zero_division.py	script_of()	ae76b21eb27f
-scripts/zero_division.py	sides()	85066d186af1
+scripts/zero_division.py	sides()	f0d1dbfb804d
+scripts/zero_division.py	sums_of()	9eef20b03ae9
 scripts/zero_division.py	sys.path[:0]	25de0cc90072
+scripts/zero_division.py	terms()	9257da8e3481
 scripts/zero_division.py	text()	a30b9282a45d
 scripts/zero_division.py	the lines outside every function	d4d0d4bd4dc4
 scripts/zero_division.py	took()	5d28a92ef7c0
+scripts/zero_division.py	turns()	41c144ed0f77
+scripts/zero_division.py	twins()	144594159d4d
 scripts/zero_division.py	unit_na()	b953c84273b4
+scripts/zero_division.py	unreasoned()	7d0a5cfc0f85
 scripts/zero_division.py	untagged()	e52c8b02a4f2
 scripts/zero_division.py	voted()	f6b1c6f3e3d4
 scripts/zero_division.py	votes()	0e608f939223
+scripts/zero_division.py	written()	d035b7f84460
 scripts/zero_division.py	written_nan()	98275df7f2ac

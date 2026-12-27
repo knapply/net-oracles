@@ -151,6 +151,9 @@ class NothingToDivideBy(NeedsNumpy):
             self.assertIsNone(bb.pvalues(g, "mlf"))
         self.assertIsNone(nxo.directed_clustering(zero, True))
         self.assertEqual(nxo.flow_hierarchy(zero, False), [1.0])
+        for weighted in (False, True):          # no arc at all: nan, the spelling of every other 0/0, and not NA
+            x, = nxo.flow_hierarchy(graph(3, [], True, []), weighted)
+            self.assertTrue(isinstance(x, float) and x != x and x is not nxo.NA, x)
 
     def test_two_nodes_at_distance_0(self):
         import distance_measures_definition_oracle as dm

@@ -90,7 +90,7 @@ def compute(fx, e):
                 for c in nx.biconnected_component_edges(G)]
     if fn == "nxo_flow_hierarchy":
         if G.number_of_edges() == 0:
-            return [NA]
+            return [math.nan]       # NetworkX refuses a network without an arc
         return [nx.flow_hierarchy(G, weight="weight" if e.get("weighted") else None)]
     if fn == "nxo_directed_clustering":
         D = nx.DiGraph()             # nx.clustering takes no multigraph: the arcs of a pair as one, weights summed

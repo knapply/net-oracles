@@ -456,7 +456,7 @@ leading_eigen_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Newman (2006) with weights, numpy.linalg.eigh"
+      call: "Newman (2006) with weights, numpy.linalg.eigh; no value without weight (0 / 0)"
       # The five weighted undirected fixtures were once listed as undefined
       # (a degenerate eigenvalue or an undetermined sign). The definition
       # oracle's own tests find none of that on them: the leading eigenvalue
