@@ -179,8 +179,8 @@ why = "solve takes the Newton steps, and the fit is accepted by the size of the 
 
 [[reviewed]]
 area = "graph_matrices"
-imports = ["numpy.linalg.eigh"]
-why = "eigh gives the second eigenvector of the Laplacian; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "scipy", "scipy.linalg.ldl"]
+why = "eigh gives the second eigenvector of the Laplacian, and a bound on its error by matrix products alone (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here) says whether the eigenvalue is told from the next; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition"
 
 [[reviewed]]
 area = "graph_theory"
