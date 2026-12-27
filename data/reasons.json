@@ -20381,21 +20381,59 @@
  {
   "measure": "cx_second_order",
   "tool": "networkx",
-  "state": "checked-convention",
-  "why": "Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation 6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks, and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952, 11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with loops NetworkX also counts them (the reading cx_second_order_as_networkx).",
-  "why_from": "manifest",
-  "reason_incomplete": true,
-  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
-  "variants": [
-   {
-    "variant": "cx_second_order",
-    "outcome": "differs",
-    "reason": "Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation 6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks, and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952, 11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with loops NetworkX also counts them (the reading cx_second_order_as_networkx).",
-    "tolerance": {
-     "abs": 1e-14,
-     "rel": 1e-11
-    },
-    "differs_inputs": {
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. second_order_centrality still uses the weights when weight=None (F479). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 24 comparisons with the reference value 9 agree and 15 differ.",
+  "short": "Wrong on some inputs: second_order_centrality still uses the weights when weight=None (F479).",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "observed": "F479: On the path 0-1-2-3 with weight 5 on its first edge, weight=None gives 4.163, 2.781, 7.099, 11.419, which are neither the values without weights nor those with them.",
+  "expected": "F479: 6.633, 3.464, 3.464, 6.633, the values of the path without weights: the documentation says of the argument \"If None then each edge has weight 1\".",
+  "findings": [
+   "F479"
+  ],
+  "comparisons": {
+   "agreeing": 9,
+   "differing": 15
+  },
+  "beside": {
+   "state": "checked-convention",
+   "why": "Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation 6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks, and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952, 11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with loops NetworkX also counts them (the reading cx_second_order_as_networkx).",
+   "why_from": "manifest",
+   "reason_incomplete": true,
+   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+   "variants": [
+    {
+     "variant": "cx_second_order",
+     "outcome": "differs",
+     "reason": "Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation 6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks, and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952, 11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with loops NetworkX also counts them (the reading cx_second_order_as_networkx).",
+     "tolerance": {
+      "abs": 1e-14,
+      "rel": 1e-11
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "davis_twomode",
+       "florentine",
+       "gnp_und_dense",
+       "karate",
+       "kite",
+       "les_miserables",
+       "real_small_activsg200",
+       "real_small_senate_month",
+       "real_weights_und",
+       "southern_women",
+       "two_cliques",
+       "twomode_random",
+       "twomode_weighted",
+       "uniform_weights",
+       "weighted_und"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "differs": {
      "tags": [],
      "named": [
       "davis_twomode",
@@ -20414,42 +20452,20 @@
       "uniform_weights",
       "weighted_und"
      ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
     }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "davis_twomode",
-     "florentine",
-     "gnp_und_dense",
-     "karate",
-     "kite",
-     "les_miserables",
-     "real_small_activsg200",
-     "real_small_senate_month",
-     "real_weights_und",
-     "southern_women",
-     "two_cliques",
-     "twomode_random",
-     "twomode_weighted",
-     "uniform_weights",
-     "weighted_und"
-    ]
    },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 9,
-   "differing": 15
-  },
-  "reason": "Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation 6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks, and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952, 11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with loops NetworkX also counts them (the reading cx_second_order_as_networkx). NetworkX 3.7 was run. Of 24 comparisons with the reference value 9 agree and 15 differ, on davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables and 9 more.",
-  "short": "Different convention (not named): Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with..."
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 9,
+    "differing": 15
+   },
+   "reason": "Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation 6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks, and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952, 11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with loops NetworkX also counts them (the reading cx_second_order_as_networkx). NetworkX 3.7 was run. Of 24 comparisons with the reference value 9 agree and 15 differ, on davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables and 9 more.",
+   "short": "Different convention (not named): Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there with..."
+  }
  },
  {
   "measure": "cx_trophic",
@@ -24612,17 +24628,16 @@
   "measure": "eigenvector",
   "tool": "pyigraph",
   "state": "checked-defect",
-  "reason": "igraph (Python) gives a wrong result on some inputs. eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242); eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop (F430); eigenvector_centrality of a directed graph returns a vector that is no eigenvector, in some calls, where the largest eigenvalue is repeated (F477). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 54 comparisons with the reference value 50 agree and 4 differ.",
-  "short": "Wrong on some inputs: eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242); eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop (F430); eigenvector_centrality of a directed graph returns a vector that is no eigenvector, in some calls, where the largest eigenvalue is repeated (F477).",
+  "reason": "igraph (Python) gives a wrong result on some inputs. eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242); eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop (F430). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 54 comparisons with the reference value 50 agree and 4 differ.",
+  "short": "Wrong on some inputs: eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242); eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop (F430).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F121: With random.seed(1): all ones up to 114 nodes; from 115 nodes an ARPACK error for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (67 of the 134 at 134 nodes), with a warning that the graph may not be strongly connected, which it is. The program silences that warning. Other seeds give all ones at 134 nodes. F242: InternalError: \"Invalid mode for eigenvector centrality\", on every directed graph. F430: (1, 0) whichever node has the more or the heavier loops, beside the right eigenvalue, 4 for two loops: the pair returned is no eigenvector of that eigenvalue on the first graph. Directed or not, weighted or not, the same. Three nodes, and two nodes with an edge between them, give the right vector. R igraph 1.6.0 gives (1, 0) as well. F477: Two answers from call to call, each beside the eigenvalue 2. The second, (1, 1, 0, 0, 0.25, 0), is no eigenvector: node 5's value is 0, while its neighbours' values add up to 0.25, and node 4's add up to 1.25, not to twice 0.25.",
-  "expected": "F121: All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate F242: The scores with the directions of the arcs left out, as the documentation of the argument says (\"whether to consider edge directions in a directed graph\"). F430: (0, 1) on the first graph: the matrix is diagonal, with 2 and 4, so the eigenvector of 4 is node 1's alone. Renaming the nodes must rename the values. F477: (0, 0, 0, 0, 1, 1) in every call. The pairs 0, 1 and 4, 5 each have the eigenvalue 2, and an arc leads from the first to the second. Nodes 4 and 5 ask for 2 x4 = x4 + x5 + x1 + x3 and 2 x5 = x4 + x5, so x1 + x3 = 0, and with it x0 = x1 = 0: the eigenvalue is repeated and has one eigenvector.",
+  "observed": "F121: With random.seed(1): all ones up to 114 nodes; from 115 nodes an ARPACK error for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (67 of the 134 at 134 nodes), with a warning that the graph may not be strongly connected, which it is. The program silences that warning. Other seeds give all ones at 134 nodes. F242: InternalError: \"Invalid mode for eigenvector centrality\", on every directed graph. F430: (1, 0) whichever node has the more or the heavier loops, beside the right eigenvalue, 4 for two loops: the pair returned is no eigenvector of that eigenvalue on the first graph. Directed or not, weighted or not, the same. Three nodes, and two nodes with an edge between them, give the right vector. R igraph 1.6.0 gives (1, 0) as well.",
+  "expected": "F121: All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate F242: The scores with the directions of the arcs left out, as the documentation of the argument says (\"whether to consider edge directions in a directed graph\"). F430: (0, 1) on the first graph: the matrix is diagonal, with 2 and 4, so the eigenvector of 4 is node 1's alone. Renaming the nodes must rename the values.",
   "findings": [
    "F121",
    "F242",
-   "F430",
-   "F477"
+   "F430"
   ],
   "comparisons": {
    "agreeing": 50,
