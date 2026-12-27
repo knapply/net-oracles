@@ -11,6 +11,11 @@ numpy's own loops held to the same instructions), and `judge` asks for the freed
 (runner/not_unique.py). Reported, with status 1: a value under one kernel and none under another, another number of
 values, a nan or NA in another place, and a number that moves by more than MOVES of its size and ABSOLUTE.
 
+A processor can have a kernel's instructions and OpenBLAS end on them all the same (a hosted machine, 27 December 2026: a
+segmentation fault under Haswell in a bare numpy eigh of 427 nodes). So each kernel is tried first with that alone, in a
+process of its own (`fit`); one that a signal ends there is named "cannot run on this machine" and left out. Where fewer than two
+remain nothing is compared, and it is said so. A script that a signal ends under a kernel that passed is an error.
+
 A cell that takes longer than --seconds is left out under every kernel. scripts/tests/test_kernels.py runs a small part on
 every push, with networks on which these decisions once followed the processor, and shows on the old way of finding a
 zero that the difference is seen."""
@@ -18,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import io
 import json
 import math
@@ -55,6 +61,42 @@ def available() -> list[str]:
     flags = set(next((x.split(":", 1)[1] for x in text.splitlines() if x.startswith("flags")), "").split())
     flags |= {"sse3"} if "pni" in flags else set()
     return [k for k, (need, _off) in KERNELS.items() if need <= flags]
+
+
+# A bare eigensolver: a path of few nodes, and the modularity matrix of one of 427, whose blocks the kernels work on.
+TRIAL = """
+import numpy as np
+for n in (6, 427):
+    a = np.eye(n, k=1) + np.eye(n, k=-1)
+    k = a.sum(0)
+    np.linalg.eigh(a - np.outer(k, k) / k.sum())
+"""
+
+
+def environment(kernel: str) -> dict:
+    return {**os.environ, "OPENBLAS_CORETYPE": kernel, "NPY_DISABLE_CPU_FEATURES": KERNELS[kernel][1], "OPENBLAS_NUM_THREADS": "1",
+            "PYTHONHASHSEED": "0", "PYTHONWARNINGS": "ignore"}
+
+
+def tried(kernels, trial: str = TRIAL) -> tuple[list[str], dict[str, str]]:
+    """(the kernels under which the trial runs to its end, {the others: what ended it}). A trial that fails otherwise than by a
+    signal says nothing of the kernel, and is an error."""
+    fit, unfit = [], {}
+    for k in kernels:
+        p = subprocess.run([sys.executable, "-c", trial], env=environment(k), capture_output=True, text=True)
+        if p.returncode > 0:
+            raise RuntimeError(f"the trial under {k} ends with status {p.returncode}: {p.stderr.strip()[-500:]}")
+        if p.returncode:
+            unfit[k] = f"{k} cannot run on this machine: a bare numpy eigh ends with signal {-p.returncode}"
+        else:
+            fit.append(k)
+    return fit, unfit
+
+
+@functools.cache
+def fit() -> tuple[list[str], dict[str, str]]:
+    """`tried` of the kernels this processor should run, once."""
+    return tried(available())
 
 
 def scripts() -> list[str]:
@@ -137,8 +179,7 @@ def worker(script: str, entries: list[str], nodes: int, seconds: float) -> dict:
 
 def run(script: str, kernel: str, fixtures: Path | None = None, entries=(), nodes: int = 60, seconds: float = 2.0) -> dict:
     """{"entry network": the values as lists of cells, None (no value) or LATE} of one script under one kernel."""
-    env = {**os.environ, "OPENBLAS_CORETYPE": kernel, "NPY_DISABLE_CPU_FEATURES": KERNELS[kernel][1], "OPENBLAS_NUM_THREADS": "1",
-           "PYTHONHASHSEED": "0", "PYTHONWARNINGS": "ignore"}
+    env = environment(kernel)
     if fixtures is not None:
         env["NETORACLES_FIXTURES_DIR"] = str(fixtures)
     with tempfile.TemporaryDirectory() as tmp:
@@ -199,9 +240,10 @@ def main() -> int:
     if a.worker:
         a.worker.write_text(json.dumps(worker(a.script[0], entries, a.nodes, a.seconds)))
         return 0
-    kernels = [k for k in a.kernels.split(",") if k] or available()
+    kernels, unfit = tried([k for k in a.kernels.split(",") if k] or available())
+    print(*unfit.values(), sep="\n", end="\n" if unfit else "")
     if len(kernels) < 2:
-        print(f"nothing to compare: this processor runs {', '.join(kernels) or 'none'} of the kernels")
+        print(f"nothing compared: this machine runs {', '.join(kernels) or 'none'} of the kernels")
         return 1
     bad = cells = late = 0
     for script in a.script or scripts():

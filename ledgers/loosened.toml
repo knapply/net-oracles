@@ -1062,7 +1062,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + checked_in=[\"ap_nx_anneal_valid\"] entry=ap_nx_anneal kind=seeded, checked_in=[\"ap_nx_random_valid\"] entry=ap_nx_random kind=seeded, checked_in=[\"label_prop_fixed_point_semisync\"] entry=nx_label_propagat... (7696ebf49c), checked_in=[\"layout_random_distribution\"] entry=layout_random_distribu... (c37fa3d172), checked_in=[\"layout_random_properties\"] entry=layout_random_properties kind=no_one_value, checked_in=[\"rst_edge_freq\", \"rst_pair_freq\"] entry=rst_chi_square kind=chosen_level and 26 more (d15a53b61a)",
+  "agreement/no_second_source.toml: [[entry]]: + checked_in=[\"ap_nx_anneal_valid\"] entry=ap_nx_anneal kind=seeded, checked_in=[\"ap_nx_random_valid\"] entry=ap_nx_random kind=seeded, checked_in=[\"label_prop_fixed_point_semisync\"] entry=nx_label_propagat... (7696ebf49c), checked_in=[\"layout_random_distribution\"] entry=layout_random_distribu... (c37fa3d172), checked_in=[\"layout_random_properties\"] entry=layout_random_properties kind=no_one_value, checked_in=[\"rst_edge_freq\", \"rst_pair_freq\"] entry=rst_chi_square kind=chosen_level and 28 more (99282c6d81)",
 ]
 
 [[loosened]]
@@ -2842,14 +2842,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both)."
-items = [
-  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> a34afa6dd5a6",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict)."
 items = [
@@ -3168,6 +3160,14 @@ lets_pass = "more"
 why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling."
 items = [
   "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 79a5b970d206",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both). The scripts that may have written a value include one that names its measure from outside its area (communities_networkx_oracle.py writes louvain_modularity, an entry of subgroups). Without it the audit of an update held 294 files of subgroups_networkx_oracle.py for old ones, because the other script had run later. It touches the 96 files of louvain_modularity and louvain_modularity_resolution, which have two possible scripts now and are compared within their entry; where only one of the two ran, they are counted aloud as not told apart."
+items = [
+  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> d2376233d5ed",
 ]
 
 [[loosened]]

@@ -39,8 +39,6 @@ N11a,temporal,temporal_shortest_window,temporal_paths,partial,41,39,answers:temp
 N11b,communities,compare_adjusted_rand,compare_partitions,partial,41,40,definition;igraph;scikit-learn,run: cdlib (already an oracle of this measure on other entries); documented: networkit
 N11b,communities,compare_ami,compare_partitions,partial,41,39,definition;scikit-learn,run: cdlib igraph (already an oracle of this measure on other entries); documented: networkit pyigraph
 N11b,communities,infomap_codelength,infomap,uncorroborated,31,0,infomap,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
-N11b,communities,infomap_native,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
-N11b,communities,infomap_native_weighted,infomap,no-reference,0,0,-,run: igraph (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_partition,infomap,no-reference,0,0,-,run: igraph infomap (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_partition_weighted,infomap,no-reference,0,0,-,run: igraph infomap (already an oracle of this measure on other entries); documented: pyigraph
 N11b,communities,infomap_quality,infomap,no-reference,0,0,-,run: infomap (already an oracle of this measure on other entries)
@@ -367,7 +365,7 @@ N11d,generators_ext,gen_invalid,,uncorroborated,1,0,definition,"known-answer fam
 N11d,groups,core_periphery,core_periphery,partial,16,1,answers:partition_optima_small_graphs;definition,run: cpnet stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_correlation,core_periphery_continuous,partial,38,3,answers:kplex_and_coreness_small_graphs;definition,run: cpnet psych stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery_minres,core_periphery_continuous,partial,38,31,answers:core_periphery_minres_small_graphs;definition;psych,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
-N11d,groups,core_periphery_minres_coreness,core_periphery_continuous,partial,33,28,answers:core_periphery_minres_small_graphs;definition;psych,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
+N11d,groups,core_periphery_minres_coreness,core_periphery_continuous,partial,32,27,answers:core_periphery_minres_small_graphs;definition;psych,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery_minres_vs_cpnet,core_periphery_continuous,no-reference,0,0,-,run: cpnet psych stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery_ones,core_periphery,partial,16,1,answers:partition_optima_small_graphs;definition,run: cpnet stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_ones_vs_cpnet,core_periphery,no-reference,0,0,-,run: cpnet stats (already an oracle of this measure on other entries); documented: bct ucinet

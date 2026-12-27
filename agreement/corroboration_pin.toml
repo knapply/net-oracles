@@ -102,7 +102,8 @@ uncorroborated_entries = 121
 # reference; label_prop_fixed_point_semisync checks the property every right answer has, and nx_label_propagation
 # holds the networks with one right answer.
 # 42 to 34: eight entries whose limit two independent sources share have a status of their own (limit_entries).
-no_reference_entries = 34
+# 34 to 32: infomap_native and infomap_native_weighted, whose limit two sources give alike now (limit_entries).
+no_reference_entries = 32
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -479,4 +480,6 @@ constant_entries = 84
 # Entries that hold only a limit, which two independent sources give alike (limit-established). Never counted with the
 # corroborated entries. The pin is the count in both directions: a limit that loses its second source leaves it.
 # 0 to 8: blockmodel_search (4), gt_match_*_bound (2), gt_tsp_christofides_ratio and gt_tsp_heuristics_bound.
-limit_entries = 8
+# 8 to 10: infomap_native and infomap_native_weighted: the least codelength over every partition of a small network, worked out
+# here, is the length at which Infomap's own search ends.
+limit_entries = 10

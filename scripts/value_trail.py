@@ -67,11 +67,27 @@ def script_areas(root: Path) -> dict[str, tuple[list[str], set[str] | None]]:
     return out
 
 
-def scripts_of(tool: str, entry: str, scripts: dict, areas: dict[str, str]) -> list[str]:
+def across_areas(root: Path, entries: dict[str, dict]) -> dict[str, set[str]]:
+    """{script: the entries it names by their measure}, of the scripts that serve every area (`AREA = None`) and list
+    the measures they answer for (`MEASURES`): communities_networkx_oracle.py writes louvain_modularity, an entry of the
+    area subgroups, and neither its name nor its area says so."""
+    import ast
+    out = {}
+    for s in sorted(harness_modules(root).ORACLES.glob("*_oracle.py")):
+        text = s.read_text()
+        if re.search(r"^AREA\s*=\s*None\b", text, re.M) and re.search(r"^MEASURES\s*=", text, re.M):
+            names = next(ast.literal_eval(x.value) for x in ast.parse(text).body
+                         if isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") == "MEASURES")
+            out[s.name] = {k for k, e in entries.items() if (e.get("params") or {}).get("fn") in names}
+    return out
+
+
+def scripts_of(tool: str, entry: str, scripts: dict, areas: dict[str, str], across: dict[str, set[str]] | None = None) -> list[str]:
     """The scripts that write the tool's values of a measure: one, for 97 files in 100; where two scripts
-    of a tool serve one area, both."""
+    of a tool serve one area, both, and with `across` (across_areas) one that names the measure from outside its area too."""
     mine = [s for s, (tools, _a) in scripts.items() if tool in tools]
-    return [s for s in mine if scripts[s][1] is None or areas.get(entry) in scripts[s][1]] or mine
+    return [s for s in mine if scripts[s][1] is None or areas.get(entry) in scripts[s][1]
+            or entry in (across or {}).get(s, ())] or mine
 
 
 class Trail:

@@ -204,7 +204,7 @@ Measure id: `vf2pp`. Original family: Graph theory and combinatorics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f071">F071</a></td><td>nauty</td><td>limitation</td><td>Parallel edges are not representable</td></tr><tr><td><a href="../../findings.html#f119">F119</a></td><td>NetworkX</td><td>defect</td><td>VF2++ misses isomorphisms of directed graphs with self-loops</td></tr><tr><td><a href="../../findings.html#f128">F128</a></td><td>graph-tool</td><td>defect</td><td>VF2 finds no isomorphism of an undirected graph with a self-loop onto itself</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f071">F071</a></td><td>nauty</td><td>limitation</td><td>Parallel edges are not representable</td></tr><tr><td><a href="../../findings.html#f119">F119</a></td><td>NetworkX</td><td>defect</td><td>VF2++ misses isomorphisms of directed graphs with self-loops</td></tr><tr><td><a href="../../findings.html#f128">F128</a></td><td>graph-tool</td><td>defect</td><td>VF2 finds no isomorphism of an undirected graph with a self-loop onto itself</td></tr><tr><td><a href="../../findings.html#f462">F462</a></td><td>nauty</td><td>limitation</td><td>An undirected graph with a self-loop has to be given as a directed one, and pynauty neither says so nor refuses it</td></tr></tbody></table></div>
 
 **Left out of the network before the tool was asked**
 

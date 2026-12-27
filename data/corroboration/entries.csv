@@ -304,7 +304,7 @@ core_k2_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0
 core_periphery,groups,N11d,partial,16,1,0,0,0,1,0,15,0,0,0,answers:partition_optima_small_graphs;definition,answers:partition_optima_small_graphs;definition,partition_optima_small_graphs,-,0,0
 core_periphery_correlation,groups,N11d,partial,38,3,0,0,0,3,0,35,0,0,0,answers:kplex_and_coreness_small_graphs;definition,answers:kplex_and_coreness_small_graphs;definition,kplex_and_coreness_small_graphs,-,0,0
 core_periphery_minres,groups,N11d,partial,38,31,0,30,0,1,0,5,2,0,0,answers:core_periphery_minres_small_graphs;definition;psych,answers:core_periphery_minres_small_graphs;definition;psych,core_periphery_minres_small_graphs,-,0,0
-core_periphery_minres_coreness,groups,N11d,partial,33,28,0,28,0,0,0,5,0,0,0,answers:core_periphery_minres_small_graphs;definition;psych,answers:core_periphery_minres_small_graphs;definition;psych,core_periphery_minres_small_graphs,-,0,0
+core_periphery_minres_coreness,groups,N11d,partial,32,27,0,27,0,0,0,5,0,0,0,answers:core_periphery_minres_small_graphs;definition;psych,answers:core_periphery_minres_small_graphs;definition;psych,core_periphery_minres_small_graphs,-,0,0
 core_periphery_minres_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,covered,36,0
 core_periphery_ones,groups,N11d,partial,16,1,0,0,0,1,0,15,0,0,0,answers:partition_optima_small_graphs;definition,answers:partition_optima_small_graphs;definition,partition_optima_small_graphs,-,0,0
 core_periphery_ones_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,covered,35,0
@@ -899,8 +899,8 @@ implicit_star,implicit,N11d,corroborated,1,1,0,1,0,0,0,0,0,0,0,definition;networ
 implicit_wheel,implicit,N11d,corroborated,1,1,0,1,0,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 infomap_codelength,communities,N11b,uncorroborated,31,0,0,0,0,0,0,31,0,0,0,infomap,-,-,seeded,0,0
 infomap_codelength_of_partition,communities,N11b,constant,0,0,0,0,0,0,0,0,0,40,0,-,-,-,-,0,0
-infomap_native,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,21,0
-infomap_native_weighted,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,7,0
+infomap_native,communities,N11b,limit-established,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,21,7
+infomap_native_weighted,communities,N11b,limit-established,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,7,1
 infomap_partition,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,39,0
 infomap_partition_weighted,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,13,0
 infomap_quality,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,22,0
@@ -1628,7 +1628,7 @@ structural_equivalence_euclidean_weighted,positions,N11d,corroborated,15,15,9,6,
 structural_equivalence_euclidean_weighted_as_blockmodeling,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,blockmodeling,-,-,-,0,0
 structural_equivalence_hamming,positions,N11d,corroborated,41,41,0,40,0,1,0,0,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-,0,0
 swap_connected,rewiring,N11d,uncorroborated,24,0,0,0,0,0,0,24,0,0,0,networkx,-,-,restated,0,0
-swap_connected_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,-,-,-,-,0,0
+swap_connected_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0
 swap_directed,rewiring,N11d,partial,17,13,0,13,0,0,0,4,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 swap_double,rewiring,N11d,partial,24,22,0,22,0,0,0,2,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 swap_double_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0

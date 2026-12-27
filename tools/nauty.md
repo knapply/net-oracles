@@ -26,5 +26,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f071">F071</a></td><td>limitation</td><td>Parallel edges are not representable</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f071">F071</a></td><td>limitation</td><td>Parallel edges are not representable</td></tr><tr><td><a href="../findings.html#f462">F462</a></td><td>limitation</td><td>An undirected graph with a self-loop has to be given as a directed one, and pynauty neither says so nor refuses it</td></tr></tbody></table></div>
 {% endraw %}

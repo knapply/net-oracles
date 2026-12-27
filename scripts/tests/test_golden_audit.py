@@ -102,15 +102,19 @@ class Audit(unittest.TestCase):
         if not areas:
             self.skipTest("no PyYAML")
         listing = value_trail.read_listing(ga.ROOT)
+        across = value_trail.across_areas(ga.ROOT, oracle_jobs.entries())
 
         def owners(path):
             c = path.split("/")
-            return value_trail.scripts_of(c[2], c[4].split(".")[0], scripts, areas)
+            return value_trail.scripts_of(c[2], c[4].split(".")[0], scripts, areas, across)
         due, _ = ga.still_due(listing, owners, set(scripts))
         old = [p for p in listing if p.startswith("harness/golden/") and p.count("/") == 4 and p not in due
                and (p.split("/")[2], areas.get(p.split("/")[4].split(".")[0])) not in reproduce.KEPT_WITH_CANDIDATES]
         self.assertEqual(old[:5], [])
         self.assertEqual(owners("harness/golden/ergm/karate/density.csv"), ["r_ergm.R"])
+        # written from outside its area: with the area alone the run of that script made 294 files of the other one old
+        self.assertIn("communities_networkx_oracle.py", owners("harness/golden/networkx/karate/louvain_modularity.csv"))
+        self.assertEqual(owners("harness/golden/networkx/karate/clique_number.csv"), ["subgroups_networkx_oracle.py"])
 
     METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
              "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
