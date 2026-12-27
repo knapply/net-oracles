@@ -78,6 +78,7 @@ cyc_min_basis_weights_weighted:
   requires_weights: true
   compare: sorted
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking"

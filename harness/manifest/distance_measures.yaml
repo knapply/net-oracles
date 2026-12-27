@@ -343,6 +343,7 @@ dm_wiener_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as dm_wiener with weighted lengths"
@@ -386,6 +387,7 @@ dm_wiener_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: -1
   oracles:
     definition:
       call: "as dm_wiener with lengths 1/w; an edge of weight 0 has length 1/0 and is on no path"
@@ -457,6 +459,7 @@ dm_schultz_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "sum over unordered pairs of (deg u + deg v) d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; the entry without weights is dm_schultz, and no written weighted form is known here"
@@ -525,6 +528,7 @@ dm_gutman_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "sum over unordered pairs of deg u deg v d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; the entry without weights is dm_gutman, and no written weighted form is known here"
@@ -632,6 +636,7 @@ dm_harmonic_diameter_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as dm_harmonic_diameter with weighted lengths; nan where two distinct nodes are at distance 0"
@@ -714,6 +719,7 @@ dm_global_efficiency_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: -1
   oracles:
     definition:
       call: "as dm_global_efficiency with weighted lengths; nan where two distinct nodes are at distance 0"
@@ -828,6 +834,7 @@ dm_closeness_vitality_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as dm_closeness_vitality with weighted lengths"

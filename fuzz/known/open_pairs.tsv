@@ -89,7 +89,7 @@ clustering_onnela	definition	bctpy	unjudged	0	every side beside it documents a d
 clustering_onnela	definition	graphtool	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 clustering_onnela	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 clustering_zero	bct	*	untested	50	the reading has no value on a network of that size: the time of the script is up
-color_saturation_largest_first	definition	networkx	unjudged	250	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+color_saturation_largest_first	definition	networkx	unjudged	390	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 conn_node_cut	networkx	graphtool	unjudged	0	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 conn_node_cut	networkx	pyigraph	unjudged	0	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 conn_node_cut_networkx	networkx	graphtool	unjudged	0	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
@@ -100,10 +100,10 @@ constraint	networkx	pyigraph	untested	1082	the reading has no value on a network
 cx_bc_all_distinct_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
 cx_bc_sampled	graphtool	pyigraph	untested	2517	the reading has no value on a network of that size: the time of the script is up
 cx_bc_sampled	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up
-cx_bc_sampled	pyigraph	graphtool	unjudged	1082	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
-cx_bc_sampled	pyigraph	networkx	unjudged	1082	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+cx_bc_sampled	pyigraph	graphtool	unjudged	1082	the entry has no formula worked out a second time, and the definition's script is out of time on a network of that size
+cx_bc_sampled	pyigraph	networkx	unjudged	1082	the entry has no formula worked out a second time, and the definition's script is out of time on a network of that size
 cx_bc_sampled_raw	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up
-cx_bc_sampled_raw	pyigraph	networkx	unjudged	1082	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+cx_bc_sampled_raw	pyigraph	networkx	unjudged	1082	the entry has no formula worked out a second time, and the definition's script is out of time on a network of that size
 cx_bc_sampled_weighted	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 cx_bc_sampled_weighted	pyigraph	networkx	unjudged	633	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 cx_bc_subset_nx	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
@@ -178,11 +178,11 @@ edge_betweenness_normalized	networkx	*	untested	1391	the reading has no value on
 edge_betweenness_normalized	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness_normalized	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
-effective_size	definition	manynet	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
-effective_size	definition	networkx	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+effective_size	definition	manynet	unjudged	230	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+effective_size	definition	networkx	unjudged	230	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 effective_size_weighted	networkx	*	untested	0	the reading has no value there: the vector is not unique, or the time of the script is up
-efficiency	definition	manynet	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
-efficiency	definition	networkx	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+efficiency	definition	manynet	unjudged	230	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+efficiency	definition	networkx	unjudged	230	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 efficiency	manynet	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 efficiency	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 ei_index_node_homophily	homophily	*	words	0	the block has no form: the manifest gives the reason in words
@@ -325,8 +325,8 @@ rst_edge_freq_weighted	networkx	definition	unjudged	0	the weights leave the resi
 rst_pair_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
 rw_end	definition	pyigraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 rw_end_weighted	definition	pyigraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
-square_clustering	definition	graphblas	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
-square_clustering	definition	networkx	unjudged	90	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+square_clustering	definition	graphblas	unjudged	230	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+square_clustering	definition	networkx	unjudged	230	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 square_clustering	graphblas	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 square_clustering	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 st_asteroidal	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
@@ -348,7 +348,7 @@ triad_census	graphtool	igraph	unjudged	1391	the formula worked out a second time
 triad_census	graphtool	pyigraph	unjudged	1391	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 triad_census	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 triad_census	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
-vf2pp_iso	networkx	graphtool	unjudged	0	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
+vf2pp_iso	networkx	graphtool	unjudged	7	the formula worked out a second time does not reach the network: too many nodes, or shortest paths over lengths of 0
 vf2pp_iso_labels	networkx	graphtool	unjudged	50	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
 walks_ppr_exact	graphtool	networkx	unjudged	90	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 walks_ppr_push	graphtool	networkx	unjudged	90	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time

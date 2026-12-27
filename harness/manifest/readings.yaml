@@ -527,6 +527,7 @@ distances_weighted_as_bctpy:
   requires_weights: true
   non_numbers: [inf]
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -874,6 +875,7 @@ information_centrality_weighted_as_sna:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   conditioned: closeness  # as the entry it reads: sna inverts the same matrix in double precision
   oracles:
     definition:
@@ -1044,6 +1046,7 @@ cyc_min_basis_weights_weighted_as_networkx:
   requires_weights: true
   compare: sorted
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -1118,6 +1121,7 @@ mixing_expansion_weighted_as_networkx:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -1185,6 +1189,7 @@ tree_minimal_branching_as_networkx:
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -1249,6 +1254,7 @@ symmetrize_max_as_igraph:
   params: {fn: reading, of: symmetrize_max, tool: igraph, rule: igraph_symmetrize}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition:
       call: >-
@@ -1261,6 +1267,7 @@ symmetrize_min_as_igraph:
   params: {fn: reading, of: symmetrize_min, tool: igraph, rule: igraph_symmetrize}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition:
       call: >-
@@ -2297,6 +2304,7 @@ strength_all_as_tnet:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -2501,6 +2509,7 @@ structural_equivalence_euclidean_weighted_as_blockmodeling:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -3016,6 +3025,7 @@ gm_adjacency_weighted_as_graphtool:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -3039,6 +3049,7 @@ gm_modularity_weighted_as_pyigraph:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -3072,6 +3083,7 @@ gm_adjacency_weighted_as_rustworkx:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-
@@ -3110,6 +3122,7 @@ gm_modularity_weighted_as_graphtool:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: >-

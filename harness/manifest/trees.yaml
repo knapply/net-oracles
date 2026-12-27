@@ -41,6 +41,7 @@ tree_mst_weight_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "Jarnik-Prim on the dense matrix of lightest edges"
@@ -65,6 +66,7 @@ tree_maxst_weight_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "Jarnik-Prim on the dense matrix of heaviest edges"
@@ -100,6 +102,7 @@ tree_mst_forest:
   params: {fn: spanning_forest, weighted: true}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 1]
   object:
     check: spanning_forest
     lines: "one line per edge of the forest, `u v weight`, in any order (any algorithm; without weights every edge has weight 1)"
@@ -126,6 +129,7 @@ tree_max_branching:
   params: {fn: branching, kind: max_branching, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "best choice of at most one incoming arc per node without a cycle, over every choice; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
@@ -136,6 +140,7 @@ tree_min_branching:
   params: {fn: branching, kind: min_branching, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "least-weight choice of at most one incoming arc per node without a cycle; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
@@ -146,6 +151,7 @@ tree_minimal_branching:
   params: {fn: branching, kind: minimal, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "weight of the lightest among the branchings with the most arcs (the minimum spanning arborescence where one exists): every choice of at most one incoming arc per node, arcs first, then weight; beyond 300 000 choices, Chu-Liu/Edmonds on the scores M - w, M = max + (n - 1)(max - min) + 1 in exact rationals (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
@@ -181,6 +187,7 @@ tree_max_arborescence:
   params: {fn: branching, kind: max_arborescence, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "best choice of one incoming arc for all nodes but one root, without a cycle; NA if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
@@ -196,6 +203,7 @@ tree_min_arborescence:
   params: {fn: branching, kind: min_arborescence, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; NA if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
@@ -402,6 +410,7 @@ dag_longest_length_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "the greatest weight of any path, by enumerating every path (n <= 20)"

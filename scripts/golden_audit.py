@@ -633,6 +633,8 @@ def beneath_problems(root: Path, entries: dict, metas: dict[str, dict], estimate
                 if not path.exists() or not planned(spec, ospec or {}, fixture, meta):
                     continue
                 top = max(finite_numbers(path), default=0)
+                if spec.get("scaled"):      # the bound follows the values, so 0 passes for none of them
+                    continue
                 others = [root / "harness" / "golden" / o / fixture / f"{k}.csv" for o in spec["oracles"] if o != oracle]
                 bound = room <= 10 * top and any(p.exists() and max(finite_numbers(p), default=1) == 0 for p in others)
                 if ROUNDING < top <= room and not bound:

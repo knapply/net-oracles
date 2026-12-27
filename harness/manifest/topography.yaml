@@ -545,6 +545,7 @@ closeness_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
@@ -657,6 +658,7 @@ closeness_wf_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   oracles:
     definition:
       call: "Wasserman-Faust closeness on exact weighted distances from other nodes; 0 for a node that no other reaches, as closeness_wf"
@@ -707,6 +709,7 @@ closeness_weighted_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
@@ -856,6 +859,7 @@ harmonic_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
@@ -1632,6 +1636,7 @@ harmonic_weighted_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   oracles:
     definition:
       call: "sum of 1 / exact distance, arc lengths 1 / weight (the strongest of parallel edges is the shortest)"

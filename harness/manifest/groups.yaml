@@ -1112,6 +1112,7 @@ compactness_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
+  scaled: -1
   conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:

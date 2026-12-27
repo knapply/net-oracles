@@ -769,7 +769,7 @@ fuzz/triage.py	beside_others()	5683a6364ef3
 fuzz/triage.py	blame()	7b48323390f8
 fuzz/triage.py	bounds_fn()	1a3ab26fce62
 fuzz/triage.py	cause_names()	ad536eaef2a1
-fuzz/triage.py	check_cases()	bd5d082a98c7
+fuzz/triage.py	check_cases()	5b3b4051e7c3
 fuzz/triage.py	check_pins()	da674bfc1743
 fuzz/triage.py	check_witnesses()	9b170f7b8907
 fuzz/triage.py	class Judged	f865256c77f3
@@ -780,7 +780,7 @@ fuzz/triage.py	each_known()	24c4d8e686ab
 fuzz/triage.py	edges_once()	328445d7fc82
 fuzz/triage.py	entries_of()	df40289274af
 fuzz/triage.py	equals_fn()	20ed95d1aefa
-fuzz/triage.py	excused()	10ee2cf62c57
+fuzz/triage.py	excused()	5d8bb67a5018
 fuzz/triage.py	excuses()	340c0cf2076b
 fuzz/triage.py	failing()	1f9001635047
 fuzz/triage.py	flat()	7816a49e2029
@@ -789,7 +789,7 @@ fuzz/triage.py	free_of()	4cfeebd9d95d
 fuzz/triage.py	gives()	8b3f34bace94
 fuzz/triage.py	graph_of()	fcf6cd01e111
 fuzz/triage.py	judge_cell()	9fb8cd4c3223
-fuzz/triage.py	judge_graph()	e466721a7921
+fuzz/triage.py	judge_graph()	55e3b452b855
 fuzz/triage.py	judge_graphs()	f56724febbf7
 fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
@@ -842,7 +842,7 @@ fuzz/triage.py	theirs()	cd96b34666be
 fuzz/triage.py	timed()	0feb9d8d0702
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
-fuzz/triage.py	triage()	054755837261
+fuzz/triage.py	triage()	f59ced098c68
 fuzz/triage.py	unbroken()	b747b6d64f90
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	versions_moved()	58eaf88f1fc1
@@ -854,7 +854,7 @@ harness/check_manifest.py	CANDIDATE_REQUIREMENT	38b1cef16dc2
 harness/check_manifest.py	CANDIDATE_TEXTS	6ea7972df449
 harness/check_manifest.py	CONDITIONED	053bbe0860d4
 harness/check_manifest.py	DOC_PATH	50cb5f5b8df4
-harness/check_manifest.py	ENTRY_KEYS	8f2df530aefa
+harness/check_manifest.py	ENTRY_KEYS	5acfefc8b49f
 harness/check_manifest.py	FITTED	ada1700ff83d
 harness/check_manifest.py	LEFT_OUT	214b2173eaa8
 harness/check_manifest.py	NAMED_CANDIDATE	5b515f9cec5a
@@ -877,7 +877,7 @@ harness/check_manifest.py	bound_problem()	bc5e7e179fc4
 harness/check_manifest.py	candidate_mentions()	de316f20e5fd
 harness/check_manifest.py	candidate_problems()	07fa1e934feb
 harness/check_manifest.py	catalog_problems()	1c72b6aa89d7
-harness/check_manifest.py	check()	0f9b3ee52eeb
+harness/check_manifest.py	check()	3ccfe6d44a5d
 harness/check_manifest.py	check_sizes()	48a1c63292cd
 harness/check_manifest.py	duplicate_keys()	793cfb860f3e
 harness/check_manifest.py	fixture_tags()	a7e09c4a54e4
@@ -896,6 +896,7 @@ harness/check_manifest.py	power_bounds()	181271ee4c52
 harness/check_manifest.py	power_tolerance_problems()	82df66ae25c1
 harness/check_manifest.py	prose_problems()	b3c30342e3c8
 harness/check_manifest.py	randomized_problems()	ce688dc9b5f6
+harness/check_manifest.py	scaled_problems()	35a0c28ed314
 harness/check_manifest.py	seed_sample_problems()	4b11d67a2bf7
 harness/check_manifest.py	side_class()	d278cfc59365
 harness/check_manifest.py	sized_names()	052075f82277
@@ -2438,6 +2439,14 @@ runner/run.py	read_side_file()	a0a012f8f893
 runner/run.py	staged_path()	031e4db7919d
 runner/run.py	summarize()	9073ab205bc8
 runner/run.py	tail()	a6b925f2ee67
+runner/scaled.py	WORDS	6ebf6624e4b2
+runner/scaled.py	numbers()	a7fbd945629d
+runner/scaled.py	of_weights()	cbadef200edc
+runner/scaled.py	powers()	aa06c23f64dc
+runner/scaled.py	problem()	ff15fd061109
+runner/scaled.py	settled()	37f515824616
+runner/scaled.py	size()	ec2ed15dba32
+runner/scaled.py	times()	0c7143392a38
 runner/schema.py	CACHEABLE	b32bb481e99e
 runner/schema.py	INFRA_STATUSES	701f2849c5f9
 runner/schema.py	LANES	19d1a9e224ef
@@ -2709,8 +2718,8 @@ runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
 runner/verify.py	beside()	b7867d93da11
 runner/verify.py	bound_class()	50fe15553154
-runner/verify.py	build()	9c48e2e31726
-runner/verify.py	build_sized()	13a2b94774bb
+runner/verify.py	build()	84048c6f3975
+runner/verify.py	build_sized()	361bf49deb01
 runner/verify.py	cannot_fail()	056d8102a581
 runner/verify.py	cell_counts()	7ec5f9db24e7
 runner/verify.py	cell_states()	99152b26b7b5
@@ -2812,6 +2821,7 @@ runner/verify.py	verdict_groups()	b9eb1e19f067
 runner/verify.py	verdict_line()	a309d8226ecd
 runner/verify.py	waiver_counts()	80bbadfc2f8c
 runner/verify.py	wall_for()	3255efcf1a78
+runner/verify.py	weights_of()	4c45c6257a4b
 runner/verify.py	with_size_limited()	c7edcc8410d7
 runner/verify.py	write_pins()	76bd203e80ec
 runner/verify.py	write_renamed()	1ed4861aa083
@@ -3091,7 +3101,7 @@ scripts/edge_agreements.py	compared()	28d5ad030b56
 scripts/edge_agreements.py	declared_differs()	7a57a76f07fa
 scripts/edge_agreements.py	drafted()	72ee4e1b98dc
 scripts/edge_agreements.py	entries_of()	cb4ce7289044
-scripts/edge_agreements.py	equal()	c32434edb1cf
+scripts/edge_agreements.py	equal()	bd8e258d7db5
 scripts/edge_agreements.py	fixture	23e1aa29e719
 scripts/edge_agreements.py	flat()	b0b225e1355d
 scripts/edge_agreements.py	main()	241d7587b7b0
@@ -3101,6 +3111,7 @@ scripts/edge_agreements.py	stale()	d9e99be392c8
 scripts/edge_agreements.py	statement()	4816bfe8c515
 scripts/edge_agreements.py	the lines outside every function	8cf73b24d201
 scripts/edge_agreements.py	value()	f2ab8c883ce2
+scripts/edge_agreements.py	weights()	aa9c3189fd43
 scripts/edge_agreements.py	written()	f168a3734ff1
 scripts/excuses.py	AS_FOR	34d26478b539
 scripts/excuses.py	CLOSER	69cec74ec5cd
@@ -3170,8 +3181,8 @@ scripts/fuzzpack.py	read()	75a25a8da580
 scripts/fuzzpack.py	read_rows_tsv()	104557b39e0a
 scripts/fuzzpack.py	read_tar_zst()	f90d561bc2f7
 scripts/fuzzpack.py	regenerate()	026ac2a164cd
-scripts/fuzzpack.py	replay()	ed6af1105697
-scripts/fuzzpack.py	rows()	ae15b8870e44
+scripts/fuzzpack.py	replay()	029d9a3c0d4b
+scripts/fuzzpack.py	rows()	2384b34fdc41
 scripts/fuzzpack.py	rows_tsv()	2e1a305cb781
 scripts/fuzzpack.py	same()	39858b44af00
 scripts/fuzzpack.py	sha()	8d2438161262
@@ -3179,6 +3190,7 @@ scripts/fuzzpack.py	silences_tsv()	2a45124312d0
 scripts/fuzzpack.py	the lines outside every function	6857a2c09c1a
 scripts/fuzzpack.py	tree_files()	bf2b2a6b2f0b
 scripts/fuzzpack.py	triage_of()	fd1c4f8c945d
+scripts/fuzzpack.py	values_of()	8da871726f99
 scripts/fuzzpack.py	verify()	83ef7be2aecd
 scripts/fuzzpack.py	write_dir()	aef23cdf1c5c
 scripts/fuzzpack.py	write_tar_zst()	0a94c2dbcbdf
@@ -3201,7 +3213,7 @@ scripts/golden_audit.py	ROOT	105d73ed2ade
 scripts/golden_audit.py	UNANSWERED	85722438a100
 scripts/golden_audit.py	UNANSWERED_HEADER	4a8c39c3e726
 scripts/golden_audit.py	_live()	db7fbd858570
-scripts/golden_audit.py	beneath_problems()	cbaa2b177999
+scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
 scripts/golden_audit.py	check_missing()	bd572494b7f9
@@ -3268,7 +3280,7 @@ scripts/key_teeth.py	defect_plants()	1cc2a0d713f0
 scripts/key_teeth.py	digest()	fa140e66c4d9
 scripts/key_teeth.py	encode()	6ec70af3a28e
 scripts/key_teeth.py	graphs_of()	3b105faca207
-scripts/key_teeth.py	judge()	c0b028d48409
+scripts/key_teeth.py	judge()	084ecbd662b8
 scripts/key_teeth.py	key_id()	74b6b848ff17
 scripts/key_teeth.py	label_plants()	c23d7cf081c0
 scripts/key_teeth.py	lacks_cause()	de5cefc16d4d
@@ -3287,7 +3299,7 @@ scripts/key_teeth.py	named_by_first()	ddc0dfc09b96
 scripts/key_teeth.py	near_to()	840d596cd5f7
 scripts/key_teeth.py	numbered()	132381b4e01d
 scripts/key_teeth.py	other_entries()	eb0764742874
-scripts/key_teeth.py	outcome()	51d1a4fc8f26
+scripts/key_teeth.py	outcome()	01bc46506d3e
 scripts/key_teeth.py	pairs_of()	a6ae951ea107
 scripts/key_teeth.py	plants()	fd4457497d5c
 scripts/key_teeth.py	problems()	b02daf6398f4
@@ -3296,6 +3308,7 @@ scripts/key_teeth.py	record()	a074726248fd
 scripts/key_teeth.py	said()	d5b1c294baba
 scripts/key_teeth.py	same()	71a7565e2eb4
 scripts/key_teeth.py	shows()	47dfd23f4357
+scripts/key_teeth.py	sized()	102162158210
 scripts/key_teeth.py	small_plants()	29472df4e7c6
 scripts/key_teeth.py	stood_in()	a389c0bd2196
 scripts/key_teeth.py	survey()	ade794cdaf62
@@ -3445,11 +3458,13 @@ scripts/refpack.py	_LIC	c782c8ec8fbb
 scripts/refpack.py	applies()	e19a6efc2c46
 scripts/refpack.py	build()	7eebb58dff66
 scripts/refpack.py	check_listing()	c8fd1d1c1f0f
+scripts/refpack.py	edge_weights()	469d46264640
 scripts/refpack.py	expect_toml()	077a87853113
 scripts/refpack.py	files_sha256()	3d126c95f8b4
 scripts/refpack.py	fixtures()	ec91e01cd7e6
 scripts/refpack.py	git()	5f01457ec5a7
 scripts/refpack.py	golden_source()	4b75e1556efe
+scripts/refpack.py	golden_values()	00ab49295ff6
 scripts/refpack.py	harness_files()	5b05aae2cd31
 scripts/refpack.py	has_runner()	4462933db41b
 scripts/refpack.py	has_sized()	ee3d3d647491
@@ -3459,7 +3474,7 @@ scripts/refpack.py	manifest()	bb3c1bd3f9a6
 scripts/refpack.py	over_limit()	e8eb2b025347
 scripts/refpack.py	read_tar_zst()	616deaed688a
 scripts/refpack.py	real_pack_problem()	bdc3614e37d2
-scripts/refpack.py	rows()	a1551769eea2
+scripts/refpack.py	rows()	15f19497b415
 scripts/refpack.py	rows_tsv()	31c5fd6a1ffc
 scripts/refpack.py	runner_tree()	a8fa22cd9cea
 scripts/refpack.py	sha()	8d2438161262
@@ -3491,6 +3506,26 @@ scripts/renaming.py	measure()	a892ebf5231a
 scripts/renaming.py	rename_network()	53538863db33
 scripts/renaming.py	sys.path[:0]	e4cdc4f1fe22
 scripts/renaming.py	the lines outside every function	e3e8158c5b6c
+scripts/scaled_entries.py	REAL	e6b769c16f56
+scripts/scaled_entries.py	ROOT	105d73ed2ade
+scripts/scaled_entries.py	TABLE	ac93446c74d3
+scripts/scaled_entries.py	absolute()	7b866f449c3d
+scripts/scaled_entries.py	class Late	3e6ee6011b5e
+scripts/scaled_entries.py	dict_type()	cff353b38d42
+scripts/scaled_entries.py	fits()	2b103daba4c5
+scripts/scaled_entries.py	found()	e808e031306e
+scripts/scaled_entries.py	judge()	a5f080ba40a7
+scripts/scaled_entries.py	kind()	de70e5c37913
+scripts/scaled_entries.py	light()	b6227cdc8d3d
+scripts/scaled_entries.py	main()	b68a2bc280c7
+scripts/scaled_entries.py	network()	f8c39ec2b75e
+scripts/scaled_entries.py	networks()	9d9831b7d045
+scripts/scaled_entries.py	power()	14054ef6c5d9
+scripts/scaled_entries.py	run()	3625983a3c78
+scripts/scaled_entries.py	table()	35f9d4de9fca
+scripts/scaled_entries.py	the lines outside every function	e3e8158c5b6c
+scripts/scaled_entries.py	watched()	2cad1addaafd
+scripts/scaled_entries.py	write()	34b7fbd0b24f
 scripts/separation.py	BECAUSE	333f48155540
 scripts/separation.py	HARNESS	1a2c50fa513c
 scripts/separation.py	KINDS	e225fd319ef6
@@ -3499,8 +3534,9 @@ scripts/separation.py	ROOT	aefdfe30bf6e
 scripts/separation.py	References.__init__()	a3b1bc1a0eaf
 scripts/separation.py	References._files()	6a383808f75d
 scripts/separation.py	References.informative()	f9e110a9a1e8
-scripts/separation.py	References.passes()	017c16ea131d
+scripts/separation.py	References.passes()	0957bead13fe
 scripts/separation.py	References.vectors()	aeff580a3962
+scripts/separation.py	References.weights()	bc9e25b0485f
 scripts/separation.py	check()	0427b8d9a188
 scripts/separation.py	class References	f865256c77f3
 scripts/separation.py	copies()	aac2af6c1f8f
@@ -3534,10 +3570,11 @@ scripts/separation_witness.py	search()	940411b55105
 scripts/separation_witness.py	small()	5c1f798f4c11
 scripts/separation_witness.py	sys.path[:0]	214da11eb2d9
 scripts/separation_witness.py	the lines outside every function	e3e8158c5b6c
-scripts/separation_witness.py	told()	9a8854b25b33
+scripts/separation_witness.py	told()	bbabd61887bb
 scripts/separation_witness.py	write()	b0523fc19f5f
-scripts/sized_agreement.py	Asset.__init__()	9c47e6a17b57
+scripts/sized_agreement.py	Asset.__init__()	08348a7263e2
 scripts/sized_agreement.py	Asset.bounds_of()	76a2118c085a
+scripts/sized_agreement.py	Asset.weights()	1e4fa25fdf4f
 scripts/sized_agreement.py	DIRECTIONS	a29059fc00f2
 scripts/sized_agreement.py	EXPLAINED	85662a1f95c0
 scripts/sized_agreement.py	OUT	a7c208dec90c
@@ -3550,7 +3587,7 @@ scripts/sized_agreement.py	close()	d83f9d924d07
 scripts/sized_agreement.py	compare()	e2fc721e1105
 scripts/sized_agreement.py	explains()	8213eafb9b5e
 scripts/sized_agreement.py	judge()	6f6d3117cda7
-scripts/sized_agreement.py	judge_pair()	648ee59ee6c7
+scripts/sized_agreement.py	judge_pair()	186573b27a30
 scripts/sized_agreement.py	load_explained()	978fce612848
 scripts/sized_agreement.py	main()	eb39d6e249c3
 scripts/sized_agreement.py	numbers()	8ff2d3d464bc

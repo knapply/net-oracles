@@ -96,6 +96,7 @@ cr_mean_weighted_min:
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   oracles:
     definition:
       call: "as cr_mean_min with the fixture's weights as costs"
@@ -107,6 +108,7 @@ cr_mean_weighted_max:
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   oracles:
     definition:
       call: "as cr_mean_max with the fixture's weights as costs"

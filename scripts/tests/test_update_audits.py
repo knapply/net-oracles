@@ -144,7 +144,8 @@ class Workflow(unittest.TestCase):
             self.assertIn(waits, verify)
         for tree in ("test_pinned_fetch.py", "golden_audit.py orphans", "oracle_jobs.py jobs --check"):
             self.assertIn(tree, up)
-        self.assertEqual(len(re.findall(r"^python", up, re.M)), 4, "a new audit in mode update: can the update's own "
+        self.assertIn("scaled_entries.py check", up)            # it runs the definitions on networks of its own and reads no reference
+        self.assertEqual(len(re.findall(r"^python", up, re.M)), 5, "a new audit in mode update: can the update's own "
                          "values be what it waits for? Then it belongs in scripts/update_audits.py")
 
     def test_the_update_needs_the_audits_and_judges_the_tree_before_it_commits(self):

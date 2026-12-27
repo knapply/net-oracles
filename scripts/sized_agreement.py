@@ -55,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import gzip
 import hashlib
 import json
@@ -72,7 +73,7 @@ import refpack  # noqa: E402
 from fuzz import compare as bounds  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
-from runner import sized  # noqa: E402
+from runner import scaled, sized  # noqa: E402
 
 EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
 OUT = ROOT / "data" / "agreement"
@@ -210,6 +211,14 @@ class Asset:
             if g in metas:
                 self.packs[g][p.parent.name] = json.loads(gzip.decompress(p.read_bytes()))
         self._bounds: dict = {}
+        self._weights: dict = {}
+
+    def weights(self, g: str) -> list[float]:
+        """The weights of a network."""
+        if g not in self._weights:
+            with (self.dir / sized.FIXTURES / g / "edges.csv").open(newline="") as f:
+                self._weights[g] = [float(r["weight"]) for r in csv.DictReader(f) if "weight" in r]
+        return self._weights[g]
 
     def bounds_of(self, g: str, e: str, a: str, b: str) -> list[float] | None:
         """The computed bound of each element of a pair (fuzz/compare.py conditioned_of); None without one."""
@@ -257,6 +266,8 @@ def judge(asset: Asset, known: dict, library: dict, explained: list[dict]) -> tu
 
 def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     (ra, va), (rb, vb) = have[a], have[b]
+    if spec.get("scaled"):          # each side's bound by the size of its own values
+        ra, rb = (dict(r, abs=r["abs"] * scaled.size(spec, v[1], lambda: asset.weights(g))) for r, v in ((ra, va), (rb, vb)))
     tol = ag.pair_tol(ra, rb, ag.precision(spec, a), ag.precision(spec, b))
     out = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"], "outcome": "bound", "why": "", "detail": ""}
     if ra["compare"] in ag.BOUNDS or rb["compare"] in ag.BOUNDS:

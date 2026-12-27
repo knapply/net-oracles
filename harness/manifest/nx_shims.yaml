@@ -624,6 +624,7 @@ nxs_fw_tree_dist:
   params: {fn: nxs_fw_tree, part: dist, negative: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition:
       call: "plain Floyd-Warshall"

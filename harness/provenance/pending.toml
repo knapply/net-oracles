@@ -16,3 +16,10 @@ why = "Answers that scale with the weights, two eccentricities within the roundi
 added = "2026-12-26"
 waits = ["inputs"]
 scripts = ["approximation_networkx_oracle.py", "bipartite_nx_networkx_oracle.py", "bmatching_definition_oracle.py", "community_nx_definition_oracle.py", "community_nx_networkx_oracle.py", "cycle_ratio_definition_oracle.py", "cycles_definition_oracle.py", "cycles_networkx_oracle.py", "eigenvectors_definition_oracle.py", "eigenvectors_networkx_oracle.py", "flow_definition_oracle.py", "graph_matrices_definition_oracle.py", "graph_matrices_networkx_oracle.py", "graphtool_core_oracle.py", "graphtool_more_oracle.py", "groups_definition_oracle.py", "groups_networkx_oracle.py", "matching_definition_oracle.py", "matching_networkx_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "nx_shims_networkx_oracle.py", "paths_networkx_oracle.py", "planarity_boost_oracle.py", "planarity_definition_oracle.py", "planarity_networkx_oracle.py", "positions_definition_oracle.py", "r_core.R", "r_groups.R", "r_roles.R", "r_topography.R", "roles_definition_oracle.py", "roles_networkx_oracle.py", "spectral_matrices_definition_oracle.py", "spectral_matrices_networkx_oracle.py", "structure_nx_definition_oracle.py", "structure_nx_networkx_oracle.py", "topography_definition_oracle.py", "traversal_b_networkx_oracle.py"]
+
+[[update]]
+name = "the scripts that read how an entry's numbers go with the weights"
+why = "The entries say how their numbers go with the weights (scaled), and these three scripts read every key of an entry, so their records are of another text. No value of theirs is expected to move."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["gephi_oracle.py", "jgrapht_oracle.py", "r_descriptive_more.R"]

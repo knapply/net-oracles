@@ -42,6 +42,7 @@ three nodes and an edge (on a node alone or a single edge nearly every measure i
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import sys
@@ -52,7 +53,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from runner import references as refs  # noqa: E402
+from runner import references as refs, scaled  # noqa: E402
 
 HARNESS = ROOT / "harness"
 LIST = HARNESS / "inseparable.toml"
@@ -129,11 +130,17 @@ class References:
             self.flat[key] = out
         return self.flat[key]
 
+    def weights(self, network: str) -> list:
+        """The weights of a network, for a reference that holds only zeros (runner/scaled.py)."""
+        with open(self.harness / "fixtures" / network / "edges.csv", newline="") as f:
+            return [float(x["weight"]) for x in csv.DictReader(f) if "weight" in x]
+
     def passes(self, answer: str, target: str, network: str) -> bool:
         """Whether a reference of `answer` is accepted as the value of `target` on the network."""
         mode, rel, abs_ = self.rule[target]
         form = "values" if mode in ("ge", "le") else mode
-        return any(same(a, r, rel, abs_) for a in self.vectors(answer, network, form)
+        spec = self.manifest[target]
+        return any(same(a, r, rel, abs_ * scaled.size(spec, r, lambda: self.weights(network))) for a in self.vectors(answer, network, form)
                    for r in self.vectors(target, network, form))
 
 

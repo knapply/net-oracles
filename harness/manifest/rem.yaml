@@ -756,6 +756,7 @@ rem_inertia_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -775,6 +776,7 @@ rem_transitive_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
@@ -794,6 +796,7 @@ rem_shared_out_weighted_decay:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"

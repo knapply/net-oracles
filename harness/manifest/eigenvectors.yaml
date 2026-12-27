@@ -95,6 +95,10 @@ eig_laplacian_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: eigenvalues
+  # each side within its conditioned bound (fuzz.md, conditioned tolerances): an eigenvalue is off by the rounding of the
+  # whole matrix, so 0 beside a heavy edge is no 0, and a vector by that over the gap
+  conditioned: eigenpairs
   oracles:
     definition:
       call: "numpy.linalg.eigh(D - A) with weights"
