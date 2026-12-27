@@ -59,6 +59,31 @@ class Declared(unittest.TestCase):
         self.assertEqual(self.asked({"x": "no vector"}, {}, {**WORDS, "pending_on": ["g"]}), (True, triage.WORDS))
 
 
+class ReadingNotAtHand(unittest.TestCase):
+    """eigenvector_weighted of s006_clique, seed 20270203777: the reading of NetworKit's iteration has no value there, since
+    rounding says at which of a million steps it stops. The rule of its answers tells a right one from a wrong one."""
+    def asked(self, says, named=None):
+        block = {"differs_when": ["loops"], "expect": [{"same_as": "definition/other"}]}
+        def prove(_name):
+            return None
+        if says is not False:
+            prove.own = lambda _name: says
+        return triage.as_declared(SPEC, ("definition", {}, [0.0]), ("x", block, [1.0]), "g", {"loops"}, 0.0, 0.0,
+                                  lambda _n: named, prove=prove)
+
+    def test_a_right_answer_is_documented_and_plants_a_wrong_one_is_a_difference(self):
+        self.assertEqual(self.asked(""), (True, ""))
+        self.assertEqual(self.asked("no step"), (False, "x gives no step"))
+
+    def test_without_a_rule_or_an_answer_of_it_the_pair_stays_untested(self):
+        for says in (None, False):
+            self.assertIsNone(self.asked(says)[0], says)
+
+    def test_a_reading_at_hand_decides_first(self):
+        self.assertTrue(self.asked("no step", [1.0])[0])
+        self.assertFalse(self.asked("no step", [2.0])[0])
+
+
 class RuleThatBreaks(unittest.TestCase):
     """Seed 20261226000: the rule of hierarchy_weighted divided by 0 at a node whose ties all weigh 0, and no graph of the
     night was judged."""
