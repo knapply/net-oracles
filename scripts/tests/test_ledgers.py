@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import judging  # noqa: E402
 import loosening  # noqa: E402
 import opened  # noqa: E402
+import printed_calls  # noqa: E402
 import unsaid  # noqa: E402
 
 JUDGES = ("runner.yml", "replay.yml", "agreement.yml", "corroboration.yml")
@@ -25,8 +26,8 @@ LEDGERS = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "ledgers").iter
 
 
 class Ledgers(unittest.TestCase):
-    def test_the_folder_holds_the_three(self):
-        self.assertEqual(LEDGERS, sorted((judging.RECORD, loosening.LEDGER, unsaid.LEDGER)))
+    def test_the_folder_holds_the_four(self):
+        self.assertEqual(LEDGERS, sorted((judging.RECORD, loosening.LEDGER, printed_calls.LEDGER.relative_to(ROOT).as_posix(), unsaid.LEDGER)))
 
     def test_a_judge_that_read_one_would_fail_its_job(self):
         for w in JUDGES:
