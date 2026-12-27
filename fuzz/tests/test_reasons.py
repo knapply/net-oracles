@@ -88,6 +88,20 @@ def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
     return out
 
 
+SHARED = {"spectral_radius"}         # modules of harness/ whose functions the scripts import, and that decline
+# A radius of ties without a sign is always enclosed closely enough (scripts/tests/test_spectral_radius.py): if one ever
+# is not, the night is red.
+NEVER = re.compile(r"^the largest eigenvalue is enclosed only between ")
+
+
+def shared(script: Path) -> set[str]:
+    """What a function of SHARED that the script imports says for it."""
+    if script.suffix == ".R":
+        return set()
+    names = {x.module for x in ast.walk(ast.parse(script.read_text(encoding="utf-8"))) if isinstance(x, ast.ImportFrom)}
+    return {x for n in names & SHARED for x in reasons(ROOT / "harness" / f"{n}.py") if not NEVER.match(x)}
+
+
 def helpers(script: Path) -> list[Path]:
     """The modules beside the script that it imports: what they say, it says. (Another oracle script, whose entries it
     reads otherwise, is not one: it has reasons for entries that the script never asks for.)"""
@@ -101,7 +115,7 @@ def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
     out = []
     for s in scripts:
         lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^declined: ")]
-        said = {f"declined: {x}" for p in (s, *helpers(s)) for x in reasons(p)}
+        said = {f"declined: {x}" for p in (s, *helpers(s)) for x in reasons(p)} | {f"declined: {x}" for x in shared(s)}
         for x in sorted(said):
             size = triage.SIZE_LIMIT.match(x)
             hit = [r for r in lines if r["output"].search(x)]
@@ -150,6 +164,13 @@ class Reasons(unittest.TestCase):
                 (Path(tmp) / f"{name}.py").write_text(f'raise unit.Refused("{why}")\n')
             self.assertEqual(refusals([s], []), [f"{s.name}: no line for: refused: no step"])
             self.assertEqual(refusals([s], [{"script": s.name, "output": re.compile("^refused: no step$"), "min_n": 0}]), [])
+
+    def test_a_reason_of_the_shared_radius_is_the_scripts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_oracle.py"
+            s.write_text("from spectral_radius import spectral_radius\n")
+            (found,) = problems([s], [])
+            self.assertIn("largest modulus is not determined", found)
 
     def test_every_reason_of_the_lane_has_its_line(self):
         scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
