@@ -336,7 +336,7 @@ cr_cycle_valid_karp,cycle_ratio,N11d,constant,0,0,0,0,0,0,0,0,0,17,0,-,-,cycle_r
 cr_mean_max,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_mean_min,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_mean_weighted_max,cycle_ratio,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
-cr_mean_weighted_min,cycle_ratio,N11d,partial,6,4,0,4,0,0,0,0,2,0,0,boost;definition,boost;definition,-,-,0,0
+cr_mean_weighted_min,cycle_ratio,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_ratio_max,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 cr_ratio_min,cycle_ratio,N11d,corroborated,17,17,0,17,0,0,0,0,0,0,0,boost;definition,boost;definition,-,-,0,0
 css_accuracy_central,css,N11d,uncorroborated,41,0,0,0,0,0,0,41,0,0,0,definition,-,-,steps,0,0
@@ -899,8 +899,8 @@ implicit_star,implicit,N11d,corroborated,1,1,0,1,0,0,0,0,0,0,0,definition;networ
 implicit_wheel,implicit,N11d,corroborated,1,1,0,1,0,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 infomap_codelength,communities,N11b,uncorroborated,31,0,0,0,0,0,0,31,0,0,0,infomap,-,-,seeded,0,0
 infomap_codelength_of_partition,communities,N11b,constant,0,0,0,0,0,0,0,0,0,40,0,-,-,-,-,0,0
-infomap_native,communities,N11b,limit-established,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,21,7
-infomap_native_weighted,communities,N11b,limit-established,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,7,1
+infomap_native,communities,N11b,limit-established,0,0,0,0,0,0,0,0,0,0,0,-,-,-,limit,21,7
+infomap_native_weighted,communities,N11b,limit-established,0,0,0,0,0,0,0,0,0,0,0,-,-,-,limit,7,1
 infomap_partition,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,39,0
 infomap_partition_weighted,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,13,0
 infomap_quality,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,bound,22,0

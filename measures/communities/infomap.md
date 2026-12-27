@@ -41,7 +41,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Infomap {#infomap}
 
-**Not established for every form.** `infomap_native`, `infomap_native_weighted`, `infomap_partition`, `infomap_partition_weighted`, `infomap_quality`: only a limit is compared, not a value. `infomap_codelength`: the value is one random run of a single tool, which no other run repeats.
+**Not established for every form.** `infomap_native`, `infomap_native_weighted`: only a limit is compared, and two independent sources give the same one. `infomap_partition`, `infomap_partition_weighted`, `infomap_quality`: only a limit is compared, not a value. `infomap_codelength`: the value is one random run of a single tool, which no other run repeats.
 
 **One source on some networks:** `map_equation` on 3 of 41, `map_equation_weighted` on 1 of 13.
 

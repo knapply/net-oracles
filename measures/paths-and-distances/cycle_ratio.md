@@ -44,8 +44,6 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Minimum/maximum cycle ratio and mean cycle {#cycle_ratio}
 
-**One source on some networks:** `cr_mean_weighted_min` on 2 of 6.
-
 Measure id: `cycle_ratio`. Original family: Paths and distances.
 
 <p><strong>Definition.</strong> The mean and the ratio, each as a minimum and as a maximum, and a cycle that attains the value.</p>
