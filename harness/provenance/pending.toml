@@ -39,8 +39,8 @@ waits = ["inputs"]
 scripts = ["subgroups_definition_oracle.py"]
 
 [[update]]
-name = "the flow hierarchy without an arc, written nan"
-why = "Both scripts wrote NA for the flow hierarchy of a network without an arc, where every other 0/0 is written nan. One value of each moves in its spelling, that of the network empty; until then the check of the non-numbers names these two files."
+name = "0/0 in one spelling, and no communicability betweenness below three nodes"
+why = "The flow hierarchy without an arc and the prominent groups with a divisor of 0 are written nan and no longer NA, on the networks empty, single_node and pair. The communicability betweenness of a single node is nan, not 0; its reading for graph-tool keeps the 0. No other value moves. The nine references that held the old answers are gone, and the update writes them anew."
 added = "2026-12-27"
 waits = ["inputs"]
-scripts = ["nx_order_definition_oracle.py", "nx_order_networkx_oracle.py"]
+scripts = ["centrality_extra_definition_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "readings_definition_oracle.py"]

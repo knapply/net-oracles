@@ -1121,31 +1121,37 @@ cx_cbc:
   tolerance: {rel: 5.0e-9, abs: 1.0e-11}
   oracles:
     definition:
-      call: "Estrada, Higham and Hatano (2009): the share of the communicability e^A of each pair that passes the node, e^A minus the exponential without the node's edges, summed as a series over the walks split at their first visit to the node (non-negative terms, extended precision); 0 on one and on two nodes, where no pair of other nodes is left and the sum and its factor C are both 0"
+      call: "Estrada, Higham and Hatano (2009): the share of the communicability e^A of each pair that passes the node, e^A minus the exponential without the node's edges, summed as a series over the walks split at their first visit to the node (non-negative terms, extended precision); a pair that no walk joins (0 / 0) is left out; no value on one and on two nodes, where no pair of other nodes is left (0 / 0)"
     networkx:
       call: "nx.communicability_betweenness_centrality(G)"
+      expect: [{values: [0]}, {within: {abs: 0.126, only_on: [real_small_senate_month]}}]
+      differs_when: [one_node, two_nodes]
       differs_on: [real_small_senate_month]
       reason: >-
+        Below three nodes NetworkX gives 0 where the formula has no value: its documentation calls the
+        divisor the number of terms of the sum, and there is none.
         NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on
         senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126
         from the definition's extended-precision series, which centiserve matches to 1e-10
-        (F109; the definition oracle stops at 80 nodes, so it was run by hand).
+        (F109; the definition oracle stops at 80 nodes, so it was run by hand). No closer form: the
+        difference is the rounding of that subtraction, which no rule gives digit by digit.
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines this measure for connected simple graphs and raises an error
-        otherwise (the definition oracle sums over the pairs joined by a walk, G_pq > 0); on
-        a single node NetworkX divides by (n - 1)(n - 2) = 0.
+        otherwise (the definition oracle sums over the pairs joined by a walk, G_pq > 0). On
+        a single node it gives 0 where the formula has no value, which differs_when declares and
+        random graphs hold; no output is asked for on this one.
     centiserve:
       call: "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)"
-      differs_when: [multi_edges, loops, disconnected]
+      differs_when: [multi_edges, loops, disconnected, one_node, two_nodes]
       expect: [{property: communicability_centiserve}]
       reason: >-
         communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel
         edges, where the definition joins a pair once (runner/tool_rules.py
         communicability_centiserve, fitted to its output); networks without them
-        agree. On a disconnected network communibet() returns NaN for every node that has a
-        neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a
+        agree. On two nodes it gives 0 where the formula has no value. On a disconnected
+        network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a
         pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term.
         The definition oracle leaves such pairs out and has a value for every node (Estrada,
         Higham and Hatano 2009 define the measure on connected networks).
@@ -1160,12 +1166,13 @@ cx_cbc:
     graphtool:
       call: >-
         graph_tool.centrality.communicability_betweenness(g), g the network without parallel edges
-      differs_when: [loops]
+      differs_when: [loops, one_node, two_nodes]
       differs_on: [real_small_activsg200]
       expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.019, only_on: [real_small_activsg200]}}]
       reason: >-
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
-        says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts
+        says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no
+        value. On activsg200 nodes lie so far apart that the walk counts
         G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix
         exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409):
         up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another

@@ -16,13 +16,10 @@
 # For source, convention, unwritten, number and unsettled `what` is the entry and `words` stand in its text (or in that of an entry
 # it names). An entry that gives no value there needs no row: its text says so, and the check reads it.
 rule	what	words	why
-source	transitivity_networkx	0 without connected triples	igraph's documentation offers the 0 for a network without a connected triple by name (mode zero), beside no value, which the entry transitivity holds
+source	transitivity_networkx	0 without connected triples	the help of python-igraph's transitivity_undirected offers the 0 for a network without a connected triple by name (mode zero), beside no value, which the entry transitivity holds
 source	flow_betweenness_fractional	a pair without flow counting 0	sna's documentation of flowbet: 0/0 flow ratios are treated as 0, as in shortest-path betweenness
 source	information_centrality	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
 source	information_centrality_weighted	isolates 0	sna's documentation of infocent: the information centrality of an isolate is 0; no path leads to it, and 1 over an infinite resistance is 0
-source	bb_disparity	1 at a node of degree 1	Serrano, Boguna and Vespignani 2009: an end with a single tie never keeps it, so its probability is 1; the tie stands or falls by its other end
-source	bb_disparity_kept	1 at an end with a single tie	Serrano, Boguna and Vespignani 2009: an end with a single tie never keeps it, so its probability is 1; the tie stands or falls by its other end
-source	bb_disparity_directed	1 at an end with a single arc	Serrano, Boguna and Vespignani 2009: an end with a single tie never keeps it, so its probability is 1; the tie stands or falls by its other end
 source	cx_dispersion	leaves the division out	NetworkX's documentation: normalized by the number of common neighbours as long as that is not 0
 convention	closeness_wf	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
 convention	worlds_closeness	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
@@ -51,7 +48,7 @@ convention	proximity_prestige_weighted	0 for an empty domain	NetworkX and Networ
 convention	nxo_directed_clustering_weighted	0 at a node with fewer than two partners	NetworkX and BCT give 0, and igraph's documentation offers it by name
 unwritten	conn_average_node	no value below two nodes	NetworkX and graph-tool write 0 on one node; NetworkX's help gives the mean over all pairs and says nothing of a network without one, and no written statement of the 0 is known
 unwritten	square_clustering	no value where the denominator is 0	NetworkX and its GraphBLAS backend write 0 at a node without a possible square; NetworkX's help gives the quotient and says nothing of 0 / 0, and no written statement of the 0 is known
-unsettled	cx_cbc	0 on one and on two nodes	NetworkX's documentation calls C the number of terms of the sum, which is 0 below three nodes, and says nothing of 0/0; the tools write 0, and betweenness_normalized has no value there
+unsettled	cx_cbc	is left out	our reading: the paper defines connected networks (as the entry says); of a pair that no walk joins graph-tool leaves the term out too, centiserve writes NaN and NetworkX refuses the network
 number	cut_measures	no value (0 / 0)	cuts and volumes are counts, and a cut of 0 over a set of nodes that is not empty is 0; every 0/0 among the nine is nan
 number	diameter	largest finite exact distance	every node is at distance 0 from itself: the largest finite distance without an edge is 0; nothing is divided
 number	eccentricity	largest finite exact distance	every node is at distance 0 from itself; nothing is divided
@@ -110,6 +107,7 @@ skipped	approx_centrality.harmonic	Fraction(1, d)	no other node is reached: a su
 skipped	approximation._dn	edges / len(left)	a network without an edge has the density 0: its edges over its nodes are 0 / n, which the search starts from
 skipped	assortativity.compute	s / d	a degree whose nodes have no neighbour to average over has nan beside it; the numbers are the degrees
 skipped	assortativity.compute	sum((s / d for s, d in c)) / len(c)	a degree whose nodes have no neighbour to average over has nan beside it; the numbers are the degrees
+skipped	backbone.pvalues	w / s	our reading of the formula, with no paper opened for it: a single tie is the whole strength of its end, and (1 - 1)^0 is a product of no factor, 1; nothing is divided by 0, and backbone gives 1 too
 skipped	bmatching.optimum	1000000.0 / w.max()	no usable edge: the matching is empty and the solver is not run
 skipped	centrality_extra.arc_share	Fraction(self.sigma[s][u] * self.sigma[v][t], self.sigma[s][t])	no shortest path of the pair takes the arc: a share of 0; the divisor counts the paths of a pair and is 1 or more
 skipped	centrality_extra.conductances	1.0 / w	no edge: a sum without a term; a length of 0 is declared undefined

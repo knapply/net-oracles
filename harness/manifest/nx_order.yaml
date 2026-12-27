@@ -352,7 +352,7 @@ nxo_node_reciprocity:
 # than k + 2 nodes (it divides by zero) or a directed graph that is not
 # strongly connected (it looks up distances that do not exist).
 nxo_prominent_value:
-  non_numbers: [NA]
+  non_numbers: [nan]
   params: {fn: nxo_prominent, k: 2, value_only: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -361,8 +361,8 @@ nxo_prominent_value:
       call: >-
         largest, over all 2-node groups C, of the sum over ordered pairs s != t
         outside C of the fraction of shortest s-t paths through C, over
-        (n - 2)(n - 3); exact fractions; NA
-        with fewer than 4 nodes, where that divisor is 0 or there is no group
+        (n - 2)(n - 3); exact fractions; no
+        value with fewer than 4 nodes, where that divisor is 0 or there is no group
     networkx:
       call: "nx.prominent_group(G, 2)[0]"
       tolerance: {rel: 1.0e-12, abs: 0.005}
@@ -427,7 +427,7 @@ nxo_prominent_group:
 # and bound added them; here both sides write them in increasing order, so that the
 # entry holds only what is defined: the value and which nodes form the group.
 nxo_prominent_group_members:
-  non_numbers: [NA]
+  non_numbers: [nan]
   params: {fn: oracle_only, kind: nxo_prominent, k: 2, members: sorted}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -438,7 +438,7 @@ nxo_prominent_group_members:
     definition:
       call: >-
         the value of nxo_prominent_value, then the one 2-node group that reaches it (every
-        group tried, exact fractions), members in increasing order; NA with
+        group tried, exact fractions), members in increasing order; no value with
         fewer than 4 nodes (as nxo_prominent_value)
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, path10, two_cliques,
                      cut_node_multi, repeated_arc_dir, twomode_split, real_small_senate_month,
@@ -513,7 +513,7 @@ nxo_prominent_group_options:
 # that entry lists is in the order NetworkX's branch-and-bound search took its members, which no
 # other implementation reproduces without copying that search.
 nxo_prominent_value_options:
-  non_numbers: [NA]
+  non_numbers: [nan]
   params: {fn: nxo_prominent, k: 3, endpoints: true, normalized: false, weighted: true, value_only: true}
   applies_to: any
   requires_weights: true
@@ -526,7 +526,7 @@ nxo_prominent_value_options:
         in C counting as passing through (endpoints); every group searched, path lengths as
         exact integers (the weights' decimals scaled by their common denominator), the paths
         through C counted by inclusion-exclusion over its members, the best groups recomputed
-        in exact fractions. NA with
+        in exact fractions. no value with
         fewer than 3 nodes
       undefined_when: [multi_edges, negative_cycle]
       undefined_on: [real_small_state_migration]
@@ -579,7 +579,7 @@ nxo_prominent_value_options:
         of no nodes (F291).
 
 nxo_prominent_greedy:
-  non_numbers: [NA]
+  non_numbers: [nan]
   params: {fn: nxo_prominent, k: 3, greedy: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -591,7 +591,7 @@ nxo_prominent_greedy:
         through the group, a pair with s or t in it counting whole), in exact fractions; then
         the group betweenness without endpoints over (n - 3)(n - 4),
         and the group in the order of joining (Puzis, Elovici and Dolev 2007, the successive
-        greedy search NetworkX documents); NA with fewer than 5 nodes, where
+        greedy search NetworkX documents); no value with fewer than 5 nodes, where
         (n - 3)(n - 4) is 0 or there is no group
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10, two_cliques,
         cut_node_multi, repeated_arc_dir, twomode_split, real_small_glottolog_chibchan,

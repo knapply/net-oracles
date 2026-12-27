@@ -819,7 +819,7 @@ def walk_series(a, n):
                 return powers, total
 
 
-def communicability_betweenness(fx, loop=1.0):
+def communicability_betweenness(fx, loop=1.0, below_three=UNDEFINED):
     """Estrada, Higham and Hatano's communicability betweenness:
     sum over p != q (both != r, G_pq > 0) of (G - G^(r))_pq / G_pq,
     G = e^A, G^(r) = e^A with node r's edges removed. The difference counts
@@ -830,10 +830,11 @@ def communicability_betweenness(fx, loop=1.0):
     edges), w_j = (A^j)_r. (Removing r's edges is a subtraction of two nearly
     equal exponentials on long cycles, which loses most digits in double
     precision; this form adds non-negative terms only.) Extended precision
-    (long double) throughout."""
+    (long double) throughout. Below three nodes no pair is left: the sum and its number of
+    terms are 0, no value (`below_three` for the reading of a tool that writes one)."""
     n = fx.n
-    if n == 0:
-        return []
+    if n < 3:
+        return [below_three] * n
     a = binary(fx, loop).astype(np.longdouble)
     powers, g = walk_series(a, n)
     K = len(powers) - 1
@@ -863,9 +864,7 @@ def communicability_betweenness(fx, loop=1.0):
                     continue
                 total += d[p_, q] / g[p_, q]
         out.append(total)
-    if n > 2:
-        out = [x / ((n - 1) ** 2 - (n - 1)) for x in out]
-    return [float(x) for x in out]
+    return [float(x / ((n - 1) ** 2 - (n - 1))) for x in out]
 
 
 def laplacian_centrality(fx, weighted, normalized):
@@ -1099,7 +1098,7 @@ def compute(spec, fx):
         g = scipy.linalg.expm(binary(fx, e.get("loop", 1.0)))
         return [tuple(float(g[i, j]) for j in range(n)) for i in range(n)]
     if fn == "cx_communicability_betweenness":
-        return communicability_betweenness(fx, e.get("loop", 1.0))
+        return communicability_betweenness(fx, e.get("loop", 1.0), 0.0 if e.get("undefined") == "zero" else UNDEFINED)
     if fn == "cx_laplacian":
         return [mark(x) for x in laplacian_centrality(fx, bool(e.get("weighted")),
                                                       e.get("normalized", True))]

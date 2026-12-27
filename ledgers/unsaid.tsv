@@ -21,7 +21,6 @@ findings F236.evidence	does not speak of negative cycles	floyd_warshall and floy
 findings F241.evidence	states no limit on the sign	distance_wei, bctpy 0.6.1	2026-12-25	the docstring printed from the installed package and read whole
 zero_division unwritten conn_average_node	says nothing of a network without one	average_node_connectivity, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
 zero_division unwritten square_clustering	says nothing of 0 / 0	square_clustering, NetworkX 3.7	2026-12-25	the docstring printed from the installed package and read whole
-zero_division unsettled cx_cbc	says nothing of 0/0	communicability_betweenness_centrality, NetworkX 3.7	2026-12-27	the docstring printed from the installed package and read whole
 findings F454.evidence	does not say how path lengths are compared	centrality.betweenness, graph-tool 4.6	2026-12-26	the docstring printed from the installed package and read whole
 findings F460.expected	does not say that a disconnected network needs regularization	embedding.Spectral, scikit-network 0.33.5	2026-12-26	the docstrings of the class and of fit printed from the installed package and read whole
 findings F461.expected	mentions no restriction on self-loops	connected_double_edge_swap, NetworkX 3.7	2026-12-26	the docstring printed from the installed package and read whole

@@ -72,8 +72,9 @@ import unit  # noqa: E402
 
 ORACLES = ROOT / "harness" / "oracles"
 REGISTER = ROOT / "harness" / "zero_division.tsv"
-NETWORKS = ("empty", "single_node", "pair", "star8", "path10", "two_triangles_isolate", "complete5_dir",
-            "weighted_dir", "twomode_split", "southern_women", "weighted_und", "no_ties_und", "one_tie_und", "one_arc_weighted")
+# the small ones first: the clock stops an entry on the larger
+NETWORKS = ("empty", "single_node", "pair", "no_ties_und", "one_tie_und", "one_arc_weighted", "star8", "path10",
+            "two_triangles_isolate", "complete5_dir", "weighted_dir", "twomode_split", "southern_women", "weighted_und")
 DEGENERATE = NETWORKS[:3]       # no edge, one node, one arc: the divisors of most formulas are 0 on one of them
 # the corpus has no undirected network without an edge or with one alone, and none of them with weights: made here
 BARELY = {"no_ties_und": (5, False, []), "one_tie_und": (2, False, [(0, 1)]), "one_arc_weighted": (2, True, [(0, 1)])}
@@ -386,15 +387,16 @@ def barely(name: str) -> common.Fixture:
                           [a for a, _b in edges], [b for _a, b in edges], w)
 
 
-def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS) -> tuple[dict, set]:
+def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS) -> tuple[dict, dict]:
     """({entry: the branches it took, ("nan",) when it wrote one, and ("skipped", script, function, division) for a
-    division it makes on some network and not on one of DEGENERATE where it writes a number}, the entries stopped by the
-    clock, which counts the seconds this process computes: a busy machine stops no more of them)."""
+    division it makes on some network and not on one of DEGENERATE where it writes a number}, {entry stopped by the clock:
+    the network it stopped on, which was not seen, nor those after it}). The clock counts the seconds this process
+    computes: a busy machine stops no more of them."""
     def late(*_):
         raise Slow
     signal.signal(signal.SIGPROF, late)
     nets = [barely(n) if n in BARELY else common.load_fixture(n) for n in networks]
-    out, slow = collections.defaultdict(set), set()
+    out, slow = collections.defaultdict(set), {}
     for e, spec in manifest.items():
         ospec = spec["oracles"]["definition"]
         area = areas[e]
@@ -415,7 +417,7 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
             try:
                 value = UNITS[area].cell(e, spec, fx)
             except Slow:
-                slow.add(e)
+                slow[e] = fx.name
                 break
             except (unit.Refused, unit.Declined, FileNotFoundError):    # no answer; a file of its own networks
                 continue
@@ -437,13 +439,13 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
     return out, slow
 
 
-def met_beside(manifest: dict, areas: dict, workers: int) -> tuple[dict, set]:
+def met_beside(manifest: dict, areas: dict, workers: int) -> tuple[dict, dict]:
     """met() with the scripts shared out among processes, one script to one process, the longest lists first."""
     lists = collections.defaultdict(dict)
     for e, spec in manifest.items():
         lists[areas[e]][e] = spec
     todo = sorted(lists.values(), key=len, reverse=True)
-    taken, slow = {}, set()
+    taken, slow = {}, {}
     with multiprocessing.get_context("fork").Pool(workers) as pool:
         for a, b in pool.imap_unordered(functools.partial(met, areas=areas), todo, chunksize=1):
             taken.update(a)
@@ -703,7 +705,7 @@ def main(command: str) -> int:
             elif ("nan",) in taken.get(e, ()) or e in nan:
                 print(e, "no value", "", "", sep="\t")
         return 0
-    bad = problems(entries, taken, nan, listed, slow | {areas[e] for e in slow}) + untagged(manifest)
+    bad = problems(entries, taken, nan, listed, set(slow) | {areas[e] for e in slow}) + untagged(manifest)
     conventions = {r["what"] for r in listed if r["rule"] == "convention"}
     lineage = lineages(areas)
     bad += voted(*votes(sides(entries, lineage), conventions), listed, entries)
@@ -715,6 +717,9 @@ def main(command: str) -> int:
     for r in listed:
         if r["rule"] == "unsettled":
             print(f"no written reason is known: {r['what']}: {r['why']}")
+    for e, network in sorted(slow.items()):
+        later = NETWORKS[NETWORKS.index(network):]
+        print(f"stopped after {SECONDS} s, not judged on {', '.join(later)}: {e}")
     print(f"{len(entries)} definitions, {len(slow)} stopped after {SECONDS} s, {len(listed)} rows, {len(bad)} problems")
     return 1 if bad else 0
 

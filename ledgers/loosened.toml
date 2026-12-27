@@ -1650,7 +1650,6 @@ why = "Networks whose negative lengths form no cycle below 0, and lengths of 0, 
 items = [
   "harness/common.py: the file: does a87dc9585960 -> af843ef1395b",
   "harness/listed_paths.py: the file: does 45725f4ff965 -> 26636289e9e4",
-  "harness/oracles/centrality_extra_definition_oracle.py: the file: does c5e4477475fb -> 64943e6e84d8",
   "harness/oracles/core_definition_oracle.py: the file: does f6bdab77da33 -> 10eeaae5972b",
 ]
 
@@ -3119,10 +3118,8 @@ lets_pass = "fewer"
 why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run."
 items = [
   "scripts/zero_division.py: Mark.visit_IfExp(): does 8d90ada50b59 -> cfd444233aa4",
-  "scripts/zero_division.py: NETWORKS: does 8412174935e8 -> a879a3f7ccbb",
   "scripts/zero_division.py: mark_imports(): does 0878500c6644 -> 16bc2f329212",
   "scripts/zero_division.py: marked(): does 929437f19727 -> d9200f51b2a3",
-  "scripts/zero_division.py: met(): does f0659e349ae3 -> bce860fb69bf",
   "scripts/zero_division.py: problems(): does fa2e26edc7da -> 774de554c521",
 ]
 
@@ -3131,16 +3128,7 @@ from = "item"
 lets_pass = "fewer"
 why = "main() also holds the committed outputs against the register, without reading a script: a number where a tool gives no value, where none has one, or where another entry has none in its place needs a reason. sides() can yield every cell of the networks it is given; its votes read the same cells as before."
 items = [
-  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> f158bcf8ce07",
   "scripts/zero_division.py: sides(): does cc77776874c6 -> f0d1dbfb804d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling."
-items = [
-  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 79a5b970d206",
 ]
 
 [[loosened]]
@@ -3156,14 +3144,6 @@ from = "item"
 why = "The flow hierarchy of a network without an arc is 0/0, which both sides wrote NA while every other entry writes nan for it. The token changes on both sides together, and NA is allowed no longer, so no number can pass that did not pass before."
 items = [
   "nxo_flow_hierarchy: non_numbers: + nan",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "NetworkX refuses the flow hierarchy of a network without an arc, and the script writes that refusal as nan, the spelling of every other 0/0, where it wrote NA. The definition writes the same token, so the pair compares as before."
-items = [
-  "harness/oracles/nx_order_networkx_oracle.py: the file: does d9ba611fd743 -> 0f3051b82e18",
 ]
 
 [[loosened]]
@@ -3213,6 +3193,64 @@ lets_pass = "more"
 why = "The conditioned bound of the pair is handed to the keys, whose computed sizes are what a defect adds to it. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). An exception in a cause, a bound, a reading or a comparison ended the triage without a judgement; now the pair it was raised for stays unknown whatever other key would explain it, the others are judged, and the night fails (CauseThatBreaks in fuzz/tests/test_held_to_words.py plants one in each place)."
 items = [
   "fuzz/triage.py: judge_graph(): does 93567f7c280f -> 227d39a5e79a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The entries that the clock stopped come with the network each stopped on, so that the check can name them; what is judged is as before."
+items = [
+  "scripts/zero_division.py: met_beside(): does d79b87a1d338 -> 2510f045721a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "NetworkX refuses the flow hierarchy of a network without an arc, and the script writes that refusal as nan, the spelling of every other 0/0, where it wrote NA. The definition writes the same token, so the pair compares as before. An import that nothing uses is gone."
+items = [
+  "harness/oracles/nx_order_networkx_oracle.py: the file: does d9ba611fd743 -> c0a617a91921",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Networks whose negative lengths form no cycle below 0, and lengths of 0, had no value; now the shortest paths there are answered, by a search that allows such lengths or one by one, so more answers are held to a value. Communicability betweenness has no value below three nodes, where the sum has no term and is divided by its number of terms, 0: the 0 of a tool is declared there and no longer agrees."
+items = [
+  "harness/oracles/centrality_extra_definition_oracle.py: the file: does c5e4477475fb -> 2f72fea4157b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare. The flow hierarchy of a network without an arc is written nan as every other 0/0, no longer NA: the same answer, no value, in one spelling. So are the prominent groups whose divisor is 0 or for which there are too few nodes."
+items = [
+  "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> 35bd45db8437",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run. The networks where divisors vanish come first, so that an entry which the clock stops on a larger one has been seen on them, and the check can name the networks that it was not seen on."
+items = [
+  "scripts/zero_division.py: NETWORKS: does 8412174935e8 -> c57c26df79d7",
+  "scripts/zero_division.py: met(): does f0659e349ae3 -> 6c46caaa71ec",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "main() also holds the committed outputs against the register, without reading a script: a number where a tool gives no value, where none has one, or where another entry has none in its place needs a reason. sides() can yield every cell of the networks it is given; its votes read the same cells as before. It names every entry that the clock stopped and the networks it was not judged on."
+items = [
+  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> 5816d403af65",
+]
+
+[[loosened]]
+from = "item"
+why = "A prominent group on too few nodes has a divisor of 0 or no group to choose, which the definition wrote NA while every other entry writes nan for it. The token changes in the script and the declaration together, and NA is allowed no longer, so no number can pass that did not pass before."
+items = [
+  "nxo_prominent_greedy: non_numbers: + nan",
+  "nxo_prominent_value: non_numbers: + nan",
+  "nxo_prominent_value_options: non_numbers: + nan",
 ]
 
 [[loosened]]
@@ -3393,7 +3431,8 @@ items = [
   "cx_bc_subset_nx/networkx: differs_when: + undirected",
   "cx_bc_subset_nx_normalized/networkx: differs_when: + one_node, two_nodes",
   "cx_bc_subset_nx_weighted/networkx: differs_when: + undirected, zero_weights",
-  "cx_cbc/centiserve: differs_when: + disconnected",
+  "cx_cbc/centiserve: differs_when: + disconnected, one_node, two_nodes",
+  "cx_cbc/networkx: differs_when: + one_node, two_nodes",
   "cx_cfb/networkx: undefined_when: + one_node, two_nodes",
   "cx_cfb_approx/networkx: differs_when: + one_node, two_nodes",
   "cx_cfb_subset/networkx: undefined_when: + one_node, two_nodes",

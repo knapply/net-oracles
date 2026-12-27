@@ -72,4 +72,5 @@
 # tnet's weighted betweenness and NetworkX's periphery with lengths that are no whole numbers.
 # 86 to 84: igraph's order of tied edges in Girvan and Newman's division is judged as a run of the division
 # (uniqueness: girvan_newman), no longer declared.
-unchecked = 84
+# 84 to 83: NetworkX's communicability betweenness is 0 below three nodes, and within 0.126 on senate_month.
+unchecked = 83

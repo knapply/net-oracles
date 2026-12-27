@@ -504,8 +504,8 @@ def communicability_betweenness(g):
     a = np.zeros((n, n))
     for x, y, _w in g.edges:
         a[x, y] = a[y, x] = 1
-    if n < 3:
-        return None
+    if n < 3:                       # no pair of other nodes: 0 / 0
+        return [NAN] * n
     full = _exponential(a)
     piece = {v: i for i, c in enumerate(components(g)) for v in c}
     if full.max() > 1e4 or full.max() > 1e7 * min(full[p, q] for p in range(n) for q in range(n) if piece[p] == piece[q]):

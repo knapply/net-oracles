@@ -135,8 +135,8 @@ def by_infinity(fx):
 """
 
 
-class Skipped(unittest.TestCase):
-    """The plants: a number at 0/0 that no constant in a branch gives, from a script run as the real ones are."""
+class Planted(unittest.TestCase):
+    """A script whose divisions are planted, run as the real ones are."""
 
     def setUp(self):
         with tempfile.TemporaryDirectory() as d:
@@ -160,9 +160,13 @@ class Skipped(unittest.TestCase):
                 delattr(builtins, k)
         self.addCleanup(back)
 
+
+class Skipped(Planted):
+    """The plants: a number at 0/0 that no constant in a branch gives."""
+
     def found(self, *entries, networks=("empty", "single_node", "pair", "star8")):
         taken, slow = zd.met({e: entry("the share; no value without an arc") for e in entries}, dict.fromkeys(entries, "m"), networks, 60)
-        self.assertEqual(slow, set())
+        self.assertEqual(slow, {})
         return {e: {h for h in taken.get(e, ()) if h != ("nan",)} for e in entries}
 
     def test_a_constant_that_an_option_picks(self):
@@ -203,6 +207,19 @@ class Skipped(unittest.TestCase):
             self.assertIn("remove the row", " ".join(zd.problems(m, {}, set(), [r])))
         for r in (row("skipped", "m.by_guard", "1 / e"), row("skipped", "u", "1 / d"), row("source", "t", "0 at a leaf")):
             self.assertTrue(zd.problems(m, {"t": {h}}, set(), [r]), r)
+
+
+class Stopped(Planted):
+    """An entry that the clock stopped is named with the networks it was not seen on."""
+
+    def test_the_network_it_stopped_on(self):
+        self.names["by_guard"] = lambda fx: 0.0 if fx.n < 6 else exec("while True: pass")
+        _taken, slow = zd.met({"by_guard": entry("a share")}, {"by_guard": "m"}, ("empty", "star8", "path10"), 0.2)
+        self.assertEqual(slow, {"by_guard": "star8"})
+
+    def test_the_networks_where_divisors_vanish_come_first(self):
+        small = [*zd.DEGENERATE, *zd.BARELY]
+        self.assertEqual(list(zd.NETWORKS[:len(small)]), small)
 
 
 class Given(unittest.TestCase):

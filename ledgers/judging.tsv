@@ -948,7 +948,7 @@ harness/oracles/bmatching_networkx_oracle.py	the file	fb210ba5ab0d
 harness/oracles/boost_oracle.py	the file	fa8e64dab35c
 harness/oracles/cdlib_oracle.py	the file	0ee1a099fef5
 harness/oracles/cell_limit.py	the file	7d2d17653c24
-harness/oracles/centrality_extra_definition_oracle.py	the file	64943e6e84d8
+harness/oracles/centrality_extra_definition_oracle.py	the file	2f72fea4157b
 harness/oracles/centrality_extra_networkx_oracle.py	the file	435dafcdff1c
 harness/oracles/codelength_exact.py	the file	d43aeeaa028f
 harness/oracles/combinatorial_definition_oracle.py	the file	88b5a8d45eb7
@@ -1047,8 +1047,8 @@ harness/oracles/motifs_directed4_pyigraph_oracle.py	the file	2ff0124f4050
 harness/oracles/nauty_limit.py	the file	041323309195
 harness/oracles/nauty_oracle.py	the file	235e00e42c34
 harness/oracles/networkit_oracle.py	the file	c83e99034754
-harness/oracles/nx_order_definition_oracle.py	the file	79a5b970d206
-harness/oracles/nx_order_networkx_oracle.py	the file	0f3051b82e18
+harness/oracles/nx_order_definition_oracle.py	the file	35bd45db8437
+harness/oracles/nx_order_networkx_oracle.py	the file	c0a617a91921
 harness/oracles/nx_power_definition_oracle.py	the file	80702ad33e4a
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
@@ -1266,7 +1266,7 @@ runner/again.py	colour_largest_first()	46b93982748a
 runner/again.py	colour_saturated_first()	bf4e54be178a
 runner/again.py	colours_along()	acefae7e5db3
 runner/again.py	communicability()	4ffe7794f919
-runner/again.py	communicability_betweenness()	f492a85bae4a
+runner/again.py	communicability_betweenness()	efabe3123ffd
 runner/again.py	compared()	a2263768f1ce
 runner/again.py	components()	9533b290dc51
 runner/again.py	cuts()	6a2c654045bd
@@ -3668,7 +3668,7 @@ scripts/zero_division.py	Mark.visit_FunctionDef()	c040eaead662
 scripts/zero_division.py	Mark.visit_If()	97d46bc05cc5
 scripts/zero_division.py	Mark.visit_IfExp()	cfd444233aa4
 scripts/zero_division.py	Mark.wrap()	66e1b717a142
-scripts/zero_division.py	NETWORKS	a879a3f7ccbb
+scripts/zero_division.py	NETWORKS	c57c26df79d7
 scripts/zero_division.py	NONE	2cfff1b601cd
 scripts/zero_division.py	OPTIONS	95d40d1184b9
 scripts/zero_division.py	ORACLES	9e1675ca6a8a
@@ -3692,11 +3692,11 @@ scripts/zero_division.py	fresh()	0b5aa62ff468
 scripts/zero_division.py	given()	d817be8b94b2
 scripts/zero_division.py	lineages()	b40fa671227f
 scripts/zero_division.py	made()	070ac161e24e
-scripts/zero_division.py	main()	f158bcf8ce07
+scripts/zero_division.py	main()	5816d403af65
 scripts/zero_division.py	mark_imports()	16bc2f329212
 scripts/zero_division.py	marked()	d9200f51b2a3
-scripts/zero_division.py	met()	bce860fb69bf
-scripts/zero_division.py	met_beside()	d79b87a1d338
+scripts/zero_division.py	met()	6c46caaa71ec
+scripts/zero_division.py	met_beside()	2510f045721a
 scripts/zero_division.py	named()	bc33b8d356f1
 scripts/zero_division.py	nan_in()	a4d1ee13d9ea
 scripts/zero_division.py	number_in()	304a50daf1d6

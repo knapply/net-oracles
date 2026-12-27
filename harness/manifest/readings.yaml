@@ -3211,7 +3211,7 @@ cx_communicability_as_graphtool:
         graph-tool documents its adjacency matrix
 
 cx_cbc_as_graphtool:
-  params: {fn: reading, of: cx_cbc, tool: graphtool, with: {loop: 2.0}}
+  params: {fn: reading, of: cx_cbc, tool: graphtool, with: {loop: 2.0, undefined: zero}}
   applies_to: undirected
   non_numbers: [nan]
   tolerance: {rel: 5.0e-09, abs: 1.0e-11}
@@ -3219,4 +3219,4 @@ cx_cbc_as_graphtool:
     definition:
       call: >-
         the definition of cx_cbc with 2 on the diagonal of A at a self-loop, as graph-tool documents
-        its adjacency matrix
+        its adjacency matrix, and 0 below three nodes, as it writes
