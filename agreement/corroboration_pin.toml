@@ -477,10 +477,18 @@ unexplained_entries = 0
 # nx_louvain_seeded, nx_seeded_labels, st_coloring and voronoi_membership_all (harness/trivial_references.tsv says
 # for each why the other networks have none). They were counted as checked by those networks alone.
 # 48 of the 84 are a real check, as before.
-constant_entries = 84
+# 84 to 102 (no-free-credit), a raise with no value changed: an entry on which sources agree only where the answer takes no
+# work was counted as corroborated. Ten hold a check that always gives 1, or a marker, on every network, and a row of theirs on
+# which two sides write the same marker no longer counts for them; eight have a trivial answer on every network
+# (harness/trivial_references.tsv, which says for each why the other networks have none).
+constant_entries = 102
 # Entries that hold only a limit, which two independent sources give alike (limit-established). Never counted with the
 # corroborated entries. The pin is the count in both directions: a limit that loses its second source leaves it.
 # 0 to 8: blockmodel_search (4), gt_match_*_bound (2), gt_tsp_christofides_ratio and gt_tsp_heuristics_bound.
 # 8 to 10: infomap_native and infomap_native_weighted: the least codelength over every partition of a small network, worked out
 # here, is the length at which Infomap's own search ends.
 limit_entries = 10
+# trivial_entries: entries with sources that agree on some networks, none of which takes work (scripts/corroboration.py
+# takes_work: 0 or one number at every node, the components, one bag of all nodes, one or two nodes). In neither count of
+# the established entries. 14 at the start (no-free-credit): all had been counted as partial.
+trivial_entries = 14

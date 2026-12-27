@@ -142,7 +142,13 @@ The first lines are your library by measure:
   in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
   agree.
 
-On the larger networks (`--sized`) the references of more than 1,000 values are kept as summaries: 256 of the values,
+On the larger networks (`--sized`) no definition is evaluated: what is right there is what two libraries that share no
+code agree on. About half of these cells have one library only (often igraph, whose R and Python packages are one
+library), and there your row is under `ONE SOURCE` below, matched or not. A match with it is worth this much: you and
+that library give the same number. If both follow the same convention or make the same mistake, it does not show, so the
+match is no agreement with an established answer and is not counted as one.
+
+The references of more than 1,000 values are kept as summaries: 256 of the values,
 the extremes, the order statistics and sums over blocks of the rest. There a row that agrees can hide one value that is
 off by a little more than the tolerance. At a tolerance of 1e-9 on 5,000 nodes, an error of 1e-8 in one value that is not
 among the 256 passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3 times, and one of 1e-5 never. The small
@@ -157,7 +163,7 @@ the measure states. Where that does not show that the method in the measure's na
 - `BOUND ONLY` counts values held to a limit on one side: an approximation no worse than its guarantee, a heuristic no
   better than the optimum. The value is not past the limit; how good it is on the other side is not judged.
 - `ONE SOURCE` counts rows on which no two sources agree, so there is no established answer: your value is not judged,
-  whether it is that source's or another. The line says on how many it is another; those are worth a look of your own.
+  whether it is that source's or another. On the larger networks this is settled for each network and measure. The line says on how many it is another; those are worth a look of your own.
 - `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
 - `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
   library: the run fails with exit code 2, and the line of the row is what to report.

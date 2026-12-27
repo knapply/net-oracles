@@ -212,8 +212,10 @@ import refpack  # noqa: E402
 import trivial_references  # noqa: E402
 from runner import cells  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
+from runner import lineage as linmod  # noqa: E402
 from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
+from runner.lineage import OURS, computed_here, lineage_of, load_delivers  # noqa: E402,F401
 from runner.schema import Outcome  # noqa: E402
 
 HARNESS = ROOT / "harness"
@@ -281,17 +283,7 @@ class Tree(dict):
 
 
 def load_lineage(path: Path = LINEAGE) -> dict:
-    d = tomllib.loads(path.read_text())
-    library, _names = agr.tools_info()
-    for s in d.get("source", []):
-        if s["id"] in library:
-            sys.exit(f"{path}: [[source]] {s['id']} is a tool of data/tools.json; its library there is its lineage")
-        library[s["id"]] = s["lineage"]
-    return {"library": library, "wrapper": d.get("wrapper", []), "shared": d.get("shared", []),
-            "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
-            "delivers": load_delivers(),
-            "general": {s["id"] for s in d.get("source", []) if s.get("general")},
-            "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
+    return linmod.load(path)
 
 
 def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:
@@ -303,44 +295,6 @@ def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:
         return True
     n, comps = graph()
     return trivial_references.fits(list(values), spec.get("compare") == "partition", n, comps) == set()
-
-
-def _covers(entries, e: str) -> bool:
-    return entries == "*" or e in entries
-
-
-def computed_here(lin: dict, oracle: str, entry: str, fixture: str | None, spec: dict) -> bool:
-    """True when a tool's side holds what our script computed: steps or input (agreement/delivers.tsv),
-    or a fixture of the side's `exact_on`."""
-    ospec = (spec.get("oracles") or {}).get(oracle) or {}
-    return ((fixture is not None and fixture in (ospec.get("exact_on") or []))
-            or lin.get("delivers", {}).get((oracle, entry), ("value",))[0] in OURS)
-
-
-def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | None = None,
-               ospec: dict | None = None) -> str:
-    """The lineage of one oracle side; with its fixture and manifest spec, `definition` on the
-    fixtures of the side's `exact_on`, where a script written here computed the value."""
-    tool = agr.base(oracle)
-    if tool == DEFINITION:
-        for s in lin["shared"]:
-            if s["area"] == area and s["oracle"] == DEFINITION and _covers(s["entries"], entry):
-                return s["lineage"]
-        for s in lin.get("restated", []):
-            if s["area"] == area and entry in s["entries"]:
-                return s["lineage"]
-        return DEFINITION
-    # what our script computes in a tool's side has the lineage of the entry's definition, also where
-    # that restates a tool: the two are never two sources
-    if computed_here(lin, oracle, entry, fixture, {"oracles": {oracle: ospec}}):
-        return lineage_of(lin, DEFINITION, entry, area)
-    for w in lin["wrapper"]:
-        if w["tool"] == tool and _covers(w["entries"], entry):
-            return w["lineage"]
-    if tool not in lin["library"]:
-        sys.exit(f"oracle {oracle!r} of {entry} is neither a tool of data/tools.json nor a [[source]] of "
-                 f"agreement/lineage.toml: say which lineage it is")
-    return lin["library"][tool]
 
 
 def module_names(path: Path) -> tuple[dict, ast.Module]:
@@ -441,23 +395,7 @@ def import_review(lin: dict, areas: dict, oracle_dir: Path = HARNESS / "oracles"
 
 
 DELIVERS_KINDS = ("value", "object", "steps", "input")
-OURS = ("steps", "input")
 MIN_GIVES_WORDS = 4
-
-
-def load_delivers(path: Path = DELIVERS) -> dict:
-    """{(oracle, entry): (delivers, gives)} of agreement/delivers.tsv."""
-    out = {}
-    for n, line in enumerate(path.read_text().splitlines(), 1):
-        if not line.strip() or line.startswith("#") or line == "entry\toracle\tdelivers\tgives":
-            continue
-        cols = line.split("\t")
-        if len(cols) != 4:
-            sys.exit(f"{path}:{n}: takes entry, oracle, delivers and gives, separated by tabs")
-        if (cols[1], cols[0]) in out:
-            sys.exit(f"{path}:{n}: {cols[0]} of {cols[1]} has two lines")
-        out[(cols[1], cols[0])] = (cols[2], cols[3])
-    return out
 
 
 def delivers_review(lin: dict, manifest: dict, every_entry: bool = True) -> list[str]:
@@ -523,7 +461,7 @@ def readings_tables(lin: dict, manifest: dict, area: dict) -> dict:
             continue
         by = collections.defaultdict(list)
         for e, s in manifest.items():
-            if area[e] == r.get("area") and _covers(r.get("entries", ()), e):
+            if area[e] == r.get("area") and linmod.covers(r.get("entries", ()), e):
                 by[str((s.get("params") or {}).get("tool"))].append(e)
         out += [dict(r, lineage=lineage_of({**lin, "restated": []}, t, es[0], r["area"]), entries=es, alone=True)
                 for t, es in sorted(by.items())]
@@ -617,7 +555,7 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
                                 f"({', '.join(sorted(tools - {r['lineage']}))}): a reading is no value to corroborate")
             elif r["lineage"] not in tools:
                 problems.append(f"{where}: {e} has no oracle of lineage {r['lineage']}, the tool it is said to restate")
-            if any(s["area"] == r["area"] and s["oracle"] == DEFINITION and _covers(s["entries"], e)
+            if any(s["area"] == r["area"] and s["oracle"] == DEFINITION and linmod.covers(s["entries"], e)
                    for s in lin["shared"]):
                 problems.append(f"{where}: {e} is [[shared]] already (the definition calls the tool there)")
     return problems
@@ -1619,7 +1557,8 @@ ONE_SOURCE_HEAD = """\
 # The cells whose value rests on one source (scripts/corroboration.py count writes this from its rows; never by hand).
 # `single`: one lineage gives a value there. `split`: several do and no two agree. One source establishes no answer, so
 # the runner does not judge a candidate by such a value (runner/verify.py ONE_SOURCE): it is neither agreed nor wrong.
-# `*` beside an entry: none of its cells is corroborated, so its sized references establish nothing either.
+# `*` beside an entry: none of its cells is corroborated, so its sized references establish nothing either. The other
+# cells of the large networks are not in this file: runner/verify.py sized_sources works each out from the asset it judges on.
 entry\tstatus\tsources\tnetworks
 """
 
