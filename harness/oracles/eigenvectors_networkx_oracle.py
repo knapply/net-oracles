@@ -72,7 +72,7 @@ def matrix(fx, kind, weighted):
     nodes = list(range(fx.n))
     if kind == "modularity":
         if g.number_of_edges() == 0:
-            return None
+            return unit.nothing("no edge: the modularity matrix is 0 / 0")
         if g.is_multigraph():
             g = summed(g)
         return np.asarray(nx.modularity_matrix(g, nodelist=nodes, weight="weight"), dtype=float)

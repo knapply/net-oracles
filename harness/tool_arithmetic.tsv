@@ -53,7 +53,7 @@ connectivity_pyigraph_oracle.py	out.append(tuple(float(k * 1000 + v) for v in so
 connectivity_pyigraph_oracle.py	return [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * u + 1, 2 * v) for u, v in arcs]	input	-	numbering of nodes, edges or pairs
 connectivity_pyigraph_oracle.py	return [0.0 if u == v else float(between(u, v)) for u in range(n) for v in range(n)]	input	-	the diagonal, which is not asked of the tool
 connectivity_pyigraph_oracle.py	return [[p[0] // 2] + [x // 2 for x in p if x % 2 == 0]	input	-	numbering of nodes, edges or pairs
-connectivity_pyigraph_oracle.py	return [sum(vals) / len(vals)] if vals else None	formula	-	mean over pairs
+connectivity_pyigraph_oracle.py	return [sum(vals) / len(vals)] if vals else unit.nothing("no pair of nodes: no average")	formula	-	mean over pairs
 connectivity_pyigraph_oracle.py	return h.vertex_connectivity(source=s, target=t, neighbors="error") + 1	scale	conn_local_node	counted as one path	one path added when the two nodes are adjacent	the number of paths with the edge between the two nodes left out: igraph has no answer for adjacent nodes
 connectivity_pyigraph_oracle.py	return {aux[i][0] // 2 for i in cut.cut}	input	-	numbering of nodes, edges or pairs
 construct_networkx_oracle.py	relabel = lambda v: v if isinstance(v, int) else sum(bit << (d - 1 - i) for i, bit in enumerate(v)) # noqa: E731	input	-	numbering of nodes, edges or pairs
@@ -387,17 +387,21 @@ r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn =
 r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")	input	-	size, count or bound
 r_lib/pair.R	if (is.na(limit)) limit <- 0	input	-	input, numbering or bound: no answer is changed
 r_lib/pair.R	secs <- proc.time()[["elapsed"]] - t0	input	-	run time
+r_lib/radius.R	b <- balance(b, twos(radius_enclosed(abs(b))$x))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	balance <- function(b, d) t(t(b) * d) / d	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	for (k in which(Mod(right$values) >= size * (1 - 1e-6))) {	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (!is.null(y) && all(is.finite(y)) && min(y) > 0) x <- y / max(y)	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (all(is.finite(ratio))) {	input	-	the spectral radius of the input, for the attenuation
-r_lib/radius.R	if (high - low <= 4e-15 * high || (still > 20 && high - low <= RADIUS_MEET * high)) return((low + high) / 2)	input	-	the spectral radius of the input, for the attenuation
-r_lib/radius.R	if (high - low <= RADIUS_MEET * high) return((low + high) / 2)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (high - low <= 4e-15 * high || (still > 20 && high - low <= RADIUS_MEET * high))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	if (high - low <= RADIUS_MEET * high) return(list(radius = (low + high) / 2, x = x))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (isSymmetric(b, tol = 0)) return(max(abs(eigen(b, symmetric = TRUE, only.values = TRUE)$values)))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	if (nrow(b) * 2^-53 * norm(b, "2") > RADIUS_MEET * size * Mod(sum(y * right$vectors[, k])))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	ratio <- as.vector(b %*% x) / x	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	return(list(radius = (low + high) / 2, x = x))	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	twos <- function(x) 2^round(log2(x))	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	x <- y / max(y)	input	-	the spectral radius of the input, for the attenuation
 r_lib/radius.R	y <- as.vector(b %*% x) + 0.5 * high * x	input	-	the spectral radius of the input, for the attenuation
-r_lib/radius.R	y <- tryCatch(abs(solve(diag(high, m) - b, x, tol = 0)), error = function(err) NULL)	input	-	the spectral radius of the input, for the attenuation
+r_lib/radius.R	y <- tryCatch(abs(solve(diag(high, m) - balance(b, d), x / d, tol = 0)) * d, error = function(err) NULL)	input	-	the spectral radius of the input, for the attenuation
 r_manynet.R	ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L	input	-	numbering of nodes, edges or pairs
 r_motifs_directed4.R	values <- counts_by_class[!is.na(counts_by_class)]	input	-	the classes that are not weakly connected, which igraph marks NaN, are left out (the call says so)
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2	halved	the sum over ordered pairs: twice the reference value

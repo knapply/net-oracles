@@ -217,7 +217,7 @@ igraph_values <- function(spec, g, meta) {
       if (identical(e$output, "membership")) {
         # igraph's membership of the dendrogram: its level of highest modularity.
         # Without edges there is no level to choose (NetworkX writes NA there).
-        if (igraph::ecount(su) == 0) return(NULL)
+        if (igraph::ecount(su) == 0) return(decline("no edge: the dendrogram has no level to choose"))
         cl <- igraph::cluster_edge_betweenness(su, weights = NA, directed = FALSE)
         return(as.numeric(igraph::membership(cl)))
       }
@@ -482,7 +482,7 @@ psych_minres <- function(spec, g, meta) {
   e <- spec$params
   if (!identical(e$fit, "minres") || isTRUE(e$weighted)) return(NULL)
   n <- meta$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
   a[a > 0] <- 1
   if (!meta$directed) a <- pmax(a, t(a))

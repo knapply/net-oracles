@@ -13,15 +13,21 @@ spectral_radius <- function(a) {
   for (k in unique(comp)) {
     at <- which(comp == k)
     b <- a[at, at, drop = FALSE]
-    if (any(b != 0)) best <- max(best, if (any(b < 0)) radius_signed(b) else radius_enclosed(b))
+    if (any(b != 0)) best <- max(best, if (any(b < 0)) radius_by_solver(b) else radius_enclosed(b)$radius)
   }
   best
 }
 
 RADIUS_MEET <- 1e-12
 
+# D^-1 B D, D the powers of two nearest the elements of the positive x: the same eigenvalues, formed without rounding.
+balance <- function(b, d) t(t(b) * d) / d
+twos <- function(x) 2^round(log2(x))
+
+# The radius of an irreducible block without weights below 0, and the positive vector that shows it.
 radius_enclosed <- function(b) {
   m <- nrow(b)
+  if (isSymmetric(b, tol = 0)) return(list(radius = radius_by_solver(b), x = rep(1, m)))
   x <- rep(1, m)
   low <- 0
   high <- Inf
@@ -33,21 +39,24 @@ radius_enclosed <- function(b) {
       low <- max(low, min(ratio))
       high <- min(high, max(ratio))
       still <- if (high - low < before) 0 else still + 1
-      if (high - low <= 4e-15 * high || (still > 20 && high - low <= RADIUS_MEET * high)) return((low + high) / 2)
+      if (high - low <= 4e-15 * high || (still > 20 && high - low <= RADIUS_MEET * high))
+        return(list(radius = (low + high) / 2, x = x))
     }
     if (turn %% 4 == 0) {
-      y <- tryCatch(abs(solve(diag(high, m) - b, x, tol = 0)), error = function(err) NULL)
+      d <- twos(x)
+      y <- tryCatch(abs(solve(diag(high, m) - balance(b, d), x / d, tol = 0)) * d, error = function(err) NULL)
       if (!is.null(y) && all(is.finite(y)) && min(y) > 0) x <- y / max(y)
     }
     y <- as.vector(b %*% x) + 0.5 * high * x
     x <- y / max(y)
   }
-  if (high - low <= RADIUS_MEET * high) return((low + high) / 2)
+  if (high - low <= RADIUS_MEET * high) return(list(radius = (low + high) / 2, x = x))
   stop(sprintf("the largest eigenvalue is enclosed only between %.17g and %.17g", low, high))
 }
 
-radius_signed <- function(b) {
+radius_by_solver <- function(b) {
   if (isSymmetric(b, tol = 0)) return(max(abs(eigen(b, symmetric = TRUE, only.values = TRUE)$values)))
+  b <- balance(b, twos(radius_enclosed(abs(b))$x))
   right <- eigen(b)
   left <- eigen(t(b))
   size <- max(Mod(right$values))

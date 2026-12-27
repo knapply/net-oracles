@@ -1343,7 +1343,7 @@ items = [
 from = "item"
 why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
 items = [
-  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 16 more (11f450adc7)",
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (dc216f67ea) and 16 more (342edaf5c8)",
 ]
 
 [[loosened]]
@@ -1658,10 +1658,7 @@ lets_pass = "the same"
 why = "The number comes from the tool's own function where our script had finished it: the power of a network and the k-edge components, the mean of the normalized harmonic centralities, the entropy to a base, the density and the connectedness, the global efficiency, the mean and the power mean. The quantity is the same."
 items = [
   "harness/oracles/groups_networkx_oracle.py: the file: does 6c0dfcc0dd06 -> 8e2e43b24f7f",
-  "harness/oracles/r_groups.R: the file: does 2859a73b9373 -> 0253271995fc",
   "harness/oracles/r_resilience.R: the file: does 1c2d96282c79 -> 551e1f2b92ff",
-  "harness/oracles/roles_networkx_oracle.py: the file: does 8d73a51dbb0c -> ca09c63dac22",
-  "harness/oracles/spatial_scipy_oracle.py: the file: does 7c00801068a1 -> 42e5e3e9e4c3",
 ]
 
 [[loosened]]
@@ -2013,14 +2010,6 @@ lets_pass = "the same"
 why = "The run of the one iteration seed by seed moved to a function of its own, which the cause for stable divisions shares; the conditions and the order in which they are asked are the same."
 items = [
   "fuzz/causes.py: one_iteration_of_leiden(): does 68cd642781b7 -> 10c05c09ced3",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The search from a node keeps the arc that a loop of length 0 closes at its own node, as graph-tool's predecessor map does; the filter had hidden a predecessor that the definition and NetworkX list, so the script reports more and nothing is excused."
-items = [
-  "harness/oracles/graphtool_search_oracle.py: the file: does aa721b10609c -> 8f5ccb7da97a",
 ]
 
 [[loosened]]
@@ -3101,7 +3090,6 @@ items = [
   "harness/oracles/communities_definition_oracle.py: the file: does 58195d0ace2a -> 753b8df53616",
   "harness/oracles/community_nx_definition_oracle.py: the file: does ac801cd3f9d1 -> 4efa3cc5b76b",
   "harness/oracles/css_definition_oracle.py: the file: does 191eb67a2ca2 -> 444453ee86a6",
-  "harness/oracles/descriptive_definition_oracle.py: the file: does 9e8faa27e314 -> 5e7be1f1065d",
   "harness/oracles/ergm_definition_oracle.py: the file: does eab289997691 -> 69918b42b225",
   "harness/oracles/graph_theory_definition_oracle.py: the file: does c3d43ffcd07d -> 6d631a85252c",
   "harness/oracles/layout_definition_oracle.py: the file: does 12ee06123bcc -> 7a826abf7262",
@@ -3322,14 +3310,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Two eigenvalues are called equal within a share of the size of the matrix's terms, no longer of the matrix itself, which is rounding where they cancel (two nodes with self-loops alone, planted): a repeated eigenvalue there has no vector now. On networks where nothing cancels the size is the same."
-items = [
-  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> 42dc6ff2602a",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Where ties lie too far apart for the inverse in double precision, the information centrality of sna is taken from the resistances, which subtract nothing; before, there was no value and no reason."
 items = [
@@ -3456,14 +3436,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
-items = [
-  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> b3eba41bfe4d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
 items = [
   "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> b50412bda02e",
@@ -3536,9 +3508,17 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
+lets_pass = "more"
+why = "The cause for a tied leading modulus reads the spectrum of each strong component, no longer of the whole matrix, whose rounding split an eigenvalue that several components share: a tie there is seen now, and one the rounding made is not."
 items = [
   "fuzz/causes.py: _spectrum_of(): does 7e2075d3be7b -> ffa3d647c7cc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
+items = [
   "harness/oracles/graphblas_oracle.py: the file: does ab8d462348ce -> 3f6856bf65e0",
   "harness/oracles/r_centiserve.R: the file: does cd423d78ed4b -> 30c40e3da764",
   "harness/oracles/r_spectral.R: the file: does b6565c6a5f08 -> 8b710e7c7322",
@@ -3547,50 +3527,112 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated.)"
+lets_pass = "more"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/networkit_oracle.py: the file: does 43e67285ae8c -> f1f643bed995",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. Where none of 100 rewirings is connected the script says so and gives no value; before, it ended in an error there.)"
+lets_pass = "the same"
+why = "The number comes from the tool's own function where our script had finished it. For the center and the periphery on lengths the script takes two of igraph's eccentricities for one within the rounding of their sums, 2 n u, no longer within 1e-12, which joined nodes whose distances differ. No committed value moves. Where none of 100 rewirings is connected the script says so and gives no value; before, it ended in an error there. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/pyigraph_oracle.py: the file: does f9ee8715cd1d -> 39f3f6965879",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves.)"
+lets_pass = "the same"
+why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> 961650c69fe3",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: Where NetworkX's iteration does not reach the step our script asks for, the script says so and gives no value; before, it ended in an error there.)"
+lets_pass = "the same"
+why = "Where NetworkX's iteration does not reach the step our script asks for, the script says so and gives no value; before, it ended in an error there. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/spectral_networkx_oracle.py: the file: does 1d6d8def4e7a -> e8d9b9d3bc16",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves.)"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> a37b3d1d33b7",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails.)"
+lets_pass = "more"
+why = "graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/graphtool_core_oracle.py: the file: does 7073ae5bdcbd -> 85d176d5a420",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where the tool cannot be asked, or has several right answers, the script now says why it gives no value; before, the cell was left out without a word or the script ended in an error. No value moves."
+items = [
+  "harness/oracles/bipartite_nx_networkx_oracle.py: the file: does b5b870f55dd6 -> 8e87ff41ecda",
+  "harness/oracles/communities_pyigraph_oracle.py: the file: does fe5c204bbf89 -> 0716092b6ba2",
+  "harness/oracles/community_nx_networkx_oracle.py: the file: does dadb0a085167 -> 824f3b041bc8",
+  "harness/oracles/connectivity_pyigraph_oracle.py: the file: does 30a4749838ad -> bb89d94b4c3c",
+  "harness/oracles/descriptive_networkx_oracle.py: the file: does b39bcd4411b8 -> cb02d57671cc",
+  "harness/oracles/graphtool_oracle.py: the file: does aa46225644d2 -> 41e4a2b09acc",
+  "harness/oracles/infomap_oracle.py: the file: does 64a9575b1fe6 -> 5914c17ce410",
+  "harness/oracles/r_netrankr.R: the file: does 7b2af293909d -> dae5622c9c9d",
+  "harness/oracles/r_signed.R: the file: does 36ea043b9937 -> 7e2f7e4f8499",
+  "harness/oracles/relations_pyigraph_oracle.py: the file: does 14d50a4658ac -> 20dab37ff9e5",
+  "harness/oracles/structure_nx_networkx_oracle.py: the file: does 566f053bf940 -> fab9b048a91f",
+  "harness/oracles/trees_random_networkx_oracle.py: the file: does d376bcdebcdc -> 7760ecc347de",
+  "harness/oracles/trees_rustworkx_oracle.py: the file: does 91f2f6eae827 -> 5a38939ff3bf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py). A line for an exception of a definition script is refused: a definition that crashes is a fault, not a silence."
+items = [
+  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> 3821f49246fa",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Two eigenvalues are called equal within a share of the size of the matrix's terms, no longer of the matrix itself, which is rounding where they cancel (two nodes with self-loops alone, planted): a repeated eigenvalue there has no vector now. On networks where nothing cancels the size is the same. Where the tool cannot be asked, or has several right answers, the script now says why it gives no value; before, the cell was left out without a word or the script ended in an error. No value moves."
+items = [
+  "harness/oracles/eigenvectors_networkx_oracle.py: the file: does 6ebefaacae53 -> ca3d572d011a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The number comes from the tool's own function where our script had finished it: the power of a network and the k-edge components, the mean of the normalized harmonic centralities, the entropy to a base, the density and the connectedness, the global efficiency, the mean and the power mean. The quantity is the same. Where the tool cannot be asked, or has several right answers, the script now says why it gives no value; before, the cell was left out without a word or the script ended in an error. No value moves."
+items = [
+  "harness/oracles/r_groups.R: the file: does 2859a73b9373 -> 5792fa155ff7",
+  "harness/oracles/roles_networkx_oracle.py: the file: does 8d73a51dbb0c -> 37aaa9920ad8",
+  "harness/oracles/spatial_scipy_oracle.py: the file: does 7c00801068a1 -> fa057959115c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The search from a node keeps the arc that a loop of length 0 closes at its own node, as graph-tool's predecessor map does; the filter had hidden a predecessor that the definition and NetworkX list, so the script reports more and nothing is excused. Where the tool cannot be asked, or has several right answers, the script now says why it gives no value; before, the cell was left out without a word or the script ended in an error. No value moves."
+items = [
+  "harness/oracles/graphtool_search_oracle.py: the file: does aa721b10609c -> bbe2287f3c16",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves. Where the tool cannot be asked, or has several right answers, the script now says why it gives no value; before, the cell was left out without a word or the script ended in an error. No value moves."
+items = [
+  "harness/oracles/descriptive_definition_oracle.py: the file: does 9e8faa27e314 -> f2e43176ebb0",
 ]
 
 [[loosened]]

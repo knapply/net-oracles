@@ -12,9 +12,11 @@ for which a solver may give a small number, and a parameter divided by that is a
 So each strong component is taken alone. With weights of 0 and more its block B is irreducible, and for every positive
 vector x the radius lies between the least and the largest (B x)_i / x_i (Collatz 1942, Wielandt 1950): x is improved by
 Noda's iteration (1971), x <- (s I - B)^-1 x with s the upper bound, and by steps of x <- (B + s I) x, until the two
-bounds meet to MEET. With weights below 0 there is no such enclosure: a symmetric block has its radius from the symmetric
-eigensolver, whose error is its rounding, and any other from the general one, with the condition of the eigenvalue
-(1 / |y'x|, x and y its unit vectors on either side) to bound the error. A radius not known to MEET is not given."""
+bounds meet to MEET. A symmetric block has its radius from the symmetric eigensolver, whose error is its rounding. With
+weights below 0 there is no such enclosure, and the radius is that of the general eigensolver, with the condition of the
+eigenvalue (1 / |y'x|, x and y its unit vectors on either side) to bound the error. Weights far apart cost both their
+digits, so each solve is of the block balanced by powers of two, D^-1 B D, which has the same eigenvalues and is formed
+without rounding. A radius not known to MEET is not given."""
 from __future__ import annotations
 
 import numpy as np
@@ -59,13 +61,22 @@ def components(n: int, src, tgt) -> np.ndarray:
     return np.array(comp, dtype=np.int64)
 
 
-def _enclosed(m: int, a, b, w, best: float) -> float:
-    """The radius of the irreducible block of m nodes with the ties a[k] -> b[k] of weight w[k] > 0, or `best` where it is not above."""
+def _balanced(block: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """D^-1 B D and D, whose elements are the powers of two nearest those of the positive x."""
+    d = np.exp2(np.round(np.log2(x)))
+    return block * d[None, :] / d[:, None], d
+
+
+def _enclosed(m: int, a, b, w, best: float) -> tuple[float, np.ndarray]:
+    """The radius of the irreducible block of m nodes with the ties a[k] -> b[k] of weight w[k] > 0, or `best` where it is
+    not above, and the positive vector that shows it."""
     times = lambda x: np.bincount(a, weights=w * x[b], minlength=m)        # noqa: E731
     block = None
     if m <= DENSE:
         block = np.zeros((m, m))
         np.add.at(block, (a, b), w)
+        if np.array_equal(block, block.T):
+            return max(best, _by_solver(block)), np.ones(m)
     x, low, high, still = np.ones(m), 0.0, np.inf, 0
     for turn in range(200 if block is not None else 100_000):
         with np.errstate(all="ignore"):
@@ -74,13 +85,14 @@ def _enclosed(m: int, a, b, w, best: float) -> float:
             before = high - low
             low, high = max(low, float(ratio.min())), min(high, float(ratio.max()))
             if high <= best:
-                return best
+                return best, x
             still = 0 if high - low < before else still + 1
             if high - low <= 4e-15 * high or (still > 20 and high - low <= MEET * high):
-                return (low + high) / 2
+                return (low + high) / 2, x
         if block is not None and turn % 4 == 0:
             try:
-                y = np.abs(np.linalg.solve(high * np.eye(m) - block, x))
+                near, d = _balanced(block, x)
+                y = np.abs(np.linalg.solve(high * np.eye(m) - near, x / d)) * d
                 if np.isfinite(y).all() and y.min() > 0:
                     x = y / y.max()
             except np.linalg.LinAlgError:
@@ -88,13 +100,16 @@ def _enclosed(m: int, a, b, w, best: float) -> float:
         y = times(x) + 0.5 * high * x
         x = y / y.max()
     if high - low <= MEET * high:
-        return (low + high) / 2
+        return (low + high) / 2, x
     raise unit.Declined(f"the largest eigenvalue is enclosed only between {low!r} and {high!r}")
 
 
-def _signed(block: np.ndarray) -> float:
+def _by_solver(block: np.ndarray) -> float:
+    """The radius of a block from an eigensolver, with a bound on its error."""
     if np.array_equal(block, block.T):
         return float(np.abs(np.linalg.eigvalsh(block)).max())
+    a, b = np.nonzero(block)
+    block, _d = _balanced(block, _enclosed(len(block), a, b, np.abs(block[a, b]), 0.0)[1])
     vals, right = np.linalg.eig(block)
     other, left = np.linalg.eig(block.T)
     size = float(np.abs(vals).max())
@@ -128,9 +143,9 @@ def of_ties(n: int, src, tgt, w) -> float:
         if (c < 0).any():
             block = np.zeros((len(nodes), len(nodes)))
             np.add.at(block, (a, b), c)
-            best = max(best, _signed(block))
+            best = max(best, _by_solver(block))
         else:
-            best = max(best, _enclosed(len(nodes), a, b, c, best))
+            best = max(best, _enclosed(len(nodes), a, b, c, best)[0])
     return best
 
 

@@ -162,7 +162,7 @@ def _lukes(fx, e):
     except (nx.NotATree, nx.NetworkXPointlessConcept):
         return [NA]          # NetworkX's own answer: "works only on trees", "G has no nodes"
     except KeyError:
-        return None  # NetworkX fails on a one-node tree
+        return unit.nothing("NetworkX raises KeyError on a tree of one node")
     where = {v: i for i, p in enumerate(parts) for v in p}
     inside = sum(1 for a, b in g.edges() if where[a] == where[b])
     return [(inside, int(all(len(p) <= e["max_size"] for p in parts)))]
@@ -297,10 +297,10 @@ def cell(variant, spec, fx):
         try:
             return objects.of_fixture(spec, fx, f(fx, e))
         except objects.ObjectError:
-            return None   # too many ties to decide
+            return unit.nothing("tied edges: too many orders of removal to decide")
     if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \
             objects.only_division(simple_adj(fx), e.get("level"), e.get("k")) is None:
-        return None       # tied edges, and the choice among them changes the partition
+        return unit.nothing("tied edges: the choice among them changes the partition")
     return f(fx, e) if f else None
 
 

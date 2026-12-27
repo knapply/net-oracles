@@ -44,6 +44,12 @@ def complete(k):
     return np.ones((k, k)) - np.eye(k)
 
 
+def spread(a, step=7):
+    """D^-1 A D for D = 2^0, 2^step, ...: the eigenvalues of A, exactly, from elements up to 2^(step n) apart."""
+    d = np.exp2(step * np.arange(len(a)))
+    return a * d[None, :] / d[:, None]
+
+
 def star(k):
     a = np.zeros((k, k))
     a[0, 1:] = a[1:, 0] = 1
@@ -58,6 +64,8 @@ CASES += [
     ("an undirected cycle, whose second eigenvalue is repeated", cycle(6) + cycle(6).T, 2.0),
     ("the path of 4 nodes", np.diag([1.0] * 3, 1) + np.diag([1.0] * 3, -1), (1 + math.sqrt(5)) / 2),
     ("a cycle of weights 1e-6, 1, 1e9", np.array([[0, 1e-6, 0], [0, 0, 1], [1e9, 0, 0]]), 10.0),
+    ("a complete graph of 15, its weights 2^196 apart", spread(complete(15)), 14.0),
+    ("a signed cycle of 30, its weights 2^87 apart", spread(np.where(cycle(30) > 0, np.where(np.arange(30) == 3, -1, 1)[:, None], 0) * 2.0, 3), 2.0),
     ("no cycle", chain([np.zeros((1, 1))] * 9), 0.0),
     ("no cycle, heavy", 1e9 * np.triu(np.ones((30, 30)), 1)[::-1, ::-1], 0.0),
     ("one node", np.zeros((1, 1)), 0.0),
