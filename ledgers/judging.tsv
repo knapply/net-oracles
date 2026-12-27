@@ -1100,7 +1100,7 @@ harness/oracles/random_walks_definition_oracle.py	the file	16b0c4cc9d39
 harness/oracles/random_walks_networkx_oracle.py	the file	7011addc248d
 harness/oracles/readings_definition_oracle.py	the file	962ef0d916ec
 harness/oracles/relations_pyigraph_oracle.py	the file	14d50a4658ac
-harness/oracles/rem_definition_oracle.py	the file	724716f5123c
+harness/oracles/rem_definition_oracle.py	the file	bc3925086065
 harness/oracles/resilience_definition_oracle.py	the file	ed09c0ce06e2
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	1493ce6ef7ac

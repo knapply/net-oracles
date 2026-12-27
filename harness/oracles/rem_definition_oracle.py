@@ -285,7 +285,7 @@ def newton(obs, rows, p):
         if np.abs(t * step).max() < 1e-11 * (1 + np.abs(beta).max()):
             se = np.sqrt(np.diag(np.linalg.inv(h)))
             return list(beta) + list(se)
-    raise unit.Declined("the search for the maximum did not settle in 200 steps")
+    raise RuntimeError("the search for a maximum that exists did not settle in 200 steps")
 
 
 def compute(fx, spec):

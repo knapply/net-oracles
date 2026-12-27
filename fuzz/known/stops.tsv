@@ -274,6 +274,7 @@ groups_definition_oracle.py	^declined: fewer nodes than groups$		0	the measure i
 groups_definition_oracle.py	^declined: more candidate sets than are listed \(MAX_SETS, MAX_MUTUAL_STEPS\)$		0	the optimum is found by listing every candidate, up to the limit in the script
 groups_definition_oracle.py	^declined: more than 200000 partitions into the groups asked for$		0	the optimum is found by listing every candidate, up to the limit in the script
 groups_definition_oracle.py	^declined: more than 200000 splits into core and periphery$		0	the optimum is found by listing every candidate, up to the limit in the script
+groups_definition_oracle.py	^declined: the search for the coreness does not settle: there may be no minimizer$		0	the best fit is only approached and never reached, as on a star
 groups_definition_oracle.py	^declined: two nodes at distance 0: 1 / d has no value$		0	the formula divides by the value or takes a shortest path that does not exist
 groups_networkx_oracle.py	^declined: a tie between best mergers, broken otherwise than by the definition's rule$		0	the definition leaves several answers, and the tools choose by their own order
 inference_definition_oracle.py	^declined: fewer than two nodes: no dyads$		0	the measure is of what the graph lacks
