@@ -865,6 +865,8 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
         cmd += ["--oracle", o]
     if shard:
         cmd += ["--shard", f"{shard[0]}/{shard[1]}"]
+    if written:         # scripts/provenance.py record keeps it with the job
+        cmd += ["--again", str(written.resolve().with_name(f"again-{group}.json"))]
     print("$ " + " ".join(cmd), flush=True)
     status = subprocess.run(cmd, cwd=HARNESS, env=env).returncode
     if status:

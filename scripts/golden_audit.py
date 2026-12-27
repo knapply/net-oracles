@@ -187,17 +187,36 @@ def unwritten(root: Path, entries: dict, fixtures: set[str], written: set[str],
             if p not in orph and p not in written and not excused(p)]
 
 
-def unchanged_serves(reports: Path, areas: list[str], serves) -> set[tuple[str, str]]:
-    """The (oracle, area) pairs of the scripts a run left out as unchanged, read from its report-*.json;
-    `serves(script name)` returns the script's oracles and its areas (None: every area)."""
+def left_out(reports: Path) -> set[str]:
+    """The scripts a run left out as unchanged, read from its report-*.json: those that no job ran."""
     import json
-    names = {r["script"] for p in sorted(reports.rglob("report-*.json"))
-             for r in json.loads(p.read_text()).get("results", []) if r["status"].startswith("unchanged")}
-    out = set()
-    for name in sorted(names):
-        oracles, own = serves(name)
-        out |= {(o, a) for o in oracles for a in (areas if own is None else own)}
-    return out
+    rows = [r for p in sorted(reports.rglob("report-*.json")) for r in json.loads(p.read_text()).get("results", [])]
+    return {r["script"] for r in rows if r["status"].startswith("unchanged")} - \
+        {r["script"] for r in rows if not r["status"].startswith("unchanged")}
+
+
+def still_due(listing: dict, owners, idle: set[str]) -> tuple[set[str], set[str]]:
+    """(the files a run may leave unwritten, those of them that cannot be told apart). A file stays without being
+    written only where a script that writes it was left out as unchanged (`idle`) and wrote it when it last ran.
+    `listing` is harness/provenance (value_trail.read_listing), `owners(path)` the scripts that write a file. The last
+    run of a script is the newest run that wrote a file of the same scripts: an older file of theirs was not written in
+    that run, so no script writes it any more. The scripts' areas alone excused such a file, and blamed r_ergm.R, whose
+    areas do not name where some of its entries stand, for 173 files it had not been asked for. Where two scripts serve
+    one file (3 in 100), the files of its entry are compared, since each script has its own last run; and where only one
+    of the two ran, the other may have written it: the second set."""
+    def run(path: str) -> int:
+        _sha, made, rerun = listing[path]
+        key = rerun if rerun != "-" else made
+        return int(key.split("/")[0]) if key != "-" else 0
+    of = {p: tuple(sorted(owners(p))) for p in listing if p.startswith("harness/golden/") and p.count("/") == 4}
+
+    def peers(path: str) -> tuple:
+        return (*of[path], *([path.rpartition("/")[2]] if len(of[path]) > 1 else []))
+    last: dict[tuple, int] = {}
+    for p in of:
+        last[peers(p)] = max(last.get(peers(p), 0), run(p))
+    due = {p for p, who in of.items() if set(who) & idle and 0 < run(p) == last[peers(p)]}
+    return due, {p for p in due if set(of[p]) - idle}
 
 
 MISSING = "harness/golden_missing.tsv"
@@ -778,19 +797,23 @@ def main(argv: list[str]) -> int:
                       "are not audited")
                 return 0
             files = files[2:]
-        idle: set[tuple[str, str]] = set()
+        areas = oj.entry_areas()
+        due: set[str] = set()
         if files[:1] == ["--reports"]:
-            sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "sizes")]
-            import run_sized
-            known = sorted(set(oj.entry_areas().values()))
+            import value_trail
+            scripts, known = value_trail.script_areas(ROOT), {}
 
-            def serves(name: str) -> tuple[list[str], set[str] | None]:
-                script = ROOT / "harness" / "oracles" / name
-                return oj.declared_oracles(script) or [], run_sized.script_areas(script, known)
-            idle = unchanged_serves(Path(files[1]), known, serves)
+            def owners(path: str) -> list[str]:
+                oracle, _fixture, key = oj.parse_path(path)
+                who = (oracle, key)
+                if who not in known:
+                    known[who] = value_trail.scripts_of(*who, scripts, areas)
+                return known[who]
+            due, unsure = still_due(value_trail.read_listing(ROOT), owners, left_out(Path(files[1])))
+            if unsure:
+                print(f"{len(unsure)} files have two scripts, of which one ran and one was left out: not told apart")
             files = files[2:]
         written = {x.strip() for f in files for x in Path(f).read_text().splitlines() if x.strip()}
-        areas = oj.entry_areas()
 
         def excused(path: str) -> str:
             where = oj.parse_path(path)
@@ -799,8 +822,8 @@ def main(argv: list[str]) -> int:
             oracle, fixture, key = where
             if (oracle, areas.get(key)) in reproduce.KEPT_WITH_CANDIDATES:
                 return "kept with the candidates"
-            if (oracle, areas.get(key)) in idle:
-                return "its script did not run: its inputs are unchanged"
+            if path in due:
+                return "its script did not run, as its inputs are unchanged, and wrote it when it last ran"
             rel = path.removeprefix("harness/")
             if any(rel.startswith(p) for p in reproduce.DECLINED):
                 return "declined on purpose"

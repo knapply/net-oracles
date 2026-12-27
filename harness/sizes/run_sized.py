@@ -38,6 +38,11 @@ earlier reason; its time limit also stops larger fixtures, as in a resumed
 run. With NETORACLES_GOLDEN_SIZED_DIR pointing at an empty directory this
 regenerates every value an earlier run computed without retrying its
 timeouts (the `oracles` workflow does this).
+A pair with a committed value (in DIR, or in the packs this run adds to) that runs out of time is run once more
+with AGAIN times the limit, since the machine may have been slow; a timeout on another network does not stop it.
+The value is lost only when the second run ends without one too, and the reason names both limits.
+--again FILE: write each pair that was run once more, with both limits and what came of it (the update keeps it in
+the run's record, harness/provenance/runs/).
 --shard K/N: only the tier's fixtures K, K + N, K + 2N, ... of their names in order
 (gen.tier_names), so that N jobs together cover the tier once (limits.yaml
 `hosted_shards`, the `oracles` workflow's split groups). A shard none of whose
@@ -278,6 +283,7 @@ class Task:
         self.source_sha = None              # real networks: sha256 of the pinned source file
         self.graph_sha = None               # sha256 of the network itself (sized.graph_digest)
         self.tags: set[str] = set()         # the fixture's structure tags (meta.json)
+        self.committed: set[tuple[str, str]] = set()    # (oracle, entry) pairs with a committed value (once_more)
 
 
 def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str], dict, Path]:
@@ -379,6 +385,8 @@ def spec_of(task: Task, entry: str) -> dict:
 # (scripts/oracle_jobs.py SLOW_ON_HOSTED) get this many times the limit, so that whether a run
 # computes their value does not depend on the machine it lands on.
 SLOW_FACTOR = 5
+AGAIN = 3       # times the limit, for the second run of a pair that has a committed value
+again: list[dict] = []      # each second run (--again)
 
 
 def allowance(task: Task, todo: dict[str, list[str]]) -> float:
@@ -387,8 +395,26 @@ def allowance(task: Task, todo: dict[str, list[str]]) -> float:
                for o, vs in todo.items() for v in vs)
 
 
-def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
-    """Runs the script on the pairs in `admit`; on failure splits them."""
+def once_more(task: Task, oracle: str, entry: str, limit: float, depth: int) -> None:
+    """The second run of a pair that has a committed value and ran out of time."""
+    first = f"no result within {limit:.0f} s"
+    log(f"  {task.id}: {oracle} {entry} has a committed value and gave {first}; run once more with {AGAIN} times the limit")
+    t0 = time.monotonic()
+    run_chunk(task, {oracle: [entry]}, depth + 1, AGAIN)
+    secs = time.monotonic() - t0
+    if have_golden(task, oracle, entry):
+        end = f"a value after {secs:.0f} s"
+    else:
+        then = task.skipped[oracle].get(entry, "the job's time ended before the second run did")
+        end = task.skipped[oracle][entry] = f"{first}; run once more: {then}"
+    with lock:
+        again.append({"oracle": oracle, "fixture": task.fixture, "entry": entry, "first": first,
+                      "limit": round(min(7200, AGAIN * limit)), "end": end})
+    log(f"  {task.id}: {oracle} {entry}, the second run: {end}")
+
+
+def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0, times: int = 1) -> None:
+    """Runs the script on the pairs in `admit`, with `times` the limit; on failure splits them."""
     todo = {o: [v for v in vs] for o, vs in admit.items() if vs}
     if not todo or task.unavailable:
         return
@@ -401,7 +427,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     cmd, env, cwd = prepare(task, todo, tag)
     if not cmd:
         return
-    limit = min(7200, 60 + allowance(task, todo))
+    limit = min(7200, times * (60 + allowance(task, todo)))
     # No chunk outlives the job's own deadline by more than a minute: the job
     # pushes its packs only when this script ends.
     limit = min(limit, max(60.0, deadline - time.monotonic() + 60))
@@ -479,7 +505,11 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     if count == 1:
         o, v = next((o, vs[0]) for o, vs in todo.items() if vs)
         if not have_golden(task, o, v):
-            if status == "timeout":
+            # a pair of SLOW_ON_HOSTED has had SLOW_FACTOR times the limit already
+            if (status == "timeout" and times == 1 and (o, v) in task.committed
+                    and (o, task.fixture, v) not in oracle_jobs.SLOW_ON_HOSTED):
+                once_more(task, o, v, limit, depth)
+            elif status == "timeout":
                 task.skipped[o][v] = f"no result within {limit:.0f} s"
                 if teaches_size(task.tags):
                     with lock:
@@ -602,6 +632,7 @@ def main(argv: list[str]) -> int:
     jobs, max_minutes, timeout, force, dry = os.cpu_count() or 2, None, None, False, False
     cpus: list[int] = []
     known: Path | None = None
+    again_file: Path | None = None
     shard: tuple[int, int] | None = None
     it = iter(argv)
     for a in it:
@@ -629,6 +660,8 @@ def main(argv: list[str]) -> int:
             cpus = [int(c) for c in next(it).split(",") if c.strip()]
         elif a == "--known":
             known = Path(next(it))
+        elif a == "--again":
+            again_file = Path(next(it))
         elif a == "--shard":
             k, _, n = next(it).partition("/")
             shard = (int(k), int(n))
@@ -734,6 +767,7 @@ def main(argv: list[str]) -> int:
     # tried on the larger ones (`learned`); mid before large.
     tasks.sort(key=lambda t: (t.tier == "large", t.n + t.m,
                               -sum(len(v) for v in t.wanted.values())))
+    committed: set[tuple[str, str, str]] = set()        # (oracle, fixture, entry) with a value
     timed_out: dict[tuple[str, str, str], str] = {}     # (oracle, fixture, entry) -> reason (--known)
     for root in [sized.GOLDEN_SIZED] + ([known] if known else []):
         for p in sorted(root.glob("*/*.json.gz")):
@@ -741,6 +775,7 @@ def main(argv: list[str]) -> int:
             if sized.stale(pack, fixture_sha.get(pack["fixture"]), graph_sha.get(pack["fixture"])):
                 continue            # computed on another file than the pinned one
             dims = fixture_dims.get(pack["fixture"])
+            committed.update((pack["oracle"], pack["fixture"], v) for v in pack["entries"])
             for v, why in pack["skipped"].items():
                 if why.startswith("no result within") and dims and v in MANIFEST:
                     if (not teaches_size(set(fixture_meta[pack["fixture"]].get("tags", [])))
@@ -763,10 +798,13 @@ def main(argv: list[str]) -> int:
             with lock:
                 unstarted.append(task)
             return
+        task.committed = {(o, v) for o, vs in task.wanted.items() for v in vs if (o, task.fixture, v) in committed}
         for o in list(task.wanted):
             keep = []
             for v in task.wanted[o]:
-                if (o, task.fixture, v) in timed_out:
+                if (o, v) in task.committed:
+                    keep.append(v)
+                elif (o, task.fixture, v) in timed_out:
                     task.skipped[o][v] = timed_out[(o, task.fixture, v)]
                 elif metric(v, task.n, task.m) >= learned.get((o, v), float("inf")):
                     task.skipped[o][v] = ("no result within the time limit on a smaller "
@@ -815,6 +853,8 @@ def main(argv: list[str]) -> int:
             why[(o, r)] = why.get((o, r), 0) + c
     for (o, r), c in sorted(why.items(), key=lambda kv: -kv[1])[:40]:
         log(f"skipped {c:>4} {o}: {r}")
+    if again_file:
+        again_file.write_text(json.dumps(sorted(again, key=lambda r: (r["oracle"], r["fixture"], r["entry"])), indent=1) + "\n")
     log(f"done in {(time.monotonic() - t0) / 60:.1f} min")
     ran: dict[tuple[str, str], set[str]] = {}
     for t in tasks:

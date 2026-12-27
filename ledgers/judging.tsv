@@ -3211,13 +3211,14 @@ scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
 scripts/golden_audit.py	golden_files()	88cb23a7764b
 scripts/golden_audit.py	graph_size()	708ac6639875
 scripts/golden_audit.py	input_independent_problems()	9154beae7c59
+scripts/golden_audit.py	left_out()	d31ace2231fc
 scripts/golden_audit.py	load_allow()	ecd4d67f71c2
 scripts/golden_audit.py	load_carried()	a1151277a692
 scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	ba43ea47fbd5
+scripts/golden_audit.py	main()	a34afa6dd5a6
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
@@ -3228,10 +3229,10 @@ scripts/golden_audit.py	read_pairs()	da5dd210f6e0
 scripts/golden_audit.py	sized_nonnumbers()	e6711defa5a5
 scripts/golden_audit.py	sized_problems()	ea73a5ac5dd5
 scripts/golden_audit.py	small_metas()	b166ba92b3cc
+scripts/golden_audit.py	still_due()	2dac3319fbdf
 scripts/golden_audit.py	the lines outside every function	76ff516174b0
 scripts/golden_audit.py	unanswered()	88ce5e6db092
 scripts/golden_audit.py	unanswered_problems()	38d22668d8f6
-scripts/golden_audit.py	unchanged_serves()	a72b8819890f
 scripts/golden_audit.py	unwritten()	cbde1e73fe5d
 scripts/kernels.py	(MOVES, ABSOLUTE)	10d9335310ea
 scripts/kernels.py	JUDGE	685c53570488
@@ -3400,7 +3401,7 @@ scripts/oracle_jobs.py	parse_path()	21485310a990
 scripts/oracle_jobs.py	protocol_check()	4a5d2e8b5cf9
 scripts/oracle_jobs.py	r_packages()	44ed699b17eb
 scripts/oracle_jobs.py	rerun_tolerance()	902ae10342c4
-scripts/oracle_jobs.py	run_sized()	30727b28ec73
+scripts/oracle_jobs.py	run_sized()	cd0dde1d2986
 scripts/oracle_jobs.py	run_status()	e82e35fcd157
 scripts/oracle_jobs.py	sampled()	15c9665212ae
 scripts/oracle_jobs.py	script_oracle()	5c0095250105

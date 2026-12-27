@@ -174,6 +174,17 @@ class Record(Tree):
         pv.record(art, ["up"], self.root)
         self.assertEqual(pv.read_runs(self.root)["78"]["jobs"]["up"]["blas_kernel"], "chosen by the processor: SkylakeX")
 
+    def test_a_second_run_with_a_longer_limit_stands_in_the_record(self):
+        self.put(self.a, "new")
+        art = self.artifacts(changed=[self.a], written=[self.a])
+        twice = [{"oracle": "t", "fixture": "mid_x", "entry": "k", "first": "no result within 180 s", "limit": 540, "end": "a value after 200 s"}]
+        (art / "oracles-up" / "again-up.json").write_text(json.dumps(twice))
+        pv.record(art, ["up"], self.root)
+        job = pv.read_runs(self.root)["78"]["jobs"]["up"]
+        self.assertEqual(job["again"], twice)
+        rows = {p: r for p, r in pv.read_listing(self.root).items() if r[1] == "78/up"}
+        self.assertEqual([pv.run_problem(r[1], pv.read_runs(self.root)) for r in rows.values()], [None])
+
     def test_the_first_update_gives_every_value_a_run(self):
         pv.write_listing(self.root, {p: (s, "-", "-") for p, s in pv.tree_values(self.root).items()})
         art = self.artifacts(changed=[self.pack], written=[self.a, self.b, "harness/golden/t/VERSION", self.pack],

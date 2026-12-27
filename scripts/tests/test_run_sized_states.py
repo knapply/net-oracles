@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HARNESS = ROOT / "harness"
@@ -115,6 +116,56 @@ class Planted(unittest.TestCase):
         self.assertEqual(seconds("mid_plc_dir_4000", {"sna": ["triad_census"]}), 120 * run_sized.SLOW_FACTOR)
         self.assertEqual(seconds("mid_plc_dir_4000", {"igraph": ["triad_census"], "sna": ["degree_all"]}), 240)
         self.assertEqual(seconds("mid_gnm_dir_3000", {"sna": ["triad_census"]}), 120)
+
+    def timed(self, slow_at, committed=True, name="fx_planted", oracle="networkx", entry="a"):
+        """One pair whose script ends only with a limit of `slow_at` seconds or more; the limits it was given."""
+        limits = []
+        shutil.rmtree(run_sized.WORK, ignore_errors=True)
+
+        def run(cmd, *a, timeout=None, env=None, **k):
+            limits.append(timeout)
+            if timeout < slow_at:
+                raise subprocess.TimeoutExpired(cmd, timeout)
+            d = Path(env["NETORACLES_GOLDEN_DIR"]) / oracle / name
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{entry}.csv").write_text("value\n1\n")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        script = self.tmp / "planted_oracle.py"
+        script.write_text("pass\n")
+        task = run_sized.Task(script, name, "mid", {oracle: [entry]}, 120, {}, 10, 10)
+        task.committed = {(oracle, entry)} if committed else set()
+        with mock.patch.object(run_sized.subprocess, "run", run), mock.patch.object(run_sized, "again", []), \
+                mock.patch.dict(run_sized.learned, clear=True), mock.patch.dict(run_sized.MANIFEST, {entry: {"params": {"fn": "distances"}}}):
+            run_sized.run_chunk(task, task.wanted)
+            return task, limits, list(run_sized.again), dict(run_sized.learned)
+
+    def test_a_committed_value_that_runs_out_of_time_is_run_once_more(self):
+        """The plants: a slow machine (the first limit is too short, the second is not), a pair that ends in neither, one
+        without a committed value, and one that had the longer limit from the start. In a hosted run ego_betweenness_order2
+        gave nothing in 180 s on a network where its value was committed, and the update lost the value."""
+        task, limits, again, learned = self.timed(400)
+        self.assertEqual(limits, [180, 540])
+        self.assertTrue(run_sized.have_golden(task, "networkx", "a"))
+        self.assertEqual((task.skipped["networkx"], learned), ({}, {}))
+        self.assertEqual([(r["entry"], r["fixture"], r["first"], r["limit"]) for r in again], [("a", "fx_planted", "no result within 180 s", 540)])
+        self.assertIn("a value after", again[0]["end"])
+        task, limits, again, learned = self.timed(10 ** 6)
+        self.assertEqual(limits, [180, 540], "once more, not again and again")
+        why = task.skipped["networkx"]["a"]
+        self.assertEqual(why, "no result within 180 s; run once more: no result within 540 s")
+        self.assertEqual((sized.skip_state(why), again[0]["end"], list(learned)), ("size", why, [("networkx", "a")]))
+        # the update keeps no committed value for it, and says that it is lost
+        packs = [{"oracle": "networkx", "fixture": "fx_planted", "entries": e, "skipped": s} for e, s in (({"a": 1}, {}), ({}, {"a": why}))]
+        self.assertEqual(run_sized.oracle_jobs.carry_over(*packs, {}), [])
+        task, limits, again, _ = self.timed(400, committed=False)
+        self.assertEqual((limits, again, task.skipped["networkx"]["a"]), ([180], [], "no result within 180 s"))
+        task, limits, again, _ = self.timed(10 ** 6, True, "mid_plc_dir_4000", "sna", "triad_census")
+        self.assertEqual((limits, again), ([60 + 120 * run_sized.SLOW_FACTOR], []))
+
+    def test_a_timeout_elsewhere_does_not_leave_out_a_committed_value(self):
+        text = (HARNESS / "sizes" / "run_sized.py").read_text()
+        work = text[text.index("    def work(task"):]
+        self.assertLess(work.index("if (o, v) in task.committed:"), work.index("learned.get("))
 
     def test_a_script_that_fails_while_loading_is_a_script_error_and_fails(self):
         task = self.run_script("raise RuntimeError('planted load failure')\n")

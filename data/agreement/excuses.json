@@ -3,11 +3,11 @@
  "networks": 41,
  "entries": {
   "measures": 1537,
-  "readings": 241
+  "readings": 242
  },
  "applies": {
   "measures": 50180,
-  "readings": 6966
+  "readings": 6990
  },
  "measures": {
   "cells": {
@@ -22,9 +22,9 @@
    "elsewhere": 3594
   },
   "sides": {
-   "value": 104999,
+   "value": 104997,
    "bound": 1159,
-   "tested": 4630,
+   "tested": 4632,
    "untested": 727,
    "missing": 22,
    "not_computed": 2608,
@@ -39,7 +39,7 @@
    "bound": 0,
    "tested": 0,
    "untested": 0,
-   "missing": 0,
+   "missing": 24,
    "not_computed": 30,
    "outside": 49,
    "undefined": 288,
@@ -50,7 +50,7 @@
    "bound": 0,
    "tested": 0,
    "untested": 0,
-   "missing": 0,
+   "missing": 24,
    "not_computed": 30,
    "outside": 49,
    "undefined": 288,
