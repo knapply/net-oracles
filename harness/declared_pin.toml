@@ -73,4 +73,6 @@
 # 86 to 84: igraph's order of tied edges in Girvan and Newman's division is judged as a run of the division
 # (uniqueness: girvan_newman), no longer declared.
 # 84 to 83: NetworkX's communicability betweenness is 0 below three nodes, and within 0.126 on senate_month.
-unchecked = 83
+# 83 to 81: sna differs from the three dimensions of Krackhardt on one node alone, where its whole answer is stated, and
+# igraph's weighted eigenvector is held to its documentation and to the zeros of F104 and F113 (eigenvector_weighted_igraph).
+unchecked = 81

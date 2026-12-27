@@ -147,12 +147,14 @@ effective_size:
     definition:
       call: "Burt's formula term by term in exact arithmetic (oracles/positions_definition_oracle.py); no value for a node without a contact (0 / 0)"
     networkx:
-      call: "nx.effective_size(MultiGraph | MultiDiGraph)"
+      call: "nx.effective_size(H, nodes = list(H), weight = 'z'), H the undirected graph of the mutual weights z_ij = a_ij + a_ji (parallel ties added up, a self-loop once), each tie of weight 1"
       expect: [{same_as: definition/effective_size_as_networkx}]
       differs_when: [loops]
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie
-        volume and can be its strongest tie. The definition ignores loops.
+        volume and can be its strongest tie. The definition ignores loops. The call names the nodes: without `nodes`
+        NetworkX 3.7 takes another path, with other numbers on weighted networks and on directed ones with a
+        node without out-ties (finding F025).
     manynet:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       expect: [{same_as: definition/effective_size_as_manynet}]
@@ -191,7 +193,7 @@ effective_size_weighted:
         redundancy of every contact, are not proportions or not defined (the definition
         oracle writes no value).
     networkx:
-      call: "nx.effective_size(G, weight = 'weight')"
+      call: "nx.effective_size(H, nodes = list(H), weight = 'z'), H the undirected graph of the mutual weights z_ij = a_ij + a_ji (parallel ties added up, a self-loop once)"
       expect: [{same_as: definition/effective_size_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
@@ -207,7 +209,9 @@ effective_size_weighted:
       reason: >-
         Burt's effective size counts a node's neighbours; NetworkX's weighted
         formula also counts a neighbour's self-loop as redundancy (0.5 for
-        node 0 of 1-0 plus a loop at 1, against 1).
+        node 0 of 1-0 plus a loop at 1, against 1). The call names the nodes: without `nodes`
+        NetworkX 3.7 takes another path, with other numbers on weighted networks and on directed ones with a
+        node without out-ties (finding F025).
 
 efficiency:
   non_numbers: [nan]
@@ -218,7 +222,7 @@ efficiency:
     definition:
       call: "effective size divided by the number of contacts, exact arithmetic; no value for a node without a contact (0 / 0)"
     networkx:
-      call: "nx.effective_size(G) / number of distinct neighbours other than the node"
+      call: "nx.effective_size(H, nodes = list(H), weight = 'z') / number of distinct neighbours other than the node, H as in effective_size"
       expect: [{same_as: definition/efficiency_as_networkx}]
       differs_when: [loops]
       reason: NetworkX keeps self-loops in the effective size (see effective_size).

@@ -1804,11 +1804,37 @@ class Silence(unittest.TestCase):
             (k / "silent.tsv").write_text("\t".join(triage.SILENT_COLS) + "\n" + silent)
             man = {"e": {"oracles": {o: {"call": "-"} for o in values}}}
             res = triage.triage(root, man, {}, triage.load_silences(k), ran, too_large, {"e": "a"})
+        self.wide = res["wide"]
+        self.fails = triage.failing(res, {"unknown"})
         return ({(r["tool"], r["graph"]): (r["how"], r["status"]) for r in res["silent_rows"]},
                 [r["status"] for r in res["stops"]], triage.summary(res))
 
     RAN = {"a_networkx_oracle.py": {}, "r_a.R": {}, "a_definition_oracle.py": {}}
     V = {"definition": ["g", "h"], "networkx": ["g"]}
+
+    def test_a_line_under_whose_condition_the_tool_answers_is_a_problem(self):
+        """networkx answers on g and not on h, both with loops: a line for its silence there would excuse a value lost on g."""
+        line = "networkx\te\t{}\t{}\ta reason\n"
+        for when, n, wide in (("loops", 0, True), ("", 0, True), ("never", 0, True), ("no_tie", 0, True), ("loops", 3, False),
+                              ("weighted", 0, False), ("loops,sometimes", 0, False), ("acyclic", 0, False)):
+            rows, _st, text = self.judge(self.V, self.RAN, silent=line.format(when, n))
+            self.assertEqual([(w["tool"], w["entry"], w["graphs"]) for w in self.wide], [("networkx", "e", ["g"])] * wide, when)
+            self.assertEqual("WIDE silent.tsv: networkx | e" in text, wide)
+            known = when.split(",")[0] in ("loops", "", "no_tie") and n < 3
+            self.assertEqual(rows["networkx", "h"][1], "known" if known else "unknown", when)
+            self.assertEqual(self.fails, wide or not known, when)
+
+    def test_a_line_of_stops_that_names_an_entry_is_asked_too(self):
+        ran = dict(self.RAN, **{"a_networkx_oracle.py": {"errors": [{"graph": "h", "entry": "e", "tail": "ValueError: no"}]}})
+        for output, status, wide in (("ValueError: no; of e", "known", True), ("ValueError: no; of other", "unknown", False),
+                                     ("ValueError: no", "known", False)):
+            _rows, st, _text = self.judge(self.V, ran, stops=f"a_networkx_oracle.py\t{output}\tloops\t0\ta reason\n")
+            self.assertEqual((st, bool(self.wide)), ([status], wide), output)
+
+    def test_a_condition_nobody_knows_is_refused(self):
+        for when in ("lops", "loops,edgless", "Sometimes"):
+            with self.assertRaisesRegex(ValueError, "neither a tag nor a condition"):
+                self.judge(self.V, self.RAN, silent=f"networkx\te\t{when}\t0\ta reason\n")
 
     def test_a_planted_silence_is_a_row_and_unknown(self):
         rows, _st, text = self.judge(self.V, self.RAN)
@@ -1819,7 +1845,7 @@ class Silence(unittest.TestCase):
         for line, want in (("networkx\te\tloops\t0\tself-loops\n", "known"),
                            ("networkx\te\tloops\t50\tself-loops\n", "unknown"),
                            ("networkx\te\tnull_graph\t0\tno nodes\n", "unknown"),
-                           ("networkx\te\tnever\t0\tnever answers\n", "known"),
+                           ("networkx\te\tnever\t0\tnever answers\n", "unknown"),
                            ("sna\te\t\t0\tanother tool\n", "unknown")):
             self.assertEqual(self.judge(self.V, self.RAN, silent=line)[0][("networkx", "h")], ("silent", want), line)
 
@@ -1871,6 +1897,18 @@ class Silence(unittest.TestCase):
             self.assertEqual(self.judge(self.V, ran, stops=line, n=6)[0][("networkx", "h")], ("declined", want), line)
         other = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [dict(said, oracle="sna")]}})
         self.assertEqual(self.judge(self.V, other, n=6)[0][("networkx", "h")], ("silent", "unknown"))
+
+    def test_a_reason_that_is_not_so_is_unknown_whatever_line_lists_it(self):
+        """The network of `judge` has a node, or n of them, and one self-loop without a weight."""
+        line = "a_networkx_oracle.py\t^declined: \t\t0\tany reason\n"
+        for said, n, so in (("no nodes", 1, False), ("no ties: nothing to share", 6, True), ("no ties, or a model that fits", 6, True), ("a negative weight: no length", 1, False),
+                            ("more than 5 nodes", 6, True), ("more than 5 nodes", 5, False), ("fewer than two nodes", 1, True), ("fewer than two nodes: no pair", 2, False),
+                            ("a self-loop: not simple", 1, True), ("parallel edges: which", 2, False), ("a weight of 0 or below is no length", 1, False), ("two nodes at distance 0: no reciprocal", 2, False),
+                            ("no cycle: every eigenvalue is 0", 1, False), ("more than one component", 1, False), ("more than one component", 2, True)):
+            ran = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [{"graph": "h", "entry": "e", "oracle": "networkx", "tail": f"declined: {said}"}]}})
+            rows, _st, text = self.judge(self.V, ran, stops=line, n=n)
+            self.assertEqual(rows["networkx", "h"], ("declined", "known" if so else "unknown"), (said, n))
+            self.assertEqual("(not so of this network)" in text, not so)
 
     def test_an_entry_belongs_to_the_script_of_its_area(self):
         """An area script and the tool's general one both run: the entry is answered by either."""

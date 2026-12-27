@@ -50,7 +50,10 @@ for m in pkgutil.walk_packages(runner.__path__, "runner."):
         skipped.append(m.name)
 from runner import candidate, config, eigen_space, lineage, randomized, ranges, references, verify
 assert os.path.realpath(runner.__file__).startswith(top + os.sep)
-said = lambda x: hashlib.sha256(repr(sorted(x.items()) if isinstance(x, dict) else sorted(x)).encode()).hexdigest()
+def still(x):                                 # sets and dicts in one order: that of a set changes from process to process
+    return (sorted(((still(k), still(v)) for k, v in x.items()), key=repr) if isinstance(x, dict) else sorted(map(still, x), key=repr)
+            if isinstance(x, (set, frozenset)) else [still(y) for y in x] if isinstance(x, (list, tuple)) else x)
+said = lambda x: hashlib.sha256(repr(still(x) if isinstance(x, dict) else sorted(still(x), key=repr)).encode()).hexdigest()
 got = {"modules": names, "skipped": skipped}
 for name, value in (("one_source", references.one_source()), ("trivial_references", references.trivial_references()),
                     ("input_independent", references.input_independent()), ("ranges", ranges.live()),

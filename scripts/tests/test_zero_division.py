@@ -91,6 +91,7 @@ class Problems(unittest.TestCase):
     def test_a_row_nothing_needs_and_a_row_without_a_reason(self):
         m = {"t": entry("x")}
         self.assertEqual(len(zd.problems(m, {}, set(), [row("convention", "t", "x"), row("site", "m.f", "a -> 0")])), 2)
+        self.assertEqual(len(zd.problems(m, {}, set(), [row("convention", "t", "x"), row("site", "m.f", "a -> 0")], (), {"t": "why"})), 1)
         bad = zd.problems(m, {"t": {SITE}}, set(), [row("convention", "t", "x", "so"), row("habit", "u", "x")])
         self.assertEqual(len(bad), 2, bad)
 
@@ -252,6 +253,26 @@ class Given(unittest.TestCase):
             self.assertIn("t gives no value beside its 0 (pair)", got["f"])
             self.assertEqual(zd.given({"f": m["f"]}, {"f": {"empty": [0.0]}}, said[1:], Path(d)), {})
             self.assertEqual(zd.given({"e": m["e"]}, {"e": {"empty": [float("nan")]}}, [], Path(d)), {})
+
+    def test_a_tool_that_has_no_file_beside_the_number(self):
+        """A tool that is declared to have no value where a divisor vanishes writes no file: the number is asked for its reason as
+        beside a nan. What the tool leaves out for the kind of graph, or where no other tool answers either, asks for none."""
+        def m(**b):
+            return {"e": {"oracles": {"definition": {"call": "steps"}, "x": {}, "y": b}}}
+        cells = {"e": {"empty": [1.0]}}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x" / "empty" / "e.csv"
+            p.parent.mkdir(parents=True)
+            p.write_text("value\n1\n")
+            for b in ({"undefined_when": ["isolates"]}, {"undefined_on": ["empty"]}):
+                self.assertEqual(zd.absent(m(**b), cells, Path(d)), {"e": ("y", "empty")})
+                self.assertIn("y is declared to have no value", zd.given(m(**b), cells, [], Path(d))["e"])
+                self.assertTrue(zd.unreasoned(zd.given(m(**b), cells, [], Path(d)), [], m(**b)))
+            for b in ({}, {"undefined_when": ["loops"]}, {"undefined_when": ["isolates", "directed"]}):     # `empty` is directed
+                self.assertEqual(zd.absent(m(**b), cells, Path(d)), {})
+            self.assertEqual(zd.absent(m(undefined_when=["isolates"]), {"e": {"empty": [float("nan")]}}, Path(d)), {})
+            p.unlink()
+            self.assertEqual(zd.absent(m(undefined_when=["isolates"]), cells, Path(d)), {})
 
     def test_the_number_needs_its_reason(self):
         m, why = {"e": entry("a count of pairs")}, {"e": "no tool of the entry has a value there (empty)"}

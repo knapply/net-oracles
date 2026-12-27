@@ -216,7 +216,8 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      documented, offset_of, power_step_of, power_tol_of, parse_values, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
-from harness.common import all_tags  # noqa: E402
+import conditions  # noqa: E402
+from harness.common import TAGS, all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
 from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs, scaled  # noqa: E402
@@ -400,6 +401,8 @@ TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it
 OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
 SLOW = TIME_LIMIT + ": "        # an `output` that names the entries, parted by commas, whose time limit it speaks of
 TIES = re.compile(r"; from (\d+) ties$")        # at the end of an `output`: the least number of edges, where time or memory goes with them
+OF = re.compile(r"; of ([\w,]+)$")             # at the end of an `output`: the entries it speaks of
+SOMETIMES = "sometimes"         # in `when`: the tool answers on some of these networks, and nothing the network shows tells which
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
@@ -419,11 +422,18 @@ def load_silences(kdir: Path = KNOWN) -> tuple[list[dict], dict[tuple[str, str],
         least = TIES.search(r["output"])
         r["ties"] = int(least.group(1)) if least else 0
         r["output"] = TIES.sub("", r["output"])
+        of = OF.search(r["output"])
+        r["of"] = set(of.group(1).split(",")) if of else set()
+        r["output"] = OF.sub("", r["output"])
         r["slow"] = set(r["output"][len(SLOW):].split(",")) if r["output"].startswith(SLOW) else set()
         r["output"] = re.compile(TIME_LIMIT if r["slow"] else r["output"])
     lines = table(kdir / "silent.tsv", SILENT_COLS)
     for r in stops + lines:
         r["when"], r["min_n"] = set(filter(None, r["when"].split(","))), int(r["min_n"] or 0)
+        r["sometimes"] = SOMETIMES in r["when"]
+        r["when"].discard(SOMETIMES)
+        if odd := r["when"] - TAGS - set(conditions.CONDITIONS) - {NEVER}:
+            raise ValueError(f"{kdir}: `when` asks for {', '.join(sorted(odd))}, neither a tag nor a condition of fuzz/conditions.py")
     for r in lines:
         silent[(r["tool"], r["entry"])].append(r)
     return stops, silent
@@ -472,6 +482,38 @@ def applies(spec: dict, meta: dict) -> bool:
 
 def tags_of(meta: dict) -> set[str]:
     return all_tags(meta["tags"], meta["n"], meta["directed"])
+
+
+def shown(meta: dict) -> set[str]:
+    """What a line of silent.tsv or stops.tsv may ask of the network: its tags and the conditions it meets (conditions_met)."""
+    return tags_of(meta) | meta.get("met", set())
+
+
+def conditions_met(silences: tuple, gpath: Path, meta: dict) -> set[str]:
+    """The conditions of fuzz/conditions.py that the lines ask for and the network meets."""
+    stops, silent = silences
+    asked = {w for r in (*stops, *(r for ls in silent.values() for r in ls)) for w in r["when"]} & set(conditions.CONDITIONS)
+    if not asked:
+        return set()
+    edges, directed = graph_of(gpath, meta, {})
+    return conditions.met(asked, meta["n"], directed, [(a, b) for a, b, _w in edges], [w for *_ab, w in edges] if meta["weighted"] else None)
+
+
+def words_of(ran: dict) -> dict[str, set[str]]:
+    """{network: the reasons any script gave there}."""
+    out: dict = defaultdict(set)
+    for rec in ran.values():
+        for d in rec.get("declined", []):
+            out[d["graph"]].add(d["tail"])
+    return out
+
+
+def untrue(words: set[str], gpath: Path, meta: dict) -> set[str]:
+    """Those of the reasons given for the network that it shows to be wrong (conditions.SAID): "no nodes" of one that has some."""
+    if not words:
+        return set()
+    edges, directed = graph_of(gpath, meta, {})
+    return conditions.untrue(words, meta["n"], directed, [(a, b) for a, b, _w in edges], [w for *_ab, w in edges] if meta["weighted"] else None)
 
 
 def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None,
@@ -599,8 +641,10 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
         """What is wrong with a value beside the formula worked out a second time (runner/again.py); empty: nothing;
         None: it is not worked out here. `rel` and `abs_`: the room the side's own tolerance adds."""
         rule = againmod.AGAIN.get(entry)
-        got = flat(v) if isinstance(v, list) else None
-        if rule is None or got is None:
+        if rule is None or not isinstance(v, list):
+            return None
+        got = refs.mode_values(v, mode) if getattr(rule, "of_rows", False) else flat(v)
+        if got is None:
             return None
         got = [math.nan if x is None or isinstance(x, str) else x for x in got]
         wrong = unbroken(broken, (entry, "a second time"), rule, network(), got, rel, abs_)
@@ -1002,7 +1046,7 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
         for g, entry, tail in ends:
             if g not in metas:
                 continue
-            tags, n, ties = tags_of(metas[g]), metas[g]["n"], metas[g].get("ties", 0)
+            tags, n, ties = shown(metas[g]), metas[g]["n"], metas[g].get("ties", 0)
             out.append({"graph": g, "script": s, "entry": entry, "output": tail[-200:],
                         "status": "known" if listed(stops, s, tail, tags, n, entry, ties) else "unknown"})
         late = [r for r in out if r["script"] == s and r["output"] == TIME_LIMIT]
@@ -1018,9 +1062,9 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
 def listed(stops: list[dict], script: str, tail: str, tags: set, n: int, entry: str = "-", ties: int = 0) -> bool:
     """Whether a line of stops.tsv lists this output of the script on such a graph. A line speaks of a reason
     the script gave itself only where its pattern names one (REASON), so none lists it by accident, and one that names
-    the entries of a time limit (SLOW) of those only, on a graph of as many edges as it asks for (TIES)."""
+    entries (SLOW, OF) of those only, on a graph of as many edges as it asks for (TIES)."""
     return any(r["script"] in (script, ANY) and meets(r, tags, n) and r["output"].search(tail)
-               and (not r.get("slow") or entry in r["slow"]) and ties >= r.get("ties", 0)
+               and (not r.get("slow") or entry in r["slow"]) and (not r.get("of") or entry in r["of"]) and ties >= r.get("ties", 0)
                and (r["output"].pattern == TIME_LIMIT) == (tail in (TIME_LIMIT, OVER_BUDGET))
                and bool(REASON.match(r["output"].pattern)) == bool(REASON.match(tail)) for r in stops)
 
@@ -1041,7 +1085,8 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
     """One row per (graph, entry, tool) with no value and no declaration: `stopped` when a script of the
     tool stopped on the graph (the stop's own status), `too large` when the run left the value out of the pack,
     `not in the pack` (known) for a tool of `without`, named as not there and not there,
-    `declined` when the script says why (known by a line of stops.tsv for that reason, or of silent.tsv),
+    `declined` when the script says why (known by a line of stops.tsv for that reason, but not where the network shows it wrong; a line of silent.tsv takes a refusal of the
+    tool as well, and none of the script's own reasons),
     else `silent` (known by a line of silent.tsv)."""
     out = []
     stops, silent = silences
@@ -1053,7 +1098,7 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
             continue            # no script of the tool runs in the fuzz (run.py LEFT_OUT), or not for this entry
                                 # (ENTRIES_LEFT_OUT) or on this graph (CASE_AREA, MAX_NODES): the run asked
                                 # nothing, so nothing is missing
-        tags, n, why = tags_of(metas[g]), metas[g]["n"], ""
+        tags, n, why = shown(metas[g]), metas[g]["n"], ""
         at = [stopped[(s, g, x)] for s in mine for x in ("-", e) if (s, g, x) in stopped]
         if o in without:
             how, status = "not in the pack", "known"
@@ -1063,12 +1108,14 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
             how, status = "too large", "known"
         else:
             how = "silent" if (o, e) in wrote else "never"
-            lines = [r for r in silent.get((o, e), []) if NEVER in r["when"] or how == "silent"] + silent.get((ANY, ANY), [])
+            lines = [r for r in silent.get((o, e), []) if (NEVER in r["when"]) == (how == "never")] + silent.get((ANY, ANY), [])
             known = any(meets(r, tags | {NEVER}, n) for r in lines)
             said = [(s, x) for s, x in reasons.get((g, e, o), []) if s in mine]
             if said:
                 how, why = "declined", said[0][1]
-                known = known or all(listed(stops, s, x, tags, n, e, metas[g].get("ties", 0)) for s, x in said)
+                known = all(listed(stops, s, x, tags, n, e, metas[g].get("ties", 0)) or known and x.startswith("refused: ") for s, x in said)
+                if wrong := [x for _s, x in said if x in metas[g].get("untrue", ())]:
+                    known, why = False, f"{wrong[0]} (not so of this network)"
             status = "known" if known else "unknown"
         out.append({"graph": g, "entry": e, "tool": o, "how": how, "status": status, "why": why})
     return out
@@ -1278,18 +1325,23 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     asked = asked_of(graphs, manifest)      # every value of every case graph took over 5 GB (run 51696132126)
     subspace: dict[tuple[str, str], int] = defaultdict(int)
     metas: dict[str, dict] = {}
-    quiet, wrote, broken = [], set(), []
+    quiet, wrote, broken = [], defaultdict(set), []
+    words = words_of(ran or {})
     for g in graphs:
         metas[g] = json.loads((gdir / g / "meta.json").read_text())
         with (gdir / g / "edges.csv").open() as f:
             metas[g]["ties"] = sum(1 for x in f if x.strip()) - 1
+        if silences and ran is not None:
+            metas[g]["met"] = conditions_met(silences, gdir / g, metas[g])
+            metas[g]["untrue"] = untrue(words.get(g, set()), gdir / g, metas[g])
     for g, j in zip(graphs, judge_graphs(graphs, gdir, jobs, vdir, manifest, known, law_alpha, named_laws, asked)):
         tags = tags_of(metas[g])
         for total, part in ((counts, j.counts), (sides, j.sides), (subspace, j.subspace), *([(spent, j.spent)] if spent is not None else [])):
             for k, v in part.items():
                 total[k] = total.get(k, 0) + v
         quiet += j.quiet
-        wrote |= j.wrote
+        for cell in j.wrote:
+            wrote[cell].add(g)
         broken += j.broken
         states.update(j.states)
         rows += j.rows
@@ -1329,8 +1381,8 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here, without=
     """The rows of `stop_rows` and `silence_rows`, and `silences`: their counts per (entry, tool, how) and per
     script and last line of its output, unknown ones with up to five graphs."""
     if ran is None:
-        return {"silent_rows": [], "stops": [], "silences": []}
-    stops, _silent = silences
+        return {"silent_rows": [], "stops": [], "silences": [], "wide": []}
+    stops, silent = silences
     srows = stop_rows(ran, metas, stops)
     stopped = {(r["script"], r["graph"], r["entry"]): r["status"] for r in srows}
     qrows = silence_rows(quiet, wrote, metas, silences, stopped, ran, areas, too_large, here, without)
@@ -1344,7 +1396,33 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here, without=
             k["graphs"].append(r["graph"])
         if r["why"] and r["why"] not in k.setdefault("why", []) and len(k["why"]) < 5:
             k["why"].append(r["why"])
-    return {"silent_rows": qrows, "stops": srows, "silences": [keys[k] for k in sorted(keys)]}
+    return {"silent_rows": qrows, "stops": srows, "silences": [keys[k] for k in sorted(keys)],
+            "wide": wide_lines(stops, silent, wrote, metas, ran, areas, here)}
+
+
+def speaks_of(r: dict, tool: str, entry: str, ran: dict) -> bool:
+    """Whether a line of stops.tsv can mean this tool of the script: not where its words were given in the run for the entry and another
+    tool of the script alone (sna's refusal of a matrix of one row, beside igraph's answer)."""
+    said = {d.get("oracle") for d in ran.get(r["script"], {}).get("declined", []) if d.get("entry") == entry and r["output"].search(d["tail"])}
+    return not said or tool in said
+
+
+def wide_lines(stops: list[dict], silent: dict, wrote: dict, metas: dict, ran: dict, areas: dict, here: set) -> list[dict]:
+    """The lines that say more than is so: the tool gives a value for the entry on a network of the run that meets the condition under
+    which it is said to give none. Such a line would excuse a value that is lost there. `wrote`: {(tool, entry): the networks it
+    answers on}. A line speaks of the network without nodes only where it names it (null_graph). A line of
+    stops.tsv is asked where it names its entries and is no limit of time; one marked `sometimes` says itself that the tool
+    answers on some of them."""
+    asked = [("silent.tsv", o, e, r) for (o, e), rows in silent.items() for r in rows]
+    asked += [("stops.tsv", o, e, r) for r in stops for e in sorted(r["of"]) for o in {o for o, x in wrote if x == e}
+              if r["script"] in scripts_of(o, areas.get(e), ran, here) and speaks_of(r, o, e, ran)]
+    out = []
+    for name, o, e, r in asked:
+        on = sorted(g for g in wrote.get((o, e), ()) if (metas[g]["n"] or "null_graph" in r["when"]) and meets(r, shown(metas[g]) | {NEVER}, metas[g]["n"])
+                    and metas[g].get("ties", 0) >= r.get("ties", 0)) if not r["sometimes"] else []
+        if on:
+            out.append({"list": name, "tool": o, "entry": e, "when": sorted(r["when"]), "min_n": r["min_n"], "count": len(on), "graphs": on[:5]})
+    return sorted(out, key=lambda x: (x["list"], x["tool"], x["entry"], x["when"]))
 
 
 def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: str, tags):
@@ -1700,13 +1778,14 @@ def tool_versions(vdir: Path) -> dict[str, str]:
     return {p.parent.name: p.read_text().strip() for p in sorted(vdir.glob("*/VERSION"))}
 
 
-def excuses(known: dict, silent: dict, cases: Path) -> dict[str, int]:
+def excuses(known: dict, silences: tuple[list, dict], cases: Path) -> dict[str, int]:
     """How many keys, cases and silences excuse without a comparison (fuzz/known/pins.toml)."""
     specs = [load_case(p) for p in sorted(cases.glob("*/case.json"))]
     return {"unstable_cases": sum(1 for c in specs if c.get("unstable")),
             "not_runnable_cases": sum(1 for c in specs if c.get("not_runnable")),
             "alone_keys": sum(1 for ks in known.values() for k in ks if k.get("alone")),
-            "open_silences": sum(1 for ls in silent.values() for r in ls if r["reason"].startswith("open:"))}
+            "open_silences": sum(1 for ls in silences[1].values() for r in ls if r["reason"].startswith("open:")),
+            "sometimes_silences": sum(r["sometimes"] for ls in (silences[0], *silences[1].values()) for r in ls)}
 
 
 def check_pins(found: dict[str, int], pins: dict[str, int]) -> list[str]:
@@ -1723,7 +1802,7 @@ def check_pins(found: dict[str, int], pins: dict[str, int]) -> list[str]:
 
 def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
     pins = tomllib.loads((kdir / "pins.toml").read_text())
-    found = excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES)
+    found = excuses(load_known(kdir), load_silences(kdir), cases or CASES)
     if "toothless_keys" in pins:        # keys listed as explaining a gross error (scripts/key_teeth.py)
         found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
     if "loose_keys" in pins:            # keys listed as excusing another error where their defect is at work
@@ -1946,6 +2025,8 @@ def summary(res: dict) -> str:
         if s["status"] != "known" and s["how"] != "stopped":
             lines.append(f"SILENT {s['entry']} | {s['tool']} x{s['count']} ({s['how']}; e.g. {s['graphs'][0]})"
                          + "".join(f" [{w}]" for w in s.get("why", [])[:2]))
+    lines += [f"WIDE {w['list']}: {w['tool']} | {w['entry']} when {','.join(w['when']) or 'any'} from {w['min_n']} nodes: the tool answers on "
+              f"{w['count']} such networks (e.g. {w['graphs'][0]}): narrow the line" for w in res.get("wide", [])]
     for c in cases:
         if c["result"] != "reproduced":
             lines.append(f"CASE {c['case']}: {c['result']}")
@@ -2066,6 +2147,7 @@ def failing(res: dict, on: set) -> bool:
     return (bool(res.get("broken")) or "open" in on and bool(res.get("missing") or res.get("not_missing")) or ("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
             or ("changed" in on and any(k["key_status"] == "changed" for k in res["keys"]))
             or ("unknown" in on and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
+            or "unknown" in on and bool(res.get("wide"))
             or ("open" in on and any(x["new"] for x in res["open"]))
             or ("cases" in on and not all(passed(c) for c in res["cases"])))
 

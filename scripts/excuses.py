@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the manifest excuses: how many cells each kind of excuse covers, and five things none may do.
+"""What the manifest excuses: how many cells each kind of excuse covers, and six things none may do.
 
     python3 scripts/excuses.py check    # fail on a rule below, or where data/agreement/excuses.json is stale
     python3 scripts/excuses.py count    # write data/agreement/excuses.json, the table of the method page
@@ -19,6 +19,8 @@ holds a stated difference to the form it is stated in; this script holds the sta
                   that entry, and those of runner/catalog/outside_domain.tsv in the same way
   reference       where the definition gives no answer, for any reason but a limit, no tool's answer is the
                   reference: no side is of class `value`
+  idle tag        a tag under which a side differs in words alone, and on whose networks the tool gives the
+                  established value, excuses any value and explains none
   one status      a side whose reason says that weights below 0 are outside the measure's domain is
                   listed in runner/catalog/outside_domain.tsv on every network that has one
 
@@ -44,7 +46,7 @@ for _p in (ROOT, ROOT / "scripts"):
 import declared  # noqa: E402
 import refpack  # noqa: E402
 from excuse_kinds import KINDS, UNSHOWN  # noqa: E402
-from runner import verify  # noqa: E402
+from runner import in_words, verify  # noqa: E402
 
 OUT = ROOT / "data" / "agreement" / "excuses.json"
 UNSHOWN_HEAD = """\
@@ -223,6 +225,24 @@ def unshown(decls: dict, cells: dict) -> str:
     return UNSHOWN_HEAD + "\n".join(["entry\toracle\tshown\twitness", *lines]) + "\n"
 
 
+def idle_tags(decls: dict, cells: dict, tags_of, cases: dict | None = None, checked=()) -> list[str]:
+    """A tag under which a side is declared to differ in words alone excuses every value there. One whose networks the
+    tool answers with the established value, each that can be compared, is needed by no committed number: the block states
+    what the tool returns (`expect`), names an input with that tag on which it differs (`witness`, a network of fuzz/cases,
+    `cases` their tags), or drops the tag. `checked`: the sides whose words are a rule that the values are held to (runner/in_words.py OWN)."""
+    out = []
+    for (e, o), b in sorted(decls.items()):
+        if "expect" in b or (e, o) in checked:
+            continue
+        seen = set().union(*((cases or {}).get(w, set()) for w in b.get("witness") or []))
+        for t in b.get("differs_when") or []:
+            states = [c["state"] for c in cells.get((e, o), ()) if c["how"] == "tags" and t in tags_of(c["fixture"])]
+            if t not in seen and "agrees" in states and not {"differs", "bound", "alone"} & set(states):
+                out.append(f"{e}/{o}: under the tag {t} the tool gives the established value on all {states.count('agrees')} networks that can be "
+                           "compared, and the declaration has no form: state one (expect), name an input that shows the difference (witness) or drop the tag")
+    return out
+
+
 def text_of(c: dict) -> str:
     return json.dumps(c, indent=1) + "\n"
 
@@ -244,7 +264,10 @@ def main(argv=None) -> int:
             if not LIMIT.search(flat(((specs.get(e) or {}).get("oracles") or {}).get(o, {}).get("undefined_reason")))]
     if not OUT.exists() or OUT.read_text() != text_of(c):
         out.append(f"{OUT.relative_to(ROOT)} is stale: python3 scripts/excuses.py count, then scripts/build.py")
-    if not UNSHOWN.exists() or UNSHOWN.read_text() != unshown(*declared.survey()):
+    decls, cells = declared.survey()
+    tree = declared.Tree(declared.HARNESS)
+    out += idle_tags(decls, cells, lambda g: declared.r_tags(tree, g), declared.case_tags(), in_words.OWN)
+    if not UNSHOWN.exists() or UNSHOWN.read_text() != unshown(decls, cells):
         out.append(f"{UNSHOWN.relative_to(ROOT)} is stale: python3 scripts/excuses.py count, then scripts/build.py")
     for p in out:
         print("PROBLEM", p)

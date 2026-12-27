@@ -98,7 +98,8 @@ def load_candidate(d):
 
 
 class Subject:
-    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None, cpus=None, program=False):
+    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None, cpus=None, program=False, other_forms=False):
+        self.other_forms = other_forms  # its adapter may build another form of the graph before the clock (measures.yaml `other_forms`)
         self.program = program  # an adapter that starts another program for each call (measures.yaml `kernel_programs`)
         self.name, self.adapter, self.role, self.cmd, self.env, self.cwd = name, adapter, role, cmd, env, cwd
         self.cpus = cpus  # the CPUs the subject's process is held to (mode one), or None
@@ -128,6 +129,7 @@ class Subject:
             req = {"op": "call", "cell": f"prime/{mid}", "entry": mid, "params": {}, "threads": threads, "repeats": 1, "keep": True}
             if self.entries.get(mid):
                 req["spec"] = self.entries[mid]
+            self.ready(mid)
             for k in range(PRIME_CALLS):
                 ans, outer, _ = self.s.request(req, budget)
                 if ans is None:
@@ -201,6 +203,13 @@ class Subject:
         """Ask the subject to drop what it kept from earlier calls on the graph (PROTOCOL.md `forget`)."""
         if self.hello.get("forget"):
             self.s.request({"op": "forget"}, 300)
+
+    def ready(self, mid):
+        """Have the adapter build the form of the graph that this call takes, before the clock (PROTOCOL.md `ready`): the seconds
+        it took by the runner's clock, or None where it was not asked. Only the adapters of measures.yaml `other_forms` are."""
+        if not self.other_forms or mid not in (self.hello.get("forms") or ()):
+            return None
+        return self.s.request({"op": "ready", "entry": mid}, 300)[1]
 
     def collect(self):
         """Have a runtime that frees memory in pauses of its own choosing (R) do so now, outside the clock, so that no timed
@@ -457,6 +466,7 @@ def unseen_calls(subj, w, cell, mid, copies, proof, a):
             got["note"] = "load: " + ": ".join(subj.failure)[-200:]
             subj.failure = None
             break
+        subj.ready(mid)
         ans, outer, _ = subj.s.request(req, 4 * a.budget)
         secs = seconds_of(ans) if ans and ans.get("status") == "ok" else []
         if not secs:
@@ -495,6 +505,7 @@ def blank_fetches(subj, cell, mid, path, a):
     if subj.read(path, a.threads, graph_proof(path), a.budget)[0] is None:
         subj.failure = None
         return []
+    subj.ready(mid)
     out, t0 = [], time.perf_counter()
     while len(out) < BLANK and (not out or time.perf_counter() - t0 < UNSEEN_S):
         ans, _, _ = subj.s.request(req, a.budget)
@@ -531,13 +542,14 @@ def plan_subjects(a, adapters, meas):
     cpus = pin_cpus(a)
     for t in tools:
         cmd = R.command(t, adapters[t]) + ["--session"]
-        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads), cpus=cpus, program=t in (meas.get("kernel_programs") or {})))
+        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads), cpus=cpus, program=t in (meas.get("kernel_programs") or {}),
+                                other_forms=t in (meas.get("other_forms") or {})))
     aa = a.aa if a.aa is not None else next((t for t in CONTROL_PREFERENCE if t in tools), "")
     if aa:
         if aa not in tools:
             sys.exit(f"--aa {aa}: not among the tools")
         subjects.append(Subject(aa + "~aa", aa, "control", R.command(aa, adapters[aa]) + ["--session"], thread_env(a.threads), limits_as=aa,
-                                cpus=cpus, program=aa in (meas.get("kernel_programs") or {})))
+                                cpus=cpus, program=aa in (meas.get("kernel_programs") or {}), other_forms=aa in (meas.get("other_forms") or {})))
     for d in a.candidate:
         c = load_candidate(d)
         subjects.append(Subject(c["name"], c["name"], "candidate", c["cmd"], scrubbed_env(a.threads), cwd=c["dir"],
@@ -759,6 +771,7 @@ def main():
                         parts.remove(subj)
                         continue
                     subj.forget()
+                made = subj.ready(mid)
                 mem_base = subj.s.memory_mark()
                 ans, outer, cpu = subj.s.request(req, a.budget, watch=True)
                 subj.s.strays()
@@ -800,7 +813,7 @@ def main():
                         peak, method = subj.s.memory_peak()
                         mem = subj.memory(mid, mem_base, peak, method)
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
-                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": [], "collect": [], "fetch": []}
+                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": [], "collect": [], "fetch": [], "ready": made}
             # rounds, rotated order
             for r in range(a.rounds):
                 k = len(parts)
@@ -874,7 +887,8 @@ def main():
                        cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),
                        memory_mb=mem.get("above_preload_mb") if mem else None, note=note[-300:] if note else "",
                        answers_checked=w["answers"], other_digests=w["others"],
-                       **({"collect": round(statistics.median(w["collect"]), 6)} if w["collect"] else {}), **extra)
+                       **({"collect": round(statistics.median(w["collect"]), 6)} if w["collect"] else {}),
+                       **({"ready": round(w["ready"], 6)} if w["ready"] is not None else {}), **extra)
             if copies:
                 copies.drop()
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts

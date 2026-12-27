@@ -189,6 +189,9 @@ jobs:
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/declared.py check
+      - name: A NetworkX call that the pages print gives the numbers beside it (plants in scripts/tests/test_printed_calls.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/printed_calls.py check
 
   values:
     # Beside `checks`, for the same reason

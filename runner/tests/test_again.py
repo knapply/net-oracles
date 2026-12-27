@@ -42,14 +42,24 @@ NETWORKS = {p.parent.name: network(p.parent.name) for p in sorted((ROOT / "harne
             if json.loads(p.read_text())["n"] <= MOST_NODES}
 
 
-def committed(entry, side="definition"):
-    """{network: the side's committed values}."""
-    out = {}
-    for name in NETWORKS:
-        p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
-        if p.exists():
-            out[name] = numbers(references.parse_golden(p))
-    return out
+SPECS = {k: s for _a, k, s in references.load_manifest(str(ROOT / "harness"), set(again.AGAIN))}
+
+
+def committed(entry):
+    """{network: the committed values}: the definition's, or NetworkX's where it has none that the rule can speak of, and then not
+    on a network with a loop where NetworkX declares that it reads loops otherwise."""
+    of_rows = getattr(again.AGAIN[entry], "of_rows", False)
+    for side in [OF_A_TOOL[entry]] if entry in OF_A_TOOL else ["definition", "networkx"]:
+        out = {}
+        for name in NETWORKS:
+            p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
+            if p.exists() and not (side == "networkx" and "loops" in SPECS[entry]["oracles"][side].get("differs_when", ())
+                                   and any(a == b for a, b, _w in NETWORKS[name].edges)):
+                v = references.parse_golden(p)
+                out[name] = [math.nan if isinstance(x, str) else x for x in references.mode_values(v, SPECS[entry].get("compare", "values"))] if of_rows else numbers(v)
+        if any(again.AGAIN[entry](NETWORKS[name], v) is not None for name, v in out.items()):
+            return out
+    return {}
 
 
 def planted(v):
@@ -64,15 +74,25 @@ def planted(v):
             yield [*v[:i], y, *v[i + 1:]]
 
 
+def spoiled(v):
+    """Of a thing found, another may be as good: what is no such thing, one line lost and NA beside what was found, or nothing found at
+    all where there is something and something where there is not."""
+    if len(v) > 1:
+        yield v[:-1]
+        if v[0] == v[0]:
+            yield [math.nan, *v[1:]]
+    yield [0.0] if len(v) == 1 and v[0] != v[0] else [math.nan]
+
+
 class Again(unittest.TestCase):
     def test_every_rule_gives_the_definitions_value_and_no_wrong_one(self):
         """A group of a partition may have any name: x + 1 can name the node's own group, or one that is as good."""
         for entry, rule in again.AGAIN.items():
-            if entry in BY_HAND:
+            if entry in BY_HAND or rule is again.no_value:
                 continue
             with self.subTest(entry):
                 right = wrong = 0
-                for name, v in committed(entry, OF_A_TOOL.get(entry, "definition")).items():
+                for name, v in committed(entry).items():
                     got = rule(NETWORKS[name], v)
                     self.assertIn(got, ("", None), (entry, name))
                     if got is None:
@@ -80,7 +100,7 @@ class Again(unittest.TestCase):
                     right += 1
                     if len(NETWORKS[name].edges) > 80:
                         continue
-                    for w in planted(v):
+                    for w in planted(v) if not getattr(rule, "of_rows", False) else spoiled(v):
                         said = rule(NETWORKS[name], w)
                         if entry.endswith(("membership", "cut2")) and len(w) == len(v) and not any(x != x for x in w):
                             continue
@@ -88,6 +108,11 @@ class Again(unittest.TestCase):
                         wrong += bool(said)
                 self.assertGreater(right, 0)
                 self.assertGreater(wrong, 0)
+
+    def test_an_entry_without_a_value_anywhere(self):
+        self.assertEqual(again.no_value(None, [math.nan]), "")
+        for v in ([], [1.0], [math.nan, 1.0]):
+            self.assertTrue(again.no_value(None, v))
 
     def test_the_rules_of_0_over_0(self):
         for entry, (n, ties, due) in BY_HAND.items():
@@ -133,6 +158,18 @@ class Again(unittest.TestCase):
         g = objects.Graph(3, True, [(0, 1, 2.0), (1, 2, 2.0), (2, 0, 2.0), (0, 2, -0.5)])
         self.assertTrue(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.1, 0.8]))
 
+    def test_the_leading_vector_where_two_parts_on_one_path_share_the_eigenvalue(self):
+        """2 <-> 6 -> ... -> 4 <-> 5, both pairs with the root of 2: one Jordan block, whose one vector is 0 on the first pair. A tool that
+        writes something there, and one that gives a vector of its own to each of two pairs apart, are told from it."""
+        ties = [(2, 0, 2.0), (0, 2, 1.0), (0, 1, 1.0), (1, 3, 2.0), (3, 1, 1.0)]
+        rule, r = again.AGAIN["eigenvector_weighted"], math.sqrt(0.5)
+        g = objects.Graph(4, True, ties)
+        self.assertEqual(rule(g, [0.0, r, 0.0, 1.0]), "")
+        for wrong in ([1e-3, r, 0.0, 1.0], [1.0, 0.0, r, 0.0], [0.0, 1.0, 0.0, r]):
+            self.assertTrue(rule(g, wrong), wrong)
+        apart = objects.Graph(4, True, [t for t in ties if t[:2] != (0, 1)])
+        self.assertIsNone(rule(apart, [0.0, r, 0.0, 1.0]))
+
     def test_a_largest_eigenvalue_that_parts_share_is_told(self):
         """Five cycles of two nodes, each feeding the next: the eigenvalue 1 five times. The solver gives 1.0004 for the whole
         matrix, once, and the vector due, on the last cycle, was called wrong by it."""
@@ -140,8 +177,9 @@ class Again(unittest.TestCase):
             name = [(3 * i + turn) % 10 for i in range(10)]
             edges = [(name[2 * i + s], name[2 * i + 1 - s], 1.0) for i in range(5) for s in (0, 1)]
             edges += [(name[2 * i + 1], name[2 * i + 2], 1.0) for i in range(4)]
-            for v in ([1.0 if i in (name[8], name[9]) else 0.0 for i in range(10)], [1.0 if i in (name[0], name[1]) else 0.0 for i in range(10)]):
-                self.assertIsNone(again.AGAIN["eigenvector_weighted"](objects.Graph(10, True, edges), v))
+            for pair, right in ((name[8:], True), (name[:2], False)):       # one vector for the whole chain, on its last cycle
+                said = again.AGAIN["eigenvector_weighted"](objects.Graph(10, True, edges), [1.0 if i in pair else 0.0 for i in range(10)])
+                self.assertEqual(said == "", right, said)
 
     def test_no_nodes_have_no_wiener_index(self):
         for entry in ("dm_wiener", "dm_wiener_weighted", "dm_wiener_strength"):

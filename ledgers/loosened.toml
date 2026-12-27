@@ -2089,7 +2089,6 @@ why = "A pair that passes without a judgement of both values is counted by entry
 items = [
   "fuzz/rejudge.py: judge(): does 9bba0d847482 -> a42b0a8ffff7",
   "fuzz/rejudge.py: outcome(): does 5bf9437ab600 -> 934cb0e313ef",
-  "fuzz/triage.py: pin_problems(): does a19d0fea73f6 -> 940ff9126f6b",
   "scripts/fuzzpack.py: triage_of(): does b389b6a2141a -> fd1c4f8c945d",
 ]
 
@@ -2283,7 +2282,6 @@ lets_pass = "more"
 why = "A row on which no two sources agree has no established answer, so a value that differs from the one source is not called wrong and one that repeats it is not counted as agreed; the rows are listed apart with how many differ, count against the budget of rows not checked by value, and stay judged where a second source agrees, where the row is a bound, where the runner checks the object itself and where a pin holds the value (runner/tests/test_one_source.py). The list comes from the corroboration count and is held to it."
 items = [
   "runner/garbage.py: HEAD: does cf57c1cbef10 -> 7233900036fb",
-  "runner/readings.py: screen(): does c8fa4f66e392 -> bfe5e64d3c97",
   "runner/verify.py: NOT_JUDGED_ORDER: does 1c8c9ec77643 -> f37f94a42225",
   "runner/verify.py: survivors(): does a70547771ba1 -> 5ed05c663f1d",
 ]
@@ -2563,14 +2561,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py)."
-items = [
-  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 851e82ab001d",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A tie of strength 0 is left out of the network that igraph's edge betweenness is asked of, as an infinite length lies on no shortest path, and has the value 0. The entry whose largest sum n - 2 is 0 or less gives no value on two nodes, with its reason in stops.tsv, where it gave 0/0."
 items = [
@@ -2591,14 +2581,6 @@ lets_pass = "more"
 why = "Compactness, the mean of 1 / d, is judged by the bound of harmonic centrality, averaged; an error past it is planted (fuzz/tests/test_conditioned.py)."
 items = [
   "harness/check_manifest.py: CONDITIONED: does 47e5bd000f2a -> 053bbe0860d4",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "What NetworkX's information centrality loses in double precision is measured where the condition number leaves no worst-case bound: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5% of the largest value. A directed network was given nothing; it has the room of the matrix both sides invert now, the larger direction of each pair (seed 20270118111, a ring of 102 arcs). The other side has to be the exact value; errors past the room and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle)."
-items = [
-  "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> f5e4757172f1",
 ]
 
 [[loosened]]
@@ -2639,14 +2621,6 @@ lets_pass = "more"
 why = "Where a node is as near to two generators python-igraph draws one, anew each time: the partition may be any draw at a radius of which some draw has the modularity that ends the search. In 2,000 calls it gave three partitions on the 6 nodes of the case, one of which the rule had refused; a partition that no draw gives at such a radius is refused as before (fuzz/tests/test_hosted_causes.py)."
 items = [
   "fuzz/causes.py: arcs_both_ways_searched(): does 5207d5416e91 -> 9e617ff19f73",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both)."
-items = [
-  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> 1f9001635047",
 ]
 
 [[loosened]]
@@ -2943,14 +2917,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). The line names the rule too."
-items = [
-  "fuzz/triage.py: summary(): does aee4e4dbdced -> a3a7a150e193",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "The bound that a key works out for a tool's defect is what the defect adds, so it is held against what is left of the gap once the pair's conditioned bound of that element is taken off. An error over the two together still fails (ReadingBesideABound in fuzz/tests/test_triage.py), and an element between two parts of the network, 0 but for rounding of either sign, is no longer asked to be 0 or more. A reading and a bound that break are named by the exception; what fits is as before."
 items = [
@@ -2971,14 +2937,6 @@ lets_pass = "the same"
 why = "NetworkX refuses the flow hierarchy of a network without an arc, and the script writes that refusal as nan, the spelling of every other 0/0, where it wrote NA. The definition writes the same token, so the pair compares as before. An import that nothing uses is gone."
 items = [
   "harness/oracles/nx_order_networkx_oracle.py: the file: does d9ba611fd743 -> c0a617a91921",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "main() also holds the committed outputs against the register, without reading a script: a number where a tool gives no value, where none has one, or where another entry has none in its place needs a reason. sides() can yield every cell of the networks it is given; its votes read the same cells as before. It names every entry that the clock stopped and the networks it was not judged on."
-items = [
-  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> 5816d403af65",
 ]
 
 [[loosened]]
@@ -3172,14 +3130,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
-items = [
-  "fuzz/triage.py: silence(): does 4aa89160348d -> 1a6ac3de69ce",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "One more bound on the number of cycles, by the edges that leave each node, so that igraph lists them on more generated networks; the answers are as before."
 items = [
@@ -3322,38 +3272,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). The record of a broken rule names it as well. A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py). A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
-items = [
-  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 26b31685bec8",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A script stopped as a whole at the time limit is known where every one of its entries that ran out of time on the network is, since it did not reach its end for them, and a network it did not begin where all its stops at the limit are known; before, each needed a line for the whole script, which let every entry pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
-items = [
-  "fuzz/triage.py: stop_rows(): does 92deec66cdf6 -> fa3934e33738",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py)."
-items = [
-  "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 2654d9107ecb",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py)."
-items = [
-  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> b50412bda02e",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision. A new function says whether a matrix has an eigenvalue above 0, however small; what the others accept is as before."
 items = [
   "harness/eigen_check.py: the file: does 88742ebe1fae -> c2a4c2001583",
@@ -3382,14 +3300,6 @@ why = "The check sees three kinds of number at 0/0 that it passed over: a consta
 items = [
   "scripts/zero_division.py: NETWORKS: does 8412174935e8 -> 60c18a440e8e",
   "scripts/zero_division.py: met(): does f0659e349ae3 -> f665b2cbf530",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run."
-items = [
-  "scripts/zero_division.py: problems(): does fa2e26edc7da -> e2c4ef5e9d82",
 ]
 
 [[loosened]]
@@ -3493,14 +3403,6 @@ items = [
   "harness/oracles/structure_nx_networkx_oracle.py: the file: does 566f053bf940 -> fab9b048a91f",
   "harness/oracles/trees_random_networkx_oracle.py: the file: does d376bcdebcdc -> 7760ecc347de",
   "harness/oracles/trees_rustworkx_oracle.py: the file: does 91f2f6eae827 -> 5a38939ff3bf",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py). A line for an exception of a definition script is refused: a definition that crashes is a fault, not a silence."
-items = [
-  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> 3821f49246fa",
 ]
 
 [[loosened]]
@@ -3619,14 +3521,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
-items = [
-  "fuzz/triage.py: prover(): does 357d506b73dc -> 94f83f35ae9f",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). On a large network a cell is established only where two sources of different lineage agree on it, worked out from the asset; beside one library a match or a difference is not judged."
 items = [
   "runner/verify.py: build_sized(): does dde2d56c430d -> 054bae439060",
@@ -3699,6 +3593,158 @@ lets_pass = "fewer"
 why = "Two values of an entry that says how a power iteration stops, further apart than the tolerance, agree when they are within the bound that fuzz/compare.py computes for the two stopping rules on that network, as they do in the comparisons with other tools. The bound is worked out from the network and is no number someone chose: on the Minnesota roads it is 6.1e-8 for a difference of 2.2e-9. Without a bound the pair differs as before, and a planted value past the bound must differ. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
 items = [
   "scripts/sized_agreement.py: judge_pair(): does 21a10e17c556 -> 59510324ee3b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The constant is worked out in a function of its own, which the measure of the lost digits uses as well; the comparison is as before."
+items = [
+  "fuzz/causes.py: other_is_kemeny(): does 4b96e028b9da -> bdc2cfbeea3d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The lines marked `sometimes` are counted, so that their number can be pinned; the other counts are as before."
+items = [
+  "fuzz/triage.py: excuses(): does 340c0cf2076b -> 8ade06c7351a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A label that is no number names no group: a partition with NaN at a node was taken for a group of its own and passed on a network without a tie (runner/tests/test_objects.py plants NaN and inf)."
+items = [
+  "runner/objects.py: _merge_optimum(): does 6602aab3d727 -> c6870df2a3d9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A declared difference without a form whose tags no committed number needs is a problem now (planted in scripts/tests/test_excuses.py)."
+items = [
+  "scripts/excuses.py: main(): does 8195e4cdc2c0 -> de4e4c79f51e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A line may name the entries whose time limit it speaks of. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py). A line for an exception of a definition script is refused: a definition that crashes is a fault, not a silence. `when` may ask for a condition of the network (fuzz/conditions.py) and not a tag alone, and a line for a pattern may name its entries; a name that is neither tag nor condition stops the run."
+items = [
+  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> 58030b30f5a0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). The record of a broken rule names it as well. A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). The tools that are missing stand in what the triage gives, so that the one made for a pack has them too. The absolute part of a bound is taken times the size of the reference's own values, never times more than 1, where the manifest says that the numbers go with the weights: on weights near 1e-9 a wrong answer within the old 1e-9 passed, and now fails here (scripts/tests/test_scaled_entries.py plants it in each place that gives a verdict). A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py). A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py). The conditions a network meets and the reasons that it shows to be wrong are worked out here. A line under whose condition the tool does answer on a network of the night is reported as WIDE and fails it (fuzz/tests/test_triage.py plants one)."
+items = [
+  "fuzz/triage.py: triage(): does 2cfcd206d22d -> 5f00444b8d7c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both). A line under whose condition the tool does answer on a network of the night is reported as WIDE and fails it (fuzz/tests/test_triage.py plants one)."
+items = [
+  "fuzz/triage.py: failing(): does 0ffc1b83db83 -> cb0204a03ffe",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. The number of lines marked `sometimes`, which excuse a silence on a network where the tool may answer, is pinned as well."
+items = [
+  "fuzz/triage.py: pin_problems(): does a19d0fea73f6 -> 6ae0f1d2cb9c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A row on which no two sources agree has no established answer, so a value that differs from the one source is not called wrong and one that repeats it is not counted as agreed; the rows are listed apart with how many differ, count against the budget of rows not checked by value, and stay judged where a second source agrees, where the row is a bound, where the runner checks the object itself and where a pin holds the value (runner/tests/test_one_source.py). The list comes from the corroboration count and is held to it. The example named for a finding is a row without a declared difference where there is one; what passes is the same."
+items = [
+  "runner/readings.py: screen(): does c8fa4f66e392 -> 71bee4237fdf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py). The line names the rule too. A line under whose condition the tool does answer on a network of the night is reported as WIDE and fails it (fuzz/tests/test_triage.py plants one)."
+items = [
+  "fuzz/triage.py: summary(): does aee4e4dbdced -> 2b8d930b8c1f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A script stopped as a whole at the time limit is known where every one of its entries that ran out of time on the network is, since it did not reach its end for them, and a network it did not begin where all its stops at the limit are known; before, each needed a line for the whole script, which let every entry pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py). The conditions that a network meets are asked beside its tags (fuzz/conditions.py), which makes a line narrower."
+items = [
+  "fuzz/triage.py: stop_rows(): does 92deec66cdf6 -> bd83e8bc15a6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass. A line that names its entries may ask for a least number of edges as well, where the time goes with them; it lists nothing on a network of fewer (planted in fuzz/tests/test_triage.py). A pattern may name the entries it speaks of, and then lists no other."
+items = [
+  "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 7507dca2e52f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py). A line under whose condition the tool does answer on a network of the night is reported as WIDE and fails it (fuzz/tests/test_triage.py plants one)."
+items = [
+  "fuzz/triage.py: silence(): does 4aa89160348d -> edf8a7e0b5f3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A value that nothing else on the graph judges is held to its formula worked out a second time (runner/again.py), and the answer of a side that declares its difference in words to what the words say (runner/in_words.py): both passed as unjudged before. A rule that breaks finds nothing right: the pair is reported with the error, where the whole night had stopped (seed 20261226000: a node whose ties all weigh 0; RuleThatBreaks in fuzz/tests/test_held_to_words.py). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due. An answer that is a thing found is handed to its check with its rows as they stand, not as one list of numbers."
+items = [
+  "fuzz/triage.py: prover(): does 357d506b73dc -> f068b00dd951",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more. A tool that --without names and that the pack does not hold leaves its cells known as not in the pack; they counted as unknown silences though the tool was said to be away. One that is not named, or is there, is excused nothing (planted in fuzz/tests/test_open_pairs.py). A reason that a script gives and the network shows to be wrong (no nodes, of one that has some) excuses nothing (planted in fuzz/tests/test_triage.py). A line for a value the tool never gives no longer excuses a silence here and there."
+items = [
+  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> 08c0064fc095",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The check sees three kinds of number at 0/0 that it passed over: a constant that an option picks beside no value, a default set before the test, and a term that a guard leaves out. It records every division on more networks, with the caches of the scripts emptied, and asks a row for each one left out where a number is written. A new kind of row, unsettled, lets a number without a written reason stand, but prints it at every run. A tool that has no file beside the number is read as silent too, not nan in a file alone (planted in scripts/tests/test_zero_division.py)."
+items = [
+  "scripts/zero_division.py: problems(): does fa2e26edc7da -> 863f26d30877",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py). The bound of Kemeny's constant takes the digits that NetworkX's method loses on this network, measured, in place of nothing where the condition number is too large."
+items = [
+  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 1a05a2513a4e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "What NetworkX's information centrality loses in double precision is measured where the condition number leaves no worst-case bound: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5% of the largest value. A directed network was given nothing; it has the room of the matrix both sides invert now, the larger direction of each pair (seed 20270118111, a ring of 102 arcs). The other side has to be the exact value; errors past the room and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle). A network with too many ties for the worst case is measured in the same way, where it had nothing; the other side has to be the exact value there too."
+items = [
+  "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> 0575018c3b20",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "main() also holds the committed outputs against the register, without reading a script: a number where a tool gives no value, where none has one, or where another entry has none in its place needs a reason. sides() can yield every cell of the networks it is given; its votes read the same cells as before. It names every entry that the clock stopped and the networks it was not judged on. The missing files of a tool are asked as its nan is."
+items = [
+  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> 43523e566cf0",
 ]
 
 [[loosened]]

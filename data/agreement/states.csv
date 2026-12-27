@@ -284,7 +284,7 @@ cx_resistance,graphtool,checked-agrees,32,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
 cx_resistance,netrankr,checked-agrees,19,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0
 cx_resistance,networkx,checked-defect,27,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0
 cx_second_order,graphtool,checked-agrees,26,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0
-cx_second_order,networkx,checked-convention,9,15,0,3,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0
+cx_second_order,networkx,checked-defect,9,15,0,3,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0
 cx_trophic,networkx,checked-defect,21,0,0,0,0,0,0,0,1,0,0,0,50,0,0,0,0,2,0
 cx_voterank,graphtool,checked-agrees,39,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 cx_voterank,networkx,checked-defect,37,2,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0

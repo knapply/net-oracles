@@ -335,6 +335,34 @@ class FirstCall(unittest.TestCase):
                 a.calls[m](G, ctx)()
                 self.assertGreaterEqual(len(n), 1, m)
 
+    def test_the_other_form_is_made_before_the_clock(self):
+        """Closeness and triangles of a directed graph: `ready` makes the form, the call finds it, and it is no view."""
+        a = Adapters.make(self, "networkx")
+        g = GRAPHS[True]
+        ctx = common.Context(g.n, True, g.edges.astype(np.uint32), SOURCES, 1)
+        G = a.load(ctx)
+        self.assertEqual(sorted(a.forms()), ["closeness", "triangles"])
+        for m in a.forms():
+            a.ready(m, G)
+            made = a.other[m][1]
+            self.assertFalse(a.nx.is_frozen(made))      # a view is
+            with mock.patch.object(a, "MADE", {m: lambda _g: self.fail("made in the clock")}):
+                a.calls[m](G, ctx)()
+            self.assertIs(a.other[m][1], made)
+        a.forget(G)
+        self.assertFalse(a.other)
+
+    def test_only_a_registered_adapter_is_asked(self):
+        import rounds
+        asked = []
+        for registered in (True, False):
+            s = rounds.Subject("x", "x", "tool", [], {}, other_forms=registered)
+            s.hello, s.s = {"forms": ["closeness"]}, mock.Mock(request=lambda r, _t: (asked.append(r["entry"]), 0.5, 0))
+            self.assertEqual((s.ready("closeness"), s.ready("bfs")), (0.5 if registered else None, None))
+        self.assertEqual(asked, ["closeness"])
+        with open(os.path.join(BENCH, "measures.yaml")) as f:
+            self.assertEqual(sorted(yaml.safe_load(f)["other_forms"]), ["graphblas", "networkx", "nx_parallel"])
+
 
 KERNEL = """
 import json, subprocess, sys

@@ -174,6 +174,12 @@ def _size(it, catalog):
     return (g.get("n", 0) + g.get("m", 0), it["fixture"], it["oracle"])
 
 
+def _example(its, catalog):
+    """The row that shows a wrong answer best: on the smallest graph, but one against a source that differs in a documented way, whose
+    line names a form in the place of the two numbers, only where there is no other."""
+    return min(its, key=lambda i: ("declared difference" in (i["detail"] or ""), _size(i, catalog)))
+
+
 def _place(it):
     """The graph, the source and the first index where the two values differ."""
     if it["outcome"] == "mismatch.permuted":
@@ -254,7 +260,7 @@ def screen(items, b, refs_dir):
         if left:
             said.append((f"{len(left)} fit no reading tried, so no convention explains this measure: a fault, or a "
                          "fault on top of one" if chosen else "No reading tried fits") + "; the smallest is "
-                        + _place(min(left, key=lambda i: _size(i, b.catalog))))
+                        + _place(_example(left, b.catalog)))
         lines.append(head + ". " + ". ".join(x[0].upper() + x[1:] for x in said))
     if len(order) > SCREEN_MEASURES:
         lines.append(f"WRONG rows in {len(order) - SCREEN_MEASURES} more measures (rows.jsonl)")

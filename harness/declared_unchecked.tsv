@@ -34,7 +34,6 @@ eigenvector	igraph	tags
 eigenvector_networkx	graphtool	tags
 eigenvector_sna	sna	tags+fixtures
 eigenvector_weighted	graphtool	tags
-eigenvector_weighted	igraph	tags+fixtures
 eigenvector_weighted	pyigraph	tags
 eigenvector_weighted_networkx	graphtool	tags
 epi_sir_continuous	igraph	tags
@@ -49,7 +48,6 @@ hierarchy_weighted	networkx	tags
 infomap_codelength	infomap	fixtures
 infomap_quality	igraph	tags
 information_centrality	sna	tags
-krackhardt_dimensions	sna	tags
 label_prop_fast_seeds	pyigraph	tags
 leiden_seeds	leidenalg	fixtures
 leiden_seeds	networkit	fixtures

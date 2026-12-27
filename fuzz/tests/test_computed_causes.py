@@ -463,6 +463,27 @@ class DigitsOfACycle(unittest.TestCase):
                                                 "networkx": [right[0] + off, *right[1:]]}, edges, n)
             self.assertEqual(got[("definition", "networkx")], want, (off, moved))
 
+    def test_the_numbering_the_tool_is_given_where_another_loses_everything(self):
+        """Paths with weights over fifteen orders of magnitude, on which some of the 32 numberings lose over 2.5% of the largest value: NetworkX
+        stays within what its own numbering loses, and an error beyond that is excused nowhere."""
+        import random
+        for method, seed, n in (("resistance", 33, 30), ("resistance", 63, 26), ("kemeny", 7, 22), ("kemeny", 13, 20)):
+            rng = random.Random(seed)
+            self.assertEqual(rng.randrange(12, 31), n)
+            edges = [(i, i + 1, 10 ** rng.uniform(-7.3, 7.3)) for i in range(n - 1)]
+            right = causes.IN_DOUBLES[method][2](causes.Case(n, edges, False, [], []))
+            g = nx.Graph()
+            g.add_weighted_edges_from(edges)
+            if method == "kemeny":
+                tool = [nx.kemeny_constant(g, weight="weight")]
+            else:
+                d = nx.resistance_distance(g, weight="weight", invert_weight=True)
+                tool = [d[i][j] for i in range(n) for j in range(n)]
+            room = causes.lost_in_doubles(method, n, False, edges)
+            off = max(abs(x - y) for x, y in zip(tool, right))
+            self.assertLess(off, room, (method, seed))
+            self.assertLessEqual(room, causes.MOST_LOST * max(right), (method, seed))
+
     def test_nothing_where_the_loss_is_the_size_of_the_value(self):
         edges = [(0, 1, 1e-9), (1, 2, 1e9), (2, 3, 1e-9), (3, 4, 1e9), (0, 4, 1e9)]
         self.assertEqual(causes.lost_in_doubles("resistance", 5, False, [(u, v, 1 / w) for u, v, w in edges]), 0.0)

@@ -2977,17 +2977,22 @@ def other_is_second_order(c) -> bool:
     return _other_is(c, _second_order(c))
 
 
-@cause
-def other_is_kemeny(c) -> bool:
-    """The other side is Kemeny's constant of the walk that takes a self-loop as one step: with d the weights at a node, a
-    loop once, and R the resistances, d' R d / (2 sum d), computed in 60 digits."""
+def _kemeny(c) -> list[float] | None:
+    """Kemeny's constant of the walk that takes a self-loop as one step: with d the weights at a node, a loop once, and R the
+    resistances, d' R d / (2 sum d), computed in 60 digits."""
     got = None if c.directed else _resistances(c)
     if got is None:
-        return False
+        return None
     with localcontext() as ctx:
         ctx.prec = 60
         d = got[0].sum(axis=1)
-        return _other_is(c, [float(d @ (got[1] @ d) / (2 * sum(d)))])
+        return [float(d @ (got[1] @ d) / (2 * sum(d)))]
+
+
+@cause
+def other_is_kemeny(c) -> bool:
+    """The other side is Kemeny's constant, computed in 60 digits (_kemeny)."""
+    return _other_is(c, _kemeny(c))
 
 
 @cause
@@ -6081,25 +6086,36 @@ def _spectrum_in_doubles(a):
     return np.array([len(a) * (1 / np.linalg.eigvalsh(np.diag(a.sum(axis=1)) - a)[1:]).sum()])
 
 
+def _kemeny_in_doubles(a):
+    """NetworkX's kemeny_constant (BSD, read): the sum of 1 / (1 - lambda) over the eigenvalues of D^-1/2 A D^-1/2 but the largest."""
+    import numpy as np
+    s = 1 / np.sqrt(a.sum(axis=1))
+    return np.array([(1 / (1 - np.linalg.eigvalsh(s[:, None] * a * s[None, :])[:-1])).sum()])
+
+
 # the methods of the tools, in double precision: (from the strengths, whether they are 1 / w, the right values)
 IN_DOUBLES = {
     "current_flow": (_flow_in_doubles, False, lambda c: _current_flow(c)),
     "closeness": (lambda a: 1 / _grounded_in_doubles(a)[1].sum(axis=1), False, lambda c: _node_closeness(c)),
     "information": (lambda a: len(a) / _grounded_in_doubles(a)[1].sum(axis=1), False, lambda c: _node_information(c)),
     "second_order": (_return_in_doubles, False, lambda c: _second_order(c)),
+    "kemeny": (_kemeny_in_doubles, False, lambda c: _kemeny(c)),
     "resistance": (_spectral_in_doubles, True, lambda c: _all_resistances(c)),
     "kirchhoff": (_spectrum_in_doubles, True, lambda c: _total_resistance(c)),
     "resistance_grounded": (lambda a: _grounded_in_doubles(a)[1], True, lambda c: _all_resistances(c)),
     "kirchhoff_grounded": (lambda a: _grounded_in_doubles(a)[1].sum(keepdims=True).ravel() / 2, True, lambda c: _total_resistance(c)),
 }
 NUMBERINGS, NUMBERING_ROOM, MOST_LOST = 32, 2, 0.05
+AS_GIVEN = ("resistance", "kirchhoff", "kemeny", "second_order")        # NetworkX takes the nodes in the network's order (the others by Cuthill and McKee)
 
 
 def lost_in_doubles(method: str, n: int, directed: bool, edges) -> float:
     """What a tool's method loses on this network in double precision, measured: NUMBERING_ROOM times its largest
     distance from the values in 60 digits over NUMBERINGS numberings of the nodes, the rounding being another in each. For
     the networks whose condition number leaves no worst-case bound (n u kappa of 1/2 and more) or one of the size of the
-    values, while the loss itself is of the order of u kappa. 0, nothing excused, where the room is above MOST_LOST of the largest value."""
+    values, while the loss itself is of the order of u kappa. Where one of the
+    numberings takes the room above MOST_LOST of the largest value, a method that keeps the network's own (AS_GIVEN) is asked in that alone: with
+    each weight one rounding up, down or as it is, NUMBERINGS times. 0, nothing excused, where that is above MOST_LOST too."""
     import numpy as np
     from fuzz import compare
     if directed or not 2 < n <= compare.EXACT_INVERSE:
@@ -6110,20 +6126,24 @@ def lost_in_doubles(method: str, n: int, directed: bool, edges) -> float:
     if want is None:
         return 0.0
     a, want = _strengths(c, lengths).astype(float), np.array(want)
-    if method != "second_order":
+    if method not in ("second_order", "kemeny"):
         np.fill_diagonal(a, 0.0)
-    order, worst = np.random.default_rng(n), 0.0
-    for k in range(NUMBERINGS):
-        p = order.permutation(n) if k else np.arange(n)
-        try:
-            got = run(a[np.ix_(p, p)])
-        except np.linalg.LinAlgError:
-            return 0.0
-        back = np.argsort(p)
-        got = got[np.ix_(back, back)].ravel() if got.ndim == 2 else got[back] if len(got) == n else got
-        worst = max(worst, float(np.abs(got - want).max()))
-    room = NUMBERING_ROOM * worst
-    return room if room <= MOST_LOST * float(np.abs(want).max()) else 0.0
+    order, most = np.random.default_rng(n), MOST_LOST * float(np.abs(want).max())
+    for own in (False, True)[:1 + (method in AS_GIVEN)]:
+        worst = 0.0
+        for k in range(NUMBERINGS):
+            p = np.arange(n) if own or not k else order.permutation(n)
+            moved = np.triu(order.integers(-1, 2, size=a.shape), 1) if own and k else np.zeros(a.shape)
+            try:
+                got = run((a * (1 + compare.EPS * (moved + moved.T)))[np.ix_(p, p)])
+            except np.linalg.LinAlgError:
+                return 0.0
+            back = np.argsort(p)
+            got = got[np.ix_(back, back)].ravel() if got.ndim == 2 else got[back] if len(got) == n else got
+            worst = max(worst, float(np.abs(got - want).max()))
+        if NUMBERING_ROOM * worst <= most:
+            return NUMBERING_ROOM * worst
+    return 0.0
 
 
 def _largest(method: str, n: int, directed: bool, edges) -> float:
@@ -6155,7 +6175,7 @@ _information_digits = _digits_lost("closeness", "information_centrality")       
 
 def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     """information_digits, and where the condition number leaves none what the method loses (lost_in_doubles), but on a
-    tree a bound from its ties. NetworkX grounds a
+    tree a bound from its ties where they leave one. NetworkX grounds a
     node g and solves with the Laplacian of the others. The matrix has no positive element off its diagonal and no row
     whose sum is negative, so elimination that takes a tie once cancels nothing but what the ties themselves do: its errors, and
     those of the solves and of the sums on the diagonal, are elements E_kl with row sums e_k = 8 (q_k + 2) u d_k, q_k the
@@ -6187,10 +6207,12 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
         ds = np.maximum(ds, n * (e @ k ** 2) + 2 * (e * k.sum(axis=1)) @ k + float(e @ (k ** 2).sum(axis=1)))
         order = max(order, float(e @ np.diag(k)))
     s = r.sum(axis=1)
-    if order >= 0.5:
-        return 0.0
-    ds = ds / (1 - order) + 4 * (n + 4) * compare.U * n * float(r.max())
-    return float((n / s * ds / (s - ds)).max()) if (ds < 0.5 * s).all() else 0.0
+    if order < 0.5:
+        ds = ds / (1 - order) + 4 * (n + 4) * compare.U * n * float(r.max())
+        if (ds < 0.5 * s).all():
+            return float((n / s * ds / (s - ds)).max())
+    # too many ties for the worst case to stay below the values: what the method loses
+    return lost_in_doubles("information", n, False, [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))])
 
 
 def paths_listed_again(n: int, directed: bool, edges) -> float:
@@ -6719,7 +6741,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),
            "infinite_length_tally": infinite_length_tally(False),
            "infinite_length_tally_edges": infinite_length_tally(True),
-           "kemeny_digits": _digits_lost("kemeny", "cx_kemeny"),
+           "kemeny_digits": _digits_lost("kemeny", "cx_kemeny", "kemeny"),
            "communicability_leak": communicability_leak, "second_order_digits_loops_lost": second_order_digits_loops_lost,
            "second_order_digits": _digits_lost("second_order", "cx_second_order", "second_order")}
 

@@ -921,6 +921,8 @@ def _merge_optimum(g, params, lines, directed):
     rows = [group(ln) for ln in lines]
     if len(rows) != g.n or len({len(r) for r in rows}) > 1:
         raise ObjectError("not the same number of labels for every node")
+    if not all(math.isfinite(x) for r in rows for x in r):
+        raise ObjectError("a label that is no number names no group")
     adj = g.simple_adj()
     arcs = ({(a, c) for a, c, _w in g.edges if a != c} if directed else {(a, c) for a in adj for c in adj[a]})
     out_deg, in_deg = [0] * g.n, [0] * g.n
@@ -1801,6 +1803,15 @@ def _by_rule(name):
 
 for _name in TOOL_RULES:
     check(_name)(_by_rule(_name))
+
+
+@check("eigenvector_weighted_igraph")
+def _eigenvector_weighted_igraph(g, params, lines):
+    """[the answer is one that the tool documents, or the 0 of findings F104 and F113 where they are due]. Object: the tool's plain answer."""
+    wrong = tool_rules.eigenvector_weighted_igraph(g, [one(x) for x in lines])
+    if wrong is None:
+        raise NotDecided("whether this is a vector of the leading eigenvalue is not decided within the rounding of the solver")
+    return [b(not wrong)]
 
 
 def grows(g, edges):

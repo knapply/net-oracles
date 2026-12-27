@@ -78,5 +78,25 @@ class Rules(unittest.TestCase):
         self.assertIsNone(full(network(2, "0,1,-1")))
 
 
+class ZeroVector(unittest.TestCase):
+    """igraph's weighted eigenvector centrality: 0 at every node of a directed cycle (F104), or where only an arc of
+    weight 0 closes a cycle (F113); everywhere else a vector of the leading eigenvalue."""
+    CYCLE = objects.Graph(3, True, [(0, 1, 1.2), (1, 2, 4.9), (2, 0, 2.5)], True)
+    CHORD = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0), (1, 0, 1.0)], True)
+    CLOSED_BY_0 = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 2.0), (2, 0, 0.0)], True)
+
+    def held(self, g, v):
+        return tool_rules.eigenvector_weighted_igraph(g, v)
+
+    def test_zero_only_where_the_findings_have_it(self):
+        self.assertEqual(self.held(self.CYCLE, [0.0] * 3), "")
+        self.assertEqual(self.held(self.CLOSED_BY_0, [0.0] * 3), "")
+        self.assertTrue(self.held(self.CHORD, [0.0] * 3))        # cycles of 2 and 3: one eigenvalue is the largest
+
+    def test_another_vector_fails(self):
+        self.assertTrue(self.held(self.CYCLE, [1.0, 1.0, 1.0]))
+        self.assertTrue(self.held(self.CLOSED_BY_0, [0.0, 0.0, 0.5]))
+
+
 if __name__ == "__main__":
     unittest.main()

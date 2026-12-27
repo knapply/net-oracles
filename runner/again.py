@@ -23,12 +23,14 @@ import random
 from collections import Counter, defaultdict
 from fractions import Fraction
 
+from runner import cells, guarded, objects
 from runner.objects import Graph, written
 from runner.tool_rules import burt_constraint
 
 NAN = math.nan
 CLOSE = 1e-10                   # relative room of a value worked out in floating point by both, and 1e-12 absolute
 WORK = 12_000_000               # steps, about, that a rule may take on one network
+MOST = 700                      # nodes, for a dense matrix
 PATHS = 200_000                 # shortest paths listed one by one
 
 
@@ -327,9 +329,9 @@ def node_ei(g):
 TRIADS = "003 012 102 021D 021U 021C 111D 111U 030T 030C 201 120D 120U 120C 210 300".split()
 
 
-def triads(g):
-    """Holland and Leinhardt (1970): the 16 types of three nodes. A type is told by its mutual, asymmetric and empty
-    pairs and, where these leave a choice, by where the asymmetric arcs begin and end."""
+def triads(g, meets=None):
+    """Holland and Leinhardt (1970): the 16 types of three nodes, of those with a node in `meets` where it is given. A type is
+    told by its mutual, asymmetric and empty pairs and, where these leave a choice, by where the asymmetric arcs begin and end."""
     n = g.n
     out = near_of(g, "out")
     near = near_of(g)
@@ -343,7 +345,8 @@ def triads(g):
             for w in range(n):
                 # each triple once: from the first of its joined pairs
                 if w in (u, v) or w < v and w in near[u] and (min(u, w), max(u, w)) < (u, v) \
-                        or w in near[v] and (min(v, w), max(v, w)) < (u, v):
+                        or w in near[v] and (min(v, w), max(v, w)) < (u, v) \
+                        or meets is not None and not meets & {u, v, w}:
                     continue
                 pairs = ((u, v), (v, w), (u, w))
                 both = [(a, b) for a, b in pairs if b in out[a] and a in out[b]]
@@ -357,7 +360,7 @@ def triads(g):
                 elif name == "030":
                     name += "C" if len(starts) == 3 else "T"
                 got[name] += 1
-    got["003"] = math.comb(n, 3) - sum(got.values())
+    got["003"] = math.comb(n, 3) - (0 if meets is None else math.comb(n - len(meets), 3)) - sum(got.values())
     return [got[x] for x in TRIADS]
 
 
@@ -490,7 +493,7 @@ def communicability(g):
     for x, y, _w in g.edges:
         a[x, y] = a[y, x] = 1
     full, piece = _exponential(a), {v: i for i, c in enumerate(components(g)) for v in c}
-    if full.max() > 1e7 * min(full[p, q] for p in range(g.n) for q in range(g.n) if piece[p] == piece[q]):
+    if g.n and full.max() > 1e7 * min(full[p, q] for p in range(g.n) for q in range(g.n) if piece[p] == piece[q]):
         raise TooLarge
     return [float(x) for x in full.ravel()]
 
@@ -636,10 +639,24 @@ def fiedler_of_two(g, v, rel=0.0, abs_=0.0):
     return compared([-math.sqrt(0.5), math.sqrt(0.5)], v, max(CLOSE, rel), max(1e-12, abs_))
 
 
-def leading_vector(weighted, loops, into, simple=False):
+def one_leading_line(a, top):
+    """Whether a matrix without an element below 0 has one line of eigenvectors of its largest eigenvalue though that is
+    repeated: the strong parts that have it lie on one path, each within reach of the next (Rothblum 1975: the longest chain of them
+    is then as long as the eigenvalue is often, one Jordan block). Two of them apart have a vector each."""
+    import numpy as np
+    n = len(a)
+    reach = (np.eye(n) + (a > 0)) > 0
+    for _ in range(max(1, n.bit_length())):
+        reach = (reach.astype(float) @ reach) > 0
+    parts = {frozenset(np.nonzero(reach[i] & reach[:, i])[0].tolist()) for i in range(n)}
+    lead = [min(p) for p in parts if max(np.linalg.eigvals(a[np.ix_(sorted(p), sorted(p))]).real) > top * (1 - 1e-5)]
+    return all(reach[i, j] or reach[j, i] for i in lead for j in lead)
+
+
+def leading_vector(weighted, loops, into, simple=False, unit=False):
     """An eigenvector of the largest eigenvalue, its largest number 1 or its length 1: the residual is rounding, and no
     number is below 0 where no weight is, their sum where one is. Not where that eigenvalue is
-    repeated or one of a complex pair (weights below 0), which has no real vector, nor in a network without a cycle, all of whose eigenvalues are 0."""
+    repeated with more than one vector (one_leading_line) or one of a complex pair (weights below 0), which has no real vector, nor in a network without a cycle, all of whose eigenvalues are 0."""
     def rule(g, v, _rel=0.0, _abs=0.0):
         import numpy as np
         if g.n > 300 or not g.n or len(v) != g.n:
@@ -648,7 +665,8 @@ def leading_vector(weighted, loops, into, simple=False):
         for s, t, w in g.edges:
             w = w if weighted else 1.0
             if s == t:
-                a[s, s] += loops * w / (2 if g.directed else 1)
+                x = min(loops, 1) * w if g.directed else loops * w
+                a[s, s] = x if simple else a[s, s] + x
             else:
                 a[s, t] = 1 if simple else a[s, t] + w
                 if not g.directed:
@@ -668,10 +686,10 @@ def leading_vector(weighted, loops, into, simple=False):
         top = max(values.real)
         if top <= 1e-9 * abs(a).max():
             return None
-        if sum(abs(values - top) < 1e-5 * (abs(values).max() or 1.0)) != 1:
-            return None
         below = (a < 0).any()
-        size = x.max() if into else np.linalg.norm(x)
+        if sum(abs(values - top) < 1e-5 * (abs(values).max() or 1.0)) != 1 and (below or not one_leading_line(a, top)):
+            return None
+        size = x.max() if into and not unit else np.linalg.norm(x)
         if abs(size - 1) > 1e-9 or (x.sum() < -1e-9 if below else x.min() < -1e-9):
             return "the vector due has the size 1 and a sum above 0"
         if np.linalg.norm(a @ x - top * x) > 1e-7 * top:
@@ -1078,25 +1096,25 @@ def thirds(n):
     return set(range(0, n, 3))
 
 
-def subset_betweenness(edges=False, sampled=False):
+def subset_betweenness(edges=False, sampled=False, lengths="weights", normalized=True):
     """The shares of the shortest paths from the even nodes to every third one (parallel edges one way), nothing
-    halved; or from 7 nodes drawn with the seed 3 to all, n / 7 times, over (n - 1)(n - 2). An edge has the share of its
-    pair in equal parts with those parallel to it that are as short."""
+    halved; or from 7 nodes drawn with the seed 3 to all, n / 7 times, over (n - 1)(n - 2) or, not normalized, over 2 in an
+    undirected network. An edge has the share of its pair in equal parts with those parallel to it that are as short."""
     def value(g):
-        p, n = Paths(g, "weights", distinct=False), g.n
+        p, n = Paths(g, lengths, distinct=False), g.n
         if sampled:
-            if n < 3:
+            if normalized and n < 3:
                 return [NAN] * n
-            k = min(7, n)
+            k, d = min(7, n), (n - 1) * (n - 2) if normalized else 1 if g.directed else 2
             got = [p.passing(s)[0] for s in random.Random(3).sample(range(n), k)]
-            return [math.fsum(x[v] for x in got) * n / k / ((n - 1) * (n - 2)) for v in range(n)]
+            return [math.fsum(x[v] for x in got) * n / k / d for v in range(n)]
         got = [p.passing(s, thirds(n)) for s in even(n)]
         if not edges:
             return [math.fsum(x[v] for x, _e in got) for v in range(n)]
         same = defaultdict(list)
         for i, (a, b, w) in enumerate(g.edges):
             if a != b:
-                same[(a, b) if g.directed else (min(a, b), max(a, b))].append((written(w), i))
+                same[(a, b) if g.directed else (min(a, b), max(a, b))].append((written(w) if lengths else 1, i))
         out = [0.0] * len(g.edges)
         for es in same.values():
             least = [i for w, i in es if w == min(es)[0]]
@@ -2123,6 +2141,375 @@ def swapped(g):
     return [1, 1, len({(min(a, b), max(a, b)) for a, b, _w in g.edges})]
 
 
+# ------------------------------------------------------------------ answers that are held to what they must be
+
+def proved(check, params=None, none=None, na=False):
+    """An answer that is a thing found, not a number worked out: the object check of its entry (runner/objects.py) finds
+    it right. That it is the only right one, where the definition says so, is not asked. `none`: the networks on which there is
+    nothing to find, where NA alone is due. `na`: the check itself takes NA for an answer and says NA where it is right."""
+    def rule(g, v, _rel=0.0, _abs=0.0):
+        if none and none(g):
+            return no_value(g, [x for ln in v for x in objects.group(ln)])
+        how, got = guarded.call(objects.evaluate, {"check": check}, g, params or {}, v,
+                                known=(objects.NotDecided, objects.TooLarge, objects.ObjectError))
+        if how == "ObjectError":
+            return f"{check}: {got}"
+        if how in ("NotDecided", "TooLarge", guarded.STOPPED):
+            return None
+        if how != guarded.OK:
+            raise RuntimeError(f"the check {check} failed: {got}")
+        bad = [i for i, x in enumerate(y for ln in got for y in objects.group(ln)) if x != 1.0 and not (na and cells.is_na(x))]
+        return f"test {bad[0] + 1} of {check} fails" if bad else ""
+    rule.of_rows = True
+    return rule
+
+
+def no_value(g, v, _rel=0.0, _abs=0.0):
+    """The entry says that no value is defined on any network."""
+    return "" if v and all(x != x for x in v) else "no value is due"
+
+
+def dispersion(normalized=True, alpha=1, b=0, c=0):
+    """Backstrom and Kleinberg (2014): the pairs of common neighbours of u and v that have no tie and no common neighbour among
+    those of u but v, for both directions of each tie. No value on a directed network or with a self-loop."""
+    def value(g):
+        if g.directed or any(x == y for x, y, _w in g.edges):
+            return None
+        near = near_of(g)
+        out = []
+        for u in range(g.n):
+            for v in sorted(near[u]):
+                both = near[u] & near[v]
+                far = sum(t not in near[s] and near[s] & near[t] & near[u] <= {v} for s, t in itertools.combinations(both, 2))
+                out.append(float(far) if not normalized else (far + b) ** alpha / (len(both) + c) if len(both) + c else 0.0)
+        return out
+    return value
+
+
+def onnela(directed=False, mean=False):
+    """Onnela et al. (2005): the cube roots of the products of the weights of a node's triangles, each over the largest weight
+    between two nodes, over the number of its pairs of neighbours; Fagiolo (2007) for arcs, whose weights add up in parallel."""
+    def value(g):
+        w: dict = defaultdict(Fraction)
+        for a, b, x in g.edges:
+            if a != b:
+                w[a, b] += written(x)
+                if not directed:
+                    w[b, a] += written(x)
+        if g.n > 400 or any(x < 0 for x in w.values()):
+            return None
+        most, near = max(w.values(), default=0), near_of(g)
+        root = {k: float(x / most) ** (1 / 3) if most else 0.0 for k, x in w.items()}
+        out = []
+        for i in range(g.n):
+            ends = sum((i, j) in w for j in near[i]) + sum((j, i) in w for j in near[i])
+            back = sum((i, j) in w and (j, i) in w for j in near[i])
+            both = {j: root.get((i, j), 0.0) + root.get((j, i), 0.0) for j in near[i]}
+            got = math.fsum(both[j] * both[k] * (root.get((j, k), 0.0) + root.get((k, j), 0.0))
+                            for j, k in itertools.combinations(sorted(near[i]), 2))
+            pairs = ends * (ends - 1) - 2 * back if directed else 4 * back * (back - 1)
+            out.append(got / pairs if pairs else 0.0)
+        return [ratio(math.fsum(out), g.n)] if mean else out
+    return value
+
+
+def katz(g):
+    """x = a A' x + 1 with a half of 1 over the largest eigenvalue, solved whole; length 1."""
+    import numpy as np
+    if any(w < 0 for *_e, w in g.edges) or not 0 < g.n <= MOST:
+        return None
+    a = np.zeros((g.n, g.n))
+    for s, t, w in g.edges:
+        a[t, s] += w
+        if not g.directed and s != t:
+            a[s, t] += w
+    top = max(abs(np.linalg.eigvals(a)))
+    if top <= 1e-6 * abs(a).max() or not a.any():
+        return None
+    x = np.linalg.solve(np.eye(g.n) - a / (2 * top), np.ones(g.n))
+    return list(x / np.linalg.norm(x))
+
+
+def kemeny(g):
+    """Kemeny and Snell: the sum of 1 / (1 - x) over the eigenvalues x of the walk but the first, 1; no value on a network in
+    parts."""
+    import numpy as np
+    if g.n > MOST or not g.n:
+        return None
+    if len(components(g)) > 1:
+        return [NAN]
+    a = np.zeros((g.n, g.n))
+    for s, t, _w in g.edges:
+        a[s, t] += 1
+        a[t, s] += s != t           # a loop is one way out
+    d = a.sum(axis=1)
+    if not d.all():
+        return None
+    x = np.linalg.eigvalsh(a / np.sqrt(np.outer(d, d)))
+    return [math.fsum(1 / (1 - x[:-1]))]
+
+
+def rings(g):
+    """The steps to every node by bits: {node: [the nodes at 0 steps, at 1, ...]}, each a whole number."""
+    if g.n * (len(g.edges) + g.n) > 4 * WORK:
+        raise TooLarge
+    near = [sum(1 << w for w in x) for x in near_of(g, "out")]
+    for v in range(g.n):
+        seen, now, out = 1 << v, 1 << v, []
+        while now:
+            out.append(now)
+            new = 0
+            while now:
+                low = now & -now
+                new |= near[low.bit_length() - 1]
+                now ^= low
+            now = new & ~seen
+            seen |= now
+        yield v, out
+
+
+def diameter(g):
+    """The most steps to a node that is reached."""
+    return [float(max((len(r) - 1 for _v, r in rings(g)), default=NAN))]
+
+
+def girth(g):
+    """The fewest ties of a cycle: a self-loop 1, a parallel pair 2, else for each tie what it takes to go back without it;
+    -2 where there is none."""
+    if any(a == b for a, b, _w in g.edges):
+        return [1.0]
+    ties = Counter((a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges)
+    if not g.directed and any(k > 1 for k in ties.values()):
+        return [2.0]
+    if len(ties) * (len(ties) + g.n) > 2 * WORK:
+        raise TooLarge
+    near, best = near_of(g, "out"), math.inf
+    for a, b in ties:
+        d, todo = {b: 0}, [b]
+        for v in todo:
+            if d[v] + 2 > best:
+                break
+            for w in near[v]:
+                if w not in d and (g.directed or {v, w} != {a, b}):
+                    d[w] = d[v] + 1
+                    todo.append(w)
+        if a in d:
+            best = min(best, d[a] + 1)
+    return [-2.0 if best == math.inf else float(best)]
+
+
+def edge_disjoint(g):
+    """Menger: the most paths from the first node to the last that share no tie, parallel ones each of its own."""
+    if g.n < 2:
+        return None
+    left: Counter = Counter()
+    near = near_of(g)
+    for a, b, _w in g.edges:
+        if a != b:
+            left[a, b] += 1
+            if not g.directed:
+                left[b, a] += 1
+    s, t, found = 0, g.n - 1, 0
+    if min(len(near[s]), len(near[t])) * (len(g.edges) + g.n) > WORK:
+        raise TooLarge
+    while True:
+        came, todo = {s: None}, [s]
+        for v in todo:
+            for w in near[v]:
+                if left[v, w] > 0 and w not in came:
+                    came[w] = v
+                    todo.append(w)
+        if t not in came:
+            return [float(found)]
+        v = t
+        while came[v] is not None:
+            left[came[v], v] -= 1
+            left[v, came[v]] += 1
+            v = came[v]
+        found += 1
+
+
+def intersection(g):
+    """The numbers b_i and c_i of a distance-regular graph: a node i steps from another has b_i neighbours a step farther from
+    it and c_i a step nearer, the same for every such pair; NA where they are not or the graph is in parts."""
+    near = near_of(g)
+    if g.n * g.n * max(map(len, near), default=0) > WORK:
+        raise TooLarge
+    if g.n < 1 or len(components(g)) > 1:
+        return [NAN]
+    seen: dict = {}
+    for v in range(g.n):
+        d = reached(near, v)
+        for w, i in d.items():
+            x = sum(d[u] == i + 1 for u in near[w]), sum(d[u] == i - 1 for u in near[w])
+            if seen.setdefault(i, x) != x:
+                return [NAN]
+    far = max(seen)
+    return [float(seen[i][0]) for i in range(far)] + [float(seen[i][1]) for i in range(1, far + 1)]
+
+
+def lightest_branching(g):
+    """At most one arc into each node and no cycle: the most arcs, then the least weight. A root with an arc to every node,
+    dearer than all the others together, makes it a spanning arborescence (Chu and Liu 1965; Edmonds 1967)."""
+    ws = [written(w) for *_e, w in g.edges]
+    dear = 2 * sum(map(abs, ws), Fraction(1)) + 1
+    arcs = [(a, b, w) for (a, b, _w), w in zip(g.edges, ws) if a != b] + [(g.n, v, dear) for v in range(g.n)]
+    if g.n * len(arcs) > WORK:
+        raise TooLarge
+    root, n, total = g.n, g.n + 1, Fraction(0)
+    while True:
+        least: dict = {}
+        for a, b, w in arcs:
+            if b != root and (b not in least or w < least[b][0]):
+                least[b] = w, a
+        total += sum(w for w, _a in least.values())
+        name, mark, new = [-1] * n, [-1] * n, 0
+        for v in range(n):
+            x = v
+            while x != root and mark[x] == -1:
+                mark[x] = v
+                x = least[x][1]
+            if x != root and mark[x] == v and name[x] == -1:
+                while name[x] == -1:
+                    name[x] = new
+                    x = least[x][1]
+                new += 1
+        if not new:
+            roots = round(total // dear) if total >= 0 else 0
+            for k in (roots, roots + 1):
+                if abs(total - k * dear) < dear / 2:
+                    return [float(total - k * dear)]
+        for v in range(n):
+            if name[v] == -1:
+                name[v] = new
+                new += 1
+        arcs = [(name[a], name[b], w - (least[b][0] if b != root else 0)) for a, b, w in arcs if name[a] != name[b]]
+        root, n = name[root], new
+
+
+def walk_end(weighted=False):
+    """Where a walk of four steps from the first node ends: each step along an arc in proportion to its weight, none where
+    there is no arc."""
+    def value(g):
+        out: list[Counter] = [Counter() for _ in range(g.n)]
+        for a, b, w in g.edges:
+            w = written(w) if weighted else 1
+            if w < 0:
+                return None
+            for x, y in {(a, b)} if g.directed else {(a, b), (b, a)}:      # a loop is one way out
+                out[x][y] += w
+        at = {0: Fraction(1)} if g.n else {}
+        for _ in range(4):
+            to: dict = defaultdict(Fraction)
+            for v, p in at.items():
+                total = sum(out[v].values())
+                if not total:
+                    to[v] += p
+                for w, x in out[v].items() if total else ():
+                    to[w] += p * x / total
+            at = to
+        return [float(at.get(v, 0)) for v in range(g.n)]
+    return value
+
+
+def personal_rank(g):
+    """PageRank with damping 0.85 that starts again at the first node (2 of 3 times) or the last, solved whole; a node without an
+    arc out starts again."""
+    import numpy as np
+    if not 0 < g.n <= 2 * MOST:
+        raise TooLarge
+    a, back = np.zeros((g.n, g.n)), np.zeros(g.n)
+    back[0] += 2 / 3
+    back[-1] += 1 / 3
+    if g.n == 1:
+        return [1.0]
+    for s, t, _w in g.edges:
+        a[t, s] += 1
+        if not g.directed:
+            a[s, t] += 1
+    d = a.sum(axis=0)
+    p = np.where(d > 0, a / np.where(d > 0, d, 1), back[:, None])
+    return list(np.linalg.solve(np.eye(g.n) - 0.85 * p, 0.15 * back))
+
+
+def triads_that_meet(g):
+    """The census of the triples that hold any node, an even one, the first one."""
+    return [x for s in (None, set(even(g.n)), {0} & set(range(g.n))) for x in triads(g, s)]
+
+
+def clique_number(g):
+    """The most nodes that are all joined, by the order of their numbers of neighbours."""
+    near, top = near_of(g), 0
+    steps = [0]
+
+    def grow(size, may):
+        nonlocal top
+        steps[0] += 1
+        if steps[0] > 200_000:
+            raise TooLarge
+        top = max(top, size)
+        while may and size + len(may) > top:
+            v = max(may, key=lambda x: len(near[x] & may))
+            grow(size + 1, may & near[v])
+            may = may - {v}
+    grow(0, set(range(g.n)))
+    return [float(top)]
+
+
+def greedy_group(g, v, rel=0.0, _abs=0.0):
+    """Three times a node whose joining gives the largest group betweenness with endpoints, any of them where several do; then the
+    group's without endpoints over (n - 3)(n - 4)."""
+    if g.n < 5:
+        return compared([NAN] * len(v), v) or ("" if v else "no value is due")
+    if len(v) != 4 or not all(x == int(x) and 0 <= x < g.n for x in v[1:] if x == x) or any(x != x for x in v):
+        return "a value and three nodes are due"
+    if 3 * g.n * g.n * (len(g.edges) + g.n) > WORK:
+        return None
+    try:
+        p = Paths(g, distinct=False)
+        group: list[int] = []
+        for x in map(int, v[1:]):
+            gain = {y: of_group(p, {*group, y}, True) for y in range(g.n) if y not in group}
+            if gain.get(x) != max(gain.values()):
+                return f"node {x} is not the best to join {group}"
+            group.append(x)
+        return compared([float(of_group(p, set(group)) / ((g.n - 3) * (g.n - 4)))], v[:1], max(rel, CLOSE))
+    except TooLarge:
+        return None
+
+
+def best_pair(g, v, rel=0.0, _abs=0.0):
+    """The largest group betweenness of two nodes over (n - 2)(n - 3), and two nodes that have it."""
+    if g.n < 4:
+        return compared([NAN] * len(v), v) or ("" if v else "no value is due")
+    if len(v) != 3 or not all(x == x and x == int(x) and 0 <= x < g.n for x in v[1:]) or v[1] >= v[2]:
+        return "a value and two nodes in order are due"
+    try:
+        top = best_group(2)(g)
+        mine = of_group(Paths(g, distinct=False), {int(x) for x in v[1:]}) / ((g.n - 2) * (g.n - 3))
+    except TooLarge:
+        return None
+    return compared([top[0], top[0]], [v[0], float(mine)], max(rel, CLOSE))
+
+
+def swap_owes(arcs):
+    """What a swap owes: the degrees kept, no new self-loop, as many ties; no value where there is none to make: a -> b -> c -> d
+    to a -> c -> b -> d for arcs, a - b and c - d to a - d and c - b for edges."""
+    def value(g):
+        near, m = near_of(g, "out"), {(a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges}
+        if len(m) > 3000:
+            raise TooLarge
+        ties = [(a, b) for a, b in m if a != b]
+        if arcs:
+            can = any(d not in (a, b, c) and a != c and c not in near[a] and b not in near[c] and d not in near[b]
+                      for a, b in ties for c in near[b] for d in near[c])
+        else:
+            can = any(len({a, b, c, d}) == 4 and d not in near[a] and b not in near[c]
+                      for a, b in ties for x, y in ties for c, d in ((x, y), (y, x)))
+        return [1.0] * (3 if arcs else 2) + [float(len(m))] if can else [NAN]
+    return value
+
+
 AGAIN = {
     "swap_connected": held(swapped),
     "constraint": held(burt_constraint(False), 1e-12),
@@ -2311,6 +2698,60 @@ AGAIN = {
     "cx_second_order": held(second_order, 1e-9, 1e-6),
     "cx_communicability": held(communicability, 1e-9, 1e-9),
     "rem_recency_dyad_ties": held(recency),
+    "cx_dispersion": held(dispersion()),
+    "cx_dispersion_raw": held(dispersion(normalized=False)),
+    "cx_dispersion_params": held(dispersion(alpha=2, b=1, c=0.5)),
+    "cx_bc_subset_nx": held(subset_betweenness(lengths=None)),
+    "cx_ebc_subset_nx": held(subset_betweenness(edges=True, lengths=None)),
+    "cx_bc_sampled": held(subset_betweenness(sampled=True, lengths=None)),
+    "cx_bc_sampled_raw": held(subset_betweenness(sampled=True, lengths=None, normalized=False)),
+    "clustering_onnela": held(onnela()),
+    "average_clustering_onnela": held(onnela(mean=True)),
+    "nxo_directed_clustering_weighted": held(onnela(directed=True)),
+    "katz_weighted": held(katz, 1e-9),
+    "cx_kemeny": held(kemeny, 1e-8),
+    "diameter": held(diameter),
+    "cyc_girth": held(girth),
+    "gb_edge_disjoint": held(edge_disjoint),
+    "st_intersection": held(intersection),
+    "st_triads": held(triads_that_meet),
+    "tree_minimal_branching": held(lightest_branching),
+    "rw_end": held(walk_end()),
+    "rw_end_weighted": held(walk_end(True)),
+    "walks_ppr_exact": held(personal_rank),
+    "walks_ppr_push": held(personal_rank, 1e-9),
+    "eigenvector_networkx": leading_vector(False, 1, True, unit=True),
+    "ap_large_clique_size": held(clique_number),
+    "nxo_prominent_greedy": greedy_group,
+    "nxo_prominent_group_members": best_pair,
+    "swap_directed": held(swap_owes(True)),
+    "swap_double": held(swap_owes(False)),
+    "ap_clique_removal": no_value,
+    "ap_nx_anneal": no_value,
+    "ap_nx_random": no_value,
+    "ap_nx_ramsey": proved("nx_ramsey_valid"),
+    "ap_tw_min_degree": proved("tree_decomposition_valid"),
+    "nx_eppstein": proved("bipartite_matching_maximum"),
+    "nx_hk_mates": proved("bipartite_matching_maximum"),
+    "nx_greedy_modularity": proved("no_better_merge", {"resolution": 1.0}),
+    "nx_greedy_modularity_res": proved("no_better_merge", {"resolution": 0.6}),
+    "nx_naive_greedy_exact": proved("no_better_merge"),
+    "nx_kernighan_lin": proved("bisection_no_worse"),
+    "nx_label_propagation": proved("label_prop_fixed_point"),
+    "nx_leiden_seeded": proved("no_better_merge_arcs"),
+    "nx_louvain_seeded": proved("no_better_merge_arcs"),
+    "nx_seeded_labels": proved("seeded_labels_fixed"),
+    "pl_embedding": proved("planar_rotation", na=True),
+    "pl_embedding_smallest": proved("planar_rotation", na=True),
+    "st_asteroidal": proved("asteroidal_triple_valid"),
+    "st_chordal_order": proved("chordal_cliques_valid"),
+    "st_coloring": proved("st_coloring_valid"),
+    "st_embedding": proved("planar_rotation", na=True),
+    "st_hampath": proved("tournament_path_valid"),
+    "st_junction": proved("junction_tree_valid"),
+    "st_kfactor_edges": proved("k_factors_valid"),
+    "st_mwm_pairs": proved("three_matchings_valid"),
+    "st_tsp": proved("tour_walks_valid", none=lambda g: g.n < 2 or len(components(g)) > 1),
     "assort_degree": held(degrees_at_the_ends()),
     "assort_degree_subset": held(degrees_at_the_ends("even")),
     "assort_degree_weighted": held(degrees_at_the_ends(weighted=True)),

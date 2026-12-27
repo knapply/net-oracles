@@ -103,6 +103,14 @@ class Readings(unittest.TestCase):
         self.assertIn("No reading tried fits; the smallest is kite against", lines[0])
         self.assertEqual(declare, [])
 
+    def test_the_example_shows_two_numbers_where_a_row_has_them(self):
+        catalog = {"small": {"n": 3, "m": 2}, "large": {"n": 30, "m": 60}}
+        words = {"fixture": "small", "oracle": "bct", "detail": "fits neither the reference nor its declared difference (x): index 0"}
+        plain = {"fixture": "large", "oracle": "igraph", "detail": "index 3: 1.5 against 2.0"}
+        self.assertIs(readings._example([words, plain], catalog), plain)
+        self.assertIs(readings._example([words], catalog), words)
+        self.assertEqual(readings._example([plain, dict(plain, fixture="small")], catalog)["fixture"], "small")
+
     def test_a_fault_on_top_of_a_convention_offers_nothing_to_declare(self):
         def mixed(n, v):
             x = [2 * y for y in v["definition"]]

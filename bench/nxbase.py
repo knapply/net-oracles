@@ -38,7 +38,7 @@ class NetworkXBase(Adapter):
             nx.config.cache_converted_graphs = True
             nx.config.warnings_to_ignore.add("cache")
             self.conversion = "cached"
-        self.undirected = None
+        self.other = {}  # the other forms of the graph: (the graph, its reverse or its undirected copy)
         # Digests are computed outside the clock (the calls return a function).
         calls = {
             "bfs": lambda G, c: (lambda r: lambda: node_digest([r.get(v, -1) for v in range(c.n)], c, reached=len(r)))(nx.single_source_shortest_path_length(G, c.sources[0], **kw)),
@@ -46,30 +46,42 @@ class NetworkXBase(Adapter):
                 nx.number_weakly_connected_components(G, **kw) if c.directed else nx.number_connected_components(G, **kw)),
             "pagerank": lambda G, c: (lambda r: lambda: node_digest([r[v] for v in range(c.n)], c, form="iterated"))(nx.pagerank(G, alpha=0.85, tol=1e-6, max_iter=100, **kw)),
             "triangles": lambda G, c: (lambda r: lambda: node_digest([r[v] for v in range(c.n)], c, form="counts"))(
-                nx.triangles(self._skeleton(G) if c.directed else G, **kw)),
+                nx.triangles(self._other("triangles", G), **kw)),
             "betweenness": ((lambda G, c: (lambda r: lambda: betweenness_digest([r[v] for v in range(c.n)], c, halved=True))(
                                 nx.betweenness_centrality_subset(G, c.sources, list(G))))
                             if not self.backend else
                             (lambda G, c: (lambda r: lambda: betweenness_digest([r[v] for v in range(c.n)], c, sampled=True))(
                                 nx.betweenness_centrality(G, k=len(c.sources), seed=Given(c.sources), **kw)))),
             # NetworkX's closeness of u uses the distances towards u (in-arcs) on a directed graph: the reversed
-            # view (no copy) gives the distances from u along out-arcs, the direction every tool is pinned to
+            # graph gives the distances from u along out-arcs, the direction every tool is pinned to
             "closeness": lambda G, c: (lambda r: lambda: closeness_digest([r[v] for v in range(c.n)], c, "wasserman-faust"))(
-                nx.closeness_centrality(nx.reverse_view(G) if c.directed else G, **kw)),
+                nx.closeness_centrality(self._other("closeness", G), **kw)),
             "triad_census": self._triad_census,
         }
         self.calls = {k: f for k, f in calls.items() if self.measures is None or k in self.measures}
 
     def forget(self, G):
-        self.undirected = None  # its converted copy goes with it
+        self.other.clear()  # their converted copies go with them
         getattr(G, "__networkx_cache__", {}).clear()
 
-    def _skeleton(self, G):
-        """The undirected view of a directed graph (no copy), one object for all calls: a backend keeps its
-        converted graph with the object it was given."""
-        if self.undirected is None or self.undirected[0] is not G:
-            self.undirected = (G, G.to_undirected(as_view=True))
-        return self.undirected[1]
+    MADE = {"triangles": lambda G: G.to_undirected(), "closeness": lambda G: G.reverse()}
+
+    def forms(self):
+        return [m for m in self.MADE if m in self.calls]
+
+    def ready(self, mid, G):
+        if mid in self.MADE:
+            self._other(mid, G)
+
+    def _other(self, mid, G):
+        """The graph a call takes in the place of a directed one: a graph of its own, as a user would make it, and one object for all
+        calls. NetworkX's views of the same graph (reverse_view, to_undirected(as_view=True)) cost nothing to make and are looked
+        up through a filter at every step: the calls took 1.2 to 1.8 times as long on them. `ready` makes it before the clock."""
+        if not G.is_directed():
+            return G
+        if self.other.get(mid, (None,))[0] is not G:
+            self.other[mid] = (G, self.MADE[mid](G))
+        return self.other[mid][1]
 
     def _triad_census(self, G, c):
         if not c.directed:

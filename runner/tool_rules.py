@@ -42,6 +42,24 @@ def barrat_igraph(g):
     return out
 
 
+def eigenvector_weighted_igraph(g, v):
+    """What is wrong with igraph's weighted eigenvector centrality beside its documentation; empty: nothing; None: not decided. It is a
+    vector of the leading eigenvalue (runner/in_words.py), whichever where strong components share it, or, in a directed network,
+    0 at every node where no cycle has a weight on every arc (F113) or another eigenvalue is as large as the leading one, as on a directed cycle (F104)."""
+    import numpy as np
+
+    from runner import in_words
+    if len(v) == g.n and g.directed and 0 < g.n <= in_words.MOST and not any(v):
+        a = np.zeros((g.n, g.n))
+        for s, t, w in g.edges:
+            a[t, s] += w
+        z, big = np.linalg.eigvals(a), np.linalg.norm(a, 2)
+        top = max(z.real)
+        if top <= 1e-9 * big or any((abs(abs(z) - top) <= 1e-9 * big) & (abs(z - top) > 1e-6 * big)):
+            return ""
+    return in_words.verdict("eigenvector_weighted", "igraph", g, v)
+
+
 def barrat_pyigraph(g):
     """python-igraph's transitivity_local_undirected(weights) of every node, fitted: a loop counts twice in a node's
     strength and degree. The triangles are gone through once, from the end that comes first by falling degree and

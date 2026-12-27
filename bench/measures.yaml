@@ -29,6 +29,12 @@ timing_exclude: [network, ergm, latentnet, tergm, rsiena]
 # their times hold a conversion in every call, which no other tool's do (flag `conversion-in-call`).
 # nx-parallel's conversion is a wrapper around the same graph and takes no time either way.
 conversion: [graphblas]
+# Adapters that may build another form of the graph before the clock, and why. A record of theirs holds how long it took
+# (`ready`). The word of any other subject for it changes nothing: it is not asked.
+other_forms:
+  networkx: &forms "closeness turned to the out-arcs takes the reversed graph and triangles the undirected one; a user makes them once, and the views that cost nothing to make are slower in every call"
+  nx_parallel: *forms
+  graphblas: *forms
 # Adapters whose every request starts a program that is not theirs, and why its own clock is taken. Only these may leave
 # more than a few ms out of their time, or have the memory of a process of their own counted apart (bench/PROTOCOL.md): the
 # word of any other subject for it changes nothing. The runner checks that clock with its own (`marginal`).
@@ -38,7 +44,10 @@ measures:
   load:
     label: "load (build the graph from arrays in memory; memory = resident graph)"
     reps: 3
-    what: Build the tool's graph from the edge arrays already in memory; memory is the resident graph.
+    what: >-
+      Build the tool's graph from the edge arrays already in memory. The memory is what the process holds after the load
+      above what it held before the graph was read; every call has been made on a small graph by then, so the modules
+      that a tool imports late are not in it (records without that priming hold them, and no memory is published of those).
     work: {default: "build the tool's graph from edge arrays in memory"}
     calls:
       networkx: "G = Graph(); G.add_nodes_from(range(n)); G.add_edges_from(edges)"
@@ -152,7 +161,7 @@ measures:
         total: {keys: [triangles], class: "the number of triangles of the graph, one total"}
       forms: {networkx: counts, graphblas: counts, nx_parallel: counts, pyigraph: clustering, igraph: clustering, networkit: clustering, graphtool: clustering}
     calls:
-      networkx: "triangles(G)"
+      networkx: "triangles(G), or triangles(U) if directed, with U = G.to_undirected() built before the clock"
       pyigraph: "G.transitivity_local_undirected(mode='zero')"
       networkit: "centrality.LocalClusteringCoefficient(G, turbo=True).run()"
       graphtool: "local_clustering(G, undirected=True)"
@@ -200,7 +209,7 @@ measures:
     what: >-
       Closeness of every node (skipped by the runner above a size gate). On directed graphs every tool is
       pinned to the distances from the node along out-arcs; NetworkX measures distances towards the node
-      (in-arcs), so its adapter passes the reversed view of the graph (nx.reverse_view, no copy).
+      (in-arcs), so its adapter passes the reversed graph, built before the clock (`other_forms`).
     stated: >-
       The tools make the same searches and treat nodes that cannot be reached differently. With r the number
       of other nodes a node reaches and s the sum of the distances to them: igraph and graph-tool give r / s,
@@ -225,7 +234,7 @@ measures:
         freeman: {keys: [sum, id_sum, at_sources], class: "a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other"}
       forms: {igraph: reachable, pyigraph: reachable, graphtool: reachable, networkx: wasserman-faust, networkit: wasserman-faust, sna: freeman}
     calls:
-      networkx: "closeness_centrality(G), or closeness_centrality(reverse_view(G)) if directed (out-arcs)"
+      networkx: "closeness_centrality(G), or closeness_centrality(R) if directed, with R = G.reverse() built before the clock (out-arcs)"
       pyigraph: "G.closeness(mode='out')"
       networkit: "centrality.Closeness(G, False, GENERALIZED).run() (out-arcs on directed graphs)"
       graphtool: "closeness(G) (out-arcs on directed graphs)"

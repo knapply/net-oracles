@@ -1009,6 +1009,14 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
         L += ["Some tools keep more than the converted graph between calls, so a repeated call is cheaper than a call on a graph that is already converted. "
               "The timed calls use what is kept, as they do for a user. Timed in turn with it and with it dropped before the call, the converted graph kept both times:", ""]
         L += [f"- {name}, {e}: {median(xs):.3g} times as long (cells {min(xs):.3g} to {max(xs):.3g}); it keeps {what.get(name)}" for (name, e), xs in sorted(kept.items())] + [""]
+    formed = collections.defaultdict(list)
+    for c in cells:
+        if c["subject"]["role"] == "tool" and c.get("ready") is not None and c["graph"].get("directed") and c.get("samples"):
+            formed[(c["subject"]["name"], c["entry"])].append((c["ready"], median(c["outer"])))
+    if formed:
+        L += ["Some calls take a directed graph in another form, its reverse or its undirected copy. It is made once before the clock, as a user would make it, "
+              "and is in no time below. How long that took, beside one call:", ""]
+        L += [f"- {name}, {e}: median {median([a for a, _ in xs]):.3g} s before calls of {median([b for _, b in xs]):.3g} s" for (name, e), xs in sorted(formed.items())] + [""]
     took = collections.defaultdict(list)
     for c in cells:
         if c["subject"]["role"] == "tool" and c.get("collect") is not None and c.get("samples"):
