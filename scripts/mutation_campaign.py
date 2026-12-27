@@ -453,13 +453,19 @@ def run_selftest(cwd: Path, plants: tuple[str, ...], timeout: int) -> tuple[dict
     return seen, tail[0][:200]
 
 
+def beside() -> list[str]:
+    """What the runner reads outside runner/: the list of the runner asset, which scripts/tests/test_runner_asset.py holds."""
+    return [ln for ln in (ROOT / "runner" / "asset_files.txt").read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+
+
 def run_mutant(m, scratch: Path, timeout: int) -> tuple[str, str, str]:
     """(id, KILLED | SURVIVED | BROKEN, detail) of one mutation in its own copy of runner/."""
     mid, name, old, new, plants, _what = m
     work = scratch / mid
     shutil.copytree(ROOT / "runner", work / "runner", ignore=shutil.ignore_patterns("__pycache__"))
-    (work / "harness").mkdir()
-    shutil.copy(ROOT / "harness" / "eigen_terms.py", work / "harness")      # what the runner imports from beside it (eigen_space.py)
+    for f in beside():
+        (work / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, work / f)
     path = work / "runner" / name
     path.write_text(path.read_text().replace(old, new))
     seen, tail = run_selftest(work, plants, timeout)

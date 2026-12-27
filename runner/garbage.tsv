@@ -7,93 +7,85 @@
 measure	why	fixtures
 ap_clique_removal	pinned	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ap_large_clique_size	pinned	real_small_state_migration
-ap_node_connectivity_any	one_source_differs	davis_twomode, florentine, gnp_und_dense, karate, kite, real_weights_und, single_node, southern_women, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und
-ap_node_connectivity_any	untested	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, weighted_dir
+ap_node_connectivity_any	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, single_node, southern_women, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ap_nx_anneal	undefined	multi_loops_und, single_node, two_triangles_isolate, twomode_split
-assort_attribute	untested	empty, single_node
-assort_attribute_subset	untested	empty, single_node
-assort_degree_weighted	untested	cut_node_multi
-assortativity_degree_weighted	untested	cut_node_multi
-avg_deg_conn	untested	empty, single_node
-avg_deg_conn_in_in	untested	empty
-avg_deg_conn_out_out	untested	empty
-avg_deg_conn_subset	untested	empty, single_node
-avg_deg_conn_weighted	untested	cut_node_multi, real_weights_dir, repeated_arc_dir, twomode_split, weighted_dir
-avg_nbr_deg	untested	empty, single_node
-avg_nbr_deg_in_in	untested	empty
-avg_nbr_deg_out_in	untested	empty
-avg_nbr_deg_subset	untested	empty, single_node
-avg_nbr_deg_total	untested	empty
-avg_nbr_deg_weighted	untested	cut_node_multi, repeated_arc_dir, twomode_split, weighted_dir
-bb_disparity	untested	cut_node_multi, twomode_split
-bb_disparity_directed	untested	real_small_state_migration, repeated_arc_dir
-bb_disparity_kept	untested	cut_node_multi
-bb_lans	untested	cut_node_multi, twomode_split
-bb_lans_directed	untested	real_small_state_migration, repeated_arc_dir
+assort_attribute	one_source_differs	empty, single_node
+assort_attribute_subset	one_source_differs	empty, single_node
+assort_degree_weighted	one_source_differs	cut_node_multi
+assortativity_degree_weighted	one_source_differs	cut_node_multi
+avg_deg_conn	one_source_differs	empty, single_node
+avg_deg_conn_in_in	one_source_differs	empty
+avg_deg_conn_out_out	one_source_differs	empty
+avg_deg_conn_subset	one_source_differs	empty, single_node
+avg_deg_conn_weighted	one_source_differs	cut_node_multi, real_weights_dir, repeated_arc_dir, twomode_split, weighted_dir
+avg_nbr_deg	one_source_differs	empty, single_node
+avg_nbr_deg_in_in	one_source_differs	empty
+avg_nbr_deg_out_in	one_source_differs	empty
+avg_nbr_deg_subset	one_source_differs	empty, single_node
+avg_nbr_deg_total	one_source_differs	empty
+avg_nbr_deg_weighted	one_source_differs	cut_node_multi, repeated_arc_dir, twomode_split, weighted_dir
+bb_disparity	one_source_differs	cut_node_multi, twomode_split
+bb_disparity_directed	one_source_differs	real_small_state_migration, repeated_arc_dir
+bb_disparity_kept	one_source_differs	cut_node_multi
+bb_lans	one_source_differs	cut_node_multi, twomode_split
+bb_lans_directed	one_source_differs	real_small_state_migration, repeated_arc_dir
+bb_mlf	one_source_differs	cut_node_multi, twomode_split
 bb_mlf	undefined	real_weights_und, uniform_weights
-bb_mlf	untested	cut_node_multi, twomode_split
+bb_mlf_directed	one_source_differs	real_small_state_migration, repeated_arc_dir
 bb_mlf_directed	undefined	real_weights_dir
-bb_mlf_directed	untested	real_small_state_migration, repeated_arc_dir
-bcapprox_all_weighted	pinned	cut_node_multi
+bcapprox_all_weighted	one_source_differs	cut_node_multi
 bcapprox_all_weighted	undefined	real_small_state_migration
 betweenness_weighted	not_computed	real_small_state_migration
-bipartite_modularity	untested	single_node
-bridging_centrality	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-bridging_centrality	untested	multi_loops_dir, multi_loops_und
-centralization_closeness	untested	gnp_dir_dense, real_weights_dir, twomode_split
-centralization_closeness_sna	untested	gnp_dir_dense, pair, real_weights_dir, repeated_arc_dir, weighted_dir
-clapprox_all	one_source_differs	gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, two_triangles_isolate
-clapprox_all	untested	empty, single_node
-color_largest_first	one_source_differs	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
-color_largest_first	untested	empty, repeated_arc_dir
+bipartite_modularity	one_source_differs	single_node
+bridging_centrality	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+centralization_closeness	one_source_differs	gnp_dir_dense, real_weights_dir, twomode_split
+centralization_closeness_sna	one_source_differs	gnp_dir_dense, pair, real_weights_dir, repeated_arc_dir, weighted_dir
+clapprox_all	one_source_differs	empty, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, single_node, two_triangles_isolate
+color_largest_first	one_source_differs	complete6, cut_node_multi, davis_twomode, empty, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
 color_saturation_largest_first	pinned	complete5_dir, complete6, cut_node_multi, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, two_cliques, two_triangles_isolate, twomode_split, uniform_weights, weighted_dir, weighted_und
-compare_adjusted_rand	untested	single_node
-compare_ami	untested	pair, single_node
-concor	one_source_differs	complete5_dir, complete6, cut_node_multi, empty, pair, real_small_state_migration, repeated_arc_dir, two_cliques, twomode_split
+compare_adjusted_rand	one_source_differs	single_node
+compare_ami	one_source_differs	pair, single_node
+concor	one_source_differs	complete5_dir, complete6, cut_node_multi, empty, multi_loops_dir, pair, real_small_glottolog_chibchan, real_small_state_migration, repeated_arc_dir, two_cliques, twomode_split
 concor	undefined	cycle7_dir
-concor	untested	multi_loops_dir, real_small_glottolog_chibchan
-concor_depth2	one_source_differs	complete5_dir, complete6, cut_node_multi, empty, pair, real_small_state_migration, repeated_arc_dir, two_cliques, twomode_split
+concor_depth2	one_source_differs	complete5_dir, complete6, cut_node_multi, empty, multi_loops_dir, pair, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, repeated_arc_dir, two_cliques, twomode_split
 concor_depth2	undefined	cycle7_dir, kite
-concor_depth2	untested	multi_loops_dir, real_small_borders_europe, real_small_glottolog_chibchan
 conn_node_cut_networkx	undefined	empty, multi_loops_und, real_small_borders_africa, two_triangles_isolate, twomode_split
-constraint_weighted	untested	real_small_state_migration
+constraint_weighted	one_source_differs	real_small_state_migration
 core_periphery_minres	not_computed	real_small_glottolog_chibchan
 core_periphery_minres	one_source_differs	cut_node_multi, path10, repeated_arc_dir, two_cliques, twomode_split
 core_periphery_minres	undefined	star8
-css_consensus_romney_batchelder	pinned	complete6, cycle7_dir, real_small_glottolog_chibchan, real_small_state_migration
+css_consensus_romney_batchelder	one_source_differs	complete6, cycle7_dir, real_small_glottolog_chibchan, real_small_state_migration
 css_consensus_romney_batchelder	undefined	pair, single_node
-cut_measures_overlap	untested	complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
-cx_bc_all_distinct	untested	cut_node_multi, multi_loops_dir, multi_loops_und, twomode_split
+cut_measures_overlap	one_source_differs	complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+cx_bc_all_distinct	one_source_differs	cut_node_multi, multi_loops_dir, multi_loops_und, twomode_split
 cx_bc_all_distinct_weighted	not_computed	real_small_state_migration
-cx_bc_all_distinct_weighted	pinned	cut_node_multi
-cx_bc_sampled_endpoints	untested	single_node
-cx_bc_sampled_raw	untested	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, real_weights_und, southern_women, star8, two_cliques, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+cx_bc_all_distinct_weighted	one_source_differs	cut_node_multi
+cx_bc_sampled_endpoints	one_source_differs	single_node
+cx_bc_sampled_raw	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, real_weights_und, southern_women, star8, two_cliques, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 cx_bc_sampled_weighted	not_computed	real_small_state_migration
-cx_bc_subset_nx_normalized	untested	pair, single_node
+cx_bc_subset_nx_normalized	one_source_differs	pair, single_node
 cx_bc_subset_nx_weighted	not_computed	real_small_state_migration
-cx_cbc	untested	cut_node_multi, multi_loops_und
-cx_cfb_approx	one_source_differs	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
-cx_cfb_approx	untested	single_node
+cx_cbc	one_source_differs	cut_node_multi, multi_loops_und, single_node
+cx_cfb_approx	one_source_differs	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
 cx_cfb_raw	one_source_differs	twomode_split
 cx_cfb_subset	one_source_differs	single_node, twomode_split
 cx_cfb_subset_nx	undefined	cut_node_multi, multi_loops_und, single_node, two_triangles_isolate, twomode_split
-cx_cfc	one_source_differs	twomode_split
-cx_cfc	untested	single_node
+cx_cfc	one_source_differs	single_node, twomode_split
 cx_cfc_weighted	one_source_differs	twomode_split
 cx_dispersion	pinned	complete5_dir, cut_node_multi, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 cx_dispersion_params	pinned	complete5_dir, cut_node_multi, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 cx_dispersion_raw	pinned	complete5_dir, cut_node_multi, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
-cx_ebc_all_distinct	untested	cut_node_multi, multi_loops_dir, multi_loops_und, twomode_split
-cx_ebc_subset_nx	untested	davis_twomode, karate, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und
+cx_ebc_all_distinct	one_source_differs	cut_node_multi, multi_loops_dir, multi_loops_und, twomode_split
+cx_ebc_subset_nx	one_source_differs	davis_twomode, karate, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und
 cx_ebc_subset_nx_weighted	not_computed	real_small_state_migration
-cx_ebc_subset_nx_weighted	untested	cut_node_multi, real_weights_und, twomode_split, twomode_weighted, uniform_weights, weighted_und
+cx_ebc_subset_nx_weighted	one_source_differs	cut_node_multi, real_weights_und, twomode_split, twomode_weighted, uniform_weights, weighted_und
 cx_ecfb_raw	one_source_differs	twomode_split
-cx_edge_load	untested	cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, two_cliques, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-cx_edge_load_cutoff	untested	complete5_dir, cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+cx_edge_load	one_source_differs	cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, two_cliques, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+cx_edge_load_cutoff	one_source_differs	complete5_dir, cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 cx_kemeny	one_source_differs	twomode_split
 cx_kemeny_weighted	one_source_differs	twomode_split
-cx_load	untested	gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_weights_dir, weighted_dir
-cx_load_normalized	untested	gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_weights_dir, single_node, weighted_dir
+cx_load	one_source_differs	gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_weights_dir, weighted_dir
+cx_load_normalized	one_source_differs	gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_weights_dir, single_node, weighted_dir
 cx_load_weighted_definition	one_source_differs	cut_node_multi, repeated_arc_dir, twomode_split, twomode_weighted, weighted_dir, weighted_und
 cx_load_weighted_definition	undefined	real_small_state_migration
 cx_percolation_weighted	not_computed	real_small_state_migration
@@ -106,108 +98,102 @@ cx_reaching_local_weighted	undefined	real_small_state_migration
 cx_second_order	one_source_differs	twomode_split
 cx_second_order	undefined	single_node
 cx_second_order_weighted	one_source_differs	twomode_split
-cyc_basis_check	untested	cut_node_multi, multi_loops_und, twomode_split
-cyc_min_basis_check	untested	cut_node_multi, multi_loops_und, twomode_split
-cyc_min_basis_weights	untested	cut_node_multi, multi_loops_und, twomode_split
-cyc_min_basis_weights_weighted	untested	cut_node_multi, twomode_split
-dichotomize_density	untested	cut_node_multi, multi_loops_dir, multi_loops_und, pair, real_small_state_migration, repeated_arc_dir
+cyc_basis_check	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
+cyc_min_basis_check	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
+cyc_min_basis_weights	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
+cyc_min_basis_weights_weighted	one_source_differs	cut_node_multi, twomode_split
+dichotomize_density	one_source_differs	cut_node_multi, multi_loops_dir, multi_loops_und, pair, real_small_state_migration, repeated_arc_dir
 dm_barycenter_weighted	one_source_differs	repeated_arc_dir, twomode_split, weighted_dir
-dm_center	untested	empty, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, two_triangles_isolate, twomode_split, weighted_dir
-dm_center_weighted	untested	repeated_arc_dir, twomode_split, weighted_dir
-dm_closeness_vitality	untested	single_node
+dm_center	one_source_differs	empty, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, two_triangles_isolate, twomode_split, weighted_dir
+dm_center_weighted	one_source_differs	repeated_arc_dir, twomode_split, weighted_dir
+dm_closeness_vitality	one_source_differs	single_node
 dm_global_efficiency_weighted	undefined	real_small_state_migration
 dm_harmonic_diameter_weighted	undefined	real_small_state_migration
-dm_periphery	untested	empty, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, two_triangles_isolate, twomode_split, weighted_dir
-dm_periphery_weighted	untested	repeated_arc_dir, twomode_split, weighted_dir
+dm_periphery	one_source_differs	empty, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, two_triangles_isolate, twomode_split, weighted_dir
+dm_periphery_weighted	one_source_differs	repeated_arc_dir, twomode_split, weighted_dir
 edge_betweenness_weighted	not_computed	real_small_state_migration
-effective_size	untested	cut_node_multi, multi_loops_dir, multi_loops_und
-effective_size_weighted	untested	cut_node_multi, real_small_state_migration
-efficiency	untested	complete5_dir, cut_node_multi, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, twomode_split, weighted_dir
-ei_index_node_homophily	one_source_differs	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-ei_index_node_homophily	pinned	pair
-eig_adjacency_largest	untested	cut_node_multi, multi_loops_und, twomode_split
-eig_adjacency_largest_lanczos	untested	cut_node_multi, multi_loops_und, twomode_split
-eig_adjacency_smallest	untested	cut_node_multi, multi_loops_und, twomode_split
-eig_laplacian_smallest	pinned	cut_node_multi, multi_loops_und
-eig_laplacian_smallest_lanczos	pinned	cut_node_multi, multi_loops_und
-eig_laplacian_weighted	pinned	cut_node_multi
+effective_size	one_source_differs	cut_node_multi, multi_loops_dir, multi_loops_und
+effective_size_weighted	one_source_differs	cut_node_multi, real_small_state_migration
+efficiency	one_source_differs	complete5_dir, cut_node_multi, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, twomode_split, weighted_dir
+ei_index_node_homophily	one_source_differs	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+eig_adjacency_largest	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
+eig_adjacency_largest_lanczos	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
+eig_adjacency_smallest	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
+eig_laplacian_smallest	one_source_differs	cut_node_multi, multi_loops_und
+eig_laplacian_smallest_lanczos	one_source_differs	cut_node_multi, multi_loops_und
+eig_laplacian_weighted	one_source_differs	cut_node_multi
 eigenvector	untested	empty, pair, real_small_glottolog_chibchan, single_node
 eigenvector_networkx	pinned	empty, pair, real_small_glottolog_chibchan, single_node
 eigenvector_sna	undefined	empty, pair, real_small_glottolog_chibchan, single_node
 eigenvector_undirected	untested	empty
+ergm_terms_change_sums_bipartite	one_source_differs	davis_twomode, twomode_random, twomode_weighted
 ergm_terms_change_sums_bipartite	only_on	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_split, uniform_weights, weighted_und
-ergm_terms_change_sums_bipartite	untested	davis_twomode, twomode_random, twomode_weighted
+ergm_terms_change_sums_directed	one_source_differs	complete5_dir, cycle7_dir, empty, multi_loops_dir
 ergm_terms_change_sums_directed	undefined	pair
-ergm_terms_change_sums_directed	untested	complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
-ergm_terms_change_sums_directed_contested	pinned	cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+ergm_terms_change_sums_directed	untested	gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+ergm_terms_change_sums_directed_contested	one_source_differs	cycle7_dir, multi_loops_dir
+ergm_terms_change_sums_directed_contested	pinned	gnp_dir_dense, gnp_dir_sparse, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+ergm_terms_change_sums_undirected	one_source_differs	complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted
 ergm_terms_change_sums_undirected	undefined	single_node
-ergm_terms_change_sums_undirected	untested	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
-ergm_terms_change_sums_undirected_contested	pinned	cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
+ergm_terms_change_sums_undirected	untested	cut_node_multi, davis_twomode, gnp_und_dense, karate, real_weights_und, southern_women, two_cliques, twomode_random, twomode_split, uniform_weights, weighted_und
+ergm_terms_change_sums_undirected_contested	one_source_differs	florentine, kite, multi_loops_und, path10, two_triangles_isolate, twomode_weighted
+ergm_terms_change_sums_undirected_contested	pinned	cut_node_multi, davis_twomode, gnp_und_dense, karate, real_weights_und, single_node, southern_women, two_cliques, twomode_random, twomode_split, uniform_weights, weighted_und
+ergm_terms_stats_bipartite	one_source_differs	davis_twomode, twomode_random, twomode_weighted
 ergm_terms_stats_bipartite	only_on	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_split, uniform_weights, weighted_und
-ergm_terms_stats_bipartite	untested	davis_twomode, twomode_random, twomode_weighted
 ergm_terms_stats_directed	one_source_differs	complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 ergm_terms_stats_directed	undefined	pair
-ergm_terms_stats_directed_contested	pinned	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+ergm_terms_stats_directed_contested	one_source_differs	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+ergm_terms_stats_undirected	one_source_differs	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
 ergm_terms_stats_undirected	undefined	single_node
-ergm_terms_stats_undirected	untested	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
-fast_greedy_membership	pinned	twomode_split
+fast_greedy_membership	one_source_differs	twomode_split
 fast_greedy_membership	undefined	davis_twomode, gnp_und_dense, kite, path10, real_weights_und, southern_women, twomode_weighted, uniform_weights, weighted_und
 gb_cycle_count	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ged	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ged	one_source_differs	kite, path10, star8, two_cliques, twomode_split
-ged_labels	direction	cut_node_multi
 ged_labels	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-ged_labels	one_source_differs	kite, path10, star8, two_cliques, twomode_split
+ged_labels	one_source_differs	cut_node_multi, kite, path10, star8, two_cliques, twomode_split
 ged_node_labels	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ged_node_labels	one_source_differs	kite, path10, star8, two_cliques, twomode_split
-gm_adjacency	untested	cut_node_multi, multi_loops_und
-gm_adjacency_weighted	untested	cut_node_multi
-gm_fiedler_vector	untested	pair
-gm_fiedler_vector_normalized	untested	pair
+gm_adjacency	one_source_differs	cut_node_multi, multi_loops_und
+gm_adjacency_weighted	one_source_differs	cut_node_multi
+gm_fiedler_vector	one_source_differs	pair
+gm_fiedler_vector_normalized	one_source_differs	pair
 gm_incidence	one_source_differs	cut_node_multi, multi_loops_dir, multi_loops_und, real_small_state_migration
-gmx_adjacency	untested	cut_node_multi, multi_loops_und
-gmx_adjacency_weighted	untested	cut_node_multi
+gmx_adjacency	one_source_differs	cut_node_multi, multi_loops_und
+gmx_adjacency_weighted	one_source_differs	cut_node_multi
 gmx_incidence	one_source_differs	cut_node_multi, multi_loops_dir, multi_loops_und, real_small_state_migration
-group_betweenness	one_source_differs	pair
-group_betweenness	untested	multi_loops_dir, multi_loops_und
-group_betweenness_raw	untested	multi_loops_dir, multi_loops_und
+group_betweenness	one_source_differs	multi_loops_dir, multi_loops_und, pair
+group_betweenness_raw	one_source_differs	multi_loops_dir, multi_loops_und
 group_betweenness_weighted	not_computed	real_small_state_migration
-group_betweenness_weighted	pinned	real_weights_dir, real_weights_und
-group_shares	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-group_shares	untested	multi_loops_dir, multi_loops_und, real_small_state_migration
+group_betweenness_weighted	one_source_differs	real_weights_dir, real_weights_und
+group_shares	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 grpcl_greedy	one_source_differs	cut_node_multi, florentine, gnp_dir_dense, gnp_und_dense, karate, kite, multi_loops_dir, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_und, repeated_arc_dir, two_cliques, twomode_random, twomode_weighted, weighted_dir
 grpcl_greedy	undefined	empty, multi_loops_und, real_small_borders_africa, single_node, two_triangles_isolate, twomode_split
-gt_diversity	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
-gt_diversity	untested	florentine, karate, kite, path10, single_node, star8, two_triangles_isolate, twomode_random, weighted_und
+gt_diversity	one_source_differs	cut_node_multi, florentine, karate, kite, multi_loops_und, path10, single_node, star8, two_triangles_isolate, twomode_random, twomode_split, weighted_und
 gt_diversity_weighted	one_source_differs	cut_node_multi, twomode_split, weighted_und
+gt_plfit_xmin	one_source_differs	davis_twomode, southern_women
 gt_plfit_xmin	undefined	complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate
-gt_plfit_xmin	untested	davis_twomode, southern_women
 gt_tsp_christofides_tour	one_source_differs	cut_node_multi
 gt_tsp_christofides_tour	undefined	single_node
-hierarchy_weighted	pinned	real_small_state_migration
-hits_authorities	untested	empty, single_node
-hits_authorities_networkx	untested	empty, single_node
-hits_hubs	untested	empty, single_node
-hits_hubs_networkx	untested	empty, single_node
+hierarchy_weighted	one_source_differs	real_small_state_migration
+hits_authorities	one_source_differs	empty, single_node
+hits_authorities_networkx	one_source_differs	empty, single_node
+hits_hubs	one_source_differs	empty, single_node
+hits_hubs_networkx	one_source_differs	empty, single_node
 infomap_codelength	one_source_differs	cut_node_multi, davis_twomode, empty, florentine, gnp_dir_dense, gnp_und_dense, karate, multi_loops_dir, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, southern_women, twomode_random, twomode_weighted, weighted_dir
 infomap_codelength	pinned	multi_loops_und
 infomap_codelength	undefined	gnp_dir_sparse, real_small_borders_africa, real_weights_und, single_node, uniform_weights, weighted_und
 infomap_quality	pinned	single_node, two_triangles_isolate
-information_centrality	one_source_differs	empty, single_node, two_triangles_isolate, twomode_split
-information_centrality	pinned	multi_loops_und, real_small_borders_africa
+information_centrality	one_source_differs	empty, multi_loops_und, real_small_borders_africa, single_node, two_triangles_isolate, twomode_split
 information_centrality_weighted	one_source_differs	twomode_split
 io_tsplib_geo	only_on	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-krackhardt_dimensions	one_source_differs	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-krackhardt_dimensions	pinned	real_small_state_migration, single_node
-latapy_clustering_dot	one_source_differs	star8
+krackhardt_dimensions	one_source_differs	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+latapy_clustering_dot	one_source_differs	single_node, star8
 latapy_clustering_dot	undefined	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, real_weights_und, two_cliques, two_triangles_isolate, uniform_weights, weighted_und
-latapy_clustering_dot	untested	single_node
-latapy_clustering_max	one_source_differs	star8
+latapy_clustering_max	one_source_differs	single_node, star8
 latapy_clustering_max	undefined	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, real_weights_und, two_cliques, two_triangles_isolate, uniform_weights, weighted_und
-latapy_clustering_max	untested	single_node
-latapy_clustering_min	one_source_differs	star8
+latapy_clustering_min	one_source_differs	single_node, star8
 latapy_clustering_min	undefined	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, real_weights_und, two_cliques, two_triangles_isolate, uniform_weights, weighted_und
-latapy_clustering_min	untested	single_node
 leiden_cpm	one_source_differs	cut_node_multi, multi_loops_und, twomode_split
 leiden_cpm	undefined	single_node, weighted_und
 leiden_modularity	one_source_differs	cut_node_multi, twomode_split
@@ -215,28 +201,24 @@ leiden_modularity	undefined	gnp_und_dense, single_node, uniform_weights, weighte
 leiden_modularity_weighted	one_source_differs	cut_node_multi, twomode_split
 leiden_modularity_weighted	undefined	uniform_weights
 leiden_modularity_weighted	untested	real_weights_und, weighted_und
+louvain_modularity	one_source_differs	single_node
 louvain_modularity	only_on	cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, multi_loops_und, path10, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und
-louvain_modularity	untested	single_node
+louvain_modularity_resolution	one_source_differs	single_node
 louvain_modularity_resolution	only_on	davis_twomode, florentine, karate, multi_loops_und, path10, real_weights_und, southern_women, twomode_weighted, uniform_weights, weighted_und
-louvain_modularity_resolution	untested	single_node
 lp_jaccard_all	one_source_differs	empty
 lp_jaccard_non_edges	one_source_differs	empty
-map_equation	untested	cut_node_multi, multi_loops_und, single_node
-map_equation_weighted	untested	cut_node_multi
+map_equation	one_source_differs	cut_node_multi, multi_loops_und, single_node
+map_equation_weighted	one_source_differs	cut_node_multi
 max_weight_clique_nodes	one_source_differs	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, multi_loops_und, real_weights_und, southern_women, two_cliques, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
-mixing_expansion_weighted	untested	cut_node_multi, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, twomode_split, weighted_dir, weighted_und
+mixing_expansion_weighted	one_source_differs	cut_node_multi, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, twomode_split, weighted_dir, weighted_und
 network_autocorrelation_covariance	one_source_differs	complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, real_small_state_migration, repeated_arc_dir, star8, two_cliques, two_triangles_isolate
-network_autocorrelation_geary	one_source_differs	complete5_dir, complete6, gnp_dir_dense, gnp_und_dense, pair, real_small_state_migration, repeated_arc_dir, star8, two_cliques, two_triangles_isolate
-network_autocorrelation_geary	untested	empty
-network_autocorrelation_geary_total	one_source_differs	complete5_dir, gnp_dir_dense, pair, real_small_state_migration, repeated_arc_dir
-network_autocorrelation_geary_total	untested	empty
+network_autocorrelation_geary	one_source_differs	complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, real_small_state_migration, repeated_arc_dir, star8, two_cliques, two_triangles_isolate
+network_autocorrelation_geary_total	one_source_differs	complete5_dir, empty, gnp_dir_dense, pair, real_small_state_migration, repeated_arc_dir
 network_autocorrelation_moran	one_source_differs	complete5_dir, complete6, empty, gnp_dir_dense, gnp_und_dense, pair, real_small_state_migration, repeated_arc_dir, star8, two_cliques, two_triangles_isolate
 network_autocorrelation_moran_in	one_source_differs	complete5_dir, empty, gnp_dir_dense, pair, real_small_state_migration, repeated_arc_dir
-network_error_model	one_source_differs	complete5_dir, complete6, real_small_state_migration
-network_error_model	pinned	cut_node_multi, gnp_dir_dense, repeated_arc_dir, two_cliques, two_triangles_isolate
+network_error_model	one_source_differs	complete5_dir, complete6, cut_node_multi, gnp_dir_dense, real_small_state_migration, repeated_arc_dir, two_cliques, two_triangles_isolate
 network_error_model	undefined	empty, pair, single_node
-network_lag_model	one_source_differs	complete5_dir, complete6, real_small_state_migration
-network_lag_model	pinned	gnp_dir_dense
+network_lag_model	one_source_differs	complete5_dir, complete6, gnp_dir_dense, real_small_state_migration
 network_lag_model	undefined	empty, pair, single_node
 nx_eppstein	undefined	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, real_weights_und, two_cliques, two_triangles_isolate, uniform_weights, weighted_und
 nx_hk_mates	undefined	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, real_weights_und, two_cliques, two_triangles_isolate, uniform_weights, weighted_und
@@ -244,11 +226,11 @@ nx_kernighan_lin	one_source_differs	real_weights_und, twomode_weighted
 nx_kernighan_lin	undefined	single_node
 nx_kernighan_lin_valid	undefined	single_node
 nx_louvain_seeded	property	pair
-nx_modularity_nx	untested	empty, single_node
-nx_overlapping_modularity	untested	empty, single_node
-nxo_directed_clustering_weighted	untested	real_small_state_migration
-nxo_harmonic_function	untested	multi_loops_und, two_triangles_isolate
-nxo_local_global_weighted	untested	uniform_weights, weighted_und
+nx_modularity_nx	one_source_differs	empty, single_node
+nx_overlapping_modularity	one_source_differs	empty, single_node
+nxo_directed_clustering_weighted	one_source_differs	real_small_state_migration
+nxo_harmonic_function	one_source_differs	multi_loops_und, two_triangles_isolate
+nxo_local_global_weighted	one_source_differs	uniform_weights, weighted_und
 nxo_prominent_greedy	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 nxo_prominent_greedy	pinned	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10, real_small_state_migration, star8, two_cliques, two_triangles_isolate, twomode_split
 nxo_prominent_greedy	undefined	real_small_glottolog_chibchan, repeated_arc_dir
@@ -258,59 +240,53 @@ nxo_prominent_group_members	one_source_differs	gnp_dir_sparse, multi_loops_dir, 
 nxo_prominent_group_members	undefined	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, path10, real_small_state_migration, repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split
 nxo_prominent_value	one_source_differs	gnp_dir_sparse, multi_loops_dir, real_small_borders_europe, real_small_glottolog_chibchan, repeated_arc_dir, weighted_dir
 nxo_prominent_value_options	not_computed	real_small_state_migration
-nxo_prominent_value_options	one_source_differs	weighted_dir
-nxo_prominent_value_options	pinned	real_weights_dir, real_weights_und
+nxo_prominent_value_options	one_source_differs	real_weights_dir, real_weights_und, weighted_dir
 nxo_prominent_value_options	undefined	cut_node_multi, repeated_arc_dir, twomode_split
-nxo_successor_transitivity	one_source_differs	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_state_migration, real_weights_dir, weighted_dir
-nxo_successor_transitivity	untested	real_small_glottolog_chibchan
+nxo_successor_transitivity	one_source_differs	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, weighted_dir
 nxp_hits_raw_weighted	one_source_differs	real_small_state_migration
-nxs_cd_index_delta3_weighted	untested	complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
-paths_predecessors_weighted	untested	real_small_state_migration
+nxs_cd_index_delta3_weighted	one_source_differs	complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+paths_predecessors_weighted	one_source_differs	real_small_state_migration
+pn_centrality	one_source_differs	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 pn_centrality	undefined	single_node
-pn_centrality	untested	gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+pn_centrality_signed	one_source_differs	cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, repeated_arc_dir, weighted_dir
 pn_centrality_signed	undefined	single_node
-pn_centrality_signed	untested	cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, repeated_arc_dir, weighted_dir
-pn_centrality_signed_in	untested	cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, repeated_arc_dir, weighted_dir
+pn_centrality_signed_in	one_source_differs	cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_dir, repeated_arc_dir, weighted_dir
 project_first	undefined	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und
 project_second	undefined	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und
-reciprocity_correlation	one_source_differs	complete5_dir, real_small_state_migration
-reciprocity_correlation	untested	pair
+reciprocity_correlation	one_source_differs	complete5_dir, pair, real_small_state_migration
 rem_fit_activity	one_source_differs	pair, real_small_state_migration
 rem_fit_basic	one_source_differs	pair, real_small_state_migration
 rem_fit_closure	one_source_differs	pair, real_small_state_migration
-rem_fit_ties	one_source_differs	pair
-rem_fit_ties	pinned	real_small_state_migration
-rem_recency_dyad_ties	untested	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-robins_alexander	untested	single_node, star8, two_triangles_isolate
+rem_fit_ties	one_source_differs	pair, real_small_state_migration
+rem_recency_dyad_ties	one_source_differs	complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+robins_alexander	one_source_differs	single_node, star8, two_triangles_isolate
 spinglass_energy	one_sided	two_triangles_isolate
 spinglass_energy	one_source_differs	cut_node_multi, kite, single_node, two_cliques
 spinglass_energy	undefined	multi_loops_und, twomode_split
 spinglass_energy_simple	one_sided	two_triangles_isolate
 spinglass_energy_simple	one_source_differs	cut_node_multi, davis_twomode, kite, single_node, southern_women, two_cliques
 spinglass_energy_simple	undefined	multi_loops_und, twomode_split
-square_clustering	untested	complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
-st_kl	one_source_differs	gnp_dir_dense, real_small_state_migration
-st_kl	untested	cut_node_multi, davis_twomode, florentine, gnp_dir_sparse, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
-st_triads	untested	multi_loops_dir
+square_clustering	one_source_differs	multi_loops_und
+square_clustering	untested	complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
+st_kl	one_source_differs	cut_node_multi, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, southern_women, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_dir, weighted_und
+st_triads	one_source_differs	multi_loops_dir
 steiner_kou	undefined	cut_node_multi, multi_loops_und, two_triangles_isolate, twomode_split
 steiner_kou_weighted	undefined	cut_node_multi, twomode_split
 steiner_mehlhorn	one_source_differs	davis_twomode, florentine, gnp_und_dense, karate, real_weights_und, southern_women, two_cliques, twomode_random, uniform_weights, weighted_und
 steiner_mehlhorn	undefined	cut_node_multi, multi_loops_und, two_triangles_isolate, twomode_split
 steiner_mehlhorn_weighted	one_source_differs	uniform_weights, weighted_und
 steiner_mehlhorn_weighted	undefined	cut_node_multi, twomode_split
-swap_connected	one_source_differs	complete6, davis_twomode, florentine, gnp_und_dense, karate, kite, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
-swap_connected	untested	cut_node_multi, multi_loops_und
+swap_connected	one_source_differs	complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights, weighted_und
 swap_directed	one_source_differs	complete5_dir, real_small_state_migration, repeated_arc_dir
 swap_double	one_source_differs	complete6, star8
 twomode_closeness_ignore	undefined	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und
 twomode_density	undefined	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, pair, path10, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, repeated_arc_dir, single_node, southern_women, star8, two_cliques, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und
 vf2pp_iso	one_source_differs	multi_loops_und
-voronoi_radius1	one_source_differs	cut_node_multi, multi_loops_und, real_small_state_migration, repeated_arc_dir, twomode_split
-voronoi_radius1	pinned	complete5_dir
+voronoi_radius1	one_source_differs	complete5_dir, cut_node_multi, multi_loops_und, real_small_state_migration, repeated_arc_dir, twomode_split
 voronoi_radius1	undefined	gnp_dir_sparse, karate, kite, multi_loops_dir, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_weights_und
-walktrap	pinned	cut_node_multi, davis_twomode, karate, southern_women
-walktrap_cut2	pinned	cut_node_multi, davis_twomode, karate, path10, southern_women, star8, two_triangles_isolate
-walktrap_membership	pinned	cut_node_multi, davis_twomode, karate, path10, southern_women
+walktrap	one_source_differs	cut_node_multi, davis_twomode, karate, southern_women
+walktrap_cut2	one_source_differs	cut_node_multi, davis_twomode, karate, path10, southern_women, star8, two_triangles_isolate
+walktrap_membership	one_source_differs	cut_node_multi, davis_twomode, karate, path10, southern_women
 walktrap_merges	one_source_differs	complete6, cut_node_multi, davis_twomode, karate, kite, multi_loops_und, path10, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split, weighted_und
-walktrap_steps2	pinned	cut_node_multi, davis_twomode, multi_loops_und, southern_women, twomode_weighted
-walktrap_weighted	pinned	cut_node_multi
+walktrap_steps2	one_source_differs	cut_node_multi, davis_twomode, multi_loops_und, southern_women, twomode_weighted
+walktrap_weighted	one_source_differs	cut_node_multi

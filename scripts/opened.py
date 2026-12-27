@@ -3,6 +3,7 @@ not written by hand: scripts/trace_opens records every file of the repository th
 opens, and the last step of the job holds the workflow's `paths:` to the record. A file that was read and does
 not start the workflow fails the job, with its name: a change to it alone would have been judged by nobody.
     python3 scripts/opened.py check WORKFLOW.yml [--record DIR]     # the last step; DIR defaults to $OPENED
+    python3 scripts/opened.py write WORKFLOW.yml [--record DIR]     # adds the files that are missing to its `paths:`
 What a program other than Python opens is not seen (git's own reading of the tree is not a check's input). A file
 that a job reads and that cannot alter its outcome is listed in NOT_INPUT with the reason.
 Plants: scripts/tests/test_opened.py."""
@@ -66,9 +67,20 @@ def unstarted(read: set[str], paths: list[str] | None) -> list[str]:
     return sorted(f for f in read if not starts(f, paths) and not any(matches(f, p) for p in NOT_INPUT))
 
 
+def with_paths(text: str, more: list[str]) -> str:
+    """The workflow with `more` at the end of the list of its push filter, in the list's own form (one path a line)."""
+    lines = text.splitlines(keepends=True)
+    at = [i for i, ln in enumerate(lines) if ln.lstrip().startswith("- ")
+          and push_paths("".join(lines[:i + 1])) != push_paths("".join(lines[:i]))]
+    if not at:
+        raise ValueError("no list of paths, one on each line, to add to")
+    indent = re.match(r"\s*", lines[at[-1]]).group()
+    return "".join(lines[:at[-1] + 1] + [f'{indent}- "{p}"\n' for p in more] + lines[at[-1] + 1:])
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=("check",))
+    ap.add_argument("cmd", choices=("check", "write"))
     ap.add_argument("workflow")
     ap.add_argument("--record", type=Path, default=Path(os.environ.get("OPENED") or "opened"))
     a = ap.parse_args(argv)
@@ -77,7 +89,12 @@ def main(argv=None) -> int:
     if not read:
         print(f"PROBLEM no file of the repository on the record {a.record}: the trace did not run")
         return 1
-    bad = unstarted(read, push_paths((ROOT / ".github" / "workflows" / a.workflow).read_text()))
+    flow = ROOT / ".github" / "workflows" / a.workflow
+    bad = unstarted(read, push_paths(flow.read_text()))
+    if a.cmd == "write" and bad:
+        flow.write_text(with_paths(flow.read_text(), bad))
+        print(f"{a.workflow}: added {', '.join(bad)}")
+        return 0
     for f in bad:
         print(f"PROBLEM {a.workflow} reads {f}, and a change to it does not start it (`paths:`)")
     print(f"{a.workflow}: {len(read)} files of the repository read, {len(bad)} that do not start it")

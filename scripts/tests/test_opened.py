@@ -55,6 +55,17 @@ class Filter(unittest.TestCase):
         self.assertFalse(opened.starts("a/b.md", ["a/**", "!a/*.md"]))
         self.assertTrue(opened.starts("a/c/b.md", ["a/**", "!a/*.md"]))
 
+    def test_missing_paths_are_added_to_the_list(self):
+        more = ["x/new.tsv", "y/other.toml"]
+        for p in sorted(WORKFLOWS.glob("*.yml")):
+            text = p.read_text()
+            if "trace_opens" not in text:           # those that are held to their record
+                continue
+            new = opened.with_paths(text, more)
+            self.assertEqual(opened.push_paths(new), opened.push_paths(text) + more, p.name)
+            self.assertEqual(opened.unstarted(set(more), opened.push_paths(new)), [], p.name)
+            self.assertEqual([ln for ln in new.splitlines() if not any(m in ln for m in more)], text.splitlines(), p.name)
+
     @unittest.skipIf(yaml is None, "needs PyYAML")
     def test_the_line_reader_reads_as_yaml_does(self):
         for p in sorted(WORKFLOWS.glob("*.yml")):

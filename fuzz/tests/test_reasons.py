@@ -98,8 +98,14 @@ def shared(script: Path) -> set[str]:
     """What a function of SHARED that the script imports says for it."""
     if script.suffix == ".R":
         return set()
-    names = {x.module for x in ast.walk(ast.parse(script.read_text(encoding="utf-8"))) if isinstance(x, ast.ImportFrom)}
-    return {x for n in names & SHARED for x in reasons(ROOT / "harness" / f"{n}.py") if not NEVER.match(x)}
+    tree = ast.parse(script.read_text(encoding="utf-8"))
+    brought = {x.module: {a.asname or a.name for a in x.names} for x in ast.walk(tree) if isinstance(x, ast.ImportFrom) and x.module in SHARED}
+    caught = {id(y) for x in ast.walk(tree) if isinstance(x, ast.Try) and any(h.type and ast.unparse(h.type) == "unit.Declined" for h in x.handlers)
+              for b in x.body for y in ast.walk(b)}               # there the script says its own words instead
+    used = {x.id for x in ast.walk(tree) if isinstance(x, ast.Name) and id(x) not in caught}
+    calls = {x.id for x in ast.walk(tree) if isinstance(x, ast.Name)}
+    names = {n for n, its in brought.items() if its & used or not its & calls}
+    return {x for n in names for x in reasons(ROOT / "harness" / f"{n}.py") if not NEVER.match(x)}
 
 
 def helpers(script: Path) -> list[Path]:
@@ -171,6 +177,10 @@ class Reasons(unittest.TestCase):
             s.write_text("from spectral_radius import spectral_radius\n")
             (found,) = problems([s], [])
             self.assertIn("largest modulus is not determined", found)
+            s.write_text("from spectral_radius import spectral_radius\ntry:\n    r = spectral_radius(1)\nexcept unit.Declined:\n    r = 0\n")
+            self.assertEqual(problems([s], []), [])
+            s.write_text(s.read_text() + "r = spectral_radius(2)\n")
+            self.assertEqual(len(problems([s], [])), 1)
 
     def test_every_reason_of_the_lane_has_its_line(self):
         scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]

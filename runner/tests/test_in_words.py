@@ -3,6 +3,7 @@ nightly fuzz runs of seeds 20261221000 to 20261226000 (the eigenvectors of Netwo
 wrong ones, each with what its rule says; the wrong ones are findings of fuzz.md (O15, O60). Beside them the committed values, and wrong answers made of the right ones."""
 import json
 import math
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -34,6 +35,16 @@ def cases(*keys, right=True):
 
 def said(case, g, values):
     return in_words.verdict(case["entry"], case["side"], g, values)
+
+
+NUMBER = re.compile(r"-?\d+\.\d+(?:e[-+]?\d+)?|-?\d+e[-+]?\d+")
+
+
+def same_words(a, b) -> bool:
+    """The same words, and numbers with a fraction within 1e-12 of each other (or both below 1e-9): another processor rounds otherwise."""
+    if a is None or b is None or NUMBER.sub("#", a) != NUMBER.sub("#", b):
+        return a is b
+    return all(math.isclose(float(x), float(y), rel_tol=1e-12, abs_tol=1e-9) for x, y in zip(NUMBER.findall(a), NUMBER.findall(b)))
 
 
 def matrix(c, g):
@@ -70,7 +81,14 @@ class InWords(unittest.TestCase):
         self.assertEqual({(c["entry"], c["side"]) for c in GAVE if c["verdict"] == ""},
                          {k for k in in_words.OWN if k[1] != "definition"})
         for c in GAVE:
-            self.assertEqual(said(c, network(c), c["values"]), c["verdict"], c)
+            got = said(c, network(c), c["values"])
+            self.assertTrue(same_words(got, c["verdict"]), (got, c))
+
+    def test_plants_other_words_or_another_number(self):
+        one = "no eigenvector: of the value 2.890855738039365: beside -0.03 it leaves 4.5"
+        self.assertTrue(same_words(one, one.replace("365", "3605")))
+        for other in (one.replace("2.8908", "2.8909"), one.replace("no e", "an e"), one + " 1.5", one.replace("4.5", "4"), "", None):
+            self.assertFalse(same_words(one, other), other)
 
     def test_no_committed_answer_is_wrong(self):
         for entry, side in in_words.OWN:

@@ -53,6 +53,9 @@ on:
       # read by the unit tests and what they import (the last step of each job holds this list to the reads)
       - "README.md"
       - "data/tools.json"
+      - "agreement/delivers.tsv"
+      - "agreement/lineage.toml"
+      - "fuzz/*.py"
       - "scripts/agreement.py"
       - "scripts/defects.py"
       - "scripts/oracle_jobs.py"
