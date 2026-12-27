@@ -2812,6 +2812,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The definition's search for the maximal cliques ends after 2,000,000 steps, without a value and with its reason; the largest committed network takes 5,368. On a dense graph of a fuzz run (81 nodes, 5,404 arcs) it had taken the time of the whole script, and no definition stood beside the modularity of the tools. Nothing it writes changes (scripts/tests/test_clique_limit.py)."
+items = [
+  "harness/oracles/subgroups_definition_oracle.py: the file: does c516531f5f0f -> e29ba60237a6",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

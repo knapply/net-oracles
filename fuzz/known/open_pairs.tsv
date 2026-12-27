@@ -189,9 +189,9 @@ ei_index_node_homophily	homophily	*	words	0	the block has no form: the manifest 
 eig_adjacency_largest	definition	networkit	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
 eig_adjacency_largest_lanczos	definition	networkit	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
 eig_adjacency_smallest	definition	networkit	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, or a badly conditioned number
-eig_laplacian_smallest	networkit	*	words	0	the block has no form: the manifest gives the reason in words
-eig_laplacian_smallest_lanczos	networkit	*	words	0	the block has no form: the manifest gives the reason in words
-eig_laplacian_weighted	networkit	*	words	0	the block has no form: the manifest gives the reason in words
+eig_laplacian_smallest	networkit	*	words	1001	the block has no form: the rule of its reason in words (runner/in_words.py) works out the whole spectrum, up to 1000 nodes
+eig_laplacian_smallest_lanczos	networkit	*	words	1001	the block has no form: the rule of its reason in words (runner/in_words.py) works out the whole spectrum, up to 1000 nodes
+eig_laplacian_weighted	networkit	*	words	1001	the block has no form: the rule of its reason in words (runner/in_words.py) works out the whole spectrum, up to 1000 nodes
 eigenvector	gephi	*	untested	53	the reading has no value there: the vector is not unique, or the time of the script is up
 eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words

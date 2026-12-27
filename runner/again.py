@@ -575,8 +575,9 @@ def hierarchy(g, every=False):
 def laplacian_pairs(weighted, kind="laplacian", count=3, last=False, drops=False):
     """The three least eigenvalues of D - A (of A, a loop once on its diagonal; `last`: the largest first), for each a
     1 where it is simple, and its vector: length 1, its largest number (the first of those within 1e-6 of it) above 0
-    and |L x - t x| no more than rounding, no value where the eigenvalue is repeated. A gap close to 1e-8 of the
-    matrix is left alone. `drops`: a repeated eigenvalue may be given fewer times than it is there, but once at least."""
+    and |L x - t x| no more than rounding, no value where the eigenvalue is repeated: another within 1e-8 of the largest
+    row sum of |L|, as the entries say. A solver's rounding is below 1e-13 of that sum, so only a gap within a tenth of
+    the 1e-8 is left alone, and an eigenvalue may be 1e-12 of the sum off. `drops`: a repeated eigenvalue may be given fewer times than it is there, but once at least."""
     def rule(g, v, rel=0.0, abs_=0.0):
         import numpy as np
         n = g.n
@@ -596,7 +597,7 @@ def laplacian_pairs(weighted, kind="laplacian", count=3, last=False, drops=False
                 lap[b, a] -= w
         due = np.linalg.eigvalsh(lap)[::-1 if last else 1]
         size = (abs(lap).sum(axis=1).max() or 1.0)
-        room = max(1e-9, rel, abs_) * size
+        room = max(1e-12, rel, abs_) * size
         if len(v) != 2 * k + k * n:
             return f"{2 * k + k * n} numbers are due, not {len(v)}"
         if drops:
@@ -611,12 +612,12 @@ def laplacian_pairs(weighted, kind="laplacian", count=3, last=False, drops=False
             if not abs(v[i] - due[i]) <= room:
                 return f"index {i}: the eigenvalue {float(due[i])!r} is due"
             gap = min(sorted(abs(x - due[i]) for x in all_)[1:2], default=math.inf) / size
-            if 1e-10 < gap < 1e-6:
+            if 0.9e-8 < gap < 1.1e-8:
                 return None
-            if v[k + i] != (gap >= 1e-6):
+            if v[k + i] != (gap > 1e-8):
                 return f"index {k + i}: whether {float(due[i])!r} is simple"
             x = np.array(v[2 * k + i * n:2 * k + (i + 1) * n], dtype=float)
-            if gap < 1e-6:
+            if gap < 1e-8:
                 if not np.isnan(x).all():
                     return f"the repeated eigenvalue {float(due[i])!r} has no one vector"
             elif not (abs(np.linalg.norm(x) - 1) <= 1e-8 and np.linalg.norm(lap @ x - due[i] * x) <= 10 * room

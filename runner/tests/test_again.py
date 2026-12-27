@@ -152,6 +152,24 @@ class Again(unittest.TestCase):
         self.assertTrue(math.isnan(got[2]))
         self.assertIsNone(full(net(2, (0, 1, -1))))
 
+    def test_eigenpairs_beside_a_heavy_edge(self):
+        """The third eigenvalue is 1e-7 of the matrix: apart by the entries' rule (1e-8), so its pair is judged. The value
+        of another matrix, 1e-10 of the whole off, is not taken for it."""
+        import numpy as np
+        ties = [(0, 1, 1e6), (1, 2, 0.4), (2, 3, 0.5)]
+        g = objects.Graph(4, False, ties, True)
+        lap = np.zeros((4, 4))
+        for a, b, w in ties:
+            lap[[a, b], [a, b]] += w
+            lap[a, b] = lap[b, a] = -w
+        values, vectors = np.linalg.eigh(lap)
+        self.assertLess(values[1] / 2e6, 1e-6)
+        x = [v * np.sign(v[np.argmax(abs(v) >= abs(v).max() * (1 - 1e-6))]) for v in vectors.T[:3]]
+        right = [*values[:3], 1, 1, 1, *np.concatenate(x)]
+        self.assertEqual(again.AGAIN["eig_laplacian_weighted"](g, right), "")
+        self.assertTrue(again.AGAIN["eig_laplacian_weighted"](g, [right[0], right[1] + 2e-4, *right[2:]]))
+        self.assertTrue(again.AGAIN["eig_laplacian_weighted"](g, [*right[:4], 0, *right[5:]]))
+
 
 if __name__ == "__main__":
     unittest.main()
