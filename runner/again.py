@@ -490,7 +490,7 @@ def communicability(g):
     for x, y, _w in g.edges:
         a[x, y] = a[y, x] = 1
     full, piece = _exponential(a), {v: i for i, c in enumerate(components(g)) for v in c}
-    if full.max() > 1e7 * min(full[p, q] for p in range(g.n) for q in range(g.n) if piece[p] == piece[q]):
+    if g.n and full.max() > 1e7 * min(full[p, q] for p in range(g.n) for q in range(g.n) if piece[p] == piece[q]):
         raise TooLarge
     return [float(x) for x in full.ravel()]
 
@@ -2425,7 +2425,7 @@ def personal_rank(g):
 
 def triads_that_meet(g):
     """The census of the triples that hold any node, an even one, the first one."""
-    return [x for s in (None, set(even(g.n)), {0}) for x in triads(g, s)]
+    return [x for s in (None, set(even(g.n)), {0} & set(range(g.n))) for x in triads(g, s)]
 
 
 def clique_number(g):

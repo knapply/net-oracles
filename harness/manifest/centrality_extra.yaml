@@ -1018,7 +1018,7 @@ cx_second_order:
         A single node has no random walk to take a step on.
       undefined_when: [one_node]
     networkx:
-      call: "nx.second_order_centrality(G)"
+      call: "nx.second_order_centrality(G), G without weights (with weight = None the function still reads them, finding F479)"
       tolerance: {rel: 1.0e-11, abs: 1.0e-14}
       note: >-
         NetworkX solves one system per node in double precision and is off by up to 1.6e-12 of the value on senate_month (130
@@ -1459,7 +1459,9 @@ cx_dispersion:
       reason: >-
         On directed networks, and at nodes with self-loops, NetworkX's pair test is not
         symmetric in the two common neighbors, and NetworkX takes each pair in the iteration
-        order of a Python set of node labels; taking the pair with the smaller node index first gives other values, and the definition covers neither (undirected networks without self-loops only). On undirected networks without self-loops the test is
+        order of a Python set of node labels, so its answer can change when the nodes are renamed
+        (finding F478): the number of pairs is one between those that pass asked either way round and those that
+        pass asked both ways (runner/in_words.py dispersion_networkx). The definition covers undirected networks without self-loops only; on those the test is
         symmetric and the values agree.
 
 cx_dispersion_raw:
@@ -1478,7 +1480,9 @@ cx_dispersion_raw:
       reason: >-
         On directed networks, and at nodes with self-loops, NetworkX's pair test is not
         symmetric in the two common neighbors, and NetworkX takes each pair in the iteration
-        order of a Python set of node labels; taking the pair with the smaller node index first gives other values, and the definition covers neither (undirected networks without self-loops only). On undirected networks without self-loops the test is
+        order of a Python set of node labels, so its answer can change when the nodes are renamed
+        (finding F478): the number of pairs is one between those that pass asked either way round and those that
+        pass asked both ways (runner/in_words.py dispersion_networkx). The definition covers undirected networks without self-loops only; on those the test is
         symmetric and the values agree.
 
 cx_dispersion_params:
@@ -1497,7 +1501,9 @@ cx_dispersion_params:
       reason: >-
         On directed networks, and at nodes with self-loops, NetworkX's pair test is not
         symmetric in the two common neighbors, and NetworkX takes each pair in the iteration
-        order of a Python set of node labels; taking the pair with the smaller node index first gives other values, and the definition covers neither (undirected networks without self-loops only). On undirected networks without self-loops the test is
+        order of a Python set of node labels, so its answer can change when the nodes are renamed
+        (finding F478): the number of pairs is one between those that pass asked either way round and those that
+        pass asked both ways (runner/in_words.py dispersion_networkx). The definition covers undirected networks without self-loops only; on those the test is
         symmetric and the values agree.
 
 cx_voterank:
@@ -1635,7 +1641,7 @@ cx_trophic_levels:
     definition:
       call: "Gaussian elimination in exact arithmetic; no value where some node is not reached from a node without an incoming arc, or there is none: the equations have no one solution"
     networkx:
-      call: "nx.trophic_levels(G)"
+      call: "nx.trophic_levels(G, weight = None)"
       undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
                      real_small_borders_africa, real_small_osm_village, real_small_state_migration,
                      real_weights_dir, weighted_dir]
@@ -1701,7 +1707,7 @@ cx_trophic_differences:
     definition:
       call: "differences of the exact levels; no value where some node is not reached from a node without an incoming arc, or there is none: the equations have no one solution"
     networkx:
-      call: "nx.trophic_differences(G)[(u, v)] for every edge"
+      call: "nx.trophic_differences(G, weight = None)[(u, v)] for every edge"
       undefined_when: [multi_edges]
       undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
                      real_small_borders_africa, real_small_osm_village, real_small_state_migration,
@@ -1720,7 +1726,7 @@ cx_trophic_incoherence:
     definition:
       call: "Johnson et al. (2014): q = sqrt(<x^2> - 1) over the arcs without self-loops, x the difference of the exact levels along an arc and every parallel arc counted as the levels count it (the mean difference is exactly 1, so q is the population standard deviation); no value where the levels have none or no arc is counted (0 / 0)"
     networkx:
-      call: "nx.trophic_incoherence_parameter(G)"
+      call: "nx.trophic_incoherence_parameter(G, weight = None)"
       undefined_when: [multi_edges]
       undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
                      real_small_borders_africa, real_small_osm_village, real_small_state_migration,
@@ -1739,7 +1745,7 @@ cx_trophic_incoherence_cannibalism:
     definition:
       call: "as cx_trophic_incoherence keeping self-loops; no value where the levels have none or no arc is counted (0 / 0)"
     networkx:
-      call: "nx.trophic_incoherence_parameter(G, cannibalism = True)"
+      call: "nx.trophic_incoherence_parameter(G, weight = None, cannibalism = True)"
       undefined_when: [multi_edges]
       undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
                      real_small_borders_africa, real_small_osm_village, real_small_state_migration,
@@ -1785,7 +1791,7 @@ cx_reaching_local_weighted:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     networkx:
-      call: "nx.local_reaching_centrality(G, v, weight = 'weight')"
+      call: "nx.local_reaching_centrality(H, v, weight = 'weight'), H the simple graph with the heaviest of parallel edges"
       undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
         The length of an edge is the total weight divided by its own. NetworkX raises
@@ -1809,7 +1815,7 @@ cx_reaching_global_weighted:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     networkx:
-      call: "nx.global_reaching_centrality(G, weight = 'weight')"
+      call: "nx.global_reaching_centrality(H, weight = 'weight'), H the simple graph with the heaviest of parallel edges"
       undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
         The length of an edge is the total weight divided by its own. NetworkX raises

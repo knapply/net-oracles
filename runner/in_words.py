@@ -12,6 +12,7 @@ runner/tests/test_in_words.py holds each to answers that the tools gave and to w
 """
 import functools
 import heapq
+import itertools
 import math
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -507,15 +508,72 @@ def triad_statistics_ergm(g):
     return [sum(paths), len(paths) - sum(paths), again.ranges(into) + again.ranges(out)]
 
 
-def group_betweenness_networkx(g, v):
-    """The definition's value of the network with the shortest of parallel ties alone. With lengths that are no whole numbers
-    NetworkX's sums may differ by rounding where two paths are equally long: another value is then not decided."""
-    least: dict = {}
-    for a, b, w in g.edges:
-        p = (a, b) if g.directed else (min(a, b), max(a, b))
-        least[p] = min(w, least.get(p, w))
-    said = held(again.group_betweenness)(Graph(g.n, g.directed, [(*p, w) for p, w in least.items()], True), v)
-    return None if said and any(w != int(w) for *_e, w in g.edges) else said
+def dispersion_networkx(normalized=True, alpha=1, b=0, c=0):
+    """NetworkX asks of a pair of common neighbours s, t of u and v whether t is among what s points to in the ego network of u, or
+    points to something that s does. In a directed network, or beside a self-loop, the answer can depend on which of the two is asked
+    first, and that is the order of a Python set (F478): the number of pairs is one between those asked both ways alike and
+    those asked either way."""
+    def rule(g, v):
+        near = again.near_of(g, "out")
+        for x, _y, _w in (e for e in g.edges if e[0] == e[1]):
+            near[x].add(x)
+        ties = sorted({p for x, y, _w in g.edges for p in (((x, y),) if g.directed else ((x, y), (y, x)))})
+        if len(v) != len(ties):
+            return f"{len(v)} values, not {len(ties)}"
+        for (x, y), got in zip(ties, v):
+            both, ways = near[x] & near[y], Counter()
+            for s, t in itertools.combinations(both, 2):
+                ways[sum(q not in (mid := near[x] & near[p] - {x, y}) and not mid & near[q] for p, q in ((s, t), (t, s)))] += 1
+            due = [(k + b) ** alpha / (len(both) + c or 1) if normalized else k for k in range(ways[2], ways[1] + ways[2] + 1)]
+            if not any(abs(got - w) <= 1e-9 * max(1, abs(w)) for w in due):
+                return f"{got} at {x}, {y} is none of the {len(due)} numbers from {due[0]} on that an order of the pairs gives"
+        return ""
+    return rule
+
+
+def _group_networkx(g):
+    """group.py of NetworkX 3.7 (BSD), step by step in the doubles it computes with, so that two sums of the same lengths are
+    as long as each other or not just as they are there (F001). The group is the catalogue's."""
+    if any(w < 0 for *_e, w in g.edges) or g.n * (g.n + 2 * len(g.edges)) > STEPS:
+        return None
+    group, nodes = range(min(3, max(1, g.n - 2))), range(g.n)
+    if not nodes:
+        return None
+    arcs, sigma, delta, far = _arcs(g, True), [], [], []
+    for s in nodes:
+        order, before, paths, at = _settled_networkx(g.n, arcs, s)
+        gain = dict.fromkeys(order, 0.0)
+        for w in reversed(order):
+            part = (1 + gain[w]) / paths[w]
+            for p in before[w]:
+                gain[p] += paths[p] * part
+        delta.append({i: x + (i != s) for i, x in gain.items()})
+        sigma.append([x / 2 for x in paths])
+        far.append(at)
+    between = {a: dict.fromkeys(nodes, 0.0) for a in group}
+    for a in group:
+        for b in group:
+            for x in nodes if b in far[a] else ():
+                if b in far[x] and a in far[x] and far[x][b] == far[x][a] + far[a][b]:
+                    between[a][b] += delta[x][b] * sigma[x][a] * sigma[a][b] / sigma[x][b]
+    total = 0.0
+    for v in group:
+        total += between[v][v]
+        for x in group:
+            xv, vx = sigma[x][v], sigma[v][x]
+            for y in (y for y in group if y in far[x]):
+                xy, vy = sigma[x][y], sigma[v][y]
+                if v in far[y] and far[x][v] == far[x][y] + far[y][v] and xv and y != v:
+                    between[x][y] -= between[x][v] * xy * sigma[y][v] / xv
+                if x in far[v] and far[v][y] == far[v][x] + far[x][y] and vy and x != v:
+                    between[x][y] -= between[v][y] * vx * xy / vy
+                if v in far[x] and y in far[v] and far[x][y] == far[x][v] + far[v][y] and xy:
+                    between[x][y] *= 1 - xv * vy / xy
+                    sigma[x][y] -= xv * vy
+                    if y == v:
+                        xv -= xv * vy
+    ends = sum(1 for u in nodes for v in far[u] if v != u and (u in group or v in group))        # NetworkX's three ways of counting them are one
+    return [(total - ends) / (1 if g.directed else 2)]
 
 
 def triads_igraph(g):
@@ -560,7 +618,11 @@ def _arcs(g, one):
 
 
 def _paths_networkx(n, arcs, s):
-    """(the nodes as they are settled, the ones before each, the number of its paths) of the search in NetworkX's
+    return _settled_networkx(n, arcs, s)[:3]
+
+
+def _settled_networkx(n, arcs, s):
+    """(the nodes as they are settled, the ones before each, the number of its paths, {node: its distance}) of the search in NetworkX's
     betweenness.py (BSD): a queue of (length, turn). Where lengths of 0 lead back to a settled node, its paths are added to."""
     order, before, paths = [], [[] for _ in range(n)], [0.0] * n
     paths[s], done, seen, queue, turn = 1.0, set(), {s: 0.0}, [(0.0, 0, s, s)], 0
@@ -579,7 +641,7 @@ def _paths_networkx(n, arcs, s):
             elif d + w == seen[x]:
                 paths[x] += paths[v]
                 before[x].append(v)
-    return order, before, paths
+    return order, before, paths, seen
 
 
 def _paths_networkit(n, arcs, s):
@@ -789,7 +851,10 @@ OWN = {
     ("cx_bc_all_distinct_weighted", "networkx"): passed(_paths_networkx, True, raw=2),
     ("cx_percolation_weighted", "networkx"): passed(_paths_networkx, True, "states"),
     ("edge_betweenness_weighted", "networkx"): passed(_paths_networkx, True, "edges"),
-    ("group_betweenness_weighted", "networkx"): group_betweenness_networkx,
+    ("group_betweenness_weighted", "networkx"): held(_group_networkx),
+    ("cx_dispersion", "networkx"): dispersion_networkx(),
+    ("cx_dispersion_raw", "networkx"): dispersion_networkx(normalized=False),
+    ("cx_dispersion_params", "networkx"): dispersion_networkx(alpha=2, b=1, c=0.5),
     ("triad_census", "igraph"): held(triads_igraph),
     ("triad_census", "pyigraph"): held(triads_igraph),
     ("nxo_prominent_value_options", "networkx"): held(lambda g: [0.0] if g.n == 3 else None),     # F291

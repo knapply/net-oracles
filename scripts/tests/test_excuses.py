@@ -117,6 +117,21 @@ class Counts(unittest.TestCase):
         self.assertEqual(x.unshown(decls, copy.deepcopy(cells)).splitlines()[-3:],
                          ["entry\toracle\tshown\twitness", "a\tt\tagrees\tyes", "b\tt\tnowhere\tno"])
 
+    def test_a_tag_in_words_alone_that_no_network_needs(self):
+        """Krackhardt's dimensions as they stood: sna differs on one node, and on three networks with a weight of 0 it agrees."""
+        tags = {"one": {"one_node"}, "a": {"zero_weights"}, "b": {"zero_weights", "loops"}}
+        on = lambda **st: {("k", "sna"): [{"fixture": g, "how": "tags", "state": x} for g, x in st.items()]}  # noqa: E731
+        words = {"differs_when": ["one_node", "zero_weights"], "reason": "words"}
+        for block, cells, bad in ((words, on(one="differs", a="agrees", b="agrees"), ["zero_weights"]), (words, on(one="agrees", a="differs", b="agrees"), ["one_node"]),
+                                  (words, on(one="differs", a="agrees", b="differs"), []), (words, on(one="differs", a="no_comparator"), []),
+                                  (dict(words, expect=[{"values": [1]}]), on(one="differs", a="agrees"), []),
+                                  (dict(words, witness=["x"]), on(one="differs", a="agrees"), []),
+                                  (dict(words, witness=["other"]), on(one="differs", a="agrees"), ["zero_weights"])):
+            got = x.idle_tags({("k", "sna"): block}, cells, tags.get, {"x": {"zero_weights"}, "other": {"loops"}})
+            self.assertFalse(x.idle_tags({("k", "sna"): block}, cells, tags.get, checked={("k", "sna")}))
+            self.assertEqual([t for t in words["differs_when"] if any(f"the tag {t} " in p for p in got)], bad, (block, cells))
+            self.assertEqual(len(got), len(bad))
+
 
 if __name__ == "__main__":
     unittest.main()

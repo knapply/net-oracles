@@ -1803,6 +1803,15 @@ for _name in TOOL_RULES:
     check(_name)(_by_rule(_name))
 
 
+@check("eigenvector_weighted_igraph")
+def _eigenvector_weighted_igraph(g, params, lines):
+    """[the answer is one that the tool documents, or the 0 of findings F104 and F113 where they are due]. Object: the tool's plain answer."""
+    wrong = tool_rules.eigenvector_weighted_igraph(g, [one(x) for x in lines])
+    if wrong is None:
+        raise NotDecided("whether this is a vector of the leading eigenvalue is not decided within the rounding of the solver")
+    return [b(not wrong)]
+
+
 def grows(g, edges):
     """Whether growing paths gives these edges (their positions in the input): from a node, along the heaviest edge
     to a node not yet met, taking the edges for two matchings in turn, until none is left; then from the next

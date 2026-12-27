@@ -4849,5 +4849,47 @@
    "version": "1.0.0",
    "date": "2026-12-27"
   }
+ },
+ {
+  "id": "F478",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": null,
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "dispersion of a directed graph can change when the nodes are renamed",
+  "affected_if": "you use dispersion on a directed graph, or on a graph with self-loops",
+  "reproduction": "import networkx as nx\narcs = [('b', 'a'), ('c', 'a'), ('c', 'b'), ('d', 'a'), ('d', 'b'), ('d', 'c')]\nfor names in ({'a': 0, 'b': 1, 'c': 2, 'd': 3}, {'a': 1, 'b': 0, 'c': 2, 'd': 3}):\n    G = nx.DiGraph((names[u], names[v]) for u, v in arcs)\n    print(nx.dispersion(G, names['d'], names['c'], normalized=False))",
+  "reproduction_env": "main",
+  "reproduction_output": "1\n0",
+  "observed": "1 for the dispersion from d to c with the nodes named 0, 1, 2, 3, and 0 with the names of a and b exchanged.",
+  "expected": "One number whatever the names. Backstrom and Kleinberg define dispersion for a friendship, which has no direction, so neither of the two is given by their definition.",
+  "evidence": "The function goes through the pairs s, t of common neighbours once, in the order of a Python set, and asks whether t is among the neighbours of s and whether the two share one. In a directed graph the arc b -> a is seen from b only, and a self-loop puts a node among its own neighbours, so the answer depends on which of the two comes first. Of 200 random directed graphs of 5 to 10 nodes 141 changed under one renaming. On 200 undirected graphs without self-loops every value was that of the definition. The documentation asks for \"a NetworkX graph\", refers to the paper and does not mention directed graphs, which the paper does not cover: a limitation.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-27"
+  }
+ },
+ {
+  "id": "F479",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_second_order",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "second_order_centrality still uses the weights when weight=None",
+  "affected_if": "you pass weight=None, or another attribute than \"weight\", for a graph whose edges have an attribute \"weight\"",
+  "reproduction": "import networkx as nx\nG = nx.path_graph(4)\nprint([round(x, 3) for x in nx.second_order_centrality(G).values()])\nG[0][1]['weight'] = 5\nprint([round(x, 3) for x in nx.second_order_centrality(G, weight=None).values()])   # the same edges, each of weight 1",
+  "reproduction_env": "main",
+  "reproduction_output": "[6.633, 3.464, 3.464, 6.633]\n[4.163, 2.781, 7.099, 11.419]",
+  "observed": "On the path 0-1-2-3 with weight 5 on its first edge, weight=None gives 4.163, 2.781, 7.099, 11.419, which are neither the values without weights nor those with them.",
+  "expected": "6.633, 3.464, 3.464, 6.633, the values of the path without weights: the documentation says of the argument \"If None then each edge has weight 1\".",
+  "evidence": "The function balances the walk with the weights it was asked to use and then takes its transition matrix from the attribute \"weight\", whatever was asked. Without that attribute on the graph the answer is right.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-27"
+  }
  }
 ]

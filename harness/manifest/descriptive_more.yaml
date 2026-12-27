@@ -131,12 +131,11 @@ krackhardt_dimensions:
       call: "as sna documents it; the source, Krackhardt's (1994) chapter, was not read, so the entry has no established answer: connectedness = unordered pairs in one weak component / all unordered pairs; hierarchy = 1 - unordered pairs that reach each other / unordered pairs of which one reaches the other (Warshall closure); efficiency = 1 - sum over weak components of (arcs - (N_i - 1)) / sum of (N_i (N_i - 1) - (N_i - 1)); on the distinct arcs between distinct nodes; an undirected edge is taken as two arcs, one of two readings (the other counts it once and gives every tree efficiency 1), so the undirected values are not established; NaN where 0 / 0 (nan)"
     sna:
       call: "c(sna::connectedness(m), sna::hierarchy(m, measure = 'krackhardt'), sna::efficiency(m)) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
-      differs_when: [one_node, null_graph, zero_weights]
+      differs_when: [one_node]
+      expect: [{instead: [1, .nan, .nan]}]
       reason: >-
-        Connectedness of a single node: sna gives 1, the definition NaN (1 - V / MaxV with no
-        pair, 0 / 0); the null graph likewise has no pair. O2: the script hands sna the weight
-        matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears
-        (fuzz.md).
+        Connectedness of a single node: sna gives 1, the definition NaN (1 - V / MaxV with no pair, 0 / 0); the
+        hierarchy and the efficiency are NaN on both sides.
 
 krackhardt_lubness:
   non_numbers: [nan]

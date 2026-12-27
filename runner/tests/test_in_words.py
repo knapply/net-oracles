@@ -90,10 +90,33 @@ class InWords(unittest.TestCase):
             if c["values"]:
                 if (c["entry"], c["side"]) in EIGEN and many_vectors(c, g) or (c["entry"], c["side"]) in WALKTRAP and g.n > 12:
                     continue
+                if c["entry"].startswith("cx_dispersion") and (g.directed or any(a == b for a, b, _w in g.edges)):
+                    continue            # several numbers are of some order of the pairs: Dispersion below
                 for w in planted([x for r in c["values"] for x in (r if isinstance(r, list) else [r])]):
                     self.assertTrue(said(c, g, w), (c, w))
                     seen.add((c["entry"], c["side"]))
         self.assertEqual(seen, {k for k in in_words.OWN if k[1] != "definition" and k[0] not in (*GROUPS, "max_cliques")})
+
+
+class Dispersion(unittest.TestCase):
+    def test_a_number_that_no_order_of_the_pairs_gives_is_wrong(self):
+        """The network of F478: from 3 to 2 NetworkX counts 1 or 0, by the names of the nodes 0 and 1; every other pair of nodes has 0."""
+        g = objects.Graph(4, True, [(a, b, 1.0) for a, b in ((1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2))], False)
+        for last, others, right in ((1.0, 0.0, True), (0.0, 0.0, True), (2.0, 0.0, False), (0.5, 0.0, False), (-1.0, 0.0, False), (1.0, 1.0, False)):
+            said = in_words.verdict("cx_dispersion_raw", "networkx", g, [others] * 5 + [last])
+            self.assertEqual(said == "", right, (last, others, said))
+        self.assertEqual(in_words.verdict("cx_dispersion", "networkx", g, [0.0] * 5 + [0.5]), "")       # over two common neighbours
+        self.assertIn("5 values", in_words.verdict("cx_dispersion", "networkx", g, [0.0] * 5))
+
+
+class GroupInDoubles(unittest.TestCase):
+    def test_the_count_of_the_doubles_and_not_of_the_lengths(self):
+        """The network of F001: NetworkX's doubles give 7, the lengths 6; as whole numbers of millionths both give 6."""
+        arcs = [(1, 3, 4.498309), (3, 6, 1.502522), (4, 2, 1.633862), (5, 7, 2.801985), (6, 4, 4.238676), (7, 1, 3.760802)]
+        for unit, due, not_due in ((1, 7.0, 6.0), (10 ** 6, 6.0, 7.0)):
+            g = objects.Graph(8, True, [(a, b, round(w * unit) if unit > 1 else w) for a, b, w in arcs], True)
+            self.assertEqual(in_words.verdict("group_betweenness_weighted", "networkx", g, [due]), "")
+            self.assertIn("is due", in_words.verdict("group_betweenness_weighted", "networkx", g, [not_due]))
 
 
 class TwoNodes(unittest.TestCase):

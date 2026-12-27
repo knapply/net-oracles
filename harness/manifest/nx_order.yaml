@@ -270,7 +270,7 @@ nxo_directed_clustering_weighted:
       undefined_when: [negative_weights]
       undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
-      call: "nx.clustering(D, weight = 'weight')"
+      call: "nx.clustering(D, weight = 'weight'), D with the parallel arcs of a pair as one arc of their summed weight"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_networkx}]
       differs_when: [loops]
       reason: >-
