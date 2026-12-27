@@ -8,7 +8,6 @@
 entry	with	network	read_as_entry	read_as_with
 ap_node_connectivity_any	conn_node	7 directed 0-2:0.000121178 0-5:0.0185629 0-6:94552.8 1-3:40.3214 2-5:2.92961 2-6:9.07721e-05 3-4:2.01288e-05 4-0:8.60301 4-1:0.00582157 4-3:0.985415 5-0:2452.69 5-2:13.6058 6-0:83.9649 6-5:873.217	0 1.0 0.0	0 1.0 0.0
 automorphic_equivalence	cx_second_order_as_networkx	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	0 0.0 3.7416573867739413
-automorphism_orbits	cx_cbc	3 undirected 0-1:2.945741 modes 010	2 1.0 0.0	2 1.0 0.0
 automorphism_orbits	cx_cbc_as_graphtool	3 undirected 0-1:2.945741 modes 010	2 1.0 0.0	2 1.0 0.0
 automorphism_orbits_colored	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
 automorphism_orbits_multi	cx_second_order_as_networkx	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	0 0.0 3.7416573867739413
