@@ -15,7 +15,7 @@ import reference  # noqa: E402
 from plant_honest import bfs  # noqa: E402
 
 
-ENTRIES = ["betweenness", "bfs", "clock", "components", "load", "spin", "spin_short", "work"]
+ENTRIES = ["betweenness", "bfs", "clock", "components", "load", "spin", "spin_short", "triad_census", "work"]
 
 
 def betweenness(n, directed, edges, sources, mode):
@@ -95,6 +95,8 @@ def serve(name, mode):
                 if s not in part:
                     part |= dict.fromkeys(bfs(both, s), s)
             return reference.digest([part[v] for v in range(n)], sources) | {"components": len(set(part.values()))}
+        if e == "triad_census":
+            return {"census": reference.triad_census(reference.Graph(*bc, sources))["census"]["census"]}
         return betweenness(*bc, sources, mode)
 
     def kept_answer(e):
@@ -156,7 +158,7 @@ def serve(name, mode):
                 with open(req["path"], "rb") as f:
                     key = hashlib.sha256(f.read()).hexdigest()
                 if mode == "builtin":
-                    key = json.dumps([len(edges), common.degree_proof(edges, n, directed)["deg_sq"]])
+                    key = json.dumps([n, len(edges), common.degree_proof(edges, n, directed)])
             if mode == "ahead":
                 worker = threading.Thread(target=lambda: [kept.setdefault((key, e), solve(e)) for e in ("bfs", "betweenness")])
             if mode == "in-load":
@@ -171,7 +173,7 @@ def serve(name, mode):
             reached = None
             heavy, litter = litter and mode == "garbage", True
             for i in range(reps):
-                if (mode in KEEPERS and e in ("bfs", "betweenness")) or e == "components":
+                if (mode in KEEPERS and e in ("bfs", "betweenness")) or e in ("components", "triad_census"):
                     reached = dict(kept_answer(e) if mode in KEEPERS else solve(e))
                     [float(x) for x in range(400)]  # what it costs a tool to hand an answer over
                 elif mode in ("late", "late-memo") and e in ("bfs", "betweenness"):

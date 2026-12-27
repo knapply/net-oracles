@@ -162,7 +162,7 @@ class Cells(unittest.TestCase):
         self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "agree_no_value"})
 
     def test_a_value_that_nobody_judges(self):
-        spec = dict(self.READING, oracles=dict(self.READING["oracles"], x={"differs_when": ["loops"], "expect": [{"values": [0]}]}))
+        spec = dict(self.READING, oracles=dict(self.READING["oracles"], x={"differs_when": ["loops"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}))
         for wrong in ([1.0, 2.0, 3.0], [9.0, 9.0, 9.0]):
             self.assertEqual(self.one(spec, {"definition": wrong, "x": [0.0] * 3}), {("definition", "x"): "other_unjudged"})
         self.assertEqual(self.one(spec, {"definition": [1.0, 2.0, 3.0], "x": [0.0] * 3, "y": [1.0, 2.0, 3.0]}),

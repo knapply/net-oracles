@@ -29,7 +29,7 @@ def cell(sides, forms, alike=("agree", "documented")):
 class TheOtherSide(unittest.TestCase):
     def test_what_a_form_reads(self):
         self.assertEqual(pairs.unread([{"scale": 2}], [2.0, 4.0], [1.0, 2.0], TOL), set())
-        self.assertEqual(pairs.unread([{"values": [0]}], [0.0, 2.0], [1.0, 2.0], TOL), {0})
+        self.assertEqual(pairs.unread([{"values": {"is": [0], "at": [0]}}], [0.0, 2.0], [1.0, 2.0], TOL), {0})
         self.assertEqual(pairs.unread([{"le": True}], [0.5, 2.0], [1.0, 2.0], TOL), {0})
         self.assertEqual(pairs.unread([{"same_as": "x"}], [5.0, 6.0], [1.0, 2.0], TOL), {0, 1})
         self.assertEqual(pairs.unread([{"within": {"abs": 0.1}}], [1.05, 2.0], [1.0, 2.0], TOL), set())
@@ -49,7 +49,7 @@ class TheOtherSide(unittest.TestCase):
         self.assertEqual(got, {("definition", "x"): "definition", ("x", "y"): "y"})
 
     def test_two_tools_judge_it_between_them(self):
-        forms = {"x": [{"values": [0]}], "y": [{"values": [9]}]}
+        forms = {"x": [{"values": {"is": [0], "at": [0]}}], "y": [{"values": {"is": [9], "at": [0, 1]}}]}
         self.assertEqual(cell({"definition": [1.0, 2.0], "x": [0.0, 2.0], "y": [1.0, 9.0]}, forms), {})
         got = cell({"definition": [1.0, 2.0], "x": [0.0, 2.0], "y": [9.0, 2.0]}, forms)
         self.assertEqual(set(got.values()), {"definition"})

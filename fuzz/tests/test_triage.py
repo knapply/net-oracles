@@ -77,12 +77,26 @@ class Processes(unittest.TestCase):
         self.assertEqual({k for k in a if k.startswith("graph ")}, {f"graph g{i}" for i in range(5)})
         self.assertEqual(set(a), set(b))
 
-    def test_an_error_in_a_process_ends_the_run(self):
+    def test_a_file_that_is_not_of_the_format_loses_its_entry_on_its_graph(self):
+        """The night fails and says where; every other graph is judged. (It ended the whole run, and every pair with it.)"""
         with tempfile.TemporaryDirectory() as tmp:
             self.tree(Path(tmp))
+            whole = triage.triage(Path(tmp), MANIFEST, {}, jobs=1)
             (Path(tmp) / "values" / "x" / "g3" / "e.csv").write_text("value\nNaN\n")       # no cell of the format
             for j in (1, 3):
-                self.assertRaises(ValueError, triage.triage, Path(tmp), MANIFEST, {}, jobs=j)
+                got = triage.triage(Path(tmp), MANIFEST, {}, jobs=j)
+                self.assertEqual([(b["graph"], b["entry"], b["side"]) for b in got["broken"]], [("g3", "e", "every pair")])
+                self.assertIn("NaN", got["broken"][0]["error"])
+                self.assertTrue(triage.failing(got, set()))
+                self.assertEqual(got["rows"], [r for r in whole["rows"] if (r["graph"], r["entry"]) != ("g3", "e")])
+
+    def test_an_error_in_a_process_ends_the_run(self):
+        """One that belongs to no entry: the graph itself cannot be read."""
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            (Path(tmp) / "graphs" / "g3" / "meta.json").write_text("{}")
+            for j in (1, 3):
+                self.assertRaises(KeyError, triage.triage, Path(tmp), MANIFEST, {}, jobs=j)
 
     def test_a_file_is_read_as_its_cells_are(self):
         from runner import cells
@@ -1493,7 +1507,7 @@ class AsDeclared(unittest.TestCase):
 
     def test_the_declared_difference_is_documented(self):
         self.assertEqual(self.status([2.0, 4.0], [{"scale": 2}])[("definition", "x")][0], "documented")
-        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0],
+        self.assertEqual(self.status([0.0, 2.0], [{"values": {"is": [0], "at": [0]}}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0],
                          "documented")
 
     def test_planted_wrong_value_under_the_tag_is_not_documented(self):
@@ -1542,7 +1556,7 @@ class AsDeclared(unittest.TestCase):
 
     def test_the_other_side_of_a_declared_difference_is_judged(self):
         """The tool gives its constant whatever the definition says; only a third side can tell a wrong definition."""
-        fill = [{"values": [0]}]
+        fill = [{"values": {"is": [0], "at": [0]}}]
         for right, third, want in (((1.0, 2.0), None, "other_unjudged"), ((1.0, 2.0), (1.0, 2.0), "documented"),
                                    ((1.0, 2.0), (1.5, 2.0), "other_unjudged")):
             got = self.status([0.0, 2.0], fill, self.WITNESS if third else None, third or ())
@@ -1569,7 +1583,7 @@ class OneSided(unittest.TestCase):
 
     def test_words_never_let_a_value_pass_a_limit(self):
         self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"]}, tags=("loops",)), "differs")
-        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": [4]}]},
+        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": {"is": [4], "at": [0]}}]},
                                       tags=("loops",)), "documented")
 
 

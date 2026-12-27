@@ -44,7 +44,7 @@ class Pages(unittest.TestCase):
     def test_plant_a_page_without_the_line(self):
         there = {x["state"] for x in self.d["standing"].values()}
         # one state may stand on no measure today: each of its entries has a neighbour that carries the measure
-        self.assertLessEqual(set(b.NOT_ESTABLISHED) - there, {"covered_elsewhere", "nothing_checked"})
+        self.assertLessEqual(set(b.NOT_ESTABLISHED) - there, {"covered_elsewhere", "no_work", "nothing_checked"})
         for state in there & set(b.NOT_ESTABLISHED):
             m = next(m for m, x in self.d["standing"].items() if x["state"] == state)
             p = self.page_of(m)

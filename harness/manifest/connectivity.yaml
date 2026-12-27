@@ -243,7 +243,7 @@ conn_node_cut:
         check, by our script (cut_checks.py): as
         many distinct nodes as the connectivity, and without them the rest is not (strongly)
         connected or is a single node
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [1]}}]
       differs_when: [complete, two_nodes]
       reason: >-
         In a complete network (every pair joined; two joined nodes among them) no set of nodes disconnects
@@ -254,7 +254,7 @@ conn_node_cut:
         [k, check] with k, cut = gt.vertex_connectivity(g, cut = True) on the simple graph without
         loops (parallel edges merged); check: the cut has k nodes and removing them disconnects the
         graph (strongly, when directed) (graphtool_more_oracle.py)
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [1]}}]
       differs_when: [complete, two_nodes]
       reason: >-
         In a complete network (every pair joined; two joined nodes among them), so no set of nodes disconnects them:
@@ -278,7 +278,7 @@ conn_node_cut_networkx:
         as conn_node_cut (connectivity_pyigraph_oracle.py)
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [1]}}]
       differs_when: [complete, two_nodes]
       reason: >-
         as for conn_node_cut
@@ -288,7 +288,7 @@ conn_node_cut_networkx:
       undefined_when: [disconnected]
       undefined_reason: >-
         as for NetworkX: the convention has no answer for a network that is not connected
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [1]}}]
       differs_when: [complete, two_nodes]
       reason: >-
         as for conn_node_cut

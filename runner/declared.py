@@ -14,8 +14,10 @@ element t[i] must equal x[i] within the comparison's tolerance or fit one of the
                           rounding or stopping error, stated; not the comparison's tolerance).
                           With `only_on: [network, ...]` it holds on those networks alone, the ones whose conditioning
                           its cause speaks of: every reader takes a block's forms through `forms_on`
-    values: [c, ...]      t[i] is one of these constants (a degenerate case the tool fills in:
-                          0, nan, inf, -inf, 1, -1, ...)
+    values: [c, ...]      t[i] is one of these constants (a degenerate case the tool fills in: 0, nan, inf, 1, ...)
+                          where x[i] is no value. `{is: [c, ...], at: PLACE}` names another place (runner/places.py):
+                          the elements where x is a stated number, positions, or a rule read from the network.
+                          The constant at any other element is a difference that the form does not cover
     ge: true              t[i] >= x[i], both finite (the tool never falls below the value)
     le: true              t[i] <= x[i], both finite
                           (either one: both also in the measure's range, harness/value_ranges.tsv; a
@@ -54,11 +56,11 @@ A vector passes when it equals x, or fits a vector form, or every element fits a
 What passes is not yet tested: `holding` gives the forms that say something of the one vector in question.
 `same_as` needs the named output: where the judge has none (a candidate's row, a graph the named
 oracle did not run on) that form cannot hold, and the judge says so instead of deciding; so it is
-for `property` where the judge has no graph at hand.
+for `property`, and for a constant whose place is a rule of the network, where the judge has no graph at hand.
 """
 import math
 
-from runner import cells, guarded, judge as judgemod, objects as objmod, ranges
+from runner import cells, guarded, judge as judgemod, objects as objmod, places, ranges
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
@@ -103,6 +105,18 @@ def bare(form) -> dict:
     return {"within": {k: v for k, v in w.items() if k != "only_on"}} if isinstance(w, dict) else form
 
 
+def constants(v) -> tuple[list, object]:
+    """(constants, place) of a `values` form's value: a list alone is due where there is no value (runner/places.py)."""
+    return (v["is"], v["at"]) if isinstance(v, dict) else (v, places.NO_VALUE)
+
+
+def reads_network(expect) -> bool:
+    """Whether a form of the list is read together with the network: a `property`, or a constant at a place that a rule
+    of the network gives."""
+    return property_of(expect) is not None or any(
+        "values" in f and places.reads_network(constants(f["values"])[1]) for f in expect or [])
+
+
 def _output(x):
     """A cell of a whole output (`instead`): a number as `_number` reads it, or NA, no value."""
     return cells.NA if x == "NA" else _number(x)
@@ -142,8 +156,17 @@ def problems(expect, oracles=(), mode="values", covered=None) -> list[str]:
                         and any(_number(x) > 0 for x in v.values())):
                     out.append(f"expect within {v!r}: {{rel, abs}}, finite, not negative, not all zero")
             elif k in ("values", "instead"):
+                if k == "values" and isinstance(v, dict) and set(v) != {"is", "at"}:
+                    out.append(f"expect values {v!r}: a list of constants, or {{is: constants, at: place}}")
+                    continue
+                v, place = constants(v) if k == "values" else (v, None)
+                why = places.problem(place, _number) if place is not None else ""
+                if why:
+                    out.append(f"expect values at {why}")
                 if not isinstance(v, list) or not v:
                     out.append(f"expect {k} {v!r}: a non-empty list of constants")
+                elif place == places.NO_VALUE and any(x != x for x in map(_number, v)):
+                    out.append("expect values: nan where there is no value is no difference")
                 else:
                     [(_output if k == "instead" else _number)(x) for x in v]
             elif k in ("ge", "le", "permutation"):
@@ -277,13 +300,14 @@ def inside(small, large) -> int | None:
     return next((i for i, g in enumerate(small) if not any(g <= h for h in large)), None)
 
 
-def _fits(t, x, forms, tol, rng=None) -> bool:
+def _fits(t, x, forms, tol, rng=None, i=None) -> bool:
+    """Whether element `i` (t of the tool, x of the other side) is as the forms say, its constants laid out by `placed`."""
     if judgemod._eq(t, x, tol):
         return True
     for f in forms:
         (k, v), = f.items()
         if k == "values":
-            if any((t != t and c != c) or t == c for c in map(_number, v)):
+            if v["at"](i, x) and any((t != t and c != c) or t == c for c in map(_number, v["is"])):
                 return True
         elif t != t or x != x:
             continue
@@ -297,6 +321,22 @@ def _fits(t, x, forms, tol, rng=None) -> bool:
     return False
 
 
+def placed(forms, other, tol, graph=None, absent=False) -> tuple[list, list[str]]:
+    """(the element forms with the test of where in `other` their constants are due, what is not at hand for it). A
+    place that needs a network and has none is nowhere, or everywhere with `absent`."""
+    out, missing = [], []
+    for f in forms:
+        if "values" in f:
+            cs, place = constants(f["values"])
+            at = places.due(place, other, graph, lambda x, y: judgemod._eq(x, y, tol))
+            if at is None:
+                missing.append(f"the graph for {place}")
+                at = lambda _i, _x: absent
+            f = {"values": {"is": cs, "at": at}}
+        out.append(f)
+    return out, missing
+
+
 def _factors(forms):
     return [_number(f["scale"]) for f in forms if "scale" in f]
 
@@ -308,7 +348,7 @@ def _scaled(forms, other):
 
 
 def _unfit(tool, other, forms, tol, rng):
-    return [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol, rng)]
+    return [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol, rng, i)]
 
 
 def holds(expect, tool, other, tol, named=None, mode="values", graph=None, params=None, rng=None, prove=None
@@ -319,8 +359,8 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
     True: the difference is the declared one (or there is none). False: the value fits neither
     the established value nor the declared convention. None: only a `same_as` form could hold and
     its output is not at hand (`named`: {name: flat vector or None} for the same_as names), or
-    only a `property` form and the graph is not (`graph`: a runner.objects.Graph, `params`: the
-    entry's parameters, both read by its check; or `prove(CHECK)`, has_property of the tool's answer, for a judge
+    only a `property` form, or a constant at a place of the network, and the graph is not (`graph`: a
+    runner.objects.Graph, or a function that gives one; `params`: the entry's parameters, both read by its check; or `prove(CHECK)`, has_property of the tool's answer, for a judge
     that asks more than once). `mode`: how the entry is compared (FORMS_OF).
     `rng`: (low, high) of the measure on the graph (runner/ranges.py), which a one-sided form of numbers
     also holds; scripts/declared.py check refuses such a form on a measure without one."""
@@ -371,6 +411,8 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
         if len(tool) != len(other):
             why = "; ".join(said + [f"length {len(tool)} against {len(other)}"])
         else:
+            raw = forms
+            forms, absent = placed(raw, other, tol, graph)
             bad = min((_unfit(tool, xs, forms, tol, rng) for xs in _scaled(forms, other)), key=len)
             if not bad:
                 return True, "every element as declared"
@@ -379,6 +421,9 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
                    + ", ".join(next(iter(f)) for f in forms)
                    + (f" ({len(bad)} of {len(tool)} elements)" if len(bad) > 1 else ""))
             why = "; ".join(said + [why])
+            anywhere = placed(raw, other, tol, None, True)[0] if absent else ()
+            if absent and any(not _unfit(tool, xs, anywhere, tol, rng) for xs in _scaled(raw, other)):
+                missing += absent
     if missing:
         return None, "; ".join(x for x in (why, "not at hand: " + ", ".join(missing)) if x)
     named_all = [f["same_as"] for f in expect if "same_as" in f]
@@ -430,29 +475,35 @@ def holds_for_row(expect, tool, established, row, named=None, mode="values", gra
                  graph, params, rng)
 
 
-def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng=None, prove_a=None, prove_b=None
-               ) -> tuple[bool | None, str]:
+def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng=None, prove_a=None, prove_b=None,
+               graph=None) -> tuple[bool | None, str]:
     """holds() for two sides that both declare a difference (`ea`, `eb`: their expect lists, or
     None for a side that declares none or gives no expect). With one expect it is that side's
     holds() against the other. With two, the pair passes when either side's does, or when every
-    element fits a form of one of the two (each tool departs from the value in its own place)."""
+    element fits a form of one of the two (each tool departs from the value in its own place). `graph`: the network, or
+    a function that gives it, for the forms that read it (reads_network)."""
     if ea is None or eb is None:
         if ea is None and eb is None:
             return None, "no expect"
-        return (holds(ea, a, b, tol, named_a, mode, rng=rng, prove=prove_a) if eb is None else
-                holds(eb, b, a, tol, named_b, mode, rng=rng, prove=prove_b))
-    va, da = holds(ea, a, b, tol, named_a, mode, rng=rng, prove=prove_a)
-    vb, db = holds(eb, b, a, tol, named_b, mode, rng=rng, prove=prove_b)
+        return (holds(ea, a, b, tol, named_a, mode, graph=graph, rng=rng, prove=prove_a) if eb is None else
+                holds(eb, b, a, tol, named_b, mode, graph=graph, rng=rng, prove=prove_b))
+    va, da = holds(ea, a, b, tol, named_a, mode, graph=graph, rng=rng, prove=prove_a)
+    vb, db = holds(eb, b, a, tol, named_b, mode, graph=graph, rng=rng, prove=prove_b)
     if va or vb:
         return True, da if va else db
     mode = "values" if mode in ("ge", "le") else mode
-    fa = [f for f in ea if next(iter(f)) in ELEMENT]
-    fb = [f for f in eb if next(iter(f)) in ELEMENT]
     full = dict(judgemod.DEFAULT_TOL, **tol)
+    fa, _absent = placed([f for f in ea if next(iter(f)) in ELEMENT], b, full, graph)
+    fb, _absent = placed([f for f in eb if next(iter(f)) in ELEMENT], a, full, graph)
+    # what the established value can be where both depart from it: none, or a number that a constant is written in place of
+    behind = [math.nan, *(_number(place["established"]) for f in ea + eb if "values" in f
+                          for place in [constants(f["values"])[1]] if isinstance(place, dict))]
     if mode == "values" and (fa or fb) and len(a) == len(b) and any(all(
-            _fits(x, y * ka / kb, fa, full, rng) or _fits(y, x * kb / ka, fb, full, rng) for x, y in zip(a, b))
+            _fits(x, y * ka / kb, fa, full, rng, i) or _fits(y, x * kb / ka, fb, full, rng, i)
+            or any(_fits(x, v, fa, full, rng, i) and _fits(y, v, fb, full, rng, i) for v in behind)
+            for i, (x, y) in enumerate(zip(a, b)))
             for ka in _factors(fa) or [1.0] for kb in _factors(fb) or [1.0]):
-        return True, "every element as one of the two sides declares"
+        return True, "every element as one of the two sides declares, or as both do"
     if va is None or vb is None:
         return None, "; ".join(x for x in (da, db) if x)
     return False, "; ".join(x for x in (da, db) if x)
@@ -463,5 +514,7 @@ def text(expect) -> str:
     out = []
     for f in expect or []:
         (k, v), = f.items()
+        if k == "values" and isinstance(v, dict):
+            v = f"{v['is']} at {v['at']}"
         out.append(k if v is True else f"{k} {v}")
     return "; ".join(out)

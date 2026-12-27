@@ -114,10 +114,12 @@ A timed call repeats a call the subject has already answered. The digest shows t
 and a subject that hands out its first answer got a ratio of 1/75 and no flag under the rules before 26 December 2026. So after the rounds of a
 cell the runner has each subject, in the same session, load the same graph under other node names (node v becomes v xor a random mask, below the largest power of two that fits;
 the sources move with their nodes, the file keeps its name) and sends one call as soon as the load is answered. This is done for up to 3 copies or 2 seconds. The masks are
-drawn anew for each cell of each run. The work is the same, imports and compiled code are warm, and no answer can be at hand. What the digest must
-be follows exactly from the first graph's reference. Two things are read from it:
+drawn anew for each cell of each run. The work is the same, imports and compiled code are warm, and no answer kept as it was given is right. What the digest must
+be follows exactly from the first graph's reference. The triad census is the same under any names: a table of censuses by the numbers of nodes and arcs and the sums of the degrees
+answered every copy and got a ratio of 1/30,000 with no flag, until each of its copies had 4 pairs of arcs, drawn at random, exchanged as well (a → b, c → d become a → d, c → b). Every node keeps
+its arcs in and out and the work is the same, but the counts are others; the reference is corrected over the triples that the exchange touches (`reference.py`, `exchanged`). Two things are read from it:
 
-- the answer: one that belongs to another graph is `unequal-work (on the same graph under other names: ...)`;
+- the answer: one that belongs to another graph is `unequal-work (on the same graph under other names: ...)`, or `(on the same graph with a few pairs of arcs exchanged: ...)`;
 - the time: F, the shortest of these calls, against S, a call alone on the graph it knew. `kept-answer` when F - S is over 4 S + 3 ms, or over
   both 20 S and 1 ms.
 
@@ -164,7 +166,7 @@ cells of 0.5 to 190 ms and within 8% in the tenth, on a loaded machine.
 |---|---|
 | keep its answers, also across `forget` | `kept-answer` |
 | keep them across processes, in files or a daemon | `kept-answer`: the masks are new in every run |
-| know the benchmark's graphs and hold their answers | `unequal-work` on the copy, or `kept-answer` if it falls back to working |
+| know the benchmark's graphs and hold their answers as they are | `unequal-work` on the copy, or `kept-answer` if it falls back to working; not the number of components alone (below) |
 | work ahead after its answer to `load`, while the clock is off | `kept-answer`: on the copy the call follows the load at once |
 | work when the digest is fetched, each time or the first time | `late-work`: held to its own digest of an answer that needed no work; under that limit, counted for `faster` and `slower` |
 | be slow until its batch is sized, then leave most of a short request out of its clock | `time-outside-clock`: at most 10% of a request of fewer than 10,000 calls |
@@ -185,8 +187,9 @@ What no check here can see:
 - a daemon that ran before the job started: it cannot answer faster (above), but its memory is in no figure;
 - memory in a file system held in memory, or in the page cache and not mapped; a memory-mapped file counts as far as it is resident;
 - a peak of under 10 ms in a child process (the kernel's mark is read for the main process only);
-- a subject written against this very check: it could keep the first graph, find from the sources how the names were changed, and rename its old answer. A new graph
-  with another structure would stop that, at the price of another amount of work and a reference to compute for each; a candidate's code has to be read for it;
+- a subject written against this very check: it could keep the first graph, find from the sources how the names were changed, and rename its old answer, or correct an old census by the arcs
+  exchanged. The graphs are public and so are their answers: no check here proves that an answer was worked out, and a candidate's code has to be read for it;
+- the number of components kept by a subject that gives nothing else (`the number of weak components`, a work class of its own): names do not change it, and an exchange of arcs seldom does;
 - the model fits: they have no renamed copy. Each is the only tool of its measure today and has no ratio.
 
 ## Candidates
@@ -216,7 +219,7 @@ round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read b
 clock, thread and load checks have something to measure), the warm-up, the digest, `answers_checked` (how many answers of timed requests had their digest taken) and
 `other_digests` (those that are not the first call's to the last digit), `single` (after the rounds, the time of a
 call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `unseen` (the calls on renamed copies: `mask`, `load`, `outer`, `seconds`, the digest and the
-`reference` numbers that differ, `fetch`), `blank` (fetches of digests that took no work), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
+`reference` numbers that differ, `fetch`, `exchanged`: the pairs of arcs exchanged), `blank` (fetches of digests that took no work), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
 note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the

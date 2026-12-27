@@ -28,7 +28,7 @@ vf2pp_iso:
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G)))), 5000)"
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [0, 1]}}]
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
@@ -57,7 +57,7 @@ vf2pp_iso:
         gt.subgraph_isomorphism(h, g, max_n = 5000, subgraph = False) with h the graph's nodes
         reversed; the number of distinct mappings (to 5000) and whether there is one
         (graphtool_more_oracle.py)
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [0, 1]}}]
       differs_when: [loops]
       reason: >-
         graph-tool's VF2 finds no mapping of an undirected graph with a self-loop onto any copy of
@@ -80,7 +80,7 @@ vf2pp_iso_labels:
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [0, 1]}}]
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
@@ -106,7 +106,7 @@ vf2pp_iso_labels:
     graphtool:
       call: >-
         as vf2pp_iso with vertex_label = (v mod 2 on each side) (graphtool_more_oracle.py)
-      expect: [{values: [0]}]
+      expect: [{values: {is: [0], at: [0, 1]}}]
       witness: [ord_bellman_ford--networkx--a080d729]
       differs_when: [loops]
       reason: >-

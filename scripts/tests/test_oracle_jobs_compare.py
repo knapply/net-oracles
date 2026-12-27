@@ -9,6 +9,7 @@ shape alone.
 
 Needs git.
 """
+import json
 import subprocess
 import sys
 import tempfile
@@ -110,11 +111,16 @@ class Compare(unittest.TestCase):
 
     def test_a_value_that_moved_past_its_entrys_own_tolerance_arrives(self):
         """The plant: a definition that is now worked out exactly gives 0 where 9.9e-13 is committed, under a tolerance of
-        1e-14. The update put the old bytes back (the difference is below 1e-9), so the exact value never arrived."""
+        1e-14. The update put the old bytes back (the difference is below 1e-9), so the exact value never arrived. A number
+        that is small beside 1e-9 is held to its own size: one that moved by more than rounding differs, and is no rerun that
+        reproduced it (2e-10 against 9e-10, or against 0, passed as moved within 1e-9)."""
         g = self.root / "harness/golden/definition/fx_plain"
         g.mkdir(parents=True)
         files = {"exact": ("9.9e-13", "0", True), "loose": ("9.9e-13", "0", False), "light": ("1e-9", "1.0001e-9", True),
-                 "digits": ("0.30000000000000004", "0.3", False), "stated": ("9.9e-13", "0", True)}
+                 "digits": ("0.30000000000000004", "0.3", False), "stated": ("9.9e-13", "0", True),
+                 "near": ("0.5", "0.5000000002", True), "small": ("2e-10", "9e-10", True), "sign": ("2e-10", "-5e-10", True), "gone": ("3e-10", "0", True),
+                 "noise": ("3.0\n1e-17", "3.0\n-4e-17", True)}
+        reproduced = {"near", "noise", "loose", "digits"}
         for k, (old, _new, _) in files.items():
             (g / f"{k}.csv").write_text(f"value\n{old}\n")
         self.git("add", "-A")
@@ -125,15 +131,20 @@ class Compare(unittest.TestCase):
         entries = {"exact": {"tolerance": {"abs": 1e-14, "rel": 1e-12}, **block}, "loose": {"tolerance": {"abs": 1e-9, "rel": 0}, **block},
                    # the absolute part goes with the weights: 1e-12 times 1e-9, where 1e-13 is a ten-thousandth of the value
                    "light": {"tolerance": {"abs": 1e-12, "rel": 1e-9}, "scaled": 1, **block}, "digits": {"tolerance": {"abs": 1e-12, "rel": 0}, **block},
+                   **{k: {"tolerance": {"abs": 1e-12, "rel": 1e-12}, **block} for k in ("near", "small", "sign", "gone")},
+                   "noise": {"tolerance": {"abs": 0, "rel": 1e-12}, **block},
                    "stated": {"tolerance": {"abs": 1e-3, "rel": 0}, "oracles": {"definition": {"precision": {"abs": 1e-14, "rel": 0}}}}}
         rep = self.root / "compare.json"
         with mock.patch.object(oracle_jobs, "_ENTRIES", entries), mock.patch.object(oracle_jobs, "HARNESS", self.root / "harness"):
-            self.assertEqual(oracle_jobs.cmd_compare(rep, None), 0, "a rerun that reproduces to 1e-9 does not fail")
+            self.assertEqual(oracle_jobs.cmd_compare(rep, None), 1)
+            got = {f["path"].rsplit("/", 1)[-1][:-4]: f["outcome"] for f in json.loads(rep.read_text())["files"]}
+            self.assertEqual({k for k in files if got[k] != "differs"}, reproduced, got)
+            self.assertEqual({k for k in files if got[k] == oracle_jobs.MOVED}, {"near", "noise"})
             page = self.root / "page.md"
             self.assertEqual(oracle_jobs.cmd_keep_committed(rep, page), 0)
         for k, (old, new, moved) in files.items():
             self.assertEqual((g / f"{k}.csv").read_text(), f"value\n{new if moved else old}\n", k)
-            self.assertEqual(f"fx_plain/{k}.csv" in page.read_text(), moved, k)
+            self.assertEqual(f"fx_plain/{k}.csv" in page.read_text(), k in ("near", "noise"), k)
 
     def test_a_side_with_a_band_of_its_own_keeps_it(self):
         for oracle, entry in (("mc", "wide"), ("flat", "wide")):

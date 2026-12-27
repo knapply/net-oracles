@@ -34,7 +34,7 @@ This repository is a ruler: a neutral public instrument that settles the correct
 - `ledgers/`: why something was changed, and what is held to what it was: every rule held less strictly than before (`loosened.toml`), the digests of the code that judges (`judging.tsv`), who read a source that is said to leave something out (`unsaid.tsv`). No judge reads them (`scripts/tests/test_ledgers.py`).
 - `answers/`: known-answer families, exact values derived by hand with the derivation printed, for measures no second tool offers (format and rules in `answers/README.md`), and `answers/lanes.md`, the entries that still have one source, by lane, each with a suggested second source.
   - `references.bib`: every cited key.
-- `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
+- `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value, sources that agree only where the answer takes no work, or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
 
 ## Regenerate
 
@@ -318,8 +318,10 @@ input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or
 a crash in place of the refusal fails. A
-row is not judged where no two sources agree on a value (`harness/one_source.tsv`,
-written from the corroboration rows: one source establishes no answer, so a
+row is not judged where no two sources agree on a value (on the small networks
+`harness/one_source.tsv`, written from the corroboration rows; on a mid-size or large
+one each cell is worked out from the asset's own references, `runner/verify.py`
+sized_sources, the sources of one lineage being one: one source establishes no answer, so a
 candidate that differs from it is not wrong and one that repeats it has not
 agreed), or where no reference holds the value: the side belongs to
 other fixtures (`only_on`), the measure or the tool has no answer there, the
@@ -383,7 +385,9 @@ listed). A golden of at most 1,000 values is compared in full; a longer one is
 a summary (length, counts of NaN and infinities, sum, extremes, order
 statistics, top values and 256 values at seeded positions, within the row's
 tolerance; the sha256 of the canonical text where the tolerance is zero or the
-mode is partition or sets). A row the oracle skipped (timeout, rejection), or
+mode is partition or sets). No definition runs at
+these sizes, so a row counts as agreed only where two libraries that share no code agree
+on the cell; beside one alone it is `one_source`, not judged. A row the oracle skipped (timeout, rejection), or
 one over the candidate's own budget (`entries.toml [sized]`, a size per cost
 class: `linear = 40000` covers n + m up to 40,000), is `size_limited`: planned,
 not run, and capped by `expect/budget.toml [verify] size_limited`. A candidate

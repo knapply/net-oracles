@@ -32,7 +32,8 @@ so that zeroing, scaling, exchanging or replacing the values is seen, not only a
 The names of the nodes. bench/rounds.py also asks every subject for the answer on the same graph under other names
 (`rename`), which it cannot have ready. `renamed` gives the reference there without computing the measure again:
 the sum weighted by node id is another, and `id_bits` holds what it takes to know it (`sum` and the values at the
-sources stay; of the components, whose values are ids, all three are worked out from the parts).
+sources stay; of the components, whose values are ids, all three are worked out from the parts). The triad census is the same under any names, so its copies have a few pairs of arcs
+exchanged as well: `exchanged` gives that graph, and its counts from the triples that the exchange touches.
 
 Rounding. Whole numbers are compared exactly. The others are sums of products and quotients of numbers that
 are never negative, so nothing cancels, each rounding adds at most 2^-53 of relative error, and `rtol` is a
@@ -138,6 +139,58 @@ def renamed(references, mask, labels=None, sources=()):
             elif "id_bits" in d:
                 out.setdefault(m, {})[f] = {"id_sum": renamed_id_sum(d, mask)}
     return out
+
+
+def exchanged(n, edges, draw, k):
+    """(edges, census): the directed graph with up to `k` pairs of arcs a -> b, c -> d made a -> d, c -> b, and what that takes from and adds
+    to the 16 counts. Every node keeps its arcs in and out, so nothing that is quick to see tells the two graphs apart, and the work is
+    the same; the counts are not. `draw(m)` gives a random whole number below m."""
+    e = np.asarray(edges).reshape(-1, 2).copy()
+    was = e.astype(np.int64)
+    keys = was[:, 0] * n + was[:, 1]
+    now, moved = {}, []            # arcs made (True) and taken away (False); the rows changed
+    for _ in range(50 * k if len(e) > 1 else 0):
+        i, j = draw(len(e)), draw(len(e))
+        (a, b), (c, d) = e[i].tolist(), e[j].tolist()
+        if len({a, b, c, d}) < 4 or {i, j} & set(moved) or any(now.get(x, (keys == x[0] * n + x[1]).any()) for x in ((a, d), (c, b))):
+            continue
+        e[i, 1], e[j, 1] = d, b
+        now |= {(a, b): False, (c, d): False, (a, d): True, (c, b): True}
+        moved += [i, j]
+        if len(moved) == 2 * k:
+            break
+    ends = sorted({v for x in now for v in x})
+    before, after = ({(u, v) for u, v in x[np.isin(x, ends).any(axis=1)].tolist() if u != v} for x in (was, e))
+    near = {v: set() for v in ends}
+    for u, v in before | after:
+        for x, y in ((u, v), (v, u)):
+            if x in near:
+                near[x].add(y)
+    change, triples = dict.fromkeys(MAN, 0), set()
+    for u, v in {tuple(sorted(x)) for x in now}:
+        beside = (near[u] | near[v]) - {u, v}
+        triples |= {tuple(sorted((u, v, w))) for w in beside}
+        for arcs, sign in ((before, -1), (after, 1)):   # the pair, and a node tied to neither
+            change[("003", "012", "102")[((u, v) in arcs) + ((v, u) in arcs)]] += sign * (n - 2 - len(beside))
+    for t in triples:
+        for arcs, sign in ((before, -1), (after, 1)):
+            change[triad(t, arcs)] += sign
+    return e, [change[x] for x in MAN]
+
+
+def triad(t, arcs):
+    """The MAN type of the three nodes `t`."""
+    pairs = [((u, v) in arcs, (v, u) in arcs) for u, v in ((t[0], t[1]), (t[0], t[2]), (t[1], t[2]))]
+    outs = [sum((x, y) in arcs for y in t if y != x) for x in t]
+    ins = [sum((y, x) in arcs for y in t if y != x) for x in t]
+    m, a = sum(x and y for x, y in pairs), sum(x != y for x, y in pairs)
+    name = f"{m}{a}{3 - m - a}"
+    lone = next((k for k, (x, y) in zip((2, 1, 0), pairs) if x and y), None)     # the node outside the mutual pair
+    kind = {"021": "D" if 2 in outs else "U" if 2 in ins else "C",
+            "111": "D" if lone is not None and outs[lone] else "U",              # D: the third node's arc points into the pair
+            "030": "C" if outs == [1, 1, 1] else "T",
+            "120": "D" if lone is not None and outs[lone] == 2 else "U" if lone is not None and ins[lone] == 2 else "C"}
+    return name + kind.get(name, "")
 
 
 class Graph:

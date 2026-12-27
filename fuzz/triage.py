@@ -503,6 +503,9 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
         return "differs", why
     ok, detail = compare(va, vb, mode, rel, room, bool(oa.get("partial")),
                          bool(ob.get("partial")), (a, b), between, law_alpha=law_alpha)
+    zero = scaled.zero_apart(spec, va, vb, spec.get("least") or {}) if ok else ""
+    if zero:
+        ok, detail = False, zero
     if ok:
         return "agree", ""
     bounds = cond(oa, ob) if cond is not None and mode == "values" else None
@@ -612,6 +615,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
         return owned[side]
     owned: dict = {}
     prove.own = own
+    prove.graph = network
     return prove
 
 
@@ -671,7 +675,8 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
                               look(na, docs[na]) if na in docs else None, look(nb, docs[nb]) if nb in docs else None,
                               base_mode, rng() if rng is not None and any(
                                   dmod.one_sided(o.get("expect")) for o in docs.values()) else None,
-                              *(prove(n) if prove is not None and n in docs else None for n in (na, nb)))
+                              *(prove(n) if prove is not None and n in docs else None for n in (na, nb)),
+                              graph=getattr(prove, "graph", None))
     if ok is not True and hasattr(named, "bounds") and mode == "values":
         # equal to the named output within the rounding that the graph's conditioning leaves both
         for n, o, v in (side_a, side_b):
@@ -1090,12 +1095,17 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
     blocks: dict = {"broken": broken}
     files = Values(vdir, g)
     for entry, spec in manifest.items():
-        if not spec.get("oracles") or not applies(spec, meta):
-            continue
         files.next()
         memo: dict = {}
-        st = side_states(spec, g, tags, vdir, entry, files)     # a file that is not of the format ends the run: the pack is not one
-        between, sub = None, None
+        try:
+            if not spec.get("oracles") or not applies(spec, meta):
+                continue
+            st = side_states(spec, g, tags, vdir, entry, files)
+        except Exception as e:                      # noqa: BLE001
+            # no answer of the entry is known here, so no pair can be named: `broken` names the entry, and the night fails
+            lost_to(broken, entry, "every pair", e)
+            continue
+        between, sub, named, rng, prove, cond = None, None, None, None, None, None
         try:
             spec = scaled.settled(spec, st, lambda: [w for _u, _v, w in graph_of(gdir / g, meta, blocks)[0]])  # noqa: B023
             if spec.get("between_components"):
@@ -1109,6 +1119,10 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                 if sub is not None and spec["uniqueness"] == "eigenpairs":
                     st, sub = pairs_written(spec, st, sub, g, tags, named_fn(vdir, g, entry, st, files=files)), None
             other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
+            named = named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks), files)
+            rng = range_fn(gdir / g, meta, entry, blocks)
+            prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"), entry)
+            cond = cond_of(gdir / g, meta, spec, blocks)
             unjudged = ""
         except Exception as e:                      # noqa: BLE001
             unjudged = lost_to(broken, entry, "every pair", e)
@@ -1122,9 +1136,6 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                 out.quiet.append((g, entry, o))
         have = sorted(o for o, s in st.items() if isinstance(s, list))
         outcomes = {(a, b): ("differs", unjudged) for i, a in enumerate(have) for b in have[i + 1:]}
-        named = named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks), files)
-        rng = range_fn(gdir / g, meta, entry, blocks)
-        prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"), entry)
         for a, b in outcomes if not unjudged else ():
             oa = (spec["oracles"][a] or {})
             ob = (spec["oracles"][b] or {})
@@ -1134,7 +1145,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                                      other, own_free(gdir / g, meta, spec, blocks, sub), prove)
                 else:
                     outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
-                                                    cond_of(gdir / g, meta, spec, blocks), named,
+                                                    cond, named,
                                                     LAW_ALPHA if (g, entry) in named_laws else law_alpha, rng, prove)
             except Exception as e:                  # noqa: BLE001
                 outcomes[(a, b)] = "differs", lost_to(broken, entry, f"{a} / {b}", e)
@@ -1164,12 +1175,17 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
             row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
                    "status": "-", "class": "-", "group": "-"}
             if oc in (*pmod.AS_DECLARED, pmod.UNTESTED):
-                row["documented_by"] = [o for o in (a, b)
-                                        if documented(spec["oracles"][o] or {}, g, tags)]
-                row["open"] = open_of(spec, row, g)
+                try:
+                    row["documented_by"] = [o for o in (a, b)
+                                            if documented(spec["oracles"][o] or {}, g, tags)]
+                    row["open"] = open_of(spec, row, g)
+                except Exception as e:              # noqa: BLE001
+                    # nobody knows whether it was let pass without a judgement: it is no pair that passed
+                    oc, gone, detail = "differs", True, f"{lost_to(broken, entry, f'{a} / {b}', e)}; {detail}"[:400]
+                    out.counts[row["outcome"]] -= 1
+                    out.counts[oc] += 1
+                    row["outcome"] = oc
             if oc == "differs":
-                cond = cond_of(gdir / g, meta, spec, blocks)
-
                 def size(x, y):
                     ox, oy = spec["oracles"][x] or {}, spec["oracles"][y] or {}
                     return within_fn((x, y), st[x], st[y], spec.get("compare", "values"),  # noqa: B023

@@ -44,7 +44,7 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   Of a batch only the last answer is seen: a call alone, timed after the rounds, may not take much longer than a
   call of the batch (`batch-short`).
 - kept answers: after the rounds every subject loads the same graph under other node names and is timed on one call at once
-  (rounds.py unseen_calls). An answer to another graph is `unequal-work (on the same graph under other names: ...)`; a call that takes far
+  (rounds.py unseen_calls); for the triad census, which no names change, a few pairs of arcs are exchanged too. An answer to another graph is `unequal-work (on the same graph under other names: ...)`; a call that takes far
   longer than one on the graph it had is `kept-answer`; a cell where it could not be asked is `unseen-unchecked`. `faster` and
   `slower` must hold between these calls too, or the ratio is `unresolved`. Handing over a digest may not take
   the time of the work (`late-work`): it is held to what the same subject takes on a graph with as many nodes and next to no
@@ -305,7 +305,8 @@ def unseen_flags(cell, meas):
         f = reference_flag(cell | {"digest": at | x["digest"], "reference": ref}, meas)
         if f and not f.startswith("work-unproven (the right answer is 0"):
             kind, _, why = f.partition(" (")
-            out.append(f"{kind} (on the same graph under other names: {why}")
+            on = "with a few pairs of arcs exchanged" if x.get("exchanged") else "under other names"
+            out.append(f"{kind} (on the same graph {on}: {why}")
             break
     got = unseen_times(cell, registered(cell, meas, "kernel_programs"))
     if got:

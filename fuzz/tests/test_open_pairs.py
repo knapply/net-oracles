@@ -131,7 +131,7 @@ class WorkedOutAgain(unittest.TestCase):
             return {k: v[0] for k, v in got.items()}
 
     def test_plant_a_wrong_value_on_a_side_that_only_a_declared_difference_meets(self):
-        right, own = [0.0, 1.0, 0.0], {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+        right, own = [0.0, 1.0, 0.0], {"differs_when": ["undirected"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}
         for side in ("definition", "igraph"):
             sides, pair = {side: {}, "sna": own}, {(side, "sna"): "documented"}
             for v, due in ((right, "documented"), ([0.0, 1.1, 0.0], "differs"), ([math.nan] * 3, "differs"), ([0.0, 1.0], "differs")):
@@ -141,7 +141,7 @@ class WorkedOutAgain(unittest.TestCase):
                 self.assertEqual(self.outcome({side: v, "sna": [0.0] * 3}, sides, pair, "an entry without one"), {(side, "sna"): "other_unjudged"})
 
     def test_a_tool_is_held_with_the_room_of_its_own_tolerance(self):
-        own = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+        own = {"differs_when": ["undirected"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}
         for tol, due in (({}, "differs"), ({"tolerance": {"rel": 0, "abs": 0.005}}, "documented")):
             self.assertEqual(self.outcome({"igraph": [0.0, 0.998, 0.0], "sna": [0.0] * 3}, {"igraph": tol, "sna": own},
                                           {("igraph", "sna"): "documented"}), {("igraph", "sna"): due})
@@ -149,7 +149,7 @@ class WorkedOutAgain(unittest.TestCase):
     def test_a_right_side_does_not_hide_the_other_that_nothing_judges(self):
         """igraph right, python-igraph wrong, both beside the constant of sna alone: only the first pair is judged. A
         side that declares a difference of its own in words is not wrong for differing."""
-        own = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+        own = {"differs_when": ["undirected"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}
         st = {"igraph": [0.0, 1.0, 0.0], "networkit": [0.0, 1.2, 0.0], "sna": [0.0] * 3}
         got = self.outcome(st, {"igraph": {}, "networkit": {}, "sna": own},
                            {("igraph", "sna"): "documented", ("networkit", "sna"): "documented"})
@@ -161,7 +161,7 @@ class WorkedOutAgain(unittest.TestCase):
     def test_a_tool_astray_of_the_definition_is_wrong_beside_the_others_too(self):
         """An entry with no second working out: the definition stands, and a tool that differs from it undeclared does not
         become an open question beside a third side. One that agrees with it, or declares its difference, is left as it was."""
-        own, entry = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}, "an entry without one"
+        own, entry = {"differs_when": ["undirected"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}, "an entry without one"
         pair, st = {("igraph", "sna"): "documented"}, {"definition": [0.0, 1.0, 0.0], "igraph": [0.0, 1.2, 0.0], "sna": [0.0] * 3}
         for beside, due in (("differs", "differs"), ("agree", "documented"), ("documented", "other_unjudged")):
             got = self.outcome(st, {"definition": {}, "igraph": {}, "sna": own}, {("definition", "igraph"): beside, **pair}, entry)
@@ -176,7 +176,7 @@ class WorkedOutAgain(unittest.TestCase):
         documented, right or wrong beside both alike."""
         entry, st = "betweenness_normalized", {"definition": [0.0, 1.0, 0.0], "igraph": [0.0, 1.0, 0.0], "sna": [0.0] * 3}
         def got(beside, third):
-            own = {"differs_when": ["undirected"], "expect": [{"values": [0]}]}
+            own = {"differs_when": ["undirected"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}
             return self.outcome(st, {"definition": {}, "igraph": {}, "sna": own},
                                 {("definition", "igraph"): beside, ("definition", "sna"): third, ("igraph", "sna"): "untested"}, entry)["igraph", "sna"]
         for third in ("documented", "differs", "agree"):
@@ -190,7 +190,7 @@ class WorkedOutAgain(unittest.TestCase):
         """{pair: status} on that path; boost has a key of 0.2 beside any side, sna declares the constant it gives."""
         spec = {"tolerance": {"rel": 1e-9, "abs": 1e-9},
                 "oracles": {"definition": {"call": "-"}, "boost": {"call": "-"},
-                            "sna": {"call": "-", "differs_when": ["undirected"], "expect": [{"values": [0]}]}}}
+                            "sna": {"call": "-", "differs_when": ["undirected"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}}}
         key = {"entry": "betweenness_normalized", "tool": "boost", "class": "oracle_bug", "group": "O0", "within": {"abs": 0.2}}
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp) / "graphs" / "g"

@@ -45,6 +45,9 @@ Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools wit
 data/agreement/sized-summary.json, the assets, the counts per tier, the plants and the sha256 of the full pair table
 (sized-rows.csv, written by --tables).
 
+A candidate on these networks is judged by the same comparison: runner/verify.py sized_sources holds it to a cell only where two
+lineages agree there, so what this lane counts as `alone` establishes nothing for it either.
+
 Plants, made in real agreeing pairs before anything is written, each required at its outcome: a value
 moved by twice the tolerance and by half of it, in full vectors and at a sampled position; two values
 swapped at unsampled positions of a summarized vector (caught by the projections alone); a whole-number
@@ -83,75 +86,7 @@ OUTCOMES = ("agree_full", "agree_summary", "no_value", "vacuous", "bound", "docu
 
 # ------------------------------------------------------------- comparison
 
-_WEIGHTS: dict = {}
-
-
-def block_weights(n: int) -> list[float]:
-    """The sum of |r| of each (block, projection) of a vector of length n (runner.sized.projections)."""
-    if n not in _WEIGHTS:
-        _WEIGHTS[n] = sized.projections([0.0] * n, bounds=True)[2]
-    return _WEIGHTS[n]
-
-
-def close(a, b, tol) -> bool:
-    if a is None or b is None or a != a or b != b:
-        return (a is None or a != a) and (b is None or b != b)
-    return sized._close(a, b, tol["rel"], tol["abs"])
-
-
-def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[bool, str]:
-    """(agree, the first difference) of two summaries; see the module text."""
-    exact = sized.is_exact(mode, tol)
-    if a["n"] != b["n"]:
-        return False, f"length {a['n']} against {b['n']}"
-    if (a["kind"] == "tuple") != (b["kind"] == "tuple"):
-        return False, "one side is a vector of groups, the other of numbers"
-
-    def sample():
-        for i, (x, y) in enumerate(zip(a["val"], b["val"])):
-            xs, ys = (x, y) if isinstance(x, list) else ([x], [y])
-            same = len(xs) == len(ys) and ("len" not in a or a["len"][i] == b["len"][i])
-            if not same or not all(close(p, q, {"rel": 0, "abs": 0} if exact else tol) for p, q in zip(xs, ys)):
-                return f"index {a['idx'][i]}: {x!r} against {y!r} (sample)"
-        return ""
-    if a["kind"] == "tuple" and a["members"] != b["members"]:
-        return False, f"group members {a['members']} against {b['members']}"
-    if a["kind"] != "tuple":
-        for k in ("nan", "pinf", "ninf"):
-            if a[k] != b[k]:
-                return False, f"{k} count {a[k]} against {b[k]}"
-        if ("proj" in a and "proj" in b) and a.get("nonfin") != b.get("nonfin"):
-            return False, "the positions of NaN or infinite values differ"
-    why = sample()
-    if why:
-        return False, why
-    if exact:
-        if "sha" in a and "sha" in b:
-            return (True, "") if a["sha"] == b["sha"] else (False, "sha256 of the canonical text differs")
-        if a["kind"] != b["kind"] or ("sha" in a) != ("sha" in b):
-            return False, f"a {a['kind']} vector against a {b['kind']} one (exact)"
-    count = a["members"] if a["kind"] == "tuple" else a["n"] - a["nan"] - a["pinf"] - a["ninf"]
-    if abs(a["sum"] - b["sum"]) > tol["abs"] * count + max(tol["rel"], sized.PROJ_ROUND) * max(a["sumabs"], b["sumabs"]):
-        return False, f"sum {a['sum']!r} against {b['sum']!r}"
-    if a["kind"] == "tuple":
-        return True, ""
-    for name in ("min", "max"):
-        if not close(a[name], b[name], tol):
-            return False, f"{name} {a[name]!r} against {b[name]!r}"
-    for name in ("q", "top"):
-        for i, (x, y) in enumerate(zip(a[name], b[name])):
-            if not close(x, y, tol):
-                return False, f"{name}[{i}] {x!r} against {y!r}"
-    if "proj" in a and "proj" in b and 0 <= tol["rel"] < 1:
-        big = max((abs(v) for s in (a, b) for v in (s["min"], s["max"]) if v is not None), default=0.0)
-        total = max(a["sumabs"], b["sumabs"])
-        for k, (w, x, y) in enumerate(zip(block_weights(a["n"]), a["proj"]["dot"], b["proj"]["dot"])):
-            size = min(w * big, total)
-            allow = tol["abs"] * w + tol["rel"] * (size + tol["abs"] * w) / (1 - tol["rel"]) + 2 * sized.PROJ_ROUND * size
-            if abs(x - y) > allow:
-                return False, (f"block {k // sized.PROJ_K}, projection {k % sized.PROJ_K}: {x!r} against {y!r}, further than "
-                               f"the tolerance allows ({allow:.3g})")
-    return True, ""
+close, summaries_agree = sized.near, sized.summaries_agree
 
 
 def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, str]:
@@ -278,6 +213,9 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
         return out | {"detail": "a summary does not order every value"}
     partial = tuple("partial" in r["flags"].split(";") for r in (ra, rb))
     oc, detail = compare(spec, va, vb, tol, partial)
+    if oc == "agree_full" and spec.get("scaled"):
+        zero = scaled.zero_apart(spec, refs.flatten(va[1]), refs.flatten(vb[1]), scaled.least(spec, asset.weights(g)))
+        oc, detail = ("differs", zero) if zero else (oc, detail)
     out.update(outcome=oc, detail=detail)
     if oc != "differs":
         return out

@@ -471,8 +471,8 @@ class Markers(unittest.TestCase):
         self.assertEqual(self.build("NA", self.LINE.format("answer")), ({"corroborated"}, []))
 
     def test_a_constant_row_is_not_a_marker_row(self):
-        """An entry of 1, or -1 where there is nothing to test: its rows of 1 are constant, its rows of -1
-        go by what the marker means."""
+        """An entry of 1, or -1 where there is nothing to test: its rows of 1 are constant, and a row of -1 on which two
+        sources agree is no more than that: it must not make the entry a corroborated one."""
         h = Harness()
         try:
             for o in ("definition", "networkx"):
@@ -481,7 +481,7 @@ class Markers(unittest.TestCase):
             f.write_text(self.LINE.format("answer"))
             with unittest.mock.patch.object(co.refs, "classed_constant", lambda *a, **k: {"m_two": ("1", 9)}):
                 rows = {t["entry"]: t for t in co.build(harness=h.harness, adir=h.answers, no_value=f)["table"]}
-                self.assertEqual((rows["m_two"]["status"], rows["m_two"]["marker"]), ("corroborated", "-1"))
+                self.assertEqual((rows["m_two"]["status"], rows["m_two"]["marker"]), ("constant", "-1"))
                 for o in ("definition", "networkx"):
                     (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n1\n1\n1\n")
                 rows = {t["entry"]: t for t in co.build(harness=h.harness, adir=h.answers, no_value=f)["table"]}
@@ -749,6 +749,56 @@ class Limits(unittest.TestCase):
                 self.assertTrue(say is None or any(say in p for p in probs), probs)
 
 
+class NoWork(unittest.TestCase):
+    """An entry on which sources agree only where the answer takes no work is a group of its own."""
+
+    def entry(self, value, params="fn: x", n=3, listed=None):
+        """The status of m_two when both of its sides hold `value`, and the pin problems."""
+        h = Harness()
+        try:
+            text = MANIFEST.replace("m_two:\n  params: {fn: x}", f"m_two:\n  params: {{{params}}}")
+            (h.harness / "manifest" / "area.yaml").write_text(text)
+            (h.harness / "fixtures" / "g" / "meta.json").write_text(json.dumps({"n": n, "directed": False, "weighted": False, "tags": []}))
+            for o in ("definition", "networkx"):
+                (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n" + "".join(f"{v}\n" for v in value))
+            with unittest.mock.patch.object(co.trivial_references, "listed", lambda: listed or {}):
+                res = h.build()
+            pin = h.dir / "pin.toml"
+            pin.write_text("trivial_entries = 0\n")
+            d = res["entries"]["m_two"]
+            return (status(res, "m_two"), d["status"], any("trivial_entries rose to 1" in p for p in co.outputs(res, pin)[3])), d
+        finally:
+            h.close()
+
+    def test_an_answer_without_work_establishes_nothing(self):
+        for value, n in (([0, 0, 0], 3), ([4, 4, 4], 3), (["nan"] * 3, 3), (["2", "0 1 2"], 3), ([1, 2], 2), ([5], 1)):
+            self.assertEqual(self.entry(value, n=n)[0], ("corroborated", "trivial", True), value)
+        for value in ([1, 2, 3], [7], ["2", "0 1"], [1, "nan", 1]):
+            self.assertEqual(self.entry(value)[0], ("corroborated", "corroborated", False), value)
+        # listed as the right answer on every network: a reference like any other
+        self.assertEqual(self.entry([0, 0, 0], listed={"m_two": ("zero", "right", "w")})[0][1], "corroborated")
+
+    def test_a_check_or_a_case_of_its_own_is_work(self):
+        fits = lambda spec, values, n: co.takes_work(spec, values, False, lambda: (n, None))  # noqa: E731
+        self.assertFalse(fits({}, [1.0, 1.0, 1.0], 3))
+        self.assertTrue(fits({"object": {"check": "mis_check"}}, [1.0, 1.0, 1.0], 3))
+        own = {"oracles": {"definition": {"undefined_reason": "the cases are fixed and do not use the\n fixture graph"}}}
+        self.assertTrue(fits(own, [3.0, 1.0], 2))
+        self.assertFalse(fits({}, [3.0, 1.0], 2))
+        self.assertFalse(co.takes_work({"object": {"check": "mis_check"}}, [-1.0], True, lambda: (9, None)))
+        parts = co.trivial_references.parts(4, [(0, 1), (2, 3)], False)
+        for labels, want in (([5.0, 5.0, 7.0, 7.0], False), ([0.0, 0.0, 0.0, 1.0], True)):
+            self.assertIs(co.takes_work({"compare": "partition"}, labels, False, lambda: (4, parts)), want)
+
+    def test_it_is_no_established_measure_and_the_page_names_it(self):
+        ent = {"none": {"status": "trivial", "rows": 9, "corroborated_rows": 2}, "bag": {"status": "constant", "rows": 0}}
+        with unittest.mock.patch.object(co.refs, "trivial_references", lambda *a: {"bag": "one bag"}):
+            got = co.measure_states(ent, {}, {"restated": []}, {("none", "t"): "M", ("bag", "t"): "N"}, {"bag": "c"})
+            self.assertEqual([(x["state"], x["established_entries"], x["open"][0]["why"]) for x in got], [("no_work", 0, co.NO_WORK)] * 2)
+            got = {o["entry"]: (o["state"], o["detail"]) for o in co.open_entries(ent, {}, {"restated": []}, {}, {"bag": ("c", "why")})}
+        self.assertEqual(got, {"none": ("no_work", "Sources agree on 2 of its 9 networks, and none of these takes work."), "bag": ("no_work", "why")})
+
+
 class Standing(unittest.TestCase):
     """What a measure's page says first: measures.json, and a reading nobody has confirmed."""
 
@@ -813,7 +863,7 @@ class Standing(unittest.TestCase):
         for directed, tables, want in ((True, [], "corroborated"), (True, [table], "single"), (False, [table], "corroborated")):
             h = Harness()
             try:
-                (h.harness / "fixtures" / "g" / "meta.json").write_text(json.dumps({"directed": directed}))
+                (h.harness / "fixtures" / "g" / "meta.json").write_text(json.dumps({"n": 3, "directed": directed}))
                 h.family(family())
                 lin = dict(real(), unsettled=tables)
                 with unittest.mock.patch.object(co, "load_lineage", lambda *a, **k: lin):

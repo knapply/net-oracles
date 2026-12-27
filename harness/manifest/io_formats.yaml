@@ -365,7 +365,7 @@ io_tsplib_geo:
       call: "JGraphT 1.5.2: TSPLIBImporter on a SimpleWeightedGraph (oracles/system/io_formats_jgrapht/IoOracle.java)"
       only_on: [pair]
       undefined_reason: "the cases are file texts and do not use the fixture graph; one fixture carries them"
-      expect: [{values: [492, 466, 416, 473]}]
+      expect: [{values: {is: [492], at: [6]}}, {values: {is: [466], at: [10]}}, {values: {is: [416], at: [22]}}, {values: {is: [473], at: [26]}}]
       differs_on: [pair]
       reason: >-
         F130: the importer takes the degrees as the nearest integer of the coordinate, so 39.57

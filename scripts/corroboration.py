@@ -73,6 +73,7 @@ being exact, agrees with a side within that side's own tolerance. The row's
     constant       every side's reference is one constant on every fixture: no
                    value check (counted apart, never corroborated); summary.json says how many
                    the runner computes from the answered object, where a wrong object fails
+                   (a constant entry has no other row: a row of it on which sources agree on a marker is constant too)
     no_value       every side with a value holds only a marker (-1, NA, nan, nothing) that our
                    scripts wrote: no value check, never corroborated
 
@@ -130,6 +131,12 @@ Measures. A manifest entry is corroborated when every value-checked row is,
 partial when some are, uncorroborated when none is, and no-reference when it
 has no value-checked row, and constant when its rows are all constant (the
 constant references of harness/constant_references.tsv: their reason is there).
+An entry with corroborated rows is `trivial` when none of them takes work: each holds only a marker, or
+stands on a network of fewer than three nodes, or is an answer that a rule without any method gives
+(scripts/trivial_references.py: 0, one number, the components, one bag of all nodes). A program that knows
+nothing of the measure matches them, so such an entry is counted apart, never with the corroborated or partial
+ones, and it establishes no measure. Its rows keep their status. Where the trivial answer is the right one on
+every network harness/trivial_references.tsv says so (`right`), and the entry counts like any other.
 The gate (agreement/corroboration_pin.toml) pins the numbers of uncorroborated
 entries, of uncorroborated value-checked rows, of no-reference entries and of
 constant entries: `check` fails when any is above the pin, and also when
@@ -182,6 +189,7 @@ import ast
 import collections
 import csv
 import fnmatch
+import functools
 import hashlib
 import io
 import itertools
@@ -201,10 +209,13 @@ import agreement as agr  # noqa: E402
 import entries  # noqa: E402
 import golden_audit  # noqa: E402
 import refpack  # noqa: E402
+import trivial_references  # noqa: E402
 from runner import cells  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
+from runner import lineage as linmod  # noqa: E402
 from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
+from runner.lineage import OURS, computed_here, lineage_of, load_delivers  # noqa: E402,F401
 from runner.schema import Outcome  # noqa: E402
 
 HARNESS = ROOT / "harness"
@@ -221,6 +232,7 @@ DEFINITION = "definition"
 READING_TOOL = "params.tool"   # the `lineage` of a [[restated]] table whose entries each name their tool
 VALUED = ("value", "documented")
 LIMIT = "limit-established"
+TRIVIAL = "trivial"
 
 # Second-source lanes of the lock plan, by manifest area. N11a and N11b are named
 # by the plan; N11c takes the shims, graph theory, trees and the other algorithmic
@@ -271,55 +283,18 @@ class Tree(dict):
 
 
 def load_lineage(path: Path = LINEAGE) -> dict:
-    d = tomllib.loads(path.read_text())
-    library, _names = agr.tools_info()
-    for s in d.get("source", []):
-        if s["id"] in library:
-            sys.exit(f"{path}: [[source]] {s['id']} is a tool of data/tools.json; its library there is its lineage")
-        library[s["id"]] = s["lineage"]
-    return {"library": library, "wrapper": d.get("wrapper", []), "shared": d.get("shared", []),
-            "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
-            "delivers": load_delivers(),
-            "general": {s["id"] for s in d.get("source", []) if s.get("general")},
-            "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
+    return linmod.load(path)
 
 
-def _covers(entries, e: str) -> bool:
-    return entries == "*" or e in entries
-
-
-def computed_here(lin: dict, oracle: str, entry: str, fixture: str | None, spec: dict) -> bool:
-    """True when a tool's side holds what our script computed: steps or input (agreement/delivers.tsv),
-    or a fixture of the side's `exact_on`."""
-    ospec = (spec.get("oracles") or {}).get(oracle) or {}
-    return ((fixture is not None and fixture in (ospec.get("exact_on") or []))
-            or lin.get("delivers", {}).get((oracle, entry), ("value",))[0] in OURS)
-
-
-def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | None = None,
-               ospec: dict | None = None) -> str:
-    """The lineage of one oracle side; with its fixture and manifest spec, `definition` on the
-    fixtures of the side's `exact_on`, where a script written here computed the value."""
-    tool = agr.base(oracle)
-    if tool == DEFINITION:
-        for s in lin["shared"]:
-            if s["area"] == area and s["oracle"] == DEFINITION and _covers(s["entries"], entry):
-                return s["lineage"]
-        for s in lin.get("restated", []):
-            if s["area"] == area and entry in s["entries"]:
-                return s["lineage"]
-        return DEFINITION
-    # what our script computes in a tool's side has the lineage of the entry's definition, also where
-    # that restates a tool: the two are never two sources
-    if computed_here(lin, oracle, entry, fixture, {"oracles": {oracle: ospec}}):
-        return lineage_of(lin, DEFINITION, entry, area)
-    for w in lin["wrapper"]:
-        if w["tool"] == tool and _covers(w["entries"], entry):
-            return w["lineage"]
-    if tool not in lin["library"]:
-        sys.exit(f"oracle {oracle!r} of {entry} is neither a tool of data/tools.json nor a [[source]] of "
-                 f"agreement/lineage.toml: say which lineage it is")
-    return lin["library"][tool]
+def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:
+    """Whether a corroborated value says something of the tool that gives it. `graph()`: (n, the components of
+    trivial_references.parts) of the network."""
+    if markers_only:
+        return False
+    if trivial_references.own_input(spec) or spec.get("object"):     # its own cases; or the runner tests the object
+        return True
+    n, comps = graph()
+    return trivial_references.fits(list(values), spec.get("compare") == "partition", n, comps) == set()
 
 
 def module_names(path: Path) -> tuple[dict, ast.Module]:
@@ -420,23 +395,7 @@ def import_review(lin: dict, areas: dict, oracle_dir: Path = HARNESS / "oracles"
 
 
 DELIVERS_KINDS = ("value", "object", "steps", "input")
-OURS = ("steps", "input")
 MIN_GIVES_WORDS = 4
-
-
-def load_delivers(path: Path = DELIVERS) -> dict:
-    """{(oracle, entry): (delivers, gives)} of agreement/delivers.tsv."""
-    out = {}
-    for n, line in enumerate(path.read_text().splitlines(), 1):
-        if not line.strip() or line.startswith("#") or line == "entry\toracle\tdelivers\tgives":
-            continue
-        cols = line.split("\t")
-        if len(cols) != 4:
-            sys.exit(f"{path}:{n}: takes entry, oracle, delivers and gives, separated by tabs")
-        if (cols[1], cols[0]) in out:
-            sys.exit(f"{path}:{n}: {cols[0]} of {cols[1]} has two lines")
-        out[(cols[1], cols[0])] = (cols[2], cols[3])
-    return out
 
 
 def delivers_review(lin: dict, manifest: dict, every_entry: bool = True) -> list[str]:
@@ -502,7 +461,7 @@ def readings_tables(lin: dict, manifest: dict, area: dict) -> dict:
             continue
         by = collections.defaultdict(list)
         for e, s in manifest.items():
-            if area[e] == r.get("area") and _covers(r.get("entries", ()), e):
+            if area[e] == r.get("area") and linmod.covers(r.get("entries", ()), e):
                 by[str((s.get("params") or {}).get("tool"))].append(e)
         out += [dict(r, lineage=lineage_of({**lin, "restated": []}, t, es[0], r["area"]), entries=es, alone=True)
                 for t, es in sorted(by.items())]
@@ -596,7 +555,7 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
                                 f"({', '.join(sorted(tools - {r['lineage']}))}): a reading is no value to corroborate")
             elif r["lineage"] not in tools:
                 problems.append(f"{where}: {e} has no oracle of lineage {r['lineage']}, the tool it is said to restate")
-            if any(s["area"] == r["area"] and s["oracle"] == DEFINITION and _covers(s["entries"], e)
+            if any(s["area"] == r["area"] and s["oracle"] == DEFINITION and linmod.covers(s["entries"], e)
                    for s in lin["shared"]):
                 problems.append(f"{where}: {e} is [[shared]] already (the definition calls the tool there)")
     return problems
@@ -967,6 +926,19 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     fams = load_families(adir)
     problems = []
     constant = set(refs.classed_constant(str(harness)))
+    by_rule = {e for e, (_rule, outcome, _why) in trivial_references.listed().items() if outcome == "right"}
+    nets: dict = {}
+
+    def net(g, partition):
+        if (g, partition) not in nets:
+            m = json.loads((harness / "fixtures" / g / "meta.json").read_text())
+            edges = []
+            if partition:
+                with open(harness / "fixtures" / g / "edges.csv", newline="") as f:
+                    edges = [(int(a), int(b)) for a, b, *_w in itertools.islice(csv.reader(f), 1, None)]
+            nets[g, partition] = m["n"], trivial_references.parts(m["n"], edges, m["directed"]) if partition else None
+        return nets[g, partition]
+
     markers, ours_on, marker_problems = load_markers(no_value)
     problems += marker_problems
     marked, unnamed = set(), collections.defaultdict(list)
@@ -1170,7 +1142,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         elif ours == set(sides):
             status = "no_value"
         elif (all(Path(s["row"]["golden"]).stem in constant for s in sides.values())
-              and not all(found.values())):
+              and (agreeing >= 2 or not all(found.values()))):
             status = "constant"
         elif agreeing >= 2:
             status = "corroborated"
@@ -1189,12 +1161,15 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             object_rows += 1
         if status == "corroborated" and found and all(found.values()):
             marker_rows[markers.get(e, "nan_or_empty")] += 1
+        work = status == "corroborated" and (e in by_rule or takes_work(
+            spec, sides[max(agrees, key=lambda o: len(agrees[o]))]["values"], bool(found) and all(found.values()),
+            functools.partial(net, g, spec.get("compare") == "partition")))
         basis, outside = basis_of(agrees) if status == "corroborated" else ("", "")
         table.append({"fixture": g, "entry": e, "area": area[e], "status": status, "sources": len(lins),
                       "agreeing": agreeing, "lineages": ";".join(lins), "agreeing_lineages": ";".join(sorted(best)),
                       "basis": basis or "-",
                       "marker": "+".join(sorted(set(found.values()))) if found and all(found.values()) else "-",
-                      "tool_area": int(basis == "definition_tool" and lin["tool_area"].get(area[e]) == outside)})
+                      "work": int(work), "tool_area": int(basis == "definition_tool" and lin["tool_area"].get(area[e]) == outside)})
     for e, gs in sorted(unnamed.items()):
         problems.append(f"{e} writes only -1 on {len(gs)} fixtures ({', '.join(gs[:4])}): say in "
                         f"agreement/no_value.toml whether that is a result or a marker of our scripts")
@@ -1219,7 +1194,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     for e in manifest:
         ent[e] = {"entry": e, "area": area[e], "rows": 0, "corroborated_rows": 0, "single_rows": 0, "split_rows": 0,
                   "constant_rows": 0, "no_value_rows": 0, "lineages": set(), "agreeing": set(), "answers": set(),
-                  **{f"{b}_rows": 0 for b in BASES}, "tool_area_rows": 0}
+                  **{f"{b}_rows": 0 for b in BASES}, "tool_area_rows": 0, "working_rows": 0}
     for t in table:
         d = ent[t["entry"]]
         if t["status"] == "constant":
@@ -1237,6 +1212,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             d["agreeing"] |= set(t["agreeing_lineages"].split(";"))
             d[f"{t['basis']}_rows"] += 1
             d["tool_area_rows"] += t["tool_area"]
+            d["working_rows"] += t["work"]
     for f in fams:
         for c in f["cases"]:
             if c["entry"] in ent:
@@ -1245,6 +1221,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     for d in ent.values():
         d["status"] = ("reading" if d["entry"] in reads
                        else ("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
+                       else TRIVIAL if d["corroborated_rows"] and not d["working_rows"]
                        else "corroborated" if d["corroborated_rows"] == d["rows"]
                        else "partial" if d["corroborated_rows"] else "uncorroborated")
         d["limits"] = limit_state(limits[d["entry"]]) if d["status"] == "no-reference" else None
@@ -1548,7 +1525,7 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
             problems.append(f"no_second_source.toml: {e} is {ent[e]['status']}: remove its reason"
                             + (f" (kind {r['kind']}; a limit that two sources share has kind limit)" if LIMIT in (*allowed, ent[e]["status"]) else ""))
         for c in r.get("checked_in", ()):
-            if (ent.get(c) or {}).get("status") not in ("corroborated", "partial", "constant"):
+            if (ent.get(c) or {}).get("status") not in ("corroborated", "partial", "constant", TRIVIAL):   # checked, not established
                 problems.append(f"no_second_source.toml: {e}: checked_in {c} is no entry that checks anything")
         if r["kind"] == "proprietary":
             if "definition" not in ((manifest.get(e) or {}).get("oracles") or {}):
@@ -1580,7 +1557,8 @@ ONE_SOURCE_HEAD = """\
 # The cells whose value rests on one source (scripts/corroboration.py count writes this from its rows; never by hand).
 # `single`: one lineage gives a value there. `split`: several do and no two agree. One source establishes no answer, so
 # the runner does not judge a candidate by such a value (runner/verify.py ONE_SOURCE): it is neither agreed nor wrong.
-# `*` beside an entry: none of its cells is corroborated, so its sized references establish nothing either.
+# `*` beside an entry: none of its cells is corroborated, so its sized references establish nothing either. The other
+# cells of the large networks are not in this file: runner/verify.py sized_sources works each out from the asset it judges on.
 entry\tstatus\tsources\tnetworks
 """
 
@@ -1635,6 +1613,8 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
               "constant_entries": est["constant"]}
     if res.get("limit_plants") or "limit_entries" in load_pin(pin_path):
         counts["limit_entries"] = est[LIMIT]
+    if est[TRIVIAL] or "trivial_entries" in load_pin(pin_path):
+        counts["trivial_entries"] = est[TRIVIAL]
     pin = load_pin(pin_path)
     raise_path = pin_path.with_name("corroboration_raise.tsv")
     raised = load_raise(raise_path)
@@ -1645,7 +1625,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         if k not in pin:
             problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")
         elif v > pin[k]:
-            why = ("the pin is the count: raise it with its reason in this change" if k == "limit_entries" else
+            why = ("the pin is the count: raise it with its reason in this change" if k in ("limit_entries", "trivial_entries") else
                    "an entry without a second source names no reason (agreement/no_second_source.toml; "
                    "summary.json no_second_source.unexplained says which)" if k == "unexplained_entries" else
                    "a value lost its second source (data/corroboration/entries.csv says which)")
@@ -1661,9 +1641,9 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     if not res["plants"] and res["families"]:
         problems.append("no plant ran: the known-answer families prove nothing")
     rows_cols = ["fixture", "entry", "area", "status", "sources", "agreeing", "lineages", "agreeing_lineages",
-                 "basis", "tool_area", "marker"]
+                 "basis", "tool_area", "work", "marker"]
     tables = {"rows.csv": csv_text(rows_cols, table)}
-    ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", *(f"{b}_rows" for b in BASES),
+    ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", "working_rows", *(f"{b}_rows" for b in BASES),
              "tool_area_rows", "single_rows", "split_rows",
              "constant_rows", "no_value_rows", "lineages", "agreeing_lineages", "answers", "no_second_source",
              "limit_networks", "limit_two_sources"]
@@ -1773,7 +1753,9 @@ REAL_CONSTANT = ("b", "input_independent")      # the runner tests the object; a
 UNNAMED = "no second source is named"
 WAITS = "a value of it is still to be written by the next run of the tools"
 NOTHING = "the reference is the same on every network, so a match says nothing about the tool"
-STATES = ("established", "limit_established", "covered_elsewhere", "one_source", "no_reference", "no_one_value", "nothing_checked")
+NO_WORK = ("sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one "
+           "group of all nodes, or a network of one or two nodes), so a match says nothing about the tool")
+STATES = ("established", "limit_established", "covered_elsewhere", "one_source", "no_reference", "no_one_value", "no_work", "nothing_checked")
 NO_VALUE_STATES = {"limit": "limit_established", "covered": "covered_elsewhere", "tool_order": "covered_elsewhere",
                    "chosen_level": "no_one_value", "no_one_value": "no_one_value"}
 
@@ -1783,6 +1765,8 @@ def open_state(e: str, d: dict, reasons: dict) -> str:
     r = reasons.get(e, {})
     if d["status"] == "uncorroborated":
         return "one_source"
+    if d["status"] == TRIVIAL or d["status"] == "constant" and e in refs.trivial_references():
+        return "no_work"
     if r.get("kind") in NO_VALUE_STATES:
         return NO_VALUE_STATES[r["kind"]]
     if d["status"] == "constant":
@@ -1803,6 +1787,8 @@ def told(e: str, ent: dict, reasons: dict) -> str:
 
 def plain_reason(e: str, d: dict, reasons: dict, restated: dict, names: dict) -> str:
     """In plain words, why the value of an entry that is not corroborated is not established."""
+    if open_state(e, d, reasons) == "no_work":
+        return NO_WORK
     if d["status"] == "constant" and e not in reasons:
         return NOTHING
     kind = reasons.get(e, {}).get("kind", "")
@@ -1823,7 +1809,9 @@ def open_entries(ent: dict, reasons: dict, lin: dict, links: dict, constants: di
         if d["status"] in ("corroborated", "partial", "reading") or constants.get(e, ("",))[0] in REAL_CONSTANT:
             continue
         state = open_state(e, d, reasons)
-        detail = constants[e][1] if state == "nothing_checked" else told(e, ent, reasons)
+        detail = (constants[e][1] if state == "nothing_checked" or state == "no_work" and d["status"] == "constant" else
+                  " ".join(x for x in (f"Sources agree on {d['corroborated_rows']} of its {d['rows']} networks, and none of these takes work.",
+                                       told(e, ent, reasons)) if x) if state == "no_work" else told(e, ent, reasons))
         out.append({"entry": e, "measures": sorted(of[e]), "state": state,
                     "why": plain_reason(e, d, reasons, restated, names), "detail": detail})
     return out
@@ -1877,6 +1865,7 @@ def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> s
            f"{summary['entries'].get(LIMIT, 0)} hold only a limit that two independent sources share (limit-established: "
            f"no value of an answer, and not counted as one), and "
            f"{summary['entries'].get('partial', 0)} are corroborated on some rows only (partial; listed in lanes.csv). "
+           f"{summary['entries'].get(TRIVIAL, 0)} have sources that agree only where the answer takes no work (trivial). "
            f"{c['uncorroborated_rows']} value-checked (fixture, entry) rows have no second source; "
            f"{c['constant_entries']} entries have a constant reference (every output the same on every fixture: "
            "harness/constant_references.tsv) and no value-checked row, and are not listed here. Independence: "
@@ -1904,10 +1893,10 @@ def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> s
     by = collections.defaultdict(list)
     for r in lanes:
         by[r["lane"]].append(r)
-    out += ["| lane | uncorroborated | no-reference | partial |", "|---|---|---|---|"]
+    out += ["| lane | uncorroborated | no-reference | trivial | partial |", "|---|---|---|---|---|"]
     for lane in sorted(by):
         n = collections.Counter(r["status"] for r in by[lane])
-        out.append(f"| {lane} | {n['uncorroborated']} | {n['no-reference']} | {n['partial']} |")
+        out.append(f"| {lane} | {n['uncorroborated']} | {n['no-reference']} | {n[TRIVIAL]} | {n['partial']} |")
     out.append("")
     for lane in sorted(by):
         areas = sorted({r["area"] for r in by[lane]})

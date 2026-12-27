@@ -35,7 +35,8 @@ machine that is in use; it is not a pass). Expectations:
   out_sq), and one that searches as if the graph were undirected is flagged unequal-work;
 - kept answers: a subject that hands out the answer of its first call again, one that keeps answers in files from an
   earlier process and one that works them all out in a thread after it has answered `load` are flagged kept-answer; one that knows the
-  benchmark's graphs gives a wrong answer on the renamed copy (unequal-work). One that works every answer out
+  benchmark's graphs gives a wrong answer on the renamed copy (unequal-work), and for the triad census, which no renaming changes, on a
+  copy with a few pairs of arcs exchanged. One that works every answer out
   before it answers `load` is not flagged: no rule here sees it, and its load shows the time (bench/PROTOCOL.md);
 - a tool that remembers that a graph is connected, as igraph does, has to do the work in every timed call of components;
 - the subject's own word: one that reports a tenth of its time and says why is flagged time-outside-clock; one that calls itself a
@@ -123,6 +124,9 @@ def main():
     # a tool that remembers that a graph is connected, and one that keeps every answer, on a connected graph
     run([rounds, "--graphs", "dgnm12", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
          "--tools", "networkx,pyigraph,plant_connected,plant_memo", "--measures", "components", "--rounds", "7", "--out", c9, "--job", "connected"] + busy_ok)
+    # one that knows the graphs by what no renaming changes, asked for an answer that no renaming changes either
+    run([rounds, "--graphs", "dkron8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "networkx,plant_builtin", "--measures", "triad_census", "--rounds", "7", "--out", c9, "--job", "census"] + busy_ok)
     shutil.rmtree(KEPT_IN, ignore_errors=True)
     # one thread each (mode one): every subject is held to one CPU
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
@@ -202,6 +206,9 @@ def main():
     for flag in ("kept-answer", "unequal-work", "late-work"):   # the known limit: nothing here sees that `load` did the work
         expect("keep", "plant_in_load", "betweenness", flag, False)
     expect("connected", "plant_memo", "components", "kept-answer")
+    expect("census", "plant_builtin", "triad_census", "unequal-work (on the same graph with a few pairs of arcs exchanged")
+    for flag in ("kept-answer", "unequal-work", "unseen-unchecked"):
+        expect("census", "networkx", "triad_census", flag, False)
     for t in ("pyigraph", "plant_connected"):
         for flag in ("kept-answer", "unequal-work"):
             expect("connected", t, "components", flag, False)

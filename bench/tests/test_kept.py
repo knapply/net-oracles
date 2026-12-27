@@ -202,6 +202,41 @@ class Renamed(unittest.TestCase):
                                 for a, b in zip(*(x if isinstance(x, list) else [x] for x in (got[k], want[k]))):
                                     self.assertTrue(V.within(a, b, want["rtol"], (want.get("atol") or {}).get(k, 0)), (m, form, k, a, b))
 
+    def test_a_copy_for_an_answer_that_no_names_change(self):
+        """The triad census: a few pairs of arcs are exchanged. Every node keeps its degrees, and the counts are those of the definition."""
+        import definitions
+        rng = np.random.default_rng(7)
+        for n, m in ((4, 5), (5, 14), (9, 30), (40, 90), (40, 700), (3, 2), (6, 0)):
+            keys = rng.choice(n * n, min(n * n, m), replace=False)
+            edges = np.stack([keys // n, keys % n], axis=1)       # with loops, which count for nothing
+            was = REF.triad_census(REF.Graph(n, True, edges, []))["census"]["census"]
+            new, change = REF.exchanged(n, edges, lambda k: int(rng.integers(k)), 4)
+            now = [a + b for a, b in zip(was, change)]
+            self.assertEqual(REF.triad_census(REF.Graph(n, True, new, []))["census"]["census"], now, (n, m))
+            self.assertEqual(len({tuple(x) for x in new.tolist()}), len(edges))
+            for k in (0, 1):
+                self.assertEqual(sorted(new[:, k].tolist()), sorted(edges[:, k].tolist()))
+            if n == 40:
+                out, inn = ([set() for _ in range(n)] for _ in range(2))
+                for u, v in new.tolist():
+                    if u != v:
+                        out[u].add(v)
+                        inn[v].add(u)
+                self.assertEqual(definitions.triad_census(n, True, out, inn, [])["census"]["census"], now)
+                self.assertTrue(any(change))
+                with tempfile.TemporaryDirectory() as d:
+                    path = os.path.join(d, "g.edges")
+                    common.write_edges(path, n, True, edges[:, 0], edges[:, 1])
+                    with open(path + ".sources", "w") as f:
+                        f.write("3\n")
+                    copies = rounds.Copies(path, d, n, was)
+                    for mask, p in copies:
+                        self.assertEqual(session.graph_proof(p), session.graph_proof(path))
+                        got = REF.triad_census(REF.Graph(n, True, common.read_edges(p)[2], []))["census"]["census"]
+                        self.assertEqual(copies.other[mask]["census"]["census"], got)
+                        self.assertNotEqual(got, was)
+                    self.assertEqual(len(copies.other), 3)
+
     def test_the_reference_with_a_lone_node_is_what_that_graph_says(self):
         rng = np.random.default_rng(5)
         for directed in (False, True):
