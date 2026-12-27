@@ -133,8 +133,9 @@ class PowerFixedPoints(unittest.TestCase):
 
     def test_eigenvector_satisfies_its_equation_on_reducible_digraphs(self):
         for fx in GRAPHS:
-            got = nxp.eigenvector(fx, {})
-            if got is None:
+            try:
+                got = nxp.eigenvector(fx, {})
+            except nxp.unit.Declined:
                 continue
             a = np.array([[float(t) for t in r] for r in adjacency(fx)])
             x = np.array(got)
@@ -172,7 +173,8 @@ class PowerFixedPoints(unittest.TestCase):
             self.assertAlmostEqual(x, want, delta=1e-15)
         # one tied class feeding two that do not feed each other: a nonnegative vector for each, no value
         fork = fixture("tied_fork", 6, [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4), (0, 2), (0, 4)], True)
-        self.assertIsNone(nxp.eigenvector(fork, {}))
+        with self.assertRaisesRegex(nxp.unit.Declined, "repeated"):
+            nxp.eigenvector(fork, {})
         self.assertIsNone(topo.eigenvector(fork, {"mode": "in", "scale": "max", "loops": "twice"}))
         # ... and the same fork read the other way has one: the two feed the third
         for x, want in zip(topo.eigenvector(fork, {"mode": "out", "scale": "max", "loops": "twice"}), [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], strict=True):
@@ -180,8 +182,10 @@ class PowerFixedPoints(unittest.TestCase):
 
     def test_eigenvector_has_no_value_without_a_unique_leading_vector(self):
         two = fixture("two_triangles", 6, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)])
-        self.assertIsNone(nxp.eigenvector(two, {}))                    # two classes reach rho = 2
-        self.assertIsNone(nxp.eigenvector(GRAPHS[-1], {}))             # a directed path: nilpotent
+        with self.assertRaises(nxp.unit.Declined):  # two classes reach rho = 2
+            nxp.eigenvector(two, {})
+        with self.assertRaises(nxp.unit.Declined):  # a directed path: nilpotent
+            nxp.eigenvector(GRAPHS[-1], {})
 
     def test_simrank_solves_its_equations(self):
         for fx in (random_graph(7, 0.35, 101, True), random_graph(8, 0.4, 102)):

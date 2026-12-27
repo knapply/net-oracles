@@ -3591,10 +3591,15 @@
   "waits": false,
   "open": [
    {
-    "why": "only a limit is compared, not a value",
+    "why": "only a limit is compared, and two independent sources give the same one",
     "entries": [
      "infomap_native",
-     "infomap_native_weighted",
+     "infomap_native_weighted"
+    ]
+   },
+   {
+    "why": "only a limit is compared, not a value",
+    "entries": [
      "infomap_partition",
      "infomap_partition_weighted",
      "infomap_quality"

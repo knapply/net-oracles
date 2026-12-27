@@ -253,11 +253,6 @@ imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.inv"]
 why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines"
 
 [[reviewed]]
-area = "trees_random"
-imports = ["numpy.linalg.det"]
-why = "the number of spanning trees, rounded to a whole number, only chooses the networks small enough to test the samplers on; it is no value of an entry"
-
-[[reviewed]]
 area = "twomode"
 imports = ["numpy.linalg.svd"]
 why = "the leading singular vectors of the incidence matrix; no tool of the area answers the entry by a singular value decomposition"
