@@ -2,7 +2,10 @@
 
     python3 -m unittest discover -s scripts/tests -p 'test_zero_division.py'
 """
+import builtins
 import sys
+import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -41,7 +44,8 @@ def row(rule, what, words, why="NetworkX and igraph both give 0"):
 class Marks(unittest.TestCase):
     def setUp(self):
         self.taken = []
-        self.names = {"__zero_division__": lambda site, value: (self.taken.append(tuple(site)), value)[1]}
+        self.names = {"__zero_division__": lambda site, value: (self.taken.append(tuple(site)), value)[1],
+                      "__division__": lambda site, value, mean: value, "__turns__": lambda sites, values: values}
         exec(compile(zd.marked(SOURCE, "m"), "m", "exec"), self.names)
 
     def test_a_constant_beside_a_quotient_is_recorded(self):
@@ -90,6 +94,169 @@ class Problems(unittest.TestCase):
         """What the clock cut off depends on the machine; a row of another script is still refused."""
         rows = [row("site", "m.f", "a -> 0"), row("site", "other.f", "a -> 0")]
         self.assertEqual(len(zd.problems({"t": entry("x")}, {}, set(), rows, {"t", "m"})), 1)
+
+
+PLANTS = """
+import math
+_MEMO = {}
+
+def by_option(fx, undefined):
+    paths = max(fx.n - 5, 0) if not fx.src else len(fx.src)
+    if paths == 0:
+        return 0.0 if undefined == "zero" else math.nan
+    return float(1 / paths)
+
+def by_default(fx):
+    out = [0.0] * fx.n
+    for v in set(fx.src):
+        out[v] = 1 / fx.src.count(v)
+    return out
+
+def by_guard(fx):
+    total = 0.0
+    for v in range(fx.n):
+        d = fx.src.count(v)
+        if d > 0:
+            total += 1 / d
+    return total
+
+def by_sum(fx):
+    return sum(1 / fx.src.count(v) for v in fx.src)
+
+def shared(fx):
+    if fx.name not in _MEMO:
+        _MEMO[fx.name] = by_guard(fx)
+    return _MEMO[fx.name]
+
+def by_infinity(fx):
+    import numpy as np
+    with np.errstate(all="ignore"):
+        return float(np.nan_to_num(np.float64(0.0) / np.float64(len(fx.src))))
+"""
+
+
+class Planted(unittest.TestCase):
+    """A script whose divisions are planted, run as the real ones are."""
+
+    def setUp(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "m_definition_oracle.py"
+            path.write_text(PLANTS)
+            sums = zd.sums_of(path)
+        zd.SUMMED.update(sums)
+        self.names = {}
+        names = {"__zero_division__": zd.took, "__division__": zd.made, "__turns__": zd.turns}
+        vars(builtins).update(names)
+        exec(compile(zd.marked(PLANTS, "m"), "m", "exec"), self.names)
+        zd.UNITS["m"] = types.SimpleNamespace(cell=lambda e, _spec, fx: self.names[e.split("/")[0]](
+            fx, *([e.split("/")[1]] if "/" in e else [])))
+        memos, zd.MEMOS[:] = list(zd.MEMOS), [self.names["_MEMO"]]
+
+        def back():
+            zd.SUMMED.difference_update(sums)
+            del zd.UNITS["m"]
+            zd.MEMOS[:] = memos
+            for k in names:
+                delattr(builtins, k)
+        self.addCleanup(back)
+
+
+class Skipped(Planted):
+    """The plants: a number at 0/0 that no constant in a branch gives."""
+
+    def found(self, *entries, networks=("empty", "single_node", "pair", "star8")):
+        taken, slow = zd.met({e: entry("the share; no value without an arc") for e in entries}, dict.fromkeys(entries, "m"), networks, 60)
+        self.assertEqual(slow, {})
+        return {e: {h for h in taken.get(e, ()) if h != ("nan",)} for e in entries}
+
+    def test_a_constant_that_an_option_picks(self):
+        got = self.found("by_option/zero", "by_option/nan")
+        self.assertIn(("m", "by_option", "undefined == 'zero'", "0"), got["by_option/zero"])
+        self.assertEqual(got["by_option/nan"], set())           # it writes nan there, no number
+
+    def test_a_default_a_guard_and_a_quotient_that_is_replaced(self):
+        got = self.found("by_default", "by_guard", "by_infinity", "by_sum")
+        self.assertEqual(got["by_default"], {("skipped", "m", "by_default", "1 / fx.src.count(v)")})
+        self.assertEqual(got["by_guard"], {("skipped", "m", "by_guard", "1 / d")})
+        self.assertEqual(len(got["by_infinity"]), 1)
+        self.assertEqual(got["by_sum"], set())                  # no term at all: an empty sum chooses nothing
+
+    def test_what_another_entry_computed_hides_nothing(self):
+        """The plant: an entry that finds its value in a cache makes no division of its own."""
+        got = self.found("by_guard", "shared")
+        self.assertEqual(got["shared"], got["by_guard"])
+        fresh, zd.fresh = zd.fresh, lambda: None
+        self.addCleanup(setattr, zd, "fresh", fresh)
+        self.found("shared", networks=("empty", "star8"))
+        self.assertEqual(self.found("shared", networks=("empty", "star8"))["shared"], set())
+
+    def test_the_networks_made_here_reach_what_the_committed_ones_do_not(self):
+        self.assertEqual(self.found("by_guard", networks=("star8", "no_ties_und"))["by_guard"],
+                         {("skipped", "m", "by_guard", "1 / d")})
+        for name, (n, directed, edges) in zd.BARELY.items():
+            fx = zd.barely(name)
+            self.assertEqual((fx.n, fx.directed, len(fx.src), fx.weighted), (n, directed, len(edges), True))
+            self.assertEqual("edgeless" in fx.tags, not edges)
+
+    def test_each_needs_its_row(self):
+        m, h = {"t": entry("the share; 0 without a tie")}, ("skipped", "m", "by_guard", "1 / d")
+        self.assertIn("without the division '1 / d'", zd.problems(m, {"t": {h}}, set(), [])[0])
+        for r in (row("skipped", "m.by_guard", "1 / d"), row("skipped", "t", "1 / d"), row("source", "t", "0 without a tie"),
+                  row("unsettled", "t", "0 without a tie")):
+            self.assertEqual(zd.problems(m, {"t": {h}}, set(), [r]), [], r)
+            self.assertIn("remove the row", " ".join(zd.problems(m, {}, set(), [r])))
+        for r in (row("skipped", "m.by_guard", "1 / e"), row("skipped", "u", "1 / d"), row("source", "t", "0 at a leaf")):
+            self.assertTrue(zd.problems(m, {"t": {h}}, set(), [r]), r)
+
+
+class Stopped(Planted):
+    """An entry that the clock stopped is named with the networks it was not seen on."""
+
+    def test_the_network_it_stopped_on(self):
+        self.names["by_guard"] = lambda fx: 0.0 if fx.n < 6 else exec("while True: pass")
+        _taken, slow = zd.met({"by_guard": entry("a share")}, {"by_guard": "m"}, ("empty", "star8", "path10"), 0.2)
+        self.assertEqual(slow, {"by_guard": "star8"})
+
+    def test_the_networks_where_divisors_vanish_come_first(self):
+        small = [*zd.DEGENERATE, *zd.BARELY]
+        self.assertEqual(list(zd.NETWORKS[:len(small)]), small)
+
+
+class Given(unittest.TestCase):
+    """The second way: the committed outputs alone, whatever the scripts look like."""
+
+    def test_an_entry_that_is_another_but_for_its_constant(self):
+        nan = float("nan")
+        full = {"a": [0.25, 0.5], "b": [0.3], "c": [0.7, 2.0]}
+        cells = {"one": {**full, "empty": [nan, nan]}, "zero": {**full, "empty": [0.0, 0.0]}, "two": {**full, "empty": [0.0, 1.0]},
+                 "far": {**full, "c": [0.7, 2.1], "empty": [0.0, 0.0]}}
+        self.assertEqual(zd.twins(cells), {"zero": ("one", "empty", 0.0)})
+
+    def test_a_tool_without_a_value_beside_the_number_and_no_tool_at_all(self):
+        m = {"e": {"oracles": {"definition": {"call": "ties over the pairs"}, "t": {}}}, "f": {"oracles": {"definition": {"call": "a count"}, "t": {}}}}
+        with tempfile.TemporaryDirectory() as d:
+            said = [("f", "pair", 0.0, {None: {"t"}, 0.0: {"u"}}), ("f", "karate", 0.0, {None: {"t"}})]
+            got = zd.given(m, {"e": {"empty": [0.0]}, "f": {"empty": [0.0]}}, said, Path(d))
+            self.assertIn("no tool of the entry has a value", got["e"])
+            self.assertIn("t gives no value beside its 0 (pair)", got["f"])
+            self.assertEqual(zd.given({"f": m["f"]}, {"f": {"empty": [0.0]}}, said[1:], Path(d)), {})
+            self.assertEqual(zd.given({"e": m["e"]}, {"e": {"empty": [float("nan")]}}, [], Path(d)), {})
+
+    def test_the_number_needs_its_reason(self):
+        m, why = {"e": entry("a count of pairs")}, {"e": "no tool of the entry has a value there (empty)"}
+        self.assertIn("does not say why", zd.unreasoned(why, [], m)[0])
+        for rule in ("number", "source", "convention", "unsettled"):
+            self.assertEqual(zd.unreasoned(why, [row(rule, "e", "a count")], m), [])
+            self.assertIn("does not hold", zd.unreasoned(why, [row(rule, "e", "a mean")], m)[0])
+        self.assertIn("remove the row", zd.unreasoned({}, [row("number", "e", "a count")], m)[0])
+
+    def test_the_committed_outputs_name_the_entries_of_the_order(self):
+        """transitivity_networkx is transitivity but for its 0; no tool has a value of information_centrality without a tie."""
+        names = ("transitivity", "transitivity_networkx", "information_centrality")
+        m = {e: s for e, s in zd.common.load_manifest().items() if e in names}
+        got = zd.given(m, zd.written(m), zd.sides(m, lambda o, _e: o, networks=zd.DEGENERATE))
+        self.assertIn("where transitivity has no value", got["transitivity_networkx"])
+        self.assertIn("no tool of the entry", got["information_centrality"])
 
 
 class Tree(unittest.TestCase):

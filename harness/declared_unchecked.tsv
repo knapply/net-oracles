@@ -15,7 +15,6 @@ color_connected_sequential_dfs	definition	fixtures
 color_saturation_largest_first	definition	fixtures
 css_consensus_romney_batchelder	definition	fixtures
 cx_bc_all_distinct_weighted	networkx	tags
-cx_cbc	networkx	fixtures
 cx_dispersion	networkx	tags
 cx_dispersion_params	networkx	tags
 cx_dispersion_raw	networkx	tags

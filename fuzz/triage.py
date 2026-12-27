@@ -198,6 +198,7 @@ import re
 import sys
 import time
 import tomllib
+import traceback
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -234,9 +235,14 @@ SPENT: dict = defaultdict(float)     # seconds by kind of work, on the graph bei
 
 
 def timed(what: str, f, *args, **named):
+    """f(...), its seconds under `what` in SPENT; an exception it raises carries `what` as its `rule` (told_of)."""
     t0 = time.perf_counter()
     try:
         return f(*args, **named)
+    except Exception as e:                          # noqa: BLE001
+        if not hasattr(e, "rule"):
+            e.rule = what
+        raise
     finally:
         SPENT[what] += time.perf_counter() - t0
 
@@ -515,6 +521,25 @@ def flat_values(values, mode: str):
     return out, shape
 
 
+def told_of(e: Exception) -> str:
+    """The last line of the traceback, and where in this repository the exception was raised."""
+    here = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).is_relative_to(ROOT)]
+    return f"{type(e).__name__}: {e}"[:200] + (f" ({Path(here[-1].filename).name}:{here[-1].lineno})" if here else "")
+
+
+def lost_to(broken: list, entry: str, side: str, e: Exception) -> str:
+    """Enters an exception raised while sides of an entry were judged (by a cause, a bound, a reading: its `rule`) in `broken`:
+    the pair stays unknown whatever other key would explain it, every other judgement stands, and the night fails."""
+    rule = getattr(e, "rule", "the judging of the pair")
+    broken.append((entry, side, rule, told_of(e)))
+    return f"{TORN}{rule}: {told_of(e)}"[:400]
+
+
+def torn(outcomes: dict, x: str, y: str) -> bool:
+    """Whether the comparison of the two sides itself broke, so that nothing is known of the pair."""
+    return "".join(outcomes.get(tuple(sorted((x, y))), ("",))[1:2]).startswith(TORN)
+
+
 def unbroken(broken: list, asked: tuple[str, str], rule, *args) -> str | None:
     """What a rule of runner/again.py or runner/in_words.py says of `asked` (entry, side). One that breaks finds nothing
     right and goes to `broken`: the other graphs of the night are judged, and the night fails whatever a key or
@@ -522,7 +547,7 @@ def unbroken(broken: list, asked: tuple[str, str], rule, *args) -> str | None:
     try:
         return rule(*args)
     except Exception as e:                          # noqa: BLE001
-        broken.append((*asked, f"{type(e).__name__}: {e}"[:200]))
+        broken.append((*asked, "a rule of runner/again.py or runner/in_words.py", told_of(e)))
         return f"{BROKE}{type(e).__name__}: {e}"[:200]
 
 
@@ -645,6 +670,7 @@ UNDOCUMENTED = ("differs_when", "differs_on", "pending_on")
 
 
 SECOND = "worked out a second time from the formula: "
+TORN = "not judged, for a rule of the triage broke: "
 BROKE = "an answer whose rule broke, so that nothing says it is right: "
 
 
@@ -1021,28 +1047,32 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
     SPENT.clear()
     meta = json.loads((gdir / g / "meta.json").read_text())
     tags = tags_of(meta)
-    blocks: dict = {}
+    broken: list = []
+    blocks: dict = {"broken": broken}
     files = Values(vdir, g)
     for entry, spec in manifest.items():
         if not spec.get("oracles") or not applies(spec, meta):
             continue
         files.next()
         memo: dict = {}
-        st = side_states(spec, g, tags, vdir, entry, files)
-        spec = scaled.settled(spec, st, lambda: [w for _u, _v, w in graph_of(gdir / g, meta, blocks)[0]])  # noqa: B023
-        between = None
-        if spec.get("between_components"):
-            kind = spec["between_components"]
-            if kind not in blocks:
-                blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
-                                          meta["directed"])
-            between = blocks[kind]
-        sub = None
-        if spec.get("uniqueness"):
-            sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
-            if sub is not None and spec["uniqueness"] == "eigenpairs":
-                st, sub = pairs_written(spec, st, sub, g, tags, named_fn(vdir, g, entry, st, files=files)), None
-        other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
+        st = side_states(spec, g, tags, vdir, entry, files)     # a file that is not of the format ends the run: the pack is not one
+        between, sub = None, None
+        try:
+            spec = scaled.settled(spec, st, lambda: [w for _u, _v, w in graph_of(gdir / g, meta, blocks)[0]])  # noqa: B023
+            if spec.get("between_components"):
+                kind = spec["between_components"]
+                if kind not in blocks:
+                    blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
+                                              meta["directed"])
+                between = blocks[kind]
+            if spec.get("uniqueness"):
+                sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
+                if sub is not None and spec["uniqueness"] == "eigenpairs":
+                    st, sub = pairs_written(spec, st, sub, g, tags, named_fn(vdir, g, entry, st, files=files)), None
+            other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
+            unjudged = ""
+        except Exception as e:                      # noqa: BLE001
+            unjudged = lost_to(broken, entry, "every pair", e)
         if (g, entry) in asked:
             out.states[(g, entry)] = dict(st)
         for o, s in st.items():
@@ -1052,14 +1082,14 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
             elif s == "notrun":
                 out.quiet.append((g, entry, o))
         have = sorted(o for o, s in st.items() if isinstance(s, list))
-        outcomes = {}
+        outcomes = {(a, b): ("differs", unjudged) for i, a in enumerate(have) for b in have[i + 1:]}
         named = named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks), files)
         rng = range_fn(gdir / g, meta, entry, blocks)
         prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"), entry)
-        for i, a in enumerate(have):
-            for b in have[i + 1:]:
-                oa = (spec["oracles"][a] or {})
-                ob = (spec["oracles"][b] or {})
+        for a, b in outcomes if not unjudged else ():
+            oa = (spec["oracles"][a] or {})
+            ob = (spec["oracles"][b] or {})
+            try:
                 if sub is not None:
                     outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
                                                      other, own_free(gdir / g, meta, spec, blocks, sub), prove)
@@ -1067,12 +1097,22 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                     outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                     cond_of(gdir / g, meta, spec, blocks), named,
                                                     LAW_ALPHA if (g, entry) in named_laws else law_alpha, rng, prove)
-        if sub is None:
-            outcomes = judge_cell(spec, st, outcomes, g, tags, named, rng, prove, entry)
+            except Exception as e:                  # noqa: BLE001
+                outcomes[(a, b)] = "differs", lost_to(broken, entry, f"{a} / {b}", e)
+        if sub is None and not unjudged:
+            whole = {k: v for k, v in outcomes.items() if torn(outcomes, *k)}
+            try:
+                outcomes = {**judge_cell(spec, st, outcomes, g, tags, named, rng, prove, entry), **whole}
+            except Exception as e:                  # noqa: BLE001
+                outcomes = dict.fromkeys(outcomes, ("differs", lost_to(broken, entry, "every pair", e)))
         for (a, b), (oc, detail) in outcomes.items():
-            if oc == "differs":
-                too_ill = not_judgeable(known, entry, (a, b), st, meta["n"], lambda: graph_of(gdir / g, meta, blocks),  # noqa: B023
-                                        pair_tolerance(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}))
+            gone = torn(outcomes, a, b)
+            if oc == "differs" and not gone:
+                try:
+                    too_ill = not_judgeable(known, entry, (a, b), st, meta["n"], lambda: graph_of(gdir / g, meta, blocks),  # noqa: B023
+                                            pair_tolerance(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}))
+                except Exception as e:              # noqa: BLE001
+                    too_ill, gone, detail = None, True, f"{lost_to(broken, entry, f'{a} / {b}', e)}; {detail}"[:400]
                 if too_ill:
                     oc, detail = pmod.OTHER_UNJUDGED, f"{UNJUDGED}{too_ill['tool']}; {NO_BOUND}; {detail}"[:400]
             out.counts[oc] += 1
@@ -1099,21 +1139,27 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                                      lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
                                      equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks,  # noqa: B023
                                      cond(ox, oy) if cond and spec.get("compare", "values") == "values" else None)  # noqa: B023
-                status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
-                for k in beside_others(detail, outcomes) if status == "unknown" else ():
-                    status, recs = resolve(known, entry, *k, outcomes, st, tags, size(*k), size)
-                    if status != "unknown":
-                        break
-                if status == "unknown":
-                    lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
-                    if lost:
-                        detail = row["detail"] = f"{detail}; no value here of {', '.join(lost)}, which a known key compares with"
+                status, recs = "unknown", []
+                if not gone:
+                    try:
+                        status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
+                        for k in (k for k in beside_others(detail, outcomes) if status == "unknown" and not torn(outcomes, *k)):
+                            status, recs = resolve(known, entry, *k, outcomes, st, tags, size(*k), size)
+                            if status != "unknown":
+                                break
+                        if status == "unknown":
+                            lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
+                            if lost:
+                                detail = f"{detail}; no value here of {', '.join(lost)}, which a known key compares with"
+                    except Exception as e:          # noqa: BLE001
+                        (status, recs), detail = ("unknown", []), f"{lost_to(broken, entry, f'{a} / {b}', e)}; {detail}"[:400]
+                row["detail"] = detail
                 row["status"] = status
                 row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                 row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
                 row["blamed"] = sorted({r["tool"] for r in recs})
             out.rows.append(row)
-    out.broken = sorted({(g, *x) for x in blocks.get("broken", [])})
+    out.broken = sorted({(g, *x) for x in broken})
     out.spent = {**SPENT, f"graph {g}": time.perf_counter() - began}
     return out
 
@@ -1213,7 +1259,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         k.update(k.pop("_seen")[k["key_status"]])
     return {"graphs": len(graphs), "without": sorted(without), "missing": sorted(gone - said), "not_missing": sorted(said - gone), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
-            "broken": [dict(zip(("graph", "entry", "side", "error"), x)) for x in broken],
+            "broken": [dict(zip(("graph", "entry", "side", "cause", "error"), x)) for x in broken],
             "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
                                                 lambda e, g, want: tolerance(scaled.settled(manifest[e], {"definition": want}, lambda: [
                                                     w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
@@ -1426,7 +1472,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             return False
         if r.get("other") is not None and not all_of(r["other"], o):
             return False
-        if r.get("same_as") is not None and (equals is None or not equals(r, t)):
+        if r.get("same_as") is not None and (equals is None or not timed(f"reading {r['same_as']}", equals, r, t)):
             return False
         if not cause_names(r):
             return True
@@ -1450,7 +1496,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         if not isinstance(want, list) or graph is None:
             return False
         d = difference((va, vb)[names.index(r["tool"])], want, mode, pa, pb, between, 0.0, leaves)
-        room = cmod.derived(r["within"]["derived"], n, *graph())
+        room = bound(r["within"]["derived"])
         if d["shape"] or any(d["nonfinite"]) and not (room == float("inf") and r["within"].get("nonfinite") == "tool"
                                                      and not d["nonfinite"][1]):
             return False
@@ -1459,7 +1505,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
     def fits(r: dict) -> bool:
         w = r["within"]
         if r.get("reading"):
-            return near_reading(r)
+            return timed(f"reading {r['reading']}", near_reading, r)
         if w.get("fewer"):
             return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         # a key of missing numbers alone names no size: beside them the numbers agree as any two values must
@@ -1514,6 +1560,7 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
     def found(x, y):
         return outcomes.get(tuple(sorted((x, y))), ("",))[0]
 
+    asked = [w for w in asked if not torn(outcomes, w, t) and not torn(outcomes, w, other)]      # no witness
     right = (*pmod.SAME, "subspace")
 
     def vote(w):
@@ -1566,7 +1613,8 @@ def not_judgeable(known: dict, entry: str, pair, st: dict, n: int, graph, tol) -
     answer of a correct method, right or far off, would look like this one, so the pair neither agrees nor is explained."""
     for tool, other in (pair, pair[::-1]):
         for r in known.get((entry, tool), []):
-            if r.get("unjudged") and other in r.get("against", [other]) and cmod.holds(r["unjudged"], n, *graph(), st[tool], st[other], *tol):
+            if r.get("unjudged") and other in r.get("against", [other]) and timed(
+                    f"cause {r['unjudged']}", cmod.holds, r["unjudged"], n, *graph(), st[tool], st[other], *tol):
                 return r
     return None
 
@@ -1580,7 +1628,7 @@ def each_known(known, entry, a, b, outcomes, st, tags, fits_of) -> list[dict]:
     out: list[dict] = []
     for x in (a, b):
         pair = tuple(sorted((DEFINITION, x)))
-        if outcomes.get(pair, ("",))[0] != "differs":
+        if outcomes.get(pair, ("",))[0] != "differs" or torn(outcomes, *pair):
             return []
         status, recs = resolve(known, entry, *pair, outcomes, st, tags, fits_of(*pair), fits_of)
         recs = [r for r in recs if r["tool"] == x and cause_names(r)]
@@ -1845,7 +1893,7 @@ def summary(res: dict) -> str:
         if c["result"] != "reproduced":
             lines.append(f"CASE {c['case']}: {c['result']}")
     lines += open_lines(res)
-    lines += [f"BROKEN {b['entry']} | {b['side']} on {b['graph']}: {b['error']}" for b in res.get("broken", [])]
+    lines += [f"BROKEN {b['entry']} | {b['side']} on {b['graph']}: {b['error']} [{b['cause']}]" for b in res.get("broken", [])]
     return "\n".join(lines)
 
 

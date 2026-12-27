@@ -36,7 +36,7 @@ fuzz/causes.py	_chords_unseen()	cd5061a64489
 fuzz/causes.py	_closed()	8eb2915652b5
 fuzz/causes.py	_closeness_of()	a2a368c1475a
 fuzz/causes.py	_communicability()	98801929f4a7
-fuzz/causes.py	_communicability_betweenness()	6c1208ff0f79
+fuzz/causes.py	_communicability_betweenness()	fe508c68180a
 fuzz/causes.py	_components()	8c3f54a6c8f5
 fuzz/causes.py	_constant_ends()	ef88cbb08375
 fuzz/causes.py	_constraints()	48906b1f85df
@@ -749,6 +749,7 @@ fuzz/triage.py	SIZE_LIMIT	0b7aff26ba0b
 fuzz/triage.py	SPENT	85c4bd5b064e
 fuzz/triage.py	STOP_COLS	7258e2573e8e
 fuzz/triage.py	TIME_LIMIT	4e5aeb03c68a
+fuzz/triage.py	TORN	08fc2d8cdfa2
 fuzz/triage.py	UNDOCUMENTED	2cd060c6e8a0
 fuzz/triage.py	UNJUDGED	ab7969b21f18
 fuzz/triage.py	UNREAD	15b962be0ccd
@@ -766,7 +767,7 @@ fuzz/triage.py	asked_of()	5c806a46693a
 fuzz/triage.py	bad_within()	9b15e1c1a63b
 fuzz/triage.py	beside()	17069a6d721f
 fuzz/triage.py	beside_others()	5683a6364ef3
-fuzz/triage.py	blame()	7b48323390f8
+fuzz/triage.py	blame()	37337a883992
 fuzz/triage.py	bounds_fn()	1a3ab26fce62
 fuzz/triage.py	cause_names()	ad536eaef2a1
 fuzz/triage.py	check_cases()	5b3b4051e7c3
@@ -776,7 +777,7 @@ fuzz/triage.py	class Judged	f865256c77f3
 fuzz/triage.py	class Values	f865256c77f3
 fuzz/triage.py	cond_of()	0c008679bb38
 fuzz/triage.py	default_jobs()	26e399e4a245
-fuzz/triage.py	each_known()	24c4d8e686ab
+fuzz/triage.py	each_known()	5ab93685c4ef
 fuzz/triage.py	edges_once()	328445d7fc82
 fuzz/triage.py	entries_of()	df40289274af
 fuzz/triage.py	equals_fn()	20ed95d1aefa
@@ -789,7 +790,7 @@ fuzz/triage.py	free_of()	4cfeebd9d95d
 fuzz/triage.py	gives()	8b3f34bace94
 fuzz/triage.py	graph_of()	fcf6cd01e111
 fuzz/triage.py	judge_cell()	9fb8cd4c3223
-fuzz/triage.py	judge_graph()	55e3b452b855
+fuzz/triage.py	judge_graph()	227d39a5e79a
 fuzz/triage.py	judge_graphs()	f56724febbf7
 fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
@@ -801,11 +802,12 @@ fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
 fuzz/triage.py	load_open()	251dea7d2ffb
 fuzz/triage.py	load_silences()	60a465f891c3
+fuzz/triage.py	lost_to()	02e11c6006cd
 fuzz/triage.py	main()	4be0e8163b0a
 fuzz/triage.py	meets()	3596fa420c17
 fuzz/triage.py	named_fn()	cd266de276ac
 fuzz/triage.py	not_in()	3837d778d4a3
-fuzz/triage.py	not_judgeable()	671add3644c0
+fuzz/triage.py	not_judgeable()	8f02c696bf2b
 fuzz/triage.py	one_library()	66095638a181
 fuzz/triage.py	one_sided()	1e239fa32054
 fuzz/triage.py	open_lines()	291027e3000e
@@ -834,19 +836,21 @@ fuzz/triage.py	silence_rows()	ee64f6acd73b
 fuzz/triage.py	slowest()	ffd07f24b24a
 fuzz/triage.py	stop_rows()	92deec66cdf6
 fuzz/triage.py	subspace_pair()	1789ce0cee46
-fuzz/triage.py	summary()	4645af756908
+fuzz/triage.py	summary()	a3a7a150e193
 fuzz/triage.py	table()	cd1eab3fc597
 fuzz/triage.py	tags_of()	ac43f0b0f3c7
 fuzz/triage.py	the lines outside every function	7bc85eeb28a0
 fuzz/triage.py	theirs()	cd96b34666be
-fuzz/triage.py	timed()	0feb9d8d0702
+fuzz/triage.py	timed()	fcbffff8a4fe
+fuzz/triage.py	told_of()	bfc30b9300db
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
-fuzz/triage.py	triage()	f59ced098c68
-fuzz/triage.py	unbroken()	b747b6d64f90
+fuzz/triage.py	torn()	9d74685d1699
+fuzz/triage.py	triage()	b7095cb66042
+fuzz/triage.py	unbroken()	19a226a09c41
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	versions_moved()	58eaf88f1fc1
-fuzz/triage.py	within_fn()	1f45cea90648
+fuzz/triage.py	within_fn()	7ebc2853277c
 fuzz/triage.py	witnesses()	e02e62ce5094
 harness/check_manifest.py	APPLIES	14588cd59104
 harness/check_manifest.py	BETWEEN_COMPONENTS	8e6b4259d539
@@ -944,7 +948,7 @@ harness/oracles/bmatching_networkx_oracle.py	the file	fb210ba5ab0d
 harness/oracles/boost_oracle.py	the file	fa8e64dab35c
 harness/oracles/cdlib_oracle.py	the file	0ee1a099fef5
 harness/oracles/cell_limit.py	the file	7d2d17653c24
-harness/oracles/centrality_extra_definition_oracle.py	the file	64943e6e84d8
+harness/oracles/centrality_extra_definition_oracle.py	the file	2f72fea4157b
 harness/oracles/centrality_extra_networkx_oracle.py	the file	435dafcdff1c
 harness/oracles/codelength_exact.py	the file	d43aeeaa028f
 harness/oracles/combinatorial_definition_oracle.py	the file	88b5a8d45eb7
@@ -1043,8 +1047,8 @@ harness/oracles/motifs_directed4_pyigraph_oracle.py	the file	2ff0124f4050
 harness/oracles/nauty_limit.py	the file	041323309195
 harness/oracles/nauty_oracle.py	the file	235e00e42c34
 harness/oracles/networkit_oracle.py	the file	c83e99034754
-harness/oracles/nx_order_definition_oracle.py	the file	db35ea771cca
-harness/oracles/nx_order_networkx_oracle.py	the file	d9ba611fd743
+harness/oracles/nx_order_definition_oracle.py	the file	35bd45db8437
+harness/oracles/nx_order_networkx_oracle.py	the file	c0a617a91921
 harness/oracles/nx_power_definition_oracle.py	the file	80702ad33e4a
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
@@ -1262,7 +1266,7 @@ runner/again.py	colour_largest_first()	46b93982748a
 runner/again.py	colour_saturated_first()	bf4e54be178a
 runner/again.py	colours_along()	acefae7e5db3
 runner/again.py	communicability()	4ffe7794f919
-runner/again.py	communicability_betweenness()	f492a85bae4a
+runner/again.py	communicability_betweenness()	efabe3123ffd
 runner/again.py	compared()	a2263768f1ce
 runner/again.py	components()	9533b290dc51
 runner/again.py	cuts()	6a2c654045bd
@@ -3649,42 +3653,70 @@ scripts/unread_keys.py	step()	f500ca5be9c4
 scripts/unread_keys.py	sys.path[:0]	e4cdc4f1fe22
 scripts/unread_keys.py	the lines outside every function	76ff516174b0
 scripts/unread_keys.py	written()	862118c748a5
+scripts/zero_division.py	BARE	7b605091bb71
+scripts/zero_division.py	BARELY	329159ea6210
+scripts/zero_division.py	DEGENERATE	fdb76fcbf963
+scripts/zero_division.py	Divisions.__init__()	597b221dbb30
+scripts/zero_division.py	Divisions.visit()	55731ab32e0d
+scripts/zero_division.py	Divisions.visit_FunctionDef()	a850d21004c2
 scripts/zero_division.py	HITS	7b605091bb71
+scripts/zero_division.py	MADE	7b605091bb71
+scripts/zero_division.py	MEANS	9af64d45b2ec
+scripts/zero_division.py	MEMOS	26507fcb9517
 scripts/zero_division.py	Mark.__init__()	2e415adcf6a6
 scripts/zero_division.py	Mark.visit_FunctionDef()	c040eaead662
 scripts/zero_division.py	Mark.visit_If()	97d46bc05cc5
-scripts/zero_division.py	Mark.visit_IfExp()	8d90ada50b59
+scripts/zero_division.py	Mark.visit_IfExp()	cfd444233aa4
 scripts/zero_division.py	Mark.wrap()	66e1b717a142
-scripts/zero_division.py	NETWORKS	8412174935e8
+scripts/zero_division.py	NETWORKS	c57c26df79d7
 scripts/zero_division.py	NONE	2cfff1b601cd
 scripts/zero_division.py	OPTIONS	95d40d1184b9
 scripts/zero_division.py	ORACLES	9e1675ca6a8a
+scripts/zero_division.py	QUOTIENT	446a70072632
 scripts/zero_division.py	REGISTER	5af13c589b3d
 scripts/zero_division.py	ROOT	105d73ed2ade
+scripts/zero_division.py	RULES	0c2ea471f613
+scripts/zero_division.py	SUMMED	7b605091bb71
+scripts/zero_division.py	SUMS	5efe7ead88a4
+scripts/zero_division.py	WHOLE	7b605091bb71
+scripts/zero_division.py	barely()	636d86ddd8f0
+scripts/zero_division.py	class Divisions	e503e8da0994
 scripts/zero_division.py	class Mark	e503e8da0994
 scripts/zero_division.py	class Slow	ca6dae1d1e36
 scripts/zero_division.py	constant()	b81c76799aaf
 scripts/zero_division.py	decides()	70b891d6ef50
 scripts/zero_division.py	definitions()	bb9adce3f7c2
+scripts/zero_division.py	divides()	76fc0a3cd78a
+scripts/zero_division.py	find_memos()	adfbd4c3e687
+scripts/zero_division.py	fresh()	0b5aa62ff468
+scripts/zero_division.py	given()	d817be8b94b2
 scripts/zero_division.py	lineages()	b40fa671227f
-scripts/zero_division.py	main()	c2632b334d56
-scripts/zero_division.py	mark_imports()	0878500c6644
-scripts/zero_division.py	marked()	929437f19727
-scripts/zero_division.py	met()	f0659e349ae3
-scripts/zero_division.py	met_beside()	d79b87a1d338
+scripts/zero_division.py	made()	070ac161e24e
+scripts/zero_division.py	main()	5816d403af65
+scripts/zero_division.py	mark_imports()	16bc2f329212
+scripts/zero_division.py	marked()	d9200f51b2a3
+scripts/zero_division.py	met()	6c46caaa71ec
+scripts/zero_division.py	met_beside()	2510f045721a
 scripts/zero_division.py	named()	bc33b8d356f1
 scripts/zero_division.py	nan_in()	a4d1ee13d9ea
-scripts/zero_division.py	problems()	fa2e26edc7da
+scripts/zero_division.py	number_in()	304a50daf1d6
+scripts/zero_division.py	problems()	774de554c521
 scripts/zero_division.py	quotients()	cf85389adf0b
 scripts/zero_division.py	rows()	aae1ddb1fa47
 scripts/zero_division.py	script_of()	ae76b21eb27f
-scripts/zero_division.py	sides()	85066d186af1
+scripts/zero_division.py	sides()	f0d1dbfb804d
+scripts/zero_division.py	sums_of()	9eef20b03ae9
 scripts/zero_division.py	sys.path[:0]	25de0cc90072
+scripts/zero_division.py	terms()	9257da8e3481
 scripts/zero_division.py	text()	a30b9282a45d
 scripts/zero_division.py	the lines outside every function	d4d0d4bd4dc4
 scripts/zero_division.py	took()	5d28a92ef7c0
+scripts/zero_division.py	turns()	41c144ed0f77
+scripts/zero_division.py	twins()	144594159d4d
 scripts/zero_division.py	unit_na()	b953c84273b4
+scripts/zero_division.py	unreasoned()	7d0a5cfc0f85
 scripts/zero_division.py	untagged()	e52c8b02a4f2
 scripts/zero_division.py	voted()	f6b1c6f3e3d4
 scripts/zero_division.py	votes()	0e608f939223
+scripts/zero_division.py	written()	d035b7f84460
 scripts/zero_division.py	written_nan()	98275df7f2ac

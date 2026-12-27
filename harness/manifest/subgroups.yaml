@@ -344,7 +344,7 @@ modularity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact double sum with weights as exact rationals"
+      call: "exact double sum with weights as exact rationals; no value without weight (0 / 0)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = 'weight')"
       expect: [{values: [0]}]

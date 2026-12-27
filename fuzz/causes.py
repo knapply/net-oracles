@@ -2952,10 +2952,13 @@ def _communicability_betweenness(c) -> list[float] | None:
     apart = np.full((n, n), n)          # the steps between two nodes; n where no walk joins them
     np.fill_diagonal(apart, 0)
 
-    def exponential(m):
-        """e^m, the element p, q times d!, d the steps between them in a: 1 / 169! is no number of double precision."""
+    def exponential(m, steps=0):
+        """e^m, the element p, q times d!, d the steps between them in a: 1 / 169! is no number of double precision. `steps`:
+        those that a took, for the network without a node: its walks are among those of a, so what they leave out of g
+        a leaves out of its own. To wait for the pairs that only a long way round still joins would be endless: on a ring of
+        200 nodes a neighbour's neighbour is 198 steps off without the node between, and 2! / 198! is 0 here."""
         g, walks, share, k, far = np.eye(n), np.eye(n), np.eye(n), 0, True
-        while far or (walks * share > 2.0 ** -56 * g).any():
+        while k < steps if steps else far or (walks * share > 2.0 ** -56 * g).any():
             k += 1
             walks = walks @ m
             if walks.max() > 1e290:
@@ -2965,15 +2968,16 @@ def _communicability_betweenness(c) -> list[float] | None:
             share = np.where(apart == k, 1.0, share / k)
             far = bool(((walks > 0) & (g == 0)).any())     # no pair first joined by k steps: none by more
             g += walks * share
-        return g
-    g = exponential(a)
-    if g is None:
+        return g, k
+    got = exponential(a)
+    if got is None:
         return None
+    g, steps = got
     out = []
     for r in range(n):
         m = a.copy()
         m[r, :] = m[:, r] = 0.0
-        x = np.where(g > 0, 1 - exponential(m) / np.where(g > 0, g, 1.0), 0.0)
+        x = np.where(g > 0, 1 - exponential(m, steps)[0] / np.where(g > 0, g, 1.0), 0.0)
         np.fill_diagonal(x, 0.0)
         x[r, :] = x[:, r] = 0.0
         out.append(float(x.sum()) / ((n - 1) * (n - 2)))

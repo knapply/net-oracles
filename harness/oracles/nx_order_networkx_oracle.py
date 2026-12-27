@@ -17,7 +17,6 @@ import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common  # noqa: E402
-from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
 
@@ -90,7 +89,7 @@ def compute(fx, e):
                 for c in nx.biconnected_component_edges(G)]
     if fn == "nxo_flow_hierarchy":
         if G.number_of_edges() == 0:
-            return [NA]
+            return [math.nan]       # NetworkX refuses a network without an arc
         return [nx.flow_hierarchy(G, weight="weight" if e.get("weighted") else None)]
     if fn == "nxo_directed_clustering":
         D = nx.DiGraph()             # nx.clustering takes no multigraph: the arcs of a pair as one, weights summed

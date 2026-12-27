@@ -80,7 +80,7 @@ bb_disparity_kept:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 where the disparity p-value is below 0.2"
+      call: "1 where the disparity p-value of bb_disparity is below 0.2, which is 1 at an end with a single tie"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -108,7 +108,7 @@ bb_disparity_directed:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min of the source's out-edge and the target's in-edge disparity p-values; no value for a loop, which is left out"
+      call: "min of the source's out-edge and the target's in-edge disparity p-values, 1 at an end with a single arc of that direction; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;

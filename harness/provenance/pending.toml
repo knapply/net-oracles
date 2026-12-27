@@ -1,0 +1,11 @@
+# The hosted updates this tree waits for (scripts/provenance.py): each says why, since when, and what it will
+# bring. waits: `values` (a run for every value that names none), `inputs` (new input records of `scripts`),
+# `sized-graphs` (sized packs that name their network), `r-packages` (the hashes of the R lock). The update
+# job removes what has arrived; an entry nothing waits for fails the check.
+
+[[update]]
+name = "0/0 in one spelling, and no communicability betweenness below three nodes"
+why = "The flow hierarchy without an arc and the prominent groups with a divisor of 0 are written nan and no longer NA, on the networks empty, single_node and pair. The communicability betweenness of a single node is nan, not 0; its reading for graph-tool keeps the 0. No other value moves. The nine references that held the old answers are gone, and the update writes them anew."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["centrality_extra_definition_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "readings_definition_oracle.py"]

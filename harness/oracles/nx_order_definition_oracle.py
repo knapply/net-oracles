@@ -24,7 +24,6 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
 import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
@@ -58,7 +57,7 @@ def triangles(fx):
 
 def flow_hierarchy(fx, weighted):
     if not fx.src:
-        return [NA]
+        return [math.nan]       # a share of no arc: 0/0
     n = fx.n
     reach = [[False] * n for _ in range(n)]
     for i in range(n):
@@ -208,7 +207,7 @@ def prominent_value(fx, k):
     shortest-path counts (breadth-first; parallel arcs and loops do not
     change them) with exact fractions."""
     if prominent_undefined(fx, k):
-        return [NA]
+        return [math.nan]
     best, _, _, _ = _best_groups(fx, k)
     n = fx.n
     return [float(best / ((n - k) * (n - k - 1)))]
@@ -219,7 +218,7 @@ def prominent_group(fx, k):
     increasing order (a group is a set: the order NetworkX lists it in is that of its
     search). None where several groups reach the largest value in exact arithmetic."""
     if prominent_undefined(fx, k):
-        return [NA]
+        return [math.nan]
     best, arg, adj, searches = _best_groups(fx, k)
     if len(arg) != 1:
         return None
@@ -294,7 +293,7 @@ def prominent_greedy(fx, k):
     decimals, and the group in the order its members were added. None where two nodes tie
     for the largest at some step: the group is then not uniquely defined."""
     if prominent_undefined(fx, k):
-        return [NA]
+        return [math.nan]
     adj, searches = _path_counts(fx)
     group = []
     for _ in range(k):
@@ -632,7 +631,7 @@ def prominent_weighted_value(fx, k):
     if k != 3:
         raise ValueError("the weighted search is written for k = 3")
     if fx.n < k:
-        return [NA]                     # no group of k nodes; nothing is divided by here
+        return [math.nan]               # no group of k nodes; nothing is divided by here
     if "multi_edges" in fx.tags:
         return None  # undefined_when multi_edges, as for NetworkX
     if closes_negative_cycle(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, fx.weights):

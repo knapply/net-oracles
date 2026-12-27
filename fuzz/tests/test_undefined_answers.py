@@ -141,6 +141,23 @@ class SmallestGraphs(NeedsNumpy):
 
 
 class NothingToDivideBy(NeedsNumpy):
+    def test_no_pair_beside_the_node(self):
+        """Communicability betweenness: no value below three nodes; the reading of graph-tool keeps its 0."""
+        import centrality_extra_definition_oracle as ce
+        for n, edges in ((1, []), (2, []), (2, [(0, 1)])):
+            p = {"params": {"fn": "cx_communicability_betweenness"}}
+            self.assertTrue(all(x != x for x in ce.compute(p, graph(n, edges))))
+            self.assertEqual(ce.compute({"params": dict(p["params"], undefined="zero", loop=2.0)}, graph(n, edges)), [0.0] * n)
+        self.assertGreater(ce.compute(p, graph(3, [(0, 1), (1, 2)]))[1], 0.9)
+
+    def test_prominent_groups_with_a_divisor_of_0(self):
+        import nx_order_definition_oracle as nxo
+        from runner.cells import is_na
+        for f in (nxo.prominent_value, nxo.prominent_group, nxo.prominent_greedy):
+            for n in (1, 2, 3):
+                x, = f(graph(n, []), 2)
+                self.assertTrue(x != x and not is_na(x))
+
     def test_weights_that_sum_to_0(self):
         import backbone_definition_oracle as bb
         import nx_order_definition_oracle as nxo
@@ -151,6 +168,10 @@ class NothingToDivideBy(NeedsNumpy):
             self.assertIsNone(bb.pvalues(g, "mlf"))
         self.assertIsNone(nxo.directed_clustering(zero, True))
         self.assertEqual(nxo.flow_hierarchy(zero, False), [1.0])
+        from runner.cells import is_na
+        for weighted in (False, True):          # no arc at all: nan, the spelling of every other 0/0, and not NA
+            x, = nxo.flow_hierarchy(graph(3, [], True, []), weighted)
+            self.assertTrue(isinstance(x, float) and x != x and str(x) == "nan" and not is_na(x), x)
 
     def test_two_nodes_at_distance_0(self):
         import distance_measures_definition_oracle as dm

@@ -1125,7 +1125,7 @@ optimal_modularity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exhaustive or integer-programming maximum of exact weighted modularity"
+      call: "exhaustive or integer-programming maximum of exact weighted modularity; no value without weight (0 / 0)"
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the

@@ -100,6 +100,98 @@ class RuleThatBreaks(unittest.TestCase):
                 self.assertFalse([k for k in res["keys"] if k["key_status"] == "unknown"])
 
 
+class CauseThatBreaks(unittest.TestCase):
+    """Seed 20270131444: a cause of cx_cbc took None for a matrix on one network, and none of the hundred was judged. Two
+    networks, on which x differs from the definition for a known cause; the plants break on the one of two nodes."""
+    SPEC = {"applies_to": "any", "tolerance": {"rel": 0.0, "abs": 0.0}, "oracles": {"definition": {}, "x": {}}}
+    KEY = {"entry": "e", "tool": "x", "group": "C1", "class": "oracle_bug"}
+
+    @staticmethod
+    def breaks(n):
+        if n == 2:
+            return None / 1.0
+        return True
+
+    def judged(self, *keys, spec=SPEC, jobs=1):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for g, n in (("g", 2), ("h", 3)):
+                (d / "graphs" / g).mkdir(parents=True)
+                (d / "graphs" / g / "edges.csv").write_text("source,target\n0,1\n")
+                (d / "graphs" / g / "meta.json").write_text(json.dumps({"n": n, "directed": False, "weighted": False, "tags": []}))
+                for side, v in (("definition", 0.0), ("x", 1.0)):
+                    (d / "values" / side / g).mkdir(parents=True)
+                    (d / "values" / side / g / "e.csv").write_text(f"value\n{v}\n")
+            res = triage.triage(d, {"e": spec}, {("e", "x"): [dict(self.KEY, **k) for k in keys]}, jobs=jobs)
+        return res, {r["graph"]: r["status"] for r in res["rows"]}
+
+    def held(self, res, status, rule, side="definition / x"):
+        self.assertEqual(status, {"g": "unknown", "h": "known"})
+        b, = res["broken"]
+        self.assertEqual((b["graph"], b["entry"], b["side"], b["cause"]), ("g", "e", side, rule))
+        self.assertIn("TypeError: unsupported operand", b["error"])
+        self.assertIn("(test_held_to_words.py:", b["error"])
+        self.assertTrue(triage.failing(res, set()))
+        self.assertIn(f"BROKEN e | {side} on g: TypeError", triage.summary(res))
+        self.assertIn(f"[{rule}]", triage.summary(res))
+        detail, = (r["detail"] for r in res["rows"] if r["graph"] == "g")
+        self.assertIn(f"{triage.TORN}{rule}", detail)
+
+    def test_plants_a_cause(self):
+        """Another key, that holds, does not excuse the pair either; one process or two."""
+        from unittest import mock
+        key = {"within": {"abs": 10.0}, "cause": "planted"}
+        with mock.patch.dict(triage.cmod.CAUSES, {"planted": lambda c: self.breaks(c.n)}):
+            for keys in ([key], [key, {"within": {"abs": 10.0}}], [{"within": {"abs": 10.0}}, key]):
+                for jobs in (1, 2):
+                    self.held(*self.judged(*keys, jobs=jobs), "cause planted")
+        with mock.patch.dict(triage.cmod.CAUSES, {"planted": lambda c: True}):
+            res, status = self.judged(key)
+            self.assertEqual((status, res["broken"], triage.failing(res, set())), ({"g": "known", "h": "known"}, [], False))
+
+    def test_plants_a_bound_and_the_rule_of_no_judgement(self):
+        from unittest import mock
+        with mock.patch.dict(triage.cmod.DERIVED, {"planted": lambda n, directed, edges: 10.0 * self.breaks(n)}):
+            self.held(*self.judged({"within": {"derived": "planted"}}), "bound planted")
+        with mock.patch.dict(triage.cmod.CAUSES, {"planted": lambda c: self.breaks(c.n) and False}):
+            self.held(*self.judged({"within": {"abs": 10.0}, "unjudged": "planted"}), "cause planted")
+
+    def test_plants_a_reading(self):
+        from unittest import mock
+        n = iter((2, 3))
+        with mock.patch.object(triage, "equals_fn", lambda *_a: lambda r, v: self.breaks(next(n))):
+            self.held(*self.judged({"within": {"abs": 10.0}, "same_as": "x/other"}), "reading x/other")
+
+    def test_plants_the_comparison(self):
+        """What breaks for the whole entry, for a pair and for the cell: nothing passes as agreed or declared."""
+        from unittest import mock
+        key = {"within": {"abs": 10.0}}
+
+        def on_g(real, at):
+            def f(*a, **named):
+                self.breaks(2 if a[at] == "g" else 3)
+                return real(*a, **named)
+            return f
+        with mock.patch.object(triage, "pair_outcome", on_g(triage.pair_outcome, 5)):
+            self.held(*self.judged(key), "the judging of the pair")
+        with mock.patch.object(triage, "judge_cell", on_g(triage.judge_cell, 3)):
+            self.held(*self.judged(key), "the judging of the pair", "every pair")
+        with mock.patch.object(triage, "free_of", on_g(lambda *_a: None, 5)):
+            self.held(*self.judged(key, spec=dict(self.SPEC, uniqueness="planted")), "the judging of the pair", "every pair")
+
+    def test_a_side_whose_comparison_broke_is_no_witness(self):
+        torn = ("differs", f"{triage.TORN}cause c: TypeError")
+        out = {("a", "b"): ("differs", ""), ("a", "definition"): torn, ("b", "definition"): ("agree", "")}
+        key = {"tool": "a", "within": {}}
+        self.assertEqual(triage.blame(key, "b", out, ["a", "b", "definition"]), "open")
+        self.assertEqual(triage.blame(key, "b", {**out, ("a", "definition"): ("differs", "")}, ["a", "b", "definition"]), "borne out")
+
+    def test_the_hosted_run_tells_it(self):
+        """The workflow shows each BROKEN line as an error; the triage that wrote it ends with 1 (failing)."""
+        flow = (Path(triage.__file__).resolve().parent.parent / ".github/workflows/fuzz.yml").read_text()
+        self.assertIn("/^BROKEN / {sub(/^BROKEN /, \"\"); print \"::error title=a rule of the triage broke::\" $0}", flow)
+
+
 class FaultOfOneSide(unittest.TestCase):
     """Two circles of three arcs: the leading eigenvalue is there twice."""
     ARCS = "from,to\n0,1\n1,2\n2,0\n3,4\n4,5\n5,3\n"
