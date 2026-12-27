@@ -6,7 +6,8 @@ orbits of the automorphism group (automorphic equivalence) and its order
 (the number of isomorphisms between a network and its node-reversed copy).
 
 Networks with parallel edges are not representable in nauty (undefined);
-loops are given as the vertex's own adjacency.
+a loop is the vertex's own adjacency, and a network with one is given as a
+directed graph, its edges both ways: nauty asks for that (nauty_limit.py).
 
     python3 oracles/nauty_oracle.py
 """
@@ -20,7 +21,7 @@ import pynauty
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import unit  # noqa: E402
-from nauty_limit import call  # noqa: E402
+from nauty_limit import call, looped  # noqa: E402
 
 ORACLE = "nauty"
 AREA = None
@@ -41,7 +42,7 @@ def graph(fx, labels: bool, reverse: bool = False):
     if labels:
         coloring = [s for s in ({v for v in range(fx.n) if v % 2 == 0},
                                 {v for v in range(fx.n) if v % 2 == 1}) if s]
-    return pynauty.Graph(fx.n, directed=fx.directed,
+    return pynauty.Graph(fx.n, directed=fx.directed or looped(adj),
                          adjacency_dict={v: sorted(w) for v, w in adj.items()},
                          vertex_coloring=coloring)
 

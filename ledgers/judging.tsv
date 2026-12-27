@@ -1040,8 +1040,8 @@ harness/oracles/matching_networkx_oracle.py	the file	c52948b184ac
 harness/oracles/models_fit_definition_oracle.py	the file	6718b14bb9f3
 harness/oracles/motifs_directed4_definition_oracle.py	the file	997e91114c2e
 harness/oracles/motifs_directed4_pyigraph_oracle.py	the file	2ff0124f4050
-harness/oracles/nauty_limit.py	the file	9fed7de9cbda
-harness/oracles/nauty_oracle.py	the file	9b2db9e3d659
+harness/oracles/nauty_limit.py	the file	041323309195
+harness/oracles/nauty_oracle.py	the file	235e00e42c34
 harness/oracles/networkit_oracle.py	the file	c83e99034754
 harness/oracles/nx_order_definition_oracle.py	the file	db35ea771cca
 harness/oracles/nx_order_networkx_oracle.py	the file	d9ba611fd743

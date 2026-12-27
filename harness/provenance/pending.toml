@@ -30,3 +30,10 @@ why = "Whether the leading eigenvector of a division, a Perron vector under very
 added = "2026-12-26"
 waits = ["inputs"]
 scripts = ["cpnet_oracle.py", "eigenvectors_definition_oracle.py", "groups_definition_oracle.py", "groups_networkx_oracle.py", "latent_definition_oracle.py", "models_fit_definition_oracle.py", "nx_power_definition_oracle.py", "nx_shims_definition_oracle.py", "r_groups.R", "readings_definition_oracle.py", "rem_definition_oracle.py", "roles_definition_oracle.py", "sbm_definition_oracle.py", "spectral_definition_oracle.py", "spectral_matrices_definition_oracle.py", "spectral_matrices_networkx_oracle.py", "topography_definition_oracle.py", "trees_random_definition_oracle.py"]
+
+[[update]]
+name = "the networks with loops as nauty reads them"
+why = "An undirected network with a loop is given to nauty as a directed one, for its undirected reading loses the loop; both scripts import the helper."
+added = "2026-12-27"
+waits = ["inputs"]
+scripts = ["automorphisms_nauty_oracle.py", "nauty_oracle.py"]
