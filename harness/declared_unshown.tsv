@@ -72,6 +72,7 @@ spinglass_energy	pyigraph	nowhere	no
 spinglass_energy_simple	pyigraph	nowhere	no
 st_intersection	networkx	agrees	yes
 st_mwm_pairs	networkx	nowhere	no
+swap_connected	networkx	agrees	yes
 swap_double	networkx	agrees	yes
 tree_minimal_branching	networkx	agrees	yes
 vf2pp_iso_labels	graphtool	agrees	yes

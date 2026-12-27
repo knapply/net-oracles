@@ -40,7 +40,7 @@
   "limit-established": 8,
   "no-reference": 34,
   "partial": 382,
-  "reading": 249,
+  "reading": 250,
   "uncorroborated": 121
  },
  "constant_entries_checked_on_the_object": 48,
@@ -51,7 +51,7 @@
   "reading": 6760,
   "single": 5826,
   "split": 751,
-  "unchecked": 8790
+  "unchecked": 8814
  },
  "corroborated_by": {
   "value_checked_rows": 38658,
@@ -1880,11 +1880,11 @@
   ]
  },
  "vectors": {
-  "value": 99147,
-  "uncorroborated": 12100,
+  "value": 99145,
+  "uncorroborated": 12098,
   "uncorroborated_by_oracle": {
    "definition": 6400,
-   "networkx": 2695,
+   "networkx": 2693,
    "scipy": 820,
    "pyigraph": 540,
    "tsna": 308,
@@ -2142,7 +2142,7 @@
    "uncorroborated": 1
   },
   "readings": {
-   "reading": 241
+   "reading": 242
   },
   "rem": {
    "corroborated": 36,
@@ -2980,7 +2980,7 @@
   "rows_one_source": 2399
  },
  "readings": {
-  "entries": 249,
+  "entries": 250,
   "rows": 6760,
   "by_lineage": {
    "backbone": 7,
@@ -2999,7 +2999,7 @@
    "infomap": 2,
    "jgrapht": 6,
    "networkit": 17,
-   "networkx": 74,
+   "networkx": 75,
    "remstats": 2,
    "rustworkx": 4,
    "sknetwork": 6,
@@ -73579,8 +73579,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "5c62e9aac3c900ad6c4b6ef2d8936f592e23e159e2852273257ad1d819e044ce",
-   "lines": 57146
+   "sha256": "aa8144443959e4001551a1c5965908b28057fefb940c7d85b495537e05919127",
+   "lines": 57170
   }
  }
 }

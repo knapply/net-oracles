@@ -2263,14 +2263,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference)."
-items = [
-  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> ba43ea47fbd5",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "A key may name in `unjudged` the rule that says where the network leaves the tool's value no bound; a name that is no rule of fuzz/causes.py, on a key of any side or without a computed bound, is refused when the keys are read."
 items = [
   "fuzz/triage.py: load_known(): does 3a750901323e -> 5a9a23c596f6",
@@ -2924,6 +2916,30 @@ lets_pass = "the same"
 why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before."
 items = [
   "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 962ef0d916ec",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both)."
+items = [
+  "scripts/golden_audit.py: unchanged_serves(): does a72b8819890f -> gone",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A pair of a sized network that has a committed value and runs out of time is run once more with three times the limit, and the run's record names it; a pair that gives nothing then either is lost as before (scripts/tests/test_run_sized_states.py plants a slow machine and a pair that never ends)."
+items = [
+  "scripts/oracle_jobs.py: run_sized(): does 30727b28ec73 -> cd0dde1d2986",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both)."
+items = [
+  "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> a34afa6dd5a6",
 ]
 
 [[loosened]]

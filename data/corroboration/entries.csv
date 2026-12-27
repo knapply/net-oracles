@@ -1628,6 +1628,7 @@ structural_equivalence_euclidean_weighted,positions,N11d,corroborated,15,15,9,6,
 structural_equivalence_euclidean_weighted_as_blockmodeling,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,blockmodeling,-,-,-,0,0
 structural_equivalence_hamming,positions,N11d,corroborated,41,41,0,40,0,1,0,0,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-,0,0
 swap_connected,rewiring,N11d,uncorroborated,24,0,0,0,0,0,0,24,0,0,0,networkx,-,-,restated,0,0
+swap_connected_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,-,-,-,-,0,0
 swap_directed,rewiring,N11d,partial,17,13,0,13,0,0,0,4,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 swap_double,rewiring,N11d,partial,24,22,0,22,0,0,0,2,0,0,0,definition;networkx,definition;networkx,-,-,0,0
 swap_double_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-,0,0

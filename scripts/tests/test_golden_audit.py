@@ -68,18 +68,49 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
-    def test_an_update_run_is_audited_less_the_scripts_it_left_out(self):
-        """The plant: of two scripts one is unchanged and one ran and wrote nothing; only the
-        unchanged one's pairs are excused."""
+    def test_an_update_run_is_audited_less_what_the_scripts_it_left_out_last_wrote(self):
+        """The plants, one for each way to be wrong: a file of a script that ran and wrote nothing; a file that its script,
+        now left out, did not write either when it last ran; and none for a file the left-out script did write then,
+        whatever area its entry stands in."""
         import json
         d = self.root / "artifacts" / "oracles-x"
         d.mkdir(parents=True)
         (d / "report-x.json").write_text(json.dumps({"results": [
             {"script": "a.py", "status": "unchanged"}, {"script": "b.py", "status": "ran (1s)"},
-            {"script": "c.py", "status": "unchanged"}]}))
-        serves = {"a.py": (["networkx"], {"core"}), "b.py": (["igraph"], {"core"}), "c.py": (["rustworkx"], None)}
-        self.assertEqual(ga.unchanged_serves(d.parent, ["core", "paths"], serves.__getitem__),
-                         {("networkx", "core"), ("rustworkx", "core"), ("rustworkx", "paths")})
+            {"script": "c.py", "status": "unchanged"}, {"script": "c.py", "status": "ran (2s)"}]}))
+        self.assertEqual(ga.left_out(d.parent), {"a.py"})
+        at = "harness/golden/{}/karate/{}.csv".format
+        owner = {at("ergm", "density"): ["a.py"], at("ergm", "gone"): ["a.py"], at("ergm", "norun"): ["a.py"],
+                 at("igraph", "density"): ["b.py"], at("gt", "density"): ["a.py", "b.py"], at("gt", "girth"): ["a.py", "b.py"],
+                 "harness/golden/gt/path5/girth.csv": ["a.py", "b.py"]}
+        listing = {at("ergm", "density"): ("x", "7/r", "9/r"), at("ergm", "gone"): ("x", "8/r", "-"),
+                   at("ergm", "norun"): ("x", "-", "-"), at("igraph", "density"): ("x", "7/r", "9/r"),
+                   at("gt", "density"): ("x", "9/g", "-"), at("gt", "girth"): ("x", "7/g", "-"),
+                   "harness/golden/gt/path5/girth.csv": ("x", "8/g", "-"), "harness/golden/ergm/VERSION": ("x", "9/r", "-")}
+        due, unsure = ga.still_due(listing, owner.__getitem__, {"a.py"})
+        shared = {at("gt", "density"), "harness/golden/gt/path5/girth.csv"}
+        self.assertEqual(due, {at("ergm", "density")} | shared)
+        self.assertEqual(unsure, shared)
+
+    def test_every_value_was_written_when_its_script_last_ran(self):
+        """With every script left out, no committed value is older than its script's last run, but for the areas whose
+        scripts stay with the candidates; and r_ergm.R is known for its values outside its own areas."""
+        import oracle_jobs
+        import reproduce
+        import value_trail
+        scripts, areas = value_trail.script_areas(ga.ROOT), oracle_jobs.entry_areas()
+        if not areas:
+            self.skipTest("no PyYAML")
+        listing = value_trail.read_listing(ga.ROOT)
+
+        def owners(path):
+            c = path.split("/")
+            return value_trail.scripts_of(c[2], c[4].split(".")[0], scripts, areas)
+        due, _ = ga.still_due(listing, owners, set(scripts))
+        old = [p for p in listing if p.startswith("harness/golden/") and p.count("/") == 4 and p not in due
+               and (p.split("/")[2], areas.get(p.split("/")[4].split(".")[0])) not in reproduce.KEPT_WITH_CANDIDATES]
+        self.assertEqual(old[:5], [])
+        self.assertEqual(owners("harness/golden/ergm/karate/density.csv"), ["r_ergm.R"])
 
     METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
              "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
