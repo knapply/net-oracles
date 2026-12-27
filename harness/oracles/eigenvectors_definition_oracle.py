@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 from eigen_check import certified_eigh, certify_position  # noqa: E402
+from eigen_terms import of_fixture  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -54,6 +55,8 @@ def matrix(fx, kind: str, weighted: bool) -> np.ndarray | None:
             return unit.nothing("a strength below 0 has no root")
         h = np.array([1 / np.sqrt(x) if x > 0 else 0.0 for x in d])
         m = np.diag((d > 0).astype(float)) - h[:, None] * a * h[None, :]
+        for i in np.flatnonzero((d > 0) & (np.diag(a) != 0)):
+            m[i, i] = 1 - a[i, i] / d[i]        # exactly 0 for a node with nothing but self-loops
         return m
     if kind == "modularity":
         total = d.sum()
@@ -80,9 +83,7 @@ def eigenpairs(fx, e) -> list[float] | None:
     count = min(int(e.get("count", 2)), n)
     vals, vecs, _bound = certified_eigh(m)
     order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
-    # Gershgorin bound of the matrix, the scale of the gap test.
-    scale = (float(np.abs(m).sum(axis=1).max()) or 1.0)
-    tol = GAP * scale
+    tol = GAP * of_fixture(fx, e)
     chosen = order[:count]
     values = [float(vals[i]) for i in chosen]
     simple = []

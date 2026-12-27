@@ -546,7 +546,9 @@ def leading_eigen(fx, weighted, output, smallest=2):
             g = queue.popleft()
             if len(g) < smallest:
                 continue
-            b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / two_m
+            b, by_chance = a[np.ix_(g, g)], np.outer(k[g], k[g]) / two_m
+            terms = (np.abs(b) + np.abs(by_chance)).sum() / len(g)
+            b = b - by_chance
             b -= np.diag(b.sum(axis=1))
             scale = np.abs(b).sum() / len(g)
             vals, vecs = np.linalg.eigh(b)
@@ -554,8 +556,9 @@ def leading_eigen(fx, weighted, output, smallest=2):
             gap = vals[-1] - vals[-2]
             # B(g) always has the eigenvalue 0 (its rows sum to 0), which the solver returns as roundoff of about
             # 1e-15 * scale. Whether another lies above 0 is decided on the exact matrix: with strengths far
-            # apart one can, too small for the solver to tell its vector.
-            if lam <= 1e-10 * scale:
+            # apart one can, too small for the solver to tell its vector. Where B(g) itself cancels to nothing (ties in
+            # proportion to the strengths) its rounding, of the size of its terms, is all that `scale` would measure.
+            if lam <= max(1e-10 * scale, 1e-13 * terms):
                 if rises(group_matrix(exact, g), vals, vecs):
                     raise Degenerate
                 continue

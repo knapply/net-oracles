@@ -286,6 +286,43 @@ class VectorsWhereTheReferenceHasNone(unittest.TestCase):
                 self.assertTrue(all(s.proved for s in found.slots), (edges, ws, kind))
         self.assertGreater(seen, 100)
 
+    def test_a_matrix_that_cancels_to_nothing_has_no_vectors(self):
+        """s015_messy of fuzz seed 20270204888: two nodes with self-loops alone. The normalized Laplacian is 0; formed as
+        1 - h a h it held 2.2e-16, and a share of that called its two eigenvalues, both 0, apart."""
+        import eigenvectors_networkx_oracle as other
+        nets = [(2, [(1, 1), (1, 1), (1, 1), (0, 0)], None), (3, [(0, 0)] * 3 + [(1, 1)] * 6 + [(2, 2)], None),
+                (3, [(0, 0)] * 3 + [(1, 1)] * 2 + [(2, 2)], [0.1, 0.2, 0.3, 0.3, 0.3, 0.7])]
+        for n, edges, ws in nets:
+            fx = types.SimpleNamespace(n=n, directed=False, weighted=ws is not None, src=[u for u, _v in edges],
+                                       tgt=[v for _u, v in edges], weights=ws)
+            params = {"fn": "graph_eigenvectors", "kind": "normalized_laplacian", "count": 3, "end": "smallest", "weighted": ws is not None}
+            for side in (pairs, other):
+                got = side.eigenpairs(fx, params)
+                self.assertLess(max(map(abs, got[:n])), 1e-15, (side.ORACLE, edges))
+                self.assertEqual(got[n:2 * n], [0.0] * n, (side.ORACLE, edges))
+                self.assertTrue(all(map(cells.is_na, got[2 * n:])), (side.ORACLE, edges))
+            found = es.slots_of(params, n, edges, ws, False)
+            self.assertEqual([s.proved for s in found.slots], [True] * n, edges)
+
+    def test_the_size_of_the_terms_is_that_of_the_matrix_where_nothing_cancels(self):
+        from harness.eigen_terms import size_of_terms
+        ties = [(0, 1, 2.0), (1, 2, 1.0), (2, 0, 4.0), (2, 3, 1.0)]
+        fx = types.SimpleNamespace(n=4, directed=False, weighted=True, src=[t[0] for t in ties], tgt=[t[1] for t in ties],
+                                   weights=[t[2] for t in ties])
+        for kind in ("adjacency", "laplacian", "signless_laplacian", "normalized_laplacian"):
+            m = pairs.matrix(fx, kind, True)
+            self.assertAlmostEqual(size_of_terms(4, ties, kind), float(np.abs(m).sum(axis=1).max()), 14, kind)
+        self.assertEqual(size_of_terms(4, ties, "modularity"), 12.0)
+        self.assertEqual(size_of_terms(2, [(0, 0, 0.5), (0, 0, -0.5)], "laplacian"), 2.0)
+        self.assertEqual([size_of_terms(3, [], k) for k in ("laplacian", "normalized_laplacian", "modularity")], [1.0] * 3)
+
+    def test_ties_too_far_apart_leave_the_fiedler_vector_open(self):
+        """Two leaves at 1e-12 and 2e-12 beside a tie of 1e6: rounding of 1e-10 is all the solver gives of them."""
+        fx = types.SimpleNamespace(n=4, directed=False, weighted=True, src=[0, 0, 0], tgt=[1, 2, 3], weights=[1e6, 1e-12, 2e-12])
+        self.assertIsNone(matrices.fiedler(fx, True, False, "vector"))
+        fx.weights = [1.0, 0.01, 0.02]
+        self.assertEqual(len(matrices.fiedler(fx, True, False, "vector")), 4)
+
     def test_near_is_not_repeated_and_leaves_the_answer_open(self):
         w = [1.0, 1.0, 1.0 + 2.0 ** -40, 1.0]
         params = {"fn": "gm_fiedler", "output": "vector", "weighted": True}

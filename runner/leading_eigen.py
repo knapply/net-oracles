@@ -164,14 +164,17 @@ class Divisions:
         out, nodes = None, sorted(g)
         if len(nodes) > 1:
             k = np.array([float(self.k[v]) for v in nodes])
-            b = self.float[np.ix_(nodes, nodes)] - np.outer(k, k) / float(self.two_m)
+            b, by_chance = self.float[np.ix_(nodes, nodes)], np.outer(k, k) / float(self.two_m)
+            terms = np.abs(b) + np.abs(by_chance)           # their rounding is all there is of B(g) where it cancels
+            b = b - by_chance
             b -= np.diag(b.sum(axis=1))
             scale = np.abs(b).sum() / len(nodes)
             vals, vecs = np.linalg.eigh(b)
-            if vals[-1] <= POSITIVE * scale and (not self.least or vals[-1] >= self.least) and not semidefinite(
-                    self.matrix(nodes), vals[-2], 1e-13 * float(np.abs(b).sum(axis=1).max())):
+            low = max(POSITIVE * scale, 1e-13 * terms.sum() / len(nodes))
+            if vals[-1] <= low and (not self.least or vals[-1] >= self.least) and not semidefinite(
+                    self.matrix(nodes), vals[-2], 1e-13 * float(terms.sum(axis=1).max())):
                 raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is above 0 by too little")
-            if vals[-1] > POSITIVE * scale and vals[-1] >= self.least:
+            if vals[-1] > low and vals[-1] >= self.least:
                 if vals[-1] - vals[-2] < GAP * scale:
                     raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is repeated")
                 u = vecs[:, -1] / np.abs(vecs[:, -1]).max()
