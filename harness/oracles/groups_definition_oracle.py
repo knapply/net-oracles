@@ -80,9 +80,9 @@ MEASURES = {"n_cliques", "n_clans", "k_plexes", "lambda_connectivity", "lambda_s
             "factions_errors", "factions_correlation", "girvan_newman", "leading_eigen",
             "fast_greedy", "core_periphery", "core_periphery_continuous", "compactness",
             "small_world_observed", "louvain_modularity"}
-# Enumerations stop beyond this many sets; the fixture is then skipped.
-MAX_SETS = 300_000
-MAX_MUTUAL_STEPS = 1_000_000    # maximal_mutual: sets visited times nodes, a few seconds
+# Enumerations stop beyond this many steps; the entry then has no value.
+MAX_SETS = 30_000_000           # k_plexes: ties looked at while sets are grown, about ten seconds
+MAX_MUTUAL_STEPS = 10_000_000   # maximal_mutual: nodes tried as the chosen one, about ten seconds
 # Exhaustive searches are limited to this many partitions or cores.
 MAX_PARTITIONS = 200_000
 # Girvan-Newman from the definition costs about m^2 n^2 steps.
@@ -116,47 +116,30 @@ def bfs(adj, s, allowed=None):
 
 # ---- n-cliques, n-clans, k-plexes ------------------------------------------
 
-def grow_maximal(n, compatible, extendable, min_size):
-    """Grows every set S with compatible(S + [v]) in increasing order and
-    reports S when no node outside can be added (extendable)."""
-    out = []
-    count = 0
-
-    def grow(s):
-        nonlocal count
-        count += 1
-        if count > MAX_SETS:
-            raise TooMany
-        if len(s) >= min_size and not any(extendable(s, v) for v in range(n) if v not in s):
-            out.append(tuple(s))
-        for v in range(s[-1] + 1, n):
-            if compatible(s, v):
-                grow(s + [v])
-
-    for v in range(n):
-        grow([v])
-    return out
-
-
 def maximal_mutual(n, near, min_size):
-    """The maximal sets of nodes near each other in pairs, in the order of grow_maximal, for the
-    graphs where growing every such set passes MAX_SETS: the recursion of Bron and Kerbosch (1973),
-    which grows a set only from the nodes that are not near a chosen one, and so visits few sets that
-    are not maximal. (S: the set; free: nodes near all of S that may join; done: those already tried.)"""
+    """The maximal sets of nodes near each other in pairs, sorted: the
+    recursion of Bron and Kerbosch (1973), which grows a set only from the nodes that are not near a
+    chosen one, and so visits few sets that are not maximal. (S: the set; free: nodes near all of S
+    that may join; done: those already tried.)"""
     nbrs = [{u for u in range(n) if u != v and near(u, v)} for v in range(n)]
     out = []
-    count = 0
+    steps = 0
 
     def grow(s, free, done):
-        nonlocal count
-        count += 1
-        if count * n > MAX_MUTUAL_STEPS:
-            raise TooMany
+        nonlocal steps
         if not free and not done:
             if len(s) >= min_size:
                 out.append(tuple(sorted(s)))
             return
-        pivot = max(free | done, key=lambda u: len(free & nbrs[u]))
+        pivot, best = None, -1
+        for u in sorted(free) + sorted(done):
+            steps += 1
+            if (common := len(free & nbrs[u])) > best:
+                pivot, best = u, common
+            if best >= len(free) - (pivot in free):       # near all the others: no better one
+                break
+        if steps > MAX_MUTUAL_STEPS:
+            raise TooMany
         for v in sorted(free - nbrs[pivot]):
             grow(s + [v], free & nbrs[v], done & nbrs[v])
             free = free - {v}
@@ -173,13 +156,7 @@ def n_cliques(fx, order, min_size, clans):
     def near(a, b):
         return dist[a].get(b, order + 1) <= order
 
-    def compatible(s, v):
-        return all(near(u, v) for u in s)
-
-    try:
-        found = grow_maximal(fx.n, compatible, compatible, min_size)
-    except TooMany:
-        found = maximal_mutual(fx.n, near, min_size)
+    found = maximal_mutual(fx.n, near, min_size)
     if clans:
         def clan(s):
             members = set(s)
@@ -190,22 +167,39 @@ def n_cliques(fx, order, min_size, clans):
 
 
 def k_plexes(fx, k, min_size):
+    """The maximal sets in which every node lacks a tie to at most k - 1 of the others, sorted. Every k-plex is grown in
+    increasing order. A part of a k-plex is one too, so a node that may not join a set may join none that holds it: `may`
+    keeps the nodes outside s that may, and s is maximal when it is empty."""
     adj = simple_adjacency(fx)
+    out = []
+    steps = 0
 
-    def is_plex(s):
-        return all(sum(1 for u in s if u != v and u not in adj[v]) <= k - 1 for v in s)
+    def grow(s, may):
+        nonlocal steps
+        steps += len(may) * (len(s) + 1) + len(s) ** 2 + 1
+        if steps > MAX_SETS:
+            raise TooMany
+        if len(s) >= min_size and not may:
+            out.append(tuple(s))
+        for v in may:
+            if s and v < s[-1]:
+                continue
+            t = s + [v]
+            lacks = {u: sum(1 for w in t if w != u and w not in adj[u]) for u in t}
+            full = [u for u in t if lacks[u] == k - 1]          # who joins must be tied to these
+            free = [w for w in sorted(set.intersection(*(adj[u] for u in full))) if w in may] if full else may
+            grow(t, {w: None for w in free if w != v and sum(1 for u in t if u not in adj[w]) <= k - 1})
 
-    def compatible(s, v):
-        return is_plex(s + [v])
-
-    return grow_maximal(fx.n, compatible, compatible, min_size)
+    grow([], dict.fromkeys(range(fx.n)))
+    return out
 
 
 # ---- Edge connectivity -----------------------------------------------------
 
 def edge_disjoint_paths(adj, s, t):
     """Largest number of edge-disjoint s-t paths, by augmenting paths on the
-    network with unit capacity in each direction of every edge."""
+    network with unit capacity in each direction of every edge, and the nodes
+    that a further path from s could still reach: a smallest cut leaves them."""
     cap = {}
     for v in range(len(adj)):
         for w in adj[v]:
@@ -221,7 +215,7 @@ def edge_disjoint_paths(adj, s, t):
                     parent[w] = v
                     stack.append(w)
         if t not in parent:
-            return flow
+            return flow, set(parent)
         w = t
         while parent[w] is not None:
             v = parent[w]
@@ -232,24 +226,36 @@ def edge_disjoint_paths(adj, s, t):
 
 
 def connectivity(fx):
+    """The edge connectivity of every pair. n - 1 of them, each with a smallest cut, give all the
+    others (Gomory and Hu 1961; without shrinking the network, Gusfield 1990): in the tree they make,
+    that of a pair is the least on the path between the two."""
     adj = simple_adjacency(fx)
     m = [[0] * fx.n for _ in range(fx.n)]
-    for a in range(fx.n):
+    up = [0] * fx.n
+    for a in range(1, fx.n):
+        paths, side = edge_disjoint_paths(adj, a, up[a])
         for b in range(a + 1, fx.n):
-            m[a][b] = m[b][a] = edge_disjoint_paths(adj, a, b)
+            if b in side and up[b] == up[a]:
+                up[b] = a
+        for b in range(a):                              # the path from a leads over up[a], an earlier node
+            m[a][b] = m[b][a] = paths if b == up[a] else min(paths, m[up[a]][b])
     return m
 
 
 def lambda_sets(m, n):
     top = max((max(r) for r in m), default=0)
-    out = set()
+    out, tried = set(), set()
     for k in range(1, top + 1):
         for v in range(n):
             cls = tuple(u for u in range(n) if u == v or m[v][u] >= k)
+            if len(cls) < 2 or cls in tried:
+                continue
+            tried.add(cls)
             # Check the class is a lambda set directly.
-            inside = [m[a][b] for a in cls for b in cls if a < b]
-            outside = [m[a][c] for a in cls for c in range(n) if c not in cls]
-            if len(cls) > 1 and min(inside) > max(outside, default=-1):
+            among = set(cls)
+            inside = min(m[a][b] for a in cls for b in cls if a < b)
+            outside = max((m[a][c] for a in cls for c in range(n) if c not in among), default=-1)
+            if inside > outside:
                 out.add(cls)
     return sorted(out)
 

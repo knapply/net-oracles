@@ -163,6 +163,25 @@ def error_line(variant: str, name: str, exc: BaseException) -> str:
     return f"  error: {variant} on {name}: {type(exc).__name__}: {said}"
 
 
+def answer(mod, variant: str, spec: dict, fx):
+    """mod.cell(variant, spec, fx). A definition may step from node to node by calling itself, as deep as the longest path
+    of the network, which Python stops at 1000 calls: it gets room for the network at hand. A tool runs under Python's own
+    limit, as it does for its users. A cell that has nothing on the network without nodes is declined for that reason."""
+    before = sys.getrecursionlimit()
+    if mod.ORACLE == "definition":
+        sys.setrecursionlimit(max(before, CALLS + CALLS_PER_NODE * fx.n))
+    try:
+        rows = mod.cell(variant, spec, fx)
+    finally:
+        sys.setrecursionlimit(before)
+    if rows is None and fx.n == 0:
+        raise Declined("no nodes")
+    return rows
+
+
+CALLS, CALLS_PER_NODE = 10_000, 10
+
+
 def _alarm(signum, frame):
     raise TimeoutError("the unit ran over its hard limit (TIME_LIMIT seconds)")
 
@@ -196,7 +215,7 @@ def emit(mod) -> int:
                 continue
             starting(f"{oracle} {variant} {name}")
             try:
-                rows = mod.cell(variant, spec, fx)
+                rows = answer(mod, variant, spec, fx)
             except Refused as exc:
                 how = "declared" if declared_undefined(spec["oracles"][oracle], fx) else "undeclared"
                 refused.append((variant, name, how, str(exc)[:200]))

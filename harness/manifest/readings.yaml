@@ -1773,11 +1773,9 @@ bb_mlf_directed_as_backbone:
         one of their summed weight; edges of weight 0 left out; each parallel edge given its
         pair's value
       undefined_when: [fractional_weights, negative_weights]
-      undefined_on: [real_small_state_migration]
       undefined_reason: >-
         The marginal likelihood filter is a binomial model of whole-number, nonnegative weights;
-        backbone refuses others. state_migration (2,704 arcs): the exact probabilities take
-        longer than 900 s, as for the definition of bb_mlf_directed.
+        backbone refuses others.
 
 bb_disparity_directed_as_backbone:
   params: {fn: reading, of: bb_disparity_directed, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}

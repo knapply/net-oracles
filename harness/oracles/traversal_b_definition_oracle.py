@@ -604,11 +604,31 @@ def compute(spec, fx):
                 or len(reach(adj, 0)) != n:
             return NONE
 
-        def b(v, parent):
-            vals = sorted((b(u, v) for u in adj[v] if u != parent), reverse=True)
-            return max((x + i + 1 for i, x in enumerate(vals)), default=0)
-
-        return [float(max(b(v, None) for v in range(n)))]
+        # t[(v, p)]: the calls v needs for its side of the tree without the neighbour p: v calls its other neighbours
+        # in the order of what they need, the most first (Slater, Cockayne and Hedetniemi 1981). First the sides that
+        # point away from node 0, from the leaves up; then those that point to it, from node 0 down.
+        order, parent = [0], {0: None}
+        for v in order:
+            for u in adj[v]:
+                if u not in parent:
+                    parent[u] = v
+                    order.append(u)
+        t = {}
+        for v in reversed(order):
+            vals = sorted((t[u, v] for u in adj[v] if u != parent[v]), reverse=True)
+            t[v, parent[v]] = max((x + i + 1 for i, x in enumerate(vals)), default=0)
+        most = 0
+        for v in order:
+            about = sorted(((t[u, v], u) for u in adj[v]), reverse=True)
+            before = [0]                                    # the largest x + i + 1 of the first i neighbours
+            for i, (x, _u) in enumerate(about):
+                before.append(max(before[-1], x + i + 1))
+            most, after = max(most, before[-1]), 0          # after: that of the later ones, each one call earlier
+            for i, (x, u) in reversed(list(enumerate(about))):
+                if u != parent[v]:
+                    t[v, u] = max(before[i], after)
+                after = max(after, x + i)
+        return [float(most)]
     if fn == "gb_moral_edges":
         pairs = {frozenset((a, b)) for a, b in zip(fx.src, fx.tgt)}
         inc = [dict() for _ in range(n)]  # distinct parents

@@ -63,6 +63,9 @@ SOLVED = 1e-13
 TIE = 1e-8
 SAME = 1e-13     # two class roots this close (relative) are taken for equal
 EPS = 2.0 ** -52
+NEGATIVE = "a negative weight: no nonnegative matrix"
+NEAR = "two largest eigenvalues within 1e-8: which is the larger is not decided"
+UNSETTLED = "the solution is not certified in double precision"
 
 
 def matrix(fx, weighted):
@@ -269,11 +272,11 @@ def eigenvector(fx, e):
     n = fx.n
     a = matrix(fx, e.get("weighted"))
     if (a < 0).any():
-        return None
+        raise unit.Declined(NEGATIVE)
     roots = perron_roots(a)
     top = roots[0][0]
     if not top > 0:
-        return None                      # nilpotent: no eigenvector centrality
+        raise unit.Declined("no cycle: every eigenvalue is 0, no leading eigenvector")
     tied = [cls for root, cls in roots if root >= top * (1 - TIE)]
     if len(tied) > 1:
         # Several classes reach rho. The nonnegative eigenvector is still unique when all but
@@ -282,20 +285,17 @@ def eigenvector(fx, e):
         # the roots are equal to rounding: roots apart by more than SAME but less than TIE are
         # not told from equal ones in double precision, and the vector depends on which holds.
         if any(root < top * (1 - SAME) for root, cls in roots[:len(tied)]):
-            return None
+            raise unit.Declined(NEAR)
         final = perron.final_classes(a, tied)
         if len(final) > 1:
-            return None                  # two classes that neither feeds the other: not unique
+            raise unit.Declined("the largest eigenvalue is repeated: not unique")
         support = final[0][1]
         if len(support) < n:
             sub = _perron_vector(a[np.ix_(support, support)])
-            if sub is None:
-                return None
             x = np.zeros(n)
             x[support] = sub
             return list(x)
-        # every node is reached from the last class: it is the only class, a contradiction
-        return None
+        raise RuntimeError("every node is reached from the last class, so it is the only one: a contradiction")
     return _perron_vector(a)
 
 
@@ -306,7 +306,7 @@ def _perron_vector(a):
     roots = perron_roots(a)
     top = roots[0][0]
     if len(roots) > 1 and roots[1][0] >= top * (1 - TIE):
-        return None
+        raise unit.Declined(NEAR)
     k = _pivot(a, roots[0][1])
     rho = Fraction(top)
     x = u = None
@@ -314,22 +314,22 @@ def _perron_vector(a):
         left = _bordered(a.T, rho, k, x)
         right = _bordered(a, rho, k, u)
         if left is None or right is None:
-            return None
+            raise unit.Declined(UNSETTLED)
         x, err, inv, s = left
         u = right[0]
         ux = float(u @ x)
         if not ux > 0:
-            return None
+            raise unit.Declined(UNSETTLED)
         us = sum((Fraction(float(ui)) * t for t, ui in zip(s, u)), Fraction(0))
         drho = abs(float(us)) / ux
         total = err + 2 * drho * (inv @ np.abs(x))
         if solved(x, total):
             x = np.where(np.abs(x) < 1e-15 * np.abs(x).max(), 0.0, x)
             if (x < 0).any():
-                return None
+                raise unit.Declined(UNSETTLED)
             return list(x / np.linalg.norm(x))
         rho += us / Fraction(ux)
-    return None
+    raise unit.Declined(UNSETTLED)
 
 
 def katz(fx, e):
@@ -338,16 +338,16 @@ def katz(fx, e):
     n = fx.n
     a = matrix(fx, e.get("weighted"))
     if (a < 0).any():
-        return None
+        raise unit.Declined(NEGATIVE)
     alpha = e.get("alpha", 0.1)
     rho = perron_roots(a)[0][0]
     if alpha * rho >= 1 + TIE:
         return [NA]
     if alpha * rho > 1 - TIE:
-        return None
+        raise unit.Declined("alpha times the largest eigenvalue is 1 within rounding: whether the sum converges is not decided")
     got = certified(np.eye(n) - alpha * a.T, np.ones(n))
     if got is None or not solved(got[0], got[1]):
-        return None
+        raise unit.Declined(UNSETTLED)
     x = got[0]
     if e.get("normalized", True):
         x = x / np.linalg.norm(x)
@@ -358,13 +358,13 @@ def pagerank(fx, e):
     n = fx.n
     a = matrix(fx, e.get("weighted"))
     if (a < 0).any():
-        return None
+        raise unit.Declined(NEGATIVE)
     alpha = e.get("alpha", 0.85)
     s = a.sum(axis=1)
     if e.get("personalization") == "mod3":
         p = np.array([v % 3 for v in range(n)], dtype=float)
         if not p.sum() > 0:
-            return None
+            raise unit.Declined("one node: the weights of the restart add up to 0")
         p = p / p.sum()
     else:
         p = np.full(n, 1.0 / n)
@@ -375,7 +375,7 @@ def pagerank(fx, e):
         t[u] = a[u] / s[u] if s[u] > 0 else p
     got = certified(np.eye(n) - alpha * t.T, (1 - alpha) * p)
     if got is None or not solved(got[0], got[1]):
-        return None
+        raise unit.Declined(UNSETTLED)
     return list(got[0])
 
 
@@ -384,7 +384,7 @@ def hits(fx, e):
     summing to 1, or (not normalized) each with largest element 1."""
     a = matrix(fx, e.get("weighted"))
     if (a < 0).any():
-        return None
+        raise unit.Declined(NEGATIVE)
     if not a.any():
         return [NA]
     sp = hits_spectrum.classify(a)
@@ -394,7 +394,7 @@ def hits(fx, e):
     else:
         pair = [np.abs(hits_spectrum.basis(sp, which)[:, 0]) for which in ("hubs", "authorities")]
     if sp.cls == "not_unique" or pair is None:
-        return None
+        raise unit.Declined("the largest singular value is repeated: hubs and authorities are not unique")
     out = []
     for x in pair:
         out += list(x / (x.sum() if e.get("normalized", True) else x.max()))
@@ -428,10 +428,10 @@ def version() -> str:
 
 def cell(variant, v, fx):
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     fn = v["params"]["fn"]
-    if fn != "nxp_google" and fx.n > MAX_NODES:
-        return None
+    if fn != "nxp_google":
+        unit.within(fx.n, MAX_NODES)
     return FUNCS[fn](fx, v["params"])
 
 

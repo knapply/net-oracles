@@ -412,7 +412,7 @@ def _twmd_valid(fx, e):
     # Elimination orderings give tree decompositions (Bodlaender and Koster
     # 2010): every node and edge lies in a bag, the bags holding a node form
     # a subtree, and the width is the largest bag less one.
-    return [1, 1, 1]
+    return [1, 1, 1] if fx.n else None
 
 
 def _rows(values):

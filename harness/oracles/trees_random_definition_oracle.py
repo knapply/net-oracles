@@ -95,19 +95,26 @@ def pair_probabilities(fx, weighted):
 
 
 def tree_count(fx):
+    """Kirchhoff's determinant in whole numbers (Bareiss 1968: every division leaves no rest)."""
     n = fx.n
-    lap = np.zeros((n, n))
+    lap = [[0] * n for _ in range(n)]
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
-            lap[a, a] += 1
-            lap[b, b] += 1
-            lap[a, b] -= 1
-            lap[b, a] -= 1
-    return round(np.linalg.det(lap[1:, 1:]))
+            lap[a][a] += 1
+            lap[b][b] += 1
+            lap[a][b] -= 1
+            lap[b][a] -= 1
+    m, last = [row[1:] for row in lap[1:]], 1          # its leading minors are positive in a connected network: no pivot is 0
+    for k in range(len(m) - 1):
+        for i in range(k + 1, len(m)):
+            for j in range(k + 1, len(m)):
+                m[i][j] = (m[i][j] * m[k][k] - m[i][k] * m[k][j]) // last
+        last = m[k][k]
+    return m[-1][-1]
 
 
 def enumerable(fx):
-    return usable(fx) and 2 <= tree_count(fx) <= MAX_TREES and len(fx.src) <= 22
+    return usable(fx) and len(fx.src) <= 22 and 2 <= tree_count(fx) <= MAX_TREES
 
 
 def tree_probabilities(fx, weighted=False):

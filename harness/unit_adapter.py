@@ -125,7 +125,7 @@ def measure(entry: str, settings: dict, fx):
             got = _batch_text(mod, fx.name, entry)
         else:
             try:
-                got = mod.cell(entry, spec, fx)
+                got = unit.answer(mod, entry, spec, fx)
             except unit.Refused as exc:
                 raise Unsupported(f"refused: {exc}"[:240])
             except unit.Declined as exc:
