@@ -233,7 +233,7 @@ bb_mlf_directed:
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
-      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), summed in fractions, above 1000 draws in 80 digits"
+      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), summed in fractions, above 1000 draws in 80 digits; no value for a loop, which is left out"
       undefined_when: [fractional_weights, negative_weights]
       undefined_reason: >-
         The null model places T unit weights one at a time, so a weight is a count of them: a

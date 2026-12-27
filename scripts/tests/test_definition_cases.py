@@ -848,6 +848,22 @@ class FeedbackSizes(unittest.TestCase):
         for x, y in zip(got, want):
             self.assertLess(abs(x * size / y - 1), 1e-13)
 
+    def test_two_modes_of_which_one_has_no_nodes(self):
+        # nothing can be shared out over no nodes, 0/0; nobody has a partner; a projection has no ties. One node of each mode
+        # with a tie: the degree is 1 / 1, and the largest betweenness is 0
+        import twomode_definition_oracle as twomode
+        for types, edges, share, raw in (([0], [], NAN, 0.0), ([0, 0, 0], [], NAN, 0.0), ([1, 1], [], NAN, 0.0), ([0, 1], [(0, 1)], 1.0, 1.0)):
+            n, fx = len(types), graph(len(types), edges)
+            with unittest.mock.patch.object(twomode, "node_types", lambda _fx: types):      # noqa: B023
+                got = {e: cell("twomode_definition_oracle", e, fx) for e, s in MANIFEST.items() if (s.get("params") or {}).get("fn") in ("twomode", "project")}
+            close(self, got["twomode_degree"], [share] * n)
+            close(self, got["twomode_degree_raw"], [raw] * n)
+            close(self, got["twomode_betweenness"], [NAN] * n)
+            close(self, got["twomode_betweenness_raw"], [0.0] * n)
+            close(self, got["twomode_density"], [share])
+            close(self, got["twomode_closeness_ignore"], [share] * n)
+            self.assertEqual({len(v) for e, v in got.items() if e.startswith("project_") and not MANIFEST[e]["params"].get("loops")}, {0})
+
     def test_an_isolate_has_no_part_in_concor(self):
         # concorR leaves isolates out of the network it correlates: with their rows of zeros in, other blocks come out
         rng, kept = random.Random(2), 0

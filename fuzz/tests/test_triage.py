@@ -1910,6 +1910,18 @@ class Silence(unittest.TestCase):
         for n, m, want in (108, 4297, True), (47, 1081, False), (900, 1000, False):
             self.assertEqual(triage.listed(stops, "similarity_networkx_oracle.py", "time limit", set(), n, "simrank_pairwise", m), want, (n, m))
 
+    def test_the_memory_of_a_tool_listed_by_the_edges(self):
+        """Every maximal clique in one list. The plants: a sparser network, another reason of the tool, a mode with nodes."""
+        stops, _ = triage.load_silences(triage.KNOWN)
+        full = {"networkit_oracle.py": "refused: MemoryError: std::bad_alloc",
+                "pyigraph_oracle.py": "refused: MemoryError: Error at src/core/vector.c:145: Cannot initialize vector. -- Out of memory"}
+        for s, said in full.items():
+            for tail, m, want in (said, 5791, True), (said, 1200, False), ("refused: ValueError: x", 5791, False):
+                self.assertEqual(triage.listed(stops, s, tail, {"onemode"}, 93, "max_cliques", m), want, (s, tail, m))
+        for said in ("NetworkXError: row_order is empty list", "etworkXAlgorithmError: the size of the nodes to project onto (1) is >= the graph size (1). They"):
+            for tags, want in ({"twomode", "edgeless", "one_node"}, True), ({"twomode"}, False), ({"onemode", "edgeless"}, False):
+                self.assertEqual(triage.listed(stops, "twomode_networkx_oracle.py", said, tags, 1, "project_first"), want, (said, tags))
+
     def test_a_value_left_out_for_its_size(self):
         self.assertEqual(self.judge(self.V, self.RAN, too_large=["networkx/h/e.csv"])[0],
                          {("networkx", "h"): ("too large", "known")})

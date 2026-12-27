@@ -240,8 +240,8 @@ def twomode_measure(fx, types, e):
     for j, v in enumerate(cols):
         deg[v] = sum(1 for i in range(n1) if b[i][j])
     if measure == "degree":
-        if e.get("normalized", True):
-            return [float(Fraction(deg[v], size[1 - types[v]])) for v in range(fx.n)]
+        if e.get("normalized", True):       # 0/0 where the other mode has no nodes
+            return [float(Fraction(deg[v], size[1 - types[v]])) if size[1 - types[v]] else UNDEFINED for v in range(fx.n)]
         return [float(deg[v]) for v in range(fx.n)]
     arcs = bipartite_arcs(fx)
     nodes = list(range(fx.n))
@@ -266,8 +266,8 @@ def twomode_measure(fx, types, e):
         for v in nodes:
             raw = node_betweenness(nodes, arcs, v, directed=False)
             if e.get("normalized", True):
-                m = b_max(size[types[v]], size[1 - types[v]])
-                out.append(float(raw / m) if m > 0 else UNDEFINED)
+                m = size[1 - types[v]] and b_max(size[types[v]], size[1 - types[v]])       # 0: 0/0
+                out.append(float(raw / m) if m else UNDEFINED)
             else:
                 out.append(float(raw))
         return out
@@ -318,14 +318,14 @@ def projection(fx, types, e):
     rows, cols, b = incidence(fx, types)
     if e["second"]:
         nodes = cols
-        b = [list(col) for col in zip(*b)]
+        b = [[row[j] for row in b] for j in range(len(cols))]        # rows without a column where the first mode is empty
     else:
         nodes = rows
     valued = None
     if weight == "product":
         r2, c2, w = incidence(fx, types, weighted=True)
-        valued = [list(col) for col in zip(*w)] if e["second"] else w
-    partners_of = [sum(1 for i in range(len(b)) if b[i][j]) for j in range(len(b[0]) if b else 0)]
+        valued = [[row[j] for row in w] for j in range(len(cols))] if e["second"] else w
+    partners_of = [sum(1 for x in col if x) for col in zip(*b)]
     out = []
     for i in range(len(nodes)):
         for j in range(i if e.get("loops") else i + 1, len(nodes)):
