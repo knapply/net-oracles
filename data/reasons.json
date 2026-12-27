@@ -235,10 +235,10 @@
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 5,
+   "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense and 30 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense and 30 more. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 5 comparisons with the reference value 5 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense and 30 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense and 30 more. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "ap_vertex_cover",
@@ -9035,7 +9035,7 @@
   "measure": "cat_disparity",
   "tool": "networkit",
   "state": "checked-convention",
-  "why": "NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own. The rule (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence.",
+  "why": "Between two nodes whose ties all weigh 0 NetworKit scores an edge 0, a p-value of 1, where the definition has none (0 / 0). NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own. The rule (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -9043,7 +9043,7 @@
    {
     "variant": "bb_disparity",
     "outcome": "differs",
-    "reason": "NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own. The rule (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence.",
+    "reason": "Between two nodes whose ties all weigh 0 NetworKit scores an edge 0, a p-value of 1, where the definition has none (0 / 0). NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own. The rule (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -9075,8 +9075,8 @@
    "agreeing": 6,
    "differing": 2
   },
-  "reason": "NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own. The rule (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence. NetworKit 11.3 was run. Of 8 comparisons with the reference value 6 agree and 2 differ, on cut_node_multi and twomode_split.",
-  "short": "Different convention (not named): NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own."
+  "reason": "Between two nodes whose ties all weigh 0 NetworKit scores an edge 0, a p-value of 1, where the definition has none (0 / 0). NetworKit's graph keeps loops in a node's degree and strength and finds parallel edges by node pair, which gives the first of them the last weight and the others 0; the definition leaves loops out and scores each parallel edge on its own. The rule (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence. NetworKit 11.3 was run. Of 8 comparisons with the reference value 6 agree and 2 differ, on cut_node_multi and twomode_split.",
+  "short": "Different convention (not named): Between two nodes whose ties all weigh 0 NetworKit scores an edge 0, a p-value of 1, where the definition has none (0 / 0)."
  },
  {
   "measure": "cat_dissolution_edge_t",
@@ -12513,6 +12513,7 @@
     "differs_inputs": {
      "tags": [],
      "named": [
+      "real_small_state_migration",
       "repeated_arc_dir"
      ]
     }
@@ -12523,6 +12524,7 @@
     "tags": [],
     "named": [
      "cut_node_multi",
+     "real_small_state_migration",
      "repeated_arc_dir",
      "twomode_split"
     ]
@@ -12535,9 +12537,9 @@
   "tool_version": "3.0.4",
   "comparisons": {
    "agreeing": 5,
-   "differing": 3
+   "differing": 4
   },
-  "reason": "backbone reads the weighted adjacency matrix, where parallel edges are summed into one entry and a weight of 0 is no edge: such an edge has no p-value and does not count at its nodes. backbone 3.0.4 was run. Of 8 comparisons with the reference value 5 agree and 3 differ, on cut_node_multi, repeated_arc_dir and twomode_split.",
+  "reason": "backbone reads the weighted adjacency matrix, where parallel edges are summed into one entry and a weight of 0 is no edge: such an edge has no p-value and does not count at its nodes. backbone 3.0.4 was run. Of 9 comparisons with the reference value 5 agree and 4 differ, on cut_node_multi, real_small_state_migration, repeated_arc_dir and twomode_split.",
   "short": "Different convention (not named): backbone reads the weighted adjacency matrix, where parallel edges are summed into one entry and a weight of 0 is no edge: such an edge has no p-value and does not count at its nodes."
  },
  {
@@ -19428,7 +19430,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "why": "communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree. On a disconnected network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The definition oracle leaves such pairs out and has a value for every node (Estrada, Higham and Hatano 2009 define the measure on connected networks).",
+   "why": "communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree. On two nodes it gives 0 where the formula has no value. On a disconnected network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The definition oracle leaves such pairs out and has a value for every node (Estrada, Higham and Hatano 2009 define the measure on connected networks).",
    "why_from": "manifest",
    "reason_incomplete": true,
    "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -19436,7 +19438,7 @@
     {
      "variant": "cx_cbc",
      "outcome": "differs",
-     "reason": "communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree. On a disconnected network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The definition oracle leaves such pairs out and has a value for every node (Estrada, Higham and Hatano 2009 define the measure on connected networks).",
+     "reason": "communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree. On two nodes it gives 0 where the formula has no value. On a disconnected network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The definition oracle leaves such pairs out and has a value for every node (Estrada, Higham and Hatano 2009 define the measure on connected networks).",
      "tolerance": {
       "abs": 2e-14,
       "rel": 2e-10
@@ -19474,7 +19476,7 @@
     "agreeing": 18,
     "differing": 5
    },
-   "reason": "communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree. On a disconnected network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The definition oracle leaves such pairs out and has a value for every node (Estrada, Higham and Hatano 2009 define the measure on connected networks). centiserve 1.0.0 was run. Of 23 comparisons with the reference value 18 agree and 5 differ, on cut_node_multi, gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split.",
+   "reason": "communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree. On two nodes it gives 0 where the formula has no value. On a disconnected network communibet() returns NaN for every node that has a neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The definition oracle leaves such pairs out and has a value for every node (Estrada, Higham and Hatano 2009 define the measure on connected networks). centiserve 1.0.0 was run. Of 23 comparisons with the reference value 18 agree and 5 differ, on cut_node_multi, gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split.",
    "short": "Different convention (not named): communibet() builds e^A from igraph's adjacency matrix, which holds the number of parallel edges, where the definition joins a pair once (runner/tool_rules.py communicability_centiserve, fitted to its output); networks without them agree."
   }
  },
@@ -19482,7 +19484,7 @@
   "measure": "cx_communicability_betweenness",
   "tool": "graphtool",
   "state": "checked-defect",
-  "reason": "graph-tool gives a wrong result on some inputs. Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart (F409). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.6 was run for the comparisons. Of 24 comparisons with the reference value 21 agree and 3 differ.",
+  "reason": "graph-tool gives a wrong result on some inputs. Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart (F409). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.6 was run for the comparisons. Of 24 comparisons with the reference value 20 agree and 4 differ.",
   "short": "Wrong on some inputs: Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart (F409).",
   "reason_incomplete": false,
   "tool_version": "4.6",
@@ -19492,12 +19494,12 @@
    "F409"
   ],
   "comparisons": {
-   "agreeing": 21,
-   "differing": 3
+   "agreeing": 20,
+   "differing": 4
   },
   "beside": {
    "state": "checked-convention",
-   "why": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
+   "why": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
    "why_from": "manifest",
    "reason_incomplete": true,
    "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -19505,7 +19507,7 @@
     {
      "variant": "cx_cbc",
      "outcome": "differs",
-     "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
+     "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
      "tolerance": {
       "abs": 1e-11,
       "rel": 5e-09
@@ -19515,7 +19517,8 @@
       "named": [
        "cut_node_multi",
        "multi_loops_und",
-       "real_small_activsg200"
+       "real_small_activsg200",
+       "single_node"
       ]
      }
     }
@@ -19526,7 +19529,8 @@
      "named": [
       "cut_node_multi",
       "multi_loops_und",
-      "real_small_activsg200"
+      "real_small_activsg200",
+      "single_node"
      ]
     },
     "no_value": {
@@ -19536,10 +19540,10 @@
    },
    "tool_version": "4.6",
    "comparisons": {
-    "agreeing": 21,
-    "differing": 3
+    "agreeing": 20,
+    "differing": 4
    },
-   "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164. graph-tool 4.6 was run. Of 24 comparisons with the reference value 21 agree and 3 differ, on cut_node_multi, multi_loops_und and real_small_activsg200.",
+   "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164. graph-tool 4.6 was run. Of 24 comparisons with the reference value 20 agree and 4 differ, on cut_node_multi, multi_loops_und, real_small_activsg200 and single_node.",
    "short": "Different convention (not named): graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once."
   }
  },
@@ -19571,7 +19575,7 @@
     {
      "variant": "cx_cbc",
      "outcome": "differs",
-     "reason": "NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126 from the definition's extended-precision series, which centiserve matches to 1e-10 (F109; the definition oracle stops at 80 nodes, so it was run by hand).",
+     "reason": "Below three nodes NetworkX gives 0 where the formula has no value: its documentation calls the divisor the number of terms of the sum, and there is none. NetworkX subtracts two matrix exponentials of nearly equal size (entries near e^52.6 on senate_month), so its scores there depend on rounding: the oracle run's are up to 0.126 from the definition's extended-precision series, which centiserve matches to 1e-10 (F109; the definition oracle stops at 80 nodes, so it was run by hand). No closer form: the difference is the rounding of that subtraction, which no rule gives digit by digit.",
      "tolerance": {
       "abs": 1e-11,
       "rel": 5e-09
@@ -21071,7 +21075,7 @@
   "measure": "density",
   "tool": "gephi",
   "state": "checked-convention",
-  "why": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
+  "why": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -21079,7 +21083,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
+    "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21117,14 +21121,14 @@
    "agreeing": 35,
    "differing": 5
   },
-  "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. Gephi toolkit 0.11.3 was run. Of 40 comparisons with the reference value 35 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
+  "reason": "Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value. Gephi counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). Gephi toolkit 0.11.3 was run. Of 40 comparisons with the reference value 35 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (not named): Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition has no value."
  },
  {
   "measure": "density",
   "tool": "igraph",
   "state": "checked-convention",
-  "why": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
+  "why": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -21132,7 +21136,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
+    "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\".",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21170,7 +21174,7 @@
    "agreeing": 76,
    "differing": 5
   },
-  "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\". igraph (R) 2.3.4 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
+  "reason": "With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as assuming \"that there can't be any loops\". igraph (R) 2.3.4 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (not named): With loops = FALSE igraph counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once."
  },
  {
@@ -21256,7 +21260,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph and sna report the density as undefined. NetworkX counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. Its documentation says so (\"Self loops are counted in the total number of edges\").",
+    "reason": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph and sna report the density as undefined. NetworkX counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). Its documentation says so (\"Self loops are counted in the total number of edges\").",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21295,7 +21299,7 @@
   "measure": "density",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "why": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
+  "why": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -21303,7 +21307,7 @@
    {
     "variant": "density",
     "outcome": "differs",
-    "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible.",
+    "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994).",
     "tolerance": {
      "abs": 0.0,
      "rel": 1e-14
@@ -21341,7 +21345,7 @@
    "agreeing": 76,
    "differing": 5
   },
-  "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible. igraph (Python) 1.0.0 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
+  "reason": "As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once. The definition counts the ties that are possible (Wasserman and Faust 1994). igraph (Python) 1.0.0 was run. Of 81 comparisons with the reference value 76 agree and 5 differ, on cut_node_multi, multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (not named): As igraph: it counts the loops among the edges and divides by the pairs of distinct nodes, so a network with loops can pass 1: one edge and one loop on two nodes give 2, where the only pair is joined once."
  },
  {
@@ -23511,7 +23515,7 @@
     {
      "variant": "effective_size",
      "outcome": "differs",
-     "reason": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The definition ignores loops.",
+     "reason": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The definition ignores loops. The call names the nodes: without `nodes` NetworkX 3.7 takes another path, with other numbers on weighted networks and on directed ones with a node without out-ties (finding F025).",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-12
@@ -23530,7 +23534,7 @@
     {
      "variant": "effective_size_weighted",
      "outcome": "differs",
-     "reason": "Burt's effective size counts a node's neighbours; NetworkX's weighted formula also counts a neighbour's self-loop as redundancy (0.5 for node 0 of 1-0 plus a loop at 1, against 1).",
+     "reason": "Burt's effective size counts a node's neighbours; NetworkX's weighted formula also counts a neighbour's self-loop as redundancy (0.5 for node 0 of 1-0 plus a loop at 1, against 1). The call names the nodes: without `nodes` NetworkX 3.7 takes another path, with other numbers on weighted networks and on directed ones with a node without out-ties (finding F025).",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-12
@@ -24452,7 +24456,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "When several components (strong components of a digraph) share the largest eigenvalue the principal eigenvector is not unique, and the split between them depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is simple must match, and where igraph misses the vector there it is wrong (F470: 0 at every node, or another vector from call to call, without a warning). On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph returns 0 at every node (F104); python-igraph gives the Perron vector. Where only arcs of weight 0 close the cycles igraph also returns 0 at every node, as python-igraph does (F113).",
+     "reason": "When several components (strong components of a digraph) share the largest eigenvalue the principal eigenvector is not unique, and the split between them depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is simple must match, and where igraph misses the vector there it is wrong (F470: 0 at every node, or another vector from call to call, without a warning). On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph returns 0 at every node (F104); python-igraph gives the Perron vector. Where only arcs of weight 0 close the cycles igraph also returns 0 at every node, as python-igraph does (F113). The form takes a vector of the leading eigenvalue, and 0 at every node on the networks of F104 and F113 alone (runner/tool_rules.py).",
      "tolerance": {
       "abs": 5e-13,
       "rel": 5e-12
@@ -31419,7 +31423,7 @@
     {
      "variant": "krackhardt_dimensions",
      "outcome": "differs",
-     "reason": "Connectedness of a single node: sna gives 1, the definition NaN (1 - V / MaxV with no pair, 0 / 0); the null graph likewise has no pair. O2: the script hands sna the weight matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears (fuzz.md).",
+     "reason": "Connectedness of a single node: sna gives 1, the definition NaN (1 - V / MaxV with no pair, 0 / 0); the hierarchy and the efficiency are NaN on both sides.",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-12
@@ -41016,10 +41020,10 @@
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 12,
+   "agreeing": 6,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 12 comparisons with the reference value 12 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, florentine, kite, path10, real_small_glottolog_chibchan and 6 more. On complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 6 comparisons with the reference value 6 agree and 0 differ."
  },
  {
   "measure": "st_embedding_euler",
@@ -41058,10 +41062,10 @@
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 1,
+   "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more. It agrees on pair, but the reference value is the same number on every network, so agreeing with it says nothing. Of 1 comparison with the reference value 1 agrees and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more. It agrees on pair, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_intersection",
@@ -41102,10 +41106,10 @@
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 2,
+   "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 2 comparisons with the reference value 2 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_kfactor_edges",

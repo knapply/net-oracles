@@ -3748,6 +3748,13 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "Nothing. A stated constant holds only where the other side has no value, or at the places it names. The planted statement names every element, so that the plant asks what it asked before: values as declared pass, and one moved value does not."
+items = [
+  "scripts/agreement.py: declared_canaries(): does 8f624e30938d -> d0043120d9e2",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

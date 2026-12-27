@@ -99,9 +99,6 @@ data/measures.json	Freeman, Borgatti and White 1991	second	escholarship.org/uc/i
 data/measures.json	Girvan and Newman 2002	second	arXiv cond-mat/0308217, by the same authors	edges are ranked by the shortest paths along them
 data/measures.json	Mones, Vicsek and Vicsek 2012	paper	PMC3314676	the largest reach against the reach of every node
 data/measures.json	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
-data/reasons.json	Brelaz 1979	second	en.wikipedia.org/wiki/DSatur	ties of saturation go by the degree among the uncoloured nodes
-data/reasons.json	Estrada, Higham and Hatano 2009	abstract	arXiv 0905.4102	a betweenness from the exponential of the adjacency matrix
-data/reasons.json	Zhou et al. 2004	abstract	microsoft.com/en-us/research, Learning with Local and Global Consistency	labels spread to neighbours until they settle; the closed form is worked here
 fuzz/causes.py	Newman 2002	paper	arXiv cond-mat/0205405	the correlation of the degrees at the two ends of a tie
 fuzz/causes.py	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
 fuzz/known/harness.toml	Newman 2002	paper	arXiv cond-mat/0205405	the correlation of the degrees at the two ends of a tie

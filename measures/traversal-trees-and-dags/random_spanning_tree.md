@@ -45,9 +45,9 @@ A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 ## Random spanning tree {#random_spanning_tree}
 
-**Not established for every form.** `rst_edge_freq_weighted`, `rst_pair_freq_weighted`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `rst_chi_square`: the reference is a level chosen here, not a quantity of the network.
+**Not established for every form.** `rst_edge_freq_weighted`, `rst_pair_freq_weighted`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `rst_edge_freq`, `rst_pair_freq`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool. `rst_chi_square`: the reference is a level chosen here, not a quantity of the network.
 
-**One source on some networks:** `rst_edge_freq` on 19 of 20, `rst_edge_freq_nx` on 16 of 20, `rst_edge_freq_nx_weighted` on 6 of 7, `rst_pair_freq` on 19 of 20, `rst_pair_freq_nx` on 18 of 20, `rst_pair_freq_nx_weighted` on 6 of 7.
+**One source on some networks:** `rst_edge_freq_nx` on 16 of 20, `rst_edge_freq_nx_weighted` on 6 of 7, `rst_pair_freq_nx` on 18 of 20, `rst_pair_freq_nx_weighted` on 6 of 7.
 
 Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 

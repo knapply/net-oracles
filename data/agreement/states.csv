@@ -14,7 +14,7 @@ ap_nx_anneal,networkx,not-judged,0,0,0,19,0,0,0,19,0,19,0,0,10,0,0,0,0,0,0
 ap_nx_ramsey,networkx,not-judged,0,0,0,40,0,0,0,40,0,42,0,0,0,0,0,0,0,0,0
 ap_nx_random,networkx,not-judged,0,0,0,24,0,0,0,24,0,24,0,0,0,0,0,0,0,0,0
 ap_treewidth,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,41,0,0,0,0,0,0,0,0
-ap_tw_min_degree,networkx,not-judged,5,0,0,36,0,0,0,36,0,41,0,0,0,0,0,0,0,0,0
+ap_tw_min_degree,networkx,not-judged,0,0,0,36,0,0,0,36,0,46,0,0,0,0,0,0,0,0,0
 ap_vertex_cover,networkx,not-judged,0,0,0,0,0,0,0,0,2,0,39,0,0,0,0,0,0,0,0
 assort,bctpy,checked-convention,24,6,0,0,0,0,0,0,0,0,0,0,23,0,0,0,0,3,0
 assort,networkx,checked-convention,312,42,0,24,0,0,0,0,0,0,1,0,0,0,0,0,0,63,0
@@ -128,7 +128,7 @@ cat_interval,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
 cat_lans,backbone,checked-convention,9,4,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 cat_lattice_triangular,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,1,0,40,0,0,0,0,0,0
 cat_lollipop,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
-cat_mlf,backbone,checked-convention,5,3,0,1,0,0,0,1,0,0,0,0,6,0,0,0,0,0,0
+cat_mlf,backbone,checked-convention,5,4,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0
 cat_opentriad,ergm,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_si_state,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_sir,eon,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -257,7 +257,7 @@ cx_communicability,graphtool,checked-convention,22,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cx_communicability,netrankr,checked-agrees,23,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
 cx_communicability,networkx,checked-agrees,21,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
 cx_communicability_betweenness,centiserve,checked-defect,18,5,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
-cx_communicability_betweenness,graphtool,checked-defect,21,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cx_communicability_betweenness,graphtool,checked-defect,20,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cx_communicability_betweenness,networkx,checked-defect,17,1,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0
 cx_current_flow,graphtool,checked-agrees,84,0,0,0,0,0,0,0,1,0,0,0,20,0,0,0,0,0,0
 cx_current_flow,netrankr,checked-agrees,19,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0
@@ -596,7 +596,7 @@ kpp_single:distance_reach,keyplayer,checked-agrees,67,0,0,0,0,0,0,0,0,0,0,0,6,0,
 kpp_single:distance_reach,pyigraph,checked-agrees,67,0,0,0,0,0,0,0,0,0,3,0,3,0,0,0,0,0,0
 kpp_single:fragmentation,sna,checked-agrees,55,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0
 kpp_single:m_reach,keyplayer,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-krackhardt_dimensions,sna,checked-defect,33,6,0,9,0,0,0,0,0,0,40,0,0,0,0,0,0,3,0
+krackhardt_dimensions,sna,checked-defect,33,6,0,6,0,0,0,0,0,0,40,0,0,0,0,0,0,3,0
 label_propagation,networkx,not-judged,38,0,0,24,0,0,0,24,0,105,0,0,10,0,0,0,0,0,0
 label_propagation,pyigraph,checked-convention,55,2,0,17,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0
 lambda_connectivity,igraph,checked-agrees,40,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
@@ -745,7 +745,7 @@ nxs_find_cycle,networkx,checked-agrees,167,0,0,0,0,0,0,0,0,0,131,0,0,0,0,0,0,36,
 nxs_forest_flags,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 nxs_from_prufer,networkx,checked-agrees,78,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 nxs_from_prufer,pyigraph,checked-agrees,39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
-nxs_fw_tree,networkx,checked-agrees,158,0,0,0,0,0,0,0,8,0,77,0,3,0,0,0,0,0,0
+nxs_fw_tree,networkx,checked-agrees,81,0,0,0,0,0,0,0,8,77,77,0,3,0,0,0,0,0,0
 nxs_greedy_branching,networkx,not-judged,0,0,0,0,0,0,0,0,4,0,78,0,0,0,0,0,0,0,0
 nxs_is_simple_path,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 nxs_johnson_lengths,networkx,not-judged,0,0,0,0,0,0,0,0,2,0,39,0,0,0,0,0,0,0,0
@@ -896,12 +896,12 @@ st_edge_cover,networkx,checked-agrees,34,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0
 st_edge_cut,networkx,checked-agrees,34,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0
 st_edge_cut,pyigraph,checked-agrees,34,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0
 st_embedding,boost,not-judged,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,26,0
-st_embedding,networkx,not-judged,12,0,0,33,0,0,0,33,0,30,0,0,0,0,0,0,0,130,0
+st_embedding,networkx,not-judged,6,0,0,33,0,0,0,33,0,36,0,0,0,0,0,0,0,130,0
 st_embedding_euler,networkx,not-judged,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,26,0
 st_fill,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0
-st_hampath,networkx,not-judged,1,0,0,16,0,0,0,16,0,1,0,0,16,0,0,0,0,0,0
+st_hampath,networkx,not-judged,0,0,0,16,0,0,0,16,0,2,0,0,16,0,0,0,0,0,0
 st_intersection,networkx,checked-defect,1,0,0,17,0,0,0,0,1,0,0,0,0,0,0,0,0,22,0
-st_junction,networkx,not-judged,2,0,0,22,0,0,0,22,0,24,0,0,0,0,0,0,0,0,0
+st_junction,networkx,not-judged,0,0,0,22,0,0,0,22,0,26,0,0,0,0,0,0,0,0,0
 st_kfactor,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,22,0
 st_kfactor_edges,networkx,not-judged,3,0,0,15,0,0,0,15,0,18,0,0,4,0,0,0,0,42,0
 st_kl,networkx,checked-defect,10,25,0,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,0

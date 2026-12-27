@@ -43,7 +43,9 @@ The share of the other nodes that a node can reach along directed paths (Mones, 
 
 ## Reaching {#cx_reaching}
 
-**One source on some networks:** `cx_reaching_global` on 2 of 41, `cx_reaching_global_weighted` on 3 of 4, `cx_reaching_local` on 2 of 41, `cx_reaching_local_weighted` on 3 of 4.
+**Not established for every form.** `cx_reaching_global_weighted`, `cx_reaching_local_weighted`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
+
+**One source on some networks:** `cx_reaching_global` on 2 of 41, `cx_reaching_local` on 2 of 41.
 
 Measure id: `cx_reaching`. Original family: Centrality.
 

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # D-separators {#concept-top}
 
+**Not established: the comparison checks nothing.** [D separated](#gb_d_separated): see the first lines there.
+
 Family: [Components and connectivity](index.html). Subfamily: Cuts and separators. Concept id: `d_separator`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -41,6 +43,8 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 - [pearl1988probabilistic](../../references.html#pearl1988probabilistic) Pearl, J. (1988) Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference. doi:10.1016/C2009-0-27609-4
 
 ## D separated {#gb_d_separated}
+
+**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`gb_d_separated`).
 
 Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 

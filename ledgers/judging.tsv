@@ -2980,7 +2980,7 @@ scripts/agreement.py	constant_names()	2bfb96912ddb
 scripts/agreement.py	convention_reason()	514c09c1ba79
 scripts/agreement.py	csv_text()	6d27a75107a9
 scripts/agreement.py	current_manifest()	0b352d0ed55f
-scripts/agreement.py	declared_canaries()	8f624e30938d
+scripts/agreement.py	declared_canaries()	d0043120d9e2
 scripts/agreement.py	documented_unjudged()	1205d205ccaf
 scripts/agreement.py	followups()	5250374de41e
 scripts/agreement.py	fuzz_triage()	704fb0325980

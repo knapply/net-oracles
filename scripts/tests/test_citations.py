@@ -65,6 +65,14 @@ class Tree(unittest.TestCase):
             (Path(d) / "runner" / "x.py").write_text('"""The rule of Nobody and Noone (1901)."""\n')
             self.assertEqual(citations.named(Path(d)), {("runner/x.py", "Nobody and Noone 1901")})
 
+    def test_a_reason_repeated_from_the_manifest_is_counted_there(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            for f, text in (("harness/manifest/a.yaml", "by Nobody (1901)"), ("data/reasons.json", '"by Nobody (1901) and Noone (1902)"')):
+                (Path(d) / f).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / f).write_text(text)
+            self.assertEqual(citations.named(Path(d)), {("harness/manifest/a.yaml", "Nobody 1901"), ("data/reasons.json", "Noone 1902")})
+
     def test_the_tree_passes(self):
         self.assertEqual(citations.main(["check"]), 0)
 

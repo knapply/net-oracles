@@ -98,7 +98,7 @@ Measure id: `distances`. Original family: Paths and distances.
 
 ## Floyd-Warshall predecessor tree {#nxs_fw_tree}
 
-**Not established for every form.** `nxs_fw_tree_pred`, `nxs_fw_tree_pred_negative`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+**Not established for every form.** `nxs_fw_tree_valid`, `nxs_fw_tree_valid_negative`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool. `nxs_fw_tree_pred`, `nxs_fw_tree_pred_negative`: the answer follows NetworkX's own order or tie rule, which the reference restates.
 
 Measure id: `nxs_fw_tree`. Original family: Graph theory and combinatorics.
 

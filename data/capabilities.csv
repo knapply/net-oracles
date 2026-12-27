@@ -16,7 +16,7 @@ ap_nx_ramsey,networkx,not-judged,ramsey_R2,0,0,
 ap_nx_random,graphtool,reported-in-docs,random_graph,0,0,API listing
 ap_nx_random,networkx,not-judged,random_graph,0,0,
 ap_treewidth,networkx,not-judged,treewidth_min_fill_in,0,0,
-ap_tw_min_degree,networkx,not-judged,treewidth_min_degree,5,0,
+ap_tw_min_degree,networkx,not-judged,treewidth_min_degree,0,0,
 ap_vertex_cover,networkit,reported-in-docs,Cover,0,0,API listing
 ap_vertex_cover,networkx,not-judged,,0,0,
 assort,bctpy,checked-convention,,24,6,
@@ -988,7 +988,7 @@ cat_mesh,rustworkx,reported-in-docs,directed_mesh_graph; mesh_graph,0,0,API list
 cat_metric_s,networkx,reported-in-docs,s_metric,0,0,API listing
 cat_metropolis_potts_state,graphtool,reported-in-docs,PottsMetropolisState,0,0,API listing
 cat_mincuts_st,igraph,reported-in-docs,stMincuts,0,0,API listing
-cat_mlf,backbone,checked-convention,mlf,5,3,API listing
+cat_mlf,backbone,checked-convention,mlf,5,4,API listing
 cat_mm,ergm,reported-in-docs,mm,0,0,API listing
 cat_mnc,centiserve,reported-in-docs,mnc,0,0,API listing
 cat_mode_partition_state,graphtool,reported-in-docs,PartitionModeState,0,0,API listing
@@ -1375,7 +1375,7 @@ cx_communicability,igraph,reported-in-docs,subgraph_centrality,0,0,API listing
 cx_communicability,netrankr,checked-agrees,indirect_relations,23,0,
 cx_communicability,networkx,checked-agrees,communicability; communicability_exp; subgraph_centrality; subgraph_centrality_exp,21,0,
 cx_communicability_betweenness,centiserve,checked-defect,communibet,18,5,
-cx_communicability_betweenness,graphtool,checked-defect,,21,3,
+cx_communicability_betweenness,graphtool,checked-defect,,20,4,
 cx_communicability_betweenness,networkx,checked-defect,communicability_betweenness_centrality,17,1,
 cx_current_flow,graphtool,checked-agrees,,84,0,
 cx_current_flow,netrankr,checked-agrees,,19,0,
@@ -2267,7 +2267,7 @@ nxs_from_prufer,igraph,reported-in-docs,make_from_prufer,0,0,API listing
 nxs_from_prufer,jgrapht,reported-in-docs,PruferTreeGenerator,0,0,API listing
 nxs_from_prufer,networkx,checked-agrees,,78,0,
 nxs_from_prufer,pyigraph,checked-agrees,Prufer,39,0,API listing
-nxs_fw_tree,networkx,checked-agrees,,158,0,
+nxs_fw_tree,networkx,checked-agrees,,81,0,
 nxs_greedy_branching,networkx,not-judged,greedy_branching,0,0,
 nxs_is_simple_path,networkx,checked-agrees,is_simple_path,41,0,
 nxs_johnson_lengths,networkx,not-judged,,0,0,
@@ -2548,12 +2548,12 @@ st_edge_cover,networkx,checked-agrees,,34,0,
 st_edge_cut,networkx,checked-agrees,,34,0,
 st_edge_cut,pyigraph,checked-agrees,,34,0,
 st_embedding,boost,not-judged,,0,0,
-st_embedding,networkx,not-judged,,12,0,
+st_embedding,networkx,not-judged,,6,0,
 st_embedding_euler,networkx,not-judged,,0,0,
 st_fill,networkx,not-judged,,0,0,
-st_hampath,networkx,not-judged,hamiltonian_path,1,0,
+st_hampath,networkx,not-judged,hamiltonian_path,0,0,
 st_intersection,networkx,checked-defect,intersection_array,1,0,
-st_junction,networkx,not-judged,junction_tree,2,0,
+st_junction,networkx,not-judged,junction_tree,0,0,
 st_kfactor,networkx,checked-agrees,k_factor,17,0,
 st_kfactor_edges,networkx,not-judged,,3,0,
 st_kl,networkx,checked-defect,kl_connected_subgraph,10,25,

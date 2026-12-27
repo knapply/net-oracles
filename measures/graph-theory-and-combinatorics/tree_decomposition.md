@@ -42,6 +42,8 @@ A tree of overlapping groups of nodes that covers every edge; the treewidth is t
 
 ## Tree decomposition by minimum degree {#ap_tw_min_degree}
 
+**Not established for every form.** `ap_tw_min_degree`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
+
 Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
 **Definition.** Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
@@ -60,7 +62,7 @@ Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ap_tw_min_degree-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut\_node\_multi, cycle7\_dir, davis\_twomode, empty, florentine, gnp\_dir\_dense and 30 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, cycle7\_dir, davis\_twomode, empty, florentine, gnp\_dir\_dense and 30 more. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 5 comparisons with the reference value 5 agree and 0 differ.
+- <a id="why-ap_tw_min_degree-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut\_node\_multi, cycle7\_dir, davis\_twomode, empty, florentine, gnp\_dir\_dense and 30 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, cycle7\_dir, davis\_twomode, empty, florentine, gnp\_dir\_dense and 30 more. It agrees on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

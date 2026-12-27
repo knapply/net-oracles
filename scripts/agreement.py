@@ -1012,7 +1012,7 @@ def planted_as(outcome: str, expect: str) -> bool:
 def declared_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pairs: list[dict]) -> list[dict]:
     """A documented difference is held to its `expect` (as_declared): on a real documented pair
     of a value side and a documented side, the documented side's block is given an expect that
-    its own values meet (`values`: the constants it holds), and the pair must stay `documented`
+    its own values meet (`values`: the constants it holds, at every element), and the pair must stay `documented`
     (canary `declared`); then one of its values is moved to a number that is neither the other
     side's nor one of those constants, and the pair must be `differs` (canary `undeclared`): a
     wrong value under a documented tag is no documented difference. An expect that names a reading without a
@@ -1052,7 +1052,7 @@ def declared_canaries(refs_dir: str, rows: list[dict], known: dict, library: dic
                 return va, vb
             got, _ = judge_pairs(refs_dir, sub, known, library, plant=plant,
                                  expects={(p["entry"], doc): [{"same_as": f"{DEFINITION}/no such reading"} if name == "no_reading"
-                                                              else {"values": consts}]})
+                                                              else {"values": {"is": consts, "at": list(range(len(t)))}}]})
             oc = next((q["outcome"] for q in got if (q["a"], q["b"]) == key[2:]), "missing")
             out.append({"canary": name, "row": "/".join(key[:2]) + "/" + key[2] + "~" + key[3], "expect": expect,
                         "outcome": oc, "ok": planted_as(oc, expect)})

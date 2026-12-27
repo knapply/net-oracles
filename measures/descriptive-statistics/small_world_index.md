@@ -47,7 +47,9 @@ How far a network combines the clustering of a lattice with the short paths of a
 
 ## Small world {#small_world}
 
-**One source on some networks:** `small_world_omega` on 7 of 8, `small_world_sigma` on 2 of 9.
+**Not established for every form.** `small_world_omega`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
+
+**One source on some networks:** `small_world_sigma` on 2 of 9.
 
 Measure id: `small_world`. Original family: Generators and rewiring.
 

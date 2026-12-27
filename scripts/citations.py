@@ -38,6 +38,7 @@ KINDS = {".py", ".R", ".toml", ".yaml", ".tsv", ".cpp", ".java", ".json"}
 # outputs, made from other files or by a run; tests, whose names are often invented; and this register
 MADE = ("harness/golden", "harness/provenance", "harness/fixtures", "data/agreement", "data/corroboration", "data/fixtures.json",
         "data/findings_withdrawn.json", "data/findings_history.json", "data/citations", "scripts/citations.py")
+COPY = "data/reasons.json"      # scripts/agreement.py writes reasons of the manifest there: a work the manifest names stands in its line
 MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}
 
 
@@ -58,7 +59,9 @@ def sources(root: Path = ROOT) -> list[Path]:
 
 
 def named(root: Path = ROOT) -> set[tuple[str, str]]:
-    return {(str(p.relative_to(root)), w) for p in sources(root) for w in works(p.read_text(encoding="utf-8", errors="replace"))}
+    found = {(str(p.relative_to(root)), w) for p in sources(root) for w in works(p.read_text(encoding="utf-8", errors="replace"))}
+    manifest = {w for f, w in found if f.startswith("harness/manifest/")}
+    return {(f, w) for f, w in found if f != COPY or w not in manifest}
 
 
 def table(path: Path) -> list[dict]:

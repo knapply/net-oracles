@@ -40,7 +40,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## CD index {#nxs_cd_index}
 
-**One source on some networks:** `nxs_cd_index_delta3_weighted` on 16 of 17.
+**Not established for every form.** `nxs_cd_index_delta3_weighted`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `nxs_cd_index`. Original family: Graph theory and combinatorics.
 

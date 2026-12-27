@@ -44,7 +44,7 @@ Family: [Roles and positions](index.html). Subfamily: Equivalence and clustering
 
 ## Regular equivalence {#regular_equivalence}
 
-**One source on some networks:** `regular_equivalence_weighted` on 14 of 15.
+**Not established for every form.** `regular_equivalence_weighted`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `regular_equivalence`. Original family: Roles and positions.
 

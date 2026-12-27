@@ -42,6 +42,8 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Asteroidal {#st_asteroidal}
 
+**Not established for every form.** `st_asteroidal`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
+
 Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</p>

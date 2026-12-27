@@ -53,6 +53,7 @@ checks.yml	checks	push,workflow_dispatch	python harness/tools/conda_lock.py chec
 checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py check
 checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	checks	push,workflow_dispatch	python scripts/build.py --check
+checks.yml	checks	push,workflow_dispatch	python scripts/citations.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/conventions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/edge_agreements.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/entries.py check
@@ -67,7 +68,6 @@ checks.yml	checks	push,workflow_dispatch	python scripts/reproductions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/separation.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/standings.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/tool_arithmetic.py check
-checks.yml	checks	push,workflow_dispatch	python scripts/citations.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/unsaid.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/version_lock.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/workflow_shape.py check

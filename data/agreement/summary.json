@@ -2,30 +2,30 @@
  "schema": 1,
  "pack": {
   "tag": "2026.12.6",
-  "commit": "cbaeb3ad172384b425f254057cfb2474902f8ce3",
-  "refpack_sha256": "e62e822243e4121033e8f0c6f4617246de0583361f2049ce2e33faa754d6da9c"
+  "commit": "0ae28dea1b848b450754bc6c0ac36272471f8535",
+  "refpack_sha256": "33a0e007a33bb5d1fdf5a64989e8863aafed40c9963aef0276664cc7c811d218"
  },
  "fixtures": 41,
  "fixtures_not_judged": [],
- "known_keys_sha256": "8d8878b36cacec355fbfe626a6b9581e93be8a42120a32fb6bc35c48596397df",
+ "known_keys_sha256": "19a1bddfbb8254375a8cf126ab1f84fada3c0a01bce00fc913f55a0766a1238d",
  "pairs": {
-  "agree": 111146,
+  "agree": 111054,
   "agree_no_value": 2313,
   "bound": 315,
-  "constant": 2808,
+  "constant": 2899,
   "documented": 8284,
   "no_value": 34,
-  "other_unjudged": 764,
+  "other_unjudged": 766,
   "vacuous": 2145,
   "value_vs_undefined": 250
  },
  "units": {
-  "agree": 52427,
+  "agree": 52335,
   "agree_no_value": 1646,
-  "alone": 1563,
+  "alone": 1562,
   "bound": 389,
-  "constant": 2197,
-  "convention": 3231,
+  "constant": 2288,
+  "convention": 3233,
   "no_value": 51,
   "one_source": 4904,
   "outside": 25,
@@ -34,8 +34,8 @@
   "undefined_valued": 36,
   "vacuous": 1290
  },
- "required": 128059,
- "judged": 128059,
+ "required": 128060,
+ "judged": 128060,
  "stale_waivers": [
   "davis_twomode/fast_greedy/networkx",
   "gnp_und_dense/fast_greedy/networkx",
@@ -149,11 +149,11 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "45123bd9526e329ba3aa6547ec09c43bf7e0e5d42d22c908852117fa705ce001",
-   "lines": 128059
+   "sha256": "e43c20b964ed6ef249baafa6d9d3c0763db9f672641a130ae36f1fedc8a9b6d4",
+   "lines": 128060
   },
   "units.csv": {
-   "sha256": "eb32f549c61060ac558756934226ef8447a6d29e4a10df75f0c55f9cfb1da2df",
+   "sha256": "fd17467facf0220ebb113480d815c1e7be6f948a713fab1380ab7fc4416a9274",
    "lines": 77027
   }
  }
