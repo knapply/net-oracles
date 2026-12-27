@@ -1650,16 +1650,6 @@ why = "Networks whose negative lengths form no cycle below 0, and lengths of 0, 
 items = [
   "harness/common.py: the file: does a87dc9585960 -> af843ef1395b",
   "harness/listed_paths.py: the file: does 45725f4ff965 -> 26636289e9e4",
-  "harness/oracles/centrality_extra_definition_oracle.py: the file: does c5e4477475fb -> 64943e6e84d8",
-  "harness/oracles/core_definition_oracle.py: the file: does f6bdab77da33 -> 10eeaae5972b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The same optimum by another way, and still without a tool: Horton's cycles are kept once each as bits, and the cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program."
-items = [
-  "harness/oracles/cycles_definition_oracle.py: the file: does 21bca6a78165 -> 93c30fc64500",
 ]
 
 [[loosened]]
@@ -1706,8 +1696,6 @@ why = "Two new questions are answered by these scripts, whether the refinement o
 items = [
   "harness/oracles/similarity_definition_oracle.py: the file: does af9d0ff1fe4f -> 3791376c8281",
   "harness/oracles/similarity_networkx_oracle.py: the file: does 04c3439a746b -> 2b0c2a84b718",
-  "harness/oracles/traversal_definition_oracle.py: the file: does 730d18c86d62 -> 2c993c50b625",
-  "harness/oracles/traversal_networkx_oracle.py: the file: does c18d135e406f -> 6835b2075055",
 ]
 
 [[loosened]]
@@ -1828,14 +1816,6 @@ from = "item"
 why = "The network has edges of negative weight without directions, which are cycles of negative length by themselves; the computed tag that says so stands beside the old ones, and none is gone."
 items = [
   "harness/fixtures/real_small_senate_month: tags: [\"bipartite\", \"integer_weights\", \"negative_weights\", \"symmetric_nodes\"... (488576581f) -> [\"bipartite\", \"integer_weights\", \"negative_cycle\", \"negative_weights\",... (6aa1090874)",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The key player measures and the group betweenness are answered on networks they were left out of: optima on up to 200 nodes, where 40 was the limit, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity."
-items = [
-  "harness/oracles/resilience_definition_oracle.py: the file: does 95cd161c6d91 -> ed09c0ce06e2",
 ]
 
 [[loosened]]
@@ -2303,7 +2283,6 @@ from = "item"
 lets_pass = "the same"
 why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before."
 items = [
-  "harness/oracles/steiner_definition_oracle.py: the file: does ba774acadb2d -> ac09ba8778aa",
   "scripts/corroboration.py: NO_ROW_KINDS: does f838c0886a8c -> 87cba0620e3f",
   "scripts/corroboration.py: PLAIN: does 597ea0d99d97 -> f7f45458554d",
   "scripts/corroboration.py: REASON_KINDS: does 71518359fe9c -> 9caeffff791d",
@@ -2532,15 +2511,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated."
-items = [
-  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> 73fd4915fc88",
-  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 52c739410062",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks)."
 items = [
@@ -2580,14 +2550,6 @@ lets_pass = "fewer"
 why = "A tie of strength 0 has an infinite length and lies on no shortest path; igraph was given the length and counts a path of infinite length as one, so its answer differed for our input. The tie is left out before igraph is asked."
 items = [
   "harness/oracles/r_core.R: the file: does e1aa9700b4a0 -> 5e8722a49e24",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1."
-items = [
-  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> 3be437c10207",
 ]
 
 [[loosened]]
@@ -2656,14 +2618,6 @@ lets_pass = "more"
 why = "Path lengths beyond a 64-bit integer were an error of the script; they are now added as whole numbers of any size, so there is an answer to compare."
 items = [
   "harness/oracles/nx_order_definition_oracle.py: the file: does e200d95e0204 -> db35ea771cca",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks)."
-items = [
-  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 5d88108ba2b3",
 ]
 
 [[loosened]]
@@ -2824,14 +2778,6 @@ lets_pass = "fewer"
 why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A pair whose judge is a tool that --without names is counted apart, with that tool, in place of failing; a tool that is missing and not named fails the run, as does one that is named and there (fuzz/tests/test_open_pairs.py plants both)."
 items = [
   "fuzz/triage.py: open_lines(): does 9b1a9e50b895 -> 291027e3000e",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before."
-items = [
-  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 962ef0d916ec",
 ]
 
 [[loosened]]
@@ -3055,15 +3001,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py)."
-items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> 02a9f637e84f",
-  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 80702ad33e4a",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "Whether the estimate of a relational event model exists is settled in fractions before the search. Where it does not, there is no value; the search had stopped on some processors at a flat place of a likelihood that rises for ever, and given a coefficient of -72 or of -73 with a standard error of 7e15 or 1e16."
 items = [
   "harness/oracles/rem_definition_oracle.py: the file: does 5efb1e8c116f -> bc3925086065",
@@ -3072,25 +3009,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. The leading eigenvector behind the centralization is corrected beyond double precision, which loosens nothing."
-items = [
-  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> 8f4c78b0b166",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. A function added to it proves a leading vector beyond double precision."
 items = [
   "harness/eigen_check.py: the file: does 88742ebe1fae -> 3f2e4c8beee0",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer."
-items = [
-  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> b9edf34aa04f",
 ]
 
 [[loosened]]
@@ -3148,6 +3069,390 @@ lets_pass = "more"
 why = "The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both). The scripts that may have written a value include one that names its measure from outside its area (communities_networkx_oracle.py writes louvain_modularity, an entry of subgroups). Without it the audit of an update held 294 files of subgroups_networkx_oracle.py for old ones, because the other script had run later. It touches the 96 files of louvain_modularity and louvain_modularity_resolution, which have two possible scripts now and are compared within their entry; where only one of the two ran, they are counted aloud as not told apart."
 items = [
   "scripts/golden_audit.py: main(): does c4ac0ee4eb77 -> d2376233d5ed",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A time limit may be listed for the entries it speaks of, and such a line no longer lets another entry of the script pass."
+items = [
+  "fuzz/triage.py: listed(): does 4ba9b693bd98 -> 1b28ba0777df",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A line may name the entries whose time limit it speaks of."
+items = [
+  "fuzz/triage.py: load_silences(): does 60a465f891c3 -> fc3f92a0439a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One line for every tool and entry says that a network without nodes has no value of a script, in place of 477 lines for single entries: an entry that was not listed there passes now. The definitions have no list of silences any more."
+items = [
+  "fuzz/triage.py: silence_rows(): does ee64f6acd73b -> 5114d92ab435",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A script stopped as a whole at the time limit is known where every one of its entries that ran out of time on the network is, since it did not reach its end for them, and a network it did not begin where all its stops at the limit are known; before, each needed a line for the whole script, which let every entry pass."
+items = [
+  "fuzz/triage.py: stop_rows(): does 92deec66cdf6 -> d262692aa6fb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The longest common denominator may be given by the caller; the distances are the same whole numbers of one unit."
+items = [
+  "harness/exact_lengths.py: the file: does 2b52ce61f7a3 -> dcde4784083a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/approx_centrality_definition_oracle.py: the file: does 7a1ea5788397 -> 2c4031a91676",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "On a network without nodes the script gives no value where it ended in an error. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/approximation_definition_oracle.py: the file: does bcaf87b9bf9a -> 006062a21856",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "On a network without nodes the script gives no value where it ended in an error; the other answers are as before."
+items = [
+  "harness/oracles/approximation_networkx_oracle.py: the file: does ec35578d15d5 -> c68f40f75438",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The tail of the binomial is summed for strengths of any size, and a negative weight, which is no count of draws, gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/backbone_definition_oracle.py: the file: does 22914610535c -> 9745b0e44475",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/blockmodels_definition_oracle.py: the file: does 5c1a9ce6b1fe -> e70e3882fa86",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/communities_definition_oracle.py: the file: does 58195d0ace2a -> 753b8df53616",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/community_nx_definition_oracle.py: the file: does ac801cd3f9d1 -> 4efa3cc5b76b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/css_definition_oracle.py: the file: does 191eb67a2ca2 -> 444453ee86a6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "More than 200,000 cycles of any length are not listed, as in the definition; the answers to the rest are as before."
+items = [
+  "harness/oracles/cycles_networkx_oracle.py: the file: does 8ee42dadd0a3 -> 6ae76b240ca1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/descriptive_definition_oracle.py: the file: does 9e8faa27e314 -> 5e7be1f1065d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/ergm_definition_oracle.py: the file: does eab289997691 -> 69918b42b225",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whole numbers go to the network simplex as such, on which it ends; the values are those committed."
+items = [
+  "harness/oracles/flow_networkx_oracle.py: the file: does 92622827bf14 -> f0da28ac3eeb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/graph_theory_definition_oracle.py: the file: does c3d43ffcd07d -> 6d631a85252c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> f057193e2007",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/layout_definition_oracle.py: the file: does 12ee06123bcc -> 7a826abf7262",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/nx_shims_definition_oracle.py: the file: does 5b736f6d28f3 -> 9e7b02549b7c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/paths_definition_oracle.py: the file: does ecf8498df598 -> 5fdfad9781a8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/signed_definition_oracle.py: the file: does 6d58e29a2328 -> f58863dbc5c3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/spatial_definition_oracle.py: the file: does 6322bde23f87 -> bed047df2ef5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where NetworkX's iteration does not reach the step our script asks for, the script says so and gives no value; before, it ended in an error there."
+items = [
+  "harness/oracles/spectral_networkx_oracle.py: the file: does 1d6d8def4e7a -> f48329a470f1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search over the arcs goes to each arc once, and the earliest arrivals take one search a node; the values are those committed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/temporal_definition_oracle.py: the file: does 41afaea550db -> 85ccad507fc1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The broadcast time is found without a call per node, the same on 300 random trees. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/traversal_b_definition_oracle.py: the file: does 49c59f06a11e -> 4493fb008198",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/trees_definition_oracle.py: the file: does 42f780d8adb1 -> 0c756827e85f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The number of spanning trees is counted in whole numbers. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/trees_random_definition_oracle.py: the file: does 66f8d82bd6eb -> 96bc55c72eb6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/twomode_definition_oracle.py: the file: does d09f33ae756f -> 2dcc9b5af460",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A definition has room to call itself once per node, a cell that has nothing is declined for the reason its functions give, and on a network without nodes for that. A script that ended in an error there gives no value, and what no reason is given for stays unknown."
+items = [
+  "harness/unit.py: the file: does 7148dee7f186 -> 85c94f066b25",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A cell is asked through the same loop as in the scripts: what has no value says why, and the values are the same."
+items = [
+  "harness/unit_adapter.py: measure(): does 7e4b794af904 -> 2ea044c25fcf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. Lengths are 1 / w for strengths, and a strength below 0 has none: the edge betweenness over strengths has no value there now, as the node betweenness had none. A candidate is held to nothing on those networks. The leading eigenvector behind the centralization is corrected beyond double precision, which loosens nothing. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/roles_definition_oracle.py: the file: does 5357e567f5ab -> 143276579e6b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Networks whose negative lengths form no cycle below 0, and lengths of 0, had no value; now the shortest paths there are answered, by a search that allows such lengths or one by one, so more answers are held to a value. A resistance of 0 has no conductance and gives no value; before, the script ended in an error there. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/centrality_extra_definition_oracle.py: the file: does c5e4477475fb -> bbee96f23430",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Networks whose negative lengths form no cycle below 0, and lengths of 0, had no value; now the shortest paths there are answered, by a search that allows such lengths or one by one, so more answers are held to a value. Pairs of nodes far from a shortest path are told in double precision and the others compared exactly as before, so betweenness by strength ends on networks of 169 nodes. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/core_definition_oracle.py: the file: does f6bdab77da33 -> 7334e0f3b174",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before. The shortest paths between two terminals are followed without a call per node, and past 10,000 of them no value is given. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/steiner_definition_oracle.py: the file: does ba774acadb2d -> 8b4850cc64e3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/eigenvectors_definition_oracle.py: the file: does f53fa6b575bd -> bf9ab83bdbcd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The check of a computed eigenvalue or vector took a scale of at least 1 and now takes that of the matrix, so on weights below 1 it asks for more; a gap between two eigenvalues counts from 1e-9 of the matrix's scale, so on small weights a value is given and compared where the script had declined it as repeated. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 6fb9f78f697f -> 425d84ca03b5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The key player measures and the group betweenness are answered on networks they were left out of: optima on up to 200 nodes, where 40 was the limit, by sets of nodes held as bits, and lengths of 0 or below, by listing the paths. What was answered before is the same quantity. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/resilience_definition_oracle.py: the file: does 95cd161c6d91 -> 74b19ba18208",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The least codelength over every partition of up to ten nodes limits the entries of Infomap, in exact fractions of the flow (codelength_exact.py). The solver stops 1e-6 from the best total, whatever the weights, and with a gap of 1e-4: its answer on light weights, or on weights over many orders of magnitude, was not the best one. The weights are scaled to 1e6, the totals added up in fractions, and edges that cannot be in a better set left out until nothing changes; the values of a wrong definition are the only ones that move (scripts/tests/test_scaled_weights.py, and exhaustive search on small networks). Nodes without a tie are left out of the integer program: they add nothing to the modularity of any group. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 06ca041f2e42",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The matrix is multiplied by a power of 2 before the principal curvature is sought, which rounds nothing: the bounds of the method are for elements near 1. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does cff3cebb2c3e -> d536a0d39cf1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The reading of NetworKit's Katz scores follows its iteration to the step where the tool ends, when the lengths of two iterates agree to 1e-15; on a directed path a small score is then a hundredth short. Before, it solved the equation the iteration heads for, and lost digits on the way. It also ends where an iterate comes back, and declines after 10,000 steps, which no network has needed. On 54 fixtures it moves by less than a hundred thousandth of the tolerance, and on 400 random networks, with and without weights, it matches NetworKit 11.3 to a thousandth of it. A rule for NetworkX's connected_double_edge_swap is added; the others read as before. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/readings_definition_oracle.py: the file: does 5c974c3500cf -> 49735417771b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The same optimum by another way, and still without a tool: Horton's cycles are kept once each as bits, and the cheapest full matching is found by alternating paths in whole numbers in place of a library's integer program. More than 200,000 cycles of any length are not listed. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/cycles_definition_oracle.py: the file: does 21bca6a78165 -> 671a9da03408",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution of the linear system is unchanged and is now checked by its residual, since a tool stands on the same solver; a system that is not solved to the stated size gives no value or stops the script. The solution for Bonacich power is then refined in fractions, which only brings it nearer. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/spectral_definition_oracle.py: the file: does f9fa1197d036 -> b10ef95f6fd9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Two new questions are answered by these scripts, whether the refinement of Weisfeiler and Leman tells two networks apart and the breadth-first order of the edges from one node; the answers to the old ones are as before. A length falling round a cycle is told by one rule, and the network then has no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/traversal_definition_oracle.py: the file: does 730d18c86d62 -> 994c755d3940",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Two new questions are answered by these scripts, whether the refinement of Weisfeiler and Leman tells two networks apart and the breadth-first order of the edges from one node; the answers to the old ones are as before. On a network without nodes the script says that there is no source; before, it ended in an error there."
+items = [
+  "harness/oracles/traversal_networkx_oracle.py: the file: does c18d135e406f -> 3e58aa3675c0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). The n-cliques, the k-plexes, the edge connectivity and the lambda sets are found by a shorter way with the same answers on 400 random networks and every committed one, and a search past its limit of steps gives no value. Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does ea9cc82817ff -> a852245b5ae5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whether the script had a value followed the processor's kernels. A zero of the leading eigenvector is now proved beyond double precision, where a machine whose rounding passed the threshold gave no value (a path of 427 nodes). The Perron vector's correction stops when it no longer shrinks, not when the residual of the heaviest row does, which left a network of weights over twelve orders without a value on some machines. A coreness that two starts of the search reach differently at the same residual, or whose search does not settle, is no value: which of them came out was chance, as on two triangles, where either is the core (scripts/tests/test_kernels.py). Where a function of the definition has no value it now says why, and the triage of the generated networks looks for the reason in its list; before, the cell was left out without a word. No value moves."
+items = [
+  "harness/oracles/nx_power_definition_oracle.py: the file: does d9ebf9e51b40 -> 0281955e24c9",
 ]
 
 [[loosened]]
@@ -3215,9 +3520,9 @@ items = [
   "bb_lans/backbone: differs_when: + zero_weights",
   "bb_lans_directed/backbone: differs_when: + multi_edges, zero_weights",
   "bb_mlf/backbone: differs_when: + zero_weights",
-  "bb_mlf/definition: undefined_when: + fractional_weights",
+  "bb_mlf/definition: undefined_when: + fractional_weights, negative_weights",
   "bb_mlf_directed/backbone: differs_when: + zero_weights",
-  "bb_mlf_directed/definition: undefined_when: + fractional_weights",
+  "bb_mlf_directed/definition: undefined_when: + fractional_weights, negative_weights",
   "betweenness/bct: differs_when: + multi_edges",
   "betweenness/networkit: undefined_when: + null_graph",
   "betweenness_normalized/boost: differs_when: + directed",
@@ -3832,6 +4137,7 @@ items = [
   "known key louvain_seeds_weighted/*/C51: + known",
   "known key modularity_weighted/graphtool/C33: + known",
   "known key nxp_eigenvector/networkx/C39: + known",
+  "known key nxp_eigenvector_weighted_capped/networkx/C39: + known",
   "known key nxp_hits/networkx/C39: + known",
   "known key nxp_hits_raw_weighted/networkx/C39: + known",
   "known key optimal_modularity_weighted/igraph/O48: + known",
