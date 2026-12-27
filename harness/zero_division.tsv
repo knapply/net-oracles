@@ -217,7 +217,7 @@ skipped	spectral.pagerank	a[j, :] / out[j]	a node without outgoing weight: the w
 skipped	spectral.relative	float(e[key + '_fraction']) / lam	the largest eigenvalue is 0: a parameter, not a value: every one is allowed then, as the series ends, and all tools of the entry are given the fraction itself
 skipped	spectral.shares	(size - 1) / (fx.n - 1)	nan for a group without ties and for a single node; the numbers beside them are counts
 skipped	spectral.shares	internal / total	nan for a group without ties and for a single node; the numbers beside them are counts
-skipped	steiner_exact.integer_programme	Fraction(w, top)	one terminal or no edge: nothing to join, a least weight of 0
+skipped	steiner_exact.integer_programme	Fraction(w, top)	a least weight of 0: the terminals are joined by edges of weight 0, and that is the answer
 skipped	steiner_exact.optimum	Fraction(least, unit)	one terminal or no edge: nothing to join, a least weight of 0
 skipped	structure_nx.edge_program	1000000.0 / most	no edge: the matching is empty and the solver is not run
 skipped	temporal.average_distance	total / span	no walk between the two nodes: the distance is infinite and written as no value

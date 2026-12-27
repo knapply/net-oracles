@@ -1130,7 +1130,7 @@ harness/oracles/spectral_matrices_definition_oracle.py	the file	e5ec3827ee08
 harness/oracles/spectral_matrices_networkx_oracle.py	the file	c4f3a1c2134b
 harness/oracles/spectral_networkx_oracle.py	the file	f48329a470f1
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
-harness/oracles/steiner_exact.py	the file	602871a693f0
+harness/oracles/steiner_exact.py	the file	439da826409a
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
 harness/oracles/structure_nx_definition_oracle.py	the file	6494a553af5f
 harness/oracles/structure_nx_networkx_oracle.py	the file	566f053bf940
