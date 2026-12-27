@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.
+The maximum flow between other pairs of nodes that passes through a node (Freeman, Borgatti and White 1991), summed over the pairs. Computed here, in our words, as the drop in the maximum flow of a pair when the node is removed. Tools scale the sum in different ways.
 
 <div class="formula-block"><p class="formula-name"><strong>Flow betweenness (Freeman, Borgatti and White 1991)</strong> <span class="applies">applies to: directed, raw</span></p><div class="formula">\[C_F(v)=\sum_{\substack{s\ne v\ne t}}\bigl(m_{st}-m_{st}^{-v}\bigr)\]</div><p class="formula-where">The part of the maximum flow between other pairs that cannot avoid \(v\). For undirected graphs each unordered pair counts once.</p></div>
 
@@ -52,7 +52,7 @@ The maximum flow between other pairs of nodes that depends on a node (Freeman, B
 
 Measure id: `flow_betweenness`. Original family: Centrality.
 
-**Definition.** The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.
+**Definition.** The maximum flow between other pairs of nodes that passes through a node (Freeman, Borgatti and White 1991), summed over the pairs. Computed here, in our words, as the drop in the maximum flow of a pair when the node is removed. Tools scale the sum in different ways.
 
 <p><strong>What is computed.</strong> The formulas above; capacities are 1 per edge or the edge value; the norm uses the total maximum flow between other pairs.</p>
 

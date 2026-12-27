@@ -1604,8 +1604,9 @@ def triangle_share(g):
 
 
 def effective(weighted=False, share=False):
-    """Burt (1992): over the contacts j of a node, 1 less the sum over its other contacts q of p_iq m_jq, m the tie of j
-    and q over the strongest of j; `share`: over the number of contacts."""
+    """The effective size, the formula in our words (no source of it was opened, scripts/citations.py): over the contacts j of a
+    node, 1 less the sum over its other contacts q of p_iq m_jq, m the tie of j and q over the strongest of j; `share`: over the
+    number of contacts."""
     def value(g):
         z: list = [Counter() for _ in range(g.n)]
         for a, b, w in g.edges:
