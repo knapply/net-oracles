@@ -3531,7 +3531,6 @@ lets_pass = "fewer"
 why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before. Entries on which sources agree only where the answer takes no work (a marker, a rule without a method, one or two nodes) are a group of their own and no longer count as corroborated or partial; an entry may still name one as the place where its draws are checked."
 items = [
   "scripts/corroboration.py: STATES: does 551d86ba7d05 -> 8f051721e2ef",
-  "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> 5079e3639d80",
   "scripts/corroboration.py: open_entries(): does 9b001232b309 -> 949f738fd26b",
   "scripts/corroboration.py: plain_reason(): does ebfdf835f8ca -> d0b06528b066",
   "scripts/corroboration.py: reason_problems(): does b5033ac01e92 -> dc182c3534a0",
@@ -3760,6 +3759,14 @@ lets_pass = "fewer"
 why = "The interval that rho of the network autocorrelation is looked for in ends at the spectral radius, which with weights below 0 is now given only where it is proved that no eigenvalue lies above it (harness/radius_digits.py); before, a group of nearly equal eigenvalues that the solver put below another could lie above it, and nothing said so. Where a function of the definition has no value it says why."
 items = [
   "harness/oracles/inference_definition_oracle.py: the file: does 323d02223b61 -> fcffc48b4f10",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Of what decides nothing: a sentence of the page of the lanes, which now says that the page of what is not established counts, with the entries whose agreement takes no work, those of that kind with a constant reference. The states, the counts and the pins are as before."
+items = [
+  "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> c181f7631142",
 ]
 
 [[loosened]]

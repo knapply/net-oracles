@@ -13,6 +13,7 @@ import defects
 import excuse_kinds
 import left_out_rows
 import bib as bibtex
+import citations
 import page_text
 import reasons as reason_text
 import reproductions
@@ -125,6 +126,7 @@ def load_all():
         "bib": bibtex.parse(open(os.path.join(DATA, "references.bib"), encoding="utf-8").read()),
         "bib_faults": bibtex.faults(open(os.path.join(DATA, "references.bib"), encoding="utf-8").read()),
     }
+    d["readings"] = citations.table(citations.LIST), citations.unread()[1]
     d["vocabulary"] = load_json("definitions/_vocabulary.json")["cases"]
     d["definitions"] = {}
     for fp in sorted(glob.glob(os.path.join(DATA, "definitions", "*.json"))):
@@ -456,7 +458,7 @@ OPEN_TEXT = {
     "no_one_value": "Several answers are right, or the answer is one tool's own random draw, or the reference is a level chosen here. No source could confirm a value. The detail names what is checked instead.",
     "one_source": "One source, or several that are not independent of each other. An equality between them is not counted as agreement.",
     "no_reference": "No value to hold a tool to: only a limit, a property or the absence of a value is recorded.",
-    "no_work": "Independent sources agree on these entries, but only on networks where the answer takes no work: no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes. A program that knows nothing of the measure gives the same answers there. None of these entries is counted as established.",
+    "no_work": "Independent sources agree on these entries, but only on networks where the answer takes no work: no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes. A program that knows nothing of the measure gives the same answers there. None of these entries is counted as established. The status of an entry in `data/corroboration/entries.csv` is %(trivial)s, %(n_trivial)d of them, or, where the reference is the same on every network besides, %(constant)s, %(n_constant)d of them; `answers/lanes.md` counts the first alone.",
     "nothing_checked": "These entries check nothing. The reference is the same on every network, so a match says nothing about the tool that gives it, and no match on them is counted as evidence.",
 }
 
@@ -471,7 +473,13 @@ def open_page(d, mpath):
     body = "# Not established {#not-established}\n\nThe entries of the harness whose value no second independent source confirms, whether or not a measure page shows them. An entry is one form of a measure, with its parameters, as `harness/manifest/` names it. Entries that only some networks lack a second source for are marked on their measure's page.\n"
     for k, title in NOT_ESTABLISHED.items():
         rows = [o for o in d["open"] if o["state"] == k]
-        body += "\n## %s {#%s}\n\n%s Entries: **%d**.\n\n" % (title[len("Not established: "):-1].capitalize(), k.replace("_", "-"), OPEN_TEXT[k], len(rows))
+        said = OPEN_TEXT[k]
+        if k == "no_work":
+            status = {r["entry"]: r["status"] for r in d["corroboration"]}
+            of = collections.Counter(status[o["entry"]] for o in rows)
+            assert set(of) <= {"trivial", "constant"}, of
+            said %= {"trivial": code("trivial"), "constant": code("constant"), "n_trivial": of["trivial"], "n_constant": of["constant"]}
+        body += "\n## %s {#%s}\n\n%s Entries: **%d**.\n\n" % (title[len("Not established: "):-1].capitalize(), k.replace("_", "-"), said, len(rows))
         body += table(["Entry", "Measure", "Why", "Detail"], [[
             code(o["entry"]), "; ".join("[%s](%s#%s)" % (esc(m), mpath(m)[0], mpath(m)[1]) for m in o["measures"]) or "none",
             esc(o["why"]), esc(o["detail"])] for o in rows]) + "\n"
@@ -959,7 +967,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
     files["index.md"] = page({"title": "Home", "layout": "default", "nav_order": 1, "permalink": "/"}, body)
 
     # data page
-    schema_rows = [[code("data/" + n), s] for n, s in [
+    listed = [
         ("tools.json", "Tools: id, name, language, version tested, license, homepage, citation key, role, how it was run."),
         ("measures.json", "Measures: id, name, original family, concept, variant label, definition, citation keys."),
         ("concepts.json", "Concepts: id, name, family, subfamily, definition, citation keys. A concept groups measures that are the same quantity, alternative algorithms, options or one tool's function for it."),
@@ -979,7 +987,9 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`), per thread mode, each row from one named job; hardware in `benchmarks/hosted-environments.json`. Derived from the timing records `bench/results/hosted-cells.jsonl.gz`."),
         ("definitions/<family-slug>.json", "Precise definitions per concept of a family: notation, LaTeX formulas, variants per measure, edge cases (what the published definition gives and what each tool does). Cases are defined in `definitions/_vocabulary.json`; procedure in `data/definitions/README.md`."),
         ("examples.json", "One worked example for each of the best known concepts: a small network (`ab` is an undirected edge, `a>b` a directed one) and its values, computed from the definition by `scripts/examples.py`."),
-        ("references.bib", "BibTeX for every cited key.")]]
+        ("references.bib", "BibTeX for every cited key.")]
+    there = {os.path.join(os.path.dirname(n.split(", ")[0]), os.path.basename(f)) for n, _s in listed for f in n.split(", ")}
+    schema_rows = [[code("data/" + n), s] for n, s in listed + [x for x in OTHER_FILES if x[0] not in there]]
     body = "# Data and schemas\n\n" + table(["File", "Content"], schema_rows) + """
 
 Each JSON or CSV file has a JSON Schema in `data/schema/` (draft 2020-12). `python3 scripts/build.py --check` validates all of them with a stdlib-only validator and checks the joins below, that every measure appears in exactly one concept page, and that every alias resolves to an anchor on its page. How measures were grouped into concepts and concepts into subfamilies is written down in [`data/README.md`](https://github.com/knapply/net-oracles/blob/main/data/README.md).
@@ -1259,7 +1269,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         if t["citation_key"]: cited[t["citation_key"]].append("the tool %s" % esc(t["name"]))
     for c in concepts:
         for k in c["references"]: cited[k].append("[%s](%s)" % (esc(c["name"]), curl(c, "")))
-    body = "# References\n\nThe papers and packages in `data/references.bib`, by key, with the pages that rest on each. A paper without such a page is cited for a finding, a convention or a network, or is kept for a measure whose page does not use it yet.\n\n"
+    body = "# References\n\nThe papers and packages in `data/references.bib`, by key, with the pages that cite each. A paper without such a page is cited for a finding, a convention or a network, or is kept for a measure whose page does not use it yet.\n\n" + readings(*d["readings"]) + "\n\n"
     for k in sorted(d["bib"]):
         body += '- <a id="%s"></a>`%s` %s%s\n' % (k, k, cited_as(k), " Used for: " + ", ".join(cited[k]) + "." if cited[k] else "")
     files["references.md"] = page({"title": "References", "layout": "default", "nav_order": 9}, body)
@@ -1276,6 +1286,56 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     # llms.txt
     files["llms.txt"] = llms(d, families)
     return files
+
+
+# The files of data/ that hold no schema: the counts and lists that scripts write, and the registers that checks read. On data.md and in llms.txt.
+OTHER_FILES = [
+    ("agreement/states.csv", "generated by scripts/agreement.py: per measure and tool the state and the number of judged units of each outcome; every checked state of capabilities.csv comes from it."),
+    ("agreement/summary.json", "the pinned reference pack that was judged, counts, plants, and the sha256 of the full tables."),
+    ("agreement/outside.csv", "networks outside the small tier on which a tool is documented to differ."),
+    ("agreement/unjudged.csv", "entries and sides whose value some network leaves to that side alone."),
+    ("agreement/followups.csv", "the differs_when tags under which a tool agrees."),
+    ("agreement/platforms.csv", "per platform, tool and entry, the values that a platform does not compute, with the reason."),
+    ("agreement/excuses.json", "how many cells are held to a value, only bounded, excused, undefined or not computed (scripts/excuses.py)."),
+    ("agreement/sized.csv", "networks of thousands of nodes: per tier, entry and pair of tools the count of each outcome (scripts/sized_agreement.py)."),
+    ("agreement/sized-summary.json", "the assets, the counts per tier, the plants and the sha256 of the full table behind sized.csv."),
+    ("corroboration/entries.csv", "generated by scripts/corroboration.py: per entry of the harness its status and how many independent sources agree, by kind of source."),
+    ("corroboration/lanes.csv", "the entries without a second source on every row, with a suggested one."),
+    ("corroboration/measures.json", "per measure whether its value is established, and what is open."),
+    ("corroboration/open.json", "every entry that is not established, with why (the page not-established.md)."),
+    ("corroboration/not_computed.json", "values that were not worked out for the time or the memory they take."),
+    ("corroboration/summary.json", "the counts of the second sources, and the pinned ones."),
+    ("citations.tsv", "what was opened of each work that a source file names by author and year. Columns: file, citation, opened (paper, abstract, record, second or none), where, holds (what of the file's words stands there)."),
+    ("citations_unread.tsv", "the works named before citations.tsv was kept, whose reading nobody recorded, with the files that name them; its number may only fall (scripts/citations.py)."),
+    ("file_facts.toml", "sentences of the manifest and of the data that state a fact about our own reference outputs, each with the test that holds it to them (scripts/file_facts.py)."),
+    ("prose_numbers.toml", "where every number of README.md comes from (scripts/prose_numbers.py)."),
+    ("imported.json", "the hash of the checked rows of capabilities.csv, so that a row edited by hand is refused (schema data/schema/imported.schema.json)."),
+    ("method.md", "the hand-written part of method.md: how entries are compared and labelled."),
+]
+
+
+def unlisted(files, held=None):
+    """README.md says that llms.txt lists every file: each file of data/ stands there by its path, and data.md names it. The
+    schemas and the files of data/definitions/ stand there by their pattern."""
+    if held is None:
+        held = sorted(p.relative_to(DATA).as_posix() for p in Path(DATA).rglob("*") if p.is_file() and not p.name.startswith("."))
+    held = [f for f in held if not f.startswith(("schema/", "definitions/"))]
+    out = ["llms.txt: data/%s is not listed: say in scripts/build.py what it holds" % f for f in held if not re.search(r"\bdata/%s(?![\w/-]|\.\w)" % re.escape(f), files["llms.txt"])]
+    return out + ["scripts/build.py: OTHER_FILES names %s, which is no file of data/" % f for f, _t in OTHER_FILES if f not in held]
+
+
+def readings(rows, old):
+    """What the references page says of the reading behind the names: rows of data/citations.tsv, (file, work) pairs of citations_unread.tsv."""
+    read = {r["citation"] for r in rows if r["opened"] != "none"}
+    none, open_ = {r["citation"] for r in rows} - read, {w for _f, w in old}
+    works = read | none | open_
+    kinds = collections.Counter(min((r["opened"] for r in rows if r["citation"] == w), key=citations.OPENED.index) for w in read)
+    words = {"paper": "the text", "abstract": "the abstract", "record": "the record of the publisher or a library alone", "second": "another source that says what stands in it"}
+    return ("**A citation here is not a statement that somebody read the work.** The files of the project name %d works by author and year. For %d of them "
+            "it is recorded what was opened, for at least one file that names them (at best: %s); for the other **%d** no reading is recorded: they were named before the "
+            "record was kept, or it says that nothing was opened. `data/citations.tsv` says what was opened and what of the file's words stands there, `data/citations_unread.tsv` "
+            "lists the names without such a line, and `scripts/citations.py` refuses a new name without one."
+            % (len(works), len(read), ", ".join("%s for %d" % (words[k], kinds[k]) for k in citations.OPENED if kinds[k]), len(works - read)))
 
 
 def llms(d, families):
@@ -1306,6 +1366,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.
 - data/examples.json: object keyed by concept id. Per concept: network (edges as `ab`, undirected, or `a>b`, directed) and text (the values worked out from the definition, and what a tool with another convention gives).
 - data/references.bib: BibTeX for every key used above.
+{chr(10).join("- data/%s: %s" % x for x in OTHER_FILES)}
 
 ## Joins
 
@@ -1454,7 +1515,7 @@ def main(argv):
         if len(errs) > 50: print("  ... %d more" % (len(errs) - 50))
         return 1
     files = build(d)
-    perrs = check_pages(d, files) + check_open(d, files) + check_steps(d, files) + not_there(files["data.md"])
+    perrs = check_pages(d, files) + check_open(d, files) + check_steps(d, files) + not_there(files["data.md"]) + unlisted(files)
     perrs += left_out_rows.unprinted(left_out_rows.rows(Path(ROOT)), files, code, esc)
     if perrs:
         print("page validation failed:")

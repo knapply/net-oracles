@@ -332,7 +332,7 @@ gmx_transition:
     definition:
       call: "A[u][v] / (row sum of A at u); a row without weight stays 0, where each entry is 0 / 0: the convention NetworkX, graph-tool and scikit-network share"
     networkx:
-      call: "nx.to_numpy_array(nx.stochastic_graph(G.to_directed())): each arc over its tail's total weight, a row without weight 0"
+      call: "nx.to_numpy_array(nx.stochastic_graph(G.to_directed())), G the multigraph, each edge of weight 1: each arc over its tail's total weight, a row without weight 0"
     graphtool:
       call: >-
         graph_tool.spectral.transition(g) transposed (graph-tool writes the arc j -> i at row i)

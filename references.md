@@ -8,7 +8,9 @@ nav_order: 9
 
 # References
 
-The papers and packages in `data/references.bib`, by key, with the pages that rest on each. A paper without such a page is cited for a finding, a convention or a network, or is kept for a measure whose page does not use it yet.
+The papers and packages in `data/references.bib`, by key, with the pages that cite each. A paper without such a page is cited for a finding, a convention or a network, or is kept for a measure whose page does not use it yet.
+
+**A citation here is not a statement that somebody read the work.** The files of the project name 624 works by author and year. For 109 of them it is recorded what was opened, for at least one file that names them (at best: the text for 14, the abstract for 47, the record of the publisher or a library alone for 14, another source that says what stands in it for 34); for the other **515** no reading is recorded: they were named before the record was kept, or it says that nothing was opened. `data/citations.tsv` says what was opened and what of the file's words stands there, `data/citations_unread.tsv` lists the names without such a line, and `scripts/citations.py` refuses a new name without one.
 
 - <a id="abuaisheh2015exact"></a>`abuaisheh2015exact` Abu-Aisheh, Z.; Raveaux, R.; Ramel, J.Y.; Martineau, P. (2015) An Exact Graph Edit Distance Algorithm for Solving Pattern Recognition Problems. *Proceedings of the International Conference on Pattern Recognition Applications and Methods*, 271–278. doi:10.5220/0005209202710278 Used for: [Graph edit distance](measures/graph-theory-and-combinatorics/graph_edit_distance.html).
 - <a id="adamic2003friends"></a>`adamic2003friends` Adamic, L.A.; Adar, E. (2003) Friends and Neighbors on the Web. *Social Networks*, 25(3), 211–230. doi:10.1016/S0378-8733(03)00009-1 Used for: [Link prediction scores](measures/graph-theory-and-combinatorics/link_prediction.html).

@@ -67,7 +67,7 @@
   "name": "Flow betweenness",
   "family": "Centrality",
   "subfamily": "Betweenness, load and flow",
-  "definition": "The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.",
+  "definition": "The maximum flow between other pairs of nodes that passes through a node (Freeman, Borgatti and White 1991), summed over the pairs. Computed here, in our words, as the drop in the maximum flow of a pair when the node is removed. Tools scale the sum in different ways.",
   "references": [
    "freeman1991centrality",
    "brandes2008variants",
