@@ -64,6 +64,7 @@ cycle_ratio_networkx_oracle.py	values.append(sum(g[a][b]["c"] for a, b in pairs)
 cycles_networkx_oracle.py	return [-2.0 if gi == float("inf") else float(gi)]	scale	cyc_girth	-2 for	infinity written -2	infinity for a network without a cycle
 cycles_networkx_oracle.py	top = r.bit_length() - 1	input	-	size, count or bound
 cycles_pyigraph_oracle.py	bound = 2 ** (g.ecount() - n + len(g.connected_components(mode="weak"))) - 1	input	-	size, count or bound
+cycles_pyigraph_oracle.py	bound = min(bound, math.prod(1 + d for d in g.outdegree()) - 1)	input	-	input, numbering or bound: no answer is changed
 cycles_pyigraph_oracle.py	bound = min(bound, sum(math.perm(n, k) // k for k in range(1, n + 1)))	input	-	input, numbering or bound: no answer is changed
 cycles_pyigraph_oracle.py	return [-2.0 if gi == 0 or math.isinf(gi) else float(gi)]	scale	cyc_girth	-2 for	no cycle written -2	infinity for a network without a cycle
 descriptive_more_networkx_oracle.py	blau = 1 - np.sum(p * p)	formula	-	dyad, degree or attribute statistic from NetworkX's counts
