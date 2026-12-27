@@ -27,6 +27,38 @@ class Pages(unittest.TestCase):
         return {**self.files, page: self.files[page].replace(old, new)}
 
 
+class Lists(Pages):
+    def test_llms_lists_every_file_of_the_data(self):
+        self.assertEqual(build.unlisted(self.files), [])
+        gone = self.planted("llms.txt", "- data/citations.tsv:", "- data/citations_unread.tsv:")
+        self.assertEqual(len(build.unlisted(gone)), 1)
+        self.assertIn("data/citations.tsv", build.unlisted(gone)[0])
+        held = [f for f, _t in build.OTHER_FILES]
+        self.assertEqual(len(build.unlisted(self.files, [*held, "new.json", "schema/new.json"])), 1)       # a new file nobody listed
+        self.assertEqual(len(build.unlisted(self.files, [f for f in held if f != "imported.json"])), 1)      # a listed one that is gone
+        for f in ("citations.tsv", "agreement/sized.csv", "agreement/states.csv"):
+            self.assertIn(f.rsplit("/")[-1], self.files["data.md"])
+
+    def test_an_answer_without_work_is_counted_by_its_status(self):
+        """not-established.md counts 30 and answers/lanes.md 14: the page says which are which."""
+        counted = [o["entry"] for o in self.d["open"] if o["state"] == "no_work"]
+        status = {r["entry"]: r["status"] for r in self.d["corroboration"]}
+        trivial = [e for e in counted if status[e] == "trivial"]
+        page = self.files["not-established.md"]
+        self.assertIn("is `trivial`, %d of them" % len(trivial), page.replace("<code>", "`").replace("</code>", "`"))
+        self.assertIn("%d have sources that agree only where the answer takes no work" % len(trivial), (ROOT / "answers" / "lanes.md").read_text())
+        self.assertLess(len(trivial), len(counted))
+
+    def test_the_references_say_how_many_works_have_no_recorded_reading(self):
+        row = lambda f, w, o: {"file": f, "citation": w, "opened": o}
+        text = build.readings([row("a", "Ash 1990", "record"), row("b", "Ash 1990", "paper"), row("a", "Elm 1991", "none")], {("a", "Oak 1992"), ("c", "Ash 1990")})
+        self.assertIn("name 3 works", text)
+        self.assertIn("For 1 of them", text)
+        self.assertIn("the text for 1)", text)
+        self.assertIn("the other **2** no reading", text)
+        self.assertIn(build.readings(*self.d["readings"]), self.files["references.md"])
+
+
 class Steps(Pages):
     PAGE = "measures/centrality/betweenness.md"
 
