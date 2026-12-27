@@ -3,10 +3,13 @@ the network without nodes, and where a function of it has no value to give (harn
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import random
 import sys
 import types
 import unittest
+from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT / "harness")]
@@ -91,6 +94,84 @@ class NothingToGive(unittest.TestCase):
 
     def test_no_silence_of_a_definition_is_listed(self):
         self.assertEqual([k for k in triage.load_silences()[1] if k[0] == "definition"], [])
+
+
+def definition(area: str):
+    return unit.load_unit(ROOT / "harness" / "oracles" / f"{area}_definition_oracle.py")
+
+
+def answers(area: str, entry: str, fx) -> list:
+    mod = definition(area)
+    return unit.answer(mod, entry, unit.manifest_of(mod)[entry], fx)
+
+
+class FewNodes(unittest.TestCase):
+    """What an enumeration gives on networks of 0, 1 and 2 nodes, by hand: an empty set is no group."""
+    NONE, ONE, TWO, TIE = network([], 0), network([], 1), network([], 2), network([(0, 1)], 2)
+
+    def test_no_nodes_no_group(self):
+        for entry in ("n_cliques_2", "n_cliques_3_min4", "n_clans_2", "k_plexes_2", "k_plexes_3_min5", "lambda_sets"):
+            self.assertEqual(answers("groups", entry, self.NONE), [], entry)
+
+    def test_one_and_two_nodes(self):
+        for entry in ("n_cliques_2", "n_clans_2"):
+            self.assertEqual([[tuple(x) for x in answers("groups", entry, g)] for g in (self.ONE, self.TWO, self.TIE)],
+                             [[(0,)], [(0,), (1,)], [(0, 1)]], entry)
+        for entry in ("k_plexes_2", "k_plexes_3_min5"):            # of 3 and 5 nodes at least
+            self.assertEqual([answers("groups", entry, g) for g in (self.ONE, self.TWO, self.TIE)], [[], [], []], entry)
+
+
+class FasterIsTheSame(unittest.TestCase):
+    """Two definitions that ran out of time on 115 nodes, by the short way beside the long one."""
+
+    def test_the_edges_in_a_perfect_matching(self):
+        mod, rng, seen = definition("bipartite_nx"), random.Random(3), set()
+        for _ in range(80):
+            h = rng.randint(2, 5)
+            edges = sorted({(2 * a, 2 * b + 1) for a in range(h) for b in range(h) if rng.random() < 0.6 or a == b})
+            nb: dict = {v: [] for v in range(2 * h)}
+            for a, b in edges:
+                nb[a].append(b)
+                nb[b].append(a)
+            for removed in ((), edges[0], rng.choice(edges)):
+                lies = mod._in_a_perfect_matching(range(0, 2 * h, 2), nb, frozenset(removed))
+                self.assertEqual(lies is not None, mod.perfect_matchings_exist(2 * h, edges, removed))
+                for a, b in edges:
+                    if lies and not {a, b} & set(removed):
+                        self.assertEqual(lies(a, b), mod.perfect_matchings_exist(2 * h, edges, (*removed, a, b)))
+                        seen.add(lies(a, b))
+        self.assertEqual(seen, {True, False})
+
+    def test_the_walks_of_walktrap_in_digits(self):
+        import partitions_exact as exact
+        rng, by_fractions = random.Random(8), 0
+        real = exact._walktrap
+        for k in range(12):
+            n = rng.randint(5, 14)
+            edges = [(v, (v + 1) % n) for v in range(n)] + [(rng.randrange(n), rng.randrange(n)) for _ in range(n if k else 0)]     # the ring alone: all its costs are tied
+            fx = common.Fixture(f"plant{k}", n, False, True, [], [a for a, _ in edges], [b for _, b in edges],
+                                [rng.choice((rng.random(), 1e4 * rng.random(), 1.0)) for _ in edges])
+            weighted, kinds = k % 4 != 0, []
+
+            def spy(fx, steps, weighted, number, room):
+                kinds.append(number)
+                return real(fx, steps, weighted, number, room)
+            with mock.patch.object(exact, "WALK_FRACTIONS", 0), mock.patch.object(exact, "_walktrap", spy):
+                short = exact.walktrap(fx, 4, weighted)
+            self.assertIsNot(kinds[0], Fraction)
+            by_fractions += kinds[-1] is Fraction           # two least costs nearer to each other than the digits tell
+            self.assertEqual(short, real(fx, 4, weighted, Fraction, 0))
+        self.assertTrue(0 < by_fractions < 12, by_fractions)
+
+    def test_a_journey_that_leaves_later_is_faster(self):
+        mod = definition("temporal")
+        md = mod.Model(network([(0, 1), (0, 1), (1, 2), (2, 3), (1, 3), (0, 1)], 4), unit.manifest_of(mod)["temporal_fastest"])
+        for i in range(4):
+            whole: dict = {}
+            for a in md.starts(i):          # by the definition: every start by itself, and the latest that reaches an arc
+                for b in md.bfs([a]):
+                    whole[b] = max(whole.get(b, md.arcs[a][2]), md.arcs[a][2])
+            self.assertEqual(md.latest_starts(i), whole)
 
 
 if __name__ == "__main__":

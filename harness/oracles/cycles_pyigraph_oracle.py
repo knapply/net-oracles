@@ -51,12 +51,14 @@ EDGES = 2_500      # edges of a generated graph for the cycles of at most 4 node
 
 
 def at_most(g):
-    """A bound on the number of simple cycles of g, the lesser of two. Distinct cycles are distinct
+    """A bound on the number of simple cycles of g, the least of three. Distinct cycles are distinct
     nonzero elements of the cycle space, whose dimension is m - n + c (edges, nodes, components):
     at most 2^(m - n + c) - 1. Without parallel edges a cycle is a cyclic order of its k nodes:
-    at most n! / (n - k)! / k of each length."""
+    at most n! / (n - k)! / k of each length. Followed in one direction a cycle leaves each of its nodes
+    by one edge: at most the product of 1 + the edges to leave by, less 1 for no cycle at all."""
     n = g.vcount()
     bound = 2 ** (g.ecount() - n + len(g.connected_components(mode="weak"))) - 1
+    bound = min(bound, math.prod(1 + d for d in g.outdegree()) - 1)
     if not g.has_multiple():
         bound = min(bound, sum(math.perm(n, k) // k for k in range(1, n + 1)))
     return bound

@@ -271,6 +271,24 @@ class JudgeNotAtHand(Night):
         self.assertEqual(code, 1)
         self.assertIn("MISSING sna: --without names it, and the pack has its values", said)
 
+    def test_plant_the_silence_of_a_tool_that_is_away(self):
+        """graph-tool's script ran without the tool, so it has no value anywhere: unknown, unless it is said to be away."""
+        def quiet(sides, without, version=False):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.pack(root, sides)
+                if version:
+                    (root / "values" / "graphtool").mkdir()
+                    (root / "values" / "graphtool" / "VERSION").write_text("graph-tool 1\n")
+                res = triage.triage(root, {"e": self.SPEC}, {}, ([], {}), {"m_graphtool_oracle.py": {}}, areas={"e": "m"}, without=without)
+                return [(s["tool"], s["how"], s["status"]) for s in res["silences"]]
+        sides = {"definition": self.D, "networkx": self.X}
+        self.assertEqual(quiet(sides, ()), [("graphtool", "never", "unknown")])
+        self.assertEqual(quiet(sides, ("sna",)), [("graphtool", "never", "unknown")])
+        self.assertEqual(quiet(sides, ("graphtool",)), [("graphtool", "not in the pack", "known")])
+        # it wrote its version: named, and there, it excuses nothing
+        self.assertEqual(quiet(sides, ("graphtool",), True), [("graphtool", "never", "unknown")])
+
     def test_the_tools_that_no_pack_holds_have_their_scripts_left_out(self):
         import run
         for o in triage.IN_NO_PACK:

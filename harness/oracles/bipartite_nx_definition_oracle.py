@@ -452,8 +452,8 @@ def perfect_matchings_exist(n, edges, removed):
     return ok(sum(1 << v for v in removed))
 
 
-def _matching_size(left, nb, removed):
-    """Size of a maximum matching avoiding the nodes in `removed`, by augmenting
+def _matching(left, nb, removed):
+    """A maximum matching avoiding the nodes in `removed`, {right: left}, by augmenting
     paths from each left node in turn (Kuhn 1955)."""
     match = {}
 
@@ -467,7 +467,52 @@ def _matching_size(left, nb, removed):
                 return True
         return False
 
-    return sum(1 for u in left if u not in removed and augment(u, set()))
+    for u in left:
+        if u not in removed:
+            augment(u, set())
+    return match
+
+
+def _in_a_perfect_matching(left, nb, removed):
+    """A function telling whether the edge (left u, right w) lies in a perfect matching of the network without the nodes
+    in `removed`; None where it has none. Given one, an edge outside it is in another exactly when it closes an
+    alternating cycle: when its ends lie in one strong component of the arcs u -> w of every edge, w -> u of the matched."""
+    match = _matching(left, nb, removed)
+    if len(match) < sum(1 for u in left if u not in removed):
+        return None
+    into = {u: w for w, u in match.items()}
+    # a right node is taken as the left one it is matched to: u -> v for every edge from u to the partner of v
+    ahead = {u: [match[w] for w in nb[u] if w not in removed] for u in into}
+    back = {u: [] for u in into}
+    for u, vs in ahead.items():
+        for v in vs:
+            back[v].append(u)
+    order, seen = [], set()
+    for root in ahead:                                  # Kosaraju: the order in which a search leaves the nodes
+        if root in seen:
+            continue
+        seen.add(root)
+        stack = [(root, iter(ahead[root]))]
+        while stack:
+            u, rest = stack[-1]
+            v = next((v for v in rest if v not in seen), None)
+            if v is None:
+                order.append(u)
+                stack.pop()
+            else:
+                seen.add(v)
+                stack.append((v, iter(ahead[v])))
+    part: dict = {}
+    for root in reversed(order):
+        if root in part:
+            continue
+        part[root], stack = root, [root]
+        while stack:
+            for v in back[stack.pop()]:
+                if v not in part:
+                    part[v] = root
+                    stack.append(v)
+    return lambda u, w: part[u] == part[match[w]]
 
 
 PAIR_CAP = 20000
@@ -492,24 +537,24 @@ def _me_large(n, cover):
                 stack.append(w)
     left = list(range(0, n, 2))
     half = n // 2
-    if len(seen) < n or _matching_size(left, nb, frozenset()) < half:
+    if len(seen) < n or len(_matching(left, nb, frozenset())) < half:
         raise unit.Refused(NO_EXTENDABILITY)
 
-    def extends(m):
-        removed = frozenset(x for edge in m for x in edge)
-        return _matching_size(left, nb, removed) == half - len(m)
-
-    if not all(extends([edge]) for edge in cover):
+    lies = _in_a_perfect_matching(left, nb, frozenset())
+    if not all(lies(*edge) for edge in cover):
         return [0]
     pairs = 0
-    for e, f in itertools.combinations(cover, 2):
-        if len({*e, *f}) < 4:
-            continue
-        pairs += 1
-        if pairs > PAIR_CAP:
-            raise unit.Declined(f"no extension is ruled out after {PAIR_CAP} pairs of edges")
-        if not extends([e, f]):
-            return [1]
+    for i, e in enumerate(cover):
+        lies = None
+        for f in cover[i + 1:]:
+            if len({*e, *f}) < 4:
+                continue
+            pairs += 1
+            if pairs > PAIR_CAP:
+                raise unit.Declined(f"no extension is ruled out after {PAIR_CAP} pairs of edges")
+            lies = lies or _in_a_perfect_matching(left, nb, frozenset(e))       # there is one: e lies in one of the whole
+            if not lies(*f):
+                return [1]
     raise unit.Declined("every two disjoint edges lie in a perfect matching: a larger k is not searched")
 
 

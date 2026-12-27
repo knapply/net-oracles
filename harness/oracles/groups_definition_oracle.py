@@ -146,7 +146,8 @@ def maximal_mutual(n, near, min_size):
             free = free - {v}
             done = done | {v}
 
-    grow([], set(range(n)), set())
+    if n:                   # without a node there is no set but the empty one, which is none
+        grow([], set(range(n)), set())
     return sorted(out)
 
 
@@ -191,7 +192,8 @@ def k_plexes(fx, k, min_size):
             free = [w for w in sorted(set.intersection(*(adj[u] for u in full))) if w in may] if full else may
             grow(t, {w: None for w in free if w != v and sum(1 for u in t if u not in adj[w]) <= k - 1})
 
-    grow([], dict.fromkeys(range(fx.n)))
+    if fx.n:
+        grow([], dict.fromkeys(range(fx.n)))
     return out
 
 

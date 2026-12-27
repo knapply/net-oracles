@@ -312,9 +312,9 @@ pyigraph	spinglass_energy_of_partition		0	without an edge the null model does no
 pyigraph	spinglass_energy_simple	never	0	the script leaves the 50 annealing runs out on generated graphs (up to a minute each graph): the definition lists the partitions of four fixtures only, so no other tool answers there
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	voronoi_all_radius1	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
-pyigraph	voronoi_membership		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
+pyigraph	voronoi_membership		4	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
 pyigraph	voronoi_membership	symmetric_nodes	7	igraph's search for the best radius ends in its own error ("Optimizer did not converge"); seen on trees and cycles of equal nodes
-pyigraph	voronoi_membership_all		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
+pyigraph	voronoi_membership_all		4	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
 pyigraph	voronoi_membership_all	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
 pyigraph	voronoi_weighted		61	on generated graphs the script leaves the search over every distinct distance (up to n^2 partitions) out above 60 nodes
 rustworkx	dag_longest_path		0	several longest paths tie: the script writes the path only where there is one

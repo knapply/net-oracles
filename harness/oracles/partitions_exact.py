@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import bisect
 import math
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 import numpy as np
@@ -39,6 +40,7 @@ from map_equation import map_equation
 # Partitions enumerated exhaustively up to this many nodes; the integer
 # program beyond, up to MILP_MAX_NODES.
 ENUM_MAX_NODES = 10
+WALK_FRACTIONS = 40     # nodes up to which the walks of Walktrap are followed in fractions alone
 MILP_MAX_NODES = 36
 # States of the search over the orders of equal densities (Voronoi generators) before it gives up
 GENERATOR_STATES = 20000
@@ -109,8 +111,26 @@ def flt(q):
 
 # ---- Walktrap ----------------------------------------------------------------
 
+class Near(Exception):
+    """Two costs too close to tell apart in digits."""
+
+
 def walktrap(fx, steps, weighted):
-    """The merges, in order; None where the walk is not defined."""
+    """The merges, in order; Refused where the walk is not defined. The fractions of the walk grow with the network and
+    the digits of its weights. Above WALK_FRACTIONS nodes the costs are worked out in 80 digits first: with no weight below 0
+    everything is a mean or a sum of squares, so an error stays below 1e-60 of 1 / the least strength, and the merges
+    are those of the fractions wherever the two least costs are further apart than 1e-40 of it. Else the fractions decide."""
+    if fx.n > WALK_FRACTIONS and not (weighted and fx.weighted and min(fx.weights, default=0) < 0):
+        try:
+            with localcontext() as ctx:
+                ctx.prec = 80
+                return _walktrap(fx, steps, weighted, lambda q: Decimal(q.numerator) / Decimal(q.denominator), Decimal("1e-40"))
+        except Near:
+            pass
+    return _walktrap(fx, steps, weighted, Fraction, 0)
+
+
+def _walktrap(fx, steps, weighted, number, room):
     n = fx.n
     rows = [dict() for _ in range(n)]
     other = [[Fraction(0), 0] for _ in range(n)]
@@ -129,14 +149,17 @@ def walktrap(fx, steps, weighted):
     if any(d == 0 for d in deg):
         import unit
         raise unit.Refused("a node whose ties all have weight 0: its step probabilities are 0 / 0")
+    room = room and room / number(min(deg))
+    rows = [{k: number(a / d) for k, a in row.items()} for row, d in zip(rows, deg)]       # the step probabilities
+    deg = [number(d) for d in deg]
 
     def walk(i):
-        x = {i: Fraction(1)}
+        x = {i: number(Fraction(1))}
         for _ in range(steps):
             y = {}
             for j, xj in x.items():
                 for k, a in rows[j].items():
-                    y[k] = y.get(k, 0) + xj * a / deg[j]
+                    y[k] = y.get(k, 0) + xj * a
             x = y
         return x
 
@@ -147,7 +170,7 @@ def walktrap(fx, steps, weighted):
     def delta(a, b):
         va, vb = vec[a], vec[b]
         r2 = sum((va.get(k, 0) - vb.get(k, 0)) ** 2 / deg[k] for k in set(va) | set(vb))
-        return Fraction(size[a] * size[b], size[a] + size[b]) * r2 / n
+        return r2 * (size[a] * size[b]) / ((size[a] + size[b]) * n)
 
     cache = {}
     for a in range(n):
@@ -157,8 +180,10 @@ def walktrap(fx, steps, weighted):
     merges = []
     while cache:
         best = min(cache.values())
-        pairs = sorted(p for p, d in cache.items() if d == best)
+        pairs = sorted(p for p, d in cache.items() if d - best <= room)
         if len(pairs) > 1:
+            if room:
+                raise Near
             TIED.add(fx.name)
         a, b = pairs[0]
         new = n + len(merges)

@@ -1012,9 +1012,10 @@ def reasons_of(ran: dict) -> dict[tuple[str, str, str], list[tuple[str, str]]]:
 
 
 def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, stopped: dict, ran: dict,
-                 areas: dict, too_large: set, here: set) -> list[dict]:
+                 areas: dict, too_large: set, here: set, without=frozenset()) -> list[dict]:
     """One row per (graph, entry, tool) with no value and no declaration: `stopped` when a script of the
     tool stopped on the graph (the stop's own status), `too large` when the run left the value out of the pack,
+    `not in the pack` (known) for a tool of `without`, named as not there and not there,
     `declined` when the script says why (known by a line of stops.tsv for that reason, or of silent.tsv),
     else `silent` (known by a line of silent.tsv)."""
     out = []
@@ -1029,7 +1030,9 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
                                 # nothing, so nothing is missing
         tags, n, why = tags_of(metas[g]), metas[g]["n"], ""
         at = [stopped[(s, g, x)] for s in mine for x in ("-", e) if (s, g, x) in stopped]
-        if at:
+        if o in without:
+            how, status = "not in the pack", "known"
+        elif at:
             how, status = "stopped", "known" if "unknown" not in at else "unknown"
         elif f"{o}/{g}/{e}.csv" in too_large:
             how, status = "too large", "known"
@@ -1281,10 +1284,10 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                                                     w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
             + check_witnesses(graphs, per_graph, manifest, states),
             **silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large),
-                      set(tool_versions(vdir)))}
+                      set(tool_versions(vdir)), without)}
 
 
-def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
+def silence(quiet, wrote, metas, silences, ran, areas, too_large, here, without=frozenset()) -> dict:
     """The rows of `stop_rows` and `silence_rows`, and `silences`: their counts per (entry, tool, how) and per
     script and last line of its output, unknown ones with up to five graphs."""
     if ran is None:
@@ -1292,7 +1295,7 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
     stops, _silent = silences
     srows = stop_rows(ran, metas, stops)
     stopped = {(r["script"], r["graph"], r["entry"]): r["status"] for r in srows}
-    qrows = silence_rows(quiet, wrote, metas, silences, stopped, ran, areas, too_large, here)
+    qrows = silence_rows(quiet, wrote, metas, silences, stopped, ran, areas, too_large, here, without)
     keys: dict[tuple, dict] = {}
     for r in qrows:
         k = keys.setdefault((r["entry"], r["tool"], r["how"], r["status"]),
