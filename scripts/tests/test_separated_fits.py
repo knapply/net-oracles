@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -16,7 +17,8 @@ import common  # noqa: E402
 import inference_definition_oracle as inference  # noqa: E402
 import unit  # noqa: E402
 
-# Newton's steps come to rest on both, at coefficients of 37: the first gives no standard errors, the second 6.7e7
+# No maximum on either. Newton's steps can come to rest on both, at coefficients of 37, where the matrix of the step is singular but
+# for its rounding; whether they do is up to the processor
 FALSE_ENDS = ((6, False, "011111101101110100111011100101110110"), (8, True, "0" * 33 + "1" + "0" * 5 + "1" + "0" * 24))
 
 
@@ -53,13 +55,16 @@ class Separated(unittest.TestCase):
         self.assertTrue(20 < sum(found) < len(found) - 20, sum(found))
 
     def test_no_value_where_newton_comes_to_rest_without_a_maximum(self):
-        for c in FALSE_ENDS:
-            _a, _cs, x, y = inference.lrqap_design(net(*c))
-            with np.errstate(all="ignore"):
-                self.assertIsNotNone(inference.logistic_fit(x, y))
-            for e in ({}, {"part": "null_deviance"}, {"part": "p", "reps": 5, "seed": 1}):
+        rest = np.array([-37.0, 0.0, 1.0]), np.full(3, 6.7e7), -1e-15           # what such an end looks like
+        entries = {}, {"part": "null_deviance"}, {"part": "p", "reps": 5, "seed": 1}
+        with mock.patch.object(inference, "logistic_fit", lambda _x, _y: rest):
+            for c, e in itertools.product(FALSE_ENDS, entries):
                 with self.assertRaisesRegex(unit.Declined, "no maximum"):
                     inference.compute(net(*c), {"fn": "lr_qap", **e})
+            # without the question asked first, that end is the answer
+            with mock.patch.object(inference, "no_maximum", lambda _x, _y: False):
+                for c, e in itertools.product(FALSE_ENDS, entries):
+                    self.assertTrue(inference.compute(net(*c), {"fn": "lr_qap", **e}))
 
     def test_the_script_in_r_decides_the_same(self):
         if not shutil.which("Rscript"):
