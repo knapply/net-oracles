@@ -159,11 +159,27 @@ in the "How entries are labelled" page.
 `harness/provenance/` lists every reference file with its sha256, the hosted run and job that wrote
 those bytes and the last one that computed the value again; `runs/` holds each run's commit and, per
 job, the runner image, the processor model and the BLAS kernel, written by the job itself. The page of a
-measure links the script and a value file of each tool, and one command follows a value:
+measure links the script and a value file of each tool, and one command follows a value, to its script, the
+version of the tool, the runs and how they ended:
 
 ```sh
 python3 scripts/provenance.py where networkx/karate/betweenness
 ```
+
+Two exceptions, counted in `harness/provenance/summary.tsv`:
+
+- Of 1,963 of the 118,704 files the run that wrote the bytes is not known: they are older than these records
+  (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
+- Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
+  update takes what the others wrote; a sized job also fails when one of its values moved. 8,857 files were written in
+  such a job, and all 8,857 were computed again by a job that succeeded. For 2,480 the last job to compute them again failed:
+  2,429 of them were written by a job that succeeded, and the other 51 are among the 1,963, so that for these 51
+  only their own script is known to have ended well. The check refuses a value of a failed job where neither holds.
+
+The artifacts of a run, with the files as its jobs wrote them, are kept for 14 days, and GitHub drops the log some time
+later. After that a run's page still shows its commit and how its jobs ended, but its outputs can no longer be compared with the
+listing: what then stands is the listing, the machine and the inputs of each script (`harness/golden/.hashes/`), all written by the
+run, and the way to test a value is to compute it again with the locked tools, as above.
 
 `scripts/provenance.py check` runs on every push, without the tools: a value whose bytes are not the
 listed ones, an input record that the tree no longer matches (what it covers: above), a generated network that its seed no

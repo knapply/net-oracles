@@ -246,6 +246,14 @@
    "attempt": "1",
    "blas_kernel": "chosen by the processor: Haswell, Zen",
    "cpu": "AMD EPYC 7763 64-Core Processor",
+   "failed": [
+    {
+     "fixtures": [
+      "real_small_senate_month"
+     ],
+     "script": "r_groups.R"
+    }
+   ],
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "failure",

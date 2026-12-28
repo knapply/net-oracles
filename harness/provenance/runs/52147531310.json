@@ -36,6 +36,11 @@
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
    "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "failed": [
+    {
+     "script": "inference_definition_oracle.py"
+    }
+   ],
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "failure",
