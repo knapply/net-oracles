@@ -95,6 +95,7 @@ jobs:
         id: base
         run: bash .github/workflows/runner-base.sh examples/candidate-networkx base >> "$GITHUB_OUTPUT"
       - name: Selftest
+        timeout-minutes: 10     # it takes under a minute, and ends itself after 5 without a plant (runner/selftest.py SILENT_S)
         run: |
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"

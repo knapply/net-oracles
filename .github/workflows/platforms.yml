@@ -122,6 +122,7 @@ jobs:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
       - name: Selftest
+        timeout-minutes: 10     # it takes under a minute, and ends itself after 5 without a plant (runner/selftest.py SILENT_S)
         run: |
           set -o pipefail
           python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"

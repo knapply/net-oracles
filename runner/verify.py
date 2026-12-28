@@ -2461,7 +2461,7 @@ def object_checks(b, meta, ours):
     elif how == "NotDecided":
         out = {"undecided": f"the runner's check cannot decide this answer ({name}): {got}"}
     elif how == guarded.STOPPED:
-        out = {"undecided": f"the runner's check was stopped on this answer ({name}): {got}"}
+        out = {"undecided": f"the runner's check was stopped at its limit on this answer ({name}): {got}"}
     elif how == "TooLarge":
         out = {"refused": f"refused: {got} ({name})"}
     elif how == "ObjectError":

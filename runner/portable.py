@@ -70,12 +70,16 @@ def limitations():
         return ["process accounting: libproc per process of the adapter's group (proc_pidinfo); CPU time of "
                 "processes that already exited is not counted",
                 "peak memory: the largest resident size sampled every limits.sample_s (no kernel high-water mark)",
+                "object checks: the kernel limits their processor time as on Linux, but no address space (RLIMIT_AS is not "
+                "enforced); their resident memory is read every 50 ms instead (runner/guarded.py)",
                 "pool.sized_jobs auto: from the machine's memory (hw.memsize); no cgroup"]
     if OS == "windows":
         return ["process accounting: a job object per adapter (CPU of every process it held, working sets of "
                 "the live ones); a process the adapter starts before it is placed in the job is not counted "
                 "and is not killed with it",
                 "peak memory: the adapter process's PeakWorkingSetSize (its own processes not included)",
+                "object checks: no fork; they run one after another in a worker process, which a job object ends at a limit; its "
+                "processor time is read every 50 ms, its committed memory is limited by the job (runner/guarded.py)",
                 "side files: no O_NOFOLLOW; a link or non-regular file is refused by lstat before the open "
                 "and the opened file must be the one checked (st_dev, st_ino)",
                 "crashes: reported as exit codes (no signals)",
@@ -94,6 +98,14 @@ def usable_cpus():
 
 
 # ------------------------------------------------------------------ files
+
+def shown(path, base, names=os.path):
+    """`path` as a message gives it: from `base`, or as it is where no way leads there (another drive of Windows)."""
+    try:
+        return names.relpath(path, base)
+    except ValueError:
+        return str(path)
+
 
 def open_regular(path):
     """A read-only fd of `path` when it names a regular file reached without following a link.
@@ -372,7 +384,7 @@ def _pmc_type():
 
 
 def _win_counters(handle):
-    """(working_set_kb, peak_working_set_kb) of a process handle, or None."""
+    """(working_set_kb, peak_working_set_kb, committed_kb) of a process handle, or None."""
     ctypes, wintypes, k32, getpmi = _win()
     if getpmi is None:
         return None
@@ -381,7 +393,7 @@ def _win_counters(handle):
     getpmi.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
     if not getpmi(handle, ctypes.byref(pmc), pmc.cb):
         return None
-    return int(pmc.WorkingSetSize // 1024), int(pmc.PeakWorkingSetSize // 1024)
+    return int(pmc.WorkingSetSize // 1024), int(pmc.PeakWorkingSetSize // 1024), int(pmc.PagefileUsage // 1024)
 
 
 def _win_self_counters():
@@ -398,7 +410,7 @@ PROCESS_VM_READ = 0x0010
 
 
 def win_pid_counters(pid):
-    """(working_set_kb, peak_working_set_kb) of a process id, or None (gone, or not readable)."""
+    """(working_set_kb, peak_working_set_kb, committed_kb) of a process id, or None (gone, or not readable)."""
     ctypes, wintypes, k32, _ = _win()
     k32.OpenProcess.restype = wintypes.HANDLE
     k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
@@ -417,6 +429,7 @@ class WinJob:
     of them (TerminateJobObject; closing the job kills what is left)."""
 
     JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
+    JOB_OBJECT_LIMIT_JOB_MEMORY = 0x0200
     BASIC_ACCOUNTING, PROCESS_ID_LIST, EXTENDED_LIMIT = 1, 3, 9
 
     def __init__(self, proc):
@@ -434,14 +447,50 @@ class WinJob:
         self.handle = k32.CreateJobObjectW(None, None)
         if not self.handle:
             raise OSError(ctypes.get_last_error(), "CreateJobObject failed")
-        ext = self._extended_type()()
-        ext.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        k32.SetInformationJobObject(self.handle, self.EXTENDED_LIMIT, ctypes.byref(ext), ctypes.sizeof(ext))
+        self._limits()
         if not k32.AssignProcessToJobObject(self.handle, int(proc._handle)):
             err = ctypes.get_last_error()
             k32.CloseHandle(self.handle)
             self.handle = None
             raise OSError(err, "AssignProcessToJobObject failed")
+
+    def _limits(self, memory=None):
+        """What ends with the job, and the most bytes its processes may have committed together (None: no limit). An allocation beyond it fails."""
+        ext = self._extended_type()()
+        ext.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if memory is not None:
+            ext.BasicLimitInformation.LimitFlags |= self.JOB_OBJECT_LIMIT_JOB_MEMORY
+            ext.JobMemoryLimit = int(memory)
+        return bool(self._k32.SetInformationJobObject(self.handle, self.EXTENDED_LIMIT, self._ctypes.byref(ext), self._ctypes.sizeof(ext)))
+
+    def limit_memory(self, extra):
+        """No more than `extra` bytes beyond what the job's processes hold now. False: no such limit could be set."""
+        held = [win_pid_counters(pid) for pid in self.pids()]
+        return bool(held) and None not in held and self._limits(sum(c[2] for c in held) * 1024 + int(extra))
+
+    def take(self, pid):
+        """Whether a process is in the job, which it is put in if it is not (one that the first process started before it was placed)."""
+        if pid not in self.pids():
+            k32 = self._k32
+            k32.OpenProcess.restype, k32.OpenProcess.argtypes = self._wt.HANDLE, [self._wt.DWORD, self._wt.BOOL, self._wt.DWORD]
+            h = k32.OpenProcess(0x0100 | 0x0001, False, int(pid))         # PROCESS_SET_QUOTA, PROCESS_TERMINATE
+            if h:
+                k32.AssignProcessToJobObject(self.handle, h)
+                k32.CloseHandle(h)
+        return pid in self.pids()
+
+    def pids(self):
+        """The job's live processes."""
+        ctypes, wintypes = self._ctypes, self._wt
+
+        class PIDS(ctypes.Structure):
+            _fields_ = [("NumberOfAssignedProcesses", wintypes.DWORD), ("NumberOfProcessIdsInList", wintypes.DWORD),
+                        ("ProcessIdList", ctypes.c_size_t * 1024)]
+        ids = PIDS()
+        if not self.handle or not self._k32.QueryInformationJobObject(self.handle, self.PROCESS_ID_LIST, ctypes.byref(ids),
+                                                                      ctypes.sizeof(ids), None):
+            return []
+        return [int(x) for x in ids.ProcessIdList[:ids.NumberOfProcessIdsInList]]
 
     def _extended_type(self):
         ctypes, wintypes = self._ctypes, self._wt
@@ -483,18 +532,11 @@ class WinJob:
         if acct.ActiveProcesses == 0:
             return 0, 0
         ticks = int((acct.TotalUserTime + acct.TotalKernelTime) * CLK // 10_000_000)
-
-        class PIDS(ctypes.Structure):
-            _fields_ = [("NumberOfAssignedProcesses", wintypes.DWORD), ("NumberOfProcessIdsInList", wintypes.DWORD),
-                        ("ProcessIdList", ctypes.c_size_t * 1024)]
-        ids = PIDS()
         rss = 0
-        if k32.QueryInformationJobObject(self.handle, self.PROCESS_ID_LIST, ctypes.byref(ids),
-                                         ctypes.sizeof(ids), None):
-            for pid in ids.ProcessIdList[:ids.NumberOfProcessIdsInList]:
-                c = win_pid_counters(pid)
-                if c is not None:
-                    rss += c[0]
+        for pid in self.pids():
+            c = win_pid_counters(pid)
+            if c is not None:
+                rss += c[0]
         return ticks, rss
 
     def peak_kb(self):

@@ -286,6 +286,11 @@ class MemoryLimitTests(unittest.TestCase):
 
 
 class ReportedTests(unittest.TestCase):
+    def test_a_path_on_another_drive_is_shown_as_it_is(self):
+        import ntpath
+        self.assertEqual(portable.shown(r"D:\repo\runner\x.tsv", r"D:\repo", ntpath), r"runner\x.tsv")
+        self.assertEqual(portable.shown(r"C:\tmp\list.tsv", r"D:\repo", ntpath), r"C:\tmp\list.tsv")
+
     def test_limitations_are_named(self):
         notes = portable.limitations()
         if portable.OS == "linux" and portable.HAS_PROC:

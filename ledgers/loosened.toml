@@ -5116,6 +5116,27 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Where no process can be forked (Windows) a check of a candidate's object ran in the run itself without any limit, and on macOS without a limit on its memory. Both have the limits of Linux now, so an answer whose check runs past them is undecided there too. On Linux the call does what it did."
+items = [
+  "runner/guarded.py: call(): does 1030a39ac220 -> 26e65cc9c39f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Words and plumbing, no verdict: of steps of a power iteration equally near but for rounding the message names the first, where the processor chose one; the message of a check stopped says that it met its limit; the Windows job object lists its processes and can limit their memory, beside the counts it gave; and the limitations a run prints name how a check is limited on macOS and Windows."
+items = [
+  "runner/in_words.py: power_iterate(): does 41f53f50c53d -> 43608c3b86b3",
+  "runner/portable.py: WinJob.__init__(): does 6c167a0d1780 -> 2f5f6b219dc9",
+  "runner/portable.py: WinJob.stats(): does cbab6d8026a7 -> d6dfb33a2cd0",
+  "runner/portable.py: _win_counters(): does b96b0e43b6d1 -> 9f222b9ed8c8",
+  "runner/portable.py: limitations(): does 9fab03b5067d -> 26471b319996",
+  "runner/verify.py: object_checks(): does 5732057e71bc -> af27725a7f6d",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]

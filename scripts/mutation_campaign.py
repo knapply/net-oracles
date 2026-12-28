@@ -313,6 +313,9 @@ MUTATIONS = [
      ("BE",), "a check that breaks is the runner's error, not the answer's"),
     ("check-time", "guarded.py", "os.WTERMSIG(status) in (signal.SIGXCPU, signal.SIGKILL):", "os.WTERMSIG(status) in (signal.SIGKILL,):",
      ("BT",), "a check past its time limit decides nothing"),
+    ("check-time-apart", "guarded.py", "            if used - cpu0 > cpu:\n                return STOPPED,", "            if used - cpu0 > cpu:\n                return FAILED,",
+     ("BW",), "nor does one where no process can be forked"),
+    ("check-prints", "guarded.py", "    os.dup2(2, 1)\n", "", ("BO",), "what a check prints is no part of its answer"),
     # ---- the object checks and what they prove (runner/objects.py, runner/standing.py)
     ("arcs-too-many", "objects.py",
      "    if any(not reach[c] >> a & 1 for a, c in (pairs[i] for i in cut)):\n        return [0.0]\n    fewest = fewest_arcs(g, len(cut))\n"

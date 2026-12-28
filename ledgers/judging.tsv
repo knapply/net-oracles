@@ -1725,10 +1725,27 @@ runner/graphio.py	read_canonical()	675847143ec6
 runner/graphio.py	sha256_file()	b8ee09a3e904
 runner/graphio.py	write_canonical()	a8197e14badb
 runner/guarded.py	(OK, FAILED, STOPPED)	74ae048ff679
+runner/guarded.py	(_worker, _turn)	aa9e193bafca
+runner/guarded.py	FORK	a8a78fcab8a2
+runner/guarded.py	MARK	24ccfaec2458
+runner/guarded.py	WATCH	7179366db739
+runner/guarded.py	_Worker.__init__()	271d55f52a21
+runner/guarded.py	_Worker._read()	a5fb532b84bc
+runner/guarded.py	_Worker._write()	d2c43e9ff63e
+runner/guarded.py	_Worker.ask()	52b70b5efc4c
+runner/guarded.py	_Worker.end()	3f0abbbd069a
+runner/guarded.py	_Worker.uses()	8836111d1683
+runner/guarded.py	_apart()	7ecba764fe88
+runner/guarded.py	_end_worker()	a99f31ead5bf
 runner/guarded.py	_held()	95fd526b0c13
 runner/guarded.py	_limit()	7d8e0dfd5900
+runner/guarded.py	_receive()	e3afd5e2d659
+runner/guarded.py	_resident()	7cd1204ab830
+runner/guarded.py	_serve()	1b0d25ab6e6d
 runner/guarded.py	_tried()	906b83ed9c51
-runner/guarded.py	call()	1030a39ac220
+runner/guarded.py	call()	26e65cc9c39f
+runner/guarded.py	class _Worker	f865256c77f3
+runner/guarded.py	the lines outside every function	d3d2105b3dea
 runner/hits_spectrum.py	APART	09c64d7c3efe
 runner/hits_spectrum.py	KINDS	96579a90b1ac
 runner/hits_spectrum.py	SCALES	d1d9f3f1e854
@@ -1801,7 +1818,7 @@ runner/in_words.py	krackhardt_sna()	233095cc9400
 runner/in_words.py	leading_eigenvector()	4b043884613e
 runner/in_words.py	one_a_pair()	b6d760ebdcae
 runner/in_words.py	passed()	4277433d2a92
-runner/in_words.py	power_iterate()	41f53f50c53d
+runner/in_words.py	power_iterate()	43608c3b86b3
 runner/in_words.py	reads()	538a4d35be80
 runner/in_words.py	summed_ties()	2d81098b92ea
 runner/in_words.py	triad_statistics_ergm()	b0cf985f65c4
@@ -2391,12 +2408,16 @@ runner/portable.py	O_NONBLOCK	e4afe1c5d3bd
 runner/portable.py	PAGE_KB	50f03a0e5fb6
 runner/portable.py	PIPE_SELECT	d3b963b6fce0
 runner/portable.py	WinJob.(BASIC_ACCOUNTING, PROCESS_ID_LIST, EXTENDED_LIMIT)	e8572f9e7b13
-runner/portable.py	WinJob.__init__()	6c167a0d1780
+runner/portable.py	WinJob.__init__()	2f5f6b219dc9
 runner/portable.py	WinJob._extended_type()	4860a5bf63af
+runner/portable.py	WinJob._limits()	a66c1f082561
 runner/portable.py	WinJob.close()	4653d1b77ee3
 runner/portable.py	WinJob.kill()	3b5da872f6cd
+runner/portable.py	WinJob.limit_memory()	e6c3bcdee467
 runner/portable.py	WinJob.peak_kb()	f721e19f6461
-runner/portable.py	WinJob.stats()	cbab6d8026a7
+runner/portable.py	WinJob.pids()	10d80ee68d17
+runner/portable.py	WinJob.stats()	d6dfb33a2cd0
+runner/portable.py	WinJob.take()	471f5d3b3b41
 runner/portable.py	_LIBPROC	43160eb5911b
 runner/portable.py	_TASKINFO	43160eb5911b
 runner/portable.py	_TIMEBASE	43160eb5911b
@@ -2405,11 +2426,11 @@ runner/portable.py	_mac_taskinfo()	503625b50323
 runner/portable.py	_pmc_type()	c6071aafd2e4
 runner/portable.py	_taskinfo_type()	b761c8d7a6f8
 runner/portable.py	_win()	de5dc393dc39
-runner/portable.py	_win_counters()	b96b0e43b6d1
+runner/portable.py	_win_counters()	9f222b9ed8c8
 runner/portable.py	_win_self_counters()	74723d851016
 runner/portable.py	class WinJob	f865256c77f3
 runner/portable.py	create_new()	792cb19f7bec
-runner/portable.py	limitations()	9fab03b5067d
+runner/portable.py	limitations()	26471b319996
 runner/portable.py	lock_exclusive()	ebb1fb94e216
 runner/portable.py	mac_group_stats()	89b92a2ff51b
 runner/portable.py	machine_memory_mb()	31c87930ae7b
@@ -2419,6 +2440,7 @@ runner/portable.py	read_into_file()	0308a2e3b3ec
 runner/portable.py	replace()	82864dea9a20
 runner/portable.py	self_peak_kb()	7af693c592a9
 runner/portable.py	self_rss_kb()	f566147ad27a
+runner/portable.py	shown()	52e869db8fb8
 runner/portable.py	the lines outside every function	0ba0c36b31e7
 runner/portable.py	unlock()	50cce8b30725
 runner/portable.py	usable_cpus()	fbeef13afc37
@@ -2963,7 +2985,7 @@ runner/verify.py	needs_pin()	ed82271a26f2
 runner/verify.py	no_information()	933878da7900
 runner/verify.py	not_a_pass()	728ba83e32fa
 runner/verify.py	not_established()	8f9b5f8fefad
-runner/verify.py	object_checks()	5732057e71bc
+runner/verify.py	object_checks()	af27725a7f6d
 runner/verify.py	open_sized()	b7334e6278e7
 runner/verify.py	ordered_outcome()	015b6b3cfabd
 runner/verify.py	other_total()	e8bca8ea102e
