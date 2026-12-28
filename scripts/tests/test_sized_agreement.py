@@ -91,6 +91,39 @@ class Pair(unittest.TestCase):
         got = judge([half, 7.0, half], entry="no_such_rule")
         self.assertEqual((got["outcome"], got["why"]), ("documented", "declared in words alone: igraph"))
 
+    def test_a_constant_where_there_is_no_value_is_asked(self):
+        """0 where the other side has no value, on whole answers and on the numbers drawn of long ones; 0 elsewhere is refused."""
+        nan = float("nan")
+        spec = {"compare": "values", "oracles": {"q": {"expect": [{"values": [0]}]}}}
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        long = [nan if i % 3 == 0 else x for i, x in enumerate(vector())]
+
+        def judge(x, y, form=lambda v: ("full", v)):
+            have = {"p": (row, form(x)), "q": (dict(row, **{"class": "documented"}), form(y))}
+            return sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])
+        drawn = lambda v: ("summary", sized.summarize(v))
+        right = [0.0 if x != x else x for x in long]
+        for form in (lambda v: ("full", v), drawn):
+            got = judge(long, right, form)
+            self.assertEqual((got["outcome"], got["why"]), ("documented", "as declared: every element as declared"))
+            for bad in ([0.5 if x != x else x for x in long], [0.0] * N):
+                self.assertEqual(judge(long, bad, form)["outcome"], "differs")
+
+    def test_a_reading_that_was_not_computed_leaves_the_side_at_its_word_and_says_so(self):
+        self.asset.packs = {"g": {}}
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        for entry, tool, reading, where in (("katz", "networkit", "definition/katz_as_networkit", sa.SMALL_TOO),
+                                            ("katz", "networkit", "definition/katz_as_nobody", sa.NOWHERE)):
+            spec = {"compare": "values", "oracles": {tool: {"expect": [{"same_as": reading}]}}}
+            have = {"definition": (row, ("full", [1.0, 2.0])), tool: (dict(row, **{"class": "documented"}), ("full", [1.0, 3.0]))}
+            got = sa.judge_pair(self.asset, "g", entry, spec, "definition", tool, have, {}, [])
+            self.assertEqual((got["outcome"], got["why"]), ("documented", f"{sa.NO_READING}, {where}: {tool}"))
+        self.asset.packs = {"g": {"definition": {"entries": {"katz_as_networkit": {"full": [1.0, 3.0]}}}}}     # once it is there, it is asked
+        spec = {"compare": "values", "oracles": {"networkit": {"expect": [{"same_as": "definition/katz_as_networkit"}]}}}
+        for value, want in ((3.0, "documented"), (3.5, "differs")):
+            have = {"definition": (row, ("full", [1.0, 2.0])), "networkit": (dict(row, **{"class": "documented"}), ("full", [1.0, value]))}
+            self.assertEqual(sa.judge_pair(self.asset, "g", "katz", spec, "definition", "networkit", have, {}, [])["outcome"], want)
+
     def test_an_explanation_covers_its_own_network_only(self):
         ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w",
               "within": {"abs": 0.2}, "direction": "above"}
