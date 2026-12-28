@@ -138,12 +138,12 @@ labels:
   (modularity, and CPM at 0.1) and the 6 weighted ones, 200 seeds each, every partition of the
   three libraries holds all four (harness/tools/seed_laws.py with `connected,node_optimal,merge_optimal,dense
   1e-10`; runner/tests/test_layers.py, ReferencePartitions, on 20 seeds of the first two and 10 of NetworKit).
-  More seeds find exceptions. leidenalg with CPM at 0.1 on twomode_random: 4 of 3000 seeds end at a partition where
-  merging two groups gains (seed 360: its own quality() is 39.4, and 39.8 with the two merged), none of 3000 on karate,
-  les_miserables and florentine; its documentation of `n_iterations = -1` says that it runs until an iteration without
-  an improvement, and nothing of the partition. NetworKit on real_small_activsg200 with weights: a node would gain by a
-  move in 1 of 600 seeds on Windows and 3 of 600 on macOS, none on Linux. python-igraph: none of 3000 with CPM on
-  twomode_random, karate, davis_twomode and florentine;
+  More seeds find exceptions. leidenalg with CPM at 0.1: two groups gain by merging in 5 of 3000 seeds on two_cliques and 4 of
+  3000 on twomode_random (seed 360: its own quality() is 39.4, and 39.8 with the two merged), none on the other 17 networks;
+  its documentation of `n_iterations = -1` says that it runs until an iteration without an improvement, and nothing
+  of the partition (F483). NetworKit on real_small_activsg200 with weights: a node gains by a move in 2 of 3000 seeds on
+  Linux, 1 of 600 on Windows and 3 of 600 on macOS (F484). python-igraph: none of 3000 on any network of the three entries.
+  How a candidate with such a run is judged is below ("Answers that can be improved in rare runs");
 - the objective, layers (a) and (c): the quality each reports is the exact quality of its
   partition, and the law of the quality and of the number of groups over 200 seeds agrees by the
   lane's tests (Holm at 0.001 over a pair's four tests, as the agreement and corroboration lanes
@@ -246,6 +246,77 @@ Libraries whose answers do not have the stable iteration's guarantees, or that a
 |---|---|---|
 | NetworkX 3.7 `leiden_communities` | not node-optimal (karate: 125 of 200 seeds leave a node whose move gains) | one iteration, where the guarantee needs a stable one; a side of leiden_seeds and _cpm all the same, declared to follow its own law with the cause (F251, below) |
 | scikit-network 0.33.5 `Leiden` (tolerances 0) | not node-optimal (karate: 26 of 40 seeds) | stops on a tolerance and does not iterate to a stable iteration |
+
+### Statistics that rounding decides
+
+A search whose merges tie exactly is decided there by rounding, and another processor or compiler rounds otherwise. On
+such a network the law of a statistic belongs to the build: python-igraph 1.0.0 gives other partitions on arm64 than on
+x86, from the same random stream, and both are right. A candidate cannot be held to one build's law, so the statistic is
+not judged there. This makes the lane judge less.
+
+The criterion is measured, not chosen (harness/tools/last_place.py): the law must survive moving the resolution by one unit
+in the last place, up and down, which moves every tie to one side and nothing else by more than rounding. It is run for
+every entry with a resolution, on every network of the lane and for every library of the entry, 1,200 seeds a sample, with
+the lane's two tests. The tests of one entry form one family (Holm at 0.001: 608 tests for leiden_seeds, 456 tests for leiden_seeds_cpm, 144 tests for leiden_seeds_weighted, 304 tests for louvain_seeds, 304 tests for louvain_seeds_resolution, 96 tests for louvain_seeds_weighted), so by chance
+at most one entry in a thousand would put any network on the list. The same seeds are used on both sides, which makes the
+tests cautious. A network is on the list when any of the libraries is rejected there. That no test rejects says only that
+nothing was seen in 1,200 seeds; the nearest that stays off the list is louvain_seeds on twomode_random (quality, p 7.9e-6).
+
+runner/catalog/last_place.tsv holds every verdict with its smallest p-value, the seeds and the sha256 of the network. The judge
+(runner/rounding.py) reads it: a statistic listed there gives the row `law:STATISTIC` with the outcome `not_judged` and the
+reason, which counts neither as agreed nor in the family of the entry's tests, and the summary of a run names them. On a
+network that the table does not hold, or that has changed since, the statistics are judged and the row and the summary say that
+the criterion has not been run there.
+
+| entry | network | still judged by law | smallest p-value (libraries rejected) |
+|---|---|---|---|
+| leiden_seeds | twomode_random | the number of groups | quality 1.5e-69 (networkx) |
+| leiden_seeds | twomode_weighted | no statistic: a worse search goes unseen | groups 7.95e-08 (networkx); quality 2.65e-22 (networkx) |
+| leiden_seeds_cpm | florentine | no statistic: a worse search goes unseen | groups 3.43e-256 (networkx, pyigraph); quality 1.09e-112 (networkx, pyigraph) |
+| leiden_seeds_cpm | gnp_und_sparse | the quality | groups 2.44e-93 (networkx, pyigraph) |
+| leiden_seeds_cpm | karate | the quality | groups 0 (networkx, pyigraph) |
+| leiden_seeds_cpm | les_miserables | no statistic: a worse search goes unseen | groups 0 (leidenalg, networkx, pyigraph); quality 8.62e-50 (networkx, pyigraph) |
+| leiden_seeds_cpm | real_small_activsg200 | no statistic: a worse search goes unseen | groups 1.93e-109 (networkx, pyigraph); quality 4.04e-18 (pyigraph) |
+| leiden_seeds_cpm | real_weights_und | the quality | groups 1.08e-18 (networkx, pyigraph) |
+| leiden_seeds_cpm | twomode_random | no statistic: a worse search goes unseen | groups 8.9e-10 (pyigraph); quality 2.56e-33 (leidenalg, pyigraph) |
+| leiden_seeds_cpm | uniform_weights | the quality | groups 1.67e-118 (leidenalg, networkx, pyigraph) |
+| leiden_seeds_cpm | weighted_und | the quality | groups 3.74e-26 (networkx, pyigraph) |
+| louvain_seeds | twomode_weighted | no statistic: a worse search goes unseen | groups 2.66e-51 (networkx, pyigraph); quality 1.19e-111 (networkx, pyigraph) |
+| louvain_seeds_resolution | kite | no statistic: a worse search goes unseen | groups 3.38e-34 (networkx, pyigraph); quality 3.38e-34 (networkx, pyigraph) |
+
+Where no statistic is left, a worse search goes unseen: a candidate that returns the worst of 20 answers for every seed
+passes there, since each of its partitions is right. The plant RWORST is that candidate on a network where the quality is
+judged, and is flagged; runner/tests/test_rounding.py holds the gap on each of the networks above. The checks of the
+partition itself (layers (a), (b) and (d)) are made everywhere. Singletons fail them on all 19 networks of
+leiden_seeds_cpm, and one group for all nodes on 13; on the other six (complete6, gnp_und_dense, kite, star8, two_cliques,
+twomode_weighted) one group is a partition that nothing improves.
+
+### Answers that can be improved in rare runs
+
+A partition that a move or a merge improves is never called right. Two libraries return one in rare runs:
+
+| entry | property | library | network | seeds that fail | finding |
+|---|---|---|---|---|---|
+| leiden_seeds_cpm | merge_optimal | leidenalg | two_cliques | 5 of 3000 | F483 |
+| leiden_seeds_cpm | merge_optimal | leidenalg | twomode_random | 4 of 3000 | F483 |
+| leiden_seeds_weighted | node_optimal | networkit | real_small_activsg200 | 2 of 3000 | F484 |
+
+These are all the failures of `connected`, `node_optimal` and `merge_optimal` in 3,000 seeds of python-igraph, leidenalg and
+NetworKit on every network of the three Leiden entries (Linux, x86; `last_place.py failures`,
+runner/catalog/rare_failures.tsv). A candidate that fails a property no more often than the worst of these lines for its entry and property
+is `documented`, with the number of the finding; above that, or where the table has no line, it is wrong. "No more often" is
+Fisher's exact test, one-sided at 0.05, of the candidate's seeds against the library's. What that means for the 200 seeds of one
+run, on one network:
+
+| entry | property | most failures still documented | a candidate with the library's rate is called wrong | with ten times the rate | with thirty times |
+|---|---|---|---|---|---|
+| leiden_seeds_cpm | merge_optimal | 2 (p 0.066; 3: 0.011) | 0.5% | 65% | 100% |
+| leiden_seeds_weighted | node_optimal | 1 (p 0.18; 2: 0.021) | 0.8% | 39% | 91% |
+
+So one run of 200 seeds does not reliably tell ten times the rate from the known one; more seeds do, and every such run shows its
+failures in the row either way. The plants RRARE, RTEN and RONE of the selftest hold three cases: the known rate, ten times
+it where the seeds suffice (10 of 100 against 10 of 1,000), and one failure where no library has any. NetworKit on macOS has 3 failures in 600 seeds, more than on Linux;
+the table keeps the Linux count, the stricter of the two.
 
 ### NetworkX's Leiden
 
@@ -437,7 +508,7 @@ a list of seeds and returns, per seed, a block `[L, values...]` (L values: the q
 
 ## Evidence that the alarms fire
 
-Every run plants five faults through runner/adapters/fault_proxy.py on a fixture where the
+Every run plants six faults through runner/adapters/fault_proxy.py on a fixture where the
 candidate's answers vary, and each must be flagged:
 
 | plant | fault | caught by |
@@ -446,6 +517,7 @@ candidate's answers vary, and each must be flagged:
 | RDIS | one node moved into a group it has no edge to, quality reported honestly | (b) connected or dominant |
 | RCONST | the same answer for every seed | (c) distribution |
 | RUNIF | labels drawn uniformly per seed among the groups the answer had | (c) distribution |
+| RWORST | each answer the worst of 20 of the candidate's own | (c) distribution, where the quality is judged |
 | RNOND | answers depend on something besides the seed | (d) determinism |
 
 `python3 -m runner selftest` runs the same plants against a stub candidate

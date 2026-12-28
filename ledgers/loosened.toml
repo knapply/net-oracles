@@ -5146,6 +5146,37 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The law of a statistic is not judged on a network where a change of the resolution by one unit in the last place changes it for an established library: rounding decides it there and another processor gives another law (runner/catalog/last_place.tsv, 20 of 176 cases; on 7 networks of an entry no statistic is left and a worse search goes unseen, which the page and the run say). The outcome is not_judged, never agreed. An answer that a move or a merge improves is documented and no longer wrong where the candidate returns one no more often than an established library does (F483, F484; Fisher's test at 0.05); above that rate it stays wrong."
+items = [
+  "runner/randomized.py: family_size(): does 003406c7c0d2 -> 2fcda7dd65a2",
+  "runner/randomized.py: judge_distributions(): does dab8f4613cba -> 76e39d07d3df",
+  "runner/randomized.py: judge_group(): does f01d9593c927 -> f0da69809da5",
+  "runner/randomized.py: run_lane(): does 8c38e74bb684 -> 4911ec36eae6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "New plants: a search that returns the worst of 20 answers, answers improvable at a library's rate, at ten times it and where no library has any, and a law that rounding decides. A candidate whose lane does not flag the first has a hole."
+items = [
+  "runner/adapters/fault_proxy.py: the file: does 800013088040 -> b6a42cf02a68",
+  "runner/randomized.py: PLANTS: does 70c81fdb98c5 -> f6929b52b5f6",
+  "runner/randomized.py: plant_targets(): does 096362dd110b -> a94c8f731d79",
+  "runner/randomized.py: selftest(): does 6afe2dde926a -> aca11ed8d589",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "What a run prints of the statistics it did not judge and of the networks where nobody measured whether rounding decides; a row held to nothing is not counted among the survivors of a mutation."
+items = [
+  "runner/randomized.py: _report(): does 27171e8d9e8d -> a8228af5e80b",
+  "runner/randomized.py: mutation_survivors(): does 0ba11d4d1257 -> efda32a81984",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]

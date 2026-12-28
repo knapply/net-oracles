@@ -1,0 +1,4 @@
+entry	property	network	tool	system	failures	seeds	finding
+leiden_seeds_cpm	merge_optimal	two_cliques	leidenalg	Linux x86_64	5	3000	F483
+leiden_seeds_cpm	merge_optimal	twomode_random	leidenalg	Linux x86_64	4	3000	F483
+leiden_seeds_weighted	node_optimal	real_small_activsg200	networkit	Linux x86_64	2	3000	F484

@@ -4954,5 +4954,44 @@
    "version": "2.8",
    "date": "2026-12-28"
   }
+ },
+ {
+  "id": "F483",
+  "tool": "leidenalg",
+  "version": "0.12.0",
+  "measure": "leiden",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "CPM iterated until nothing improves ends, in rare runs, at groups that gain by merging",
+  "reproduction": "import igraph as ig, leidenalg as la\n\ng = ig.Graph(n=8, edges=[(5, 7), (0, 2), (0, 4), (0, 6), (1, 2), (1, 3), (1, 5), (1, 7),\n                         (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (3, 5), (3, 7), (4, 6)])\n\ndef search(seed, **settings):\n    o = la.Optimiser()\n    o.set_rng_seed(seed)\n    for name, value in settings.items():\n        setattr(o, name, value)\n    p = la.CPMVertexPartition(g, resolution_parameter=0.1)\n    o.optimise_partition(p, n_iterations=-1)\n    return p\n\ndef merged_gains(p):\n    one = la.CPMVertexPartition(g, initial_membership=[0] * 8, resolution_parameter=0.1)\n    return len(p) == 2 and one.quality() > p.quality() + 1e-9\n\np = search(1488)\nprint(\"seed 1488:\", p.membership, \"quality\", round(p.quality(), 6))\none = la.CPMVertexPartition(g, initial_membership=[0] * 8, resolution_parameter=0.1)\nprint(\"the two groups merged: quality\", round(one.quality(), 6))\nprint(\"seeds of 3000 whose two groups gain by merging:\", sum(merged_gains(search(s)) for s in range(3000)))\nprint(\"with ALL_NEIGH_COMMS:\", sum(merged_gains(search(s, refine_consider_comms=la.ALL_NEIGH_COMMS)) for s in range(3000)))",
+  "reproduction_env": "leidenalg",
+  "reproduction_output": "seed 1488: [1, 0, 0, 0, 1, 0, 1, 0] quality 23.4\nthe two groups merged: quality 26.4\nseeds of 3000 whose two groups gain by merging: 5\nwith ALL_NEIGH_COMMS: 0",
+  "observed": "CPM at resolution 0.1 with n_iterations = -1. On a network of 8 nodes 5 of 3,000 seeds, and on a random two-mode network 4 of 3,000 seeds, end at a partition two of whose groups give a higher quality() when merged. On the other networks tried, and under modularity with or without weights, none did.",
+  "expected": "A partition in which no two groups gain by merging, which every other run returns. The documentation promises less: with a negative number of iterations the algorithm is \"run until an iteration in which there was no improvement\", and one iteration can find none by chance where another would.",
+  "evidence": "Run as a black box; the gain is counted from the edges between the groups and their sizes, and quality() agrees. It goes with the setting of F453: the default refinement tries one random neighbouring community, and with ALL_NEIGH_COMMS none of the same seeds fails on either network. igraph's community_leiden has none in as many seeds on any of the networks. No documentation that could be read promises more; the paper was not consulted for this.",
+  "references": [],
+  "last_tested": {
+   "version": "0.12.0",
+   "date": "2026-12-28"
+  }
+ },
+ {
+  "id": "F484",
+  "tool": "networkit",
+  "version": "11.3",
+  "measure": "leiden",
+  "kind": "limitation",
+  "status": "observed",
+  "title": "ParallelLeiden can return, in rare runs, a partition in which one node gains by moving to a neighbouring community",
+  "reproduction": null,
+  "no_program": "It takes a weighted network of 200 nodes, too long to print here (the sweep of this finding holds it); no run on many small random networks shows it.",
+  "observed": "Weighted modularity, one thread, iterations = 100, on a power grid of 200 nodes: in 2 of 3,000 seeds one node gains 5.0e-5 by moving to a neighbour's community. Windows and macOS have such runs too, at other seeds, with the same node and the same gain. On the other weighted networks tried, and without weights, none did.",
+  "expected": "A partition that no single move improves, which every other run returns. The documentation promises less: `iterations` is a \"maximum count of Leiden runs\", and nothing is said of the partition.",
+  "evidence": "NetworKit's own Modularity().getQuality rises by 5.0e-5 when the node is moved. Taking nodes out of the network while a failing seed remains stops at 156 nodes. The cause is not known.",
+  "references": [],
+  "last_tested": {
+   "version": "11.3",
+   "date": "2026-12-28"
+  }
  }
 ]

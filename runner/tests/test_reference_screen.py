@@ -187,7 +187,7 @@ class Family(unittest.TestCase):
         size = randomized.block_size(spec)
         fixtures = sorted(randomized.lane_fixtures(HARNESS, spec))
         self.assertGreaterEqual(len(fixtures), 5)
-        family = randomized.family_size(HARNESS, key, spec, corpus)
+        family = randomized.family_size(HARNESS, key, spec, corpus, {})
         self.assertEqual(family, len(fixtures) * 2 * 2 * 2)          # fixtures x oracles x statistics x tests
         own = {g: randomized.reference_blocks(HARNESS, "networkx", g, key, size) for g in fixtures}
         # the candidate: NetworkX's own first fresh block on every fixture (another draw of a source's law)
@@ -208,7 +208,7 @@ class Family(unittest.TestCase):
 
         def verdict(sel, sample):
             smp = {g: (sample if g == target else samples[g]) for g in sel}
-            rows = randomized.judge_distributions(HARNESS, key, spec, smp, corpus)
+            rows = randomized.judge_distributions(HARNESS, key, spec, smp, corpus, laws={})
             return {row.id.split("/", 2)[2]: row for row in rows}[f"{target}/dist:pyigraph"]
 
         whole, alone = verdict(fixtures, planted), verdict([target], planted)

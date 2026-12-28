@@ -1,0 +1,177 @@
+entry	network	statistic	verdict	smallest_p	of	rejected_by	tools	alpha	tests	seeds	edges_sha256
+leiden_seeds	complete6	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+leiden_seeds	complete6	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+leiden_seeds	davis_twomode	groups	survives	0.999	networkit, below, chi2[2]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds	davis_twomode	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds	florentine	groups	survives	0.967	networkit, below, chi2[1]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+leiden_seeds	florentine	quality	survives	0.967	networkit, below, chi2[1]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+leiden_seeds	gnp_und_dense	groups	survives	0.871	networkit, below, chi2[2]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+leiden_seeds	gnp_und_dense	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+leiden_seeds	gnp_und_sparse	groups	survives	0.755	pyigraph, below, chi2[4]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+leiden_seeds	gnp_und_sparse	quality	survives	0.996	pyigraph, below, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+leiden_seeds	karate	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+leiden_seeds	karate	quality	survives	0.021	networkx, below, chi2[5]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+leiden_seeds	kite	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+leiden_seeds	kite	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+leiden_seeds	les_miserables	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+leiden_seeds	les_miserables	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+leiden_seeds	path10	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+leiden_seeds	path10	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+leiden_seeds	real_small_activsg200	groups	survives	0.797	pyigraph, below, chi2[4]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+leiden_seeds	real_small_activsg200	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+leiden_seeds	real_weights_und	groups	survives	0.138	pyigraph, below, chi2[3]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+leiden_seeds	real_weights_und	quality	survives	0.31	pyigraph, below, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+leiden_seeds	southern_women	groups	survives	0.999	networkit, below, chi2[2]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds	southern_women	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds	star8	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+leiden_seeds	star8	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+leiden_seeds	two_cliques	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+leiden_seeds	two_cliques	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+leiden_seeds	two_triangles_isolate	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+leiden_seeds	two_triangles_isolate	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+leiden_seeds	twomode_random	groups	survives	0.0298	networkx, below, chi2[2]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+leiden_seeds	twomode_random	quality	decided by rounding	1.5e-69	networkx, below, chi2[26]	networkx	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+leiden_seeds	twomode_weighted	groups	decided by rounding	7.95e-08	networkx, above, chi2[1]	networkx	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+leiden_seeds	twomode_weighted	quality	decided by rounding	2.65e-22	networkx, above, chi2[18]	networkx	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+leiden_seeds	uniform_weights	groups	survives	0.193	pyigraph, below, chi2[2]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+leiden_seeds	uniform_weights	quality	survives	0.772	pyigraph, below, chi2[42]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+leiden_seeds	weighted_und	groups	survives	0.992	networkit, above, chi2[4]	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+leiden_seeds	weighted_und	quality	survives	0.969	pyigraph, above, ks	-	leidenalg, networkit, networkx, pyigraph	0.001	608	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+leiden_seeds_cpm	complete6	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+leiden_seeds_cpm	complete6	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+leiden_seeds_cpm	davis_twomode	groups	survives	0.0252	pyigraph, below, chi2[1]	-	leidenalg, networkx, pyigraph	0.001	456	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds_cpm	davis_twomode	quality	survives	0.112	networkx, below, chi2[17]	-	leidenalg, networkx, pyigraph	0.001	456	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds_cpm	florentine	groups	decided by rounding	3.43e-256	pyigraph, below, chi2[2]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+leiden_seeds_cpm	florentine	quality	decided by rounding	1.09e-112	pyigraph, below, chi2[5]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+leiden_seeds_cpm	gnp_und_dense	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+leiden_seeds_cpm	gnp_und_dense	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+leiden_seeds_cpm	gnp_und_sparse	groups	decided by rounding	2.44e-93	pyigraph, below, chi2[5]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+leiden_seeds_cpm	gnp_und_sparse	quality	survives	0.733	pyigraph, below, chi2[29]	-	leidenalg, networkx, pyigraph	0.001	456	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+leiden_seeds_cpm	karate	groups	decided by rounding	0	pyigraph, above, ks	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+leiden_seeds_cpm	karate	quality	survives	0.000505	pyigraph, below, chi2[2]	-	leidenalg, networkx, pyigraph	0.001	456	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+leiden_seeds_cpm	kite	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+leiden_seeds_cpm	kite	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+leiden_seeds_cpm	les_miserables	groups	decided by rounding	0	pyigraph, above, ks	leidenalg, networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+leiden_seeds_cpm	les_miserables	quality	decided by rounding	8.62e-50	networkx, below, chi2[20]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+leiden_seeds_cpm	path10	groups	survives	0.000303	networkx, below, chi2[1]	-	leidenalg, networkx, pyigraph	0.001	456	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+leiden_seeds_cpm	path10	quality	survives	0.0397	pyigraph, below, chi2[1]	-	leidenalg, networkx, pyigraph	0.001	456	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+leiden_seeds_cpm	real_small_activsg200	groups	decided by rounding	1.93e-109	pyigraph, below, chi2[8]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+leiden_seeds_cpm	real_small_activsg200	quality	decided by rounding	4.04e-18	pyigraph, below, chi2[28]	pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+leiden_seeds_cpm	real_weights_und	groups	decided by rounding	1.08e-18	networkx, below, chi2[4]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+leiden_seeds_cpm	real_weights_und	quality	survives	6.06e-05	pyigraph, below, chi2[36]	-	leidenalg, networkx, pyigraph	0.001	456	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+leiden_seeds_cpm	southern_women	groups	survives	0.0252	pyigraph, below, chi2[1]	-	leidenalg, networkx, pyigraph	0.001	456	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds_cpm	southern_women	quality	survives	0.112	networkx, below, chi2[17]	-	leidenalg, networkx, pyigraph	0.001	456	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+leiden_seeds_cpm	star8	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+leiden_seeds_cpm	star8	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+leiden_seeds_cpm	two_cliques	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+leiden_seeds_cpm	two_cliques	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+leiden_seeds_cpm	two_triangles_isolate	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+leiden_seeds_cpm	two_triangles_isolate	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkx, pyigraph	0.001	456	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+leiden_seeds_cpm	twomode_random	groups	decided by rounding	8.9e-10	pyigraph, above, chi2[3]	pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+leiden_seeds_cpm	twomode_random	quality	decided by rounding	2.56e-33	pyigraph, below, chi2[4]	leidenalg, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+leiden_seeds_cpm	twomode_weighted	groups	survives	0.195	pyigraph, below, chi2[1]	-	leidenalg, networkx, pyigraph	0.001	456	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+leiden_seeds_cpm	twomode_weighted	quality	survives	0.195	pyigraph, below, chi2[1]	-	leidenalg, networkx, pyigraph	0.001	456	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+leiden_seeds_cpm	uniform_weights	groups	decided by rounding	1.67e-118	pyigraph, above, chi2[3]	leidenalg, networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+leiden_seeds_cpm	uniform_weights	quality	survives	0.000842	pyigraph, below, chi2[19]	-	leidenalg, networkx, pyigraph	0.001	456	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+leiden_seeds_cpm	weighted_und	groups	decided by rounding	3.74e-26	networkx, below, chi2[6]	networkx, pyigraph	leidenalg, networkx, pyigraph	0.001	456	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+leiden_seeds_cpm	weighted_und	quality	survives	0.00241	pyigraph, below, chi2[45]	-	leidenalg, networkx, pyigraph	0.001	456	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+leiden_seeds_weighted	les_miserables	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+leiden_seeds_weighted	les_miserables	quality	survives	0.935	pyigraph, below, chi2[1]	-	leidenalg, networkit, pyigraph	0.001	144	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+leiden_seeds_weighted	real_small_activsg200	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+leiden_seeds_weighted	real_small_activsg200	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+leiden_seeds_weighted	real_weights_und	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+leiden_seeds_weighted	real_weights_und	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+leiden_seeds_weighted	twomode_weighted	groups	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+leiden_seeds_weighted	twomode_weighted	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+leiden_seeds_weighted	uniform_weights	groups	survives	0.279	pyigraph, below, chi2[2]	-	leidenalg, networkit, pyigraph	0.001	144	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+leiden_seeds_weighted	uniform_weights	quality	survives	0.919	pyigraph, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+leiden_seeds_weighted	weighted_und	groups	survives	0.999	networkit, below, chi2[2]	-	leidenalg, networkit, pyigraph	0.001	144	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+leiden_seeds_weighted	weighted_und	quality	survives	1	leidenalg, above, ks	-	leidenalg, networkit, pyigraph	0.001	144	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+louvain_seeds	complete6	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+louvain_seeds	complete6	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+louvain_seeds	davis_twomode	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds	davis_twomode	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds	florentine	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+louvain_seeds	florentine	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+louvain_seeds	gnp_und_dense	groups	survives	0.993	networkx, below, chi2[3]	-	networkx, pyigraph	0.001	304	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+louvain_seeds	gnp_und_dense	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+louvain_seeds	gnp_und_sparse	groups	survives	0.536	networkx, below, chi2[4]	-	networkx, pyigraph	0.001	304	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+louvain_seeds	gnp_und_sparse	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+louvain_seeds	karate	groups	survives	0.563	pyigraph, above, chi2[1]	-	networkx, pyigraph	0.001	304	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+louvain_seeds	karate	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+louvain_seeds	kite	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+louvain_seeds	kite	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+louvain_seeds	les_miserables	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+louvain_seeds	les_miserables	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+louvain_seeds	path10	groups	survives	0.317	pyigraph, below, chi2[1]	-	networkx, pyigraph	0.001	304	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+louvain_seeds	path10	quality	survives	0.605	pyigraph, below, chi2[2]	-	networkx, pyigraph	0.001	304	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+louvain_seeds	real_small_activsg200	groups	survives	0.997	networkx, below, chi2[5]	-	networkx, pyigraph	0.001	304	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+louvain_seeds	real_small_activsg200	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+louvain_seeds	real_weights_und	groups	survives	0.899	networkx, below, chi2[3]	-	networkx, pyigraph	0.001	304	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+louvain_seeds	real_weights_und	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+louvain_seeds	southern_women	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds	southern_women	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds	star8	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+louvain_seeds	star8	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+louvain_seeds	two_cliques	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+louvain_seeds	two_cliques	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+louvain_seeds	two_triangles_isolate	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+louvain_seeds	two_triangles_isolate	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+louvain_seeds	twomode_random	groups	survives	0.363	networkx, below, chi2[2]	-	networkx, pyigraph	0.001	304	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+louvain_seeds	twomode_random	quality	survives	7.92e-06	networkx, below, chi2[25]	-	networkx, pyigraph	0.001	304	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+louvain_seeds	twomode_weighted	groups	decided by rounding	2.66e-51	networkx, below, chi2[1]	networkx, pyigraph	networkx, pyigraph	0.001	304	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+louvain_seeds	twomode_weighted	quality	decided by rounding	1.19e-111	networkx, below, chi2[13]	networkx, pyigraph	networkx, pyigraph	0.001	304	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+louvain_seeds	uniform_weights	groups	survives	0.918	pyigraph, below, chi2[3]	-	networkx, pyigraph	0.001	304	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+louvain_seeds	uniform_weights	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+louvain_seeds	weighted_und	groups	survives	0.867	pyigraph, above, chi2[4]	-	networkx, pyigraph	0.001	304	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+louvain_seeds	weighted_und	quality	survives	0.992	pyigraph, above, ks	-	networkx, pyigraph	0.001	304	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+louvain_seeds_resolution	complete6	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+louvain_seeds_resolution	complete6	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d
+louvain_seeds_resolution	davis_twomode	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds_resolution	davis_twomode	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds_resolution	florentine	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+louvain_seeds_resolution	florentine	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c
+louvain_seeds_resolution	gnp_und_dense	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+louvain_seeds_resolution	gnp_und_dense	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b
+louvain_seeds_resolution	gnp_und_sparse	groups	survives	0.993	pyigraph, below, chi2[4]	-	networkx, pyigraph	0.001	304	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+louvain_seeds_resolution	gnp_und_sparse	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b
+louvain_seeds_resolution	karate	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+louvain_seeds_resolution	karate	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966
+louvain_seeds_resolution	kite	groups	decided by rounding	3.38e-34	pyigraph, below, chi2[1]	networkx, pyigraph	networkx, pyigraph	0.001	304	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+louvain_seeds_resolution	kite	quality	decided by rounding	3.38e-34	pyigraph, below, chi2[1]	networkx, pyigraph	networkx, pyigraph	0.001	304	1200	0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e
+louvain_seeds_resolution	les_miserables	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+louvain_seeds_resolution	les_miserables	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+louvain_seeds_resolution	path10	groups	survives	0.856	pyigraph, above, chi2[1]	-	networkx, pyigraph	0.001	304	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+louvain_seeds_resolution	path10	quality	survives	0.975	pyigraph, above, chi2[2]	-	networkx, pyigraph	0.001	304	1200	2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
+louvain_seeds_resolution	real_small_activsg200	groups	survives	0.997	pyigraph, below, chi2[3]	-	networkx, pyigraph	0.001	304	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+louvain_seeds_resolution	real_small_activsg200	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+louvain_seeds_resolution	real_weights_und	groups	survives	0.985	networkx, below, chi2[2]	-	networkx, pyigraph	0.001	304	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+louvain_seeds_resolution	real_weights_und	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+louvain_seeds_resolution	southern_women	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds_resolution	southern_women	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742
+louvain_seeds_resolution	star8	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+louvain_seeds_resolution	star8	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c
+louvain_seeds_resolution	two_cliques	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+louvain_seeds_resolution	two_cliques	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893
+louvain_seeds_resolution	two_triangles_isolate	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+louvain_seeds_resolution	two_triangles_isolate	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7
+louvain_seeds_resolution	twomode_random	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+louvain_seeds_resolution	twomode_random	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb
+louvain_seeds_resolution	twomode_weighted	groups	survives	0.531	pyigraph, below, chi2[1]	-	networkx, pyigraph	0.001	304	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+louvain_seeds_resolution	twomode_weighted	quality	survives	0.531	pyigraph, below, chi2[1]	-	networkx, pyigraph	0.001	304	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+louvain_seeds_resolution	uniform_weights	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+louvain_seeds_resolution	uniform_weights	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+louvain_seeds_resolution	weighted_und	groups	survives	0.854	pyigraph, above, chi2[1]	-	networkx, pyigraph	0.001	304	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+louvain_seeds_resolution	weighted_und	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	304	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+louvain_seeds_weighted	les_miserables	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+louvain_seeds_weighted	les_miserables	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749
+louvain_seeds_weighted	real_small_activsg200	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+louvain_seeds_weighted	real_small_activsg200	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850
+louvain_seeds_weighted	real_weights_und	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+louvain_seeds_weighted	real_weights_und	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a
+louvain_seeds_weighted	twomode_weighted	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+louvain_seeds_weighted	twomode_weighted	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f
+louvain_seeds_weighted	uniform_weights	groups	survives	0.974	networkx, above, chi2[3]	-	networkx, pyigraph	0.001	96	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+louvain_seeds_weighted	uniform_weights	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1
+louvain_seeds_weighted	weighted_und	groups	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41
+louvain_seeds_weighted	weighted_und	quality	survives	1	networkx, above, ks	-	networkx, pyigraph	0.001	96	1200	4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41

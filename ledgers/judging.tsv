@@ -1297,7 +1297,7 @@ harness/unit_adapter.py	the lines outside every function	8e417b0b4e04
 harness/unit_adapter.py	values()	9cf404a27886
 runner/__main__.py	the lines outside every function	76ff516174b0
 runner/adapters/__init__.py	the file	ad2e13b69c4f
-runner/adapters/fault_proxy.py	the file	800013088040
+runner/adapters/fault_proxy.py	the file	b6a42cf02a68
 runner/adapters/host.R	the file	6bfb93fb2123
 runner/adapters/host.py	the file	038ac5b6f487
 runner/adapters/lazy.py	the file	136f6a36c0d0
@@ -2417,7 +2417,7 @@ runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
 runner/randomized.py	EXPECT	e05efc45ddaf
 runner/randomized.py	LANE	fc0270a8cb68
 runner/randomized.py	MUTATIONS	fe9352000180
-runner/randomized.py	PLANTS	70c81fdb98c5
+runner/randomized.py	PLANTS	f6929b52b5f6
 runner/randomized.py	RETURNS	95c5e447d37d
 runner/randomized.py	SELFTEST_EDGES	ae49dfbd68e6
 runner/randomized.py	SELFTEST_ENTRY	1d4465470c16
@@ -2426,33 +2426,37 @@ runner/randomized.py	SELFTEST_TYPE	793a1cdfd49b
 runner/randomized.py	SPEC_KEYS	266ef6adf01b
 runner/randomized.py	SUBJECT	ec8bad4c8861
 runner/randomized.py	_graph()	68904bc168c6
-runner/randomized.py	_report()	27171e8d9e8d
+runner/randomized.py	_report()	a8228af5e80b
 runner/randomized.py	block_size()	d225e998301e
 runner/randomized.py	build_spec()	3be8e32c092d
 runner/randomized.py	declared_away()	76fc81f6459f
 runner/randomized.py	entries()	4d59f3ce3f90
 runner/randomized.py	execute()	6cd85c3548f3
-runner/randomized.py	family_size()	003406c7c0d2
-runner/randomized.py	judge_distributions()	dab8f4613cba
-runner/randomized.py	judge_group()	f01d9593c927
+runner/randomized.py	family_size()	2fcda7dd65a2
+runner/randomized.py	judge_distributions()	76e39d07d3df
+runner/randomized.py	judge_group()	f0da69809da5
+runner/randomized.py	judged_statistics()	d61322861a4f
 runner/randomized.py	lane_fixtures()	418903de9e22
 runner/randomized.py	libraries()	612daadc8e2f
 runner/randomized.py	load_pins()	40a4a18f19ec
 runner/randomized.py	main()	78e9f2c01d56
-runner/randomized.py	mutation_survivors()	0ba11d4d1257
+runner/randomized.py	mutation_survivors()	efda32a81984
+runner/randomized.py	not_here_of()	4d1e89b05644
 runner/randomized.py	plant_rows()	7ae1ee99767f
-runner/randomized.py	plant_targets()	096362dd110b
+runner/randomized.py	plant_targets()	a94c8f731d79
+runner/randomized.py	rare()	4a1f6a9c01f1
 runner/randomized.py	reference_blocks()	1c6f70e5369c
 runner/randomized.py	reference_rows()	e22e89deac7f
 runner/randomized.py	reference_sample()	f66529b23828
-runner/randomized.py	run_lane()	8c38e74bb684
+runner/randomized.py	run_lane()	4911ec36eae6
 runner/randomized.py	seed_pair()	9c81a834b44b
 runner/randomized.py	seeds_entry()	6e8c3a8afb70
 runner/randomized.py	seeds_side()	55c8dc227328
-runner/randomized.py	selftest()	6afe2dde926a
+runner/randomized.py	selftest()	aca11ed8d589
 runner/randomized.py	selftest_world()	fe8652caa3d8
 runner/randomized.py	spec_problems()	bbab117e2dec
 runner/randomized.py	threads_for()	c5e1a72ec486
+runner/randomized.py	told_of_rounding()	9e60f095652b
 runner/randomized.py	write_pins()	3e887c02f3ba
 runner/ranges.py	HEADER	c9f2a052309b
 runner/ranges.py	PATH	255c75d6f797
@@ -2548,6 +2552,17 @@ runner/renamed.py	_simple()	c31056a2c6aa
 runner/renamed.py	class Renaming	29388f655227
 runner/renamed.py	of()	b7d877447a57
 runner/renamed.py	the lines outside every function	265268423746
+runner/rounding.py	HERE	7aa467c96af2
+runner/rounding.py	LAWS	c07cdb45cfc4
+runner/rounding.py	LAW_COLUMNS	36128a2c2e70
+runner/rounding.py	RATES	407d07a6c53b
+runner/rounding.py	RATE_COLUMNS	6f2254cddfd5
+runner/rounding.py	digest()	60554443c240
+runner/rounding.py	laws()	f455e50d843e
+runner/rounding.py	more_often()	4b267937d132
+runner/rounding.py	not_judged()	fc5e41849a39
+runner/rounding.py	read()	68e44872c5ac
+runner/rounding.py	worst_rates()	e7e9f9277ae3
 runner/run.py	CLK	716849bc1e4c
 runner/run.py	CellFail.__init__()	91dcd7fd5541
 runner/run.py	Child.__init__()	33d9e6be070e
