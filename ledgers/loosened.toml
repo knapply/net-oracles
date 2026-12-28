@@ -3796,7 +3796,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
 why = "The protocol step of the R jobs gives a cell 960 s in place of 600, because r_css.R and r_inference.R allow a fit 900 s: sna's lnam on a network of two nodes runs into that limit and the script refuses it, but the shorter limit of the protocol came first and failed the job. The bytes the step compares are as before."
 items = [
   "oracles.yml: commands: - python -m runner emit --tool \"$t\" --out emit-r --report \"out/emit-$t.j... (05e0bf5714)",
