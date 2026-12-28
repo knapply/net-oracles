@@ -154,7 +154,7 @@ Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f474">F474</a></td><td>NetworkX</td><td>limitation</td><td>ramsey_R2 hits the recursion limit near n = 250</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f474">F474</a></td><td>NetworkX</td><td>limitation</td><td>ramsey_R2 hits the recursion limit at a few hundred nodes</td></tr></tbody></table></div>
 
 **Left out of the network before the tool was asked**
 

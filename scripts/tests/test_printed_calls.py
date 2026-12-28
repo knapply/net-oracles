@@ -1,6 +1,10 @@
 """scripts/printed_calls.py: the call that the manifest prints beside NetworkX's numbers is the one that gives them."""
+import contextlib
+import io
+import sys
 import types
 import unittest
+from unittest import mock
 
 import networkx as nx
 
@@ -43,6 +47,23 @@ class Calls(unittest.TestCase):
         self.assertIsNone(p.readable("nx.attribute_assortativity_coefficient(G, 'label')"))
         self.assertIsNone(p.readable("nx.from_graph6_bytes"))
         self.assertEqual(self.held("nx.trophic_levels(G)", [1.0, 2.0, 3.0]), "no numbers")      # refused: no arc
+
+    def test_a_module_that_is_not_installed_is_named(self):
+        """As it stood: a job without pandas, which NetworkX's prominent_group imports, read four calls as calls without numbers."""
+        was = sys.modules.get("pandas")
+        sys.modules["pandas"] = None             # what Python takes for not installed; mock.patch.dict would unload numpy after it
+        try:
+            got = p.verdict("nx.prominent_group(G, 1)[0]", {}, [("one", network(), p.builds(network(), nx))], lambda _g: [0.0], nx)
+        finally:
+            del sys.modules["pandas"]
+            if was is not None:
+                sys.modules["pandas"] = was
+        self.assertEqual(got, ("no module", "pandas"))
+        said = io.StringIO()
+        with mock.patch.object(p, "survey", lambda _only: {"a": got}), contextlib.redirect_stdout(said):
+            self.assertEqual(p.main(["check", "a"]), 1)
+        self.assertIn("PROBLEM a: the printed call was not tried: the module pandas is not installed here", said.getvalue())
+        self.assertEqual(p.silent({"a": got}, {"a": ["F001"]}, {"a": "why"}), [])         # nor does the ledger lose its line for it
 
     MUTUAL = "nx.effective_size(H, nodes = list(H), weight = 'z'), H the undirected graph of the mutual weights z_ij = a_ij + a_ji (parallel ties added up, a self-loop once)"
 

@@ -17,12 +17,13 @@ name it (GRAPHS), and then that graph alone has to give the numbers. Other words
 say how the numbers are made of the answer: numbers that differ beside them are no problem and are counted apart as `with words`.
 An answer in another form than a list or a value by node (a dict of dicts, pairs, sets) is as printed where the committed numbers
 are in it on every network, by one way of reading it out per network; where they are not, its form is not known: `no numbers`.
-What still holds another name, a placeholder or a sentence is `not a call` and is counted.
+What still holds another name, a placeholder or a sentence is `not a call` and is counted. A call that needs a module which is not
+installed was not tried: `no module`, a problem that names the module.
 
 An entry of NetworkX that a finding names is never passed over in silence: where its call is not `as printed`, it has a line in
 ledgers/printed_calls.tsv that says why nobody ran it, and a line that is no longer needed is a problem as well.
 
-Needs the NetworkX of the lock (harness/tools/locks); scripts/tests/test_printed_calls.py plants a wrong call.
+Needs the NetworkX of the lock and pandas, which prominent_group imports (harness/tools/locks/main.txt); scripts/tests/test_printed_calls.py plants a wrong call.
 """
 from __future__ import annotations
 
@@ -242,8 +243,13 @@ def edges(fx) -> tuple[list, list]:
     return ties, sorted({*ties, *(() if fx.directed else ((b, a) for a, b in ties))})
 
 
+class NoModule(Exception):
+    """The call needs a module that is not installed: it was not tried, which is not the same as a call without numbers."""
+
+
 def called(text: str, g, n: int, nx, fx, form=numbers):
-    """The numbers of the call on a graph; None where it raises, takes too long or gives no numbers. `form` takes them of the answer."""
+    """The numbers of the call on a graph; None where it raises, takes too long or gives no numbers. `form` takes them of the answer.
+    A module that is not there is told (NoModule)."""
     def late(*_):
         raise TimeoutError
     beside = dict(zip(("E", "P"), edges(fx)), NA=math.nan)
@@ -254,6 +260,8 @@ def called(text: str, g, n: int, nx, fx, form=numbers):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return form(eval(text, {"nx": nx, "G": g, "D": g, "M": g, "H": g, "n": n, **beside}), n)      # noqa: S307 (the repository's own manifest)
+    except ModuleNotFoundError as e:
+        raise NoModule(e.name or str(e)) from e
     except Exception:                                   # noqa: BLE001 (a refusal of the tool is no other number)
         return None
     finally:
@@ -262,7 +270,7 @@ def called(text: str, g, n: int, nx, fx, form=numbers):
 
 
 def verdict(call: str, spec: dict, networks: list, wanted, nx) -> tuple[str, str]:
-    """(as printed | other numbers | with words | no numbers | not a call, what was seen). networks: [(name, fixture, builds)]; wanted(name):
+    """(as printed | other numbers | with words | no numbers | not a call | no module, what was seen). networks: [(name, fixture, builds)]; wanted(name):
     the committed numbers there, or None."""
     read = readable(call)
     if read is None:
@@ -283,7 +291,10 @@ def verdict(call: str, spec: dict, networks: list, wanted, nx) -> tuple[str, str
             if v is not None and len(v) == len(want):
                 return v
             return next((v for v in unfolded(x, n, 0, *edges(fx)) if close(v, want, rel, abs_)), "another form")
-        said = {k: called(text, g, fx.n, nx, fx, form) for k, g in made.items()}
+        try:
+            said = {k: called(text, g, fx.n, nx, fx, form) for k, g in made.items()}
+        except NoModule as e:
+            return "no module", str(e)
         unlike |= {k for k, v in said.items() if v == "another form"}
         got = {k: v for k, v in said.items() if isinstance(v, list)}
         if not got:
@@ -345,10 +356,10 @@ def named(manifest: dict, findings: list[dict]) -> dict[str, list[str]]:
 
 def silent(got: dict, names: dict, listed: dict) -> list[str]:
     """What the ledger says against the verdicts: an entry of a finding whose call was not held to its numbers has a line, and no other."""
-    missing = {e for e in names if e in got and got[e][0] not in ("as printed", "other numbers")}
+    missing = {e for e in names if e in got and got[e][0] not in ("as printed", "other numbers", "no module")}
     return ([f"{e}: {', '.join(names[e])} names it and its printed call is `{got[e][0]}`: make it one that runs, or say in {LEDGER.name} why not"
              for e in sorted(missing - set(listed))]
-            + [f"{LEDGER.name}: {e}: its call is run, or no finding names it: remove the line" for e in sorted(set(listed) & set(got) - missing)]
+            + [f"{LEDGER.name}: {e}: its call is run, or no finding names it: remove the line" for e in sorted(set(listed) & set(got) - missing) if got[e][0] != "no module"]
             + [f"{LEDGER.name}: {e}: no entry of NetworkX" for e in sorted(set(listed) - set(got))])
 
 
@@ -370,11 +381,14 @@ def main(argv: list[str]) -> int:
     bad = {e: why for e, (k, why) in got.items() if k == "other numbers"}
     for e, why in bad.items():
         print(f"PROBLEM {e}: the printed call gives other numbers: {why}")
+    lost = {e: why for e, (k, why) in got.items() if k == "no module"}
+    for e, why in lost.items():
+        print(f"PROBLEM {e}: the printed call was not tried: the module {why} is not installed here")
     quiet = [] if argv[1:] else silent(got, named(common.load_manifest(), json.loads((ROOT / "data" / "findings.json").read_text())), ledger())
     for x in quiet:
         print("PROBLEM", x)
     print("printed calls of NetworkX:", ", ".join(f"{k} {c}" for k, c in sorted(collections.Counter(k for k, _w in got.values()).items())))
-    return 1 if bad or quiet else 0
+    return 1 if bad or quiet or lost else 0
 
 
 if __name__ == "__main__":

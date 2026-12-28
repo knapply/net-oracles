@@ -74,7 +74,7 @@ Measure id: `st_hampath`. Original family: Graph theory and combinatorics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f475">F475</a></td><td>NetworkX</td><td>limitation</td><td>tournament.hamiltonian_path hits the recursion limit near n = 300</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f475">F475</a></td><td>NetworkX</td><td>limitation</td><td>tournament.hamiltonian_path hits the recursion limit at a few hundred nodes</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

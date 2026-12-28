@@ -181,6 +181,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      # NetworkX's prominent_group, whose printed call is run below, imports pandas; the runner does not need it
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
       - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
         run: python scripts/known_bugs.py check
       - name: No known key explains a planted gross error (the listed ones may only shrink)
