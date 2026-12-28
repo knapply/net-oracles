@@ -1125,23 +1125,17 @@ class HoldsWhatItSays(unittest.TestCase):
         self.assertIs(declared.has_property("no_better_merge", g, {}, [0.0])[0], False)
 
     def test_a_check_that_breaks_says_nothing_of_a_declared_difference(self):
-        from unittest import mock
+        import functools
         from runner import declared
-
-        def boom(g, params, lines):
-            raise ZeroDivisionError("planted")
-        with mock.patch.dict(objects.CHECKS, {"planted": boom}):
+        from runner.tests.test_guarded import breaks, planted
+        with planted(functools.partial(breaks, ZeroDivisionError("planted"))):
             with self.assertRaisesRegex(declared.CheckFailed, "ZeroDivisionError: planted"):
                 declared.has_property("planted", self.graph["star8"], {}, [1.0])
 
     def test_a_declared_difference_is_read_under_the_limits(self):
-        from unittest import mock
-        from runner import declared, guarded
-
-        def spins(g, params, lines):
-            while True:
-                pass
-        with mock.patch.dict(objects.CHECKS, {"planted": spins}), mock.patch.dict(guarded.call.__kwdefaults__, {"cpu": 1}):
+        from runner import declared
+        from runner.tests.test_guarded import planted, spins
+        with planted(spins, cpu=1):
             ok, why = declared.has_property("planted", self.graph["star8"], {}, [1.0])
         self.assertIsNone(ok)
         self.assertIn("more than 1 s", why)

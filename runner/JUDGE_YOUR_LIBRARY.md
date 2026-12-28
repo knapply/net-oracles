@@ -168,7 +168,9 @@ the measure states. Where that does not show that the method in the measure's na
   better than the optimum. The value is not past the limit; how good it is on the other side is not judged.
 - `ONE SOURCE` counts rows on which no two sources agree, so there is no established answer: your value is not judged,
   whether it is that source's or another. On the larger networks this is settled for each network and measure. The line says on how many it is another; those are worth a look of your own.
-- `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
+- `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try. It is never counted as a pass. A check has 180 seconds of processor time, 30 minutes by the clock and 4 GB of memory beyond the
+  run's own, on every system (`runner/guarded.py`). On Linux and macOS it runs in a fork of the run, on Windows, which has none, in a worker process that is ended at the limit. The memory limit is the kernel's on Linux and Windows; macOS enforces none,
+  so there the run reads the memory the check holds every 50 ms. Where no process with limits can be had, the check is refused with its name (`check_failed`) and the run fails: it never runs without them.
 - `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
   library: the run fails with exit code 2, and the line of the row is what to report.
 

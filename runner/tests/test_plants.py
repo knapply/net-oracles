@@ -3,11 +3,17 @@ the fault proxy's load and mutation faults, and the judge's refusals of an empty
 no comparison and an undefined answer of another length. Pure functions; no candidate."""
 import json
 import math
+import os
+import subprocess
+import sys
+import time
 import unittest
 
 from runner import judge as judgemod, plan as planmod, verify
 from runner.adapters import fault_proxy
 from runner.schema import Outcome
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 INF, NAN = math.inf, math.nan
 TOLS = ({"abs": 0.0, "rel": 1e-9}, {"abs": 1e-6, "rel": 0.0}, {"abs": 1e-12, "rel": 1e-3},
@@ -223,6 +229,26 @@ class ThreadsPlantUnderLoad(unittest.TestCase):
         self.assertEqual((res.flagged, res.refused), (0, 1))
         res.add("P13", self.EXPECT, self.CLOCK, "more threads than the one declared")
         self.assertIn("MISSED", res.lines[1])
+
+    def test_each_line_is_said_as_it_comes(self):
+        from runner import selftest
+        said = []
+        res = selftest.Result(said.append)
+        res.add("P13", "a", "a", "note")
+        self.assertEqual(said, res.lines)
+        self.assertEqual(len(said), 1)
+
+    def test_a_selftest_that_hangs_ends_itself_and_names_the_plant(self):
+        code = ("import sys, time\nfrom runner import selftest as s\n"
+                "def here_it_hangs(res):\n    res.add('BE', 'x', 'x', 'the one before')\n    time.sleep(100)\n"
+                "s.part_objects = here_it_hangs\nsys.exit(s.main(only=['BE', 'BT', 'BW'], silent_s=float(sys.argv[1])))\n")
+        t = time.monotonic()
+        p = subprocess.run([sys.executable, "-c", code, "8"], cwd=ROOT, capture_output=True, text=True, timeout=90)
+        self.assertLess(time.monotonic() - t, 60)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("after BE; next in the list: BT, BW", p.stdout)
+        self.assertNotIn("plants 1, flagged 1  (", p.stdout)                 # the line the workflows wait for
+        self.assertIn("in here_it_hangs", p.stderr)
 
     def test_the_burn_measure_reads_cpu_per_wall(self):
         from runner.adapters import stub_fault
