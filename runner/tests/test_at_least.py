@@ -4,6 +4,7 @@ import json
 import math
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,19 +123,21 @@ class TriplesWithParallels(unittest.TestCase):
             self.assertTrue(self.said(x), x)
         self.assertEqual([bool(self.said(x, n=5)) for x in (1.25, 0.625, 0.4375)], [False, True, True])
 
-    def test_the_limit_each_triangle_chooses_by_itself(self):
-        """One order of the four nodes for all triangles gives 0.75 or 0.875 alone."""
+    def test_one_order_of_the_nodes_holds_for_all_triangles(self):
+        """3,000 runs of the tool gave 0.75 and 0.875; 0.5, 0.625 and 1 would need another order in each triangle."""
         edges = [(0, 1), (0, 2), (0, 2), (0, 3), (1, 2), (1, 3), (1, 3), (2, 3)]
-        self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.5, 0.625, 0.75, 0.875, 1.0])
+        self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.75, 0.875])
+        with mock.patch.object(at_least, "TIED", 3):                    # not all orders followed: wider, and still not everything
+            self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.5, 0.625, 0.75, 0.875, 1.0])
 
-    def test_every_choice_of_every_triangle(self):
-        """Beside the sums over all choices, on random networks of parallel edges and loops."""
+    def test_every_order_of_the_nodes(self):
+        """Beside the sums over all orders one by one, on random networks of parallel edges and loops."""
         import random
         from fractions import Fraction
-        from itertools import combinations, product
+        from itertools import combinations, permutations
         rng, several = random.Random(3), 0
         for _ in range(150):
-            n = rng.randint(4, 7)
+            n = rng.randint(4, 6)
             edges = [(a, b) for a, b in combinations(range(n), 2) if rng.random() < 0.6 for _t in range(rng.randint(1, 3))]
             edges += [(a, a) for a in range(n) if rng.random() < 0.2]
             deg = [sum((a == x) + (b == x) for a, b in edges) for x in range(n)]
@@ -148,10 +151,8 @@ class TriplesWithParallels(unittest.TestCase):
                 every = m(a, b) * m(a, c) * m(b, c)
                 if every:
                     low = min(deg[x] for x in t)
-                    counts.append([every // m(*(y for y in t if y != x)) for x in t if deg[x] == low] if low < 8 else [every])
-            if math.prod(map(len, counts)) > 20000:
-                continue
-            due = {sum(c) for c in product(*counts)}
+                    counts.append({x: every // m(*(y for y in t if y != x)) if low < 8 else every for x in t if deg[x] == low})
+            due = {sum(next(c[x] for x in order if x in c) for c in counts) for order in permutations(range(n))}
             several += len(due) > 1
             for k in range(max(due) + 3):
                 self.assertEqual(self.said(float(Fraction(3 * k, pairs)), edges) == "", k in due, (edges, k))

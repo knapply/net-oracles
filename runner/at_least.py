@@ -554,11 +554,11 @@ def triples_with_parallels(g, v):
     """JGraphT's global clustering coefficient where parallel edges and loops count (finding F172): 3 T over the sum of
     d (d - 1) / 2, d the ends of edges at a node. T has a triangle once per choice of its parallel edges, but where its node
     of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. Which of two nodes of equal least
-    degree that is goes with the identity of the node objects, from one run to the next. So T is any sum with one of the
-    counts of each such triangle, and all these sums are listed, as the bits of one number.
-    The limit of this: each triangle chooses by itself. If the tool keeps one order of the nodes for all of them, fewer sums can occur,
-    and the others pass here: on four nodes of degree 4 (0-1, 0-3, 1-2, 2-3 once, 0-2 and 1-3 twice) one order gives 0.75 or 0.875, and
-    0.5, 0.625 and 1 pass as well."""
+    degree that is goes with the identity of the node objects, from one run to the next, by one order of all nodes: on four nodes of
+    degree 4 (0-1, 0-3, 1-2, 2-3 once, 0-2 and 1-3 twice) and 60 without edges the tool gave 0.75 and 0.875 in 3,000 runs, which are
+    what the 24 orders give, and never 0.5, 0.625 or 1, which some choice in each triangle by itself would. So the sums T of all
+    orders are listed, as the bits of one number. An order matters only among the nodes that tie in some triangle, group by group; in a group of
+    more than TIED nodes each triangle chooses by itself, and the list is wider there than what the tool can give."""
     if g.directed:
         return None
     if len(v) != 1:
@@ -573,33 +573,74 @@ def triples_with_parallels(g, v):
     pairs, low = sum(d * (d - 1) // 2 for d in deg), math.isqrt(g.n)
     if not pairs:
         return "" if v[0] != v[0] else "no two edges meet, and there is a value"
-    base, open_ = 0, []                         # the least sum, and what each open triangle can add to it
+    base, open_ = 0, []                         # the sum of the others, and of each open triangle its count by the node taken
     for (a, b), ab in many.items():
         for c in near[a] & near[b]:
             if c > b:
                 ac, bc = many[a, c], many[b, c]
                 every, least = ab * ac * bc, min(deg[a], deg[b], deg[c])
-                counts = {every} if least >= low else {every // m for x, m in ((a, bc), (b, ac), (c, ab)) if deg[x] == least}
-                base += min(counts)
-                if len(counts) > 1:
-                    open_.append({x - min(counts) for x in counts})
-    room = sum(map(max, open_))
+                counts = {a: every} if least >= low else {x: every // m for x, m in ((a, bc), (b, ac), (c, ab)) if deg[x] == least}
+                base += min(counts.values())
+                if len(set(counts.values())) > 1:
+                    open_.append({x: y - min(counts.values()) for x, y in counts.items()})
+    room = sum(max(x.values()) for x in open_)
     if room > MOST_SUMS or room * len(open_) > MOST_SUMS << 6:
         return None
     sums = 1
-    for more in open_:
-        sums = sum_of_bits(sums << x for x in more)
+    for group in tied_groups(open_):
+        few, many_ = sorted((sums, sums_of_orders(group)), key=int.bit_count)
+        if few.bit_count() * room > MOST_SUMS << 12:
+            return None
+        sums = 0
+        while few:                              # every sum so far with every one of this group
+            k = few.bit_length() - 1
+            sums, few = sums | many_ << k, few ^ 1 << k
     if not math.isfinite(v[0]):
         return "no number, and there are triples"
     k = round(v[0] * pairs / 3) - base
     if 0 <= k <= room and sums >> k & 1 and abs(v[0] - 3 * (base + k) / pairs) <= 1e-14 * v[0]:
         return ""
-    return f"no choice among equal nodes gives {v[0]!r}: {bin(sums).count('1')} values are possible, " \
+    return f"no order of equal nodes gives {v[0]!r}: {bin(sums).count('1')} values are possible, " \
            f"{3 * base / pairs!r} to {3 * (base + room) / pairs!r}"
 
 
-def sum_of_bits(parts) -> int:
-    out = 0
-    for x in parts:
-        out |= x
-    return out
+TIED = 12                       # nodes of a group whose orders are all followed
+
+
+def tied_groups(open_) -> list[list[dict]]:
+    """The triangles {node that can be taken: what it adds}, those that share such a node, or are joined by others, together."""
+    groups: list = []
+    for t in open_:
+        nodes, same = set(t), [t]
+        rest = []
+        for seen, those in groups:
+            if seen & nodes:
+                nodes |= seen
+                same += those
+            else:
+                rest.append((seen, those))
+        groups = [*rest, (nodes, same)]
+    return [those for _nodes, those in groups]
+
+
+def sums_of_orders(triangles) -> int:
+    """The bits of the sums that the orders of the nodes give, each triangle taking the first of its own. The nodes are laid down one
+    after another: the first one settles the triangles it is in, and what the others add hangs only on which of them are left."""
+    nodes = sorted(set().union(*triangles))
+    if len(nodes) > TIED:
+        out = 1
+        for t in triangles:
+            more, out = out, 0
+            for x in set(t.values()):
+                out |= more << x
+        return out
+    at = {x: 1 << i for i, x in enumerate(nodes)}
+    whole = [(sum(at[x] for x in t), {at[x]: y for x, y in t.items()}) for t in triangles]
+    sums = [1]                  # by the set of nodes that are left
+    for left in range(1, 1 << len(nodes)):
+        open_, out = [adds for has, adds in whole if has & left == has], 0
+        for i in range(len(nodes)):
+            if left >> i & 1:
+                out |= sums[left & ~(1 << i)] << sum(adds.get(1 << i, 0) for adds in open_)
+        sums.append(out)
+    return sums[-1]

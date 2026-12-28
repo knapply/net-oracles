@@ -108,7 +108,8 @@ reading (section 5).
   with the blocks that have no rule.
   One block with an `expect` has a rule too: the reading of JGraphT's transitivity (`definition/transitivity_as_jgrapht`) has no value where two nodes
   of a triangle have the same least degree, for there the tool's value can change from run to run (F172). The fuzz then holds it to the values that
-  some choice in each triangle gives. The limit: each triangle chooses by itself, so more values pass than one order of all nodes would give.
+  the orders of these nodes give, one order for all triangles, as the tool keeps one (3,000 runs on a network that tells the two apart). In a group of
+  more than 12 such nodes the orders are not followed, each triangle chooses by itself, and more values pass than the tool can give.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`
