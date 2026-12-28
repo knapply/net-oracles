@@ -1920,6 +1920,31 @@ class AFailureIsNoValue(unittest.TestCase):
         with self.assertRaisesRegex(unit.Refused, "within 30 iterations$"):       # alpha rho = 19: it diverges
             power.compute(path, {"fn": "nxp_katz", "alpha": 10, "max_iter": 30})
 
+    def test_the_draws_of_a_script_loaded_by_the_adapter_reach_its_processes(self):
+        """The adapter loads a script under a name that no process started afresh can import; the pool then starts
+        one process after the other without an end, so this runs in a process of its own, with a limit."""
+        import signal
+        code = """if True:
+            import pathlib, sys
+            sys.path.insert(0, sys.argv[1])
+            import networkx as nx, unit
+            script = unit.load_unit(pathlib.Path(sys.argv[1]) / "oracles" / "rewiring_networkx_oracle.py")
+            g = nx.watts_strogatz_graph(12, 4, 0.2, seed=1)
+            got = []
+            for cpus in (1, 2):
+                script.portable.usable_cpus = lambda: cpus
+                got.append(script.draws(nx.sigma, g, 1, 1, 50))
+            assert len(got[0]) == 50 and len(set(got[0])) > 1 and got[0] == got[1], got
+            print("the same")"""
+        p = subprocess.Popen([sys.executable, "-c", code, str(ROOT / "harness")], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=120)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL) if hasattr(os, "killpg") else p.kill()
+            self.fail("no end: " + p.communicate()[1][-300:])
+        self.assertEqual((p.returncode, out.strip()), (0, "the same"), err[-600:])
+
     def test_out_of_tries_is_no_value_of_a_swap(self):
         """NetworkX's random search that gives up does not say whether a swap exists. "Too small for a swap" does."""
         import networkx as nx
