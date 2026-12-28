@@ -9,7 +9,7 @@
 #
 #   Rscript oracles/r_inference.R
 #
-# Each fit has a time limit of 900 seconds (NETORACLES_FIT_LIMIT); glm inside netlogit keeps its
+# Each fit has a time limit of 540 seconds (NETORACLES_FIT_LIMIT), lnam one of 300; glm inside netlogit keeps its
 # default of at most 25 iterations (under the cap of 30). Requires sna,
 # yaml; exits with status 3 without sna.
 
@@ -136,14 +136,18 @@ dyad_rule <- function(rule, n) {
 # A call under a time limit of its own. The refusal names the function that ran into it, so that
 # fuzz/known/stops.tsv can say for each from which size on that is expected. netlogit on
 # real_small_go_slim took 188 s on a hosted machine, and those vary more than twofold (r_css.R):
-# 900 s in place of the former 300. The fuzz sets 300 (fuzz/run.py).
-FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "900"))
-limited <- function(what, expr) {
-  setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
+# 540 s in place of the former 300. The limit must stay under wall_s of runner/config.toml (600 s for a
+# whole cell): above it the runner stops the cell, and there is no refusal to compare. The fuzz sets
+# 300 (fuzz/run.py). lnam keeps 300 everywhere: where it does not end, its likelihood has no maximum
+# (four nodes or fewer, a complete network), and more time finds none.
+FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "540"))
+LNAM_LIMIT <- 300
+limited <- function(what, expr, seconds = FIT_LIMIT) {
+  setTimeLimit(elapsed = seconds, transient = TRUE)
   on.exit(setTimeLimit(elapsed = Inf))
   tryCatch(expr, error = function(e) {
     if (!grepl("time limit", conditionMessage(e), fixed = TRUE)) stop(e)
-    stop(what, " reached the limit of ", FIT_LIMIT, " s", call. = FALSE)
+    stop(what, " reached the limit of ", seconds, " s", call. = FALSE)
   })
 }
 
@@ -214,8 +218,8 @@ compute <- function(variant, spec, fx) {
       x <- cbind(1, (3 * (seq_len(n) - 1)) %% 5)
       # two coefficients, rho and sigma: four numbers fitted to n
       what <- if (n <= 4) "lnam on four nodes or fewer" else "lnam"
-      fit <- if (identical(e$model, "error")) limited(what, sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)))
-             else limited(what, sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)))
+      fit <- if (identical(e$model, "error")) limited(what, sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)), LNAM_LIMIT)
+             else limited(what, sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)), LNAM_LIMIT)
       rho <- if (identical(e$model, "error")) fit$rho2 else fit$rho1
       list(as.numeric(fit$beta), c(rho, fit$sigma, fit$lnlik.model))
     },
