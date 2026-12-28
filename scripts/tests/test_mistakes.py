@@ -48,6 +48,20 @@ class Applies(unittest.TestCase):
             with self.assertRaises(LookupError):
                 mistakes.count("c.csv", "n", **row)
 
+    def test_a_number_that_a_hosted_run_writes_is_taken_from_the_file(self):
+        """The plant: the table written anew with other numbers, on which a mistake that names one is gone."""
+        head = "tool,seconds,flag\n"
+        for rows, want in (("a,2.6047,busy\nb,,\nc,0.0,\nd,0.1057,\ne,3,\n", "d,0.2057,\n"), ("a,7.25,\nd,0.1057,\n", "a,6.25,\n")):
+            (self.root / "h.csv").write_text(head + rows)
+            mistakes.cell("h.csv", "seconds", mistakes.digit, flag="")
+            got = (self.root / "h.csv").read_text().splitlines(keepends=True)
+            self.assertEqual([x for x, y in zip(got, (head + rows).splitlines(keepends=True)) if x != y], [want])
+            mistakes.restore()
+            self.assertEqual((self.root / "h.csv").read_text(), head + rows)
+        (self.root / "h.csv").write_text(head + "a,2.6047,busy\n")
+        with self.assertRaises(LookupError):
+            mistakes.cell("h.csv", "seconds", mistakes.digit, flag="")
+
     def test_check_fails_where_one_is_gone(self):
         clean = mock.patch.object(mistakes.subprocess, "run", return_value=mock.Mock(stdout=""))
         for old, status in (("two", 0), ("four", 1)):

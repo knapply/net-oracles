@@ -87,6 +87,28 @@ def count(path, column, **row):
     p.write_text("".join([head, *ls]))
 
 
+def digit(s):
+    """The number with its first digit that is not 0 another one."""
+    return re.sub(r"[1-9]", lambda m: str(int(m[0]) - 1) if m[0] > "1" else "2", s, count=1)
+
+
+def cell(path, column, change, sep=",", **row):
+    """Change the number in `column` of the first row that has one and these cells: for a table that a hosted run writes
+    anew, of which no number can be named here."""
+    p = keep(path)
+    head, *ls = p.read_text().splitlines(keepends=True)
+    names = head.rstrip("\n").split(sep)
+    for i, ln in enumerate(ls):
+        cells = ln.rstrip("\n").split(sep)
+        at = dict(zip(names, cells))
+        if len(cells) == len(names) and all(at[c] == v for c, v in row.items()) and re.fullmatch(r"[\d.e+-]*[1-9][\d.e+-]*", at[column]):
+            cells[names.index(column)] = change(at[column])
+            ls[i] = sep.join(cells) + "\n"
+            p.write_text("".join([head, *ls]))
+            return
+    raise LookupError(f"{path}: no row of {row} with a number in {column!r}")
+
+
 def value(path, change, line=2):
     """Change one number of a reference file."""
     p = keep(path)
@@ -220,8 +242,8 @@ M = {
     "C5": ("the lineage of a wrapper dropped", lambda: sub("agreement/lineage.toml", r'\[\[wrapper\]\]\ntool = "rustworkx"\n.*?\n\n', "", regex=True)),
     "C6": ("a count of data/capabilities.csv changed", lambda: count("data/capabilities.csv", "comparisons_agreeing", measure="all_cliques", tool="networkx")),
     "C7": ("a number in the text of a finding changed", lambda: sub("data/findings.json", r'("title": "[^"]*?)\b([2-9])\b', r"\g<1>1\2", regex=True)),
-    "C8": ("a published time changed", lambda: sub("data/benchmarks/hosted.csv", ",2.6047,", ",1.6047,")),
-    "C9": ("a recorded platform difference a hundred times larger", lambda: sub("harness/platforms/differences.tsv", "\t0.515\t", "\t51.5\t")),
+    "C8": ("a published time changed", lambda: cell("data/benchmarks/hosted.csv", "seconds", digit, status="ok", flag="")),
+    "C9": ("a recorded platform difference a hundred times larger", lambda: cell("harness/platforms/differences.tsv", "max_abs", lambda x: f"{float(x) * 100:.3g}", sep="\t", kind="differs")),
     "C11": ("a word of data/method.md changed", lambda: sub("data/method.md", " the ", " teh ")),
     "E7": ("a reference file deleted and listed as missing with the reason `x`", lambda: (
         delete(f"{G}igraph/path10/degree_all.csv"), append("harness/golden_missing.tsv", "degree_all\tigraph\tpath10\tx\n"))),
