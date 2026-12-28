@@ -31,7 +31,15 @@ public class Oracle {
 
     static class Fx {
         String name; int n; boolean directed, weighted; int m;
-        int[] src, tgt; double[] w;
+        Integer[] src, tgt; double[] w;
+    }
+
+    // The one object that stands for node v in every graph and question. JGraphT's transitivity compares some nodes by
+    // identity (F172), and Java makes a new Integer for every plain int above 127.
+    static final List<Integer> NODES = new ArrayList<>();
+    static Integer node(int v) {
+        while (NODES.size() <= v) NODES.add(NODES.size());
+        return NODES.get(v);
     }
 
     static Fx load(Path dir) throws IOException {
@@ -42,10 +50,10 @@ public class Oracle {
         f.weighted = find(meta, "\"weighted\":\\s*(true|false)").equals("true");
         List<String> lines = Files.readAllLines(dir.resolve("edges.csv"));
         f.m = lines.size() - 1;
-        f.src = new int[f.m]; f.tgt = new int[f.m]; f.w = new double[f.m];
+        f.src = new Integer[f.m]; f.tgt = new Integer[f.m]; f.w = new double[f.m];
         for (int i = 0; i < f.m; i++) {
             String[] p = lines.get(i + 1).split(",");
-            f.src[i] = Integer.parseInt(p[0]); f.tgt[i] = Integer.parseInt(p[1]);
+            f.src[i] = node(Integer.parseInt(p[0])); f.tgt[i] = node(Integer.parseInt(p[1]));
             f.w[i] = f.weighted ? Double.parseDouble(p[2]) : 1.0;
         }
         return f;
@@ -59,7 +67,7 @@ public class Oracle {
         Graph<Integer, DefaultWeightedEdge> g = f.directed
             ? new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class)
             : new WeightedPseudograph<>(DefaultWeightedEdge.class);
-        for (int v = 0; v < f.n; v++) g.addVertex(v);
+        for (int v = 0; v < f.n; v++) g.addVertex(node(v));
         for (int i = 0; i < f.m; i++) {
             DefaultWeightedEdge e = g.addEdge(f.src[i], f.tgt[i]);
             g.setEdgeWeight(e, useW ? f.w[i] : 1.0);
@@ -206,10 +214,10 @@ public class Oracle {
     // the exact tour of the shortest-path closure.
     static void matchingAndTours(Fx f) {
         Graph<Integer, DefaultWeightedEdge> pg = new WeightedPseudograph<>(DefaultWeightedEdge.class);
-        for (int v = 0; v < f.n; v++) pg.addVertex(v);
+        for (int v = 0; v < f.n; v++) pg.addVertex(node(v));
         Map<DefaultWeightedEdge, Integer> pos = new HashMap<>();
         for (int i = 0; i < f.m; i++) {
-            if (f.src[i] == f.tgt[i] || !(f.w[i] > 0)) continue;
+            if (f.src[i].equals(f.tgt[i]) || !(f.w[i] > 0)) continue;
             DefaultWeightedEdge e = pg.addEdge(f.src[i], f.tgt[i]);
             pg.setEdgeWeight(e, f.w[i]);
             pos.put(e, i);
@@ -256,9 +264,9 @@ public class Oracle {
         if (!f.directed) optimalMatchings(f);
         if (f.directed || f.n > 18) return;   // the exact search stops at 18 nodes, as for the definition
         Graph<Integer, DefaultWeightedEdge> sw = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
-        for (int v = 0; v < f.n; v++) sw.addVertex(v);
+        for (int v = 0; v < f.n; v++) sw.addVertex(node(v));
         for (int i = 0; i < f.m; i++) {     // the lightest of parallel edges: the closure's distance
-            if (f.src[i] == f.tgt[i]) continue;
+            if (f.src[i].equals(f.tgt[i])) continue;
             DefaultWeightedEdge have = sw.getEdge(f.src[i], f.tgt[i]);
             if (have == null) sw.setEdgeWeight(sw.addEdge(f.src[i], f.tgt[i]), f.w[i]);
             else sw.setEdgeWeight(have, Math.min(sw.getEdgeWeight(have), f.w[i]));
@@ -267,10 +275,10 @@ public class Oracle {
         tryRun(f, "gt_tsp_exact_length", () -> {
             FloydWarshallShortestPaths<Integer, DefaultWeightedEdge> fw = new FloydWarshallShortestPaths<>(sw);
             Graph<Integer, DefaultWeightedEdge> cg = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
-            for (int v = 0; v < f.n; v++) cg.addVertex(v);
+            for (int v = 0; v < f.n; v++) cg.addVertex(node(v));
             for (int u = 0; u < f.n; u++)
                 for (int v = u + 1; v < f.n; v++)      // no edge between nodes that no path joins
-                    if (!Double.isInfinite(fw.getPathWeight(u, v))) cg.setEdgeWeight(cg.addEdge(u, v), fw.getPathWeight(u, v));
+                    if (!Double.isInfinite(fw.getPathWeight(node(u), node(v)))) cg.setEdgeWeight(cg.addEdge(node(u), node(v)), fw.getPathWeight(node(u), node(v)));
             GraphPath<Integer, DefaultWeightedEdge> tour = new HeldKarpTSP<Integer, DefaultWeightedEdge>().getTour(cg);
             if (tour == null) {     // JGraphT's own answer: the graph has no tour
                 for (String v : new String[] {"gt_tsp_exact_length", "gt_tsp_exact_valid", "gt_tsp_heuristics_bound",
@@ -301,9 +309,9 @@ public class Oracle {
     // edges keep their largest weight (their smallest for the minimum).
     static Graph<Integer, DefaultWeightedEdge> merged(Fx f, boolean keepMax) {
         Graph<Integer, DefaultWeightedEdge> g = suppliedGraph(f.n);
-        for (int v = 0; v < f.n; v++) g.addVertex(v);
+        for (int v = 0; v < f.n; v++) g.addVertex(node(v));
         for (int i = 0; i < f.m; i++) {
-            if (f.src[i] == f.tgt[i]) continue;
+            if (f.src[i].equals(f.tgt[i])) continue;
             DefaultWeightedEdge e = g.getEdge(f.src[i], f.tgt[i]);
             if (e == null) g.setEdgeWeight(g.addEdge(f.src[i], f.tgt[i]), f.w[i]);
             else g.setEdgeWeight(e, keepMax ? Math.max(g.getEdgeWeight(e), f.w[i]) : Math.min(g.getEdgeWeight(e), f.w[i]));
@@ -332,7 +340,7 @@ public class Oracle {
         double total = 0;
         for (DefaultWeightedEdge e : g.edgeSet()) total += Math.abs(g.getEdgeWeight(e));
         Graph<Integer, DefaultWeightedEdge> h = suppliedGraph(g.vertexSet().size());
-        for (int v : g.vertexSet()) h.addVertex(v);
+        for (Integer v : g.vertexSet()) h.addVertex(v);
         for (DefaultWeightedEdge e : g.edgeSet()) {
             DefaultWeightedEdge c = h.addEdge(g.getEdgeSource(e), g.getEdgeTarget(e));
             h.setEdgeWeight(c, total + 1 + sign * g.getEdgeWeight(e));
@@ -380,7 +388,7 @@ public class Oracle {
         for (int i = 0; i < n; i++) {
             double[] r = new double[n];
             for (int j = 0; j < n; j++) {
-                double x = i == j ? 0.0 : sp.getPathWeight(i, j);
+                double x = i == j ? 0.0 : sp.getPathWeight(node(i), node(j));
                 r[j] = x;
             }
             rows.add(r);
