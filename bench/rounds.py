@@ -41,7 +41,7 @@ on a machine that stays busy is refused (a `refused` record, no cells, exit code
 Inputs. A graph is used only when its file has the sha256 pinned in graphs.lock (graphs.py); a
 graph without a pin needs `--allow-unpinned`, and one that differs from its pin is always refused.
 
-One JSON line per (subject, graph, measure) cell goes to --out (schema bench-cell/1, below); verdicts
+One JSON line per (subject, graph, measure) cell goes to --out (schema bench-cell/2, below); verdicts
 (ratios, intervals, flags) are derived from these records by bench/verdict.py, never stored in them.
 """
 from __future__ import annotations

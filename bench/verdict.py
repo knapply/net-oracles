@@ -162,7 +162,8 @@ def read_all(paths):
                 if not ln.strip():
                     continue
                 d = json.loads(ln)
-                made.add(d.get("schema"))
+                if d.get("kind") in ("job", "cell", "refused"):  # smoke.py has the lines of run.py, which are no records of a session, in the same file
+                    made.add(d.get("schema"))
                 if d.get("kind") == "job":
                     jobs[(d["job"], mode_of(d))] = d
                 elif d.get("kind") == "cell":

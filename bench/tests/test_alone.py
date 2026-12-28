@@ -305,6 +305,18 @@ class OneProtocol(unittest.TestCase):
             p = subprocess.run([sys.executable, os.path.join(BENCH, "published.py"), "check", "--records", f.name, "--root", HERE], capture_output=True, text=True)
             self.assertEqual((p.returncode, "RECORDS REFUSED: records of different protocols" in p.stdout), (1, True), p.stderr)
 
+    def test_the_lines_of_the_one_shot_runner_are_no_records_of_a_protocol(self):
+        good = self.records(V.PROTOCOL)
+        for extra, refused in (({"runner": {"status": "ok"}, "tool": "networkx"}, False), ({k: v for k, v in good[1].items() if k != "schema"}, True)):
+            with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
+                f.writelines(json.dumps(r) + "\n" for r in [extra] + good)
+                f.flush()
+                if refused:
+                    with self.assertRaises(ValueError):
+                        V.read_all([f.name])
+                else:
+                    self.assertEqual([len(x) for x in V.read_all([f.name])], [2, 2, 0])
+
     def test_a_run_is_taken_in_whole_or_not_at_all(self):
         def merge(old, fresh):
             with tempfile.TemporaryDirectory() as d:

@@ -72,7 +72,7 @@ is `not-alone`, which the page shows in Verdict, and the cell has no ratio. Unti
 then slowed the tool it was compared with by a fifth and was called faster than its own code, with no flag.
 
 Being stopped costs a subject nothing that could be measured: over 150 pairs of requests in random order, on a loaded machine, the time after a stop against the time after the same wait without one was
-1.000 for NetworkX and 1.003 for igraph (medians, a search of kron12 repeated to 25 to 35 ms).
+1.000 for NetworkX and 1.003 for igraph (medians, a search of kron12 repeated to 33 and 24 ms).
 
 Stopped subjects keep their memory. The least the machine had left after a timed request is in the record beside what it has (`machine_mb`); under a tenth is `short-of-memory`.
 The pages a timed request had to wait for from a disk are counted too (`faults`); `paged` when most requests of a cell waited for one.
