@@ -7,7 +7,7 @@ from runner.again import MOST, held
 
 def one_leading_line(a, top):
     """Whether a matrix without an element below 0 has one line of eigenvectors of its largest eigenvalue though that is
-    repeated: the strong parts that have it lie on one path, each within reach of the next (Rothblum 1975: the longest chain of them
+    repeated: the strong parts that have it lie on one path, each within reach of the next (runner/again.py names the source: the longest chain of them
     is then as long as the eigenvalue is often, one Jordan block). Two of them apart have a vector each."""
     import numpy as np
 
