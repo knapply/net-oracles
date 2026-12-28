@@ -31,8 +31,12 @@ last line counts it, and the exit status is 3 (a refused measurement, as the ben
 machine), where a plant that was missed with the CPUs granted is MISSED and exit status 1. Every
 other plant holds under load: P6 and P7 end at fixed limits of wall time, P11 and P12 fail the
 clock proof by the whole call time, and the rest compare values.
+
+Each line is printed when its plant is judged. When no plant has been judged for SILENT_S seconds, the selftest names the
+plants that were due, writes every thread's stack to standard error and ends with status 1.
 """
 import copy
+import faulthandler
 import hashlib
 import json
 import os
@@ -42,6 +46,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 import math
@@ -161,7 +166,7 @@ PLANTS = (
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
-    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
+    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "BW", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
     "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
@@ -174,7 +179,11 @@ PLANTS = (
 
 
 class Result:
-    def __init__(self):
+    """`say` takes each line as it comes."""
+
+    def __init__(self, say=None):
+        self.say = say or (lambda line: None)
+        self.last = time.monotonic()
         self.lines = []
         self.ids = []
         self.flagged = 0
@@ -190,6 +199,32 @@ class Result:
         word = "REFUSED" if refused else "flagged" if ok else "MISSED"
         self.lines.append(f"{pid:<4} {word:<8} {note:<42} "
                           f"expected {expect}" + (f": {refused}" if refused else "" if ok else f", got {got}"))
+        self.last = time.monotonic()
+        self.say(self.lines[-1])
+
+
+SILENT_S = 300.0         # without a new line for so long, the selftest hangs: on a hosted machine all of it takes under a minute,
+#                          and P13 waits THREADS_WAIT_S for a busy one
+
+
+def stopped(res, only, silent_s):
+    """What a selftest that hangs says of where: the plants run in the order of PLANTS, but for those of one plan, which come together."""
+    left = [p for p in PLANTS if p not in res.ids and (only is None or p in only)]
+    return (f"STOPPED: no plant was judged for {silent_s:.0f} s, after {res.ids[-1] if res.ids else 'none'}; next in the list: "
+            f"{', '.join(left[:3]) or 'none'} (what ran is on standard error). plants {len(res.ids)}, flagged {res.flagged}")
+
+
+def watch(res, only, tmp, done, silent_s=SILENT_S, look_s=1.0):
+    """Ends the process with status 1 when `res` has had no new line for `silent_s`, with the stack of every thread, so that a
+    hang names its plant in minutes. A thread, because what hangs cannot be asked to stop."""
+    while not done.wait(look_s):
+        if time.monotonic() - res.last > silent_s:
+            print(stopped(res, only, silent_s), flush=True)
+            faulthandler.dump_traceback(all_threads=True)
+            from runner import guarded
+            guarded._end_worker()
+            shutil.rmtree(tmp, ignore_errors=True)
+            os._exit(1)
 
 
 def _run(plan, cfg, tmp, name, store=None, emit=None, **kw):
@@ -432,52 +467,68 @@ def object_plants():
         ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
         ("BE", "selftest_fails", {}, one, path, one, {}, "check_failed", "a check that breaks on the answer"),
         ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
+        ("BW", "selftest_spins", {}, one, path, one, {}, "undecided", "and where no process can be forked"),
     ]
 
 
+def _undecided(g, params, lines):
+    from runner import objects
+    raise objects.NotDecided("planted")
+
+
+def _fails(g, params, lines):
+    raise ZeroDivisionError("planted")
+
+
+def _spins(g, params, lines):
+    while True:
+        pass
+
+
+def plant_checks():
+    """The planted object checks, known by name: here, and in the process a check runs in (guarded.call `first`)."""
+    from runner import objects
+    objects.CHECKS.update(selftest_undecided=_undecided, selftest_fails=_fails, selftest_spins=_spins)
+
+
 def part_objects(res):
-    """verify.settle_rows on planted answers of entries with an object check."""
-    from types import SimpleNamespace
-    from runner import guarded, lazy, objects
-
-    def undecided(g, params, lines):
-        raise objects.NotDecided("planted")
-
-    def fails(g, params, lines):
-        raise ZeroDivisionError("planted")
-
-    def spins(g, params, lines):
-        while True:
-            pass
-    planted = {"selftest_undecided": undecided, "selftest_fails": fails, "selftest_spins": spins}
-    b, rows, judged, records, blobs, due = verify.Built(), [], [], {}, {}, []
-    for pid, check, params, answer, g, ref, over, outcome, note in object_plants():
-        if isinstance(answer, str):
-            answer = verify.refs.mode_values(dict(lazy.answers(check, g, params))[answer], "values")
-        meta = {"fixture": pid, "entry": pid, "oracle": "definition", "decl": None, "special": None, "waiver": None,
-                "has_golden": True, "pin_id": pid, "other_side": None, "object": {"check": check}, "params": params,
-                "mode": "values"}
-        b.meta[pid], b.object_graphs[pid] = dict(meta, **over), g
-        blobs[pid] = [float(x) for x in answer]
-        records[pid] = {"key": pid, "status": "ok", "detail": "",
-                        "value": {"len": len(answer), "blob": pid, "digest": schema.values_digest(blobs[pid])}}
-        judged.append(SimpleNamespace(id=pid, subject=pid, ref={"value": ref}, tol={"abs": 0.0, "rel": 0.0}))
-        rows.append(judgemod.Row(pid, "value", "mismatch.value"))
-        due.append((pid, outcome, note))
-    checks, limit = dict(objects.CHECKS), guarded.call.__kwdefaults__["cpu"]
-    objects.CHECKS.update(planted)
-    guarded.call.__kwdefaults__["cpu"] = 2
+    """verify.settle_rows on planted answers of entries with an object check. The last plant, BW, is BT where no process can
+    be forked, as on Windows: there the check once ran in the run itself, which then never ended."""
+    from runner import guarded, objects
+    b = verify.Built()
+    checks, limits, fork = dict(objects.CHECKS), dict(guarded.call.__kwdefaults__), guarded.FORK
+    plant_checks()
+    guarded.call.__kwdefaults__.update(cpu=2, first=(plant_checks,))
     try:
-        verify.settle_rows(rows, SimpleNamespace(judgements=judged), records, blobs.get, b)
+        for plant in object_plants():
+            guarded.FORK = fork and plant[0] != "BW"
+            _object_plant(res, b, *plant)
     finally:
-        guarded.call.__kwdefaults__["cpu"] = limit
+        guarded.FORK = fork
+        guarded.call.__kwdefaults__.update(limits)
         objects.CHECKS.clear()
         objects.CHECKS.update(checks)
-    for r, (pid, outcome, note) in zip(rows, due):
-        got = str(r.outcome)
-        if pid == "BS" and "answer too large" not in r.detail:      # refused unread, not read and found wrong
-            got += f" ({r.detail[:60]})"
-        res.add(pid, outcome or "a mismatch", got, note, ok=got.startswith("mismatch") if outcome is None else None)
+
+
+def _object_plant(res, b, pid, check, params, answer, g, ref, over, outcome, note):
+    from types import SimpleNamespace
+    from runner import lazy
+    if isinstance(answer, str):
+        answer = verify.refs.mode_values(dict(lazy.answers(check, g, params))[answer], "values")
+    meta = {"fixture": pid, "entry": pid, "oracle": "definition", "decl": None, "special": None, "waiver": None,
+            "has_golden": True, "pin_id": pid, "other_side": None, "object": {"check": check}, "params": params,
+            "mode": "values"}
+    b.meta[pid], b.object_graphs[pid] = dict(meta, **over), g
+    blob = [float(x) for x in answer]
+    record = {"key": pid, "status": "ok", "detail": "",
+              "value": {"len": len(answer), "blob": pid, "digest": schema.values_digest(blob)}}
+    j = SimpleNamespace(id=pid, subject=pid, ref={"value": ref}, tol={"abs": 0.0, "rel": 0.0})
+    r = judgemod.Row(pid, "value", "mismatch.value")
+    verify.settle_rows([r], SimpleNamespace(judgements=[j]), {pid: record}, {pid: blob}.get, b)
+    got = str(r.outcome)
+    if pid == "BS" and "answer too large" not in r.detail:      # refused unread, not read and found wrong
+        got += f" ({r.detail[:60]})"
+    res.add(pid, outcome or "a mismatch", got, note, ok=got.startswith("mismatch") if outcome is None else None)
 
 
 # ------------------------------------------------------------ the known lane
@@ -1390,13 +1441,14 @@ def part_randomized(tmp, cfg, res):
         res.add(pid, expect, got, note, ok=ok)
 
 
-def main(only=None, verbose=False):
+def main(only=None, verbose=False, silent_s=SILENT_S):
     t0 = time.monotonic()
     cfg = config.load(overrides={"pool": {"jobs": max(2, min(4, portable.usable_cpus()))},
                                  "limits": LIMITS, "progress": {"heartbeat_s": 30.0}})
     emit = (lambda s: print(s, file=sys.stderr, flush=True)) if verbose else (lambda s: None)
     tmp = tempfile.mkdtemp(prefix="runner-selftest-")
-    res = Result()
+    res, done = Result(say=lambda line, out=sys.stdout: print(line, file=out, flush=True)), threading.Event()
+    threading.Thread(target=watch, args=(res, only, tmp, done, silent_s), daemon=True).start()
     try:
         part_faults(tmp, cfg, res, set(only) if only else None, emit)
         if only is None or any(p.startswith("V") for p in only):
@@ -1420,9 +1472,8 @@ def main(only=None, verbose=False):
             part_relabel(tmp, cfg, res)
         part_alarms(res, only)
     finally:
+        done.set()
         shutil.rmtree(tmp, ignore_errors=True)
-    for line in res.lines:
-        print(line)
     ok_ids = True
     if only is None:
         wrong = id_mismatch(res.ids)
