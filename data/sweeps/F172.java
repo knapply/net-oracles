@@ -8,11 +8,15 @@ import org.jgrapht.graph.*;
 
 public class Sweep {
     static double of(int n, List<int[]> edges) {
+        return made(n, edges).getGlobalClusteringCoefficient();
+    }
+
+    static ClusteringCoefficient<Integer, DefaultEdge> made(int n, List<int[]> edges) {
         Pseudograph<Integer, DefaultEdge> g = new Pseudograph<>(DefaultEdge.class);
         Integer[] node = new Integer[n];
         for (int v = 0; v < n; v++) { node[v] = 1000 + v; g.addVertex(node[v]); }       // new objects each time
         for (int[] e : edges) g.addEdge(node[e[0]], node[e[1]]);
-        return new ClusteringCoefficient<>(g).getGlobalClusteringCoefficient();
+        return new ClusteringCoefficient<>(g);
     }
 
     // 3 T over the pairs of edges that meet: a triangle once per choice of its parallel edges, but where its node of least
@@ -72,5 +76,25 @@ public class Sweep {
             for (int k = 0; k < 1000; k++) values.add(of(5 + more, edges));
             System.out.println("one graph of 5 nodes built 1000 times, " + more + " nodes without edges added: values " + values);
         }
+        Random r = new Random(5);
+        int global = 0, others = 0;
+        for (int k = 0; k < 1000; k++) {
+            int n = 4 + r.nextInt(6);
+            List<int[]> graph = draw(r, n, 3);
+            for (int v = 0; v < n; v++) if (r.nextDouble() < 0.3) graph.add(new int[] {v, v});
+            Set<Double> values = new HashSet<>();
+            Set<List<Double>> scores = new HashSet<>();
+            for (int again = 0; again < 30; again++) {
+                var c = made(n + 60, graph);
+                values.add(c.getGlobalClusteringCoefficient());
+                List<Double> all = new ArrayList<>(List.of(c.getAverageClusteringCoefficient()));
+                for (int v = 0; v < n; v++) all.add(c.getVertexScore(1000 + v));
+                scores.add(all);
+            }
+            if (values.size() > 1) global++;
+            if (scores.size() > 1) others++;
+        }
+        System.out.println("1000 random graphs with loops and parallel edges, each built 30 times: more than one global value on some: " + (global > 0)
+            + "; another score of a node or another average on " + others);
     }
 }
