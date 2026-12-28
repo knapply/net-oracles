@@ -82,6 +82,7 @@ checks.yml	differences	push,workflow_dispatch	python scripts/known_bugs.py check
 checks.yml	differences	push,workflow_dispatch	python scripts/printed_calls.py check
 checks.yml	loosening	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	loosening	push,workflow_dispatch	python scripts/loosening.py check
+checks.yml	loosening	push,workflow_dispatch	python scripts/mistakes.py check
 checks.yml	nightly	push,workflow_dispatch,workflow_run	python scripts/nightly.py check --branch "$BRANCH"
 checks.yml	scripts	push,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate

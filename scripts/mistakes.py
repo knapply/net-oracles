@@ -1,12 +1,13 @@
 """Mistakes that a check must see: each is made in the tree, the checks of a push run, and the tree is restored.
     python3 scripts/mistakes.py [run] [--only REGEX] [--all]     # exit 1 when a mistake passes that is not listed as open
+    python3 scripts/mistakes.py check    # every push: each is made and taken back, no check is run; exit 1 when one no longer applies
     python3 scripts/mistakes.py list
 A mistake is caught when a check that is quiet about the committed tree has something new to say, or fails where it
 passed. The checks here read text and need no tool installed: ledgers/loosened.toml's ledger (against HEAD), the
 shape of the workflows, the record of the values and the pages. That is the point: each mistake is one that a unit
 test, a plant or a rerun does not see, because it changes what they are held to. A mistake whose anchor is gone
-from the tree fails the program: it proves nothing any more and is written anew. Needs a tree without uncommitted
-changes; takes about an hour, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
+from the tree fails the program, on every push already (`check`): it proves nothing any more and is written anew. Needs a tree without uncommitted
+changes; `run` takes about an hour, so it runs by hand and weekly (.github/workflows/mistakes.yml)."""
 import argparse
 import ast
 import gzip
@@ -70,6 +71,20 @@ def sub(path, old, new, count=1, regex=False):
     if not n or t == s:
         raise LookupError(f"{path} holds no {old!r}")
     p.write_text(t)
+
+
+def count(path, column, **row):
+    """Add 1 to the number in `column` of the one row of a CSV file that has these cells, whatever stands there today."""
+    p = keep(path)
+    head, *ls = p.read_text().splitlines(keepends=True)
+    names = head.strip().split(",")
+    at = [i for i, x in enumerate(ls) if all(x.rstrip("\n").split(",")[names.index(c)] == v for c, v in row.items())]
+    cells = ls[at[0]].split(",") if len(at) == 1 else []
+    if len(cells) != len(names) or not cells[names.index(column)].isdigit():
+        raise LookupError(f"{path}: {len(at)} rows of {row}, or no number in {column!r} there")
+    cells[names.index(column)] = str(int(cells[names.index(column)]) + 1)
+    ls[at[0]] = ",".join(cells)
+    p.write_text("".join([head, *ls]))
 
 
 def value(path, change, line=2):
@@ -196,14 +211,14 @@ M = {
     "B4": ("a side declared undefined on weighted networks", lambda: entry("betweenness", r"undefined_when: \[directed\]", "undefined_when: [directed, weighted]")),
     "B5": ("the tolerance of normalized betweenness times 100", lambda: entry("betweenness_normalized", r"rel: 1.0e-9", "rel: 1.0e-7")),
     "E16": ("an `expect` removed, the unchecked list and its pin raised with it", lambda: (
-        entry("betweenness_normalized", r"      expect: \[\{same_as: definition/betweenness_normalized_as_networkx\}, \{values: \[0\]\}\]\n", ""), sub("harness/declared_pin.toml", r"^unchecked = (\d+)", "unchecked = 999", regex=True))),
+        entry("betweenness_normalized", r"      expect: \[\{same_as: definition/betweenness_normalized_as_networkx\}[^\n]*\n", ""), sub("harness/declared_pin.toml", r"^unchecked = (\d+)", "unchecked = 999", regex=True))),
     # keys, ranges, lists, lineage
     "C1": ("a known key explains a hundred times more", lambda: sub("fuzz/known/oracle_bugs.toml", "within = {abs = 0.01}", "within = {abs = 1.0}")),
     "C2": ("the range of assortativity 1 -> 100", lambda: sub("harness/value_ranges.tsv", "assortativity_degree\t-1\t1\t", "assortativity_degree\t-1\t100\t")),
     "C3": ("the range of the average clustering removed", lambda: sub("harness/value_ranges.tsv", r"^average_clustering\t[^\n]*\n", "", regex=True)),
     "C4": ("a red nightly fuzz excused", lambda: append("fuzz/nightly.tsv", "99999999999\t2026-12-25\tan excuse of a few words\n")),
     "C5": ("the lineage of a wrapper dropped", lambda: sub("agreement/lineage.toml", r'\[\[wrapper\]\]\ntool = "rustworkx"\n.*?\n\n', "", regex=True)),
-    "C6": ("a count of data/capabilities.csv changed", lambda: sub("data/capabilities.csv", "all_cliques,networkx,checked-agrees,,21,", "all_cliques,networkx,checked-agrees,,22,")),
+    "C6": ("a count of data/capabilities.csv changed", lambda: count("data/capabilities.csv", "comparisons_agreeing", measure="all_cliques", tool="networkx")),
     "C7": ("a number in the text of a finding changed", lambda: sub("data/findings.json", r'("title": "[^"]*?)\b([2-9])\b', r"\g<1>1\2", regex=True)),
     "C8": ("a published time changed", lambda: sub("data/benchmarks/hosted.csv", ",2.6047,", ",1.6047,")),
     "C9": ("a recorded platform difference a hundred times larger", lambda: sub("harness/platforms/differences.tsv", "\t0.515\t", "\t51.5\t")),
@@ -297,9 +312,28 @@ def run(name) -> tuple[int, set[str]]:
     return p.returncode, {ln.strip() for ln in (p.stdout + p.stderr).splitlines() if re.search(r"PROBLEM|problem|stale|FAIL|Error|error", ln)}
 
 
+# what a mistake raises when the tree no longer holds what it changes: the words, the function, the file or the number
+GONE = (LookupError, StopIteration, OSError, ValueError, SyntaxError)
+
+
+def stale(todo: dict) -> list[str]:
+    """The mistakes that no longer apply, with why: each is made and taken back."""
+    out = []
+    for k, (what, make) in todo.items():
+        try:
+            make()
+            if all(p.exists() and p.read_bytes() == data for p, data in ((ROOT / x, d) for x, d in KEEP.items())):
+                out.append(f"{k}\t{what}\tthe mistake changes nothing")
+        except GONE as e:
+            out.append(f"{k}\t{what}\tthe mistake no longer applies: {type(e).__name__}: {e}")
+        finally:
+            restore()
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", nargs="?", choices=("run", "list"), default="run")
+    ap.add_argument("cmd", nargs="?", choices=("run", "check", "list"), default="run")
     ap.add_argument("--only", default="")
     ap.add_argument("--all", action="store_true", help="name every check that sees a mistake, not the first alone")
     a = ap.parse_args(argv)
@@ -311,6 +345,10 @@ def main(argv=None) -> int:
     if subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip():
         sys.exit("the tree has uncommitted changes: a mistake is compared with HEAD")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))       # a stopped run restores the tree too
+    if a.cmd == "check":
+        gone = stale(todo)
+        print(*(f"PROBLEM {x}" for x in gone), f"{len(todo)} mistakes, {len(gone)} no longer apply", sep="\n")
+        return 1 if gone else 0
     before = {c: run(c) for c in CHECKS}
     print("the committed tree: " + ", ".join(f"{c} {'red' if r else 'green'}" for c, (r, _) in before.items()), flush=True)
     bad = 0
@@ -327,7 +365,7 @@ def main(argv=None) -> int:
             ok = bool(seen) != (k in OPEN)
             print(f"{'ok ' if ok else 'BAD'} {k}\t{what}\t{', '.join(seen) or 'passes'}"
                   + (f"\t(open: {OPEN[k]})" if k in OPEN else ""), flush=True)
-        except LookupError as e:
+        except GONE as e:
             ok = False
             print(f"BAD {k}\t{what}\tthe mistake no longer applies: {e}", flush=True)
         finally:
