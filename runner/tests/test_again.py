@@ -218,5 +218,53 @@ class Again(unittest.TestCase):
         self.assertTrue(again.AGAIN["eig_laplacian_weighted"](g, [*right[:4], 0, *right[5:]]))
 
 
+class SwapOfThreeArcs(unittest.TestCase):
+    """Where the entry's move a -> b -> c -> d to a -> c -> b -> d has a place in a digraph, by making every one of them."""
+
+    @staticmethod
+    def due(n, arcs):
+        g = objects.Graph(n, True, [(a, b, 1.0) for a, b in arcs])
+        return again.swap_owes(True)(g)
+
+    @staticmethod
+    def made(arcs):
+        """Whether three arcs of the set in a row, replaced as the move says, leave a set of as many arcs with the same
+        degrees and no loop that was not there."""
+        def ends(s):
+            return sorted(a for a, _b in s), sorted(b for _a, b in s)
+
+        def loops(s):
+            return {a for a, b in s if a == b}
+        for a, b in arcs:
+            for c in (y for x, y in arcs if x == b):
+                for d in (y for x, y in arcs if x == c):
+                    if len({(a, b), (b, c), (c, d)}) < 3 or a == b or b == c or c == d:
+                        continue
+                    left = arcs - {(a, b), (b, c), (c, d)}
+                    got = left | {(a, c), (c, b), (b, d)}
+                    if len(got) == len(left) + 3 == len(arcs) and not left & {(a, c), (c, b), (b, d)} \
+                            and got != arcs and ends(got) == ends(arcs) and loops(got) <= loops(arcs):
+                        return True
+        return False
+
+    def test_a_directed_triangle_has_its_reversal(self):
+        self.assertEqual(self.due(3, {(0, 1), (1, 2), (2, 0)}), [1, 1, 1, 3])
+        self.assertTrue(math.isnan(self.due(3, {(0, 1), (1, 2), (0, 2)})[0]))
+        self.assertTrue(math.isnan(self.due(3, {(0, 1), (1, 2), (2, 0), (0, 2)})[0]))         # 0 -> 2 is there already
+
+    def test_every_small_digraph(self):
+        count = {True: 0, False: 0}
+        for n, loops in ((1, True), (2, True), (3, True), (4, False)):
+            cells = [(a, b) for a in range(n) for b in range(n) if a != b or loops]
+            for bits in range(1 << len(cells)):
+                arcs = {c for k, c in enumerate(cells) if bits >> k & 1}
+                want = self.made(arcs)
+                got = self.due(n, arcs)
+                self.assertEqual(got == [1, 1, 1, len(arcs)], want, arcs)
+                self.assertEqual(len(got) == 1 and math.isnan(got[0]), not want, arcs)
+                count[want] += 1
+        self.assertGreater(min(count.values()), 500)
+
+
 if __name__ == "__main__":
     unittest.main()

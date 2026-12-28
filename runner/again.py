@@ -2495,14 +2495,14 @@ def best_pair(g, v, rel=0.0, _abs=0.0):
 
 def swap_owes(arcs):
     """What a swap owes: the degrees kept, no new self-loop, as many ties; no value where there is none to make: a -> b -> c -> d
-    to a -> c -> b -> d for arcs, a - b and c - d to a - d and c - b for edges."""
+    to a -> c -> b -> d for arcs (d may be a: a triangle turned round), a - b and c - d to a - d and c - b for edges."""
     def value(g):
         near, m = near_of(g, "out"), {(a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges}
         if len(m) > 3000:
             raise TooLarge
         ties = [(a, b) for a, b in m if a != b]
         if arcs:
-            can = any(d not in (a, b, c) and a != c and c not in near[a] and b not in near[c] and d not in near[b]
+            can = any(d not in (b, c) and a != c and c not in near[a] and b not in near[c] and d not in near[b]
                       for a, b in ties for c in near[b] for d in near[c])
         else:
             can = any(len({a, b, c, d}) == 4 and d not in near[a] and b not in near[c]
