@@ -1,3 +1,4 @@
 # The accepted states of the anchored files of a candidate (.github/workflows/runner-base.sh): the first 16 digits
 # of the sha256 of their `git ls-tree -r`, and why they changed. A branch run prints the line to add.
 candidate	digest	reason
+examples/candidate-networkx	3d164a6a56bcfe6e	15 networks more in the pack: no pin that was there before changed, 3 networkit rows left; one-sided rows none any more; the caps for undefined, documented and size-limited rows are up by the rows of the new networks and of graph-tool, as expect/budget.toml says
