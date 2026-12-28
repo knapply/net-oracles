@@ -266,6 +266,19 @@ cause = "negative_cycle"
 outside = true
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
+# Found by a deep fuzz of seed 20270214888 (s032_messy); fuzz.md, C21.
+[[key]]
+entry = "distances_weighted"
+tool = "*"
+against = ["boost", "rustworkx"]
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+within = {derived = "loops_in_one_pass", nonfinite = "any"}
+cause = "negative_cycle"
+outside = true
+what = "A loop of negative weight is a cycle of negative length, and no shortest distance exists: Boost passes a node's loop of -2 twice and gives -4 from the node to itself, rustworkx leaves loops out and gives 0, each what one pass of the updates leaves"
+
 [[key]]
 entry = "clustering_barrat"
 tool = "*"

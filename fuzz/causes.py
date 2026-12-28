@@ -731,31 +731,43 @@ def negative_cycle(c) -> bool:
     """A cycle of negative length (an undirected tie of negative weight is one: back and forth). Where a walk can go round it
     no shortest distance exists: one side has no number for exactly those pairs and the distance for the others, the other
     side what one pass of Floyd and Warshall's updates, made in place, leaves (from a diagonal of 0; a loop is read or
-    not)."""
+    not). Or each side has what such a pass leaves, one with the loops and one without."""
     if not _negative_cycle(c):
         return False
 
-    def one_pass(loops: bool) -> list:
-        d = [[0.0 if i == j else math.inf for j in range(c.n)] for i in range(c.n)]
-        for u, v, w in c.edges:
-            if u != v or loops:
-                d[u][v] = min(d[u][v], w)
-                if not c.directed:
-                    d[v][u] = min(d[v][u], w)
-        for k in range(c.n):
-            for i in range(c.n):
-                for j in range(c.n):
-                    if d[i][k] + d[k][j] < d[i][j]:
-                        d[i][j] = d[i][k] + d[k][j]
-        return d
-    d = one_pass(True)
+    d = _one_pass(c.n, c.directed, c.edges, True)
     round_ = [v for v in range(c.n) if d[v][v] < 0]
     right = [math.nan if any(d[i][v] < math.inf and d[v][j] < math.inf for v in round_) else x
              for i, row in enumerate(d) for j, x in enumerate(row)]
+    left = [[x for row in _one_pass(c.n, c.directed, c.edges, loops) for x in row] for loops in (True, False)]
     for tool, other in ((c, c.o), (Case(c.n, c.edges, c.directed, c.o, c.t), c.t)):
-        if _is(tool, right, other) and any(_is(tool, [x for row in one_pass(loops) for x in row]) for loops in (True, False)):
+        if _is(tool, right, other) and any(_is(tool, x) for x in left) or _is(tool, left[0]) and _is(tool, left[1], other):
             return True
     return False
+
+
+def _one_pass(n, directed, edges, loops: bool) -> list:
+    """What Floyd and Warshall's updates, made once and in place from a diagonal of 0, leave of the distances."""
+    d = [[0.0 if i == j else math.inf for j in range(n)] for i in range(n)]
+    for u, v, w in edges:
+        if u != v or loops:
+            d[u][v] = min(d[u][v], w)
+            if not directed:
+                d[v][u] = min(d[v][u], w)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if d[i][k] + d[k][j] < d[i][j]:
+                    d[i][j] = d[i][k] + d[k][j]
+    return d
+
+
+def loops_in_one_pass(n: int, directed: bool, edges) -> float:
+    """The most by which what one pass leaves with the loops lies from what it leaves without them (negative_cycle)."""
+    if n > 200:
+        return 0.0
+    got = [_one_pass(n, directed, edges, loops) for loops in (True, False)]
+    return max((abs(x - y) for a, b in zip(*got) for x, y in zip(a, b) if x != y and math.isfinite(x) and math.isfinite(y)), default=0.0)
 
 
 def _negative_cycle(c) -> bool:
@@ -7005,7 +7017,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "inverted_zero_edge_digits": _inverted_tree_digits(False), "inverted_zero_pair_digits": _inverted_tree_digits(True),
            "tree_edge_digits": _tree_digits(False), "tree_pair_digits": _tree_digits(True),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
-           "unit_information_digits": unit_information_digits, "walktrap_span": walktrap_span, "walk_stop_digits": walk_stop_digits, "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
+           "unit_information_digits": unit_information_digits, "walktrap_span": walktrap_span, "loops_in_one_pass": loops_in_one_pass, "walk_stop_digits": walk_stop_digits, "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
            "trophic_digits": trophic_digits,
            "smallest_tie_digits": smallest_tie_digits, "kemeny_grounded_digits": kemeny_grounded_digits,
            "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),
