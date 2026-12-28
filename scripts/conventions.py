@@ -17,16 +17,22 @@ it, and while it was kept by hand, 57 rows said `agrees` where the block declare
 - note: a row whose outcome changes takes the block's reason (`reason` of a difference, `undefined_reason` of a missing
   value, `note`); any other keeps its own. A row that differs has a note.
 
+- tolerance: the block's own, or its entry's: what the two sides are compared within.
+
+Every side of a tool of the survey (data/tools.json) that differs has a row: a missing one is a problem, for the page would say nothing of the difference, and
+`write` adds it, with the measure data/entries.csv gives for the entry and no `dimensions`, which a person names. A side that
+agrees, or only has no value somewhere, may lack one: the page tells its state all the same. So an emptied or shortened file fails.
 A row about an entry or a side that the manifest no longer has is a problem, and `write` drops it. Rows of outcome
 `documented` were read in a tool's documentation and never run: they have no block and are left alone.
 """
+import csv
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "harness"))
-from common import load_manifest  # noqa: E402
+from common import load_manifest, load_manifest_by_area  # noqa: E402
 
 FILE = ROOT / "data" / "conventions.json"
 LISTS = {"differs_when": "differs_when", "undefined_when": "undefined_when", "only_on": "only_on"}
@@ -53,10 +59,42 @@ def bound_of(row: dict, manifest: dict) -> str | None:
     return BOUNDS.get(how)
 
 
+def tolerance_of(row: dict, manifest: dict) -> dict:
+    t = block_of(row, manifest).get("tolerance") or manifest[row["variant"]].get("tolerance") or {}
+    return {k: float(t.get(k, 0)) for k in ("rel", "abs")}
+
+
+def measures_of(root: Path = ROOT) -> dict[tuple[str, str], tuple[str, str]]:
+    """{(entry, tool): (measure, manifest file)}."""
+    files = {e: f"manifest.d/{area}.yaml" for area, entries in load_manifest_by_area().items() for e in entries}
+    with (root / "data" / "entries.csv").open(newline="") as f:
+        return {(r["entry"], r["tool"]): (r["measure"], files.get(r["entry"], "")) for r in csv.DictReader(f)}
+
+
+def surveyed() -> set[str]:
+    return {t["id"] for t in json.loads((ROOT / "data" / "tools.json").read_text())}
+
+
+def missing(rows: list[dict], manifest: dict, tools: set[str] | None = None) -> list[tuple[str, str]]:
+    """The tools' sides that differ and have no row; `tools`: those that have a page (default: the survey's)."""
+    tools = surveyed() if tools is None else tools
+    have = {(r["variant"], r["tool"]) for r in rows}
+    return [(e, t) for e, spec in manifest.items() for t, block in (spec.get("oracles") or {}).items()
+            if t in tools and t != "definition" and outcome(block) == "differs" and (e, t) not in have]
+
+
+def new_row(entry: str, tool: str, manifest: dict, measures: dict) -> dict:
+    spec, (measure, file) = manifest[entry], measures[(entry, tool)]
+    row = {"measure": measure, "variant": entry, "manifest": file, "tool": tool, "scope": spec["applies_to"],
+           "weights_required": bool(spec.get("requires_weights")), "call": " ".join(str(spec["oracles"][tool].get("call", "")).split()),
+           "outcome": "", "differs_when": [], "undefined_when": [], "only_on": [], "dimensions": [], "note": "", "tolerance": {}}
+    return due(row, manifest)
+
+
 def due(row: dict, manifest: dict) -> dict:
     """The row as its block has it."""
     block, bound = block_of(row, manifest), bound_of(row, manifest)
-    out = dict(row, outcome=outcome(block), **{k: list(block.get(b) or []) for k, b in LISTS.items()})
+    out = dict(row, outcome=outcome(block), tolerance=tolerance_of(row, manifest), **{k: list(block.get(b) or []) for k, b in LISTS.items()})
     for k, b in INPUTS.items():
         out.pop(k, None)
         if block.get(b):
@@ -70,7 +108,7 @@ def due(row: dict, manifest: dict) -> dict:
     return out
 
 
-def problems(rows: list[dict], manifest: dict) -> list[str]:
+def problems(rows: list[dict], manifest: dict, tools: set[str] | None = None) -> list[str]:
     out = []
     for r in rows:
         name, block = f"{r['variant']}/{r['tool']}", block_of(r, manifest)
@@ -81,10 +119,11 @@ def problems(rows: list[dict], manifest: dict) -> list[str]:
             continue
         want = due(r, manifest)
         out += [f"{name}: {k} is {json.dumps(r.get(k))}, by its block {json.dumps(want.get(k))}"
-                for k in ("outcome", "bound", *LISTS, *INPUTS) if r.get(k) != want.get(k)]
+                for k in ("outcome", "bound", "tolerance", *LISTS, *INPUTS) if r.get(k) != want.get(k)]
         if want["outcome"] == "differs" and not want["note"]:
             out.append(f"{name}: differs, and neither the row nor the block says why")
-    return out
+    return out + [f"{e}/{t}: differs by its block and has no row, so its page does not say so (scripts/conventions.py write)"
+                  for e, t in missing(rows, manifest, tools)]
 
 
 def main(argv: list[str]) -> int:
@@ -96,9 +135,14 @@ def main(argv: list[str]) -> int:
     if argv == ["write"]:
         new = [r if r["outcome"] == "documented" else due(r, manifest) for r in rows
                if r["outcome"] == "documented" or block_of(r, manifest) is not None]
+        measures = measures_of()
+        added = [new_row(e, t, manifest, measures) for e, t in missing(new, manifest)]
         plain = text == json.dumps(rows, indent=1) + "\n"
+        dropped = len(rows) - len(new)
+        changed = sum(a not in rows for a in new)
+        new = sorted(new + added, key=lambda r: (r["measure"], r["variant"], r["tool"]))
         FILE.write_text(json.dumps(new, indent=1, ensure_ascii=plain) + "\n", encoding="utf-8")
-        print(f"{sum(a not in rows for a in new)} rows changed, {len(rows) - len(new)} dropped")
+        print(f"{changed} rows changed, {dropped} dropped, {len(added)} added")
         rows = new
     bad = problems(rows, manifest)
     print("\n".join(bad[:40]) + ("\n" if bad else "") + f"{len(rows)} rows of data/conventions.json, {len(bad)} problems")

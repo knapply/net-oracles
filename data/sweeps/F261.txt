@@ -1,0 +1,2 @@
+1000 random directed graphs of 4 to 12 nodes with mean out-degree 3: nodes elected without a vote on 498
+1000 random undirected graphs of 4 to 12 nodes with mean degree 3: nodes elected without a vote on 7

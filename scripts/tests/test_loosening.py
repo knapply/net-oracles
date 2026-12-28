@@ -88,6 +88,7 @@ CASE = '{"entry": "e", "tool": "a", "also": ["f", "g"], "settled": "x"}'
 KNOWN = '[[known]]\nentry = "e"\ngraph = "k"\nvalue = 6\ntol = 0\n'
 SHARE = 'z = 5\n[[total]]\nentries = ["e", "f"]\n'
 PLANTS += [
+    ("data/findings.json", '[{"id": "F1"}, {"id": "F2"}]', ', {"id": "F2"}', ""),
     ("agreement/delivers.tsv", DELIVERS, "steps\tthe distances", "value\t-"),
     ("agreement/delivers.tsv", DELIVERS, "steps", "object"),
     ("harness/tool_arithmetic.tsv", "file\tline\tkind\tentries\tw\na.py\tx = 2 * y\tformula\te\tw\n", "formula", "input"),
@@ -132,6 +133,7 @@ TIGHTER = [
     ("scripts/tests/test_x.py", SUITE, "class T", "class U(unittest.TestCase):\n    def test_c(self):\n        pass\n\n\nclass T"),
     (".github/workflows/t.yml", FLOW, "      - run: python y.py", "      - if: ${{ !cancelled() }}\n        run: python y.py"),
     (".github/workflows/t.yml", FLOW, '    paths: ["a/**", "b/**"]\n', ""),
+    ("data/findings.json", '[{"id": "F1"}]', '"F1"}', '"F1"}, {"id": "F2"}'),
     ("agreement/delivers.tsv", DELIVERS, "value\t-", "steps\tthe distances"),
     ("agreement/delivers.tsv", DELIVERS, "f\ta\tvalue\t-\n", "f\ta\tvalue\t-\ng\ta\tvalue\t-\n"),              # a side that is new
     ("harness/hits_uniqueness.tsv", TIED, "unresolved", "unique"),
@@ -184,6 +186,12 @@ class Plants(unittest.TestCase):
             with self.subTest(path=path, old=old, new=new):
                 self.assertIn(old, text)
                 self.assertTrue(between(path, text, text.replace(old, new, 1)))
+
+    def test_a_finding_that_moves_to_the_withdrawn_ones_is_no_loosening(self):
+        both = ("data/findings.json", "data/findings_withdrawn.json")
+        old, moved, gone = (L.facts(dict(zip(both, t))) for t in (('[{"id": "F1"}, {"id": "F2"}]', "[]"), ('[{"id": "F1"}]', '[{"id": "F2"}]'), ('[{"id": "F1"}]', "[]")))
+        self.assertEqual(L.loosenings(old, moved), {})
+        self.assertEqual(list(L.loosenings(old, gone)), ["the findings: - F2"])
 
     def test_a_file_that_is_gone(self):
         """With its last line a file of pins, locks or steps takes every bound it held."""

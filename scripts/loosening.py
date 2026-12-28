@@ -32,6 +32,7 @@ What counts (each has its planted mistakes in scripts/tests/test_loosening.py an
 - the known keys (fuzz/known/*.toml): a key added, a bound that grew, any other change of its scope;
 - the ranges of values, wider or gone; known answers, gone, with a wider tolerance or with another answer;
 - what a tool is said to deliver (agreement/delivers.tsv), nearer to a value of its own than before;
+- a finding (data/findings.json) that is gone and not among the withdrawn ones, which say why;
 - the cases of the fuzz and the networks of the corpus, gone or changed;
 - the pins (every *pin.toml and pins.toml but the ones that name a reference pack), raised;
 - a file of pins, of code, of locks or of a workflow, gone;
@@ -105,7 +106,7 @@ LISTS = {
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
     "ledgers/unsaid.tsv": 3, "ledgers/printed_calls.tsv": 1, "harness/left_out.tsv": 5, "harness/scaled.tsv": 2,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
-    "fuzz/same_values.tsv": 3,
+    "data/sweeps/no_sweep.tsv": 2, "fuzz/same_values.tsv": 3,
 }
 # what a tool's side is, from what our script made to what is the tool's own: the later, the more it counts as a source
 DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
@@ -652,6 +653,8 @@ def reader(path: str):
         return ranges
     if path == "agreement/delivers.tsv":
         return delivers
+    if path in ("data/findings.json", "data/findings_withdrawn.json"):      # one set: a withdrawal moves the id, with its reason
+        return lambda p, t: {"the findings": Fact("shrinks", {f["id"] for f in json.loads(t)})}
     if path == "runner/catalog/renaming.tsv":
         return asked
     if path == "harness/hits_uniqueness.tsv":

@@ -243,6 +243,17 @@ def _count(n, word):
     return f"{n} {word}" + ("" if n == 1 else "s")
 
 
+def declarable(it, label, found, spec):
+    """(label, reading, known) to offer an author for a row that `label` explains: a reading that the manifest knows for the
+    measure where one fits the row, since only such a one is counted as tested (verify.listed_reading), else `label` itself."""
+    from runner import verify               # verify imports this module
+    fit = [(x, r) for x, r in found[it["id"]] if r]
+    for x, r in fit:
+        if all(verify.listed_reading(f, spec) for f in r):
+            return x, r, True
+    return label, dict(fit)[label], False
+
+
 def screen(items, b, refs_dir):
     """(lines, declarations) of a run by measure. `declarations`: the rows an author could declare, as
     dicts of expect/documented.toml."""
@@ -311,10 +322,16 @@ def screen(items, b, refs_dir):
                         + ("" if left else "; declare it or change it"))
             if left:
                 continue                    # part of the rows only: nothing an author should declare yet
+            offered = []
             for it in fit:
-                reading = dict(found[it["id"]])[label]
+                shown, reading, known = declarable(it, label, found, specs[key])
+                offered.append(known and shown)
                 declare.append({"fixture": it["fixture"], "measure": key, "oracle": it["oracle"], "reading": reading,
-                                "label": label})
+                                "label": shown, "known": known})
+            for name in dict.fromkeys(x for x in offered if x and x != label):
+                note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], b.meta)
+                said.append(f"{offered.count(name)} of them equal {name} too, a reading the manifest knows for this measure"
+                            + (f" ({note})" if note else ""))
         if left:
             said.append((f"{len(left)} fit no reading tried, so no convention explains this measure: a fault, or a "
                          "fault on top of one" if chosen else "No reading tried fits") + "; the smallest is "
@@ -366,10 +383,12 @@ def write_declarations(path, declare):
     with open(path, "w") as f:
         f.write("# Readings that fit the failing rows of this run. Nothing here is declared: copy an entry to\n"
                 "# expect/documented.toml only where your library means this convention, and say why. The runner\n"
-                "# then holds the value to the reading on every run.\n")
+                "# then holds the value to the reading on every run. A row whose reading the manifest knows for the measure\n"
+                "# is then counted as own_tested, and a run passes with at most a tenth of its rows so; any other is\n"
+                "# own_unlisted, rests on your word alone, and no run with such a row passes. Past that, change the library.\n")
         for d in declare:
             (k, v), = d["reading"][0].items()
-            f.write(f'\n[[documented]]                     # {d["label"]}\nfixture = {_toml(d["fixture"])}\n'
+            f.write(f'\n[[documented]]                     # {d["label"]}{"" if d.get("known") else ": the manifest does not know it"}\nfixture = {_toml(d["fixture"])}\n'
                     f'measure = {_toml(d["measure"])}\noracle = {_toml(d["oracle"])}\nreason = ""\n'
                     f"reading = [{{{k} = {_toml(v)}}}]\n")
 

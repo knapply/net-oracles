@@ -865,7 +865,7 @@
   "short": "Wrong on some inputs: assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number (F361).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F361: The coefficient of three arcs out of one node depends on the value of that node and on those at the ends: NaN, 0, 2.4e-8 or -inf. Over every star of 2 to 5 arcs out of one node of value 0.1 to 0.9, with whole values 0 to 4 at the ends, not all equal: NaN on 1,241, 0 on 481, another number up to 9.4e-8 on 214, inf on 38 and -inf on 60. With the whole value 3 at the node: NaN on all 226.",
+  "observed": "F361: The coefficient of three arcs out of one node depends on the value of that node and on those at the ends: NaN, 0, 2.4e-8 or -inf. Over every star of 2 to 5 arcs out of one node of value 0.1 to 0.9, with whole values 0 to 4 at the ends, not all equal: in the sweep NaN on 1241, 0 on 481, another number up to 9.4e-8 on 214, inf on 38 and -inf on 60. With the whole value 3 at the node: NaN on all 226.",
   "expected": "F361: NaN on all of them, as with whole values. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the covariance and one of the variances are 0: 0 / 0, whatever the other ends hold.",
   "findings": [
    "F361"
@@ -1134,7 +1134,7 @@
   "short": "Wrong on some inputs: numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value (F360).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F360: The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199.",
+  "observed": "F360: The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: in the sweep NaN on 17630, inf on 571, -inf on 1199.",
   "expected": "F360: NaN on all of them. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the deviations at that end are all 0, and with them both the covariance and the variance: 0 / 0, whatever the other ends hold.",
   "findings": [
    "F360"
@@ -20479,7 +20479,7 @@
   "short": "Wrong on some inputs: trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F221: IndexError on a food web in which every arc into some node weighs 0; on another, where the arcs of positive weight leave five nodes unreached from the basal node, levels of the order of -1e16 without an error. Of 373 random weighted digraphs with some weights 0, 118 raised IndexError.",
+  "observed": "F221: IndexError on a food web in which every arc into some node weighs 0; on another, where the arcs of positive weight leave five nodes unreached from the basal node, levels of the order of -1e16 without an error. In the sweep, of 1000 random digraphs with an arc of weight 0 that have levels once such arcs are gone, 417 raise IndexError and 267 NetworkXError.",
   "expected": "F221: An arc of weight 0 is a diet share of 0, no feeding: the levels of the food web without those arcs (2, 1, 1, 1, 1 in the first example), and the NetworkXError the function raises for a node unreached from the basal nodes where those arcs leave one.",
   "findings": [
    "F221"
@@ -20497,7 +20497,7 @@
   "short": "Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F261: [2, 4, 3, 5] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random directed graphs of 4 to 12 nodes with mean out-degree 3 half of the lists hold such nodes.",
+  "observed": "F261: [2, 4, 3, 5] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. In the sweep the lists of 498 of 1000 random directed graphs of 4 to 12 nodes with mean out-degree 3 hold such nodes, and those of 7 of 1000 undirected ones with mean degree 3.",
   "expected": "F261: [2, 4, 3]: the documentation says \"Only nodes with positive number of votes are returned\", and in exact arithmetic no node has a vote after the third round",
   "findings": [
    "F261"
@@ -24349,7 +24349,7 @@
   "short": "Wrong on some inputs: eigen_centrality gives 0 at every node of a weighted directed cycle (F104); eigen_centrality of a directed network returns 0 at every node, or another vector from call to call, where the leading eigenvector is unique (F470).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
-  "observed": "F104: 0 at all seven nodes, without a warning. F470: On five nodes and seven arcs, strongly connected, 0 at every node in every call. On eight nodes and ten arcs the right vector in 10 of 400 calls, and in the others a vector with 0 at five nodes and 1 at a node whose score is 0.307, beside the value 0.5856, the real part of a complex eigenvalue. The error is as large as it can be: on the scale from 0 to 1, up to 1 at a node. No call gives a warning or an error, and the ARPACK information returned says that it converged (info 0, nconv 1).",
+  "observed": "F104: 0 at all seven nodes, without a warning. F470: On five nodes and seven arcs, strongly connected, 0 at every node in every call. On eight nodes and ten arcs the right vector in a few calls, and in the others a vector with 0 at five nodes and 1 at a node whose score is 0.307, beside the value 0.5856, the real part of a complex eigenvalue. The error is as large as it can be: on the scale from 0 to 1, up to 1 at a node. No call gives a warning or an error, and the ARPACK information returned says that it converged (info 0, nconv 1).",
   "expected": "F104: The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999. The weighted adjacency matrix of a directed cycle is irreducible, so this vector is unique; python-igraph 1.0.0 and a dense eigendecomposition give it. F470: The documentation: the scores \"correspond to the values of the principal eigenvector of the graph's adjacency matrix\", and the measure \"is meaningful only for (strongly) connected graphs\", which both are. Their largest eigenvalue, 1.3626 and 1.2521, is simple and the next in size is 11% and 6% below it, so the vector is unique and positive at every node: (0.6287, 1, 0.7339, 0.5386, 0.8567) on the five nodes, by a dense eigendecomposition.",
   "findings": [
    "F104",
@@ -24618,7 +24618,7 @@
   "short": "Wrong on some inputs: eigenvector_centrality_numpy returns the real part of another eigenvalue's eigenvector on some strongly connected digraphs (F362).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F362: Of 12 calls on one graph 7 gave centralities of both signs, the smallest below -0.01, and 5 the right vector. On a cycle of 180 nodes with two loops and two doubled arcs every one of eight calls gave the vector of the eigenvalue 1.02997 + 0.09470i, the fourth pair, where the leading one is 1.04386.",
+  "observed": "F362: Some calls on one graph give centralities of both signs, the smallest below -0.01, and others the right vector. On a cycle of 180 nodes with two loops and two doubled arcs the calls gave the vector of the eigenvalue 1.02997 + 0.09470i, the fourth pair, where the leading one is 1.04386.",
   "expected": "F362: False: every centrality is positive on every call. The graph is strongly connected, so by the theorem of Perron and Frobenius its largest eigenvalue is real and simple and has a positive eigenvector, the only one (Bonacich 1972 takes it as the centrality).",
   "findings": [
    "F362"
@@ -25480,7 +25480,7 @@
   "short": "Wrong on some inputs: feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop (F350).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F350: With four arcs from node 1 to node 0 and one back, it removes the one arc back. With a self-loop at node 1 added it removes the loop and the four arcs, 5 of 6 edges, and keeps the one. On random directed graphs of 2 to 5 nodes and up to 8 edges with a loop it removes more than half of the other arcs on 1139 of 19,063 with parallel arcs and 7 of 46,114 without; on 221,219 without a loop, never.",
+  "observed": "F350: With four arcs from node 1 to node 0 and one back, it removes the one arc back. With a self-loop at node 1 added it removes the loop and the four arcs, 5 of 6 edges, and keeps the one. In the sweep of random directed graphs of 2 to 5 nodes and up to 8 arcs it removes more than half of the arcs that are no loops on 5285 of 61426 with a loop and parallel arcs and on 4 of 69475 with a loop alone; without a loop, on none of 39726 and 16385.",
   "expected": "F350: The loop and the one arc back. The documentation gives the method of Eades, Lin and Smyth (Information Processing Letters 47, 1993, 319-323) and guarantees fewer than |E|/2 - |V|/6 edges removed. The method takes the node whose outgoing arcs outnumber its incoming ones the most, node 1 here, with or without the loop, so it never removes more than half of the arcs that are no loops.",
   "findings": [
    "F350"
@@ -29547,7 +29547,7 @@
   "short": "Wrong on some inputs: HITS can return normalized rounding noise instead of the scores, at random from call to call (F120).",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
-  "observed": "F120: In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0, and the largest score is noise of the size 1e-17 brought to unit length. On an ontology graph the default solver is wrong in 85 of 300 calls.",
+  "observed": "F120: In some calls with the default solver and not in others node 0, the only authority with two links, gets a score near 0, and the largest score is noise of the size 1e-17 brought to unit length. On an ontology graph the default solver is wrong in some calls too.",
   "expected": "F120: The nonnegative leading singular vectors of A: the vector whose nonzero entries are positive",
   "findings": [
    "F120"
@@ -32248,7 +32248,7 @@
   "short": "Wrong on some inputs: The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459).",
   "reason_incomplete": false,
   "tool_version": "0.12.0",
-  "observed": "F453: The value of Optimiser().refine_consider_comms is 4, RAND_NEIGH_COMM, and the partitions of 200 seeds are those of that setting. F459: Two nodes with two self-loops each and one edge between them, CPM at resolution 0.1: diff_move(0, 1) announces -0.2 for joining them, and quality() rises by 1.8. find_partition, run until nothing changes, leaves the two apart at quality 7.6 with every seed from 1 to 100, where one group has 9.4.",
+  "observed": "F453: The value of Optimiser().refine_consider_comms is 4, RAND_NEIGH_COMM, and the partitions are those of that setting, seed by seed. F459: Two nodes with two self-loops each and one edge between them, CPM at resolution 0.1: diff_move(0, 1) announces -0.2 for joining them, and quality() rises by 1.8. find_partition, run until nothing changes, leaves the two apart at quality 7.6 with every seed from 1 to 100, where one group has 9.4.",
   "expected": "F453: \"The default is leidenalg.ALL_NEIGH_COMMS\" (the documentation of the attribute). F459: +1.8 announced, and one group. The documentation of diff_move: \"The difference returned by diff_move should be equivalent to first determining the quality of the partition, then calling move_node, and then determining again the quality of the partition and looking at the difference.\"",
   "findings": [
    "F453",
@@ -32517,7 +32517,7 @@
   "short": "Wrong on some inputs: leiden_communities can return two communities whose merge raises the quality (F251).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F251: On the five-node graph of the program, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25. 33 of 200 seeds do this.",
+  "observed": "F251: On the five-node graph of the program, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25. 33 of 200 seeds do this, and in the sweep some seed from 0 to 9 does so on 14 of 300 connected random graphs of 4 to 10 nodes.",
   "expected": "F251: No two communities whose merge gains: Traag, Waltman and van Eck (2019), the method the function documents, guarantee this after every iteration.",
   "findings": [
    "F251"
@@ -33318,7 +33318,7 @@
   "short": "Wrong on some inputs: Louvain with setRandom(false) is not reproducible (F015, fixed in 0.11.4); Louvain sometimes does not return (F016, fixed in 0.11.4).",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
-  "observed": "F015: karate modularity 0.3950, 0.4156, 0.4033, ... on repeated runs in one JVM F016: On a triangle one of the ninth to thirteenth runs on the main thread of a fresh JVM does not return within 6 s; from pooled threads 2 of 100 runs did not return within 3 s.",
+  "observed": "F015: karate modularity 0.3950, 0.4156, 0.4033, ... on repeated runs in one JVM F016: On a triangle one of the ninth to thirteenth runs on the main thread of a fresh JVM does not return within 6 s; from pooled threads a run now and then did not return either.",
   "expected": "F015: identical results for identical input F016: a result on every run",
   "findings": [
    "F015",
@@ -34103,7 +34103,7 @@
   "short": "Wrong on some inputs: maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities (F351).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F351: ValueError: min() iterable argument is empty, from the default method (preflow_push), on five nodes and five arcs with capacities 0.2, 0.1, 0.3, 0.2 and 0.1; with the capacities ten times as large, whole numbers, it answers. The order in which the arcs are added matters. On larger networks also IndexError: list index out of range. maximum_flow_value and minimum_cut answer on all of them, and so do the other methods. It showed on 13 of about 27,700 directed ones of 5 to 30 nodes with fractional capacities, on none of 27,800 undirected ones and on none with whole numbers. No smaller case was found: 609,000 random directed networks of 4 nodes and 108,000 of 5 nodes with 3 or 4 arcs, capacities in tenths, all answer.",
+  "observed": "F351: ValueError: min() iterable argument is empty, from the default method (preflow_push), on five nodes and five arcs with capacities 0.2, 0.1, 0.3, 0.2 and 0.1; with the capacities ten times as large, whole numbers, it answers. The order in which the arcs are added matters. On larger networks also IndexError: list index out of range. maximum_flow_value and minimum_cut answer on all of them, and so do the other methods. In the sweep it raises on 23 of 60000 random directed graphs of 5 to 9 nodes with capacities 0.1 to 0.9, and on none with the capacities ten times as large. No case of fewer nodes or arcs was found.",
   "expected": "F351: The flow of value 0.1, which edmonds_karp, dinitz, boykov_kolmogorov and shortest_augmenting_path give. The documentation says that floating point values can cause round-off errors which change results, and recommends whole numbers; an exception is no such change.",
   "findings": [
    "F351"
@@ -37252,7 +37252,7 @@
   "short": "Wrong on some inputs: Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0 (F173); PageRank is 0 at every node of a graph without edges (F240).",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
-  "observed": "F173: PowerIterationFailedConvergence at any number of iterations. It fails on 37 of 37 networks with such a node, and on none of the 93 without. F240: 0 at both nodes of a graph without edges.",
+  "observed": "F173: PowerIterationFailedConvergence at any number of iterations. In the sweep it fails on all 124 random networks with such a node, and on none of the 76 without. F240: 0 at both nodes of a graph without edges.",
   "expected": "F173: Node 2 has no weight to pass on and is dangling, its rank spread by the restart distribution, as NetworkX does: 0.4651, 0.4651, 0.0698. A step of PageRank contracts by the damping factor, so the iteration always converges F240: 1/2 and 1/2: both nodes have no link to follow and spread their rank over all nodes.",
   "findings": [
    "F173",
@@ -37878,7 +37878,7 @@
   "short": "Wrong on some inputs: PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087); PageRank with solver='diteration' loses rank at random where it runs on several threads (F402).",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
-  "observed": "F087: 0.111918, 0.888082 for the arc 0 -> 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'RH' of the same class gives the expected values. F402: On a random directed graph of 2,000 nodes 9 of 300 calls with 4 threads were more than 0.01 off in the sum over the nodes, the worst 0.04, and the same call gives different scores from one time to the next. On the graph of one arc 0 -> 1 a call returned 0.5, 0.5 for 0.350877, 0.649123.",
+  "observed": "F087: 0.111918, 0.888082 for the arc 0 -> 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'RH' of the same class gives the expected values. F402: On a random directed graph of 2,000 nodes some calls with 4 threads are more than 0.01 off in the sum over the nodes, the worst seen 0.04, and the same call gives different scores from one time to the next. On the graph of one arc 0 -> 1 a call returned 0.5, 0.5 for 0.350877, 0.649123.",
   "expected": "F087: 0.350877, 0.649123, the stationary distribution of the Google matrix, in which a node without out-links jumps to every node alike (Page et al. 1999; Langville and Meyer 2004) F402: The scores that one thread gives on every call, 1.7e-7 from those of the solver 'RH' in sum.",
   "findings": [
    "F087",

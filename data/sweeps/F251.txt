@@ -1,0 +1,2 @@
+the five-node graph, seeds 0 to 199, resolution 0.25: 33 of 200 seeds leave two that should be one
+connected random graphs of 4 to 10 nodes: 300, of them with such a result for a seed from 0 to 9: 14

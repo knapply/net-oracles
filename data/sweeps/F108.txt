@@ -1,0 +1,3 @@
+random lists of 8 to 40 degrees from 1 to 8, five or more of them different: 150
+a cut-off below the largest degree has a smaller distance than the one chosen: 18
+the same among the cut-offs that the rule leaves: 0

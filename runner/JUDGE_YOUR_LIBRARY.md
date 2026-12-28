@@ -14,7 +14,8 @@ pip install -r runner/requirements.txt
 ## 1. Three files
 
 Make a directory, here `mylib/`. The files below are complete and work as printed (a test runs them): the "library"
-is the few functions in the middle of `adapter.py`. Yours would be imported there.
+is the few functions in the middle of `adapter.py`. Yours would be imported there. A library that Python cannot import
+speaks the protocol itself: section 9 has the same in JavaScript.
 
 ```python
 # file: adapter.py
@@ -137,7 +138,7 @@ The first lines are your library by measure:
 
 - `WRONG` names a measure, how many of its rows failed and on how many graphs, and what your value turned out to be.
   "All equal n times the reference" or "All equal bct (its reason)" is a convention you follow and have not
-  declared. "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
+  declared (step 4 says what declaring it does, and does not do). "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
   both numbers.
 - `NO ANSWER` groups the rows where your library stopped, refused, or loaded another graph than the one it was given.
 - `DECLINED` counts rows where your library refused, as you said it would (step 4).
@@ -175,13 +176,33 @@ A row is one comparison: a graph, a measure and one source of the right answer. 
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
 
 The library printed above has one finding, on every undirected graph: its betweenness counts each pair of nodes
-twice, once from either end, as one of the tools here (`bct`) does.
+twice, once from either end. The output puts it as "All equal 2 times gephi" and adds how many of the rows equal `bct`
+too: that tool counts so by itself, and takes no graph with loops or parallel edges, so the other rows have no such source.
+
+Below the lines by measure stand `outcomes` and `classes`: every row under one word for what holds it.
+
+| class | the row |
+|---|---|
+| `match` | your value is the established one, within the tolerance |
+| `mismatch.value`, `mismatch.shape` | your value is another, or has another length: the row fails |
+| `documented` | this source differs from the established value here, as the manifest says; your value was held to what the manifest says of it |
+| `undefined` | the measure, or this source, has no value here |
+| `unpinned` | nothing to hold your value to, and no record of it yet; `--pin` (step 4) makes one, and the row is then `undefined` or `documented` |
+| `drift` | your value is no longer the one you pinned: the row fails |
+| `own_tested` | you declared a reading, it held, and the manifest knows it for the measure: some source here documents it |
+| `own_unlisted` | you declared a reading and it held, but no source of the measure documents it: it rests on your word |
+| `own_untested` | you declared a difference without a reading: it rests on your word |
+| `partial` | the source holds a part of the answer, and yours agrees with that part |
+
+The last line is the verdict: `verify passes`, `verify fails`, or `verify does not pass` where no row failed and yet the
+run leans on your own word too much.
 
 ## 4. Change it or declare it
 
 A mismatch stays one until you act. Change the library (halve the sum on undirected graphs), or, if you mean the
-convention, say so. The run wrote what fits to `mylib-out/readings.toml`, one entry per failing row. Copy the ones
-you mean to `mylib/expect/documented.toml` and fill in each `reason`:
+convention, say so. Declaring it takes the rows out of the failures; it does not turn them into agreement, and a convention that
+touches many rows does not lead to a pass (below). The run wrote what fits to `mylib-out/readings.toml`, one entry per
+failing row, a reading that the manifest knows where one fits. Copy the ones you mean to `mylib/expect/documented.toml` and fill in each `reason`:
 
 ```toml
 [[documented]]
@@ -200,6 +221,12 @@ reference holds, look at them, and run once more:
 python3 -m runner verify --candidate mylib --out mylib-out --pin
 python3 -m runner verify --candidate mylib --out mylib-out
 ```
+
+For the library above the declared run ends with "verify does not pass: no row failed, and ..." and exit code 0. Its rows
+that equal `bct` are `own_tested`, and they are more than the tenth of the rows held to a value that a pass allows; the others, on graphs with
+loops or parallel edges, are `own_unlisted` ("2 times gephi" is a fit, and no tool's documented convention), and no run with such a row passes.
+So the way to a pass here is the change: with `return total if g["directed"] else [x / 2 for x in total]` the last line is "verify passes with ...".
+Declare a convention that touches few rows, or to have it held while you know that the run is no pass.
 
 A row whose source differs in a documented way is first judged once your value has a pin, so the run with `--pin` can name a few rows
 that the one before did not; its `readings.toml` has them, to be copied as before.
@@ -300,7 +327,7 @@ many times, on larger graphs, with the clock inside your process. An adapter for
 |---|---|---|
 | command | `python3 -m runner verify --candidate DIR` | `python3 bench/rounds.py --candidate DIR` |
 | complete example | this page | `bench/example_candidate/` |
-| who speaks the protocol | `runner.adapters.host` for a Python module; a program in another language reads and writes the messages itself (`runner/candidate.py`) | your program (`bench/PROTOCOL.md`) |
+| who speaks the protocol | `runner.adapters.host` for a Python module; a program in another language reads and writes the messages itself (section 9) | your program (`bench/PROTOCOL.md`) |
 | `candidate.toml` | `name`, `protocol = 1`, `cmd` with `{python}` and `{dir}` | `name`, `protocol = 1`, `cmd` run in the directory, `threads` |
 | `entries.toml` | `[verify]`: measure = call | optional; the measures are named in the answer to `hello` |
 | measures | keys of `harness/manifest/*.yaml` | keys of `bench/measures.yaml` |
@@ -314,7 +341,8 @@ python3 bench/rounds.py --graphs kron10 --tools networkx --candidate DIR --out c
 python3 bench/verdict.py report cells.jsonl
 ```
 
-A machine that is busy with something else is refused (exit code 3), not timed.
+A machine that is busy with something else is refused (exit code 3), not timed. A directory made for judging is not one for
+timing: its `cmd` holds `{python}` and `{dir}`, which only the judge fills in.
 
 ## 7. Answers that are objects
 
@@ -411,3 +439,159 @@ python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/
 `gate-out` has to be new or empty, and takes about 1 GB, most of it the pack unpacked (`gate-out/pack`, which can be deleted afterwards). `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
 the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone, as it does
 for the library above once these four things are there.
+
+## 9. A program in another language
+
+The runner starts `cmd` once per graph and writes one request a line to its standard input, a JSON object; the program
+answers each with one line on standard output, a JSON object with `"ok": true` and the fields below, and leaves when its input
+ends. Standard error is the log (`mylib-out/logs/`). Nothing else may go to standard output. A field that is missing or of another kind
+ends the cell as `blocked:garbage`, with the name of the field. Further fields are ignored.
+
+| request | its fields | the answer has to hold | and may hold |
+|---|---|---|---|
+| `hello`, first | `op` | `tool` and `version` (text), `pid` and `threads` (whole numbers) | `build` (text, step 5) |
+| `load`, next | `path` of the CSV file, `n`, `directed`, `weighted` (true or false), `format`, and `type` on a network of two modes | `loaded_n`, `loaded_m` (whole numbers), `degree_digest`, `edge_digest` (text), `seconds` (a number) | |
+| `call`, once per measure | `entry` (the measure), `settings` (`call`: what `entries.toml` says; `mode`: how answers are compared), `loops` | `inner_s`: a list, the seconds of each of the `loops` repeats; `token`: a text of your choice that names the answer | |
+| `fetch`, after each `call` | `token`, `file` | `len`, a whole number, and `values`, a flat list of `len` numbers | `file` in place of `values` |
+
+- `values` is one list of numbers, for a node measure one per node 0 .. n - 1, for a partition any label per node. `null` is "no value";
+  the bare words `NaN`, `Infinity` and `-Infinity` are taken too, though JSON has none. An answer that is a list of lists is written flat:
+  `-Infinity`, the number of lists, then each list after its length. For the mode `sets` or `distribution` the lists stand in ascending order,
+  and in `sets` the numbers of each too.
+- In place of `values` a long answer can go into the file whose path the request offers: `len` numbers of 8 bytes, little-endian IEEE doubles, and
+  nothing else; then answer `file` with that same path.
+- Where the program cannot answer: `{"ok": false, "unsupported": "why"}` for a graph or a measure it does not take (step 4),
+  `{"ok": false, "error": "why"}` for a failure, and to `hello` `{"ok": false, "missing_tool": "why"}` where the library is not there.
+- An answer has 600 seconds, and a program that uses no processor time and writes nothing is stopped before that (`runner/config.toml`, `[limits]`).
+
+The two digests prove which graph the library holds, so work them out from its own structure, not from the file. Both are SHA-256 in lower-case hex.
+
+- `loaded_m` counts the edges held: a parallel edge each time, a loop once.
+- `degree_digest`: the degrees of all nodes in ascending order, each as 4 bytes, unsigned, little-endian. A loop counts 2 in an undirected graph; in a
+  directed one the degree is in-degree plus out-degree.
+- `edge_digest`: first the text `edges 1`, a line feed, `1` or `0` for directed, a space, `1` or `0` for weighted, a line feed. Then every edge, sorted by
+  first node, second node and weight: the two nodes as 4 bytes each, unsigned, little-endian, an undirected edge with its smaller node first, and on a weighted graph
+  the weight as an 8-byte little-endian double, with -0 written as 0.
+
+For the undirected graph of the three nodes 0, 1, 2 and the one edge 0-1 without weights:
+
+| | value |
+|---|---|
+| `loaded_n`, `loaded_m` | 3, 1 |
+| `degree_digest` | `45adb8cb9992e0cbf88fa58318655bf3eff7d9c673c95a075084019c7bd36483` |
+| `edge_digest` | `ba5df2df50fe0da0c64812ef15bc68c04dc53d792e16495b34db8034a84d16af` |
+
+A complete adapter, with Node.js 18 or later and nothing installed (a test runs these files):
+
+```js
+// node file: adapter.mjs
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+
+let graph = null, answer = null, calls = 0;
+
+function load(path, n, directed) {       // the "library": per node the ties [neighbour, weight] that go out and come in
+  const out = Array.from({ length: n }, () => []);
+  const into = directed ? Array.from({ length: n }, () => []) : out;
+  const [head, ...rows] = readFileSync(path, "utf8").trim().split(/\r?\n/);
+  const col = Object.fromEntries(head.split(",").map((name, i) => [name, i]));
+  for (const row of rows) {
+    const x = row.split(",");
+    const u = Number(x[col.from]), v = Number(x[col.to]), w = "weight" in col ? Number(x[col.weight]) : 1;
+    out[u].push([v, w]);                 // an undirected loop is held twice at its node
+    into[v].push([u, w]);
+  }
+  return { n, directed, out, into };
+}
+
+function edgesOf(g) {                    // read back out of what is held, never from the file
+  const edges = [];
+  g.out.forEach((row, u) => {
+    const loops = row.filter(([v]) => v === u).sort((a, b) => a[1] - b[1]);
+    for (const [v, w] of row) if (g.directed ? v !== u : v > u) edges.push([u, v, w]);
+    loops.forEach(([v, w], i) => { if (g.directed || i % 2 === 0) edges.push([u, v, w]); });
+  });
+  return edges;
+}
+
+const u32 = (x) => { const b = Buffer.alloc(4); b.writeUInt32LE(x); return b; };
+const f64 = (x) => { const b = Buffer.alloc(8); b.writeDoubleLE(x + 0); return b; };
+const sha256 = (parts) => createHash("sha256").update(Buffer.concat(parts)).digest("hex");
+const degree = (g) => g.out.map((row, u) => row.length + (g.directed ? g.into[u].length : 0));
+
+function proof(g, weighted) {
+  const edges = edgesOf(g).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  const flags = Buffer.from(`edges 1\n${g.directed ? 1 : 0} ${weighted ? 1 : 0}\n`);
+  return {
+    loaded_n: g.n, loaded_m: edges.length,
+    degree_digest: sha256(degree(g).sort((a, b) => a - b).map(u32)),
+    edge_digest: sha256([flags, ...edges.flatMap(([u, v, w]) => (weighted ? [u32(u), u32(v), f64(w)] : [u32(u), u32(v)]))]),
+  };
+}
+
+function components(g) {                 // any label per group
+  const label = Array(g.n).fill(null);
+  for (let s = 0; s < g.n; s++) {
+    const todo = label[s] === null ? [s] : [];
+    while (todo.length) {
+      const u = todo.pop();
+      if (label[u] !== null) continue;
+      label[u] = s;
+      for (const [v] of [...g.out[u], ...g.into[u]]) todo.push(v);
+    }
+  }
+  return label;
+}
+
+const measures = { degree, components };
+
+function respond(q) {
+  const t0 = performance.now(), seconds = () => (performance.now() - t0) / 1000;
+  if (q.op === "hello") return { tool: "mynode", version: "0.1", pid: process.pid, threads: 1 };
+  if (q.op === "load") {
+    graph = load(q.path, q.n, q.directed);
+    const took = seconds();
+    return { ...proof(graph, q.weighted), seconds: took };
+  }
+  if (q.op === "call") {
+    const f = measures[q.settings.call.fn];
+    if (!f) return { ok: false, unsupported: `no measure ${q.settings.call.fn}` };
+    const inner_s = [];
+    for (let i = 0; i < q.loops; i++) {
+      const start = performance.now();
+      answer = f(graph);
+      inner_s.push((performance.now() - start) / 1000);
+    }
+    return { inner_s, token: `t${++calls}` };
+  }
+  if (q.op === "fetch") return { len: answer.length, values: answer };
+  return { ok: false, error: `unknown op ${q.op}` };
+}
+
+for await (const line of createInterface({ input: process.stdin })) {
+  let r;
+  try { r = { ok: true, ...respond(JSON.parse(line)) }; } catch (e) { r = { ok: false, error: String(e) }; }
+  process.stdout.write(JSON.stringify(r) + "\n");
+}
+```
+
+```toml
+# node file: candidate.toml
+name = "mynode"
+protocol = 1
+cmd = ["node", "{dir}/adapter.mjs"]
+```
+
+```toml
+# node file: entries.toml
+[verify]
+degree_all = {fn = "degree"}
+components_weak = {fn = "components"}
+```
+
+```sh
+python3 -m runner verify --candidate mynode --out mynode-out
+```
+
+It ends with "verify passes with ...". The same directory with other measures in `measures` and `entries.toml` is all a larger library needs.

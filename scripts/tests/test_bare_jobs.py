@@ -30,7 +30,7 @@ MODULE = re.compile(r"\bpython3? -m ((?:runner|fuzz)[\w.]*)")
 RUN = {("oracles.yml", "plan"): None,        # None: every Python command of the job but the install
        ("oracles.yml", "audits"): None,
        ("pages.yml", "build"): None,
-       ("reproductions.yml", "plan"): ("reproductions.py",),     # scripts/opened.py reads the record of the job itself
+       ("reproductions.yml", "plan"): ("reproductions.py", "sweeps.py"),     # scripts/opened.py reads the record of the job itself
        ("oracles.yml", "run"): ("oracle_jobs.py needs",),
        ("oracles.yml", "update"): ("guard-sized", "update_audits.py before"),
        ("platforms.yml", "oracles"): ("scripts/platforms.py groups",)}

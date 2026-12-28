@@ -16,6 +16,11 @@
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
    "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "failed": [
+    {
+     "script": "positions_definition_oracle.py"
+    }
+   ],
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "failure",
@@ -96,6 +101,11 @@
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
    "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "failed": [
+    {
+     "script": "cpnet_oracle.py"
+    }
+   ],
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "failure",

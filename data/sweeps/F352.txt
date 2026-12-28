@@ -1,0 +1,3 @@
+random multigraphs of 4 to 8 nodes: 3000
+with a cycle in the list that has a chord: 79, of three nodes or fewer: 0
+with a chordless cycle left out: 0

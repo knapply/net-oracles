@@ -1,0 +1,2 @@
+random connected graphs of 4 to 12 nodes, a loop at half of the nodes: 3000; an edge or more lost in 20 swaps: 704; stopped, an edge is not in the graph: 1
+random trees of 4 to 13 nodes, a loop at most nodes: 3000; an edge or more lost in 20 swaps: 1788; stopped, an edge is not in the graph: 28

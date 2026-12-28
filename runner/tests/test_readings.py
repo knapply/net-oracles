@@ -32,13 +32,15 @@ def world(key, answer, graphs=GRAPHS):
     spec = manifest[0][2]
     catalog = verify.corpus(REFS)
     items, rows, meta = [], [], {}
+    tags = {fx: set(catalog[fx]["tags"]) | {"directed" if catalog[fx]["directed"] else "undirected"} for fx in graphs}
     for fx in graphs:
         vals = {o: readings.output(REFS, o, key, fx, {key: spec}, {}) for o in spec["oracles"]}
         for o, block in spec["oracles"].items():
             own = dict(spec.get("tolerance", {}), **block.get("tolerance", {}))
             meta[f"{fx}/{key}/{o}"] = {
                 "mode": spec.get("compare", "values"), "coarse": verify.coarse_side(None, own, spec.get("tolerance", {}), None, None),
-                "decl": "undefined" if fx in block.get("undefined_on", ()) else "differs" if fx in block.get("differs_on", ()) else None}
+                "decl": "undefined" if fx in block.get("undefined_on", ()) else "differs" if fx in block.get("differs_on", ())
+                or declmod.difference_tags(block, fx) & tags[fx] else None}
             rows.append({"id": f"{fx}/{key}/{o}", "tol": {k: float(own.get(k, 0)) for k in ("rel", "abs")}})
         vals = {o: v for o, v in vals.items() if v is not None}
         ours = answer(catalog[fx]["n"], vals)
@@ -60,6 +62,24 @@ class Readings(unittest.TestCase):
         items, b = world(key, answer, **kw)
         lines, declare = readings.screen(items, b, REFS)
         return [x for x in lines if x.startswith("WRONG")], declare, {i["id"]: i for i in items}
+
+    def test_a_reading_the_manifest_knows_is_offered_first(self):
+        """Twice the value: `bct` documents it where it answers, and on the other rows the fit that no source documents says so."""
+        lines, declare, _its = self.one("betweenness", lambda n, v: [2 * x for x in v["definition"]])
+        by = {d["known"] for d in declare}
+        self.assertEqual(by, {True, False}, lines)
+        self.assertRegex(lines[0], r"\d of them equal bct too, a reading the manifest knows for this measure \(\w")    # with its reason
+        spec = refs.load_manifest(REFS, {"betweenness"})[0][2]
+        for d in declare:
+            self.assertEqual(d["known"], all(verify.listed_reading(f, spec) for f in d["reading"]))
+            self.assertEqual(d["known"], d["reading"] == [{"same_as": "bct"}])
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "readings.toml")
+            readings.write_declarations(path, declare)
+            with open(path) as f:
+                text = f.read()
+        self.assertEqual(text.count("the manifest does not know it"), sum(not d["known"] for d in declare))
+        self.assertEqual(len(tomllib.loads(text)["documented"]), len(declare))
 
     def test_a_pagerank_that_sums_to_n(self):
         lines, declare, items = self.one("pagerank", lambda n, v: [n * x for x in v["definition"]], graphs=SIMPLE)

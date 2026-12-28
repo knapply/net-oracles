@@ -85,7 +85,7 @@ def value(root: Path, row: dict) -> tuple[str, str]:
 def check(root: Path = ROOT) -> tuple[list[str], int]:
     text = (root / PAGE).read_text()
     table = tomllib.loads((root / TABLE).read_text())
-    rows = table["number"]
+    rows = table.get("number", [])
     bad, covered = [], {}
     if re.findall(r"^\[!\[.*$", text, re.M) != ([table["badges"]] if "badges" in table else []):
         bad.append(f"{PAGE}: the row of badges is not the one that {TABLE} records")

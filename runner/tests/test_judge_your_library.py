@@ -11,7 +11,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from runner import config, declined, known_run, references as refs, verify
+from runner import config, declined, graphio, known_run, references as refs, run, verify
 
 PAGE = os.path.join(config.REPO, "runner", "JUDGE_YOUR_LIBRARY.md")
 GRAPHS = "karate,kite,les_miserables,gnp_dir_sparse,multi_loops_und,multi_loops_dir,two_triangles_isolate"
@@ -72,6 +72,32 @@ class Page(unittest.TestCase):
         self.assertNotIn("WRONG", text)
         self.assertNotIn("FAIL", text)
         self.assertEqual(rc, 0, text)
+        # what the page says of it: no pass, some rows as a tool here documents, the others on the author's word
+        self.assertIn('"verify does not pass: no row failed, and ..."', self.page())
+        self.assertEqual(self.verdict(text), "does not pass")
+        classes = re.search(r"^classes: (.*)$", text, re.M)[1]
+        tested, unlisted = (int(re.search(rf"(\d+) {c}\b", classes)[1]) for c in ("own_tested", "own_unlisted"))
+        self.assertEqual(tested + unlisted, found.count("[[documented]]"))
+        self.assertGreater(tested, unlisted)
+        self.assertIn("more than 10%", text)
+
+    @staticmethod
+    def verdict(text):
+        return re.search(r"^verify (passes|does not pass|fails)\b", text, re.M)[1]
+
+    def test_every_word_of_the_classes_line_is_explained(self):
+        """Those of these runs, with a declaration that has no reading among them."""
+        said = set(re.findall(r"`([a-z_.]+)`", "".join(re.findall(r"^\| (`.*?) \|", self.page().split("## 4. ")[0], re.M))))
+        seen = set()
+        for args in ([], ["--pin"], []):
+            text = self.run_verify(*args)[1]
+            seen |= set(re.findall(r"\d+ ([a-z_.]+)", re.search(r"^classes: (.*)$", text, re.M)[1]))
+            os.makedirs(os.path.join(self.lib, "expect"), exist_ok=True)
+            with open(os.path.join(self.lib, "expect", "documented.toml"), "w") as f:
+                f.write("".join(f'[[documented]]\nfixture = "karate"\nmeasure = "betweenness"\noracle = "{o}"\nreason = "x"\n{r}\n'
+                                for o, r in (("definition", ""), ("networkx", 'reading = [{same_as = "bct"}]'), ("gephi", "reading = [{scale = 2.0}]"))))
+        self.assertLessEqual({"match", "unpinned", "documented", "undefined", "own_tested", "own_untested", "own_unlisted"}, seen)
+        self.assertEqual(seen - said, set())
 
     def test_the_change_printed_for_the_gate_takes_the_finding_away(self):
         with open(PAGE) as f:
@@ -85,6 +111,7 @@ class Page(unittest.TestCase):
         rc, text = self.run_verify()
         self.assertNotIn("WRONG", text)
         self.assertEqual(rc, 0, text)
+        self.assertEqual(self.verdict(text), "passes")
 
     def test_the_files_printed_for_the_gate_are_read_as_they_stand(self):
         shown = {re.match(r"# gate file: (\S+)\n", x)[1]: tomllib.loads(x)
@@ -139,6 +166,54 @@ class Page(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(config.REPO, p)), p)
         with open(os.path.join(config.REPO, "README.md")) as f:
             self.assertIn("(runner/JUDGE_YOUR_LIBRARY.md)", f.read().split("\n## ")[0])
+
+
+class OtherLanguage(unittest.TestCase):
+    """Section 9: the adapter in JavaScript as printed, the fields and the digests."""
+
+    def files(self):
+        return {m[1]: b for _l, b in blocks() for m in [re.match(r"(?://|#) node file: (\S+)\n", b)] if m}
+
+    def judged(self, change=lambda text: text):
+        d = tempfile.mkdtemp()
+        lib = os.path.join(d, "mynode")
+        os.makedirs(lib)
+        for name, body in self.files().items():
+            with open(os.path.join(lib, name), "w") as f:
+                f.write(change(body) if name == "adapter.mjs" else body)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            rc = verify.main(["--candidate", lib, "--out", os.path.join(d, "out"), "--fixtures", GRAPHS + ",uniform_weights"])
+        return rc, out.getvalue()
+
+    def test_the_printed_adapter_passes(self):
+        self.assertEqual(sorted(self.files()), ["adapter.mjs", "candidate.toml", "entries.toml"])
+        rc, text = self.judged()
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(Page.verdict(text), "passes", text)
+
+    def test_planted_a_field_left_out_a_wrong_digest_and_a_wrong_value(self):
+        for old, new, said in (("pid: process.pid, ", "", "bad or missing field 'pid'"), ("x + 0", "x + 1", "edge digest differs"),
+                               ("? g.into[u].length", "? 0", "NO ANSWER"), ("label[u] = s;", "label[u] = u;", "WRONG components_weak")):
+            with self.subTest(old):
+                self.assertIn(old, self.files()["adapter.mjs"])
+                rc, text = self.judged(lambda t: t.replace(old, new))
+                self.assertEqual(rc, 1)
+                self.assertIn(said, text)
+
+    def test_the_table_names_every_field_that_is_asked_for(self):
+        with open(PAGE) as f:
+            rows = {m[1]: m[2] for m in re.finditer(r"^\| `(\w+)`, [^|]*\|[^|]*\| ([^|]*) \|", f.read().split("## 9. ")[1], re.M)}
+        for op in ("hello", "load", "call", "fetch"):
+            self.assertLessEqual(set(run.SHAPES[op]), set(re.findall(r"`(\w+)`", rows[op])), op)
+
+    def test_the_digests_printed_for_three_nodes(self):
+        with open(PAGE) as f:
+            text = f.read()
+        d = graphio.describe(3, [(0, 1)])
+        self.assertIn(f"| `degree_digest` | `{d['degree_digest']}` |", text)
+        self.assertIn(f"| `edge_digest` | `{d['edge_digest']}` |", text)
+        self.assertIn(f"An answer has {config.load()['limits']['wall_s']:g} seconds", text)
 
 
 class OwnLabels(unittest.TestCase):

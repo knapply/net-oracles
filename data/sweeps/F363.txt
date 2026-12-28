@@ -1,0 +1,2 @@
+random graphs of 4 to 8 nodes with 2 to 10 edges, loops among them, after ten swaps: 2000
+with fewer edges than before: 270, with other degrees: 270

@@ -130,7 +130,7 @@ def check() -> list[str]:
     manifest = common.load_manifest()
     data = [json.loads((ROOT / "data" / f"{n}.json").read_text()) for n in ("conventions", "reasons", "findings")]
     return problems(manifest, statements(texts(manifest, *data), manifest),
-                    tomllib.loads(FACTS.read_text())["fact"], common.GOLDEN, common.fixture_names())
+                    tomllib.loads(FACTS.read_text()).get("fact", []), common.GOLDEN, common.fixture_names())
 
 
 def main(argv: list[str]) -> int:

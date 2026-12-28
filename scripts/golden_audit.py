@@ -309,7 +309,7 @@ def constant(root: Path) -> dict[str, tuple[str, int]]:
     """{measure: (the one body, files)} of the measures whose reference outputs are all the same
     bytes after the header line, over at least CONSTANT_MIN files (runner.references, the rule the
     verify lane classes match_constant by)."""
-    sys.path.insert(0, str(root))
+    sys.path[:0] = [str(ROOT), str(root)]
     from runner import references
     return references.constant_references(str(root / "harness"))
 
@@ -549,6 +549,7 @@ def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
 
 
 RANGES = "harness/value_ranges.tsv"
+RANGES_PIN = 234          # its lines: a measure whose range is gone is held to none, and nothing else would say so
 
 
 def load_ranges(path: Path) -> dict[str, tuple]:
@@ -574,6 +575,12 @@ def graph_size(root: Path, fixture: str, meta: dict) -> dict | None:
         if p.exists():
             return ranges_mod.size_of(int(meta["n"]), ranges_mod.file_weights(p))
     return None
+
+
+def pinned_lines(ranges: dict) -> list[str]:
+    n = len(ranges)
+    return [] if n == RANGES_PIN else [f"{RANGES}: {n} lines, RANGES_PIN = {RANGES_PIN}: " + (
+        "a range that is gone holds nobody" if n < RANGES_PIN else "raise the pin to it")]
 
 
 def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: dict) -> list[str]:
@@ -770,7 +777,7 @@ def main(argv: list[str]) -> int:
     if cmd == "ranges":
         ranges = load_ranges(ROOT / RANGES)
         metas = small_metas(ROOT)
-        bad = range_problems(ROOT, entries, metas, ranges)
+        bad = pinned_lines(ranges) + range_problems(ROOT, entries, metas, ranges)
         from runner import estimates
         bad += beneath_problems(ROOT, entries, metas, {*estimates.load(), *(e for e, _o in estimates.load_rounded())})
         for b in bad:

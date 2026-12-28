@@ -2460,12 +2460,13 @@ runner/readings.py	_size()	e1903a524141
 runner/readings.py	_toml()	e21c95d1a525
 runner/readings.py	as_a_tool()	d53a15e05785
 runner/readings.py	choose()	80c12badc673
+runner/readings.py	declarable()	c2320672e9d4
 runner/readings.py	explain()	7263580f3290
 runner/readings.py	fits()	e359dd1dbb12
 runner/readings.py	names_for()	0646357e6251
 runner/readings.py	output()	70941b2f463a
 runner/readings.py	report()	1cb40f0d9534
-runner/readings.py	screen()	117d5e584dfc
+runner/readings.py	screen()	5a84c5b34cfb
 runner/readings.py	tool_note()	d72d35960209
 runner/readings.py	why()	b4aac97e733c
 runner/references.py	CONSTANT_LIST	0469df2c23eb
@@ -3379,7 +3380,7 @@ scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
 scripts/golden_audit.py	check_missing()	bd572494b7f9
-scripts/golden_audit.py	constant()	cbcb7a4bcf1c
+scripts/golden_audit.py	constant()	88c8c3cec7d5
 scripts/golden_audit.py	declared_differs()	ae1abe09cd81
 scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
 scripts/golden_audit.py	golden_files()	49507878ae8a
@@ -3392,11 +3393,12 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	d2376233d5ed
+scripts/golden_audit.py	main()	8145c449a48b
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
 scripts/golden_audit.py	orphans()	bf33a9f2c6b0
+scripts/golden_audit.py	pinned_lines()	fb8206fa1933
 scripts/golden_audit.py	planned()	06aa81b65e52
 scripts/golden_audit.py	range_problems()	ab84cb032d27
 scripts/golden_audit.py	read_pairs()	da5dd210f6e0
