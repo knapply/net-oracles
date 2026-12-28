@@ -5247,8 +5247,7 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "any wrong answer on these twelve cells, which are counted as not judged"
-why = "Six measures of assortativity on the two small networks with a loop. There the definition takes a loop once, which is NetworkX's reading alone, so it is no second source for it, and no two independent sources agree on a value. Before, the definition was counted as one."
+why = "Six measures of assortativity on the two small networks with a loop. There the definition takes a loop once, which is NetworkX's reading alone, so it is no second source for it, and no two independent sources agree on a value. Before, the definition was counted as one. Any wrong answer goes unrefused on these twelve cells now, and is counted as not judged."
 items = [
   "runner/garbage.tsv: rows of assort_attribute: + assort_attribute / one_source_differs / cut_node_multi, empty, multi_l... (c60a36a020)",
   "runner/garbage.tsv: rows of assort_attribute_subset: + assort_attribute_subset / one_source_differs / cut_node_multi, empty, ... (45d1b2b35b)",
