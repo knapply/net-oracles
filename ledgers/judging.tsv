@@ -3370,7 +3370,7 @@ scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
 scripts/golden_audit.py	check_missing()	bd572494b7f9
-scripts/golden_audit.py	constant()	cbcb7a4bcf1c
+scripts/golden_audit.py	constant()	88c8c3cec7d5
 scripts/golden_audit.py	declared_differs()	ae1abe09cd81
 scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
 scripts/golden_audit.py	golden_files()	49507878ae8a

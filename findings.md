@@ -4573,7 +4573,16 @@ undirected mappings: 0 isomorphism: True
 directed mappings: 1 isomorphism: True
 ```
 
-**Notes:** On the random graphs of up to 6 nodes that were tried the number of isomorphisms to a renumbered copy was wrong on undirected graphs with a self-loop alone, and graph-tool gave 0 on each of those. Run as a black box.
+**Notes:** In the sweep the number of isomorphisms to a renumbered copy is wrong on all 1345 undirected random graphs of up to 6 nodes with a self-loop, where graph-tool gives 0, and right on the 655 undirected ones without a self-loop and on every directed one. Run as a black box.
+
+**Sweep:** the counts over many graphs come from [`F128.py`](data/sweeps/F128.py) (environment `graph-tool`), which prints:
+
+```
+directed, without a self-loop: 688 random graphs of up to 6 nodes, a wrong number on 0, no isomorphism found on 0
+directed, with a self-loop: 1312 random graphs of up to 6 nodes, a wrong number on 0, no isomorphism found on 0
+undirected, without a self-loop: 655 random graphs of up to 6 nodes, a wrong number on 0, no isomorphism found on 0
+undirected, with a self-loop: 1345 random graphs of up to 6 nodes, a wrong number on 1345, no isomorphism found on 1345
+```
 
 ## F129 The terms transitive, intransitive and nodecovrange of a directed network are not what their help pages describe {#f129}
 
@@ -6119,7 +6128,14 @@ membership: 1 1 1 1 1 2
 its modularity: -0.055556 
 ```
 
-**Notes:** The same on two nodes and one edge, the triangle, the path of three nodes and the star of 8 nodes, in igraph 2.3.4 and 1.6.0; python-igraph 1.0.0 gives one group on each. On the random graphs tried the largest value of $modularity was right but for tied mergers, and membership() was often lower.
+**Notes:** The same on two nodes and one edge, the triangle, the path of three nodes and the star of 8 nodes, in igraph 2.3.4 and 1.6.0; python-igraph 1.0.0 gives one group on each. In the sweep membership() has a lower modularity than the largest of the list on 157 of the 1094 graphs of two to five nodes with an edge.
+
+**Sweep:** the counts over many graphs come from [`F232.R`](data/sweeps/F232.R) (environment `r`), which prints:
+
+```
+graphs of two to five nodes with an edge: 1094 
+membership() has a lower modularity than the largest of the list: 157
+```
 
 References: [clauset2004finding](references.html#clauset2004finding)
 
@@ -6712,7 +6728,15 @@ pairs without a least upper bound, by the help page: 3 4
 score by the help page: 0.6666667  lubness(): 0.3333333
 ```
 
-**Notes:** A node counts as an upper bound of itself. The values lubness returns follow the opposite rule, the upper bound that reaches every other one: its counts equalled that rule on every directed network that was run, and on some they differ from the documented one. On a sparse random digraph sna gives 0.126 where the documented rule gives 0.994. Networks in which every node reaches every other are not affected. Run as a black box.
+**Notes:** A node counts as an upper bound of itself. The values lubness returns follow the opposite rule, the upper bound that reaches every other one: in the sweep it gives the score on all 4104 directed networks of three and four nodes of which three are joined, and the documented rule gives another score on 102 of them. On a sparse random digraph sna gives 0.126 where the documented rule gives 0.994. Networks in which every node reaches every other are not affected. Run as a black box.
+
+**Sweep:** the counts over many graphs come from [`F260.R`](data/sweeps/F260.R) (environment `r`), which prints:
+
+```
+directed networks of three and four nodes, three of them joined: 4104 
+a score other than the help page's: 102 
+a score other than that of the upper bound that reaches every other one: 0
+```
 
 ## F261 voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 {#f261}
 
@@ -7503,7 +7527,14 @@ periphery: [5]
 eccentricities: 1e9 + 5 1e9 + 4 1e9 + 3 1e9 + 2 1e9 + 1 1e9 + 0 1e9 + 5
 ```
 
-**Notes:** The documentation defines the center as the nodes of least eccentricity and says that "eccentricities that differ by a relative amount of at most 10^-12 are considered equal"; these differ by 1e-9 and more. gt.eccentricity has a documented parameter epsilon, a relative error of 1e-8 unless given, and with the default it returns 1e9 + 8 for node 5; center and periphery take no such parameter and do not mention the error, and the nodes returned are the least and the largest of those values. With epsilon = 0 the eccentricities were exact on the random weighted networks tried. Which nodes come out depends on the number of threads: with four the center is given as node 4 and the periphery is right. On an 8-node cycle with weights from 6.5e-5 to 7.4e5 the periphery comes out as node 2, where nodes 1 and 5 lie farthest apart. Run as a black box; the documentation was read.
+**Notes:** The documentation defines the center as the nodes of least eccentricity and says that "eccentricities that differ by a relative amount of at most 10^-12 are considered equal"; these differ by 1e-9 and more. gt.eccentricity has a documented parameter epsilon, a relative error of 1e-8 unless given, and with the default it returns 1e9 + 8 for node 5; center and periphery take no such parameter and do not mention the error, and the nodes returned are the least and the largest of those values. In the sweep the eccentricities with epsilon = 0 are exact on all 1000 connected random networks of 3 to 10 nodes with whole lengths of up to 1e9. Which nodes come out depends on the number of threads: with four the center is given as node 4 and the periphery is right. On an 8-node cycle with weights from 6.5e-5 to 7.4e5 the periphery comes out as node 2, where nodes 1 and 5 lie farthest apart. Run as a black box; the documentation was read.
+
+**Sweep:** the counts over many graphs come from [`F372.py`](data/sweeps/F372.py) (environment `graph-tool`), which prints:
+
+```
+connected random networks of 3 to 10 nodes with whole lengths of up to 1e9: 1000
+eccentricities other than the exact ones with epsilon = 0: 0
+```
 
 ## F380 EstimateBetweenness draws one source more than asked for and divides by the number asked for {#f380}
 
@@ -7695,7 +7726,15 @@ Prints (environment `r`):
 groups 1 reported 0.25 modularity of the partition 0
 ```
 
-**Notes:** In igraph 1.6.0 the reported value differs from modularity.igraph() on nearly all random graphs of 6 nodes with weights 1 to 3 and nearly all random multigraphs tried, and on no simple graph without weights. It is no other scaling: on two triangles joined by an edge it is 0.3571 with every weight 1 and 0.0807 with every weight 10. The partition itself is not in question. Run as a black box.
+**Notes:** In the sweep the reported value differs from modularity() of the same groups on 198 of 200 random connected graphs of 6 nodes with weights 1 to 3 and on 199 of 200 multigraphs, and on none of 200 simple graphs without weights. It is no other scaling: on two triangles joined by an edge it is 0.3571 with every weight 1 and 0.0807 with every weight 10. The partition itself is not in question. Run as a black box.
+
+**Sweep:** the counts over many graphs come from [`F400.R`](data/sweeps/F400.R) (environment `r`), which prints:
+
+```
+random connected simple graphs without weights, 6 nodes: 200; reported value other than modularity() of the groups: 0
+random connected graphs with weights 1 to 3, 6 nodes: 200; reported value other than modularity() of the groups: 198
+random connected multigraphs, 6 nodes: 200; reported value other than modularity() of the groups: 199
+```
 
 ## F401 Degree assortativity of a directed network is not the correlation its help names {#f401}
 
@@ -9057,7 +9096,16 @@ largest eigenvalue 1.2521, the next in size 1.1778
 warnings: 0
 ```
 
-**Notes:** No smaller network without loops and parallel arcs shows it: of the strongly connected ones whose leading eigenvalue no other shares in size, those of three and four nodes and those of five nodes with six arcs are right, and some of five nodes with seven arcs get 0 at every node. Among larger random networks it was rarer the more arcs a node has. The documentation offers a check for networks without cycles, "whether the eigenvalue is very close to zero": it finds the vectors of zeros, whose value is 0, and not the others. The start of the iteration is drawn from R's random numbers, so set.seed makes a call repeat its answer, right or wrong. F104 is the case where all eigenvalues share one size, which an iteration cannot separate; here nothing is shared. Version 2.1.4 gives the same on both networks; 1.6.0 and python-igraph 1.0.0 are right on them, so in R it came in between 1.6.0 and 2.1.4. The cause is not known: the tool was run as a black box.
+**Notes:** No smaller network without loops and parallel arcs shows it: of the strongly connected ones whose leading eigenvalue no other shares in size, the 13 of three nodes, the 1485 of four and the 480 of five nodes with six arcs are right in the sweep, and 240 of the 5460 of five nodes with seven arcs get 0 at every node. Among larger random networks it was rarer the more arcs a node has. The documentation offers a check for networks without cycles, "whether the eigenvalue is very close to zero": it finds the vectors of zeros, whose value is 0, and not the others. The start of the iteration is drawn from R's random numbers, so set.seed makes a call repeat its answer, right or wrong. F104 is the case where all eigenvalues share one size, which an iteration cannot separate; here nothing is shared. Version 2.1.4 gives the same on both networks; 1.6.0 and python-igraph 1.0.0 are right on them, so in R it came in between 1.6.0 and 2.1.4. The cause is not known: the tool was run as a black box.
+
+**Sweep:** the counts over many graphs come from [`F470.R`](data/sweeps/F470.R) (environment `r`), which prints:
+
+```
+3 nodes: 13 networks, a wrong vector on 0, 0 at every node on 0
+4 nodes: 1485 networks, a wrong vector on 0, 0 at every node on 0
+5 nodes, 6 arcs: 480 networks, a wrong vector on 0, 0 at every node on 0
+5 nodes, 7 arcs: 5460 networks, a wrong vector on 240, 0 at every node on 240
+```
 
 ## F471 Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees {#f471}
 

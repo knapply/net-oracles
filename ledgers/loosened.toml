@@ -5053,3 +5053,11 @@ why = "The command also fails when the list of ranges has another number of line
 items = [
   "scripts/golden_audit.py: main(): does d2376233d5ed -> 8145c449a48b",
 ]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "It looks for the module runner in this checkout as well as in the tree it reads, so that a test alone in its part finds it; what it lists is the same."
+items = [
+  "scripts/golden_audit.py: constant(): does cbcb7a4bcf1c -> 88c8c3cec7d5",
+]

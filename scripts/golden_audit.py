@@ -309,7 +309,7 @@ def constant(root: Path) -> dict[str, tuple[str, int]]:
     """{measure: (the one body, files)} of the measures whose reference outputs are all the same
     bytes after the header line, over at least CONSTANT_MIN files (runner.references, the rule the
     verify lane classes match_constant by)."""
-    sys.path.insert(0, str(root))
+    sys.path[:0] = [str(ROOT), str(root)]
     from runner import references
     return references.constant_references(str(root / "harness"))
 
