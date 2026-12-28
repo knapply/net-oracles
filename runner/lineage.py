@@ -32,20 +32,7 @@ def load(path=LINEAGE, delivers=DELIVERS, tools=TOOLS) -> dict:
             "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
             "delivers": load_delivers(delivers),
             "general": {s["id"] for s in d.get("source", []) if s.get("general")},
-            "loops_once": d.get("loops_once", []), "looped": looped(), "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
-
-
-def looped(fixtures=os.path.join(config.REPO, "harness", "fixtures")) -> frozenset:
-    """The undirected networks of harness/fixtures with a self-loop: the ones a [[loops_once]] table is about."""
-    out = set()
-    for g in os.listdir(fixtures):
-        meta = os.path.join(fixtures, g, "meta.json")
-        if os.path.exists(meta):
-            with open(meta, encoding="utf-8") as f:
-                m = json.load(f)
-            if not m["directed"] and "loops" in m.get("tags", []):
-                out.add(g)
-    return frozenset(out)
+            "loops_once": d.get("loops_once", []), "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
 
 
 def load_delivers(path=DELIVERS) -> dict:

@@ -282,8 +282,14 @@ class Tree(dict):
         return (self.base / k).read_bytes()
 
 
+def looped() -> frozenset:
+    """The undirected networks of harness/fixtures with a self-loop: the ones a [[loops_once]] table is about."""
+    metas = {p.parent.name: json.loads(p.read_text()) for p in (HARNESS / "fixtures").glob("*/meta.json")}
+    return frozenset(g for g, m in metas.items() if not m["directed"] and "loops" in m.get("tags", []))
+
+
 def load_lineage(path: Path = LINEAGE) -> dict:
-    return linmod.load(path)
+    return {**linmod.load(path), "looped": looped()}
 
 
 def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:

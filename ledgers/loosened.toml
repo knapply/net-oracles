@@ -5063,7 +5063,7 @@ lets_pass = "fewer"
 why = "The definition of an entry that takes a self-loop once as NetworkX alone does is no second source on an undirected network with a loop ([[loops_once]] of agreement/lineage.toml); 23 rows lose their second source and none gains one."
 items = [
   "runner/lineage.py: lineage_of(): does cb680e7e9a4c -> eab77312360a",
-  "runner/lineage.py: load(): does 0a5258b6453a -> 58b6a007b021",
+  "runner/lineage.py: load(): does 0a5258b6453a -> 1d0d75d40918",
   "scripts/corroboration.py: build(): does b24febb8436b -> 307196b5162a",
 ]
 
@@ -5255,4 +5255,12 @@ items = [
   "runner/garbage.tsv: rows of assortativity_degree_networkx: + assortativity_degree_networkx / one_source_differs / cut_node_multi, multi_loops_und",
   "runner/garbage.tsv: rows of assortativity_nominal_networkx: + assortativity_nominal_networkx / one_source_differs / cut_node_multi, multi_loops_und",
   "runner/garbage.tsv: rows of assortativity_values_networkx: + assortativity_values_networkx / one_source_differs / cut_node_multi, multi_loops_und",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The networks with a self-loop, which a [[loops_once]] table is about, are listed here, beside the count that asks for them. The runner has no use for them and is published without the networks."
+items = [
+  "scripts/corroboration.py: load_lineage(): does c8f61f1af952 -> 4c18c6117f30",
 ]
