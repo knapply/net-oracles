@@ -39,7 +39,9 @@ its bound, they agree (`within_bounds`), and the detail gives the largest bound.
 Outcomes of a pair: agree, no_value, vacuous, bound, documented, known (as in agreement.py), explained (a
 difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
 its `within` and to the side its `direction` says), and
-differs. `check` fails on any `differs`, and on an explanation that explains nothing.
+differs. A documented pair counts in `at_their_word` where a side's block states its difference in words alone and no
+rule of runner/in_words.py judged them (`words_alone`; a rule reads a full answer), or has a declared form (`form_not_asked`:
+that is held on the small networks). A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
 
 Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
 data/agreement/sized-summary.json, the assets, the counts per tier, the plants and the sha256 of the full pair table
@@ -233,7 +235,7 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     if "documented" in (ra["class"], rb["class"]):
         wrong, open_ = in_their_words(asset, g, e, spec, {a: have[a], b: have[b]})
         if not wrong:
-            return out | {"outcome": "documented", "why": f"{pmod.WORDS}: {', '.join(open_)}" if open_ else ""}
+            return out | {"outcome": "documented", "why": "; ".join(open_)}
         detail = out["detail"] = f"{detail}{ag.UNDECLARED}{wrong}"
     cond = None if any(partial) else asset.bounds_of(g, e, a, b)
     if cond and not within_bounds(spec, va, vb, tol, cond):
@@ -258,8 +260,11 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     return out
 
 
+NOT_ASKED = "declared form not asked here"
+
+
 def in_their_words(asset, g, e, spec, sides: dict) -> tuple[str, list[str]]:
-    """(what is wrong with a documented side by the rule of its words, the sides that were not judged) of a pair that
+    """(what is wrong with a documented side by the rule of its words, what was not judged of the sides) of a pair that
     differs. Judged are the sides whose block has no `expect`, by runner/in_words.py on the full answer; a summary shows
     too little of one, and a declared form (`expect`) is asked in the lane of the small networks alone. Both
     leave the side at its word."""
@@ -275,7 +280,7 @@ def in_their_words(asset, g, e, spec, sides: dict) -> tuple[str, list[str]]:
         if why:
             return f"{name} gives {why}", []
         if why is None:
-            open_.append(name)
+            open_.append(f"{NOT_ASKED if 'expect' in block else pmod.WORDS}: {name}")
     return "", open_
 
 
@@ -451,7 +456,8 @@ def build(assets: dict[str, Asset], pin: dict, kdir: Path) -> tuple[dict, list[s
         count = collections.Counter(p["outcome"] for p in pairs)
         tiers[tier] = {"networks": len(asset.packs), "entries": len({p["entry"] for p in pairs}), "sides": sides,
                        "pairs": {o: count[o] for o in OUTCOMES if count[o]},
-                       "at_their_word": sum(p["outcome"] == "documented" and bool(p["why"]) for p in pairs)}
+                       "at_their_word": {k: sum(p["outcome"] == "documented" and x in p["why"] for p in pairs)
+                                         for k, x in (("words_alone", pmod.WORDS), ("form_not_asked", NOT_ASKED))}}
         table += [dict(p, tier=tier, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]
         problems += [f"unexplained: {p['fixture']}/{p['entry']}/{p['a']}~{p['b']}: {p['detail']}" for p in pairs if p["outcome"] == "differs"]
     problems += [f"plant {x['plant']} at {x['row']}: {x['outcome']}, planted for {x['expect']}" for x in made if not x["ok"]]
