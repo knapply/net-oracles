@@ -2965,7 +2965,6 @@ items = [
   "harness/oracles/communities_definition_oracle.py: the file: does 58195d0ace2a -> 753b8df53616",
   "harness/oracles/community_nx_definition_oracle.py: the file: does ac801cd3f9d1 -> 4efa3cc5b76b",
   "harness/oracles/css_definition_oracle.py: the file: does 191eb67a2ca2 -> 444453ee86a6",
-  "harness/oracles/ergm_definition_oracle.py: the file: does eab289997691 -> 69918b42b225",
   "harness/oracles/graph_theory_definition_oracle.py: the file: does c3d43ffcd07d -> 6d631a85252c",
   "harness/oracles/layout_definition_oracle.py: the file: does 12ee06123bcc -> 7a826abf7262",
   "harness/oracles/nx_shims_definition_oracle.py: the file: does 5b736f6d28f3 -> 9e7b02549b7c",
@@ -3767,6 +3766,32 @@ lets_pass = "the same"
 why = "Of what decides nothing: a sentence of the page of the lanes, which now says that the page of what is not established counts, with the entries whose agreement takes no work, those of that kind with a constant reference. The states, the counts and the pins are as before."
 items = [
   "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> c181f7631142",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A fit that ends between 300 and 900 s has a value now, which is judged, where the script recorded that it did not end. The consensus fit took 107, 217 and 244 s on hosted machines and passed 300 s on another, and the regression fit 188 s. The fuzz sets the limit to the 300 s that it had."
+items = [
+  "fuzz/run.py: run_script(): does 5d6dadb42e73 -> 29424d1ff3ae",
+  "harness/oracles/r_css.R: the file: does f18ece71f352 -> 13a7a7f12b2c",
+  "harness/oracles/r_inference.R: the file: does 3e0c9a35267d -> 2e8304043f2e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "JGraphT is judged at its best: each node is one object in every graph and question. Its transitivity with equal but distinct node objects is not met here any more: finding F172 shows it by a program. No committed value moves."
+items = [
+  "harness/oracles/system/jgrapht/Oracle.java: the file: does ec0b4c570afa -> adf8d92d6ded",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Where a function of the definition has no value it says why, and the triage of the generated networks looks for the reason in its list. The changes of the statistics are subtracted from exact numbers and rounded once: two nearly equal totals in double precision left ten digits of gwdegree on 15 complete nodes. The new values agree with the old ones to the rounding of those totals, and with 210 (1 - e^-1/2)^13 there."
+items = [
+  "harness/oracles/ergm_definition_oracle.py: the file: does eab289997691 -> a32e44f0ed4f",
 ]
 
 [[loosened]]

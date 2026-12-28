@@ -736,7 +736,7 @@ fuzz/run.py	receive()	bbc87f649c22
 fuzz/run.py	run_bounded()	4cb0dae0bb7f
 fuzz/run.py	run_group()	3e39cf57d1c8
 fuzz/run.py	run_parts()	10a3e3d3b8dc
-fuzz/run.py	run_script()	5d6dadb42e73
+fuzz/run.py	run_script()	29424d1ff3ae
 fuzz/run.py	selected()	3129ba0d4ee2
 fuzz/run.py	tail_of()	89e02500005a
 fuzz/run.py	the lines outside every function	d3c3d120c6e7
@@ -1027,7 +1027,7 @@ harness/oracles/eigenvectors_definition_oracle.py	the file	7da5b41a2582
 harness/oracles/eigenvectors_networkx_oracle.py	the file	ca3d572d011a
 harness/oracles/epidemics_definition_oracle.py	the file	e03a1dbc3c77
 harness/oracles/epidemics_eon_oracle.py	the file	b59bd50b0911
-harness/oracles/ergm_definition_oracle.py	the file	69918b42b225
+harness/oracles/ergm_definition_oracle.py	the file	a32e44f0ed4f
 harness/oracles/fiedler_common.py	the file	df17225579cc
 harness/oracles/flow_definition_oracle.py	the file	d194fe21a387
 harness/oracles/flow_networkx_oracle.py	the file	f0da28ac3eeb
@@ -1111,14 +1111,14 @@ harness/oracles/r_centiserve.R	the file	30c40e3da764
 harness/oracles/r_centrality_extra.R	the file	e633a068836c
 harness/oracles/r_communities.R	the file	925b22b956d0
 harness/oracles/r_core.R	the file	5e8722a49e24
-harness/oracles/r_css.R	the file	f18ece71f352
+harness/oracles/r_css.R	the file	13a7a7f12b2c
 harness/oracles/r_descriptive.R	the file	e3fb596c2a3c
 harness/oracles/r_descriptive_more.R	the file	6f58fa416b4d
 harness/oracles/r_egor.R	the file	98ad0ee1ae05
 harness/oracles/r_epidemics.R	the file	00bac38743cd
 harness/oracles/r_ergm.R	the file	fd11b7159faa
 harness/oracles/r_groups.R	the file	5792fa155ff7
-harness/oracles/r_inference.R	the file	3e0c9a35267d
+harness/oracles/r_inference.R	the file	2e8304043f2e
 harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a
@@ -1177,7 +1177,7 @@ harness/oracles/system/boost/random_layout.cpp	the file	efacb12bcf85
 harness/oracles/system/gephi/Louvain20.java	the file	e80ba4826afc
 harness/oracles/system/gephi/Oracle.java	the file	e675f3772b13
 harness/oracles/system/io_formats_jgrapht/IoOracle.java	the file	a5d1fbbbb371
-harness/oracles/system/jgrapht/Oracle.java	the file	ec0b4c570afa
+harness/oracles/system/jgrapht/Oracle.java	the file	adf8d92d6ded
 harness/oracles/system_run.py	the file	f1d85610211d
 harness/oracles/temporal_definition_oracle.py	the file	1dc1576a1d85
 harness/oracles/temporal_pathpy_oracle.py	the file	6dfa4dde6c4e
@@ -1403,7 +1403,7 @@ runner/again.py	squares_closed()	5dafafd712c8
 runner/again.py	stationary()	39208750bd21
 runner/again.py	subset_betweenness()	45f60552b682
 runner/again.py	successor_transitivity()	49d1b012affd
-runner/again.py	swap_owes()	38961d836906
+runner/again.py	swap_owes()	74ba5ebd8fd1
 runner/again.py	swapped()	b1a8e450cfc8
 runner/again.py	symmetrized()	245096aa4eff
 runner/again.py	thirds()	f5c7ad48f06f
