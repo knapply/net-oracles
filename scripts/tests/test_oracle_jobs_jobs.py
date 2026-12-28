@@ -116,6 +116,18 @@ class Partition(unittest.TestCase):
         self.assertEqual(oj.needs("r-1of8"), "r")
         self.assertEqual(oj.needs("base-1of6"), "main")
 
+    def test_the_protocol_waits_longer_than_any_script_allows_a_fit(self):
+        """A fit that runs into its script's own limit is refused there; a shorter limit of the protocol would call it a failure."""
+        import re
+        step = (ROOT / ".github" / "workflows" / "oracles.yml").read_text(encoding="utf-8")
+        wall = re.findall(r"^ +wall=(\d+)$", step, re.M)
+        self.assertEqual(len(wall), 1)
+        self.assertIn('--wall-s "$wall"', step)
+        fits = {p.name: float(m) for p in sorted((ROOT / "harness" / "oracles").glob("*.R"))
+                for m in re.findall(r'^FIT_LIMIT <- (?:as\.numeric\(Sys\.getenv\("NETORACLES_FIT_LIMIT", ")?(\d+)', p.read_text(encoding="utf-8"), re.M)}
+        self.assertLessEqual({"r_css.R", "r_inference.R"}, set(fits))
+        self.assertLess(max(fits.values()), float(wall[0]), fits)
+
     def test_the_protocol_serves_every_r_tool_the_units_list(self):
         import subprocess
         listed = subprocess.run([sys.executable, str(ROOT / "harness" / "unit.py"), "list"], capture_output=True,

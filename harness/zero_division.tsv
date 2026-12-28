@@ -194,6 +194,7 @@ skipped	ergm.pct	100 * t / (tp - 2 * t)	the correlation, share or mean is nan wh
 skipped	ergm.undirected_term	((x - x.mean()) * (y - y.mean())).mean()	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
 skipped	ergm.undirected_term	((x - x.mean()) * (y - y.mean())).mean() / (sx * sy)	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
 skipped	ergm.undirected_term	(d[ei] * d[ej]).sum() / (2 * m_edges)	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
+skipped	ergm.undirected_term	Fraction(2 * m_edges * s11 - s1 ** 2, spread)	the correlation is nan where there is no tie or the degrees do not vary; the numbers beside it are other terms
 skipped	ergm.undirected_term	x.mean()	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
 skipped	ergm.undirected_term	y.mean()	the correlation, share or mean is nan where there is no tie or no variation; the numbers beside it are other terms
 skipped	flow_betweenness	Fraction(lost) / f	the entry divides by the total flow or its greatest, not by the flow of a pair

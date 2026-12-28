@@ -599,7 +599,7 @@ system/jgrapht/Oracle.java	&& new HashSet<>(vs).size() == f.n && Math.abs(sum - 
 system/jgrapht/Oracle.java	f.m = lines.size() - 1;	input	-	size, count or bound
 system/jgrapht/Oracle.java	for (DefaultWeightedEdge e : g.edgeSet()) total += Math.abs(g.getEdgeWeight(e));	input	-	input, numbering or bound: no answer is changed
 system/jgrapht/Oracle.java	h.setEdgeWeight(c, total + 1 + sign * g.getEdgeWeight(e));	input	-	input, numbering or bound: no answer is changed
-system/jgrapht/Oracle.java	if (!Double.isInfinite(fw.getPathWeight(u, v))) cg.setEdgeWeight(cg.addEdge(u, v), fw.getPathWeight(u, v));	input	-	input, numbering or bound: no answer is changed
+system/jgrapht/Oracle.java	if (!Double.isInfinite(fw.getPathWeight(node(u), node(v)))) cg.setEdgeWeight(cg.addEdge(node(u), node(v)), fw.getPathWeight(node(u), node(v)));	input	-	input, numbering or bound: no answer is changed
 system/jgrapht/Oracle.java	put(f, "gt_tsp_christofides_ratio", List.of(1.5 * opt));	scale	gt_tsp_christofides_ratio	3/2 of	the length multiplied by 3/2	the length of the shortest tour, from which our script forms the bound
 temporal_pathpy_oracle.py	best[(u, d)] = min(best.get((u, d), 99), k + 1)	input	-	count, numbering or bound: no answer is changed
 temporal_pathpy_oracle.py	best[(u, v)] = min(best.get((u, v), 99), 1)	input	-	the walks of the contacts, counted by the script

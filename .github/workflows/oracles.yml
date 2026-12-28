@@ -437,7 +437,7 @@ jobs:
             set -eo pipefail
             t=$1
             python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} \
-              --mem-mb "$2" --print-peak-mb 1024 2>&1
+              --mem-mb "$2" --wall-s "$wall" --print-peak-mb 1024 2>&1
             # every file the protocol wrote is, byte for byte, the file this job's scripts wrote
             # (out/written-$GROUP.txt); a file they did not rewrite (an update run reruns only the
             # scripts whose inputs changed) holds bytes committed from another run, often another
@@ -448,7 +448,10 @@ jobs:
             python3 scripts/oracle_jobs.py protocol-check "$t" emit-r --written "out/written-$GROUP.txt"
           }
           export -f one
-          export fx
+          # A cell gets longer than the 900 s that r_css.R and r_inference.R allow a fit: a fit that runs into its own
+          # limit (lnam on `pair`) is refused by the script, as in the loop above, and is no failure of the protocol.
+          wall=960
+          export fx wall
           shared=$(python3 scripts/oracle_jobs.py protocol-tools --shared)
           alone=$(python3 scripts/oracle_jobs.py protocol-tools --alone)
           echo "two at a time: $(echo $shared); alone: $(echo $alone)" | tee -a "$GITHUB_STEP_SUMMARY"
