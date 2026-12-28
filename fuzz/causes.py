@@ -1623,26 +1623,25 @@ def _is_perron(a, rows) -> bool:
     return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
 
 
-@cause
-def iterate_at_a_rounded_stop(c) -> bool:
-    """NetworKit's power iteration with the weights (a loop once, from all ones) ends when two successive lengths differ by
-    at most 1e-9. A length l of n values is rounded by up to (n + 3) u l, so with large weights the rounding, not the
-    iterate, says when. The tool's value is the iterate, to 1e-10, of a step at which the lengths differ by at most 1e-9 and
-    the rounding of both, and no earlier step had to end it (1e-9 less the rounding). Not a million steps, and none on more
-    than 200 nodes."""
+def _rounded_stop(c, weighted, most) -> bool:
     import numpy as np
-    if c.directed or not c.edges or c.n > 200 or len(c.t) != c.n or any(len(r) != 1 or not math.isfinite(r[0]) for r in c.t):
+    if c.directed or not c.edges or c.n > most or len(c.t) != c.n or any(len(r) != 1 or not math.isfinite(r[0]) for r in c.t):
         return False
-    a = np.zeros((c.n, c.n))
+    cells: dict = defaultdict(float)
     for u, v, w in c.edges:
-        a[u, v] += w
+        cells[u, v] += w if weighted else 1.0
         if u != v:
-            a[v, u] += w
-    if a.min() < 0 or not a.any():
+            cells[v, u] += w if weighted else 1.0
+    if min(cells.values()) < 0 or not any(cells.values()):
         return False
+    row, col = (np.array(e) for e in zip(*cells))
+    w = np.array(list(cells.values()))
+    a = np.zeros((c.n, c.n)) if c.n <= 200 else None
+    if a is not None:
+        a[row, col] = w
     t, x, last = np.array([r[0] for r in c.t]), np.ones(c.n), 0.0
-    for _ in range(1_000_000):
-        x = a @ x
+    for _ in range(1_000_000 if c.n <= 200 else 200_000):
+        x = a @ x if a is not None else np.bincount(row, w * x[col], minlength=c.n)
         length = math.sqrt(x @ x)
         x = x / length
         off, slack = abs(length - last), 2 * (c.n + 3) * 2.0 ** -53 * length
@@ -1652,6 +1651,22 @@ def iterate_at_a_rounded_stop(c) -> bool:
             return False
         last = length
     return False
+
+
+@cause
+def iterate_at_a_rounded_stop(c) -> bool:
+    """NetworKit's power iteration with the weights (a loop once, from all ones) ends when two successive lengths differ by
+    at most 1e-9. A length l of n values is rounded by up to (n + 3) u l, so with large weights the rounding, not the
+    iterate, says when. The tool's value is the iterate, to 1e-10, of a step at which the lengths differ by at most 1e-9 and
+    the rounding of both, and no earlier step had to end it (1e-9 less the rounding). Not a million steps, and none on more
+    than 200 nodes."""
+    return _rounded_stop(c, True, 200)
+
+
+@cause
+def iterate_at_a_rounded_stop_unweighted(c) -> bool:
+    """iterate_at_a_rounded_stop, every tie of weight 1: on up to 1,000 nodes, above 200 no more than 200,000 steps."""
+    return _rounded_stop(c, False, 1000)
 
 
 def _signs_of_leading(a, stop=1e-14):
@@ -1787,6 +1802,41 @@ def other_is_perron_loops_twice(c) -> bool:
     import numpy as np
     a = _matrix(c, True)
     return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
+
+
+@cause
+def other_is_perron_loops_twice_unweighted(c) -> bool:
+    """other_is_perron_loops_twice, every tie of weight 1."""
+    import numpy as np
+    a = _matrix(c, False)
+    return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
+
+
+@cause
+def plane_of_a_complex_pair(c) -> bool:
+    """The eigenvalue z of largest real part of the weight matrix a of a digraph is one of a complex pair, so there is no
+    leading eigenvector in real numbers. Both sides give a vector of the real plane that belongs to the pair:
+    a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, its element of largest size 1, and neither is an eigenvector of a^T. Only with a weight below 0 (Perron and
+    Frobenius: without one the root is real)."""
+    import numpy as np
+    if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
+        return False
+    a = _matrix(c, True)
+    values = np.linalg.eigvals(a)
+    z = max(values, key=lambda y: (y.real, y.imag))
+    size = abs(values).max()
+    if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
+        return False
+    for rows in (c.t, c.o):
+        x = np.array([r[0] for r in rows])
+        if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 or x.min() < -1 - 1e-9:
+            return False
+        x = x / np.linalg.norm(x)
+        one = a.T @ x
+        if np.abs(a.T @ one - 2 * z.real * one + abs(z) ** 2 * x).max() > 1e-9 * size ** 2 \
+                or np.linalg.norm(one - (x @ one) * x) <= 1e-6 * size:
+            return False
+    return True
 
 
 @cause
@@ -3226,7 +3276,7 @@ def division_into_three(c) -> bool:
     return all(_labels(s) in {r[-1] for r in runs} for s in (c.t, c.o))
 
 
-@cause
+@both
 def equal_votes(c) -> bool:
     """Both lists are runs of VoteRank: each node elected has the largest score of its round, or one within
     rounding of it, and the list stops where no score is left (a tie taken the other way may end it sooner). The other
@@ -3234,7 +3284,7 @@ def equal_votes(c) -> bool:
     return _votes(c, c.t, False) and _votes(c, c.o, False, True)
 
 
-@cause
+@both
 def votes_of_rounding(c) -> bool:
     """The other side's list is a run of VoteRank, the tool's is one that goes on past the round where no score is
     left, electing nodes whose votes are what rounding leaves of a voting ability of 0 (F261)."""
@@ -3737,6 +3787,14 @@ def _reversals(n, arcs, labels) -> int:
     long to tell how many."""
     many = Counter(arcs)
     there = Counter((n - 1 - u, n - 1 - v) for u, v in arcs)
+    if not (labels and n % 2 == 0):         # v -> n - 1 - v is one, and so is it after any exchange of nodes in no tie
+        tied = {x for a in arcs for x in a}
+        free = [v for v in range(n) if v not in tied]
+        ways = 1
+        for k in ([v % 2 for v in free].count(0), [v % 2 for v in free].count(1)) if labels else (len(free),):
+            ways *= math.factorial(min(k, 12))
+        if ways >= 5000:
+            return 5000
     found, todo, steps = 0, [()], 0
     while todo and found < 5000:
         f = todo.pop()
@@ -4126,11 +4184,11 @@ def p_at_level(c) -> bool:
 
 @cause
 def near_best_partition(c) -> bool:
-    """The tool's modularity is that of a partition of at most 8 nodes and lies below the best one's, the other side's, by no
+    """The tool's modularity is that of a partition of at most 9 nodes and lies below the best one's, the other side's, by no
     more than the 1e-7 to which its integer program is solved."""
     t, o = c.flat(c.t), c.flat(c.o)
     total = sum((Fraction(w) for *_e, w in c.edges), Fraction(0))
-    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 8 or any(w < 0 for *_e, w in c.edges) or not total:
+    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 9 or any(w < 0 for *_e, w in c.edges) or not total:
         return False
     out, into = [Fraction(0)] * c.n, [Fraction(0)] * c.n
     for u, v, w in c.edges:
@@ -4304,6 +4362,35 @@ def least_within_epsilon(c) -> bool:
 def largest_within_epsilon(c) -> bool:
     """_extreme_within_epsilon, the periphery."""
     return _extreme_within_epsilon(c, False)
+
+
+def _farthest_in_doubles(c, empty) -> bool:
+    lists = []
+    for rows in (c.t, c.o):
+        x = c.flat(rows)
+        if any(v != int(v) or not 0 <= v < c.n for v in x) or any(v >= w for v, w in zip(x, x[1:])):
+            return False
+        lists.append([int(v) for v in x])
+    far, doubles = _far(c, True), _far(c, False)
+    right = [v for v, x in enumerate(far) if x == max(far)]
+    apart = empty and any(len(r) < c.n for r in c.reach(c.ties, c.directed))
+    return lists[0] == [v for v, x in enumerate(doubles) if x == max(doubles)] != right and lists[1] == ([] if apart else right)
+
+
+@both
+def farthest_in_doubles(c) -> bool:
+    """The nodes of largest eccentricity over the nodes reached. Lengths added in doubles along a path from its one end and
+    from its other can differ in the last place, so two nodes that tie exactly (the two ends of the longest shortest path of
+    an undirected network do) are parted: the tool lists the nodes whose sum in doubles is the largest, the other side
+    those of the exact largest."""
+    return bool(c.n) and _farthest_in_doubles(c, False)
+
+
+@both
+def farthest_in_doubles_beside_none(c) -> bool:
+    """farthest_in_doubles for the entry that has no node where some node does not reach every other: the other side is
+    empty there, and the exact list elsewhere."""
+    return bool(c.n) and _farthest_in_doubles(c, True)
 
 
 def _extreme_within_rounding(c, least) -> bool:
@@ -6404,6 +6491,29 @@ def two_groups_of_another_run(c) -> bool:
     return all(len(reach[t.index(x)]) == t.count(x) for x in (0.0, 1.0)) and all(t[a] == t[b] for a, b in forced)
 
 
+def _descend(loss, x) -> float:
+    """The local minimum of `loss` (its value and its gradient) that Broyden, Fletcher, Goldfarb and Shanno's method finds from x."""
+    import numpy as np
+    f, g = loss(x)
+    h, still = np.eye(len(x)), 0
+    while abs(g).max() > 1e-10 and still < 5:           # or five steps that gain nothing
+        step = -h @ g
+        if step @ g >= 0:
+            h, step = np.eye(len(x)), -g
+        t = 1.0
+        while (now := loss(x + t * step))[0] > f + 1e-4 * t * (step @ g) and t > 1e-14:
+            t /= 2
+        if t <= 1e-14:
+            break
+        s, y = t * step, now[1] - g
+        still = still + 1 if f - now[0] <= 1e-13 else 0
+        x, f, g = x + s, now[0], now[1]
+        if (sy := s @ y) > 1e-300:
+            hy = h @ y
+            h += np.outer(s, s) * ((sy + y @ hy) / sy ** 2) - (np.outer(hy, s) + np.outer(s, hy)) / sy
+    return float(f)
+
+
 @cause
 def best_level_of_another_run(c) -> bool:
     """The largest modularity along the merges of Walktrap with weights: the other side has that of the published rule. The
@@ -6702,7 +6812,166 @@ def leading_parts_spread_unit(n: int, directed: bool, edges) -> float:
     return 2 * max(float((x / np.linalg.norm(x)).max()) for x in parts) if len(parts) > 1 else 0.0
 
 
+# ------------------------------------------------------------ sums and searches of the hosted fuzz of seed 20270213777
+
+def _upper_tail(total: int, p: Fraction, w: int):
+    """P(X >= w), X ~ Binomial(total, p), in 80 digits, summed from whichever end has at most 10,000 terms (from w upward
+    until the terms no longer count); None where neither has."""
+    with localcontext() as ctx:
+        ctx.prec = 80
+        q = Decimal((1 - p).numerator) / Decimal((1 - p).denominator)
+        r = Decimal(p.numerator) / Decimal(p.denominator)
+
+        def run(k, x, y, stop):          # the terms of k, k + 1, ... successes of probability x, y = 1 - x
+            t = Decimal(1)
+            for j in range(k):
+                t = t * (total - j) / (j + 1) * x
+            t, s = t * (y.ln() * (total - k)).exp(), Decimal(0)
+            while k <= stop and t > s * Decimal(10) ** -30:
+                s, t, k = s + t, t * (total - k) / (k + 1) * x / y, k + 1
+            return s
+        if w <= 0:
+            return Decimal(1)
+        if w > total:
+            return Decimal(0)
+        if p >= 1 or p <= 0:
+            return Decimal(int(p >= 1))
+        if total - w <= 10_000:
+            t = s = (r.ln() * total).exp()
+            for j in range(1, total - w + 1):
+                t = t * (total - j + 1) / j * q / r
+                s += t
+            return s
+        if w <= 10_000 and total * p < 5_000:
+            if w < total * p:                # the lower end, whose terms rise
+                t = s = (q.ln() * total).exp()
+                for j in range(1, w):
+                    t = t * (total - j + 1) / j * r / q
+                    s += t
+                return 1 - s
+            return run(w, r, q, min(total, w + 10_000))
+        return None
+
+
+@both
+def weights_above_2_53(c) -> bool:
+    """The marginal likelihood filter of a digraph of whole-number weights that add up to more than 2^53, where doubles no longer hold
+    every whole number. The other side is P(X >= w), X ~ Binomial(T, s_u s_v / T^2), from exact sums. The tool's is the same
+    formula in doubles: T and the strengths added in doubles, the probability s_u s_v / T^2 rounded, and P(X > w - 1) with
+    w - 1 rounded, which from 2^53 on can be w itself."""
+    if not c.directed or len(c.t) != len(c.edges) or len(c.o) != len(c.t) or len({e[:2] for e in c.edges}) < len(c.edges) \
+            or any(w <= 0 or w != int(w) or u == v for u, v, w in c.edges) or sum(int(w) for *_e, w in c.edges) <= 2 ** 53:
+        return False
+    total, whole = 0.0, sum(int(w) for *_e, w in c.edges)
+    out, into, out_, into_ = [0.0] * c.n, [0.0] * c.n, [0] * c.n, [0] * c.n
+    for u, v, w in c.edges:
+        total, out[u], into[v], out_[u], into_[v] = total + w, out[u] + w, into[v] + w, out_[u] + int(w), into_[v] + int(w)
+    apart = False
+    for (u, v, w), a, b in zip(c.edges, c.flat(c.t), c.flat(c.o)):
+        right = _upper_tail(whole, Fraction(out_[u] * into_[v], whole ** 2), int(w))
+        ways = {_upper_tail(int(total), Fraction(p), int(w - 1.0) + 1)
+                for p in (out[u] * into[v] / total ** 2, out[u] / total * (into[v] / total)) if p < 1}
+        if right is None or None in ways or abs(b - float(right)) > 1e-9 * float(right) + 1e-14 \
+                or not any(abs(a - float(x)) <= 1e-9 * float(x) + 1e-14 for x in ways):
+            return False
+        apart |= abs(a - b) > 1e-9 * max(a, b) + 1e-14
+    return apart
+
+
+@both
+def reciprocals_in_one_sum(c) -> bool:
+    """The mean of 1/d over all ordered pairs of an undirected network with weights above 0. The other side has it to the
+    rounding of a sum of n lengths and of n sums of n terms. The tool adds the terms into one double, node after node and
+    for each the nearest first, and keeps 1 + d for a length d: with many equal terms the rounding of each addition goes
+    the same way, and over n (n - 1) of them it adds up. Its value is that sum, run here, over n (n - 1)."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if c.directed or len(t) != 1 or len(o) != 1 or not 1 < c.n <= 1000 or len(c.edges) > 20_000 or any(w <= 0 for *_e, w in c.edges):
+        return False
+    near: list = [[] for _ in range(c.n)]
+    for u, v, w in c.ties:
+        near[u].append((v, w))
+        near[v].append((u, w))
+
+    def lengths(first):                 # every length from every node, the nearest first, `first` added to each while it is built
+        for s in range(c.n):
+            done, heap = set(), [(first, s)]
+            while heap:
+                d, x = heapq.heappop(heap)
+                if x in done:
+                    continue
+                done.add(x)
+                if x != s:
+                    yield d - first
+                for y, w in near[x]:
+                    if y not in done:
+                        heapq.heappush(heap, (d + w, y))
+    one = 0.0
+    for d in lengths(1.0):
+        if d <= 0:
+            return False
+        one += 1 / d
+    terms = [1 / d for d in lengths(0.0)]
+    pairs, u = c.n * (c.n - 1), 2.0 ** -53
+    right = math.fsum(terms) / pairs
+    return abs(o[0] - right) <= 4 * (c.n + 3) * u * right and abs(t[0] - one / pairs) <= 4 * u * right and abs(t[0] - o[0]) > 8 * (c.n + 3) * u * right
+
+
+@per_graph
+def _ends_of_a_search(c) -> list[float]:
+    """The correlations of the ties with c_i c_j at which a search ends from each of 200 random starts, on a network with a tied and
+    an untied pair."""
+    import numpy as np
+    ties = _simple(c)
+    i, j = np.triu_indices(c.n, 1)
+    a = np.zeros((c.n, c.n))
+    for u, v in ties:
+        a[u, v] = a[v, u] = 1
+    y = a[i, j] - len(ties) / (c.n * (c.n - 1) // 2)
+    y /= np.linalg.norm(y)
+
+    def loss(x):
+        z = x * x
+        p = z[i] * z[j]
+        p = p - p.mean()
+        size = np.linalg.norm(p)
+        if size <= 1e-300:
+            return 0.0, np.zeros(c.n)
+        r = float(p @ y) / size
+        g = np.zeros((c.n, c.n))
+        g[i, j] = (y - r * p / size) / size
+        return -r, -2 * x * ((g + g.T) @ z)
+    rng = np.random.default_rng(1)
+    return [-_descend(loss, rng.random(c.n)) for _ in range(200)]
+
+
+@both
+def missed_one_dominating_node(c) -> bool:
+    """The largest correlation of the ties with c_i c_j, c at least 0, where it is a limit: one node's c grows past all others, and
+    the products are the pairs of that node. With its k ties fitted and its other pairs at 0 that is the correlation of the
+    m ties among N pairs with those k, sqrt(k (N - m) / (m (N - k))), largest for the node of most ties. The other side has
+    it. The tool ended at a lesser value where a search from random starts ends as well: a maximum of its neighbourhood, found here again to
+    1e-8, and no start of 200 finds one above the other side's. Undirected, no node of ties to all, at most 60 nodes."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if c.directed or len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0]:
+        return False
+    ties = _simple(c)
+    big, m = c.n * (c.n - 1) // 2, len(ties)
+    k = max(Counter(x for e in ties for x in e).values(), default=0)
+    if not 0 < m < big or k == c.n - 1 or abs(o[0] - math.sqrt(k * (big - m) / (m * (big - k)))) > 1e-9:
+        return False
+    ends = _ends_of_a_search(c)
+    return max(ends) <= o[0] + 1e-9 and any(abs(x - t[0]) <= 1e-8 for x in ends)
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
+def centralization_of_an_iteration(n: int, directed: bool, edges) -> float:
+    """What a power iteration that ends once a step is below 1e-15 (the epsilon that graph-tool is given) may leave on the eigenvector
+    centralization (fuzz/compare.py, eigenvector_centralization with power_tol); 0 where no bound follows."""
+    from fuzz import compare
+    got = compare.conditioned_bound("eigenvector_centralization", n, edges, directed, {}, power_tol=1e-15)
+    return got[0] if got else 0.0
+
+
 def degree_span(n: int, directed: bool, edges) -> float:
     """The span of the degrees, one of which every cut-off is."""
     values = _degrees(Case(n, edges, directed, [], []))
@@ -6728,6 +6997,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "resistance_digits": _digits_lost("resistance", "cx_resistance", "resistance"),
            "resistance_digits_grounded": _digits_lost("resistance", "cx_resistance", "resistance_grounded"),
            "inverted_zero_digits": inverted_zero_digits,
+           "centralization_of_an_iteration": centralization_of_an_iteration,
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance", "kirchhoff"),
            "effective_resistance_digits_grounded": _digits_lost("kirchhoff", "cx_effective_resistance", "kirchhoff_grounded"),
            "loop_digits": lambda n, d, edges: max(_loop_digits(n, d, edges), default=0.0),

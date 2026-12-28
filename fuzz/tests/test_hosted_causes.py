@@ -374,5 +374,129 @@ class Round(unittest.TestCase):
         self.assertAlmostEqual(causes.derived("walk_stop_digits", 123, arcs, True), 4.92e-12, 20)
 
 
+class SeedOfThe27th(Held):
+    """The causes and the bound of the hosted fuzz of seed 20270213777 (fuzz.md, H22, H23, H26 to H29, C62, O25, O48)."""
+
+    def test_weights_that_doubles_no_longer_tell_apart(self):
+        arcs = [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e16)]
+        tool = [0.9937678048936227, 3.443737680000146e-89, 0.08062612500877224]
+        # the last by hand: T = 10^16 + 9, p = 10^16 (10^16 + 3) / T^2, and P(X >= 10^16) of at most 10 terms
+        total, p = 10 ** 16 + 9, Fraction(10 ** 16 * (10 ** 16 + 3), (10 ** 16 + 9) ** 2)
+        mean = float(total * (1 - p))                                          # of the 9 or fewer that miss: Poisson to 1e-14
+        self.assertAlmostEqual(sum(math.exp(-mean) * mean ** j / math.factorial(j) for j in range(10)), 0.06985366069940979, 12)
+        right = [0.9937678048936227, 3.44373767999996e-89, 0.06985366069940979]
+        self.both("weights_above_2_53", 3, arcs, tool, right, [right, [*tool[:2], 0.0806262], [0.9937, *tool[1:]]],
+                  [tool, [*right[:2], 0.0698537]], directed=True)
+        self.assertFalse(holds("weights_above_2_53", 3, [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e15)], tool, right, True))
+        self.assertFalse(holds("weights_above_2_53", 3, arcs, tool, right))                      # its undirected form is another
+
+    def test_reciprocals_added_into_one_double(self):
+        """A star of 401 nodes with ties of length 0.7, so nearly every term is 1 / 1.4 and most roundings go one way."""
+        n, leg = 401, 0.7
+        star = [(0, i, leg) for i in range(1, n)]
+        one, terms = 0.0, []
+        for ds in ([1 + leg] * (n - 1), *[[1 + leg] + [1 + leg + leg] * (n - 2)] * (n - 1)):
+            for d in ds:                                                       # igraph keeps 1 + d
+                one += 1 / (d - 1)
+        for d in [leg] * (2 * n - 2) + [leg + leg] * ((n - 1) * (n - 2)):
+            terms.append(1 / d)
+        right, tool = math.fsum(terms) / (n * (n - 1)), one / (n * (n - 1))
+        self.assertGreater(abs(tool - right), 4e-13 * right)
+        self.both("reciprocals_in_one_sum", n, star, [tool], [right], [[right], [tool * (1 + 1e-12)]], [[tool], [right * (1 + 1e-11)]])
+
+    def test_a_search_that_misses_the_limit(self):
+        ties = [(1, 2), (0, 11), (5, 7), (6, 9), (9, 11), (5, 8), (6, 7), (4, 9), (6, 10), (1, 10)]
+        edges = [(*e, 1.0) for e in ties]
+        limit, less = math.sqrt(3 * 56 / (10 * 63)), math.sqrt(0.175)                   # 10 ties among 66 pairs, 3 of them at one node
+        self.both("missed_one_dominating_node", 12, edges, [less], [limit], [[less + 1e-4], [less * (1 + 1e-6)], [limit], [0.0]], [[less], [limit + 1e-6]])
+
+    def test_ends_that_tie_exactly_and_not_in_doubles(self):
+        path = [(0, 1, 5.8), (1, 2, 7.8), (2, 3, 4.8), (3, 4, 6.7)]
+        self.assertLess(5.8 + 7.8 + 4.8 + 6.7, 6.7 + 4.8 + 7.8 + 5.8)
+        self.both("farthest_in_doubles", 5, path, [4], [0, 4], [[0], [0, 4], [3], []], [[4], [], [0, 3, 4]])
+        self.both("farthest_in_doubles_beside_none", 6, path, [4], [], [[0], [0, 4]], [[0, 4], [4]])
+        self.both("farthest_in_doubles_beside_none", 5, path, [4], [0, 4], [[0]], [[]])
+
+    def test_no_leading_vector_beside_a_complex_pair(self):
+        import numpy as np
+        arcs = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, -1.0), (0, 0, 2.0), (1, 1, 2.0), (2, 2, 1.5)]
+        a = np.zeros((3, 3))
+        for u, v, w in arcs:
+            a[u, v] += w
+        values, vectors = np.linalg.eig(a.T)
+        k = max(range(3), key=lambda i: (values[i].real, values[i].imag))
+        self.assertGreater(abs(values[k].imag), 0.1)
+
+        def turned(by):
+            x = (vectors[:, k] * complex(math.cos(by), math.sin(by))).real
+            return list(x / (x.max() if x.max() > -x.min() else x.min()))
+        off = turned(0.3)
+        off[1] += 1e-6
+        real = vectors[:, next(i for i in range(3) if abs(values[i].imag) < 1e-9)].real
+        self.both("plane_of_a_complex_pair", 3, arcs, turned(0.3), turned(1.1), [off, list(real / abs(real).max()), [-x for x in turned(0.3)]], [off], directed=True)
+        self.assertFalse(holds("plane_of_a_complex_pair", 3, [(u, v, abs(w)) for u, v, w in arcs], turned(0.3), turned(1.1), True))
+
+    def test_nodes_in_no_tie_can_be_exchanged(self):
+        arcs = ((0, 0), (0, 1), (1, 2))
+        self.assertEqual(causes._reversals(11, arcs, False), 5000)             # 8 nodes in no tie: 8! ways
+        self.assertEqual(causes._reversals(9, arcs, False), 720)               # 6 of them: counted, 6!
+        self.assertEqual(causes._reversals(9, arcs, True), 36)                 # 3 of either label
+        self.assertEqual(causes._reversals(10, arcs, True), 0)                 # an even n: the reversal exchanges the labels
+        edges = [(*a, 1.0) for a in arcs]
+        self.both("fewer_mappings", 11, edges, [(0.0, 0.0)], [(5000.0, 1.0)], [[(5000.0, 1.0)]], [[(4999.0, 1.0)], [(0.0, 0.0)]], directed=True)
+
+    def test_nine_nodes_have_every_partition_tried(self):
+        """A ring with one tie heavier by 1e-8: three paths of three nodes, cut beside that tie or through it."""
+        w = [1 + 1e-8, *[1.0] * 8]
+        ring = [(i, (i + 1) % 9, w[i]) for i in range(9)]
+        exact = [Fraction(x) for x in w]
+        total = sum(exact)
+
+        def score(first):                                                      # ties first, first + 3 and first + 6 are cut
+            groups = [[(first + 1 + 3 * g + k) % 9 for k in range(3)] for g in range(3)]
+            within = sum(x for i, x in enumerate(exact) if (i - first) % 3)
+            return float(within / total - sum((sum(exact[v] + exact[v - 1] for v in g) / (2 * total)) ** 2 for g in groups))
+        best, near = score(1), score(0)
+        self.assertTrue(1e-10 < best - near < 1e-7)
+        self.both("near_best_partition", 9, ring, [near], [best], [[best], [near - 1e-9]], [[best + 1e-9]])
+
+    def test_an_iterate_of_unit_ties(self):
+        """The iterate of a step whose length still changes by 1e-9 to its rounding; every length and each step from the matrix."""
+        import numpy as np
+        n = 730
+        a = np.zeros((n, n))
+        a[0, 1:] = a[1:, 0] = 1
+        a[0, 0] = a[5, 5] = 1
+        edges = [(0, i, 9.0 * i) for i in range(1, n)] + [(0, 0, 2.0), (5, 5, 7.0)]
+        x, last, steps = np.ones(n), 0.0, 0
+        while True:
+            x = a @ x
+            length = float(np.linalg.norm(x))
+            x, steps = x / length, steps + 1
+            if abs(length - last) < 1e-9:
+                break
+            last = length
+        name = "iterate_at_a_rounded_stop_unweighted"
+        early = np.ones(n)
+        for _ in range(steps // 2):
+            early = a @ early
+            early /= np.linalg.norm(early)
+        self.both(name, n, edges, list(x / x.max()), [0.0] * n, [list(early / early.max()), list(x / x.max() + 1e-8)], [])
+
+    def test_the_centralization_of_an_iteration(self):
+        cycle = [(i, (i + 1) % 9, 1.0) for i in range(9)]
+        bound = causes.derived("centralization_of_an_iteration", 9, cycle, True)
+        self.assertIsInstance(bound, float)
+        self.assertTrue(1e-15 < bound < 1e-11, bound)
+        self.assertEqual(causes.derived("centralization_of_an_iteration", 3, [], True), 0.0)
+
+    def test_causes_that_work_out_both_sides(self):
+        for name in ("equal_votes", "votes_of_rounding", "weights_above_2_53", "reciprocals_in_one_sum", "missed_one_dominating_node",
+                     "farthest_in_doubles", "farthest_in_doubles_beside_none"):
+            self.assertTrue(causes.computes_other([name]), name)
+        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair"):
+            self.assertFalse(causes.computes_other([name]), name)
+
+
 if __name__ == "__main__":
     unittest.main()

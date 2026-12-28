@@ -528,3 +528,81 @@ against = ["definition"]
 within = {derived = "walk_stop_digits"}
 cause = "other_is_restarted_walk_weighted"
 what = "As rws_visits, a step drawn by the weights: 2.1e-12 at the same node"
+
+# Hosted fuzz of seed 20270213777 (run 52154082526): sums, stops and searches whose value is worked out again here.
+[[key]]
+entry = "bb_mlf_directed"
+tool = "backbone"
+against = ["definition"]
+class = "harness"
+group = "H26"
+when = ["integer_weights"]
+# the bound: a probability; the cause gives backbone's value and the exact one to 1e-9
+within = {abs = 1.0}
+cause = "weights_above_2_53"
+what = "Whole weights that add up to more than 2^53, which doubles no longer tell apart: for the arcs 0 -> 1 of weight 3, 0 -> 2 of 6 and 2 -> 1 of 1e16 the exact probability of the last is 0.0698537 and backbone's 0.0806261, the same formula with 1e16 + 9 read as 1e16 + 8 and w - 1 as w"
+
+[[key]]
+entry = "compactness_weighted"
+tool = "igraph"
+against = ["definition", "bctpy", "networkx"]
+class = "harness"
+group = "H27"
+when = ["undirected"]
+# the bound: (N - 1) u of N terms added one after another, N = 10^6 pairs; the cause gives igraph's
+# value to a few units of its last place
+within = {rel = 1.2e-10}
+cause = "reciprocals_in_one_sum"
+what = "igraph adds the reciprocal lengths of all pairs into one double: on a star of 730 nodes with ties of 0.5, 1.5 and 2.5 (532,170 pairs) the mean is 0.416107509505108 and igraph gives 0.4161075095065984"
+
+[[key]]
+entry = "core_periphery_correlation"
+tool = "stats"
+against = ["definition"]
+class = "harness"
+group = "H28"
+when = ["undirected"]
+# the bound: a correlation of two nonnegative fits; the cause finds the lesser maximum again to 1e-8
+within = {abs = 1.0}
+cause = "missed_one_dominating_node"
+what = "The largest correlation is a limit in which one node outgrows the others, and a search from random starts ends at a lesser maximum: on a path of 43 nodes 0.2126073 where the limit is 0.2133190"
+
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "graphtool"
+against = ["definition", "pyigraph"]
+class = "harness"
+group = "H23"
+within = {labels = true}
+cause = "farthest_in_doubles"
+what = "Two nodes that tie exactly, the ends of the longest shortest path of an undirected network, have sums of the same lengths that differ in the last place, and graph-tool lists the node of the larger sum alone: nodes 37 and 65 of a network of 68, at 980696.9015824284"
+
+[[key]]
+entry = "dm_periphery_weighted"
+tool = "graphtool"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H23"
+within = {labels = true}
+cause = "farthest_in_doubles_beside_none"
+what = "As for dm_periphery_reachable_weighted, where some node does not reach every other and the entry's own list is empty: graph-tool looks at the nodes reached, and lists one of the two that tie"
+
+[[key]]
+entry = "eigenvector"
+tool = "networkit"
+against = ["definition", "graphtool", "igraph", "pyigraph"]
+class = "harness"
+group = "H22"
+when = ["undirected"]
+within = {abs = 1.0}
+cause = ["iterate_at_a_rounded_stop_unweighted", "other_is_perron_loops_twice_unweighted"]
+what = "As for eigenvector_weighted, every tie of weight 1: on a star of 730 nodes with loops the lengths of steps 46,946 and 46,947 differ by 1.0005e-9, nearer 1e-9 than their rounding, and NetworKit gives the iterate of that step, the reading one of six steps later"
+
+[[key]]
+entry = "centralization_eigenvector"
+tool = "graphtool"
+against = ["definition", "igraph", "sna"]
+class = "harness"
+group = "H29"
+within = {derived = "centralization_of_an_iteration"}
+what = "graph-tool's eigenvector is a power iteration, asked to stop at a step of 1e-15: what that may leave on the centralization is more than a dense solver leaves. On a directed cycle whose value is 0 it is 1.6e-13 and graph-tool gives 8.2e-14"

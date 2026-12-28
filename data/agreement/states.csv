@@ -422,6 +422,7 @@ ergm_sim_mean,ergm,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,33,0,0,0,0,0,0
 ergm_statistics,ergm,checked-convention,41,30,0,13,0,0,0,0,0,0,27,0,25,0,0,0,0,0,0
 fast_greedy,igraph,checked-defect,20,10,0,21,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0
 fast_greedy,networkx,checked-convention,57,9,0,21,0,0,0,0,0,0,0,0,13,0,0,0,0,2,0
+fast_greedy,pyigraph,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 feedback_sets,pyigraph,checked-defect,75,0,0,0,0,0,0,0,0,133,0,0,14,0,0,0,0,0,0
 find_cycle,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,61,0,0,0,0,0,0,14,0
 flow_betweenness,pyigraph,checked-agrees,121,0,0,0,0,0,0,16,0,0,73,0,2,0,0,0,0,8,0
@@ -494,7 +495,7 @@ gm_bethe_hessian,networkx,checked-agrees,31,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0
 gm_class_matrix,graphtool,checked-agrees,56,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_class_matrix,networkx,checked-agrees,56,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_fiedler,networkit,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,12,0
-gm_fiedler,networkx,checked-convention,109,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0
+gm_fiedler,networkx,checked-defect,109,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0
 gm_fiedler,sknetwork,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,12,0
 gm_incidence,graphtool,checked-convention,34,5,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 gm_incidence,networkx,checked-agrees,49,0,0,0,0,0,0,0,2,0,5,0,0,0,0,0,0,0,0

@@ -155,7 +155,7 @@ BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_block
 # The budget is process time added up over the --jobs, and it only stops further graphs from
 # being started: the largest come last and run to their end, so a group can last its budget
 # and then up to PARTS times this limit. Every start goes on where the last one stopped.
-# r_inference.R and r_css.R allow a fit 900 seconds on the fixtures; here it stays at 300.
+# r_inference.R and r_css.R allow a fit 540 seconds on the fixtures; here it stays at 300.
 FIT_LIMIT = 300
 TIMEOUT = {"r_inference.R": 960, "readings_definition_oracle.py": 600}
 # Scripts that run a known-key case only when the case is about an entry of

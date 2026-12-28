@@ -41,6 +41,26 @@ CASES = {
     "returned_arc": ([(2, [(0, 1), (1, 0)], None, True)], [(2, [(0, 1), (0, 1)], None, True), (2, [(0, 1), (1, 0)])]),
     "acyclic": ([(3, PATH, None, True)], [(3, [*PATH, (2, 0)], None, True), (1, LOOP, None, True), (3, PATH)]),
     "degeneracy_over_60": ([(62, [(a, b) for a in range(62) for b in range(a)])], [(61, [(a, b) for a in range(61) for b in range(a)])]),
+    "acyclic_with_an_arc": ([(3, PATH, None, True)], [(3, [], None, True), (3, [*PATH, (2, 0)], None, True), (3, PATH)]),
+    "first_without_tie": ([(3, [(1, 2)]), (1, LOOP)], [(3, PATH), (2, [(1, 0)], None, True), (0, [])]),
+    "no_arc_from_even": ([(3, [(1, 2), (1, 0)], None, True), (4, [(1, 3)])], [(3, PATH, None, True), (3, [(1, 2)])]),
+    "no_edge_at_even": ([(4, [(1, 3)], None, True), (2, [])], [(3, [(1, 2)], None, True), (3, [(1, 2)])]),
+    "out_strength_0": ([(2, [(0, 1)], [0], True), (3, PATH, [1, -1])], [(2, [(0, 1)], [1], True), (3, PATH, [1, 2]), (3, PATH)]),
+    "weights_1e7_apart": ([(3, PATH, [1, 1e7]), (3, PATH, [-1e-4, 2e3])], [(3, PATH, [1, 9.9e6]), (3, PATH, [0, 1e9])]),
+    "length_below_1e-9_of_a_distance": ([(3, PATH, [1, 2e9]), (3, [*PATH, (0, 1)], [5e9, 6e9, 1])],
+                                        [(3, PATH, [1, 9e8]), (3, PATH, [0, 1e9]), (3, [*PATH, (0, 1)], [1, 9e8, 5e9]),
+                                         (4, [(0, 1), (2, 3)], [1, 9e8])]),
+    "negative_closed_walk_from_ends": ([(3, PATH, [1, -1]), (4, [(1, 2), (2, 1), (0, 1)], [1, -2, 1], True)],
+                                       [(4, [(1, 2), (2, 1), (1, 0)], [1, -2, 1], True), (3, PATH, [1, -1], True), (4, [(1, 2)], [-1])]),
+    "ring_of_length_0": ([(3, PATH, [1, 0]), (4, [(0, 1), (1, 2), (2, 1)], [5, 1, -1], True)],
+                         [(3, PATH, [0, 1]), (3, PATH, [1, 0], True), (3, PATH, [1, 1]), (4, [(0, 1), (2, 3)], [1, 0]),
+                          (4, [(0, 3), (3, 1), (1, 2), (2, 1)], [1, 1, 1, 0], True)]),
+    "ring_of_length_0_to_last": ([(3, PATH, [1, 0])], [(4, [(0, 1), (1, 2), (0, 3)], [1, 0, 1]), (3, PATH, [0, 1]), (4, PATH, [1, 0])]),
+    "walk_gets_stuck": ([(3, PATH, [1, 1], True), (2, [(0, 1)], [0])],
+                        [(3, PATH, [1, 1]), (3, [(0, 0), (1, 2)], [1, 0]), (3, PATH, [-1, 1], True), (3, [(0, 0), (0, 1)], [1e9, 1], True),
+                         (8, [(i, i + 1) for i in range(7)], [1] * 7, True)]),
+    "flat_profile": ([(3, PATH), (4, [(a, b) for a in range(4) for b in range(a)]), (4, [*PATH, (2, 3)]), (6, [(0, 1), (1, 2), (2, 0), (2, 3)])],
+                     [(6, [(i, (i + 1) % 6) for i in range(6)]), (7, [(i, (i + 1) % 6) for i in range(6)]), (3, [])]),
 }
 
 
@@ -51,6 +71,15 @@ class Conditions(unittest.TestCase):
             for want, nets in ((True, yes), (False, no)):
                 for net in nets:
                     self.assertEqual(name in met(*net), want, (name, net if len(net[1]) < 9 else net[0]))
+
+    def test_what_a_script_says_of_its_network(self):
+        apart, none = "declined: more than one component", "declined: no edges: there is no neighbour to average over"
+        for word, net, wrong in ((apart, (3, PATH, [1, 0]), False), (apart, (3, PATH, [1, 1]), True), (apart, (3, [(0, 1)]), False),
+                                 (none, (4, [(3, 1)], None, True), False), (none, (4, [(1, 0)], None, True), False), (none, (4, [(3, 1)]), False),
+                                 (none, (4, [(3, 0)]), True), (none, (4, [(0, 2)], None, True), True), (none, (4, []), False),
+                                 ("declined: no edges", (4, [(3, 1)]), True)):
+            n, edges, weights, directed = [*net, None, False][:4] if len(net) == 2 else [*net, False][:4]
+            self.assertEqual(c.untrue([word], n, directed is True, edges, weights), {word} if wrong else set(), (word, net))
 
 
 if __name__ == "__main__":

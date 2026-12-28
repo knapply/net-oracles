@@ -22,7 +22,11 @@ open_silences = 0
 # that cancels, a matrix without an inverse whose factorization is refused or comes out as rounding (four), igraph's
 # search for a radius (two), and a sum of weights that is 0 at a node which the formula may or may not reach (two),
 # and NetworkX's SimRank with weights below 0, whose iteration settles or not
-sometimes_silences = 21
+# 21 to 32 (seed 20270213777, 311 networks): every line of the night was asked again after they had been narrowed to entries. Iterations that end at a
+# limit (NetworkX's BiRank and HITS, three lines; the power iteration of graphblas, two; python-igraph's ARPACK, one), CONCOR's nodes without a block (F160,
+# two: rounding decides whether a correlation is missing at the end), the memory that the cliques of a dense graph leave to the entries after them (two), and
+# an integer program out of time (one)
+sometimes_silences = 32
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -50,7 +54,9 @@ toothless_keys = 3
 # own search is not computed
 # 35 to 39 (scaled-tolerance): roundings of 0, and two terms that cancel, on weights where the absolute part of the bound let every
 # such value pass before any key was asked. The bound is now of the size of the values, so these keys are met there
-loose_keys = 39
+# 39 to 40 (seed 20270213777): the rounding of igraph's sum of reciprocal distances passes its bound on networks of 730 nodes, too large to
+# record; the cause gives igraph's value to its last places
+loose_keys = 40
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
@@ -66,4 +72,6 @@ loose_keys = 39
 # NetworKit beside python-igraph where the leading eigenvector is not unique
 # 364 to 340: every line asked against the rules of runner/again.py and runner/in_words.py on 289 networks of a night. 24 places are decided
 # on all of them; 86 more are open from a number of nodes on only
-open_pairs = 340
+# 340 to 362: the hosted fuzz of seed 20270213777. Every pair was worked out by hand first, both sides (22 lines more, 18 from fewer nodes on):
+# a star of 730 nodes on which the definitions run out of time, networks whose third side has no value, a leading eigenvalue that is there twice
+open_pairs = 362

@@ -25,6 +25,7 @@ avg_nbr_deg_subset	networkx	*	untested	1391	the reading has no value on a networ
 avg_nbr_deg_weighted	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bb_disparity	backbone	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bb_disparity	backbone	networkit	unjudged	1391	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
+bb_mlf	definition	backbone	unjudged	136	the formula worked out a second time does not reach a network of that size
 bcapprox_all	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all	networkx	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
@@ -68,6 +69,9 @@ betweenness_weighted	networkit	*	words	122	its words have a rule (runner/in_word
 betweenness_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 betweenness_weighted	pyigraph	networkx	unjudged	1391	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 bipartite_modularity	networkx	definition	untested	0-0	the reading is not worked out for a network without nodes, where NetworkX gives 0 and the definition no value
+bonacich_weighted	definition	igraph	unjudged	12	the third side, sna, has no value on some networks (a network with isolates among them), and the entry has no formula worked out a second time
+bonacich_weighted_negative	definition	igraph	unjudged	12	the third side, sna, has no value on some networks (a network with isolates among them), and the entry has no formula worked out a second time
+bonacich_weighted_rescale	definition	igraph	unjudged	12	the third side, sna, has no value on some networks (a network with isolates among them), and the entry has no formula worked out a second time
 centralization_betweenness	sna	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 centralization_betweenness	sna	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 clapprox_all	definition	networkx	unjudged	1472	the formula worked out a second time does not reach a network of that size
@@ -119,41 +123,44 @@ cx_ebc_subset_nx	definition	pyigraph	unjudged	1297	the formula worked out a seco
 cx_ebc_subset_nx	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up
 cx_edge_load	networkx	definition	untested	190	on 190 nodes with 14,862 edges the reading of NetworkX's procedure in exact fractions runs out of time
 cx_edge_load_cutoff	networkx	definition	untested	190	on 190 nodes with 14,862 edges the reading of NetworkX's procedure in exact fractions runs out of time
-cx_kemeny	graphtool	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
+cx_kemeny	graphtool	networkx	untested	730	the reading has no value on a network of that size: the time of the script is up
 cx_kemeny	networkx	graphtool	unjudged	409	the formula worked out a second time does not reach a network of that size
+cx_kemeny_weighted	graphtool	networkx	untested	730	the reading has no value on a network of that size: the time of the script is up
 cx_laplacian	networkx	networkit	unjudged	579	the formula worked out a second time does not reach a network of that size
 cx_laplacian_raw	networkx	networkit	unjudged	579	the formula worked out a second time does not reach a network of that size
 cx_percolation_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 cx_reaching_global_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
 cx_reaching_local_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
 cx_second_order	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up
+cx_second_order_weighted	networkx	graphtool	untested	730	the reading has no value on a network of that size: the time of the script is up
 cyc_basis_check	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 cyc_girth	graphtool	pyigraph	unjudged	63	the formula worked out a second time does not reach a network of that size
 cyc_min_basis_weights	definition	networkx	unjudged	97	the formula worked out a second time does not reach a network of that size
 cyc_min_basis_weights	networkx	definition	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	gephi	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	networkit	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
+degree_all	sna	gephi	untested	730	the reading has no value on a network of that size: the time of the script is up
+degree_all	sna	graphtool	untested	730	the reading has no value on a network of that size: the time of the script is up
+degree_all	sna	igraph	untested	730	the reading has no value on a network of that size: the time of the script is up
+degree_all	sna	networkit	untested	730	the reading has no value on a network of that size: the time of the script is up
+degree_all	sna	networkx	untested	730	the reading has no value on a network of that size: the time of the script is up
+degree_all	sna	pyigraph	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	ergm	gephi	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	sna	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	gephi	ergm	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	gephi	sna	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	igraph	ergm	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	igraph	sna	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	networkx	ergm	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	networkx	sna	untested	1082	the reading has no value on a network of that size: the time of the script is up
+density	gephi	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
+density	gephi	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
+density	igraph	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
+density	igraph	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
+density	networkx	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
+density	networkx	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
 diameter	bctpy	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 diameter	bctpy	boost	unjudged	1472	the formula worked out a second time does not reach a network of that size
 diameter_weighted	bctpy	*	untested	633	the reading has no value there: the vector is not unique, or the time of the script is up
 diameter_weighted	networkit	*	untested	250	the reading has no value there: the vector is not unique, or the time of the script is up
 dm_barycenter_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
-dm_local_efficiency	bctpy	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
-dm_local_efficiency	graphtool	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
+dm_local_efficiency	bct	networkx	untested	136	the definition runs out of time from 136 nodes with 8,624 edges on, and its values are the reading
+dm_local_efficiency	bctpy	networkx	untested	136	the definition runs out of time from 136 nodes with 8,624 edges on, and its values are the reading
+dm_local_efficiency	graphtool	networkx	untested	136	the definition runs out of time from 136 nodes with 8,624 edges on, and its values are the reading
 dm_periphery_weighted	graphtool	*	untested	633	the reading has no value on a network of that size: the time of the script is up
 dm_periphery_weighted	graphtool	networkx	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 eccentricity	boost	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
@@ -181,10 +188,14 @@ eig_laplacian_smallest_lanczos	networkit	*	words	1001	the block has no form: the
 eig_laplacian_weighted	networkit	*	words	1001	the block has no form: the rule of its reason in words (runner/in_words.py) works out the whole spectrum, up to 1000 nodes
 eigenvector	gephi	*	untested	53	the reading has no value there: the vector is not unique, or the time of the script is up
 eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
+eigenvector	gephi	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	graphtool	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector	igraph	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
+eigenvector	igraph	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
+eigenvector	igraph	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	igraph	pyigraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+eigenvector	networkit	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	networkit	graphtool	words	0	its words have a rule (runner/in_words.py), which does not decide there: a directed network, or more than 400 nodes
 eigenvector	networkit	pyigraph	words	0	its words have a rule (runner/in_words.py), which does not decide there: a directed network, or more than 400 nodes
 eigenvector	pyigraph	gephi	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -212,14 +223,19 @@ epi_sir_continuous	definition	igraph	unjudged	0	every side beside it documents a
 epi_sir_continuous	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 ergm_terms_change_sums_bipartite	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 ergm_terms_change_sums_directed	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
+ergm_terms_change_sums_directed_contested	definition	ergm	unjudged	13	the sums over all pairs of nodes are worked out a second time on up to 12 nodes
+ergm_terms_change_sums_directed_contested	ergm	*	words	13	the sums over all pairs of nodes are worked out a second time on up to 12 nodes
 ergm_terms_change_sums_undirected	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
+ergm_terms_change_sums_undirected_contested	definition	ergm	unjudged	13	the sums over all pairs of nodes are worked out a second time on up to 12 nodes
 ergm_terms_change_sums_undirected_contested	ergm	*	words	0	the block has no form: the manifest gives the reason in words
 ergm_terms_stats_bipartite	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 ergm_terms_stats_directed	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 ergm_terms_stats_undirected	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
-fast_greedy	igraph	*	words	107	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good
+ergm_terms_stats_undirected	ergm	definition	untested	730	the reading has no value on a network of that size: the time of the script is up
+fast_greedy	igraph	*	words	41	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good; igraph can also pass over the best merger (F480)
 fast_greedy_membership	networkx	*	words	30	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good
 fast_greedy_weighted	igraph	*	words	107	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good
+gb_cycle_count	ergm	networkx	untested	11	the reading has no value there: 5.5 million cycles on 11 nodes, and the time of the script is up
 gb_edge_disjoint	pyigraph	networkx	unjudged	0-1	a network of no node or one, for which the second way says nothing
 gm_modularity_weighted	pyigraph	graphtool	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 gmx_modularity	definition	graphtool	unjudged	1082	the formula worked out a second time does not reach a network of that size
@@ -246,7 +262,7 @@ hits_hubs	pyigraph	gephi	unjudged	0	the formula has no one value there: a repeat
 hits_hubs_networkx	graphblas	*	untested	0	the reading has no value there: the vector is not unique, or the time of the script is up
 infomap_quality	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 information_centrality	sna	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: several parts with a tie, for which sna's documentation gives no formula, or more than 400 nodes
-information_centrality_weighted	definition	sna	unjudged	409	the formula worked out a second time does not reach a network of that size
+information_centrality_weighted	definition	sna	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 information_centrality_weighted	networkx	sna	unjudged	409	the formula worked out a second time does not reach a network of that size
 katz	graphtool	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 katz	networkit	definition	untested	2517	the reading has no value on a network of that size: the time of the script is up
@@ -257,6 +273,7 @@ katz	networkit	rustworkx	untested	2517	the reading has no value on a network of 
 katz_weighted	graphtool	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 katz_weighted	networkit	graphblas	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 katz_weighted	networkx	graphblas	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+krackhardt_lubness	definition	sna	unjudged	1231	the formula worked out a second time does not reach a network of that size
 label_prop_fast_seeds	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
 louvain_modularity	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 louvain_modularity_resolution	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
@@ -265,6 +282,7 @@ louvain_quality_weighted	igraph	gephi	unjudged	0	the formula has no one value th
 louvain_quality_weighted	igraph	networkx	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 max_cliques	graphtool	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 max_cliques	jgrapht	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
+mixing_degree_subset	definition	networkx	unjudged	136	the third side, graph-tool, has no value there, and the entry has no formula worked out a second time
 nx_eppstein	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
 nx_greedy_modularity	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
 nx_greedy_modularity_res	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
@@ -289,6 +307,7 @@ nxo_prominent_value_options	networkx	*	words	0	its words have a rule (runner/in_
 pagerank	gephi	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 pagerank	gephi	networkit	unjudged	1391	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 pagerank	gephi	sknetwork	unjudged	1391	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
+pagerank_networkx_damping_095	definition	graphtool	unjudged	730	the third side, NetworkX, has no value there: the rounding of its sums stays above the step asked for
 pagerank_weighted	jgrapht	gephi	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 pagerank_weighted	jgrapht	graphblas	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 pagerank_weighted	jgrapht	networkit	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
@@ -303,6 +322,7 @@ pn_centrality	signnet	definition	untested	1701	the reading has no value on a net
 pn_centrality_signed	signnet	definition	untested	1701	the reading has no value on a network of that size: the time of the script is up
 pn_centrality_signed_in	signnet	definition	untested	1701	the reading has no value on a network of that size: the time of the script is up
 radius	boost	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
+robins_alexander	definition	networkx	unjudged	730	the formula worked out a second time does not reach a network of that size
 rst_edge_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
 rst_pair_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
 square_clustering	graphblas	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
@@ -319,15 +339,17 @@ st_mwm_pairs	definition	networkx	unjudged	61	the check of the thing found is tri
 st_triads	definition	networkx	unjudged	1472	the formula worked out a second time does not reach a network of that size
 st_tsp	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
 structural_equivalence_correlation	sna	*	untested	127	the reading has no value on a network of that size: the time of the script is up
+structural_equivalence_euclidean_weighted	sna	blockmodeling	unjudged	203	the definition is not in the pack at that size, and the entry has no formula worked out a second time
 swap_directed	definition	networkx	unjudged	38	the formula worked out a second time does not reach a network of that size
 swap_double	definition	networkx	unjudged	102	the formula worked out a second time does not reach a network of that size
 tree_minimal_branching	definition	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
 triad_census	graphtool	igraph	unjudged	1472	the formula worked out a second time does not reach a network of that size
 triad_census	graphtool	pyigraph	unjudged	1472	the formula worked out a second time does not reach a network of that size
 vf2pp_iso	networkx	graphtool	unjudged	7	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
-vf2pp_iso_labels	networkx	graphtool	unjudged	50	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+vf2pp_iso_labels	networkx	graphtool	unjudged	11	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 walks_ppr_exact	graphtool	networkx	unjudged	738	the formula worked out a second time does not reach a network of that size
 walks_ppr_push	graphtool	networkx	unjudged	738	the formula worked out a second time does not reach a network of that size
+walks_ppr_push_weighted	graphtool	networkx	unjudged	136	the third side, python-igraph, has no value there, and the entry has no formula worked out a second time
 walktrap	definition	igraph	unjudged	1082	the formula worked out a second time does not reach a network of that size
 walktrap	igraph	*	words	50	its words have a rule (runner/in_words.py), which does not decide there: more mergers than are followed where many are equally good, or more than 200 nodes
 walktrap_cut2	definition	igraph	unjudged	1082	the formula worked out a second time does not reach a network of that size

@@ -1205,6 +1205,21 @@ class HomophilyNodeMixingFold(unittest.TestCase):
                                                      other, "definition", "homophily")[0], "differs", (name, other))
 
 
+def time_limits(text: str) -> set[float]:
+    """The seconds that an R script's own time limits can be: each number, or name with a number, that setTimeLimit is given."""
+    named = dict(re.findall(r'^(\w+) <- (?:as\.numeric\(Sys\.getenv\("\w+", ")?([\d.]+)(?:"\)\))?$', text, re.M))
+    given = set(re.findall(r"setTimeLimit\(elapsed = ([\w.]+)", text)) - {"Inf"}
+    out = set()
+    for x in given:
+        if x == "seconds":                  # an argument: its default, and every limit of the script that a call may hand it
+            assert "seconds = FIT_LIMIT)" in text, "setTimeLimit is given an argument without a default that this test can read"
+            out |= {float(v) for k, v in named.items() if k.endswith("_LIMIT")}
+        else:
+            assert x in named or re.fullmatch(r"[\d.]+", x), f"a time limit this test cannot read: {x}"
+            out.add(float(named.get(x, x)))
+    return out
+
+
 class FitsThatDoNotEnd(unittest.TestCase):
     """One line of stops.tsv excused every fit of r_inference.R that ran into its limit, on any graph: a netlogit
     slower by a hundred times would have passed. The refusal names the function, and the lines the sizes."""
@@ -1229,8 +1244,27 @@ class FitsThatDoNotEnd(unittest.TestCase):
             self.skipTest("R")
         self.assertEqual(r.stdout, "netlogit reached the limit of 0.2 s", r.stderr)
 
+    def test_no_fit_may_run_to_the_wall_of_its_cell(self):
+        """A limit of a script that reaches wall_s never speaks: the runner stops the cell first, and calls a refusal a timeout
+        (sna's lnam on the fixture pair, with 900 s)."""
+        import tomllib
+        wall = tomllib.loads((ROOT / "runner" / "config.toml").read_text(encoding="utf-8"))["limits"]["wall_s"]
+        scripts = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "harness" / "oracles").glob("*.R"))}
+        limits = {n: found for n, text in scripts.items() if (found := time_limits(text))}
+        self.assertLessEqual({"r_backbone.R", "r_blockmodeling.R", "r_css.R", "r_epidemics.R", "r_ergm.R", "r_inference.R", "r_signed.R"}, set(limits))
+        self.assertEqual({n: x for n, x in limits.items() if max(x) >= wall}, {})
+        self.assertIn(300, limits["r_inference.R"])
+        for name, was in (("r_css.R", '"540"'), ("r_inference.R", '"540"'), ("r_inference.R", "LNAM_LIMIT <- 300"), ("r_ergm.R", '"540"'),
+                          ("r_signed.R", "FIT_LIMIT <- 300"), ("r_blockmodeling.R", "elapsed = 300")):
+            for much in ("600", "900"):
+                self.assertIn(was, scripts[name])
+                planted = scripts[name].replace(was, was.replace("540", much).replace("300", much))
+                self.assertGreaterEqual(max(time_limits(planted)), wall, (name, was, much))
+        with self.assertRaises(AssertionError):
+            time_limits("setTimeLimit(elapsed = by_the_moon, transient = TRUE)")
+
     def test_the_fuzz_keeps_its_own_limit(self):
-        """900 s for a fit on the fixtures, 300 s in the fuzz: every script that runs gets the variable the two scripts read."""
+        """540 s for a fit on the fixtures, 300 s in the fuzz: every script that runs gets the variable the two scripts read."""
         import run
         seen = []
 
@@ -1239,7 +1273,7 @@ class FitsThatDoNotEnd(unittest.TestCase):
             return 0, "", []
         for name in ("r_css.R", "r_inference.R"):
             script = ROOT / "harness" / "oracles" / name
-            self.assertIn('FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "900"))\n', script.read_text(encoding="utf-8"))
+            self.assertIn('FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "540"))\n', script.read_text(encoding="utf-8"))
             with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(run, "run_parts", parts), \
                     unittest.mock.patch("run_oracles.interpreter", lambda _s: (["Rscript"], "")):
                 run.run_script(script, Path(d), Path(d), 1)

@@ -233,8 +233,9 @@ with_rules <- function(nw, n) {
 # An ergm_fit reference fit with a wall-clock limit (FIT_LIMIT seconds): a
 # fit that runs over (a degenerate model, slow constrained chains) is an
 # error, reported and written as nothing, so one input cannot hold the whole
-# run. The time each fit took is reported.
-FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_ERGM_FIT_LIMIT", "600"))
+# run. The time each fit took is reported. The limit must stay under wall_s of
+# runner/config.toml (600 s for a whole cell): at 600 the runner stopped the cell first.
+FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_ERGM_FIT_LIMIT", "540"))
 within_limit <- function(label, expr) {
   t0 <- proc.time()[["elapsed"]]
   setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
