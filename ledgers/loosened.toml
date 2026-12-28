@@ -5052,9 +5052,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "An estimate at the end of the interval is written as the end, which the search had missed by 1.6e-8. No value is written any more where the likelihood is the same at every rho, decided in fractions: any rho is as good there, and the script had written the one its search ended at. No network of the reference pack is one."
+why = "An estimate at the end of the interval is written as the end, which the search had missed by 1.6e-8. No value is written any more where the likelihood is the same at every rho, decided in fractions: any rho is as good there, and the script had written the one its search ended at. No network of the reference pack is one. Nor is a logistic fit given where its likelihood has no maximum, decided in whole numbers: Newton's steps can come to rest there."
 items = [
-  "harness/oracles/inference_definition_oracle.py: the file: does fcffc48b4f10 -> 5a9cb6451fb5",
+  "harness/oracles/inference_definition_oracle.py: the file: does fcffc48b4f10 -> 4172a98eb8bb",
 ]
 
 [[loosened]]
@@ -5292,4 +5292,12 @@ lets_pass = "more"
 why = "A script whose cells are dealt over several jobs was last run by one run or by several that had some of the jobs each: 3,591 good values were called unwritten after a run of four jobs of six and one of the other two. A value older than the runs that have all the jobs between them is refused as before; one that a run of some jobs alone should have written again is refused only once every job has run."
 items = [
   "scripts/golden_audit.py: still_due(): does 2dac3319fbdf -> 15a1827ebac8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "No value where the logistic likelihood has no maximum at a finite point, which the script decides in whole numbers before it asks the tool: glm stops there with an intercept of 25.57 and a standard error of 121,590, which say where it stopped and nothing of the network. The manifest listed the three networks of the pack as undefined already, and their twelve files are gone."
+items = [
+  "harness/oracles/r_inference.R: the file: does 6bf2ab05bb5e -> d23076993c3b",
 ]
