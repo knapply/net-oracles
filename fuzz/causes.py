@@ -1535,15 +1535,19 @@ def within_unit(c) -> bool:
 
 def _spectrum(a):
     """The eigenvalues of a, kept for the last matrices: those of its strong components, since one that several share is
-    returned for the whole matrix only to the root of the rounding (harness/spectral_radius.py)."""
+    returned for the whole matrix only to the root of the rounding (harness/spectral_radius.py). ValueError, so that no cause holds,
+    where the solver's largest one is not between the proven bounds (runner/perron.py): then none of the others is known either."""
     return _spectrum_of(a.tobytes(), len(a))
 
 
 @lru_cache(maxsize=16)
 def _spectrum_of(raw, n):
     import numpy as np
+    from runner import perron
     from runner.in_words import _parts
     a = np.frombuffer(raw).reshape(n, n)
+    if not np.array_equal(a, a.T) and perron.solver_is_off(a):
+        raise ValueError("the solver's largest eigenvalue is not the largest there is")
     return np.concatenate([np.linalg.eigvals(a[np.ix_(p, p)]) for p in _parts(a)])
 
 
@@ -1572,10 +1576,11 @@ def _chained_root(m):
     then defective. 0 otherwise."""
     import numpy as np
     from harness import perron
+    from runner.perron import enclosure
     n = m.shape[0]
     down = [set(perron.reached(m, [v])) for v in range(n)]
     parts = {frozenset(x for x in down[v] if v in down[x]) for v in range(n)}
-    roots = {p: max(abs(np.linalg.eigvals(m[np.ix_(sorted(p), sorted(p))]))) for p in parts}
+    roots = {p: sum(enclosure(m[np.ix_(sorted(p), sorted(p))])[:2]) / 2 for p in parts}
     rho = max(roots.values(), default=0.0)
     tied = [sorted(p) for p, x in roots.items() if x > 0 and rho - x <= 1e-12 * rho]
     return len(tied) if len(tied) > 1 and len(perron.final_classes(m, tied)) == 1 else 0
@@ -1624,7 +1629,11 @@ def _is_perron(a, rows) -> bool:
     x = np.array([r[0] for r in rows])
     if len(x) != len(a) or not np.isfinite(x).all() or x.min() < -1e-9 or min(abs(x.max() - 1), abs(np.linalg.norm(x) - 1)) > 1e-8:
         return False
-    return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
+    if (a < 0).any() or np.array_equal(a, a.T):
+        return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
+    from runner import perron
+    root = perron.root(a)
+    return root is not None and _eigen_equation(a, x, root, 1e-8) and perron.judged(a.T, x) == ""
 
 
 def _rounded_stop(c, weighted, most) -> bool:
@@ -1689,6 +1698,10 @@ def _signs_of_leading(a, stop=1e-14):
     vals, vecs = np.linalg.eig(m)
     k = int(np.argmax(vals.real))
     lam, rest = vals[k], np.delete(vals, k)
+    if not (a < 0).any() and not np.array_equal(a, a.T):
+        from runner import perron
+        if perron.solver_is_off(a) is not False:
+            return None
     if abs(lam.imag) > 0 or lam.real <= 0 or len(rest) and abs(rest + 1).max() >= (lam.real + 1) * (1 - 1e-9):
         return None
     left, back = np.linalg.eig(a)
@@ -1715,6 +1728,8 @@ def nx_eigenvector_stops_early(c) -> bool:
     the elements change by less than n 1e-6 in all, run here. With a second eigenvalue next to r a step is that small while the
     vector is still a mixture of the two."""
     import numpy as np
+
+    from runner import perron
     if not c.n or len(c.t) != c.n or len(c.o) != c.n:
         return False
     a = np.zeros((c.n, c.n))
@@ -1725,7 +1740,7 @@ def nx_eigenvector_stops_early(c) -> bool:
     o = np.array(c.flat(c.o))
     r = float(o @ a @ o)
     if not np.isfinite(o).all() or (o < 0).any() or abs(o @ o - 1) > 1e-9 or np.abs(a @ o - r * o).max() > 1e-10 \
-            or r < max(np.linalg.eigvals(a).real) - 1e-9:
+            or (root := perron.root(a)) is None or r < root - 1e-9:
         return False
     return _where_networkx_stops(c, a, 100)
 
@@ -1826,7 +1841,11 @@ def plane_of_a_complex_pair(c) -> bool:
     if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
         return False
     a = _matrix(c, True)
-    values = np.linalg.eigvals(a)
+    from runner import perron
+    known = perron.values(a)
+    if known is None or known[1] > 1e-7 * abs(known[0]).max():
+        return False
+    values = known[0]
     z = max(values, key=lambda y: (y.real, y.imag))
     size = abs(values).max()
     if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
@@ -2035,8 +2054,10 @@ def _second_vector(c, weighted) -> bool:
     if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all():
         return False
     b = _matrix(c, weighted).T
-    from runner import in_words
+    from runner import in_words, perron
     r = max((z.real for p in in_words._parts(b) for z in np.linalg.eigvals(b[np.ix_(p, p)])))
+    if (b >= 0).all() and perron.solver_is_off(b) is not False:
+        return False
     left, sizes, right = np.linalg.svd(b - r * np.eye(c.n))
     if r <= 0 or sizes[-1] > 1e-9 * sizes[0] or sizes[-2] <= 1e-9 * sizes[0]:
         return False                    # no cycle, or two eigenvectors
@@ -6907,7 +6928,10 @@ def _katz_system(n, directed, edges, fraction):
             a[u, v] += w
     if n == 0 or (a < 0).any() or not np.isfinite(a).all():
         return None
-    top = float(max(abs(np.linalg.eigvals(a.T))))
+    from runner import perron
+    top = perron.root(a.T)
+    if top is None:
+        return None
     m = a * (fraction / top if top > 0 else fraction)
     x = term = np.ones(n)
     for _ in range(100_000):

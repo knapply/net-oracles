@@ -219,7 +219,7 @@ import causes as cmod  # noqa: E402
 import conditions  # noqa: E402
 from harness.common import TAGS, all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique, words  # noqa: E402
+from runner import declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique, proven, words  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs, scaled  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -640,7 +640,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
     def again(entry: str, v, rel: float = 0.0, abs_: float = 0.0) -> str | None:
         """What is wrong with a value beside the formula worked out a second time (runner/again.py); empty: nothing;
         None: it is not worked out here. `rel` and `abs_`: the room the side's own tolerance adds."""
-        rule = againmod.AGAIN.get(entry)
+        rule = proven.AGAIN.get(entry)
         if rule is None or not isinstance(v, list):
             return None
         got = refs.mode_values(v, mode) if getattr(rule, "of_rows", False) else flat(v)
