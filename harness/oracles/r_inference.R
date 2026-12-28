@@ -133,6 +133,30 @@ dyad_rule <- function(rule, n) {
   m
 }
 
+# The dyads a logistic fit runs over: every ordered pair of a digraph, the lower triangle otherwise.
+lrqap_cells <- function(fx) {
+  n <- fx$n
+  if (fx$directed) row(diag(n)) != col(diag(n)) else lower.tri(diag(n))
+}
+
+# Whether the logistic likelihood of y on x (three columns of whole numbers) has no maximum at a finite point: the columns
+# are collinear, or some b other than 0 has x b >= 0 wherever y is 1 and x b <= 0 wherever it is 0, so that the likelihood
+# never falls along b (the data are separated, wholly or but for ties). glm then stops where its deviance does and
+# reports that point. Such b form a cone, and one with any b in it has an edge, which two of the rows are orthogonal to: the
+# cross products of the distinct rows are all there is to try, in whole numbers.
+no_maximum <- function(x, y) {
+  if (qr(x)$rank < ncol(x)) return(TRUE)
+  s <- unique(x * (2 * y - 1))
+  for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) {
+    a <- s[i, ]
+    b <- s[j, ]
+    v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])
+    if (any(v != 0) && (all(v >= 0) || all(v <= 0))) return(TRUE)
+  }
+  FALSE
+}
+NO_MAXIMUM <- "the logistic likelihood has no maximum: separated or collinear covariates"
+
 # A call under a time limit of its own. The refusal names the function that ran into it, so that
 # fuzz/known/stops.tsv can say for each from which size on that is expected. netlogit on
 # real_small_go_slim took 188 s on a hosted machine, and those vary more than twofold (r_css.R):
@@ -179,6 +203,8 @@ compute <- function(variant, spec, fx) {
     lr_qap = {
       x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
       x2 <- dyad_rule("adiff", n)
+      cells <- lrqap_cells(fx)
+      if (no_maximum(cbind(1, x1[cells], x2[cells]), m[cells])) return(decline(NO_MAXIMUM))
       nullhyp <- if (method_of(e) == "y") "qapy" else "qapspp"
       set.seed(as.integer(e$seed))
       fit <- limited("netlogit", sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
@@ -266,11 +292,6 @@ compute <- function(variant, spec, fx) {
 # finite estimate, the definition oracle's bound); the tails count z <=
 # observed, z >= observed and |z| >= |observed| within 1e-10 max(1, |observed|).
 
-lrqap_cells <- function(fx) {
-  n <- fx$n
-  if (fx$directed) row(diag(n)) != col(diag(n)) else lower.tri(diag(n))
-}
-
 z_of <- function(x, y) {
   f <- suppressWarnings(stats::glm.fit(x, y, family = stats::binomial(),
                                        control = stats::glm.control(epsilon = 1e-14, maxit = 100)))
@@ -314,7 +335,7 @@ tails <- function(draws, observed) {
 
 exact_p <- function(fx, m, cells, x, y, method) {
   observed <- z_of(x, y)
-  if (anyNA(observed)) return(decline("the logistic likelihood has no maximum: separated or collinear covariates"))
+  if (anyNA(observed)) return(decline(NO_MAXIMUM))
   perms <- permutations(fx$n)
   k <- ncol(x)
   tl <- matrix(NA_real_, 3, k)
@@ -351,8 +372,7 @@ compute_stats <- function(variant, spec, fx) {
   }
   if (identical(e$part, "null_deviance")) {
     f <- suppressWarnings(stats::glm.fit(x[, 1, drop = FALSE], y, family = stats::binomial()))
-    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else
-      decline("the logistic likelihood has no maximum: separated or collinear covariates"))
+    return(if (f$converged && !no_maximum(x, y)) f$deviance else decline(NO_MAXIMUM))
   }
   NULL
 }

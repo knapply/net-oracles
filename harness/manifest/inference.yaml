@@ -71,7 +71,8 @@ lr_qap:
                      real_small_state_migration, single_node]
       undefined_reason: >-
         No finite maximum likelihood estimate (every dyad tied, or none) or no residual degrees of
-        freedom: glm diverges or netlogit errors. state_migration is a complete digraph (2,652 of
+        freedom. netlogit gives numbers there without a warning, those of the step at which glm's deviance stopped
+        changing (on complete5_dir an intercept of 25.57 with a standard error of 121,590), and they are not kept. state_migration is a complete digraph (2,652 of
         2,652 arcs; every dyad tied): measured in two runs, sna's coefficients of the two predictors
         came out -5.8e-10 and -9.8e-7, and their permutation p-values 0.465 and 0.006 (the committed
         golden, and verify run 48779367813). On activsg200 (200 nodes) sna::netlogit with 1000
