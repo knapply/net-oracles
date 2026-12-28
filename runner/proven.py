@@ -95,8 +95,8 @@ def katz(g):
 
 
 def communicability_betweenness(g):
-    """Estrada, Higham and Hatano (2009): of the communicability G_pq = (e^A)_pq of two other nodes of one component the share that is lost with the
-    node's ties, the mean over all pairs. runner/again.py takes the exponentials from eigenvalues and gives up where the least G_pq is a rounding
+    """The measure of the same name in runner/again.py, which names its source: of the communicability G_pq = (e^A)_pq of two other nodes of one
+    component the share that is lost with the node's ties, the mean over all pairs. That rule takes the exponentials from eigenvalues and gives up where the least G_pq is a rounding
     error of the largest, on a path of 12 nodes already. Here both are sums and products of numbers that are not negative: each element keeps
     its digits however small it is, up to a few thousand units of rounding. Not above 200 nodes, nor where the sum leaves the doubles."""
     import math

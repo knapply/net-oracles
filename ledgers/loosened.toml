@@ -5359,6 +5359,8 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "The rest of the fuzz round of seed 20270215999: three keys by their causes, a second formula, and the pairs left open. igraph's cut-off 375 on 500 dense nodes comes from exponents that stop short of the best one (O40, a second key), and graph-tool's periphery of 18 nodes from the share of 1e-12 within which its documentation calls eccentricities equal (C63, two keys). Each cause is planted on both sides."
+commits = ["4e00b6d90"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of eigenvector_networkx: + eigenvector_networkx / rustworkx / graphtool / unjudged / 41",
   "fuzz/known/pins.toml: open_pairs: 368 -> 370",
