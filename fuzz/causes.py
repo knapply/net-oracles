@@ -3198,11 +3198,33 @@ def _forced_levels(c, parts):
         edges -= set(best)
 
 
+@per_graph
+def _seen_by_every_run(c) -> Fraction:
+    """A modularity that every run of the division has reached, whichever of the edges that tie is removed: all runs are followed
+    together, removal by removal, each network that is left with the least that a run brings to it, as far as the budget of
+    _divisions goes; the least over the networks at that depth. Of the levels before the first tie it is the best."""
+    left = {frozenset(_simple(c)): _modularity(c, _components(c.n, sorted(_simple(c))))}
+    budget = max(400, 2_000_000 // max(1, c.n * len(_simple(c))))
+    while next(iter(left)) and budget >= len(left):         # each removal takes one edge, so all end together
+        budget -= len(left)
+        then: dict = {}
+        for edges, best in left.items():
+            b = _edge_betweenness(c.n, sorted(edges))
+            top = max(b.values())
+            for e in edges:
+                if b[e] == top:
+                    rest = edges - {e}
+                    q = max(best, _modularity(c, _components(c.n, sorted(rest))))
+                    then[rest] = min(q, then.get(rest, q))
+        left = then
+    return min(left.values())
+
+
 def _of_no_division(c, labels, parts) -> bool:
     """A partition that no run of the division gives, whichever of the edges that tie is removed, by what every run has: a group
     is held together by ties, and the partition is one of the levels before the first tie or divides the last of them
     further. With `parts`: it is the first of that many groups or more, and each removal makes one group more. Without: its
-    modularity is no lower than that of any level that every run passes."""
+    modularity is no lower than what every run reaches (_seen_by_every_run)."""
     levels, _over = _forced_levels(c, parts)
     groups = set(labels)
     if len(labels) != c.n or parts and len(groups) != parts:
@@ -3211,7 +3233,7 @@ def _of_no_division(c, labels, parts) -> bool:
         return True
     reach = c.reach([e for e in c.ties if labels[e[0]] == labels[e[1]]], False)
     return any(len(reach[labels.index(x)]) != labels.count(x) for x in groups) \
-        or not parts and _modularity(c, labels) < max(_modularity(c, x) for x in levels)
+        or not parts and _modularity(c, labels) < _seen_by_every_run(c)
 
 
 def _modularity(c, lab) -> Fraction:
@@ -3225,12 +3247,12 @@ def _modularity(c, lab) -> Fraction:
 
 
 def _modularity_of_no_division(c, q) -> bool:
-    """A number that is the largest modularity of no run: not a whole number of 1 / 4 m^2, below that of a level that every
-    run passes, or above 1 - 1 / k for the most groups k with a tie in each."""
-    m, levels = len(_simple(c)), _forced_levels(c, 0)[0]
+    """A number that is the largest modularity of no run: not a whole number of 1 / 4 m^2, below what every run
+    reaches (_seen_by_every_run), or above 1 - 1 / k for the most groups k with a tie in each."""
+    m = len(_simple(c))
     x = q * 4 * m * m
     return not m or not math.isfinite(q) or abs(x - round(x)) > 1e-10 * max(1, 4 * m * m) or q > 1 - 1 / m + 1e-12 \
-        or q < max(_modularity(c, lab) for lab in levels) - 1e-12
+        or q < _seen_by_every_run(c) - 1e-12
 
 
 @lru_cache(maxsize=64)
