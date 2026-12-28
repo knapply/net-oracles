@@ -4933,5 +4933,26 @@
    "version": "3.7",
    "date": "2026-12-28"
   }
+ },
+ {
+  "id": "F482",
+  "tool": "sna",
+  "version": "2.8",
+  "measure": "network_autocorrelation",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start",
+  "affected_if": "you fit the disturbance model of lnam (W2) and rho2 comes out above 1 for a matrix whose rows are divided by their sums",
+  "reproduction": "W <- matrix(0, 7, 7)          # two triangles and a node without a tie, each row divided by its sum\nW[cbind(c(1,2,1,3,2,3,4,5,4,6,5,6), c(2,1,3,1,3,2,5,4,6,4,6,5))] <- 1 / 2\ny <- c(0, 7, 3, 10, 6, 2, 9)\nx <- cbind(1, c(0, 3, 1, 4, 2, 0, 3))\nloglik <- function(rho) {     # y = x beta + e, e = rho W e + nu: the normal log-likelihood at its best beta and sigma\n  A <- diag(7) - rho * W\n  s2 <- mean(qr.resid(qr(A %*% x), A %*% y)^2)\n  -7 / 2 * (log(2 * pi * s2) + 1) + as.numeric(determinant(A)$modulus)\n}\ninvisible(suppressWarnings(requireNamespace(\"numDeriv\", quietly = TRUE)))\nsaid <- 0\nfit <- function(what, ...) {\n  f <- withCallingHandlers(sna::lnam(y, x, W2 = W, ...), warning = function(w) said <<- said + 1)\n  cat(sprintf(\"%-22s rho %7.4f  log-likelihood %.4f  the formula there %.4f\\n\", what, f$rho2, f$lnlik.model, loglik(f$rho2)))\n  f\n}\nf <- fit(\"lnam, as it is called:\")\ninvisible(fit(\"1000 steps allowed:\", control = list(maxit = 1000)))\ninvisible(fit(\"started at rho = 0.8:\", theta.seed = c(2, 2, 0.8, 0.5)))\nall <- seq(-100, 100, by = 0.001)\nall <- all[abs(all - 1) > 1e-9 & abs(all + 2) > 1e-9]\ncat(sprintf(\"the formula, highest of all rho from -100 to 100: rho %.3f  %.4f\\n\", all[which.max(sapply(all, loglik))], max(sapply(all, loglik))))\ncat(\"warnings:\", said, \"- a convergence code in the result:\", any(grepl(\"conv\", names(f))), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "lnam, as it is called: rho  1.2626  log-likelihood -6.6517  the formula there -6.6517\n1000 steps allowed:    rho  1.2626  log-likelihood -6.6517  the formula there -6.6517\nstarted at rho = 0.8:  rho  0.7940  log-likelihood -6.5737  the formula there -6.5737\nthe formula, highest of all rho from -100 to 100: rho 0.794  -6.5737\nwarnings: 0 - a convergence code in the result: FALSE",
+  "observed": "rho2 = 1.2626 with log-likelihood -6.6517 on two triangles and a node without a tie. Started at rho = 0.8 the same call gives 0.7940 with -6.5737, which is higher. No warning comes with the first answer, the result holds no convergence code, and summary() gives its rho2 a p-value of 5.8e-05.",
+  "expected": "0.7940: the help page calls rho2 \"the MLE for rho2\", and by the published log-likelihood of the model, which is lnam's own number at both answers, 0.794 is the highest of all rho between -100 and 100 and not only of those between -1 and 1.",
+  "evidence": "At rho = 1 the matrix I - rho W is singular and the log-likelihood falls to minus infinity; the search steps over that point and climbs a lower peak behind it. A limit of 1,000 steps and the method \"CG\" end at the same place. It is rare: in the sweep, on random networks of ten and twenty nodes with four ties a node on average, one covariate and a true rho of 0.5, the disturbance model ends so on 3 of 600 networks and the lag model (W1) on 0 of 600; other networks have other rates. Two other cases are not counted here. On more networks lnam ends outside [-1, 1] with a higher log-likelihood than any rho inside has: it does not keep to the usual parameter space, which is a convention. And on one network it stayed at a peak inside while the log-likelihood was higher at the end -1 and beyond. The way round: start from many points (theta.seed: the coefficients, rho, sigma), keep the answers with rho in [-1, 1] ([-1/r, 1/r] with r the largest absolute row sum, for a matrix whose rows are not divided by their sums; r the largest absolute eigenvalue where weights are negative), and of those take the one with the highest log-likelihood. The highest of all answers can lie outside. No answer kept means that more starts are needed: on one of the three networks only the start at 0.9 among -0.9, -0.8, ..., 0.9 led inside. The value with version 2.8 is that of the reference output; the output of the program and the counts of the sweep are from version 2.7.2 and not yet recorded with 2.8. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "2.8",
+   "date": "2026-12-28"
+  }
  }
 ]

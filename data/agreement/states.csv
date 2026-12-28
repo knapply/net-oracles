@@ -701,7 +701,7 @@ n_clans,networkx,not-judged,0,0,0,0,0,0,0,0,2,0,39,0,0,0,0,0,0,0,0
 n_clans,pyigraph,not-judged,0,0,0,0,0,0,0,0,2,0,39,0,0,0,0,0,0,0,0
 n_cliques,networkx,checked-agrees,78,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0
 n_cliques,pyigraph,checked-agrees,78,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0
-network_autocorrelation,sna,checked-convention,193,60,0,100,0,0,0,0,0,0,40,0,84,0,0,0,0,0,0
+network_autocorrelation,sna,checked-defect,193,60,0,100,0,0,0,0,0,0,40,0,84,0,0,0,0,0,0
 node_clique_number,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 node_cut,graphtool,checked-convention,69,6,0,7,0,0,0,0,0,0,0,0,2,5,0,0,0,0,0
 node_cut,networkx,checked-agrees,64,0,0,0,4,0,0,0,0,0,0,0,14,0,0,0,0,0,0

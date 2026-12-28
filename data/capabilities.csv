@@ -2203,7 +2203,7 @@ n_cliques,networkx,checked-agrees,,78,0,
 n_cliques,pyigraph,checked-agrees,,78,0,
 n_cliques,ucinet,reported-in-docs,ncliques,0,0,published documentation
 neighborhood_function,networkit,reported-in-docs,EffectiveDiameterApproximation; HopPlotApproximation; NeighborhoodFunction; NeighborhoodFunctionApproximation; NeighborhoodFunctionHeuristic; hopPlot,0,0,API listing
-network_autocorrelation,sna,checked-convention,lnam; nacf,193,60,
+network_autocorrelation,sna,checked-defect,lnam; nacf,193,60,
 network_autocorrelation,ucinet,reported-in-docs,"Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr",0,0,published documentation
 node_clique_number,networkx,checked-agrees,,24,0,
 node_cut,graphtool,checked-convention,,69,6,

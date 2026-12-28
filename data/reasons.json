@@ -35352,203 +35352,219 @@
  {
   "measure": "network_autocorrelation",
   "tool": "sna",
-  "state": "checked-convention",
-  "why": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there. The likelihood still rises at an end of the parameter space (-1, 1) of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it.",
-  "why_from": "manifest",
-  "reason_incomplete": true,
-  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
-  "variants": [
-   {
-    "variant": "network_autocorrelation_covariance",
-    "outcome": "differs",
-    "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "complete6",
-      "empty",
-      "gnp_dir_dense",
-      "gnp_und_dense",
-      "pair",
-      "real_small_bea_use71",
-      "real_small_go_slim",
-      "real_small_state_migration",
-      "repeated_arc_dir",
-      "star8",
-      "two_cliques",
-      "two_triangles_isolate"
-     ]
-    }
-   },
-   {
-    "variant": "network_autocorrelation_geary",
-    "outcome": "differs",
-    "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "complete6",
-      "empty",
-      "gnp_dir_dense",
-      "gnp_und_dense",
-      "pair",
-      "real_small_bea_use71",
-      "real_small_go_slim",
-      "real_small_state_migration",
-      "repeated_arc_dir",
-      "star8",
-      "two_cliques",
-      "two_triangles_isolate"
-     ]
-    }
-   },
-   {
-    "variant": "network_autocorrelation_geary_total",
-    "outcome": "differs",
-    "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "empty",
-      "gnp_dir_dense",
-      "pair",
-      "real_small_bea_use71",
-      "real_small_state_migration",
-      "repeated_arc_dir"
-     ]
-    }
-   },
-   {
-    "variant": "network_autocorrelation_moran",
-    "outcome": "differs",
-    "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "complete6",
-      "empty",
-      "gnp_dir_dense",
-      "gnp_und_dense",
-      "pair",
-      "real_small_bea_use71",
-      "real_small_go_slim",
-      "real_small_state_migration",
-      "repeated_arc_dir",
-      "star8",
-      "two_cliques",
-      "two_triangles_isolate"
-     ]
-    }
-   },
-   {
-    "variant": "network_autocorrelation_moran_in",
-    "outcome": "differs",
-    "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "empty",
-      "gnp_dir_dense",
-      "pair",
-      "real_small_bea_use71",
-      "real_small_go_slim",
-      "real_small_state_migration",
-      "repeated_arc_dir"
-     ]
-    }
-   },
-   {
-    "variant": "network_error_model",
-    "outcome": "differs",
-    "reason": "The likelihood still rises at an end of the parameter space (-1, 1) of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it.",
-    "tolerance": {
-     "abs": 1e-06,
-     "rel": 0.0005
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "cut_node_multi",
-      "gnp_dir_dense",
-      "repeated_arc_dir",
-      "two_cliques",
-      "two_triangles_isolate"
-     ]
-    }
-   },
-   {
-    "variant": "network_lag_model",
-    "outcome": "differs",
-    "reason": "The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it.",
-    "tolerance": {
-     "abs": 1e-06,
-     "rel": 0.0005
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "gnp_dir_dense"
-     ]
-    }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "complete5_dir",
-     "complete6",
-     "cut_node_multi",
-     "empty",
-     "gnp_dir_dense",
-     "gnp_und_dense",
-     "pair",
-     "real_small_bea_use71",
-     "real_small_go_slim",
-     "real_small_state_migration",
-     "repeated_arc_dir",
-     "star8",
-     "two_cliques",
-     "two_triangles_isolate"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
+  "state": "checked-defect",
+  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 253 comparisons with the reference value 193 agree and 60 differ.",
+  "short": "Wrong on some inputs: lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482).",
+  "reason_incomplete": false,
   "tool_version": "2.8",
+  "observed": "F482: rho2 = 1.2626 with log-likelihood -6.6517 on two triangles and a node without a tie. Started at rho = 0.8 the same call gives 0.7940 with -6.5737, which is higher. No warning comes with the first answer, the result holds no convergence code, and summary() gives its rho2 a p-value of 5.8e-05.",
+  "expected": "F482: 0.7940: the help page calls rho2 \"the MLE for rho2\", and by the published log-likelihood of the model, which is lnam's own number at both answers, 0.794 is the highest of all rho between -100 and 100 and not only of those between -1 and 1.",
+  "findings": [
+   "F482"
+  ],
   "comparisons": {
    "agreeing": 193,
    "differing": 60
   },
-  "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there. The likelihood still rises at an end of the parameter space (-1, 1) of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. sna 2.8 was run. Of 253 comparisons with the reference value 193 agree and 60 differ, on complete5_dir, complete6, cut_node_multi, empty, gnp_dir_dense, gnp_und_dense and 8 more.",
-  "short": "Different convention (not named): A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there."
+  "beside": {
+   "state": "checked-convention",
+   "why": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there. The likelihood still rises at an end of the parameter space (-1, 1) of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it.",
+   "why_from": "manifest",
+   "reason_incomplete": true,
+   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+   "variants": [
+    {
+     "variant": "network_autocorrelation_covariance",
+     "outcome": "differs",
+     "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "complete5_dir",
+       "complete6",
+       "empty",
+       "gnp_dir_dense",
+       "gnp_und_dense",
+       "pair",
+       "real_small_bea_use71",
+       "real_small_go_slim",
+       "real_small_state_migration",
+       "repeated_arc_dir",
+       "star8",
+       "two_cliques",
+       "two_triangles_isolate"
+      ]
+     }
+    },
+    {
+     "variant": "network_autocorrelation_geary",
+     "outcome": "differs",
+     "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "complete5_dir",
+       "complete6",
+       "empty",
+       "gnp_dir_dense",
+       "gnp_und_dense",
+       "pair",
+       "real_small_bea_use71",
+       "real_small_go_slim",
+       "real_small_state_migration",
+       "repeated_arc_dir",
+       "star8",
+       "two_cliques",
+       "two_triangles_isolate"
+      ]
+     }
+    },
+    {
+     "variant": "network_autocorrelation_geary_total",
+     "outcome": "differs",
+     "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "complete5_dir",
+       "empty",
+       "gnp_dir_dense",
+       "pair",
+       "real_small_bea_use71",
+       "real_small_state_migration",
+       "repeated_arc_dir"
+      ]
+     }
+    },
+    {
+     "variant": "network_autocorrelation_moran",
+     "outcome": "differs",
+     "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "complete5_dir",
+       "complete6",
+       "empty",
+       "gnp_dir_dense",
+       "gnp_und_dense",
+       "pair",
+       "real_small_bea_use71",
+       "real_small_go_slim",
+       "real_small_state_migration",
+       "repeated_arc_dir",
+       "star8",
+       "two_cliques",
+       "two_triangles_isolate"
+      ]
+     }
+    },
+    {
+     "variant": "network_autocorrelation_moran_in",
+     "outcome": "differs",
+     "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "complete5_dir",
+       "empty",
+       "gnp_dir_dense",
+       "pair",
+       "real_small_bea_use71",
+       "real_small_go_slim",
+       "real_small_state_migration",
+       "repeated_arc_dir"
+      ]
+     }
+    },
+    {
+     "variant": "network_error_model",
+     "outcome": "differs",
+     "reason": "The likelihood still rises at an end of the parameter space (-1, 1) of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it.",
+     "tolerance": {
+      "abs": 1e-06,
+      "rel": 0.0005
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "cut_node_multi",
+       "gnp_dir_dense",
+       "repeated_arc_dir",
+       "two_cliques",
+       "two_triangles_isolate"
+      ]
+     }
+    },
+    {
+     "variant": "network_lag_model",
+     "outcome": "differs",
+     "reason": "The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it.",
+     "tolerance": {
+      "abs": 1e-06,
+      "rel": 0.0005
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "gnp_dir_dense"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "differs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "cut_node_multi",
+      "empty",
+      "gnp_dir_dense",
+      "gnp_und_dense",
+      "pair",
+      "real_small_bea_use71",
+      "real_small_go_slim",
+      "real_small_state_migration",
+      "repeated_arc_dir",
+      "star8",
+      "two_cliques",
+      "two_triangles_isolate"
+     ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
+    }
+   },
+   "tool_version": "2.8",
+   "comparisons": {
+    "agreeing": 193,
+    "differing": 60
+   },
+   "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there. The likelihood still rises at an end of the parameter space (-1, 1) of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. sna 2.8 was run. Of 253 comparisons with the reference value 193 agree and 60 differ, on complete5_dir, complete6, cut_node_multi, empty, gnp_dir_dense, gnp_und_dense and 8 more.",
+   "short": "Different convention (not named): A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there."
+  }
  },
  {
   "measure": "network_autocorrelation",

@@ -121,7 +121,7 @@ Entries with this state: **571**.
 
 The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (for example normalization, direction, self-loops, parallel edges, which of several valid answers is returned, or what is returned where the quantity is undefined). Conventions are mapped before comparing **only for this state**: where the manifest states the difference in a form that can be tested (`expect`: a factor, another source's output, a set of constants, a direction; `harness/declared.md`), the tool's value is held to that form on exactly the inputs where the difference occurs, and a value that fits neither the reference nor the form fails. A declaration without such a form is listed in `harness/declared_unchecked.tsv`: its difference is recorded with its reason and is not tested. The reason names the convention, says what the tool and the reference value each do, and gives the exact relation between the two where it is known (for example a constant factor), the version that was run and the networks. The tolerances are in the table of each measure. `comparisons_differing` counts the differing comparisons.
 
-Entries with this state: **206**.
+Entries with this state: **205**.
 
 ### Checked, defect {#state-checked-defect}
 
@@ -129,7 +129,7 @@ Entries with this state: **206**.
 
 The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.
 
-Entries with this state: **97**.
+Entries with this state: **98**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 
@@ -175,7 +175,7 @@ Tolerances of the 1612 convention records, by size of the larger bound.
 
 <div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>626</td><td>250</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>534</td><td>119</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>366</td><td>70</td><td>abs 1e-300 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>28</td><td>9</td><td>abs 1e-12 to 1e-06, rel 0 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (simulations, and iterative or rounded results)</td><td>58</td><td>24</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
 
-111 of the 2151 reasons are marked `reason_incomplete`.
+110 of the 2151 reasons are marked `reason_incomplete`.
 
 ## Values without a measure {#without-a-measure}
 
