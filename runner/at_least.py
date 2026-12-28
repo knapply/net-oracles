@@ -319,8 +319,10 @@ def prominent_greedy(k):
 
 def autocorrelation_model(model):
     """The numbers of a fit of the network lag or error model that does not stop at the end of the parameters: beta and sigma are
-    those of the largest likelihood at its rho, and the likelihood stated is theirs. y = 7 v mod 11, x = 1 and 3 v mod 5, the ties
-    of a node 1 over their number."""
+    those of the largest likelihood at its rho, the likelihood stated is theirs, and rho is a peak: uphill from it, before the next rho
+    at which I - rho W has no inverse, the likelihood rises by no more than STEP of itself, the least gain for which the tool's search
+    goes on. Which of several peaks it is, one past such a rho too, is not asked: that is the convention. y = 7 v mod 11, x = 1 and
+    3 v mod 5, the ties of a node 1 over their number."""
     def rule(g, v):
         import numpy as np
         if len(v) != 5 or not all(map(math.isfinite, v)):
@@ -337,18 +339,60 @@ def autocorrelation_model(model):
         sums = w.sum(1)
         w[sums > 0] /= sums[sums > 0][:, None]
         *beta, rho, sigma, told = v
-        a, y = np.eye(n) - rho * w, np.array([7 * i % 11 for i in range(n)], dtype=float)
+        y = np.array([7 * i % 11 for i in range(n)], dtype=float)
         x = np.array([[1, 3 * i % 5] for i in range(n)], dtype=float)
-        sign, logdet = np.linalg.slogdet(a)
+
+        def fit(rho):
+            """(beta, sigma, the logarithm of the likelihood, the sign of the determinant) of the best fit at rho"""
+            a = np.eye(n) - rho * w
+            sign, logdet = np.linalg.slogdet(a)
+            ty, tx = a @ y, x if model == "lag" else a @ x
+            due = np.linalg.lstsq(tx, ty, rcond=None)[0]
+            r = ty - tx @ due
+            s = math.sqrt(float(r @ r) / n)
+            return due, s, -n / 2 * (math.log(2 * math.pi * s * s) + 1) + float(logdet) if s and sign else math.nan, float(sign)
+        due, s, like, sign = fit(rho)
         if not sign or not sigma > 0:
             return "no likelihood there"
-        ty, tx = a @ y, x if model == "lag" else a @ x
-        due = np.linalg.lstsq(tx, ty, rcond=None)[0]
-        r = ty - tx @ due
-        s = math.sqrt(float(r @ r) / n)
-        like = -n / 2 * (math.log(2 * math.pi * s * s) + 1) + float(logdet) if s else math.nan
-        return compared([*due, s, like], [*beta, sigma, told], 5e-4, 1e-6)
+        if wrong := compared([*due, s, like], [*beta, sigma, told], 5e-4, 1e-6):
+            return wrong
+        poles = [1 / z.real for z in np.linalg.eigvals(w) if abs(z.imag) < 1e-9 and abs(z.real) > 1e-9]
+        top, at = uphill(lambda z: fit(z)[2], rho, max((p for p in poles if p < rho), default=-math.inf),
+                         min((p for p in poles if p > rho), default=math.inf))
+        if top - like <= STEP * (abs(like) + STEP):
+            return ""
+        return None if at is None else f"rho {rho!r} is no peak: the logarithm of the likelihood is {like!r} there and {top!r} at {at!r}"
     return rule
+
+
+STEP = 1.5e-8                   # of the value: the gain below which R's search by gradients ends, the root of the rounding
+
+
+def uphill(f, x, low, high):
+    """(the largest value, where) up the slope from x to the first peak, between low and high; where is None if it still rises
+    a million away. The steps grow with the way gone, so a peak at x is not left for another."""
+    here, h = f(x), 1e-7 * (1 + abs(x))
+    up = next((d for d in (1, -1) if low < x + d * h < high and f(x + d * h) > here), 0)
+    if not up:
+        return here, x
+    a, b, best = x, x + up * h, f(x + up * h)
+    while abs(b) < 1e6:
+        h = min(1.3 * h, (high - b if up > 0 else b - low) / 2)
+        c = b + up * h
+        if h <= 1e-12 * (1 + abs(b)) or not (there := f(c)) > best:
+            break
+        a, b, best = b, c, there
+    else:
+        return best, None
+    low, high = min(a, c), max(a, c)
+    for _ in range(60):
+        p, q = low + (high - low) / 3, high - (high - low) / 3
+        if f(p) > f(q):
+            high = q
+        else:
+            low = p
+    at = (low + high) / 2
+    return max((f(at), at), (best, b))
 
 
 def contested_changes(g, v):

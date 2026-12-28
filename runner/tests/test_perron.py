@@ -4,10 +4,11 @@ import math
 import random
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 
-from runner import declared, objects, perron, proven, words
+from runner import again, declared, objects, perron, proven, words
 
 
 def cycle(weights, chords=()):
@@ -133,6 +134,20 @@ class Judged(unittest.TestCase):
         rule = proven.AGAIN["eigenvector_weighted"]
         self.assertEqual(rule(g, list(x)), "")
         self.assertIn("no eigenvector", rule(g, [y + 1e-5 * (i == 5) for i, y in enumerate(x)]) or "")
+
+    def test_who_judges_asks_the_proven_rules(self):
+        """runner/again.py still has a rule of each of these names; nobody outside of runner/ that judges may take that one."""
+        root = Path(__file__).resolve().parents[2]
+        for file in ("runner/verify.py", "fuzz/triage.py"):
+            text = (root / file).read_text()
+            self.assertIn("proven.AGAIN.get(", text, file)
+            self.assertNotRegex(text, r"(?<!proven\.)\bAGAIN\b", file)
+        for entry, rule in proven.PROVEN.items():
+            self.assertIs(proven.AGAIN[entry], rule)
+            self.assertIsNot(again.AGAIN[entry], rule)
+        g = cycle(LONG)
+        self.assertIn("no eigenvector", again.AGAIN["eigenvector_weighted"](g, due(LONG)))      # what the old one says of a right vector
+        self.assertEqual(proven.AGAIN["eigenvector_weighted"](g, due(LONG)), "")
 
     def test_the_property_of_igraph(self):
         g, right = cycle(LONG), due(LONG)

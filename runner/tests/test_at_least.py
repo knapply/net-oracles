@@ -196,5 +196,62 @@ class Votes(unittest.TestCase):
         self.assertIn("ends", at_least.elected(g, [0]))
 
 
+class PeakOfTheLikelihood(unittest.TestCase):
+    """rho with the beta, sigma and likelihood that belong to it passes at a peak alone."""
+
+    def fitted(self, model, g, rho):
+        """The five numbers at rho, worked out here by themselves."""
+        import numpy as np
+        w = np.zeros((g.n, g.n))
+        for a, b, _w in g.edges:
+            if a != b:
+                w[a, b] = 1
+                if not g.directed:
+                    w[b, a] = 1
+        w /= np.maximum(w.sum(1), 1)[:, None]
+        a = np.eye(g.n) - rho * w
+        y, x = np.array([7.0 * i % 11 for i in range(g.n)]), np.array([[1.0, 3 * i % 5] for i in range(g.n)])
+        tx, ty = x if model == "lag" else a @ x, a @ y
+        beta = np.linalg.solve(tx.T @ tx, tx.T @ ty)
+        s2 = float(((ty - tx @ beta) ** 2).sum()) / g.n
+        return [*map(float, beta), rho, math.sqrt(s2), float(-g.n / 2 * (math.log(2 * math.pi * s2) + 1) + math.log(abs(np.linalg.det(a))))]
+
+    def test_down_the_slope_with_its_own_numbers(self):
+        for model in ("lag", "error"):
+            rule, seen, open_ = at_least.autocorrelation_model(model), 0, []
+            for name, g, v in answers(f"network_{model}_model", "sna"):
+                if not all(map(math.isfinite, v)):
+                    continue
+                self.assertEqual(rule(g, v), "", (model, name))
+                for off in (-0.05, -0.01, 0.01, 0.05):
+                    there = self.fitted(model, g, v[2] + off)
+                    if v[4] - there[4] > 1e-6 * abs(v[4]):
+                        seen += 1
+                        said = rule(g, there)
+                        self.assertNotEqual(said, "", (model, name, off))
+                        open_ += [(name, off)] * (said is None)
+            self.assertGreater(seen, 60)
+            self.assertEqual(open_, [])
+
+    def test_halfway_down(self):
+        """Where the likelihood has lost half of what it loses up to rho = 0, on the way there from the peak."""
+        name, g, v = next(x for x in answers("network_lag_model", "sna") if x[0] == "path10")
+        rule, floor = at_least.autocorrelation_model("lag"), self.fitted("lag", g, 0.0)[4]
+        rho = min((v[2] * k / 200 for k in range(1, 200)), key=lambda z: abs(self.fitted("lag", g, z)[4] - (v[4] + floor) / 2))
+        self.assertIn("is no peak", rule(g, self.fitted("lag", g, rho)))
+        self.assertEqual(rule(g, self.fitted("lag", g, v[2] + 1e-6)), "")       # where the search may end
+
+    def test_a_peak_past_a_pole_is_one(self):
+        """The 1.2626 of the error model on two triangles and a node (F482): the rule asks for a peak, not for the highest."""
+        g, v = next((g, v) for name, g, v in answers("network_error_model", "sna") if name == "two_triangles_isolate")
+        self.assertGreater(v[2], 1)
+        self.assertEqual(at_least.autocorrelation_model("error")(g, v), "")
+
+    def test_a_slope_without_an_end_is_not_decided(self):
+        self.assertIsNone(at_least.uphill(lambda x: x, 0.0, -math.inf, math.inf)[1])
+        self.assertAlmostEqual(at_least.uphill(lambda x: -(x - 3) ** 2, 0.0, -math.inf, math.inf)[1], 3, places=6)
+        self.assertLess(at_least.uphill(lambda x: x, 0.0, -1.0, 2.0)[1], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,8 @@
-"""The rules of runner/again.py, those that take the largest eigenvalue from a solver put on proven bounds (runner/perron.py): on weights
-that lie far apart round a cycle a solver's eigenvalue is off, and a right vector was called wrong. They stand here because
-runner/again.py is read by scripts that compute reference values, which are due anew when it changes. Whoever judges asks AGAIN here."""
+"""The rules of runner/again.py of the same names are no longer asked: whoever judges asks AGAIN here (runner/verify.py, fuzz/triage.py;
+runner/tests/test_perron.py holds them to it). They took the largest eigenvalue from a solver, which is off on weights that lie far apart
+round a cycle, so that a right vector was called wrong; these take it between proven bounds (runner/perron.py). The old ones still
+stand there because 20 scripts that compute reference values read runner/again.py, and their values would be due anew with any change
+of it."""
 from runner import again
 from runner.again import MOST, held
 
