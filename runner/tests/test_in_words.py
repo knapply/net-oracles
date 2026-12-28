@@ -7,11 +7,12 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
 import triage  # noqa: E402
-from runner import in_words, objects  # noqa: E402
+from runner import again, in_words, objects  # noqa: E402
 from runner.tests.test_again import NETWORKS, planted  # noqa: E402
 
 GAVE = json.loads((Path(__file__).parent / "data" / "in_words.json").read_text())
@@ -263,6 +264,13 @@ class Fitted(unittest.TestCase):
         unit = (2 * len(GREEDY[1])) ** 2
         for wrong in (GREEDY[2] + 0.3 / unit, GREEDY[3] + 1e-9, GREEDY[2] * 1.001, 1.5, -0.7):
             self.assertTrue(rule(g, [wrong]), wrong)
+        # the runs of any mergers are too many on a larger network: given up before their states fill the memory
+        # the runs of any mergers are too many on a larger network: given up before their states fill the memory
+        ties = [(a, b, 1000.0 + (7919 * a + 104729 * b) % 997) for a in range(80) for b in range(a) if (a * b + a) % 7 == 1]
+        big, made, merged = objects.Graph(80, False, ties, True), [], in_words.Merges.merged
+        with mock.patch.object(in_words.Merges, "merged", lambda *x: made.append(1) or merged(*x)):
+            self.assertIsNone(in_words.OWN["fast_greedy_weighted", "igraph"](big, [0.0625]))
+        self.assertTrue(80 < len(made) < 3 * again.STATES, len(made))
         path = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0)])     # {0, 1}, {2, 3}: 1/6
         self.assertEqual(rule(path, [1 / 6]), "")
         self.assertIsNone(rule(path, [-1 / 18]))        # 1 and 2 first, then 0, then all: the last level is the best, so the one before
@@ -271,7 +279,6 @@ class Fitted(unittest.TestCase):
 
     def test_the_paths_of_length_zero_are_counted_as_the_tool_counts_them(self):
         """The recorded networks have ties of length 0 on which the definition's value is another, and each tool's its own."""
-        from runner import again
         for key in (("betweenness_weighted", "networkx"), ("betweenness_weighted", "networkit"), ("cx_percolation_weighted", "networkx")):
             apart = [c for c, g in cases(key) if any(w == 0 for *_e, w in g.edges) and again.AGAIN[key[0]](g, c["values"])]
             self.assertTrue(apart, key)
@@ -292,7 +299,6 @@ class Fitted(unittest.TestCase):
 
     def test_a_repeated_eigenvalue_may_be_given_once(self):
         """Three nodes without ties: the eigenvalue 0 three times. A distinct one that is left out is an error all the same."""
-        from runner import again
         rule, strict = (again.laplacian_pairs(False, count=2, drops=d) for d in (True, False))
         g = objects.Graph(4, False, [(0, 1, 1.0), (2, 3, 1.0)])      # 0, 0, 2, 2
         once, nan = [0.0, 2.0, 0.0, 0.0, *[math.nan] * 8], math.nan

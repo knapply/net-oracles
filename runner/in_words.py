@@ -749,8 +749,8 @@ def greedy_igraph(weighted):
     """The modularity of the groups that R igraph's cluster_fast_greedy reports: those of the best level of a run of Clauset,
     Newman and Moore's mergers, ties broken in any way, but of the level before where the best is the last and one group of
     all nodes (F232). igraph also joins two groups that are not the best pair (F480: 565 of 48,832 mergers on random networks), by
-    no rule that is known here. So a value of no run of the best mergers is wrong for sure only where no run of any mergers of tied
-    groups ends at it, or, where those are too many, where it is the modularity of no groups at all; else nothing is decided."""
+    no rule that is known here. So a value is wrong for sure only where it is the modularity of no groups at all, or where no run of
+    any mergers of tied groups ends at it; one that a run of the best mergers does not give is else not decided."""
     def run(g, ends, goal, any_pair):
         """Whether some run reports `goal`; None where the runs are too many. `any_pair`: each merger joins any two tied groups."""
         left = again.STATES
@@ -767,11 +767,11 @@ def greedy_igraph(weighted):
                 if abs(float(before if here and before is not None and len(set(now.lab)) == 1 else top) - goal) <= 1e-12:
                     return True
                 continue
-            left -= 1
-            if left < 0:
-                return None
             if any_pair:
                 pairs = [(x, y) for x, near in enumerate(now.tie) for y in near if x < y]
+            left -= len(pairs) if any_pair else 1       # each pair of any run is a state to keep, most of them new
+            if left < 0:
+                return None
             for k, (x, y) in enumerate(pairs):
                 new = now.merged(x, y, now.two_m * now.tie[x][y] - now.k[x] * now.k[y] if any_pair else most)
                 state = (new, max(top, new.q), new.q > top, now.q)
@@ -793,16 +793,16 @@ def greedy_igraph(weighted):
         most = 1 - Fraction(sum(k * k for k in start.k), start.two_m ** 2)
         if not -0.5 - 1e-12 <= v[0] <= most + Fraction(1, 10 ** 12):
             return "beyond any modularity of the network"
-        got = run(g, ends, v[0], False)
-        if got is not False:
-            return "" if got else None
-        if run(g, ends, v[0], True) is False:
-            return "no run of mergers of tied groups has its best level there, nor the one before one group of all nodes that is the best"
         # (2 m)^2 times a modularity is a whole number, of the groups' ties inside, twice, times 2 m less the squares of their strengths
         unit = start.two_m ** 2
         off = Fraction(v[0]) * unit
         if abs(off - round(off)) > unit * Fraction(1, 10 ** 12):
             return "the modularity of no groups of this network"
+        got = run(g, ends, v[0], False)
+        if got is not False:
+            return "" if got else None
+        if run(g, ends, v[0], True) is False:
+            return "no run of mergers of tied groups has its best level there, nor the one before one group of all nodes that is the best"
         return None
     return rule
 

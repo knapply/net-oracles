@@ -1743,7 +1743,7 @@ runner/in_words.py	eigenvector_centralization_igraph()	d2d4d092afcf
 runner/in_words.py	folded()	4f6f6e33e171
 runner/in_words.py	folded_ei()	073a40192676
 runner/in_words.py	folded_table()	050ae6e2d91e
-runner/in_words.py	greedy_igraph()	c5d9a6efa0ef
+runner/in_words.py	greedy_igraph()	47262863999e
 runner/in_words.py	greedy_networkx()	b424342e7f8c
 runner/in_words.py	information_sna()	3cb9008d7be7
 runner/in_words.py	krackhardt_sna()	233095cc9400
