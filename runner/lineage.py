@@ -32,7 +32,20 @@ def load(path=LINEAGE, delivers=DELIVERS, tools=TOOLS) -> dict:
             "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
             "delivers": load_delivers(delivers),
             "general": {s["id"] for s in d.get("source", []) if s.get("general")},
-            "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
+            "loops_once": d.get("loops_once", []), "looped": looped(), "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
+
+
+def looped(fixtures=os.path.join(config.REPO, "harness", "fixtures")) -> frozenset:
+    """The undirected networks of harness/fixtures with a self-loop: the ones a [[loops_once]] table is about."""
+    out = set()
+    for g in os.listdir(fixtures):
+        meta = os.path.join(fixtures, g, "meta.json")
+        if os.path.exists(meta):
+            with open(meta, encoding="utf-8") as f:
+                m = json.load(f)
+            if not m["directed"] and "loops" in m.get("tags", []):
+                out.add(g)
+    return frozenset(out)
 
 
 def load_delivers(path=DELIVERS) -> dict:
@@ -64,10 +77,20 @@ def computed_here(lin: dict, oracle: str, entry: str, fixture: str | None, spec:
             or lin.get("delivers", {}).get((oracle, entry), ("value",))[0] in OURS)
 
 
+def loop_reading(lin: dict, entry: str, fixture: str | None) -> str | None:
+    """The tool whose reading of a self-loop the definition of `entry` takes on this network ([[loops_once]] with `lineage`)."""
+    if fixture in lin.get("looped", ()):
+        for s in lin.get("loops_once", []):
+            if "lineage" in s and covers(s["entries"], entry):
+                return s["lineage"]
+    return None
+
+
 def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | None = None,
                ospec: dict | None = None) -> str:
     """The lineage of one oracle side; with its fixture and manifest spec, `definition` on the
-    fixtures of the side's `exact_on`, where a script written here computed the value."""
+    fixtures of the side's `exact_on`, where a script written here computed the value, and the tool
+    of a [[loops_once]] table on an undirected network with a self-loop."""
     tool = oracle.split("/", 1)[0]
     if tool == DEFINITION:
         for s in lin["shared"]:
@@ -76,11 +99,11 @@ def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | Non
         for s in lin.get("restated", []):
             if s["area"] == area and entry in s["entries"]:
                 return s["lineage"]
-        return DEFINITION
+        return loop_reading(lin, entry, fixture) or DEFINITION
     # what our script computes in a tool's side has the lineage of the entry's definition, also where
     # that restates a tool: the two are never two sources
     if computed_here(lin, oracle, entry, fixture, {"oracles": {oracle: ospec}}):
-        return lineage_of(lin, DEFINITION, entry, area)
+        return lineage_of(lin, DEFINITION, entry, area, fixture)
     for w in lin["wrapper"]:
         if w["tool"] == tool and covers(w["entries"], entry):
             return w["lineage"]

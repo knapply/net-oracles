@@ -194,8 +194,8 @@ why = "eigh gives the leading vector that splits a group, which igraph finds wit
 
 [[reviewed]]
 area = "inference"
-imports = ["numpy.linalg.eig", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
-why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines; eig and eigvalsh belong to the spectral radius, which bounds the interval that rho is looked for in and is no part of the value"
+imports = ["numpy.linalg.cond", "numpy.linalg.eig", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
+why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines; eig and eigvalsh belong to the spectral radius, which bounds the interval that rho is looked for in and is no part of the value; cond asks only whether I - rho W is singular at an end of the interval"
 
 [[reviewed]]
 area = "nx_power"
@@ -293,6 +293,36 @@ why = "NetworkX's approximation package as NetworkX 3.7 computes it: each heuris
 # a restatement, and what would corroborate them (an order-free or validity companion row, an
 # exact known answer, or a second external tool). An entry leaves its table when its definition
 # stops following the tool, never because a count should fall.
+
+# An undirected self-loop taken once. On an undirected network with a self-loop, an entry with `loops: once` that one tool
+# alone confirms rests on somebody's reading of a loop. A table with `lineage` names the tool whose reading it is: there, and
+# on no other network, the definition has the lineage of the tool and is no second source. A table with `shown_by` names
+# entries where two tools or more give the reading, so that it is not one tool's. A table with `given_to` names a tool that
+# is handed the pairs of ends by our script, a loop once. scripts/corroboration.py holds all to the values (loops_review).
+[[loops_once]]
+lineage = "networkx"
+entries = ["mixing_degree", "mixing_degree_weighted", "mixing_attribute", "mixing_attribute_subset", "assort_degree",
+    "assort_degree_pearson", "assort_attribute", "assort_attribute_subset", "assort_numeric",
+    "assortativity_degree_networkx", "assortativity_nominal_networkx", "assortativity_values_networkx"]
+why = "NetworkX lists a self-loop as one pair of ends, while every other undirected edge is listed from both; igraph and graph-tool take the loop from both ends too, and no tool of this catalogue but NetworkX was seen to take it once in a mixing count or an assortativity coefficient of its own"
+corroborated_by = "a second tool that takes a self-loop as one pair; the reading that igraph and graph-tool share is held by assortativity_degree, assortativity_nominal and assortativity_values"
+
+[[loops_once]]
+given_to = "igraph"
+entries = ["assort_degree_subset", "assort_numeric_subset"]
+why = "igraph correlates the pairs of ends that our script lists, with a self-loop listed once as in the entry: it confirms the correlation of those pairs, and the reading of the loop is the entry's, stated in its parameters"
+
+[[loops_once]]
+given_to = "graphtool"
+entries = ["mixing_degree_subset"]
+why = "graph-tool counts the pairs of ends that our script lists, with a self-loop listed once as in the entry: it confirms the counts of those pairs, and the reading of the loop is the entry's, stated in its parameters"
+
+[[loops_once]]
+shown_by = ["hits_hubs_networkx", "hits_authorities_networkx", "pagerank_networkx"]
+entries = ["katz", "katz_weighted", "katz_alpha_010", "katz_alpha_080_weighted", "pagerank_networkx_damping_050",
+    "pagerank_networkx_damping_095", "pagerank_personalized_networkx", "pagerank_personalized_networkx_damping_030",
+    "pagerank_uniform_dangling", "pagerank_weighted_networkx_damping_060", "eigenvector_networkx", "eigenvector_weighted_networkx"]
+why = "the cell of a self-loop in the adjacency matrix is 1, as rustworkx, scikit-network and JGraphT have it too: on the networks with a loop they give the values of the entries named in shown_by, so the reading is not one tool's"
 
 [[restated]]
 area = "nx_shims"
