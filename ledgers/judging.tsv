@@ -796,6 +796,7 @@ fuzz/triage.py	NO_BOUND	870ae73d2a3e
 fuzz/triage.py	OF	95532a759aea
 fuzz/triage.py	OPEN_COLS	c86d411d86fe
 fuzz/triage.py	OPEN_KINDS	9f77eee89be6
+fuzz/triage.py	OR_TIES	04fb57fe8098
 fuzz/triage.py	OVER_BUDGET	1027a5ddd25a
 fuzz/triage.py	PYTHON_SIDES	b71abc56d618
 fuzz/triage.py	REASON	aa9a96c9da02
@@ -864,7 +865,7 @@ fuzz/triage.py	listed()	7507dca2e52f
 fuzz/triage.py	load_case()	e7ba6d45e15e
 fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
-fuzz/triage.py	load_open()	251dea7d2ffb
+fuzz/triage.py	load_open()	f0ab7c620d93
 fuzz/triage.py	load_silences()	58030b30f5a0
 fuzz/triage.py	lost_to()	02e11c6006cd
 fuzz/triage.py	main()	4be0e8163b0a
@@ -877,7 +878,7 @@ fuzz/triage.py	one_library()	66095638a181
 fuzz/triage.py	one_sided()	1e239fa32054
 fuzz/triage.py	open_lines()	291027e3000e
 fuzz/triage.py	open_of()	a1a42c521cc4
-fuzz/triage.py	open_pairs()	9eb3d74ee1f6
+fuzz/triage.py	open_pairs()	7a5f92e1a38a
 fuzz/triage.py	other_room()	09c69d95d4bb
 fuzz/triage.py	other_vector()	cb5fe166283c
 fuzz/triage.py	own_free()	ff66975847a8
@@ -913,7 +914,7 @@ fuzz/triage.py	told_of()	bfc30b9300db
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
 fuzz/triage.py	torn()	9d74685d1699
-fuzz/triage.py	triage()	5f00444b8d7c
+fuzz/triage.py	triage()	464e55c37787
 fuzz/triage.py	unbroken()	19a226a09c41
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	untrue()	a730abb1d4d4

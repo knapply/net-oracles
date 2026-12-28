@@ -5030,3 +5030,20 @@ items = [
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
 ]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A line of open_pairs.tsv may end its reason in `; or from N ties`: a network of fewer nodes with that many edges is open too, planted on both sides (fuzz/tests/test_open_pairs.py). Used once, for a script whose time goes with the edges; that line began at 400 nodes and is back at 1,391, so that networks of 400 to 1,390 nodes with few ties are judged again."
+items = [
+  "fuzz/triage.py: load_open(): does 251dea7d2ffb -> f0ab7c620d93",
+  "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> 7a5f92e1a38a",
+  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 464e55c37787",
+]
+
+[[loosened]]
+from = "beside"
+why = "The least number of nodes of this line goes up from 400 to 1,391, with 79,000 ties beside it: fewer networks are open than before."
+items = [
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
+]

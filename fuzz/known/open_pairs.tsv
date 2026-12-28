@@ -109,7 +109,7 @@ cx_bc_subset_nx	definition	networkx	unjudged	1297	the formula worked out a secon
 cx_bc_subset_nx	definition	pyigraph	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_subset_nx_weighted	definition	networkx	unjudged	250	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 cx_bc_subset_nx_weighted	definition	pyigraph	unjudged	250	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
-cx_bc_subset_nx_weighted	networkx	*	untested	400	the reading has no value on a network of that size or of that many ties (79,800 on 400 nodes): the time of the script is up
+cx_bc_subset_nx_weighted	networkx	*	untested	1391	the reading has no value on a network of that size, or on one of 400 nodes with every pair tied: the time of the script is up; or from 79000 ties
 cx_bc_subset_nx_weighted	pyigraph	networkx	unjudged	100	the other libraries differ by a declaration of their own there or have no value
 cx_cbc	centiserve	*	untested	127	the reading has no value on a network of that size: the time of the script is up
 cx_cbc	definition	centiserve	unjudged	50	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number

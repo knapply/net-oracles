@@ -314,6 +314,15 @@ class TheList(unittest.TestCase):
             if r["entry"] != "*":
                 self.assertLessEqual({r["side"], r["against"]} - {"*"}, set(manifest[r["entry"]]["oracles"]), r)
 
+    def test_a_line_may_go_by_the_ties_beside_the_nodes(self):
+        """`; or from N ties`: a small network of many ties is open, and one of as many nodes with few ties is not."""
+        row = {"entry": "cx_bc_subset_nx_weighted", "a": "networkx", "b": "pyigraph", "open": [("untested", ["networkx"])], "detail": ""}
+        rows = [dict(row, graph=g) for g in ("dense", "sparse", "large", "less")]
+        nodes, ties = {"dense": 400, "sparse": 1300, "large": 1391, "less": 400}, {"dense": 79800, "sparse": 5000, "large": 5000, "less": 78999}
+        got = triage.open_pairs(rows, LISTED, nodes, ties)
+        self.assertEqual([(x["count"], x["new_graphs"]) for x in got], [(4, ["sparse", "less"])])
+        self.assertEqual([x["new_graphs"] for x in triage.open_pairs(rows, LISTED, nodes)], [["dense", "sparse", "less"]])
+
     def test_a_line_twice_or_of_no_kind_is_refused(self):
         good = "e\tx\ty\twords\t0\tr\n"
         for bad in (good + good, good.replace("words", "word"), good.replace("0", "few"), good.replace("\tr\n", "\t\n")):
