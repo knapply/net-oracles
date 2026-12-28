@@ -5341,4 +5341,5 @@ items = [
   "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
   "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (15cd22386d)",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
+  "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4a5fad050553a4a8",
 ]
