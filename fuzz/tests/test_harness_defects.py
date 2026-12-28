@@ -2035,6 +2035,21 @@ class AFailureIsNoValue(unittest.TestCase):
         self.assertEqual(out.stdout.splitlines(),
                          ["TRUE", "psych::fa on the ties over 4: planted", "psych::fa on the ties over 4 gave no loadings"])
 
+    def test_a_strength_of_0_beside_a_parallel_tie(self):
+        """Two parallel ties of strengths 0 and 2, in either order: the length is 1/2. Taken away without its key, the tie
+        added last went, and 1 was divided by the 0 that stayed."""
+        import importlib
+
+        import common
+        spec = common.load_manifest()["dm_wiener_strength"]
+        script, definition = (importlib.import_module(f"distance_measures_{x}_oracle") for x in ("networkx", "definition"))
+        for directed, back, due in ((True, [(1, 0)], 0.75), (False, [], 0.5)):
+            for two in ([0, 2], [2, 0], [0, 2, 0], [0, 0, 2]):
+                g = weighted(2, [(0, 1)] * len(two) + back, two + [4] * len(back), directed)
+                g.name = repr((directed, two))
+                for mod in (script, definition):
+                    self.assertEqual([float(x) for x in mod.compute(spec, g)], [due], (directed, two, mod.__name__))
+
     def test_the_mean_of_gephis_runs_is_of_all_of_them(self):
         """louvainRuns as it stands in Oracle.java, with a Louvain20 that hangs or ends at its third run."""
         source = (ROOT / "harness" / "oracles" / "system" / "gephi" / "Oracle.java").read_text()

@@ -87,7 +87,8 @@ def compute(spec, fx):
     if e.get("weights_as") == "strength":
         # weights are strengths of ties: path lengths are their reciprocals
         # a zero strength has length 1/0 = +infinity: no path uses the edge
-        g.remove_edges_from([(u, v) for u, v, d in list(g.edges(data=True)) if d["weight"] == 0])
+        # (by key: without one NetworkX takes away the parallel edge that was added last, whatever its weight)
+        g.remove_edges_from([(u, v, k) for u, v, k, d in list(g.edges(keys=True, data=True)) if d["weight"] == 0])
         for _, _, d in g.edges(data=True):
             d["weight"] = 1.0 / d["weight"]
     if fn == "dm_center":
