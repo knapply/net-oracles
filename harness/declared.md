@@ -106,6 +106,9 @@ reading (section 5).
   passes by a `within` of more than a thousandth of itself: such a distance is a window and no test, and is
   called one unless a rule finds the value to be an answer of the method. The page "How entries are labelled" lists both kinds,
   with the blocks that have no rule.
+  One block with an `expect` has a rule too: the reading of JGraphT's transitivity (`definition/transitivity_as_jgrapht`) has no value where two nodes
+  of a triangle have the same least degree, for there the tool's value can change from run to run (F172). The fuzz then holds it to the values that
+  some choice in each triangle gives. The limit: each triangle chooses by itself, so more values pass than one order of all nodes would give.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`

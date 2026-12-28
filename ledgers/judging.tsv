@@ -1492,6 +1492,8 @@ runner/at_least.py	quality()	47b640f8ee4f
 runner/at_least.py	reaching()	8bdd6dffba0b
 runner/at_least.py	reports()	720a0a4db336
 runner/at_least.py	spreading()	41ee532c88c3
+runner/at_least.py	sum_of_bits()	8fa92b68a5bb
+runner/at_least.py	triples_with_parallels()	ec781913d93d
 runner/candidate.py	(OWN_SHARE, DECLINED_SHARE)	6e8d7169a258
 runner/candidate.py	ANCHORED	d029112c594e
 runner/candidate.py	BUDGET_FILE	a31e71c3e34d
@@ -3016,6 +3018,8 @@ runner/verify.py	write_pins()	76bd203e80ec
 runner/verify.py	write_renamed()	1ed4861aa083
 runner/verify.py	wrong_answers()	38b0c91ab6c2
 runner/words.py	AT_LEAST	4ee976794f59
+runner/words.py	BESIDE	6c60f1d9e13b
+runner/words.py	NOT_FINITE	0a007af729fc
 runner/words.py	NO_RULE	4f242d16c663
 runner/words.py	OF_ROWS	0782355e30fc
 runner/words.py	OWN	784172ebfc20
@@ -3023,11 +3027,12 @@ runner/words.py	SAMPLES	bec2f6744b18
 runner/words.py	WINDOW	27734a7edc15
 runner/words.py	WITHIN	0d6fffa4625b
 runner/words.py	_FIT	0b574ee91ceb
+runner/words.py	_verdict()	a5f6d715065d
 runner/words.py	coloured()	7d993193a8e2
 runner/words.py	judged()	cdce4afbbcbe
-runner/words.py	the lines outside every function	66714444641d
+runner/words.py	the lines outside every function	0a89533a2c85
 runner/words.py	told()	d32f4ee92775
-runner/words.py	verdict()	a5f6d715065d
+runner/words.py	verdict()	bea4edd1721d
 runner/words.py	width()	a7c0851c7238
 runner/words.py	within()	bfc954ebd340
 scripts/agreement.py	(WORDS, WINDOW)	c2772022d224
@@ -3227,7 +3232,7 @@ scripts/build.py	unlisted()	e9ccecb20444
 scripts/build.py	validate()	52c2851e25fc
 scripts/build.py	value_links()	e0ce76ff392d
 scripts/build.py	windows_table()	cc907389e54c
-scripts/build.py	words_table()	eb3fa2300063
+scripts/build.py	words_table()	511b7f926110
 scripts/build.py	yq()	4c43042c6023
 scripts/corroboration.py	ANSWERS	2051bb68421b
 scripts/corroboration.py	BASES	b43265ffce67

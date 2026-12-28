@@ -122,6 +122,11 @@ class TriplesWithParallels(unittest.TestCase):
             self.assertTrue(self.said(x), x)
         self.assertEqual([bool(self.said(x, n=5)) for x in (1.25, 0.625, 0.4375)], [False, True, True])
 
+    def test_the_limit_each_triangle_chooses_by_itself(self):
+        """One order of the four nodes for all triangles gives 0.75 or 0.875 alone."""
+        edges = [(0, 1), (0, 2), (0, 2), (0, 3), (1, 2), (1, 3), (1, 3), (2, 3)]
+        self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.5, 0.625, 0.75, 0.875, 1.0])
+
     def test_every_choice_of_every_triangle(self):
         """Beside the sums over all choices, on random networks of parallel edges and loops."""
         import random

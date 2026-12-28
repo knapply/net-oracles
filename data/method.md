@@ -100,6 +100,8 @@ The distribution of the tolerances used is in the [table below](#tolerance-table
 
 ### Differences stated in words alone {#words}
 
+On 28 December 2026 the pinned pack was judged again after these rules came in, and no outcome changed, neither of the 128,060 pairs of the small networks (`rows.csv`, sha256 `e43c20b964ed6ef249baafa6d9d3c0763db9f672641a130ae36f1fedc8a9b6d4` before, `4985bae8ada81f4c0120bf8bd3205dbaee772eb4cb00a58d29d00b9670e0dbcd` after, where 217 pairs say in other words why they pass; `units.csv` stayed the same byte for byte, `fd17467facf0220ebb113480d815c1e7be6f948a713fab1380ab7fc4416a9274`) nor of the 11,398 pairs of the larger ones.
+
 {{WORDS}}
 
 ### Differences stated as a distance {#windows}

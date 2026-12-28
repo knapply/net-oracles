@@ -555,7 +555,10 @@ def triples_with_parallels(g, v):
     d (d - 1) / 2, d the ends of edges at a node. T has a triangle once per choice of its parallel edges, but where its node
     of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. Which of two nodes of equal least
     degree that is goes with the identity of the node objects, from one run to the next. So T is any sum with one of the
-    counts of each such triangle, and all these sums are listed, as the bits of one number."""
+    counts of each such triangle, and all these sums are listed, as the bits of one number.
+    The limit of this: each triangle chooses by itself. If the tool keeps one order of the nodes for all of them, fewer sums can occur,
+    and the others pass here: on four nodes of degree 4 (0-1, 0-3, 1-2, 2-3 once, 0-2 and 1-3 twice) one order gives 0.75 or 0.875, and
+    0.5, 0.625 and 1 pass as well."""
     if g.directed:
         return None
     if len(v) != 1:
