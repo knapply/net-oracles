@@ -5,11 +5,19 @@ reason in reasons.tsv fails; and every such row of the committed data has its re
 
     python3 -m pytest -q scripts/tests/test_platforms.py
 """
+import hashlib
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -211,6 +219,54 @@ class BaseSplit(unittest.TestCase):
         rows, counts, _ = platforms.rows_of(runs)
         self.assertEqual(len(rows), 1)
         self.assertEqual(counts[("macos", "networkx")]["version"], 1)
+
+
+
+@unittest.skipIf(yaml is None, "PyYAML reads the workflow")
+class PinnedPack(unittest.TestCase):
+    """The job `pack` of platforms.yml: its own shell step, with a `gh` and a scripts/refpack.py of the test's."""
+
+    def setUp(self):
+        self.jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "platforms.yml").read_text())["jobs"]
+
+    def pack(self, released: str | None, built: str, pinned: str) -> tuple[int, str]:
+        """(exit code, the bytes of dist/) where the release holds `released` (None: not published) and a build writes `built`."""
+        step = next(s for s in self.jobs["pack"]["steps"] if s.get("name") == "The pinned reference pack")["run"]
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "bin").mkdir()
+            (d / "scripts").mkdir()
+            gh = "exit 1" if released is None else f"printf %s '{released}' > dist/refpack-T.tar.zst"
+            (d / "bin" / "gh").write_text(f"#!/bin/sh\n{gh}\n")
+            (d / "bin" / "gh").chmod(0o755)
+            (d / "scripts" / "refpack.py").write_text(
+                "import sys\nassert sys.argv[1:] == ['build', 'T', '--commit', 'C', '--out', 'dist'], sys.argv\n"
+                f"open('dist/refpack-T.tar.zst', 'w').write({built!r})\n")
+            r = subprocess.run(["bash", "-eo", "pipefail", "-c", step], cwd=d, capture_output=True, text=True, env={
+                **os.environ, "PATH": f"{d / 'bin'}:{os.environ['PATH']}", "TAG": "T", "COMMIT": "C", "GITHUB_REPOSITORY": "o/r",
+                "SHA": hashlib.sha256(pinned.encode()).hexdigest(), "GITHUB_STEP_SUMMARY": str(d / "summary")})
+            got = d / "dist" / "refpack-T.tar.zst"
+            return r.returncode, got.read_text() if got.exists() else ""
+
+    def test_a_tag_that_is_not_published_is_built(self):
+        self.assertEqual(self.pack(None, "right", "right"), (0, "right"))
+        self.assertEqual(self.pack("right", "never built", "right"), (0, "right"))
+
+    def test_other_bytes_than_the_pinned_are_refused(self):
+        self.assertEqual(self.pack(None, "wrong", "right")[0], 1)
+        self.assertEqual(self.pack("wrong", "right", "right")[0], 1)
+
+    def test_every_platform_verifies_the_pack_of_that_job(self):
+        job = self.jobs["runner"]
+        self.assertEqual(job["needs"], "pack")
+        self.assertNotIn("gh release", json.dumps(job))
+        verify = next(s for s in job["steps"] if "runner verify" in s.get("run", ""))
+        self.assertIn("--pack-sha256", verify["run"])
+        self.assertEqual(verify["env"]["SHA"], "${{ needs.pack.outputs.sha }}")
+        up = next(s for s in self.jobs["pack"]["steps"] if "upload-artifact" in s.get("uses", ""))["with"]["name"]
+        down = next(s for s in job["steps"] if "download-artifact" in s.get("uses", ""))["with"]["name"]
+        self.assertEqual(up, down)
+        self.assertFalse(up.startswith("platforms-"), "the job differences collects platforms-*")
 
 
 if __name__ == "__main__":

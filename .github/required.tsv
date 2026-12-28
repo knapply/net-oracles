@@ -207,6 +207,8 @@ platforms.yml	oracles	push,workflow_dispatch	python harness/tools/pinned_fetch.p
 platforms.yml	oracles	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
 platforms.yml	oracles	push,workflow_dispatch	python scripts/oracle_jobs.py run "$g" --all --jobs 4 --report "out/report-$g.json" --written "out/written-$g.txt" > "out/run-$g.log" 2>&1 || true
 platforms.yml	oracles	push,workflow_dispatch	python scripts/platforms.py collect --os "$OS" --set "$SET" --dir out | tee -a "$GITHUB_STEP_SUMMARY"
+platforms.yml	pack	push,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+platforms.yml	pack	push,workflow_dispatch	python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
 platforms.yml	runner	push,workflow_dispatch	n=$(python -m runner selftest --count | tr -d '\r')
 platforms.yml	runner	push,workflow_dispatch	python -m runner known --candidate examples/candidate-networkx --out known-out 2>known.log | tee -a "$GITHUB_STEP_SUMMARY"
 platforms.yml	runner	push,workflow_dispatch	python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
