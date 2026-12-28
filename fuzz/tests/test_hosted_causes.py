@@ -567,7 +567,7 @@ class SeedOfThe28th(Held):
                     self.both(name, 6, edges, [some], [due], [[least - 1 / square], [some + 0.3 / square], [0.9], [some, some]], [[due + 0.01]])
                 first = causes._walktrap_run(case, False)[0][0][0]
                 apart = [2 if v == first else x for v, x in enumerate(groups)]       # the first merge, which every run makes, undone
-                self.both("groups_of_another_run", 6, edges, groups, groups, [apart, [0, 1, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0]], [apart])
+                self.both("groups_of_another_run", 6, edges, groups, groups, [apart, [0, 1, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0.5], [0, 0, 0, 7, 7, 7]], [apart])
             finally:
                 in_words.TRIES, in_words.LARGE = kept
                 in_words._search.cache_clear()

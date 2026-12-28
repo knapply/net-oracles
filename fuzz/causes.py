@@ -6573,6 +6573,9 @@ def groups_of_another_run(c) -> bool:
     run, least = _walktrap_run(c, False), _levels_of_every_run(c, False, 4)
     if run is None or least is None:
         return False
+    names = {*c.flat(c.t)}
+    if names not in ({float(i) for i in range(len(names))}, {float(i + 1) for i in range(len(names))}):
+        return False                                    # igraph numbers its groups one after another
     t = _from_the_first(c.flat(c.t))
     made = run[0][:min(len(least) - 1, c.n - len(set(t)))]
     reach = c.reach([e for e in c.ties if t[e[0]] == t[e[1]]], False)

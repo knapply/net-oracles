@@ -26,7 +26,9 @@ open_silences = 0
 # limit (NetworkX's BiRank and HITS, three lines; the power iteration of graphblas, two; python-igraph's ARPACK, one), CONCOR's nodes without a block (F160,
 # two: rounding decides whether a correlation is missing at the end), the memory that the cliques of a dense graph leave to the entries after them (two), and
 # an integer program out of time (one)
-sometimes_silences = 32
+# 32 to 33 (seed 20270214888): the maximal cliques of 92 nodes and 7,440 arcs, which R ends for want of memory; another network of as many
+# ties can have few of them
+sometimes_silences = 33
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -56,7 +58,9 @@ toothless_keys = 3
 # such value pass before any key was asked. The bound is now of the size of the values, so these keys are met there
 # 39 to 40 (seed 20270213777): the rounding of igraph's sum of reciprocal distances passes its bound on networks of 730 nodes, too large to
 # record; the cause gives igraph's value to its last places
-loose_keys = 40
+# 40 to 42 (seed 20270214888): the means of 20 Leiden seeds, whose rates have no known law, and the groups of a run of Walktrap on 252 nodes,
+# which the search does not find
+loose_keys = 42
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
