@@ -122,7 +122,7 @@ anything differs, so a scheduled run that cannot reproduce the committed outputs
 as a failure.
 
 `keep-committed REPORT` (the update runs, after every check of the run's own bytes; the files of a
-definition that calls no numerical library stay as written, for they have no rerun noise) puts the
+definition that works in fractions, whole numbers or plain float operations stay as written, for they have no rerun noise) puts the
 committed bytes back in every file that compare's REPORT classified `within tolerance` (the smaller of 1e-9 and what the
 entry holds the side to; a value that moved further, by less than 1e-9 of itself, is `moved within 1e-9`, and the new one is committed), `bound` or
 `subspace` (a value that is not unique, rewritten as another valid vector): the rerun reproduced the committed output by the rule a verify run applies (last
@@ -1383,10 +1383,16 @@ def keep_committed(paths: list[str]) -> None:
 
 
 NUMERICAL = {"numpy", "scipy", "mpmath", "networkx", "sympy", "gmpy2"}
+# The functions of Python's math that are whole-number work or rounded as IEEE 754 asks. The others (log, exp, sin, a power with
+# any other exponent than a written whole number) are the C library's, which picks a routine by the processor, and the last digit
+# with it. The square of a float goes through its pow too and is let pass: said here, not proven.
+ROUNDED = {"sqrt", "isqrt", "gcd", "lcm", "comb", "perm", "factorial", "floor", "ceil", "trunc", "inf", "nan", "isnan", "isinf",
+           "isfinite", "isclose", "fsum", "fabs", "copysign", "prod", "ulp", "nextafter", "ldexp", "frexp"}
 
 
 def imported(script: Path, seen: set[Path] | None = None) -> set[str]:
-    """The modules a script imports, in a function too, and those of the helpers of this repository that it imports."""
+    """The modules a script imports, in a function too, and those of the helpers of this repository that it imports; with
+    them `math.log` and the like for what is not in ROUNDED, and `**` for a power whose exponent is no written whole number."""
     import ast
     seen = set() if seen is None else seen
     if script in seen:
@@ -1399,21 +1405,34 @@ def imported(script: Path, seen: set[Path] | None = None) -> set[str]:
         elif isinstance(node, ast.ImportFrom):
             names = [node.module or "", *(f"{node.module}.{a.name}" for a in node.names)]
         else:
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in ("math", "cmath") \
+                    and node.attr not in ROUNDED:
+                out.add(f"math.{node.attr}")
+            if isinstance(node, (ast.BinOp, ast.AugAssign)) and isinstance(node.op, ast.Pow):
+                by = node.right if isinstance(node, ast.BinOp) else node.value
+                if not (isinstance(by, ast.Constant) and isinstance(by.value, int)):
+                    out.add("**")
             continue
+        out |= {f"math.{a.name}" for a in node.names if a.name not in ROUNDED} if getattr(node, "module", "") == "math" else set()
         for name in names:
             ours = [p for d in (script.parent, HARNESS / "oracles", HARNESS, ROOT) if (p := d / (name.replace(".", "/") + ".py")).exists()]
             out |= imported(ours[0], seen) if ours else {name.split(".")[0]}
     return out
 
 
+def machine_free(script: Path) -> bool:
+    """Whether a script works in fractions, whole numbers, or floats by the four operations and the square root alone: its
+    last digit then depends neither on a BLAS nor on the processor."""
+    return not any(m in NUMERICAL or m == "**" or m.startswith("math.") for m in imported(script))
+
+
 def plain_definitions() -> set[str]:
-    """The entries whose definition calls no numerical library: Python's own arithmetic, in fractions or in floats, whose
-    last digit does not depend on a BLAS or on the machine it ran on. Their files have no rerun noise."""
+    """The entries whose definition gives the same bytes on every machine (machine_free). Their files have no rerun noise."""
     by: dict[bool, set[str]] = {True: set(), False: set()}
     for s in sorted((HARNESS / "oracles").glob("*definition_oracle.py")):
         if re.search(r"^AREAS? = None", s.read_text(), re.M):
             continue        # it picks entries out of every area: which ones, its text does not say
-        by[not imported(s) & NUMERICAL] |= set(unit_entries(s) or ())
+        by[machine_free(s)] |= set(unit_entries(s) or ())
     return by[True] - by[False]
 
 
@@ -1426,7 +1445,7 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
     # boost and JGraphT's JDK moved, and three JGraphT bounds of the new version were put back).
     moved = {v.split("/")[2] for v in rep.get("versions", []) if v.count("/") == 3}
     reproduced = [f["path"] for f in files if f["outcome"] in KEEP_COMMITTED]
-    # A definition without a numerical library writes the same bytes on every machine: where they differ from the
+    # A definition in fractions, whole numbers or plain float operations writes the same bytes on every machine: where they differ from the
     # committed ones, the script was made more exact since, and its bytes are the better ones.
     plain = plain_definitions() if any(p.split("/")[2] == "definition" for p in reproduced) else set()
     exact = [p for p in reproduced if p.split("/")[2] == "definition" and Path(p).stem in plain]
@@ -1440,8 +1459,8 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
                  f"({', '.join(sorted(moved))}), so their outputs are the new version's:\n"
                  + "".join(f"- `{p}`\n" for p in new_version[:50]))
     if exact:
-        text += (f"Left as written: {len(exact)} file(s) of definitions that call no numerical library. Their bytes are the same on every "
-                 "machine, so the committed ones were an older script's:\n" + "".join(f"- `{p}`\n" for p in exact[:50]))
+        text += (f"Left as written: {len(exact)} file(s) of definitions that work in fractions, whole numbers or plain float operations. Their "
+                 "bytes are the same on every machine, so the committed ones were an older script's:\n" + "".join(f"- `{p}`\n" for p in exact[:50]))
     came = [f["path"] for f in files if f["outcome"] == MOVED]
     if came:
         text += (f"Moved: {len(came)} file(s) differ by less than 1e-9 of the value and by more than their entry's own tolerance, so the new "

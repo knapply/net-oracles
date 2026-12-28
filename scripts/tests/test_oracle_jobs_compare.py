@@ -109,7 +109,7 @@ class Compare(unittest.TestCase):
         got = {f["path"].rsplit("/", 1)[-1]: f["outcome"] for f in json.loads(rep.read_text())["files"]}
         self.assertEqual(got, {"degree_all.csv": "differs", "wide.csv": "within tolerance", "heur.csv": "bound"})
 
-    def test_the_bytes_of_a_definition_without_a_numerical_library_arrive(self):
+    def test_the_bytes_of_a_definition_that_no_machine_changes_arrive(self):
         # They are the same on every machine, so a last digit that differs is an older script's (cr_mean_min was committed
         # 1.6e-13 off -11/6 long after its script worked in whole numbers).
         exact, noisy, tool = (self.root / f"harness/golden/{o}/fx_plain/{e}.csv" for o, e in
@@ -397,15 +397,18 @@ class Compare(unittest.TestCase):
 
 
 class PlainDefinitions(unittest.TestCase):
-    def test_which_definitions_call_a_numerical_library(self):
-        # by what a script imports, in a function and through a helper of the repository too
+    def test_which_definitions_depend_on_the_machine(self):
+        # by what a script imports or calls, in a function and through a helper of the repository too
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             (d / "help_er.py").write_text("def f():\n    from scipy import linalg\n")
             for name, text, want in (("a", "import math\nfrom fractions import Fraction\n", False), ("b", "import help_er\n", True),
-                                     ("c", "def g():\n    import numpy as np\n", True), ("d", "from help_er import f\n", True)):
+                                     ("c", "def g():\n    import numpy as np\n", True), ("d", "from help_er import f\n", True),
+                                     ("e", "import math\nx = math.sqrt(2) ** 2\n", False), ("f", "import math\nx = math.log(2)\n", True),
+                                     ("g", "from math import exp\n", True), ("h", "x = 2.0 ** 0.5\n", True), ("i", "x = 2\nx **= x\n", True),
+                                     ("j", "import e\n", False), ("k", "import f\n", True)):
                 (d / f"{name}.py").write_text(text)
-                self.assertEqual(bool(oracle_jobs.imported(d / f"{name}.py") & oracle_jobs.NUMERICAL), want, name)
+                self.assertEqual(oracle_jobs.machine_free(d / f"{name}.py"), not want, name)
         plain = oracle_jobs.plain_definitions()
         self.assertTrue({"cr_mean_min", "mixing_degree_weighted"} <= plain)
         self.assertFalse({"lr_qap", "eig_laplacian_smallest"} & plain)

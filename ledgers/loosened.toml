@@ -5069,10 +5069,10 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "An update run leaves the new bytes of a definition that calls no numerical library, where it had put the older ones back. They are within the rerun tolerance still, and the run's page names them."
+lets_pass = ""
+why = "(before: An update run leaves the new bytes of a definition that calls no numerical library, where it had put the older ones back. They are within the rerun tolerance still, and the run's page names them.)"
 items = [
-  "scripts/oracle_jobs.py: cmd_keep_committed(): does 46f81481c493 -> 77feb8c4b829",
+  "scripts/oracle_jobs.py: cmd_keep_committed(): does 46f81481c493 -> 84c9b986a0cb",
 ]
 
 [[loosened]]

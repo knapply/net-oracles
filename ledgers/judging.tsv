@@ -3525,6 +3525,7 @@ scripts/oracle_jobs.py	NUMERICAL	e98f9e1fd747
 scripts/oracle_jobs.py	ORACLES	0584fdb14cb0
 scripts/oracle_jobs.py	PROTOCOL_PASS	f9225723c80f
 scripts/oracle_jobs.py	ROOT	105d73ed2ade
+scripts/oracle_jobs.py	ROUNDED	e949168386fb
 scripts/oracle_jobs.py	R_PKG_RE	22a692a9b5c5
 scripts/oracle_jobs.py	R_RUN_RE	da961e40563c
 scripts/oracle_jobs.py	R_SIZED	1948fc130c7d
@@ -3555,7 +3556,7 @@ scripts/oracle_jobs.py	check_jobs()	2f15df5b882c
 scripts/oracle_jobs.py	classify()	63d3f659568c
 scripts/oracle_jobs.py	cmd_compare()	883e01f45493
 scripts/oracle_jobs.py	cmd_guard_sized()	93c215170def
-scripts/oracle_jobs.py	cmd_keep_committed()	77feb8c4b829
+scripts/oracle_jobs.py	cmd_keep_committed()	84c9b986a0cb
 scripts/oracle_jobs.py	cmd_protocol_check()	6e1b2b86a44d
 scripts/oracle_jobs.py	cmd_run()	88b8d77cdfb0
 scripts/oracle_jobs.py	compare_bytes()	2c2161f4c01f
@@ -3567,10 +3568,11 @@ scripts/oracle_jobs.py	entry_rules()	af42e8fd6f07
 scripts/oracle_jobs.py	fixture_tags()	ce422e011b02
 scripts/oracle_jobs.py	groups()	ef2cbf30bfda
 scripts/oracle_jobs.py	hosted_shards()	a72d5be885cc
-scripts/oracle_jobs.py	imported()	597d1f3a06e2
+scripts/oracle_jobs.py	imported()	21543f44e0cc
 scripts/oracle_jobs.py	job_fixtures()	0ac1f1f041da
 scripts/oracle_jobs.py	jobs()	07135da6035f
 scripts/oracle_jobs.py	keep_committed()	2e65c06bdee1
+scripts/oracle_jobs.py	machine_free()	395b128e1451
 scripts/oracle_jobs.py	main()	0dbbce7c801e
 scripts/oracle_jobs.py	mark_unplanned()	15c24d6231ff
 scripts/oracle_jobs.py	needs()	e8f6f1777bb5
@@ -3578,7 +3580,7 @@ scripts/oracle_jobs.py	no_answer()	b864a31cd940
 scripts/oracle_jobs.py	no_value()	365b99bd7811
 scripts/oracle_jobs.py	own_tolerance()	17311f64a962
 scripts/oracle_jobs.py	parse_path()	21485310a990
-scripts/oracle_jobs.py	plain_definitions()	d887cf7f4ba6
+scripts/oracle_jobs.py	plain_definitions()	17af5e2d950c
 scripts/oracle_jobs.py	protocol_check()	4a5d2e8b5cf9
 scripts/oracle_jobs.py	r_packages()	44ed699b17eb
 scripts/oracle_jobs.py	rerun_tolerance()	902ae10342c4
