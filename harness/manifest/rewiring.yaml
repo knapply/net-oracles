@@ -32,7 +32,9 @@ swap_double:
       differs_when: [loops]
       reason: >-
         NetworkX swaps two loops, u - u and x - x, for u - x twice, one edge in a simple graph: an edge and two
-        degrees are lost (F363, a defect). The definition asks only whether the graph has a swap.
+        degrees are lost (F363, a defect). The definition asks only whether the graph has a swap. On three nodes it
+        can have one, of a loop and an edge (0 - 0 and 1 - 2 become 0 - 1 and 0 - 2), where NetworkX refuses every graph
+        of fewer than four.
       note: >-
         Self-loops are used up: a swap that takes a loop cannot be undone, for no swap makes one, so ten swaps can
         end after fewer in a graph that has none left, and NetworkX refuses though the graph had a swap (8

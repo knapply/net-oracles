@@ -2,8 +2,8 @@
 """Definition oracle for edge swaps, reference graphs, and the rich-club
 coefficient: the contract a rewired graph must satisfy (degrees kept,
 no self-loop or parallel edge added, connected where required, as many edges), or NA where the
-procedure cannot run (too few nodes or edges, a disconnected input, or,
-found by exhaustive search, no swap at all); and the rich-club
+procedure cannot run (a disconnected input; too few nodes for the connected
+swap; for the others, found by exhaustive search, no swap at all); and the rich-club
 coefficient by direct counting.
 
     python3 oracles/rewiring_definition_oracle.py
@@ -52,7 +52,8 @@ def connected(fx, pairs):
 
 
 def any_double_swap(fx, pairs):
-    # u - v and x - y become u - x and v - y; two loops would become one edge twice
+    # u - v and x - y become u - x and v - y; two loops would become one edge twice. A loop and an edge that do not
+    # touch have a swap on three nodes: 0 - 0 and 1 - 2 become 0 - 1 and 0 - 2
     nb = neighbours(fx, pairs)
     ends = [(a, b) for a, b in pairs] + [(b, a) for a, b in pairs if a != b]
     for u, v in ends:
@@ -111,7 +112,7 @@ def compute(fx, e):
     m = len(pairs)
     if p == "double":
         # no swap exists: no result
-        return [(1, 1, m)] if fx.n >= 4 and m >= 2 and any_double_swap(fx, pairs) else [NA]
+        return [(1, 1, m)] if any_double_swap(fx, pairs) else [NA]
     if p == "directed":
         # the three-arc swap of Erdos, Miklos and Toroczkai (2010): a -> b -> c -> d becomes
         # a -> c -> b -> d. Whether one exists is found by trying every such path; the reversal

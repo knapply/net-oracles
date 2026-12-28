@@ -1,5 +1,6 @@
 """The values worked out a second time (runner/again.py): each rule against the definition's committed values on every network
 it reaches, and against wrong ones planted in them."""
+import itertools
 import json
 import math
 import sys
@@ -262,6 +263,46 @@ class SwapOfThreeArcs(unittest.TestCase):
                 got = self.due(n, arcs)
                 self.assertEqual(got == [1, 1, 1, len(arcs)], want, arcs)
                 self.assertEqual(len(got) == 1 and math.isnan(got[0]), not want, arcs)
+                count[want] += 1
+        self.assertGreater(min(count.values()), 500)
+
+
+class SwapOfTwoEdges(unittest.TestCase):
+    """Where two edges, or a loop and an edge, have a swap, by trying every other pair of node pairs in their place."""
+
+    @staticmethod
+    def made(n, edges):
+        """Whether two edges can be replaced by two others that are not there, no loop, with every degree kept (a loop counts
+        twice)."""
+        cells = [(a, b) for a in range(n) for b in range(a + 1, n)]
+        return any(sorted((*p, *q)) == sorted((*r, *s)) for p, q in itertools.combinations(sorted(edges), 2)
+                   for r, s in itertools.combinations(cells, 2) if r not in edges and s not in edges)
+
+    def test_a_loop_and_an_edge_have_one(self):
+        def due(n, *edges):
+            return again.swap_owes(False)(objects.Graph(n, False, [(a, b, 1.0) for a, b in edges]))
+        self.assertEqual(due(3, (0, 0), (1, 2)), [1, 1, 2])
+        self.assertEqual(due(5, (0, 0), (1, 1), (2, 3), (3, 4), (2, 2)), [1, 1, 5])
+        for none in (((0, 0), (1, 1)), ((0, 0), (0, 1)), ((0, 0), (1, 2), (0, 1)), ((0, 0),)):
+            self.assertTrue(math.isnan(due(3, *none)[0]), none)
+        self.assertTrue(self.made(3, {(0, 0), (1, 2)}))
+
+    def test_every_small_graph(self):
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import rewiring_definition_oracle as oracle
+        import types
+        count = {True: 0, False: 0}
+        for n, loops in ((1, True), (2, True), (3, True), (4, True), (5, False)):
+            cells = [(a, b) for a in range(n) for b in range(a if loops else a + 1, n)]
+            for bits in range(1 << len(cells)):
+                edges = {c for k, c in enumerate(cells) if bits >> k & 1}
+                want = self.made(n, edges)
+                got = again.swap_owes(False)(objects.Graph(n, False, [(a, b, 1.0) for a, b in edges]))
+                self.assertEqual(got == [1, 1, len(edges)], want, edges)
+                self.assertEqual(len(got) == 1 and math.isnan(got[0]), not want, edges)
+                fx = types.SimpleNamespace(n=n, directed=False, src=[a for a, _b in edges], tgt=[b for _a, b in edges])
+                self.assertEqual(oracle.compute(fx, {"fn": "swap_contract", "procedure": "double"}),
+                                 [(1, 1, len(edges))] if want else [oracle.NA], edges)
                 count[want] += 1
         self.assertGreater(min(count.values()), 500)
 
