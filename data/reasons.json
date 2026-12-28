@@ -35056,14 +35056,15 @@
   "measure": "network_autocorrelation",
   "tool": "sna",
   "state": "checked-defect",
-  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 253 comparisons with the reference value 193 agree and 60 differ.",
-  "short": "Wrong on some inputs: lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482).",
+  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 253 comparisons with the reference value 193 agree and 60 differ.",
+  "short": "Wrong on some inputs: lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485).",
   "reason_incomplete": false,
   "tool_version": "2.8",
-  "observed": "F482: rho2 = 1.2626 with log-likelihood -6.6517 on two triangles and a node without a tie. Started at rho = 0.8 the same call gives 0.7940 with -6.5737, which is higher. No warning comes with the first answer, the result holds no convergence code, and summary() gives its rho2 a p-value of 5.8e-05.",
-  "expected": "F482: 0.7940: the help page calls rho2 \"the MLE for rho2\", and by the published log-likelihood of the model, which is lnam's own number at both answers, 0.794 is the highest of all rho between -100 and 100 and not only of those between -1 and 1.",
+  "observed": "F482: rho2 = 1.2626 with log-likelihood -6.6517 on two triangles and a node without a tie. Started at rho = 0.8 the same call gives 0.7940 with -6.5737, which is higher. No warning comes with the first answer, the result holds no convergence code, and summary() gives its rho2 a p-value of 5.8e-05. F485: rho2 = 0 with log-likelihood -10.6585 on a path of five nodes, by the plain call. The formula is higher on both sides of 0, and the same call started at rho = -0.3 gives -0.6474 with -10.1256. The warning \"NaNs produced\" comes with the answer, and summary() prints NaN for the standard errors of the coefficients and of rho2.",
+  "expected": "F482: 0.7940: the help page calls rho2 \"the MLE for rho2\", and by the published log-likelihood of the model, which is lnam's own number at both answers, 0.794 is the highest of all rho between -100 and 100 and not only of those between -1 and 1. F485: -0.647: the help page says that the parameters are estimated by maximum likelihood, and by the published log-likelihood of the model, which is lnam's own number at both answers, that is the highest of all rho between -100 and 100. Neither the page nor the warning says that a start has to be given.",
   "findings": [
-   "F482"
+   "F482",
+   "F485"
   ],
   "comparisons": {
    "agreeing": 193,
