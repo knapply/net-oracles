@@ -1995,7 +1995,9 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
 
 def _missed_leading(c, weighted) -> bool:
     """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
-    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, the real part of
+    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, or on three nodes,
+    a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (on 163 of 7,133 random
+    networks of three nodes with weights, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose second is below 19/20), the real part of
     an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
     x a^T x is r within a thousandth (1.00003 for 1)."""
     import numpy as np
@@ -2005,7 +2007,8 @@ def _missed_leading(c, weighted) -> bool:
     z = _spectrum(a)
     size, root = np.sort(abs(z)), max(z.real)
     if not x.any():
-        return len(z) > 1 and size[-2] >= 0.95 * size[-1] > 1e-9 * abs(a).max()
+        three = c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
+        return len(z) > 1 and size[-2] >= (0.4 if three else 0.95) * size[-1] > 1e-9 * abs(a).max()
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
