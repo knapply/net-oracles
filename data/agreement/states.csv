@@ -422,6 +422,7 @@ ergm_sim_mean,ergm,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,33,0,0,0,0,0,0
 ergm_statistics,ergm,checked-convention,41,30,0,13,0,0,0,0,0,0,27,0,25,0,0,0,0,0,0
 fast_greedy,igraph,checked-defect,20,10,0,21,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0
 fast_greedy,networkx,checked-convention,57,9,0,21,0,0,0,0,0,0,0,0,13,0,0,0,0,2,0
+fast_greedy,pyigraph,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 feedback_sets,pyigraph,checked-defect,75,0,0,0,0,0,0,0,0,133,0,0,14,0,0,0,0,0,0
 find_cycle,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,61,0,0,0,0,0,0,14,0
 flow_betweenness,pyigraph,checked-agrees,121,0,0,0,0,0,0,16,0,0,73,0,2,0,0,0,0,8,0

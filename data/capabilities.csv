@@ -1603,7 +1603,7 @@ eulerian,jgrapht,reported-in-docs,HierholzerEulerianCycle,0,0,API listing
 factions_errors,ucinet,reported-in-docs,,0,0,published documentation
 fast_greedy,igraph,checked-defect,cluster_fast_greedy,20,10,
 fast_greedy,networkx,checked-convention,greedy_modularity_communities; naive_greedy_modularity_communities,57,9,
-fast_greedy,pyigraph,reported-in-docs,community_fastgreedy,0,0,API listing
+fast_greedy,pyigraph,checked-defect,community_fastgreedy,0,0,API listing
 fast_greedy,ucinet,reported-in-docs,"Community detection (6.7xx): FastGreedy, LabelProp, LocalGreedy (6.809), Louvain-type, Moca, Girvan-Newman, factor-analysis clustering, polish partitions, Initi; FastGreedy",0,0,published documentation
 feedback_sets,igraph,reported-in-docs,feedback_arc_set; feedback_vertex_set,0,0,API listing
 feedback_sets,pyigraph,checked-defect,feedback_arc_set; feedback_vertex_set,75,0,API listing

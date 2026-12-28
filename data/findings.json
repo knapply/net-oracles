@@ -4889,5 +4889,28 @@
    "version": "3.7",
    "date": "2026-12-27"
   }
+ },
+ {
+  "id": "F480",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "fast_greedy",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "community_fastgreedy sometimes makes a merger that is not the best one",
+  "affected_if": "you use community_fastgreedy and rely on each merger being the one that raises the modularity most, or compare its result with another program's",
+  "reproduction": "import igraph\nfrom itertools import combinations\ng = igraph.Graph([(6, 5), (3, 2), (7, 3), (7, 0), (5, 4), (5, 2), (7, 2), (4, 1), (6, 4), (3, 0)])\nlabel = list(range(8))\ndef merged(a, b):                                   # the groups once a and b are one, and their modularity\n    new = [a if x == b else x for x in label]\n    return round(g.modularity(new), 4), new\nfor a, b in g.community_fastgreedy().merges[:4]:    # igraph numbers a new group 8, 9, ...\n    best = max(merged(x, y)[0] for x, y in combinations(set(label), 2))\n    value, new = merged(a, b)\n    print(\"igraph's merger gives\", value, \"- the best one\", best)\n    label = [max(8, max(label) + 1) if x == a else x for x in new]",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "igraph's merger gives -0.05 - the best one -0.05\nigraph's merger gives 0.02 - the best one 0.02\nigraph's merger gives 0.145 - the best one 0.145\nigraph's merger gives 0.215 - the best one 0.225",
+  "observed": "On 8 nodes and 10 edges the fourth merger joins nodes 5 and 6 and gives a modularity of 0.215.",
+  "expected": "Node 2 joined to the group of 0, 3 and 7, which gives 0.225. The documentation says that the algorithm \"merges individual nodes into communities in a way that greedily maximizes the modularity score of the graph\", and names Clauset, Newman and Moore, whose rule takes the largest gain at each step.",
+  "evidence": "Run as a black box; the gains are whole numbers here (modularity times the square of twice the number of edges), so no tie and no rounding is behind it: 14 is taken where 16 is there. Of 400 random graphs of 70 nodes and 150 edges 149 had such a merger, 602 in all, and of 40,000 of 10 nodes and 14 edges 20 had one. Of 27 on 10 nodes the partition returned had a lower modularity on 5 than 60 runs of the best mergers, ties broken at random. R igraph 2.3.4 returns the same modularity as python-igraph on a graph of 68 nodes and 156 edges where 9 of the 66 mergers are not the best.",
+  "references": [
+   "clauset2004finding"
+  ],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-28"
+  }
  }
 ]
