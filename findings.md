@@ -9163,7 +9163,7 @@ Last tested: 3.7, 2026-12-28.
 
 **Observed:** On a path of 7 nodes with five edges of weight 1 and one of 10,000,000 the call with tol=1e-10 does not end; with 1,000,000 it answers in a hundredth of a second.
 
-**Expected:** 0.0489435027, the second smallest eigenvalue of the normalized Laplacian (a dense eigensolver gives it, and so does the default method), or an error after a limit of steps, as NetworkX's power iterations have. The documentation of tol names no limit below which the call cannot end.
+**Expected:** 0.0489435027, the second smallest eigenvalue of the normalized Laplacian (a dense eigensolver gives it, and so does the default method), or an error after a limit of steps, as NetworkX's power iterations have. The documentation of both functions names no limit below which the call cannot end; the docstring of the internal function that iterates does warn: "There is no limit on number of iterations."
 
 **Reproduction:**
 

@@ -25,3 +25,4 @@ findings F454.evidence	does not say how path lengths are compared	centrality.bet
 findings F460.expected	does not say that a disconnected network needs regularization	embedding.Spectral, scikit-network 0.33.5	2026-12-26	the docstrings of the class and of fit printed from the installed package and read whole
 findings F461.expected	mentions no restriction on self-loops	connected_double_edge_swap, NetworkX 3.7	2026-12-26	the docstring printed from the installed package and read whole
 findings F478.evidence	does not mention directed graphs	dispersion, NetworkX 3.7	2026-12-27	the docstring printed from the installed package and read whole
+*	names no limit below which the call cannot end	algebraic_connectivity and fiedler_vector, NetworkX 3.7	2026-12-28	the docstring printed from the installed package and read whole
