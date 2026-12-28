@@ -121,7 +121,8 @@ like a difference; a lock change comes with the update that rewrites VERSION. Ex
 anything differs, so a scheduled run that cannot reproduce the committed outputs shows up
 as a failure.
 
-`keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
+`keep-committed REPORT` (the update runs, after every check of the run's own bytes; the files of a
+definition that calls no numerical library stay as written, for they have no rerun noise) puts the
 committed bytes back in every file that compare's REPORT classified `within tolerance` (the smaller of 1e-9 and what the
 entry holds the side to; a value that moved further, by less than 1e-9 of itself, is `moved within 1e-9`, and the new one is committed), `bound` or
 `subspace` (a value that is not unique, rewritten as another valid vector): the rerun reproduced the committed output by the rule a verify run applies (last
@@ -1381,6 +1382,41 @@ def keep_committed(paths: list[str]) -> None:
                        capture_output=True)
 
 
+NUMERICAL = {"numpy", "scipy", "mpmath", "networkx", "sympy", "gmpy2"}
+
+
+def imported(script: Path, seen: set[Path] | None = None) -> set[str]:
+    """The modules a script imports, in a function too, and those of the helpers of this repository that it imports."""
+    import ast
+    seen = set() if seen is None else seen
+    if script in seen:
+        return set()
+    seen.add(script)
+    out: set[str] = set()
+    for node in ast.walk(ast.parse(script.read_text())):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [node.module or "", *(f"{node.module}.{a.name}" for a in node.names)]
+        else:
+            continue
+        for name in names:
+            ours = [p for d in (script.parent, HARNESS / "oracles", HARNESS, ROOT) if (p := d / (name.replace(".", "/") + ".py")).exists()]
+            out |= imported(ours[0], seen) if ours else {name.split(".")[0]}
+    return out
+
+
+def plain_definitions() -> set[str]:
+    """The entries whose definition calls no numerical library: Python's own arithmetic, in fractions or in floats, whose
+    last digit does not depend on a BLAS or on the machine it ran on. Their files have no rerun noise."""
+    by: dict[bool, set[str]] = {True: set(), False: set()}
+    for s in sorted((HARNESS / "oracles").glob("*definition_oracle.py")):
+        if re.search(r"^AREAS? = None", s.read_text(), re.M):
+            continue        # it picks entries out of every area: which ones, its text does not say
+        by[not imported(s) & NUMERICAL] |= set(unit_entries(s) or ())
+    return by[True] - by[False]
+
+
 def cmd_keep_committed(report: Path, summary: Path | None) -> int:
     """Restores the files compare's report classified within tolerance; the rest stay as written."""
     rep = json.loads(report.read_text())
@@ -1390,8 +1426,12 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
     # boost and JGraphT's JDK moved, and three JGraphT bounds of the new version were put back).
     moved = {v.split("/")[2] for v in rep.get("versions", []) if v.count("/") == 3}
     reproduced = [f["path"] for f in files if f["outcome"] in KEEP_COMMITTED]
-    kept = [p for p in reproduced if p.split("/")[2] not in moved]
-    new_version = [p for p in reproduced if p.split("/")[2] in moved]
+    # A definition without a numerical library writes the same bytes on every machine: where they differ from the
+    # committed ones, the script was made more exact since, and its bytes are the better ones.
+    plain = plain_definitions() if any(p.split("/")[2] == "definition" for p in reproduced) else set()
+    exact = [p for p in reproduced if p.split("/")[2] == "definition" and Path(p).stem in plain]
+    kept = [p for p in reproduced if p.split("/")[2] not in moved and p not in exact]
+    new_version = [p for p in reproduced if p.split("/")[2] in moved and p not in exact]
     keep_committed(kept)
     text = (f"Kept the committed bytes of {len(kept)} file(s) that this run reproduced "
             "(within the rerun tolerance, or a bound of the same shape): rerun noise is not committed.\n")
@@ -1399,6 +1439,9 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
         text += (f"Left as written: {len(new_version)} reproduced file(s) of tools whose version moved "
                  f"({', '.join(sorted(moved))}), so their outputs are the new version's:\n"
                  + "".join(f"- `{p}`\n" for p in new_version[:50]))
+    if exact:
+        text += (f"Left as written: {len(exact)} file(s) of definitions that call no numerical library. Their bytes are the same on every "
+                 "machine, so the committed ones were an older script's:\n" + "".join(f"- `{p}`\n" for p in exact[:50]))
     came = [f["path"] for f in files if f["outcome"] == MOVED]
     if came:
         text += (f"Moved: {len(came)} file(s) differ by less than 1e-9 of the value and by more than their entry's own tolerance, so the new "

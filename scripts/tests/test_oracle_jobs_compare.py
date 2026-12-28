@@ -109,6 +109,28 @@ class Compare(unittest.TestCase):
         got = {f["path"].rsplit("/", 1)[-1]: f["outcome"] for f in json.loads(rep.read_text())["files"]}
         self.assertEqual(got, {"degree_all.csv": "differs", "wide.csv": "within tolerance", "heur.csv": "bound"})
 
+    def test_the_bytes_of_a_definition_without_a_numerical_library_arrive(self):
+        # They are the same on every machine, so a last digit that differs is an older script's (cr_mean_min was committed
+        # 1.6e-13 off -11/6 long after its script worked in whole numbers).
+        exact, noisy, tool = (self.root / f"harness/golden/{o}/fx_plain/{e}.csv" for o, e in
+                              (("definition", "exact"), ("definition", "noisy"), ("networkx", "exact")))
+        for p in (exact, noisy, tool):
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("value\n0.30000000000000004\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "x")
+        rep, page = self.root / "compare.json", self.root / "page.md"
+        files = [{"path": str(p.relative_to(self.root)), "outcome": "within tolerance"} for p in (exact, noisy, tool)]
+        rep.write_text(json.dumps({"files": files, "versions": []}))
+        for p in (exact, noisy, tool):
+            p.write_text("value\n0.3\n")
+        with mock.patch.object(oracle_jobs, "plain_definitions", lambda: {"exact"}):
+            self.assertEqual(oracle_jobs.cmd_keep_committed(rep, page), 0)
+        self.assertEqual([p.read_text() for p in (exact, noisy, tool)],
+                         ["value\n0.3\n"] + ["value\n0.30000000000000004\n"] * 2)
+        self.assertIn("Kept the committed bytes of 2 file(s)", page.read_text())
+        self.assertIn("Left as written: 1 file(s) of definitions", page.read_text())
+
     def test_a_value_that_moved_past_its_entrys_own_tolerance_arrives(self):
         """The plant: a definition that is now worked out exactly gives 0 where 9.9e-13 is committed, under a tolerance of
         1e-14. The update put the old bytes back (the difference is below 1e-9), so the exact value never arrived. A number
@@ -372,6 +394,21 @@ class Compare(unittest.TestCase):
         import io
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(oracle_jobs.cmd_protocol_check("definition", self.root / "emit", None), 1)
+
+
+class PlainDefinitions(unittest.TestCase):
+    def test_which_definitions_call_a_numerical_library(self):
+        # by what a script imports, in a function and through a helper of the repository too
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "help_er.py").write_text("def f():\n    from scipy import linalg\n")
+            for name, text, want in (("a", "import math\nfrom fractions import Fraction\n", False), ("b", "import help_er\n", True),
+                                     ("c", "def g():\n    import numpy as np\n", True), ("d", "from help_er import f\n", True)):
+                (d / f"{name}.py").write_text(text)
+                self.assertEqual(bool(oracle_jobs.imported(d / f"{name}.py") & oracle_jobs.NUMERICAL), want, name)
+        plain = oracle_jobs.plain_definitions()
+        self.assertTrue({"cr_mean_min", "mixing_degree_weighted"} <= plain)
+        self.assertFalse({"lr_qap", "eig_laplacian_smallest"} & plain)
 
 
 if __name__ == "__main__":
