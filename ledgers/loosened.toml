@@ -5104,7 +5104,7 @@ from = "item"
 lets_pass = "fewer"
 why = "The command also fails when the list of ranges, or that of the bounds a theorem proves, has another number of lines than its pin; nothing it refused before passes."
 items = [
-  "scripts/golden_audit.py: main(): does d2376233d5ed -> 8145c449a48b",
+  "scripts/golden_audit.py: main(): does d2376233d5ed -> d5be2d8a8219",
 ]
 
 [[loosened]]
@@ -5263,4 +5263,12 @@ lets_pass = "the same"
 why = "The networks with a self-loop, which a [[loops_once]] table is about, are listed here, beside the count that asks for them. The runner has no use for them and is published without the networks."
 items = [
   "scripts/corroboration.py: load_lineage(): does c8f61f1af952 -> 4c18c6117f30",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A script whose cells are dealt over several jobs was last run by one run or by several that had some of the jobs each: 3,591 good values were called unwritten after a run of four jobs of six and one of the other two. A value older than the runs that have all the jobs between them is refused as before; one that a run of some jobs alone should have written again is refused only once every job has run."
+items = [
+  "scripts/golden_audit.py: still_due(): does 2dac3319fbdf -> 15a1827ebac8",
 ]

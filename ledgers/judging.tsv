@@ -3515,6 +3515,7 @@ scripts/golden_audit.py	LEGACY	59d70c481e35
 scripts/golden_audit.py	MISSING	a5250bb7f195
 scripts/golden_audit.py	MISSING_HEADER	37c9b19a35b2
 scripts/golden_audit.py	OUTCOMES	ad5a9c5981ad
+scripts/golden_audit.py	PART	264b556ba9f6
 scripts/golden_audit.py	PREDICATE	e73ee7be7371
 scripts/golden_audit.py	PROVEN	c066368a4dd0
 scripts/golden_audit.py	RANGES	f3c286a5ef2a
@@ -3533,6 +3534,7 @@ scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
 scripts/golden_audit.py	golden_files()	49507878ae8a
 scripts/golden_audit.py	graph_size()	708ac6639875
 scripts/golden_audit.py	input_independent_problems()	9154beae7c59
+scripts/golden_audit.py	last_runs()	b43e53b21882
 scripts/golden_audit.py	left_out()	d31ace2231fc
 scripts/golden_audit.py	load_allow()	ecd4d67f71c2
 scripts/golden_audit.py	load_carried()	a1151277a692
@@ -3540,7 +3542,7 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	8145c449a48b
+scripts/golden_audit.py	main()	d5be2d8a8219
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
@@ -3549,10 +3551,11 @@ scripts/golden_audit.py	pinned_lines()	a0edbcc28e79
 scripts/golden_audit.py	planned()	06aa81b65e52
 scripts/golden_audit.py	range_problems()	ab84cb032d27
 scripts/golden_audit.py	read_pairs()	da5dd210f6e0
+scripts/golden_audit.py	run_jobs()	a24c53153d72
 scripts/golden_audit.py	sized_nonnumbers()	e6711defa5a5
 scripts/golden_audit.py	sized_problems()	ea73a5ac5dd5
 scripts/golden_audit.py	small_metas()	b166ba92b3cc
-scripts/golden_audit.py	still_due()	2dac3319fbdf
+scripts/golden_audit.py	still_due()	15a1827ebac8
 scripts/golden_audit.py	the lines outside every function	76ff516174b0
 scripts/golden_audit.py	unanswered()	88ce5e6db092
 scripts/golden_audit.py	unanswered_problems()	38d22668d8f6

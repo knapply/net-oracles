@@ -102,6 +102,7 @@ a script serves are not audited there, every other one is.
 from __future__ import annotations
 
 import difflib
+import json
 import math
 import os
 import re
@@ -201,27 +202,52 @@ def left_out(reports: Path) -> set[str]:
         {r["script"] for r in rows if not r["status"].startswith("unchanged")}
 
 
-def still_due(listing: dict, owners, idle: set[str]) -> tuple[set[str], set[str]]:
+PART = re.compile(r"(.+)-(\d+)of(\d+)")       # a job of a group whose cells are dealt over several: base-3of6
+
+
+def run_jobs(root: Path) -> dict[int, set[str]]:
+    """{run: its jobs} of harness/provenance/runs."""
+    return {int(p.stem): set(json.loads(p.read_text())["jobs"]) for p in (root / "harness" / "provenance" / "runs").glob("*.json")}
+
+
+def last_runs(keys: set[str], jobs: dict[int, set[str]]) -> set[int]:
+    """The runs that together are the last one of a script, from the RUN/JOB its files name. A group's cells are dealt over
+    N jobs, and a run can have been asked for some of them alone: then the runs before it count too, back to where together
+    they have all N. A run that had all of them is the last one by itself, as is one with no record here."""
+    out, seen = set(), set()
+    for run in sorted({int(k.split("/")[0]) for k in keys}, reverse=True):
+        part = next((m for k in keys if k.startswith(f"{run}/") and (m := PART.fullmatch(k.split("/")[1]))), None)
+        out.add(run)
+        if not part or run not in jobs:
+            break
+        seen |= {m.group(2) for j in jobs[run] if (m := PART.fullmatch(j)) and m.group(1, 3) == part.group(1, 3)}
+        if len(seen) >= int(part.group(3)):
+            break
+    return out
+
+
+def still_due(listing: dict, owners, idle: set[str], jobs: dict[int, set[str]]) -> tuple[set[str], set[str]]:
     """(the files a run may leave unwritten, those of them that cannot be told apart). A file stays without being
     written only where a script that writes it was left out as unchanged (`idle`) and wrote it when it last ran.
     `listing` is harness/provenance (value_trail.read_listing), `owners(path)` the scripts that write a file. The last
-    run of a script is the newest run that wrote a file of the same scripts: an older file of theirs was not written in
+    run of a script is the newest run that wrote a file of the same scripts (last_runs, with `jobs` from run_jobs: several,
+    where each had some of the jobs of a group): an older file of theirs was not written in
     that run, so no script writes it any more. The scripts' areas alone excused such a file, and blamed r_ergm.R, whose
     areas do not name where some of its entries stand, for 173 files it had not been asked for. Where two scripts serve
     one file (3 in 100), the files of its entry are compared, since each script has its own last run; and where only one
     of the two ran, the other may have written it: the second set."""
-    def run(path: str) -> int:
+    def key(path: str) -> str:
         _sha, made, rerun = listing[path]
-        key = rerun if rerun != "-" else made
-        return int(key.split("/")[0]) if key != "-" else 0
+        return rerun if rerun != "-" else made
     of = {p: tuple(sorted(owners(p))) for p in listing if p.startswith("harness/golden/") and p.count("/") == 4}
 
     def peers(path: str) -> tuple:
         return (*of[path], *([path.rpartition("/")[2]] if len(of[path]) > 1 else []))
-    last: dict[tuple, int] = {}
+    keys: dict[tuple, set[str]] = {}
     for p in of:
-        last[peers(p)] = max(last.get(peers(p), 0), run(p))
-    due = {p for p, who in of.items() if set(who) & idle and 0 < run(p) == last[peers(p)]}
+        keys.setdefault(peers(p), set()).update({key(p)} - {"-"})
+    last = {who: last_runs(k, jobs) for who, k in keys.items()}
+    due = {p for p, who in of.items() if set(who) & idle and key(p) != "-" and int(key(p).split("/")[0]) in last[peers(p)]}
     return due, {p for p in due if set(of[p]) - idle}
 
 
@@ -830,7 +856,7 @@ def main(argv: list[str]) -> int:
                 if who not in known:
                     known[who] = value_trail.scripts_of(*who, scripts, areas, across)
                 return known[who]
-            due, unsure = still_due(value_trail.read_listing(ROOT), owners, left_out(Path(files[1])))
+            due, unsure = still_due(value_trail.read_listing(ROOT), owners, left_out(Path(files[1])), run_jobs(ROOT))
             if unsure:
                 print(f"{len(unsure)} files have two scripts, of which one ran and one was left out: not told apart")
             files = files[2:]
