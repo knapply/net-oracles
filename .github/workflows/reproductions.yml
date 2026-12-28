@@ -57,6 +57,8 @@ jobs:
 
   run:
     needs: plan
+    # a red check of the plan hides no program: what each prints is wanted then too
+    if: ${{ !cancelled() && needs.plan.outputs.envs != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:

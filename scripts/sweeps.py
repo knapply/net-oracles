@@ -165,7 +165,8 @@ def run_one(path: Path, python: str | None, timeout: float) -> tuple[bool, str, 
     with tempfile.TemporaryDirectory() as d:
         copy = Path(d) / ("Sweep.java" if path.suffix == ".java" else "sweep" + path.suffix)
         copy.write_text(path.read_text())
-        e = dict(os.environ, PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1")
+        # the order of a set of strings differs from process to process, as for a user: a count that follows it is no count
+        e = dict({"PYTHONHASHSEED": "random"}, **os.environ) | {"OPENBLAS_NUM_THREADS": "1"}
         try:
             p = subprocess.run(rep.command(env, copy, python), cwd=d, env=e, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
