@@ -2,8 +2,8 @@
  "schema": 1,
  "pack": {
   "tag": "2026.12.6",
-  "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
-  "refpack_sha256": "b353dad6f15af13118d8b634917984a68511939cb78deefc114d91c7d77bc683"
+  "commit": "166994208f08be7b673c185829c61bbd13de1935",
+  "refpack_sha256": "f5ab0c389348fa6e09ab42e24b083755061713815a1e27c198ff0b3d38704903"
  },
  "fixtures": 41,
  "fixtures_not_judged": [],
@@ -17,20 +17,20 @@
   "no_value": 34,
   "other_unjudged": 766,
   "vacuous": 2145,
-  "value_vs_undefined": 250
+  "value_vs_undefined": 238
  },
  "units": {
-  "agree": 52335,
+  "agree": 52312,
   "agree_no_value": 1646,
   "alone": 1562,
   "bound": 389,
   "constant": 2288,
-  "convention": 3233,
+  "convention": 3224,
   "no_value": 51,
-  "one_source": 4904,
+  "one_source": 4927,
   "outside": 25,
   "unconfirmed": 30,
-  "undefined": 9238,
+  "undefined": 9247,
   "undefined_valued": 36,
   "vacuous": 1290
  },
@@ -100,8 +100,8 @@
    }
   }
  },
- "required": 128060,
- "judged": 128060,
+ "required": 128048,
+ "judged": 128048,
  "stale_waivers": [
   "davis_twomode/fast_greedy/networkx",
   "gnp_und_dense/fast_greedy/networkx",
@@ -215,11 +215,11 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4985bae8ada81f4c0120bf8bd3205dbaee772eb4cb00a58d29d00b9670e0dbcd",
-   "lines": 128060
+   "sha256": "e2fa189eb412848f0c1a7210545547371bb185c36bbabf1713bd0772b22e52c6",
+   "lines": 128048
   },
   "units.csv": {
-   "sha256": "fd17467facf0220ebb113480d815c1e7be6f948a713fab1380ab7fc4416a9274",
+   "sha256": "3e86f1708692dc355fb83ff6928f42c0db8c3ecaa1ade9d0e1dc2ea72242835e",
    "lines": 77027
   }
  }

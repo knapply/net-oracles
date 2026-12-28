@@ -5145,57 +5145,6 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
-commits = ["de375b57d"]
-items = [
-  "agreement/corroboration_pin.toml: uncorroborated_rows: 6576 -> 6599",
-  "agreement/corroboration_raise.tsv: rows of row: + row / cut_node_multi / assort_attribute, row / cut_node_multi / assort_attribute_subset, row / cut_node_multi / assort_degree, row / cut_node_multi / assort_degree_pearson, row / cut_node_multi / assort_numeric, row / cut_node_multi / assortativity_degree_networkx and 6 more (1702fd2793)",
-  "assort_attribute: params: {\"coefficient\": \"attribute\", \"fn\": \"assort\"} -> {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"loops\": \"once\"}",
-  "assort_attribute_subset: params: {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
-  "assort_degree: params: {\"coefficient\": \"degree\", \"fn\": \"assort\"} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\"}",
-  "assort_degree_pearson: params: {\"coefficient\": \"degree\", \"fn\": \"assort\"} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\"}",
-  "assort_degree_subset: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
-  "assort_degree_subset_both_ends: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"keep\": \"both_ends\", \"subset\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"keep\": \"both_ends\", \"loops\"... (6532fecd12)",
-  "assort_degree_weighted: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"weighted\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\", \"weighted\": true}",
-  "assort_numeric: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\"} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"loops\": \"once\"}",
-  "assort_numeric_subset: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
-  "assort_numeric_subset_set_values: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"keep\": \"set_values\", \"subset\": true} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"keep\": \"set_values\", \"loop... (aca8496150)",
-  "avg_deg_conn: params: {\"fn\": \"avg_deg_conn\"} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\"}",
-  "avg_deg_conn_subset: params: {\"fn\": \"avg_deg_conn\", \"subset\": true} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\", \"subset\": true}",
-  "avg_deg_conn_weighted: params: {\"fn\": \"avg_deg_conn\", \"weighted\": true} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\", \"weighted\": true}",
-  "avg_nbr_deg: params: {\"fn\": \"avg_nbr_deg\"} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\"}",
-  "avg_nbr_deg_subset: params: {\"fn\": \"avg_nbr_deg\", \"subset\": true} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\", \"subset\": true}",
-  "avg_nbr_deg_weighted: params: {\"fn\": \"avg_nbr_deg\", \"weighted\": true} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\", \"weighted\": true}",
-  "harness/one_source.tsv: rows of assort_attribute: + assort_attribute / single",
-  "harness/one_source.tsv: rows of assort_attribute_subset: + assort_attribute_subset / single",
-  "harness/one_source.tsv: rows of assort_degree: + assort_degree / split",
-  "harness/one_source.tsv: rows of assort_degree_pearson: + assort_degree_pearson / single",
-  "harness/one_source.tsv: rows of assort_numeric: + assort_numeric / single",
-  "harness/one_source.tsv: rows of assortativity_degree_networkx: + assortativity_degree_networkx / split",
-  "harness/one_source.tsv: rows of assortativity_nominal_networkx: + assortativity_nominal_networkx / split",
-  "harness/one_source.tsv: rows of assortativity_values_networkx: + assortativity_values_networkx / split",
-  "harness/one_source.tsv: rows of mixing_attribute: + mixing_attribute / single",
-  "harness/one_source.tsv: rows of mixing_attribute_subset: + mixing_attribute_subset / single",
-  "harness/one_source.tsv: rows of mixing_degree: + mixing_degree / single",
-  "harness/one_source.tsv: rows of mixing_degree_weighted: + mixing_degree_weighted / single",
-  "mixing_attribute: params: {\"fn\": \"mixing\", \"kind\": \"attribute\"} -> {\"fn\": \"mixing\", \"kind\": \"attribute\", \"loops\": \"once\"}",
-  "mixing_attribute_subset: params: {\"fn\": \"mixing\", \"kind\": \"attribute\", \"subset\": true} -> {\"fn\": \"mixing\", \"kind\": \"attribute\", \"loops\": \"once\", \"subset\": true}",
-  "mixing_degree: params: {\"fn\": \"mixing\", \"kind\": \"degree\"} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\"}",
-  "mixing_degree_subset: params: {\"fn\": \"mixing\", \"kind\": \"degree\", \"subset\": true} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\", \"subset\": true}",
-  "mixing_degree_subset_both_ends: params: {\"fn\": \"mixing\", \"keep\": \"both_ends\", \"kind\": \"degree\", \"subset\": true} -> {\"fn\": \"mixing\", \"keep\": \"both_ends\", \"kind\": \"degree\", \"loops\": \"once\", \"subset\": true}",
-  "mixing_degree_weighted: params: {\"fn\": \"mixing\", \"kind\": \"degree\", \"weighted\": true} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\", \"weighted\": true}",
-]
-
-[[loosened]]
-from = "beside"
-items = [
-  "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
-  "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (dccf60f7a5)",
-  "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
-]
-
-[[loosened]]
 from = "item"
 lets_pass = "more"
 why = "Two places let something new through. The runs of a division are followed further on small networks (2,000,000 over nodes times edges, 400 at least), so the key that takes the distance between two runs as its size has one on more networks; its cause still finds both sides among the runs that it lists. And the trace of a published count accepts a unit that differs without a pair, where its `against` says that the side's own words refuse it: a side alone in its cell has no pair to name. Planted in fuzz/tests/test_computed_causes.py and scripts/tests/test_agreement.py."
@@ -5333,4 +5282,63 @@ items = [
   "fuzz/causes.py: _spectrum_of(): does ffa3d647c7cc -> 56ed23fb27a4",
   "fuzz/causes.py: plane_of_a_complex_pair(): does 30d66be1e300 -> 34fbc6a8b346",
   "runner/eigen_space.py: _space_of_parts(): does d6b100475089 -> 3747f8b378d8",
+]
+
+[[loosened]]
+from = "commit"
+why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
+commits = ["de375b57d"]
+items = [
+  "agreement/corroboration_pin.toml: uncorroborated_rows: 6576 -> 6599",
+  "agreement/corroboration_raise.tsv: rows of row: + row / cut_node_multi / assort_attribute, row / cut_node_multi / assort_attribute_subset, row / cut_node_multi / assort_degree, row / cut_node_multi / assort_degree_pearson, row / cut_node_multi / assort_numeric, row / cut_node_multi / assortativity_degree_networkx and 6 more (1702fd2793)",
+  "assort_attribute: params: {\"coefficient\": \"attribute\", \"fn\": \"assort\"} -> {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_attribute_subset: params: {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
+  "assort_degree: params: {\"coefficient\": \"degree\", \"fn\": \"assort\"} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_degree_pearson: params: {\"coefficient\": \"degree\", \"fn\": \"assort\"} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_degree_subset: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
+  "assort_degree_subset_both_ends: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"keep\": \"both_ends\", \"subset\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"keep\": \"both_ends\", \"loops\"... (6532fecd12)",
+  "assort_degree_weighted: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"weighted\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\", \"weighted\": true}",
+  "assort_numeric: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\"} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_numeric_subset: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
+  "assort_numeric_subset_set_values: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"keep\": \"set_values\", \"subset\": true} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"keep\": \"set_values\", \"loop... (aca8496150)",
+  "avg_deg_conn: params: {\"fn\": \"avg_deg_conn\"} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\"}",
+  "avg_deg_conn_subset: params: {\"fn\": \"avg_deg_conn\", \"subset\": true} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\", \"subset\": true}",
+  "avg_deg_conn_weighted: params: {\"fn\": \"avg_deg_conn\", \"weighted\": true} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\", \"weighted\": true}",
+  "avg_nbr_deg: params: {\"fn\": \"avg_nbr_deg\"} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\"}",
+  "avg_nbr_deg_subset: params: {\"fn\": \"avg_nbr_deg\", \"subset\": true} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\", \"subset\": true}",
+  "avg_nbr_deg_weighted: params: {\"fn\": \"avg_nbr_deg\", \"weighted\": true} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\", \"weighted\": true}",
+  "harness/one_source.tsv: rows of assort_attribute: + assort_attribute / single",
+  "harness/one_source.tsv: rows of assort_attribute_subset: + assort_attribute_subset / single",
+  "harness/one_source.tsv: rows of assort_degree: + assort_degree / split",
+  "harness/one_source.tsv: rows of assort_degree_pearson: + assort_degree_pearson / single",
+  "harness/one_source.tsv: rows of assort_numeric: + assort_numeric / single",
+  "harness/one_source.tsv: rows of assortativity_degree_networkx: + assortativity_degree_networkx / split",
+  "harness/one_source.tsv: rows of assortativity_nominal_networkx: + assortativity_nominal_networkx / split",
+  "harness/one_source.tsv: rows of assortativity_values_networkx: + assortativity_values_networkx / split",
+  "harness/one_source.tsv: rows of mixing_attribute: + mixing_attribute / single",
+  "harness/one_source.tsv: rows of mixing_attribute_subset: + mixing_attribute_subset / single",
+  "harness/one_source.tsv: rows of mixing_degree: + mixing_degree / single",
+  "harness/one_source.tsv: rows of mixing_degree_weighted: + mixing_degree_weighted / single",
+  "mixing_attribute: params: {\"fn\": \"mixing\", \"kind\": \"attribute\"} -> {\"fn\": \"mixing\", \"kind\": \"attribute\", \"loops\": \"once\"}",
+  "mixing_attribute_subset: params: {\"fn\": \"mixing\", \"kind\": \"attribute\", \"subset\": true} -> {\"fn\": \"mixing\", \"kind\": \"attribute\", \"loops\": \"once\", \"subset\": true}",
+  "mixing_degree: params: {\"fn\": \"mixing\", \"kind\": \"degree\"} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\"}",
+  "mixing_degree_subset: params: {\"fn\": \"mixing\", \"kind\": \"degree\", \"subset\": true} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\", \"subset\": true}",
+  "mixing_degree_subset_both_ends: params: {\"fn\": \"mixing\", \"keep\": \"both_ends\", \"kind\": \"degree\", \"subset\": true} -> {\"fn\": \"mixing\", \"keep\": \"both_ends\", \"kind\": \"degree\", \"loops\": \"once\", \"subset\": true}",
+  "mixing_degree_weighted: params: {\"fn\": \"mixing\", \"kind\": \"degree\", \"weighted\": true} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\", \"weighted\": true}",
+]
+
+[[loosened]]
+from = "commit"
+why = "Registers follow the check for separated fits: its lines are registered, its rank is reviewed, and the fuzz starts on the four runner modules its checks import."
+commits = ["aea0d09c8"]
+items = [
+  "harness/tool_arithmetic.tsv: rows of r_inference.R: + r_inference.R / for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) { / input / -, r_inference.R / s <- unique(x * (2 * y - 1)) / input / -, r_inference.R / v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - ... (d5d4d46b0c)",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
+  "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (15cd22386d)",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
 ]

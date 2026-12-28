@@ -3,13 +3,13 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
-   "sha256": "4a34f561aed5798cd014ae3ecd00b1f966b0afd666e508e1c834f6db6c8ddba7"
+   "commit": "166994208f08be7b673c185829c61bbd13de1935",
+   "sha256": "7d6cbcd8ad777b1807809959c0862760411d588ff9de7a0c6e702e4fde591fa7"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
-   "sha256": "b5d3307ab69814e3e8b855806f2419027ea87f087e728a459c3c9c70e4cbe634"
+   "commit": "166994208f08be7b673c185829c61bbd13de1935",
+   "sha256": "73d962a9eb063436e90e6fee1c5964aa2546f4b7ac4f5077b40a6e59f9b51c99"
   }
  },
  "tiers": {

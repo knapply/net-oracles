@@ -21,25 +21,25 @@ ap_vertex_cover,networkit,reported-in-docs,Cover,0,0,API listing
 ap_vertex_cover,networkx,not-judged,,0,0,
 assort,bctpy,checked-convention,,24,6,
 assort,netseg,reported-in-docs,assort,0,0,API listing
-assort,networkx,checked-convention,degree_pearson_correlation_coefficient,312,42,
+assort,networkx,checked-convention,degree_pearson_correlation_coefficient,302,42,
 assort,pyigraph,checked-convention,,150,1,
 assortativity_degree,bct,checked-defect,,18,15,
 assortativity_degree,bctpy,checked-defect,,6,0,
 assortativity_degree,graphtool,checked-convention,,52,2,
 assortativity_degree,igraph,checked-agrees,,43,0,
 assortativity_degree,networkit,checked-convention,,1,20,
-assortativity_degree,networkx,checked-agrees,,45,0,
+assortativity_degree,networkx,checked-agrees,,43,0,
 assortativity_degree,pyigraph,checked-defect,,57,1,
 assortativity_nominal,graphtool,checked-convention,,115,2,
 assortativity_nominal,igraph,checked-agrees,,117,0,
-assortativity_nominal,networkx,checked-convention,,39,2,
+assortativity_nominal,networkx,checked-convention,,37,2,
 assortativity_nominal,pyigraph,checked-defect,,78,0,
 assortativity_nominal,ucinet,reported-in-docs,categonethomophily; homophily,0,0,API listing
 assortativity_values,bct,reported-in-docs,assortativity_bin; assortativity_wei,0,0,API listing
 assortativity_values,graphtool,checked-convention,assortativity; scalar_assortativity,74,2,API listing
 assortativity_values,igraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,92,0,
 assortativity_values,networkit,checked-defect,Assortativity,0,0,API listing
-assortativity_values,networkx,checked-defect,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,38,0,
+assortativity_values,networkx,checked-defect,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,36,0,
 assortativity_values,pyigraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,92,0,
 attracting,graphtool,checked-agrees,,17,0,
 attracting,networkx,checked-agrees,attracting_components,17,0,
@@ -2102,7 +2102,7 @@ louvain_modularity,ucinet,reported-in-docs,,0,0,published documentation
 louvain_quality,gephi,checked-defect,,29,3,
 louvain_quality,igraph,checked-agrees,,31,0,
 louvain_quality,networkx,checked-convention,,32,1,
-lr_qap,sna,checked-convention,netlogit,103,9,
+lr_qap,sna,checked-agrees,netlogit,103,0,
 lr_qap,ucinet,reported-in-docs,"LR-QAP (logistic, 6.763 help file, 6.839 three times faster)",0,0,published documentation
 matching_approx,jgrapht,not-judged,PathGrowingWeightedMatching,0,0,API listing
 matching_approx,networkit,checked-agrees,BMatcher; BSuitorMatcher; DynamicBSuitorMatcher; PathGrowingMatcher; SuitorMatcher,2,0,API listing
@@ -2173,7 +2173,7 @@ mis,networkx,not-judged,maximal_independent_set; maximum_independent_set,0,0,
 mis,pyigraph,reported-in-docs,independent_vertex_sets; largest_independent_vertex_sets; maximal_independent_vertex_sets,0,0,API listing
 misc_generators,ucinet,reported-in-docs,,0,0,published documentation
 mixing,graphtool,checked-agrees,,209,0,
-mixing,networkx,checked-defect,attribute_mixing_dict; degree_mixing_dict,185,39,
+mixing,networkx,checked-defect,attribute_mixing_dict; degree_mixing_dict,178,39,
 mixing,ucinet,reported-in-docs,"Homophily: categorical (categonethomophily), continuous attributes (own FAQ), PropSame (6.793), mixing matrices / tables (6.813, 6.837)",0,0,published documentation
 modularity,bct,reported-in-docs,modularity_dir; modularity_und; modularity_und_sign,0,0,API listing
 modularity,cdlib,checked-convention,,21,2,
