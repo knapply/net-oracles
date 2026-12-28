@@ -5030,3 +5030,10 @@ items = [
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
 ]
+
+[[loosened]]
+from = "item"
+why = "The job ran only when the plan was green; it now runs whenever the plan named its environments, a red plan included, so more runs than before. A red plan still fails the workflow."
+items = [
+  "reproductions.yml: job run if: always -> needs.plan.outputs.envs != ''",
+]

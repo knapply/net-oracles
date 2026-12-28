@@ -1,5 +1,5 @@
 # Works named before data/citations.tsv was kept, whose reading nobody recorded (scripts/citations.py).
-# at most 1453
+# at most 1441
 citation	files
 Abu-Aisheh et al. 2015	data/definitions/graph-theory-and-combinatorics.json harness/manifest/similarity.yaml
 Adamic and Adar 2003	data/definitions/graph-theory-and-combinatorics.json harness/manifest/linkpred.yaml
@@ -14,7 +14,7 @@ Alahakoon et al. 2011	data/definitions/centrality.json
 Alba 1973	data/definitions/cohesion-and-subgroups.json harness/oracles/groups_definition_oracle.py
 AlgoTel 2009	answers/families/second_order_kite.toml harness/manifest/centrality_extra.yaml
 Alstott, Bullmore, and Plenz 2014	harness/oracles/graph_theory_powerlaw_oracle.py
-An and Liu 2016	data/conventions.json data/findings.json harness/manifest/resilience.yaml harness/oracles/r_resilience.R
+An and Liu 2016	data/findings.json harness/manifest/resilience.yaml harness/oracles/r_resilience.R
 Andersen, Chung and Lang 2006	data/definitions/centrality.json
 Andersen, Chung, and Lang 2006	harness/manifest/walks.yaml
 Anderson, Butts and Carley 1999	data/definitions/inference-qap-null-models.json
@@ -30,7 +30,7 @@ Bar-Yehuda and Even 1985	answers/families/approximation_small_graphs.toml data/d
 Barabasi and Albert 1999	data/definitions/generators-and-rewiring.json data/definitions/graph-theory-and-combinatorics.json
 Barber 2007	data/definitions/two-mode-and-bipartite.json harness/manifest/bipartite_nx.yaml
 Bareiss 1968	harness/oracles/community_nx_definition_oracle.py
-Barrat et al. 2004	data/conventions.json data/definitions/centrality.json data/definitions/descriptive-statistics.json data/definitions/mixing-and-assortativity.json data/findings.json harness/manifest/assortativity.yaml harness/manifest/descriptive.yaml harness/oracles/assortativity_definition_oracle.py
+Barrat et al. 2004	data/definitions/centrality.json data/definitions/descriptive-statistics.json data/definitions/mixing-and-assortativity.json data/findings.json harness/manifest/assortativity.yaml harness/manifest/descriptive.yaml harness/oracles/assortativity_definition_oracle.py
 Bass 1992	harness/manifest/spectral_matrices.yaml
 Baswana and Sen 2007	data/definitions/graph-theory-and-combinatorics.json
 Batagelj and Mrvar 2001	data/definitions/descriptive-statistics.json harness/manifest/structure_nx.yaml
@@ -85,7 +85,7 @@ Breiger 1974	data/definitions/two-mode-and-bipartite.json harness/manifest/twomo
 Breiger and Pattison 1986	harness/oracles/published_oracle.py
 Breiger, Boorman and Arabie 1975	answers/families/concor_missing_unsplit.toml answers/families/concor_star.toml data/definitions/roles-and-positions.json
 Breiger, Boorman, and Arabie 1975	harness/oracles/positions_definition_oracle.py
-Brelaz 1979	data/conventions.json data/definitions/graph-theory-and-combinatorics.json harness/manifest/matching.yaml harness/oracles/matching_definition_oracle.py runner/objects.py
+Brelaz 1979	data/definitions/graph-theory-and-combinatorics.json harness/manifest/matching.yaml harness/oracles/matching_definition_oracle.py runner/objects.py
 Brin and Page 1998	data/concepts.json data/definitions/centrality.json data/measures.json
 Brodnik, Grgurovic and Pozar 2018	harness/manifest/nx_shims.yaml harness/oracles/nx_shims_definition_oracle.py
 Bron and Kerbosch 1973	answers/families/matching_and_clique_traces.toml data/definitions/cohesion-and-subgroups.json harness/forced.py harness/manifest/combinatorial.yaml harness/oracles/groups_definition_oracle.py harness/oracles/subgroups_definition_oracle.py runner/objects.py
@@ -177,7 +177,7 @@ Erdos, Miklos, and Toroczkai 2010	harness/manifest/rewiring.yaml
 Erwig 2000	harness/manifest/graph_theory.yaml
 Estrada and Hatano 2008	data/concepts.json data/definitions/centrality.json data/measures.json
 Estrada and Rodriguez-Velazquez 2005	data/definitions/centrality.json data/definitions/matrices-and-spectra.json data/definitions/two-mode-and-bipartite.json harness/manifest/bipartite_nx.yaml
-Estrada, Higham and Hatano 2009	data/concepts.json data/conventions.json data/definitions/centrality.json data/measures.json harness/manifest/centrality_extra.yaml
+Estrada, Higham and Hatano 2009	data/concepts.json data/definitions/centrality.json data/measures.json harness/manifest/centrality_extra.yaml
 Even and Tarjan 1975	data/definitions/components-and-connectivity.json harness/manifest/connectivity.yaml
 Everett and Borgatti 1999	answers/families/group_closeness_greedy_traces.toml answers/families/no_edge_forced.toml data/definitions/centrality.json harness/manifest/approx_centrality.yaml harness/manifest/resilience.yaml harness/oracles/resilience_definition_oracle.py harness/oracles/resilience_networkx_oracle.py
 Everett and Borgatti 2005	data/definitions/ego-networks.json harness/manifest/twomode.yaml
@@ -306,9 +306,9 @@ Kavitha et al. 2009	data/definitions/graph-theory-and-combinatorics.json
 Kemeny and Snell 1960	answers/families/disconnected_undefined.toml data/definitions/matrices-and-spectra.json data/definitions/paths-and-distances.json data/definitions/traversal-trees-and-dags.json
 Kempe et al. 2002	data/definitions/temporal-and-events.json
 Kempe, Kleinberg and Kumar 2002	answers/families/temporal_contacts.toml answers/families/temporal_path.toml answers/families/temporal_triangles.toml
-Kermarrec et al. 2009	data/conventions.json data/definitions/centrality.json harness/manifest/centrality_extra.yaml
+Kermarrec et al. 2009	data/definitions/centrality.json harness/manifest/centrality_extra.yaml
 Kermarrec et al. 2011	data/concepts.json data/measures.json
-Kernighan and Lin 1970	answers/families/nx_communities_seeded_forced.toml data/conventions.json data/definitions/communities.json harness/forced.py harness/manifest/community_nx.yaml runner/objects.py
+Kernighan and Lin 1970	answers/families/nx_communities_seeded_forced.toml data/definitions/communities.json harness/forced.py harness/manifest/community_nx.yaml runner/objects.py
 Khan et al. 2016	harness/manifest/bmatching.yaml harness/oracles/bmatching_networkit_oracle.py runner/catalog/bounds_proven.tsv
 Kierstead et al. 2010	data/definitions/graph-theory-and-combinatorics.json harness/manifest/structure_nx.yaml
 Kirchhoff 1847	data/definitions/graph-theory-and-combinatorics.json data/definitions/traversal-trees-and-dags.json harness/manifest/cycles.yaml harness/manifest/nx_shims.yaml harness/oracles/trees_random_networkx_oracle.py
@@ -357,7 +357,7 @@ Lempel and Moran 2001	data/definitions/centrality.json
 Leskovec and Faloutsos 2006	answers/families/walk_sample_reach.toml harness/manifest/random_walks.yaml
 Leung and Chau 2007	agreement/lineage.toml data/definitions/mixing-and-assortativity.json harness/manifest/assortativity.yaml
 Levene and Loizou 2002	data/definitions/paths-and-distances.json
-Levine 1980	answers/families/trophic_levels_absent.toml data/conventions.json data/definitions/centrality.json harness/manifest/centrality_extra.yaml harness/oracles/centrality_extra_definition_oracle.py
+Levine 1980	answers/families/trophic_levels_absent.toml data/definitions/centrality.json harness/manifest/centrality_extra.yaml harness/oracles/centrality_extra_definition_oracle.py
 Levy and Low 1988	runner/optima.py
 Li et al. 2005	data/definitions/graph-theory-and-combinatorics.json harness/manifest/structure_nx.yaml
 Liben-Nowell and Kleinberg 2007	data/definitions/graph-theory-and-combinatorics.json harness/manifest/linkpred.yaml
@@ -413,7 +413,7 @@ Newman 2010	harness/manifest/core.yaml harness/oracles/published_oracle.py
 Newman and Girvan 2004	answers/families/community_quality_forced.toml answers/families/edgeless_and_pair_forced.toml answers/families/nx_communities_forced.toml answers/families/spinglass_forced.toml data/definitions/communities.json harness/oracles/communities_definition_oracle.py harness/oracles/partitions_exact.py
 Newman, Strogatz and Watts 2001	data/definitions/generators-and-rewiring.json
 Norman and Rabin 1959	data/definitions/graph-theory-and-combinatorics.json
-Onnela et al. 2005	data/conventions.json data/definitions/descriptive-statistics.json harness/manifest/descriptive.yaml
+Onnela et al. 2005	data/definitions/descriptive-statistics.json harness/manifest/descriptive.yaml
 Opsahl 2009	harness/oracles/r_tnet.R
 Opsahl and Panzarasa 2009	harness/oracles/r_tnet.R
 Opsahl et al. 2010	data/definitions/centrality.json
@@ -460,7 +460,7 @@ Przulj et al. 2004	data/definitions/centrality.json
 Puzis et al. 2007	agreement/corroboration_pin.toml
 Puzis, Elovici and Dolev 2007	answers/families/prominent_group_undefined.toml data/findings.json harness/manifest/nx_order.yaml harness/oracles/nx_order_definition_oracle.py
 Puzis, Elovici, and Dolev 2007	harness/manifest/nx_order.yaml
-Qi et al. 2012	data/conventions.json data/definitions/centrality.json harness/manifest/centrality_extra.yaml
+Qi et al. 2012	data/definitions/centrality.json harness/manifest/centrality_extra.yaml
 Radicchi et al. 2004	harness/oracles/communities_pyigraph_oracle.py
 Raftery et al. 2012	harness/manifest/latent_space.yaml
 Raghavan et al. 2007	harness/oracles/communities_definition_oracle.py harness/oracles/communities_pyigraph_oracle.py harness/oracles/community_nx_definition_oracle.py runner/objects.py
@@ -537,7 +537,7 @@ Tian, Hankins and Patel 2008	data/definitions/graph-theory-and-combinatorics.jso
 Tomita et al. 2006	data/definitions/cohesion-and-subgroups.json
 Tomita, Tanaka and Takahashi 2006	harness/manifest/combinatorial.yaml harness/oracles/isomorphism_definition_oracle.py harness/oracles/subgroups_definition_oracle.py
 Tong et al. 2006	harness/oracles/random_walks_definition_oracle.py
-Toolbox 2019	data/conventions.json harness/manifest/core.yaml harness/manifest/descriptive.yaml harness/manifest/distance_measures.yaml harness/manifest/spectral.yaml harness/manifest/subgroups.yaml harness/manifest/topography.yaml
+Toolbox 2019	harness/manifest/core.yaml harness/manifest/descriptive.yaml harness/manifest/distance_measures.yaml harness/manifest/spectral.yaml harness/manifest/subgroups.yaml harness/manifest/topography.yaml
 Toolbox, Rubinov and Sporns 2010	harness/oracles/bctpy_oracle.py
 Torgerson 1952	answers/families/classical_scaling_cycle.toml data/definitions/layout.json data/definitions/roles-and-positions.json harness/manifest/roles.yaml harness/oracles/roles_definition_oracle.py runner/objects.py
 Traag and Bruggeman 2009	data/definitions/communities.json
@@ -581,8 +581,8 @@ Zhang et al. 2005	harness/manifest/combinatorial.yaml
 Zhang et al. 2008	data/definitions/descriptive-statistics.json data/findings.json harness/manifest/matching.yaml
 Zhang et al. 2015	data/concepts.json data/definitions/graph-theory-and-combinatorics.json data/measures.json harness/manifest/similarity.yaml
 Zhang et al. 2016	agreement/lineage.toml data/definitions/centrality.json harness/manifest/centrality_extra.yaml harness/oracles/centrality_extra_definition_oracle.py
-Zhou and Mondragon 2004	data/conventions.json data/definitions/mixing-and-assortativity.json harness/manifest/rewiring.yaml
-Zhou et al. 2004	data/conventions.json data/definitions/communities.json data/findings.json harness/manifest/nx_order.yaml
+Zhou and Mondragon 2004	data/definitions/mixing-and-assortativity.json harness/manifest/rewiring.yaml
+Zhou et al. 2004	data/definitions/communities.json data/findings.json harness/manifest/nx_order.yaml
 Zhou et al. 2012	data/definitions/components-and-connectivity.json
 Zhou, Bousquet, Lal, Weston and Scholkopf 2004	harness/oracles/nx_order_definition_oracle.py
 Zhou, Lu and Zhang 2009	data/definitions/graph-theory-and-combinatorics.json

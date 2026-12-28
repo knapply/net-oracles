@@ -85,6 +85,16 @@ Measure id: `cat_sir`. Original family: Graph theory and combinatorics.
 
 - <a id="why-cat_sir-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc). igraph (R) 2.3.4 was run. Of 24 comparisons with the reference value 23 agree and 1 differs, on multi\_loops\_und. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
 
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>epi_sir_continuous</code></td><td>igraph (R)</td><td>any</td><td>differs</td><td>multi_edges, (no value) directed, (no value) null_graph</td><td></td><td>abs 0.04, rel 0</td><td><code>igraph::sir(g, beta = 0.5, gamma = 1, no.sim = 10000), states at the times and at the end</code></td><td>igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc).</td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/epidemics.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/epidemics.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>epi_sir_continuous</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_epidemics.R">r_epidemics.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/epi_sir_continuous.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [tool_eon](../../references.html#tool_eon)
 
 ## SIS in continuous time {#epidemic_sis_simulation}
