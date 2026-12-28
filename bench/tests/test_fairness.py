@@ -8,6 +8,7 @@ bench/selftest.py plants the same faults in real runs. Needs numpy and pyyaml; t
 subject need Linux's /proc.
 """
 import copy
+import csv
 import gzip
 import json
 import os
@@ -329,7 +330,14 @@ class Threads(unittest.TestCase):
         jobs, cells, _ = V.read_all([published.RECORDS])
         held = [c for c in cells if c["status"] == "ok" and c["entry"] != "load" and c["mode"] == "one"]
         self.assertGreater(len(held), 3000)
-        self.assertFalse([c for c in held if {"threads-exceed", "cores-unmeasured"} & set(flags(c, jobs[c["job"], "one"]))])
+        got = {(c["job"], c["graph"]["name"], c["entry"], c["subject"]["name"]): set(flags(c, jobs[c["job"], "one"])) for c in held}
+        self.assertFalse([k for k, f in got.items() if "threads-exceed" in f])
+        # where one core cannot be told from several, the cell says so, and its replicate gives no ratio
+        unsure = {k for k, f in got.items() if "cores-unmeasured" in f}
+        with open(os.path.join(BENCH, "results", "hosted-ratios.csv"), newline="") as f:
+            rows = {(r["job"], r["graph"], r["entry"], r["subject"]): r for r in csv.DictReader(f) if r["mode"] == "one"}
+        self.assertEqual({k: rows[k]["ratio"] for k in unsure}, dict.fromkeys(unsure, ""))
+        self.assertFalse([k for k in unsure if "cores-unmeasured" not in rows[k]["flags"]])
 
     def test_mode_one_needs_one_declared_thread(self):
         self.assertIn("not-one-thread", flags(cell(mode="one", threads=4, cpu=0.1)))

@@ -9,6 +9,7 @@ import csv
 import importlib.util
 import os
 import random
+import re
 import sys
 import unittest
 from unittest import mock
@@ -579,7 +580,13 @@ class Page(unittest.TestCase):
         with open(os.path.join(BENCH, "install.sh")) as f:
             self.assertNotIn("r-cran-", f.read().replace("r-lib", ""))
         with open(os.path.join(ROOT, "data", "benchmarks", "method.md")) as f:
-            self.assertIn("igraph 1.6.0 and sna 2.7.2 came from the runner's Ubuntu packages", f.read())
+            page = f.read()
+        said = dict(re.findall(r"(\w+) (\d[\d.]*\d)", re.search(r"for R (igraph .*?), all from that snapshot", page)[1]))
+        with open(os.path.join(ROOT, "data", "benchmarks", "hosted.csv"), newline="") as f:
+            timed = {(r["tool"], r["tool_version"]) for r in csv.DictReader(f)}
+        in_r = {t for t, _v in timed if os.path.exists(os.path.join(BENCH, "adapters", t + ".R"))}
+        self.assertGreater(len(in_r), 5)
+        self.assertEqual({(t.lower(), v) for t, v in said.items()}, {(t, v) for t, v in timed if t in in_r})
 
     def test_the_answer_is_handed_over_inside_the_clock(self):
         a = Adapters.make(self, "networkit")
