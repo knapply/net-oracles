@@ -793,6 +793,12 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 pairs.append(p)
         judge_cell(spec, e, g, sd, [p for p in pairs[first:] if not p.get("own")], refs_dir, rng, prove,
                    by_hand(refs_dir, g, e, spec, sd))
+        for o in set(have) - {x for p in pairs[first:] for x in (p["a"], p["b"])}:
+            # published without a side to compare it with: the words of its block are all that can refuse it
+            r = sd[o]["row"]
+            if r["class"] == "documented" and not sd[o]["partial"] and "expect" not in ((spec.get("oracles") or {}).get(o) or {}):
+                said = prove.own(o, sd[o]["values"])
+                sd[o]["refused"], sd[o]["at_its_word"] = said or "", said is None
         for p in pairs[first:]:
             del p["va"], p["vb"]
         if plant is None:
@@ -811,6 +817,9 @@ def blamed(p: dict, tool_side: str) -> set[str]:
     return out
 
 
+OWN_WORDS = "its own words: "          # `against` of a unit that no pair refuses
+
+
 def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     """(outcome, against) of side s of one (fixture, entry) from its pairs `mine`."""
     S = sd[s]
@@ -822,7 +831,7 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
         return S["state"], ""
     mine = [p for p in mine if p["outcome"] != "value_vs_undefined"]
     if not mine:
-        return "alone", ""
+        return ("differs", OWN_WORDS + S["refused"]) if S.get("refused") else ("alone", "")
     other = lambda p: p["b"] if p["a"] == s else p["a"]
     dfn = [p for p in mine if other(p) == DEFINITION]
     pool = dfn if dfn else mine
@@ -874,7 +883,7 @@ def units_of(pairs: list[dict], sides: dict, library: dict) -> list[dict]:
                 continue
             oc, against = settle_unit(s, sd, mine.get((g, e, s), []))
             out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
-                        "waiver": sd[s]["waiver"]})
+                        "waiver": sd[s]["waiver"], "at_its_word": sd[s].get("at_its_word", False)})
     return out
 
 
@@ -1424,15 +1433,18 @@ def trace(data: Path = DATA) -> list[str]:
     return bad
 
 
-def in_words_alone(pairs: list[dict]) -> dict:
-    """The documented pairs that no rule judged: how many, and for each side that was taken at its word on how many
-    networks (summary.json `in_words`)."""
+def in_words_alone(pairs: list[dict], units: list[dict]) -> dict:
+    """The documented pairs that no rule judged and the sides that stand alone in their cell and that no rule judged: how
+    many, and for each side that was taken at its word on how many networks (summary.json `in_words`)."""
     open_ = [p for p in pairs if p["outcome"] in pmod.AS_DECLARED and WORDS in p["detail"]]
     by = collections.defaultdict(set)
     for p in open_:
         for side in p["detail"].split(f"{WORDS}: ", 1)[1].split(";")[0].split(", "):
             by[f"{p['entry']}/{side}"].add(p["fixture"])
-    return {"pairs": len(open_), "networks": {k: len(gs) for k, gs in sorted(by.items())}}
+    alone = [u for u in units if u.get("at_its_word")]
+    for u in alone:
+        by[f"{u['entry']}/{u['oracle']}"].add(u["fixture"])
+    return {"pairs": len(open_), "alone": len(alone), "networks": {k: len(gs) for k, gs in sorted(by.items())}}
 
 
 UNJUDGED_COLUMNS = ["entry", "side", "judged_on", "unjudged_on", "networks"]
@@ -1463,7 +1475,7 @@ def trace_full(states_text: str, units: list[dict], pairs: list[dict]) -> list[s
     cnt = collections.defaultdict(collections.Counter)
     for u in units:
         if u.get("measure"):
-            if u["outcome"] in ("agree", "convention", "differs") and \
+            if u["outcome"] in ("agree", "convention", "differs") and not u.get("against", "").startswith(OWN_WORDS) and \
                     (u["fixture"], u["entry"], u["oracle"]) not in have:
                 bad.append(f"{u['fixture']}/{u['entry']}/{u['oracle']}: {u['outcome']} without its judged pair")
             cnt[(u["measure"], u["tool"])][u["outcome"]] += 1
@@ -1548,7 +1560,7 @@ def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, ca
                "fixtures": len(pin["fixtures"]),
                "fixtures_not_judged": sorted(set(pins.tree_fixtures(ROOT)) - set(pin["fixtures"])),
                "known_keys_sha256": kdigest, "pairs": dict(sorted(pcount.items())), "units": dict(sorted(ucount.items())),
-               "in_words": in_words_alone(pairs), "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
+               "in_words": in_words_alone(pairs, units), "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
                "stale_waivers": [f"{u['fixture']}/{u['entry']}/{u['oracle']}" for u in stale],
                "canaries": canaries}
     pcols = ["fixture", "entry", "a", "b", "outcome", "abs", "rel", "known", "detail"]
@@ -1602,7 +1614,7 @@ def main(argv=None) -> int:
             (a.tables / n).write_bytes(t.encode())
     print(f"pairs {summary['pairs']}")
     print(f"units {summary['units']}")
-    print(f"in words alone {summary['in_words']['pairs']} pairs, {len(summary['in_words']['networks'])} sides")
+    print(f"in words alone {summary['in_words']['pairs']} pairs, {summary['in_words']['alone']} sides without another, {len(summary['in_words']['networks'])} sides")
     print("canaries " + ", ".join(f"{c['canary']} {c['outcome']}" for c in summary["canaries"]))
     for ln in unexplained_lines(tables):
         print(ln)

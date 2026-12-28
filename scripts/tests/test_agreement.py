@@ -227,8 +227,17 @@ class Words(unittest.TestCase):
         got = {k: v for k, v in pairs.items() if "igraph" in k and v[0] == "documented"}
         self.assertTrue(got and all(v[1].startswith(ag.WORDS) for v in got.values()), pairs)
         out = ag.in_words_alone([dict(fixture="g", entry="fast_greedy", outcome=o, detail=d) for o, d in got.values()]
-                                + [dict(fixture="g", entry="other", outcome="documented", detail="max diff 1")])
-        self.assertEqual(out, {"pairs": len(got), "networks": {"fast_greedy/igraph": 1}})
+                                + [dict(fixture="g", entry="other", outcome="documented", detail="max diff 1")],
+                                [dict(fixture=g, entry="x", oracle="y", at_its_word=g != "c") for g in "abc"])
+        self.assertEqual(out, {"pairs": len(got), "alone": 2, "networks": {"fast_greedy/igraph": 1, "x/y": 2}})
+
+    def test_plant_a_side_that_stands_alone_is_held_to_its_words(self):
+        """The definition has no value there (the shortest paths of weighted_dir tie), and NetworkX is the only tool."""
+        g, entry, side = "weighted_dir", "cx_reaching_local_weighted", "networkx"
+        pairs, units = self.judge(g, entry, side)
+        self.assertEqual((pairs, units[side]), ({}, "alone"))
+        pairs, units = self.judge(g, entry, side, lambda rows: ["9.5", *rows[1:]])
+        self.assertEqual((pairs, units[side]), ({}, "differs"))
 
     def test_plant_a_side_beyond_a_proven_bound_is_no_convention(self):
         """The modularity of python-igraph's Leiden on davis_twomode, twice what it is: above the largest that any groups have."""
