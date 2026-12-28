@@ -550,6 +550,8 @@ def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
 
 RANGES = "harness/value_ranges.tsv"
 RANGES_PIN = 234          # its lines: a measure whose range is gone is held to none, and nothing else would say so
+PROVEN = "runner/catalog/bounds_proven.tsv"
+PROVEN_PIN = 20           # its rows: a bound whose theorem is gone is "not judged" in place of "bounded"
 
 
 def load_ranges(path: Path) -> dict[str, tuple]:
@@ -577,10 +579,14 @@ def graph_size(root: Path, fixture: str, meta: dict) -> dict | None:
     return None
 
 
-def pinned_lines(ranges: dict) -> list[str]:
-    n = len(ranges)
-    return [] if n == RANGES_PIN else [f"{RANGES}: {n} lines, RANGES_PIN = {RANGES_PIN}: " + (
-        "a range that is gone holds nobody" if n < RANGES_PIN else "raise the pin to it")]
+def pinned_lines(ranges: dict, proven: dict | None = None) -> list[str]:
+    """What is gone from the list of ranges, and from that of the bounds a theorem proves (None: as the tree has it)."""
+    if proven is None:
+        from runner import verify
+        proven = verify.load_bounds_proven()
+    return [f"{path}: {n} lines, {name} = {pin}: " + (gone if n < pin else "raise the pin to it") for path, n, name, pin, gone in (
+        (RANGES, len(ranges), "RANGES_PIN", RANGES_PIN, "a range that is gone holds nobody"),
+        (PROVEN, len(proven), "PROVEN_PIN", PROVEN_PIN, "a bound that is gone is not judged any more")) if n != pin]
 
 
 def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: dict) -> list[str]:

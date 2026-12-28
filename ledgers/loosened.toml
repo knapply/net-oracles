@@ -5086,6 +5086,37 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The job ran only when the plan was green; it now runs whenever the plan named its environments, a red plan included, so more runs than before. A red plan still fails the workflow."
+items = [
+  "reproductions.yml: job run if: always -> needs.plan.outputs.envs != ''",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The first screen offers, for a row that fails, a reading the manifest knows where one fits, and says of the others that it does not know them. No verdict is made here: a row fails or counts as before, by verify.py."
+items = [
+  "runner/readings.py: screen(): does 71bee4237fdf -> 5a84c5b34cfb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The command also fails when the list of ranges, or that of the bounds a theorem proves, has another number of lines than its pin; nothing it refused before passes."
+items = [
+  "scripts/golden_audit.py: main(): does d2376233d5ed -> 8145c449a48b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "It looks for the module runner in this checkout as well as in the tree it reads, so that a test alone in its part finds it; what it lists is the same."
+items = [
+  "scripts/golden_audit.py: constant(): does cbcb7a4bcf1c -> 88c8c3cec7d5",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]
@@ -5134,35 +5165,4 @@ items = [
   "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
   "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (dccf60f7a5)",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
-]
-
-[[loosened]]
-from = "item"
-why = "The job ran only when the plan was green; it now runs whenever the plan named its environments, a red plan included, so more runs than before. A red plan still fails the workflow."
-items = [
-  "reproductions.yml: job run if: always -> needs.plan.outputs.envs != ''",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The first screen offers, for a row that fails, a reading the manifest knows where one fits, and says of the others that it does not know them. No verdict is made here: a row fails or counts as before, by verify.py."
-items = [
-  "runner/readings.py: screen(): does 71bee4237fdf -> 5a84c5b34cfb",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The command also fails when the list of ranges has another number of lines than its pin; nothing it refused before passes."
-items = [
-  "scripts/golden_audit.py: main(): does d2376233d5ed -> 8145c449a48b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "It looks for the module runner in this checkout as well as in the tree it reads, so that a test alone in its part finds it; what it lists is the same."
-items = [
-  "scripts/golden_audit.py: constant(): does cbcb7a4bcf1c -> 88c8c3cec7d5",
 ]

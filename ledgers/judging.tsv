@@ -3370,6 +3370,7 @@ scripts/golden_audit.py	MISSING	a5250bb7f195
 scripts/golden_audit.py	MISSING_HEADER	37c9b19a35b2
 scripts/golden_audit.py	OUTCOMES	ad5a9c5981ad
 scripts/golden_audit.py	PREDICATE	e73ee7be7371
+scripts/golden_audit.py	PROVEN	c066368a4dd0
 scripts/golden_audit.py	RANGES	f3c286a5ef2a
 scripts/golden_audit.py	ROOT	105d73ed2ade
 scripts/golden_audit.py	UNANSWERED	85722438a100
@@ -3398,7 +3399,7 @@ scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
 scripts/golden_audit.py	orphans()	bf33a9f2c6b0
-scripts/golden_audit.py	pinned_lines()	fb8206fa1933
+scripts/golden_audit.py	pinned_lines()	a0edbcc28e79
 scripts/golden_audit.py	planned()	06aa81b65e52
 scripts/golden_audit.py	range_problems()	ab84cb032d27
 scripts/golden_audit.py	read_pairs()	da5dd210f6e0

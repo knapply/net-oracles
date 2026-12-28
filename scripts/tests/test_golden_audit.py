@@ -350,6 +350,14 @@ class ListedRanges(unittest.TestCase):
             self.assertIn("holds nobody", ga.pinned_lines(cut)[0])
         self.assertIn("raise the pin", ga.pinned_lines({**ranges, "new": (0, 1, "why")})[0])
 
+    def test_a_proven_bound_that_is_gone_is_said(self):
+        from runner import verify
+        ranges, proven = ga.load_ranges(ROOT / ga.RANGES), verify.load_bounds_proven()
+        self.assertEqual(ga.pinned_lines(ranges, proven), [])
+        cut = dict(list(proven.items())[1:])
+        self.assertIn("not judged any more", ga.pinned_lines(ranges, cut)[0])
+        self.assertIn("raise the pin", ga.pinned_lines(ranges, {**proven, ("new", "x"): "why"})[0])
+
 
 class NonNumbers(unittest.TestCase):
     """golden_audit.py nonnumbers: non-numbers are written out of band (reference format 2) and only
