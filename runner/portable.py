@@ -99,6 +99,14 @@ def usable_cpus():
 
 # ------------------------------------------------------------------ files
 
+def shown(path, base, names=os.path):
+    """`path` as a message gives it: from `base`, or as it is where no way leads there (another drive of Windows)."""
+    try:
+        return names.relpath(path, base)
+    except ValueError:
+        return str(path)
+
+
 def open_regular(path):
     """A read-only fd of `path` when it names a regular file reached without following a link.
     Raises OSError otherwise (callers still check S_ISREG and the size on the fd they get).

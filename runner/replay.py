@@ -52,7 +52,7 @@ import re
 import sys
 import time
 
-from runner import candidate as candmod, config, estimates, judge as judgemod, plan as planmod, references as refs, \
+from runner import candidate as candmod, config, estimates, judge as judgemod, plan as planmod, portable, references as refs, \
     verify
 from runner.adapters import host as hostmod
 from runner.schema import Outcome
@@ -722,7 +722,7 @@ def unanswerable(cand_dir, path=LIST, emit=print):
               if i not in seen]
     for x in fails:
         emit(f"FAIL unanswerable: {x}")
-    emit(f"{len(fails)} problems with {os.path.relpath(path, REPO)}")
+    emit(f"{len(fails)} problems with {portable.shown(path, REPO)}")
     return 1 if fails else 0
 
 
