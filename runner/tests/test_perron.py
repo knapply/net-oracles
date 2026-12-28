@@ -1,0 +1,179 @@
+"""runner/perron.py: proven bounds for the largest eigenvalue, and the judges that rest on them, on networks whose weights lie so
+far apart that an eigenvalue solver is off."""
+import math
+import random
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+
+from runner import again, declared, objects, perron, proven, words
+
+
+def cycle(weights, chords=()):
+    n = len(weights)
+    return objects.Graph(n, True, [(i, (i + 1) % n, w) for i, w in enumerate(weights)] + list(chords), True)
+
+
+def matrix(g):
+    a = np.zeros((g.n, g.n))
+    for s, t, w in g.edges:
+        a[t, s] += w
+    return a
+
+
+def due(weights):
+    """The vector of a cycle: x at the next node is w x over the geometric mean; largest number 1."""
+    mean = math.fsum(map(math.log, weights)) / len(weights)
+    logs = [0.0]
+    for w in weights[:-1]:
+        logs.append(logs[-1] + math.log(w) - mean)
+    return [math.exp(x - max(logs)) for x in logs]
+
+
+def far_apart(n, seed=4):
+    rng = random.Random(seed)
+    w = [10 ** rng.uniform(-6, 5.95) for _ in range(n)]
+    w[1], w[n // 2] = 1e-6, 9e5
+    return w
+
+
+LONG, FIVE = far_apart(181), [1e-6, 9e5, 1e-6, 9e5, 1.0]
+
+
+class Bounds(unittest.TestCase):
+    def test_they_hold_the_eigenvalue_of_a_cycle_in_fractions(self):
+        """The n-th power of it is the product of the weights."""
+        for w in (FIVE, far_apart(30), LONG):
+            low, high, *_ = perron.enclosure(matrix(cycle(w)))
+            product = math.prod(map(Fraction, w))
+            self.assertLessEqual(Fraction(low) ** len(w), product)
+            self.assertGreaterEqual(Fraction(high) ** len(w), product)
+            self.assertTrue(perron.met(low, high))
+
+    def test_the_solver_is_off_on_the_long_one_and_not_on_five_nodes(self):
+        self.assertIs(perron.solver_is_off(matrix(cycle(LONG))), True)
+        self.assertIs(perron.solver_is_off(matrix(cycle(FIVE))), False)
+        self.assertIsNone(perron.solver_is_off(-matrix(cycle(FIVE))))
+
+    def test_random_matrices_of_every_scale_and_in_parts(self):
+        rng = np.random.default_rng(5)
+        for _ in range(150):
+            n = int(rng.integers(1, 25))
+            a = (rng.random((n, n)) < rng.choice([0.05, 0.2, 0.7])) * np.exp(rng.normal(size=(n, n)) * rng.choice([0, 1, 4]))
+            low, high, _parts = perron.radius(a)
+            self.assertTrue(perron.met(low, high))
+            self.assertAlmostEqual((low + high) / 2, max(np.linalg.eigvals(a).real, default=0), delta=1e-3 * max(high, 1))
+
+    def test_the_vector_and_its_bound(self):
+        for w in (FIVE, far_apart(30), LONG):
+            x, err = perron.vector(matrix(cycle(w)))
+            self.assertLess(err, 1e-8)
+            self.assertLessEqual(max(abs(p / q - 1) for p, q in zip(x, due(w))), max(err, 1e-11))
+
+    def test_eigenvalues_of_any_signs_are_given_only_with_a_bound(self):
+        got, off = perron.values([[0, 1], [-1, 0]])
+        self.assertAlmostEqual(max(got.imag), 1, delta=off + 1e-15)
+        self.assertIsNone(perron.values([[1, 1], [-1, -1]]))            # one vector for an eigenvalue that is there twice
+        self.assertEqual(perron.values([[0, 1], [0, 0]])[0].tolist(), [0, 0])       # two parts, each by itself
+        long = perron.values(matrix(cycle([-LONG[0], *LONG[1:]])))
+        self.assertTrue(long is None or long[1] > 1)
+
+
+class Judged(unittest.TestCase):
+    """A right vector is never called wrong, and a wrong one is."""
+    RULES = (lambda g, v: proven.AGAIN["eigenvector_weighted"](g, v),
+             *((lambda g, v, side=side: words.verdict("eigenvector_weighted", side, g, v)) for side in ("igraph", "pyigraph", "graphtool")))
+
+    def test_both_sides_on_the_long_cycle(self):
+        g, right = cycle(LONG), due(LONG)
+        rounded = [x + 3e-13 * (-1) ** i if x != 1 else 1.0 for i, x in enumerate(right)]
+        rounded = [max(x, 0.0) for x in rounded]
+        a = matrix(g)
+        vals, vecs = np.linalg.eig(a)
+        solver = abs(vecs[:, int(np.argmax(vals.real))].real)           # what a tool that trusts the solver gives
+        wrong = {"the solver's": list(solver / solver.max()), "ones": [1.0] * g.n, "turned": right[1:] + right[:1],
+                 "one number": [0.5 if i == 7 else x for i, x in enumerate(right)]}
+        for rule in self.RULES:
+            self.assertEqual(rule(g, right), "")
+            self.assertEqual(rule(g, rounded), "")
+            for name, v in wrong.items():
+                self.assertIn("no eigenvector", rule(g, v) or "", name)
+
+    def test_both_sides_on_five_nodes(self):
+        """The solver is right here; what called a right vector wrong was a residual held to the eigenvalue and not to the matrix."""
+        g, right = cycle(FIVE), due(FIVE)
+        a = matrix(g)
+        near = [x + 1e-12 if x != 1 else 1.0 for x in right]
+        self.assertGreater(np.linalg.norm(a @ near - 0.81 ** 0.2 * np.array(near)), 1e-7)
+        rule = proven.AGAIN["eigenvector_weighted"]
+        self.assertEqual([rule(g, right), rule(g, near)], ["", ""])
+        for v in ([1.0] * 5, right[1:] + right[:1], [0.5 if x < 1e-3 else x for x in right]):
+            self.assertIn("no eigenvector", rule(g, v) or "")
+
+    def test_an_error_of_1e_7_in_the_scale_of_the_answer_is_one(self):
+        """What is left over is not made smaller by the length of a vector whose largest number is 1."""
+        rng = random.Random(3)
+        g = objects.Graph(30, False, [(i, j, 1.0) for i in range(30) for j in range(i) if rng.random() < 0.6], True)
+        vals, vecs = np.linalg.eigh(matrix(g) + matrix(g).T)
+        x = abs(vecs[:, -1])
+        x /= x.max()
+        rule = proven.AGAIN["eigenvector_weighted"]
+        least = int(np.argmin(x))
+        self.assertEqual(rule(g, list(x)), "")
+        self.assertIn("no eigenvector", rule(g, [y + 1.5e-7 * (i == least) for i, y in enumerate(x)]) or "")
+
+    def test_a_weight_below_0(self):
+        """The eigenvalues of the parts are held by themselves: the whole has too few vectors where a node has no arc back."""
+        ties = [(0, 1, 2.0), (1, 2, 1.0), (2, 0, 3.0), (0, 2, 1.0), (2, 1, -0.5), (3, 4, 1.0), (4, 0, 1.0), (2, 5, 1.0), (5, 6, 1.0)]
+        g = objects.Graph(7, True, ties, True)
+        vals, vecs = np.linalg.eig(matrix(g))
+        x = vecs[:, int(np.argmax(vals.real))].real
+        x = x / x[int(np.argmax(abs(x)))]
+        rule = proven.AGAIN["eigenvector_weighted"]
+        self.assertEqual(rule(g, list(x)), "")
+        self.assertIn("no eigenvector", rule(g, [y + 1e-5 * (i == 5) for i, y in enumerate(x)]) or "")
+
+    def test_who_judges_asks_the_proven_rules(self):
+        """runner/again.py still has a rule of each of these names; nobody outside of runner/ that judges may take that one."""
+        root = Path(__file__).resolve().parents[2]
+        for file in ("runner/verify.py", "fuzz/triage.py"):
+            text = (root / file).read_text()
+            self.assertIn("proven.AGAIN.get(", text, file)
+            self.assertNotRegex(text, r"(?<!proven\.)\bAGAIN\b", file)
+        for entry, rule in proven.PROVEN.items():
+            self.assertIs(proven.AGAIN[entry], rule)
+            self.assertIsNot(again.AGAIN[entry], rule)
+        g = cycle(LONG)
+        self.assertIn("no eigenvector", again.AGAIN["eigenvector_weighted"](g, due(LONG)))      # what the old one says of a right vector
+        self.assertEqual(proven.AGAIN["eigenvector_weighted"](g, due(LONG)), "")
+
+    def test_the_property_of_igraph(self):
+        g, right = cycle(LONG), due(LONG)
+        self.assertIs(declared.has_property("eigenvector_weighted_igraph", g, {}, right)[0], True)
+        self.assertIs(declared.has_property("eigenvector_weighted_igraph", g, {}, [1.0] * g.n)[0], False)
+        self.assertIsNone(declared.has_property("eigenvector_weighted_igraph", g, {}, [0.0] * g.n)[0])      # 0 everywhere: not decided
+
+    def test_the_rules_named_here_are_those_of_the_solver(self):
+        from runner import in_words
+        self.assertEqual({k for k in in_words.OWN if k[0].startswith("eigenvector") and k[1] != "networkit"}, set(words.EIGEN))
+
+    def test_katz_takes_half_of_one_over_the_proven_root(self):
+        g = cycle(LONG)
+        x = np.array(proven.katz(g))
+        low, high, _ = perron.radius(matrix(g))
+        y = np.linalg.solve(np.eye(g.n) - matrix(g) / (low + high), np.ones(g.n))
+        self.assertLess(abs(x - y / np.linalg.norm(y)).max(), 1e-9)
+
+    def test_two_leading_parts_have_no_one_vector(self):
+        """Two cycles apart with the same eigenvalue; one behind the other has one."""
+        two = objects.Graph(4, True, [(0, 1, 1.0), (1, 0, 1.0), (2, 3, 1.0), (3, 2, 1.0)], True)
+        self.assertIsNone(proven.AGAIN["eigenvector_weighted"](two, [1.0, 1.0, 0.0, 0.0]))
+        behind = objects.Graph(4, True, [*two.edges, (1, 2, 1.0)], True)
+        self.assertEqual(proven.AGAIN["eigenvector_weighted"](behind, [0.0, 0.0, 1.0, 1.0]), "")
+        self.assertIn("no eigenvector", proven.AGAIN["eigenvector_weighted"](behind, [1.0, 1.0, 1.0, 1.0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

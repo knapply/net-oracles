@@ -5206,34 +5206,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "What these let through is less than before. A documented side whose block has words alone is asked by the rule of its words, alone in its cell too, and a value that passes by a distance of more than a thousandth of itself is asked by a rule of the method where there is one. A side that breaks a proven bound differs and is no convention. The causes of tied divisions and of chordless cycles no longer answer yes once the runs or cycles are too many to list. An answer that repeats a tool's documented departure is no agreement in part. key_teeth plants above the limit of a cause and refuses a key without such a network. Each is planted in the tests of its script."
-items = [
-  "fuzz/causes.py: _chordless_of_networkx(): does 4e91b693abea -> 7ae8b380f0fe",
-  "fuzz/causes.py: _removal_tie(): does 7e448fc9f8b5 -> gone",
-  "fuzz/causes.py: _same_group_counts(): does ebaab1b11dd0 -> gone",
-  "fuzz/causes.py: division_into_three(): does 894d93f44ff1 -> 6264e31b0bbf",
-  "fuzz/causes.py: division_of_tied_edges(): does 86ba9d0104c1 -> 714f45e69f6c",
-  "fuzz/causes.py: division_tie(): does 095e2337d34a -> gone",
-  "fuzz/causes.py: division_tie_three_groups(): does f9edba06e12f -> gone",
-  "fuzz/causes.py: parallel_on_cycle(): does 4d27d27af94b -> gone",
-  "fuzz/triage.py: as_declared(): does e77a1528f59f -> 85062cf51a70",
-  "fuzz/triage.py: prover(): does f068b00dd951 -> 6c8071a33b97",
-  "runner/verify.py: IN_PART: does 76e010c7d07f -> b255a5e21892",
-  "runner/verify.py: _row_group(): does 54b72caaf745 -> ed165bdacd7c",
-  "runner/verify.py: documented_fit(): does fc3aabd53e67 -> b917a6ad431d",
-  "scripts/agreement.py: as_declared(): does 6a7fefbd5802 -> 27db968b2717",
-  "scripts/agreement.py: judge_pairs(): does a6da944bc9ad -> 249f4b522822",
-  "scripts/agreement.py: prover(): does 7c4209a239a2 -> 89e1207b870c",
-  "scripts/agreement.py: settle_unit(): does c10aee2c67a9 -> c3ecd67df7df",
-  "scripts/key_teeth.py: bare_problems(): does fa5735cd13c8 -> 4d9d44da85f1",
-  "scripts/key_teeth.py: loose_problems(): does 232d565fe442 -> 7f23b0696df0",
-  "scripts/key_teeth.py: survey_of(): does 019f7d374d73 -> b935e2c1fea9",
-  "scripts/sized_agreement.py: judge_pair(): does 59510324ee3b -> a3d62af5abb6",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "These carry the new counts and words, and decide no verdict otherwise: the rules are read from runner/words.py, the summaries have the counts of what stands at its word or inside a window, the last line of a run names the two new groups, the new part of the recorded graphs is read and written, and one more canary is planted, whose value a rule refuses. A row that its author declared also says what the manifest says of the tool it equals."
 items = [
@@ -5308,4 +5280,57 @@ lets_pass = "more"
 why = "No value where the logistic likelihood has no maximum at a finite point, which the script decides in whole numbers before it asks the tool: glm stops there with an intercept of 25.57 and a standard error of 121,590, which say where it stopped and nothing of the network. The manifest listed the three networks of the pack as undefined already, and their twelve files are gone."
 items = [
   "harness/oracles/r_inference.R: the file: does 6bf2ab05bb5e -> d23076993c3b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "What these let through is less than before. A documented side whose block has words alone is asked by the rule of its words, alone in its cell too, and a value that passes by a distance of more than a thousandth of itself is asked by a rule of the method where there is one. A side that breaks a proven bound differs and is no convention. The causes of tied divisions and of chordless cycles no longer answer yes once the runs or cycles are too many to list. An answer that repeats a tool's documented departure is no agreement in part. key_teeth plants above the limit of a cause and refuses a key without such a network. Each is planted in the tests of its script."
+items = [
+  "fuzz/causes.py: _chordless_of_networkx(): does 4e91b693abea -> 7ae8b380f0fe",
+  "fuzz/causes.py: _removal_tie(): does 7e448fc9f8b5 -> gone",
+  "fuzz/causes.py: _same_group_counts(): does ebaab1b11dd0 -> gone",
+  "fuzz/causes.py: division_into_three(): does 894d93f44ff1 -> 6264e31b0bbf",
+  "fuzz/causes.py: division_of_tied_edges(): does 86ba9d0104c1 -> 714f45e69f6c",
+  "fuzz/causes.py: division_tie(): does 095e2337d34a -> gone",
+  "fuzz/causes.py: division_tie_three_groups(): does f9edba06e12f -> gone",
+  "fuzz/causes.py: parallel_on_cycle(): does 4d27d27af94b -> gone",
+  "fuzz/triage.py: as_declared(): does e77a1528f59f -> 85062cf51a70",
+  "runner/verify.py: IN_PART: does 76e010c7d07f -> b255a5e21892",
+  "runner/verify.py: _row_group(): does 54b72caaf745 -> ed165bdacd7c",
+  "runner/verify.py: documented_fit(): does fc3aabd53e67 -> b917a6ad431d",
+  "scripts/agreement.py: as_declared(): does 6a7fefbd5802 -> 27db968b2717",
+  "scripts/agreement.py: judge_pairs(): does a6da944bc9ad -> 249f4b522822",
+  "scripts/agreement.py: prover(): does 7c4209a239a2 -> 89e1207b870c",
+  "scripts/agreement.py: settle_unit(): does c10aee2c67a9 -> c3ecd67df7df",
+  "scripts/key_teeth.py: bare_problems(): does fa5735cd13c8 -> 4d9d44da85f1",
+  "scripts/key_teeth.py: loose_problems(): does 232d565fe442 -> 7f23b0696df0",
+  "scripts/key_teeth.py: survey_of(): does 019f7d374d73 -> b935e2c1fea9",
+  "scripts/sized_agreement.py: judge_pair(): does 59510324ee3b -> a3d62af5abb6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "These take the largest eigenvalue between proven bounds, and no longer from a solver, which is off where weights lie far apart round a cycle: 1.594 for 0.8643393538 on 181 nodes. A right vector that was called wrong there passes, and a wrong one that fits the solver's number is refused. On every committed network the solver is right to 3e-13 of the value, and no verdict on a committed value of an eigenvector or of Katz's centrality moved. runner/tests/test_perron.py and fuzz/tests/test_computed_causes.py plant a right and a wrong vector. prover() besides asks the documented sides more than it did: the rule of a block's words, a proven bound, and a value that passes by a distance of more than a thousandth of itself. The rule of sna's autocorrelation models refuses a rho only where more than 1e-5 of the likelihood is left to gain: one moved by 0.01 from a peak passes undecided on 30 of 72 tries on the fixtures, one moved by 0.05 on none."
+items = [
+  "fuzz/causes.py: _chained_root(): does 52fae2bf1de8 -> cd3939932f7f",
+  "fuzz/causes.py: _is_perron(): does 4e12780c4057 -> 1f15bfdd57ba",
+  "fuzz/causes.py: _katz_system(): does 0f82e491e05d -> 823a9acf2fe9",
+  "fuzz/causes.py: nx_eigenvector_stops_early(): does a965da13bc49 -> d77fc0a8441c",
+  "fuzz/compare.py: _nx_power_bound(): does b73b51817370 -> 0c4e53488f37",
+  "fuzz/triage.py: prover(): does f068b00dd951 -> c4337e03fc61",
+  "runner/declared.py: has_property(): does d010088065d3 -> 938924080738",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "These need other eigenvalues than the largest, or its vector as a solver gives it. Where the solver's largest one is outside the proven bounds, or no bound holds for a matrix with weights below 0, the cause does not hold and the space is not given."
+items = [
+  "fuzz/causes.py: _second_vector(): does 330ae03869e4 -> 8631a99646b1",
+  "fuzz/causes.py: _signs_of_leading(): does 4e4ca7d369e9 -> 51ae0af860e0",
+  "fuzz/causes.py: _spectrum_of(): does ffa3d647c7cc -> 56ed23fb27a4",
+  "fuzz/causes.py: plane_of_a_complex_pair(): does 30d66be1e300 -> 34fbc6a8b346",
+  "runner/eigen_space.py: _space_of_parts(): does d6b100475089 -> 3747f8b378d8",
 ]

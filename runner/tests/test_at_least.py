@@ -4,6 +4,7 @@ import json
 import math
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,19 +123,21 @@ class TriplesWithParallels(unittest.TestCase):
             self.assertTrue(self.said(x), x)
         self.assertEqual([bool(self.said(x, n=5)) for x in (1.25, 0.625, 0.4375)], [False, True, True])
 
-    def test_the_limit_each_triangle_chooses_by_itself(self):
-        """One order of the four nodes for all triangles gives 0.75 or 0.875 alone."""
+    def test_one_order_of_the_nodes_holds_for_all_triangles(self):
+        """3,000 runs of the tool gave 0.75 and 0.875; 0.5, 0.625 and 1 would need another order in each triangle."""
         edges = [(0, 1), (0, 2), (0, 2), (0, 3), (1, 2), (1, 3), (1, 3), (2, 3)]
-        self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.5, 0.625, 0.75, 0.875, 1.0])
+        self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.75, 0.875])
+        with mock.patch.object(at_least, "TIED", 3):                    # not all orders followed: wider, and still not everything
+            self.assertEqual([k / 8 for k in range(13) if self.said(k / 8, edges) == ""], [0.5, 0.625, 0.75, 0.875, 1.0])
 
-    def test_every_choice_of_every_triangle(self):
-        """Beside the sums over all choices, on random networks of parallel edges and loops."""
+    def test_every_order_of_the_nodes(self):
+        """Beside the sums over all orders one by one, on random networks of parallel edges and loops."""
         import random
         from fractions import Fraction
-        from itertools import combinations, product
+        from itertools import combinations, permutations
         rng, several = random.Random(3), 0
         for _ in range(150):
-            n = rng.randint(4, 7)
+            n = rng.randint(4, 6)
             edges = [(a, b) for a, b in combinations(range(n), 2) if rng.random() < 0.6 for _t in range(rng.randint(1, 3))]
             edges += [(a, a) for a in range(n) if rng.random() < 0.2]
             deg = [sum((a == x) + (b == x) for a, b in edges) for x in range(n)]
@@ -148,10 +151,8 @@ class TriplesWithParallels(unittest.TestCase):
                 every = m(a, b) * m(a, c) * m(b, c)
                 if every:
                     low = min(deg[x] for x in t)
-                    counts.append([every // m(*(y for y in t if y != x)) for x in t if deg[x] == low] if low < 8 else [every])
-            if math.prod(map(len, counts)) > 20000:
-                continue
-            due = {sum(c) for c in product(*counts)}
+                    counts.append({x: every // m(*(y for y in t if y != x)) if low < 8 else every for x in t if deg[x] == low})
+            due = {sum(next(c[x] for x in order if x in c) for c in counts) for order in permutations(range(n))}
             several += len(due) > 1
             for k in range(max(due) + 3):
                 self.assertEqual(self.said(float(Fraction(3 * k, pairs)), edges) == "", k in due, (edges, k))
@@ -193,6 +194,86 @@ class Votes(unittest.TestCase):
         self.assertEqual(at_least.elected(g, [4, 0]), "")
         self.assertIn("votes", at_least.elected(g, [1, 0]))
         self.assertIn("ends", at_least.elected(g, [0]))
+
+
+class PeakOfTheLikelihood(unittest.TestCase):
+    """rho with the beta, sigma and likelihood that belong to it passes at a peak alone."""
+
+    def fitted(self, model, g, rho):
+        """The five numbers at rho, worked out here by themselves."""
+        import numpy as np
+        w = np.zeros((g.n, g.n))
+        for a, b, _w in g.edges:
+            if a != b:
+                w[a, b] = 1
+                if not g.directed:
+                    w[b, a] = 1
+        w /= np.maximum(w.sum(1), 1)[:, None]
+        a = np.eye(g.n) - rho * w
+        y, x = np.array([7.0 * i % 11 for i in range(g.n)]), np.array([[1.0, 3 * i % 5] for i in range(g.n)])
+        tx, ty = x if model == "lag" else a @ x, a @ y
+        beta = np.linalg.solve(tx.T @ tx, tx.T @ ty)
+        s2 = float(((ty - tx @ beta) ** 2).sum()) / g.n
+        return [*map(float, beta), rho, math.sqrt(s2), float(-g.n / 2 * (math.log(2 * math.pi * s2) + 1) + math.log(abs(np.linalg.det(a))))]
+
+    def test_down_the_slope_with_its_own_numbers(self):
+        for model in ("lag", "error"):
+            rule, seen, open_ = at_least.autocorrelation_model(model), 0, []
+            for name, g, v in answers(f"network_{model}_model", "sna"):
+                if not all(map(math.isfinite, v)):
+                    continue
+                self.assertEqual(rule(g, v), "", (model, name))
+                for off in (-0.05, -0.01, 0.01, 0.05):
+                    said = rule(g, self.fitted(model, g, v[2] + off))
+                    if abs(off) == 0.05:
+                        seen += 1
+                        self.assertIn("is no peak", said or "undecided", (model, name, off))
+                    self.assertNotEqual(said, "", (model, name, off))
+                    open_ += [(name, off)] * (said is None)
+            self.assertEqual((seen, len(open_)), (36, 16 if model == "error" else 14))      # moved by 0.01 these are not refused
+
+    def test_halfway_down(self):
+        """Where the likelihood has lost half of what it loses up to rho = 0, on the way there from the peak."""
+        name, g, v = next(x for x in answers("network_lag_model", "sna") if x[0] == "path10")
+        rule, floor = at_least.autocorrelation_model("lag"), self.fitted("lag", g, 0.0)[4]
+        rho = min((v[2] * k / 200 for k in range(1, 200)), key=lambda z: abs(self.fitted("lag", g, z)[4] - (v[4] + floor) / 2))
+        self.assertIn("is no peak", rule(g, self.fitted("lag", g, rho)))
+        self.assertEqual(rule(g, self.fitted("lag", g, v[2] + 1e-6)), "")       # where the search may end
+
+    def test_a_peak_past_a_pole_is_one(self):
+        """The 1.2626 of the error model on two triangles and a node (F482): the rule asks for a peak, not for the highest."""
+        g, v = next((g, v) for name, g, v in answers("network_error_model", "sna") if name == "two_triangles_isolate")
+        self.assertGreater(v[2], 1)
+        self.assertEqual(at_least.autocorrelation_model("error")(g, v), "")
+
+    # sna 2.7.2 on five nodes of a round of the fuzz (seed 20270215999, s028_sbm), arcs 1 to 0 and 4 to 3: the peak is at 26.283
+    FLAT = [0.018682116959524455, 2.485762402841428, 26.211950245446772, 0.22254082185951393, 0.4185309598401532]
+
+    def test_a_search_that_ends_on_a_flat_slope_is_not_refused(self):
+        g = objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True)
+        rule = at_least.autocorrelation_model("error")
+        self.assertIsNone(rule(g, self.FLAT))
+        self.assertEqual(rule(g, self.fitted("error", g, 26.28338)), "")
+        for rho in (20.0, 5.0, 1.0):
+            self.assertIn("is no peak", rule(g, self.fitted("error", g, rho)), rho)
+
+    def test_a_search_that_never_leaves_0_is_refused(self):
+        """sna 2.7.2 gives 0 on five nodes with the arcs 0 to 3 and 2 to 3: the slope there is 0, and the likelihood the lowest around."""
+        g = objects.Graph(5, True, [(0, 3, 1.0), (2, 3, 1.0)], True)
+        self.assertIn("is no peak", at_least.autocorrelation_model("error")(g, self.fitted("error", g, 0.0)))
+
+    def test_what_is_not_decided_is_said_to_be_judged_by_nobody(self):
+        from runner import verify
+        meta = {"entry": "network_error_model", "oracle": "sna", "graph": objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True)}
+        with mock.patch.object(verify, "words_fit", lambda _meta, _ours: at_least.autocorrelation_model("error")(meta["graph"], self.FLAT)):
+            ok, said = verify.by_words(meta, self.FLAT, None)
+        self.assertIsNone(ok)
+        self.assertIn("no rule judges this answer", said)
+
+    def test_a_slope_without_an_end_is_not_decided(self):
+        self.assertIsNone(at_least.uphill(lambda x: x, 0.0, -math.inf, math.inf)[1])
+        self.assertAlmostEqual(at_least.uphill(lambda x: -(x - 3) ** 2, 0.0, -math.inf, math.inf)[1], 3, places=6)
+        self.assertLess(at_least.uphill(lambda x: x, 0.0, -1.0, 2.0)[1], 2)
 
 
 if __name__ == "__main__":

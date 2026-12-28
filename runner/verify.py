@@ -146,7 +146,7 @@ from runner import candidate as candmod, cells, config, declared as declmod, dec
 from runner import lineage as linmod  # noqa: E402
 from runner import readings as readmod  # noqa: E402
 from runner import renamed  # noqa: E402
-from runner import again, words  # noqa: E402
+from runner import proven, words  # noqa: E402
 from runner import emit as emitmod  # noqa: E402
 from runner import scaled  # noqa: E402
 from runner.schema import Outcome, Status
@@ -2151,7 +2151,7 @@ def by_words(meta, ours, ref):
         return None, f"{IN_WORDS}, and no rule judges this answer; value held by its pin"
     if not why:
         return None, f"{AS_DECLARED}: an answer that the words of the block allow"
-    again_ = again.AGAIN.get(meta["entry"])
+    again_ = proven.AGAIN.get(meta["entry"])
     if again_ is not None:
         said = again_(meta["graph"], ours)
         if not said:

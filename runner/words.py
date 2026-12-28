@@ -84,10 +84,46 @@ def verdict(entry, side, g, values) -> str | None:
         return NOT_FINITE
 
 
+# (weights, how often an undirected loop counts, along the arcs into a node, parallel ties as one) of the rules of runner/in_words.py
+# that take the largest eigenvalue from a solver
+EIGEN = {(e, s): (e.startswith("eigenvector_weighted"), 2, True, False) for e, s in in_words.OWN if e in ("eigenvector", "eigenvector_weighted") and s != "networkit"}
+EIGEN |= {(e, "graphtool"): (e == "eigenvector_weighted_networkx", 2, True, False) for e in ("eigenvector_networkx", "eigenvector_weighted_networkx")}
+EIGEN |= {("eigenvector_networkx", "definition"): (False, 1, True, False), ("eigenvector_sna", "sna"): (False, 0, False, True),
+          ("eigenvector_sna", "definition"): (False, 0, False, True)}
+
+
+def on_proven_root(g, values, why, weighted, loops, into=True, simple=False) -> str | None:
+    """`why`, what a rule that trusts a solver's eigenvalue says of a vector, where the proven bounds bear that eigenvalue out; else
+    what they say by themselves (runner/perron.py). Weights that lie far apart round a cycle are where a solver is off, and a right
+    vector was called wrong. What the rule says of the size or the length of the answer holds either way."""
+    if why and not why.startswith("no eigenvector"):
+        return why
+    import numpy as np
+
+    from runner import perron
+    v = [x[0] if isinstance(x, (list, tuple)) else x for x in values]
+    if not 0 < g.n <= in_words.MOST or len(v) != g.n or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in v):
+        return why
+    a = np.zeros((g.n, g.n))
+    for s, t, w in g.edges:
+        w = w if weighted else 1.0
+        if s == t:
+            a[s, s] += w * (bool(loops) if g.directed else loops)
+        else:
+            a[s, t] = 1.0 if simple else a[s, t] + w
+            if not g.directed:
+                a[t, s] = a[s, t]
+    if not g.directed or not a.any() or not perron.solver_is_off(a.T if into else a):
+        return why
+    return perron.judged(a.T if into else a, v) if any(v) else None
+
+
 def _verdict(entry, side, g, values) -> str | None:
     rule = AT_LEAST.get((entry, side))
     if rule is None:
         why = in_words.verdict(entry, side, g, values)
+        if (entry, side) in EIGEN:
+            why = on_proven_root(g, values, why, *EIGEN[entry, side])
         if why is None and entry in WALKTRAP and (entry, side) in in_words.OWN and len(values) == 1 and g.edges \
                 and all(w >= 0 for *_e, w in g.edges):
             x = values[0][0] if isinstance(values[0], (list, tuple)) else values[0]         # of a run or not: is it a modularity?

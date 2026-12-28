@@ -11,8 +11,6 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 from pathlib import Path
 import defects
 import excuse_kinds
-sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from runner import words  # noqa: E402
 import left_out_rows
 import bib as bibtex
 import citations
@@ -21,6 +19,7 @@ import reasons as reason_text
 import reproductions
 import sweeps
 import value_trail
+import word_rules
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -832,10 +831,10 @@ def words_table():
               if ln and not ln.startswith("#")][1:]
     s = load_json("agreement/summary.json")["in_words"]
     sized = list(load_json("agreement/sized-summary.json")["tiers"].values())
-    by = {kind: [k for k in listed if words.judged(*k) == kind] for kind in ("worked out", "refused", "")}
+    by = {kind: [k for k in listed if word_rules.kind(*k) == kind] for kind in ("worked out", "refused", "")}
     said = {"worked out": "a rule works the answer out", "refused": "a rule refuses what no answer can be, and finds none right",
             "": "no rule"}
-    rows = [[code(e), esc(o), said[kind], str(s["networks"].get(f"{e}/{o}", 0)), esc(words.NO_RULE.get((e, o), ""))]
+    rows = [[code(e), esc(o), said[kind], str(s["networks"].get(f"{e}/{o}", 0)), esc(word_rules.WHY_NONE.get((e, o), ""))]
             for kind in ("", "refused", "worked out") for e, o in by[kind]]
     return (
         "%d sides state their difference in words alone (`harness/declared_unchecked.tsv`): no form that a reader could "
@@ -858,7 +857,7 @@ def windows_table():
     s = load_json("agreement/summary.json")["in_windows"]
     ask = {"worked out": "a rule tells whether some run of the method ends there, where the runs can be followed",
            "refused": "a rule refuses what no answer can be, and finds none right", "": "no rule"}
-    rows = [[code(k.split("/")[0]), esc(k.split("/")[1]), ask[words.judged(*k.split("/"), table=words.WITHIN)], str(x["networks"]),
+    rows = [[code(k.split("/")[0]), esc(k.split("/")[1]), ask[word_rules.kind(*k.split("/"), window=True)], str(x["networks"]),
              "" if x["widest_percent"] is None else f"{x['widest_percent']:g}%" + f" ({x['around_zero']} more around 0)" * bool(x["around_zero"])]
             for k, x in s["sides"].items()]
     return (
@@ -866,7 +865,7 @@ def windows_table():
         "A distance of more than %g%% of the value is no test of it but a window: a wrong value inside passes as a right one does. "
         "Such a value is asked by a rule where there is one (`runner/words.py` WITHIN): whether greedy mergers can end there at all, whether any "
         "division into groups has that modularity or energy. What is left, %s pairs in the last judgement, lies inside the window, "
-        "and that is all that is known of it.\n\n" % (100 * words.WIDE, f"{s['pairs']:,}")
+        "and that is all that is known of it.\n\n" % (100 * word_rules.WIDE, f"{s['pairs']:,}")
         + table(["Entry", "Side", "What else judges the value", "Networks where only the window holds it", "Widest window, of the value"], rows))
 
 

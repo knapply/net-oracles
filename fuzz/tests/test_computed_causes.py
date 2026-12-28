@@ -1440,5 +1440,42 @@ class ListedPaths(unittest.TestCase):
             self.assertAlmostEqual(x, by_hand[u, v], places=9)
 
 
+class RootOfFarWeights(unittest.TestCase):
+    """A cycle whose weights lie so far apart that a solver's largest eigenvalue is off: the causes take the proven one, or do not hold."""
+
+    def setUp(self):
+        from runner.tests.test_perron import LONG, due
+        self.n, self.right = len(LONG), due(LONG)
+        self.edges = [(i, (i + 1) % self.n, w) for i, w in enumerate(LONG)]
+        self.wrong = self.right[1:] + self.right[:1]
+
+    def holds(self, name, t, o):
+        return causes.holds(name, self.n, self.edges, True, [(x,) for x in t], [(x,) for x in o])
+
+    def test_the_leading_vector(self):
+        self.assertTrue(self.holds("other_is_perron_weighted", self.wrong, self.right))
+        self.assertFalse(self.holds("other_is_perron_weighted", self.right, self.wrong))
+
+    def test_a_network_without_a_cycle_has_the_eigenvalue_0(self):
+        """A way there of weight 1 and a way back of weight 0."""
+        held = lambda o: causes.holds("other_is_perron_weighted", 2, [(0, 1, 1.0), (1, 0, 0.0)], True, [(0.0,), (0.0,)], o)  # noqa: E731
+        self.assertTrue(held([(0.0,), (1.0,)]))
+        self.assertFalse(held([(1.0,), (0.0,)]))
+        self.assertFalse(held([(1.0,), (1.0,)]))
+
+    def test_nothing_rests_on_the_other_eigenvalues(self):
+        import numpy as np
+        a = causes._matrix(causes.Case(self.n, self.edges, True, [], []), True)
+        with self.assertRaises(ValueError):
+            causes._spectrum(a)
+        self.assertIsNone(causes._signs_of_leading(a))
+        for name in ("nx_eigenvector_stops_early_weighted", "plane_of_a_complex_pair", "iterate_at_a_rounded_stop"):
+            self.assertFalse(self.holds(name, self.wrong, self.right), name)
+        m, x = causes._katz_system(self.n, True, self.edges, 0.5)
+        rho = float(np.exp(np.mean([np.log(w) for *_e, w in self.edges])))
+        self.assertAlmostEqual(m.max() / (0.5 * max(w for *_e, w in self.edges) / rho), 1, delta=1e-9)
+        self.assertLess(abs(x - m @ x - 1).max(), 1e-9 * x.max())
+
+
 if __name__ == "__main__":
     unittest.main()

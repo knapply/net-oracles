@@ -108,7 +108,15 @@ reading (section 5).
   with the blocks that have no rule.
   One block with an `expect` has a rule too: the reading of JGraphT's transitivity (`definition/transitivity_as_jgrapht`) has no value where two nodes
   of a triangle have the same least degree, for there the tool's value can change from run to run (F172). The fuzz then holds it to the values that
-  some choice in each triangle gives. The limit: each triangle chooses by itself, so more values pass than one order of all nodes would give.
+  the orders of these nodes give, one order for all triangles, as the tool keeps one (3,000 runs on a network that tells the two apart). In a group of
+  more than 12 such nodes the orders are not followed, each triangle chooses by itself, and more values pass than the tool can give.
+  The rule of sna's autocorrelation models asks how much the logarithm L of the likelihood still gains uphill from the rho given, over |L| + 1: up to
+  1.5e-8 the answer is right, above 1e-5 it is refused, and between them the side stays at its word. The bounds come from 4,707 fits of sna 2.7.2: those that end
+  at a peak have at most 1.3e-7 left (the next 1.6e-8, half of them below 1e-12), and the only others are five that never leave the start at 0, where
+  the slope is 0 and the likelihood the lowest around; they have 0.03 to 0.6 left. So a rho near a peak is not refused: of the fits on the fixtures,
+  moved by 0.01 with the numbers that belong to it, 30 of 72 are undecided, moved by 0.05 none. The rule does not choose between peaks: a rho past a pole
+  with a lower likelihood than a peak inside (-1, 1) has, as on two triangles and a node apart (F482), passes as the documented difference, on a network
+  of the fuzz as on the fixtures.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`

@@ -1,0 +1,104 @@
+"""The rules of runner/again.py of the same names are no longer asked: whoever judges asks AGAIN here (runner/verify.py, fuzz/triage.py;
+runner/tests/test_perron.py holds them to it). They took the largest eigenvalue from a solver, which is off on weights that lie far apart
+round a cycle, so that a right vector was called wrong; these take it between proven bounds (runner/perron.py). The old ones still
+stand there because 20 scripts that compute reference values read runner/again.py, and their values would be due anew with any change
+of it."""
+from runner import again
+from runner.again import MOST, held
+
+
+def one_leading_line(a, top):
+    """Whether a matrix without an element below 0 has one line of eigenvectors of its largest eigenvalue though that is
+    repeated: the strong parts that have it lie on one path, each within reach of the next (runner/again.py names the source: the longest chain of them
+    is then as long as the eigenvalue is often, one Jordan block). Two of them apart have a vector each."""
+    import numpy as np
+
+    from runner import perron
+    n = len(a)
+    reach = (np.eye(n) + (a > 0)) > 0
+    for _ in range(max(1, n.bit_length())):
+        reach = (reach.astype(float) @ reach) > 0
+    parts = {frozenset(np.nonzero(reach[i] & reach[:, i])[0].tolist()) for i in range(n)}
+    lead = [min(p) for p in parts if perron.enclosure(a[np.ix_(sorted(p), sorted(p))])[1] > top * (1 - 1e-5)]
+    return all(reach[i, j] or reach[j, i] for i in lead for j in lead)
+
+
+def leading_vector(weighted, loops, into, simple=False, unit=False):
+    """An eigenvector of the largest eigenvalue, its largest number 1 or its length 1: the residual is rounding, and no
+    number is below 0 where no weight is, their sum where one is. Not where that eigenvalue is
+    repeated with more than one vector (one_leading_line) or one of a complex pair (weights below 0), which has no real vector, nor in a network without a cycle, all of whose eigenvalues are 0."""
+    def rule(g, v, _rel=0.0, _abs=0.0):
+        import numpy as np
+
+        from runner import perron
+        if g.n > 300 or not g.n or len(v) != g.n:
+            return None
+        a = np.zeros((g.n, g.n))
+        for s, t, w in g.edges:
+            w = w if weighted else 1.0
+            if s == t:
+                x = min(loops, 1) * w if g.directed else loops * w
+                a[s, s] = x if simple else a[s, s] + x
+            else:
+                a[s, t] = 1 if simple else a[s, t] + w
+                if not g.directed:
+                    a[t, s] = a[s, t]
+        a = a.T if into else a
+        left = set(range(g.n))
+        while ends := {i for i in left if not any(a[i, j] for j in left)}:
+            left -= ends
+        x = np.array(v, dtype=float)
+        if np.isnan(x).any():
+            return None
+        if not left:
+            return None
+        below = (a < 0).any()
+        if below:               # a solver's eigenvalues, where they are proven to be near enough (perron.values)
+            got = perron.values(a)
+            if got is None or got[1] > 1e-9 * max(abs(got[0])):
+                return None
+            top = max(got[0].real)
+            if top <= 1e-9 * abs(a).max() or sum(abs(got[0] - top) < 1e-5 * max(abs(got[0]))) != 1:
+                return None
+        else:                   # part by part, each largest eigenvalue between proven bounds
+            top = perron.root(a)
+            if top is None or not top or not one_leading_line(a, top):
+                return None
+        size = x.max() if into and not unit else np.linalg.norm(x)
+        if abs(size - 1) > 1e-9 or (x.sum() < -1e-9 if below else x.min() < -1e-9):
+            return "the vector due has the size 1 and a sum above 0"
+        if not below:
+            return perron.judged(a, x)
+        if np.linalg.norm(a @ x - top * x) > 1e-7 * top:
+            return f"no eigenvector of the largest eigenvalue {float(top)!r}"
+        return ""
+    return rule
+
+
+def katz(g):
+    """x = a A' x + 1 with a half of 1 over the largest eigenvalue, solved whole; length 1."""
+    import numpy as np
+
+    from runner import perron
+    if any(w < 0 for *_e, w in g.edges) or not 0 < g.n <= MOST:
+        return None
+    a = np.zeros((g.n, g.n))
+    for s, t, w in g.edges:
+        a[t, s] += w
+        if not g.directed and s != t:
+            a[s, t] += w
+    top = perron.root(a)
+    if not top:
+        return None
+    x = np.linalg.solve(np.eye(g.n) - a / (2 * top), np.ones(g.n))
+    return list(x / np.linalg.norm(x))
+
+
+PROVEN = {
+    "eigenvector": leading_vector(False, 2, True),
+    "eigenvector_weighted": leading_vector(True, 2, True),
+    "eigenvector_sna": leading_vector(False, 0, False, True),
+    "eigenvector_networkx": leading_vector(False, 1, True, unit=True),
+    "katz_weighted": held(katz, 1e-9),
+}
+AGAIN = {**again.AGAIN, **PROVEN}

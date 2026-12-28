@@ -16,7 +16,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(HERE.parents[1]), str(ROOT)]
 import key_teeth as kt  # noqa: E402
 import triage  # noqa: E402
-from runner import again, in_words  # noqa: E402
+from runner import in_words, proven  # noqa: E402
 
 LISTED = triage.load_open()
 GARBAGE = lambda v: [abs(x) * 1.5 + 7 if x == x else 7.0 for x in v]  # noqa: E731
@@ -59,7 +59,7 @@ class Night(unittest.TestCase):
             res = self.night("constraint_weighted", "15dd86211a99", wrong)
             self.assertEqual(res["pairs"], {"agree": 3, "differs": 3}, f)
             self.assertTrue(triage.failing(res, {"unknown"}))
-            with mock.patch.dict(again.AGAIN, clear=True):
+            with mock.patch.dict(proven.AGAIN, clear=True):
                 self.assertEqual(self.night("constraint_weighted", "15dd86211a99", wrong)["pairs"], {"agree": 3, "other_unjudged": 3})
             res = self.night("constraint_weighted", "15dd86211a99", wrong, without=readings)      # as it was
             self.assertEqual(res["pairs"], {"agree": 3, "untested": 3}, f)
@@ -76,7 +76,7 @@ class Night(unittest.TestCase):
         self.assertEqual(self.said(res), {})
         self.assertTrue(triage.failing(res, {"unknown"}))
         line = dict(entry="bb_disparity_kept", side="definition", against="backbone", kind="unjudged", min_n="0", reason="-")
-        with mock.patch.dict(again.AGAIN, clear=True):
+        with mock.patch.dict(proven.AGAIN, clear=True):
             res = self.night("bb_disparity_kept", "d37a7740493d", wrong, [line])
             self.assertEqual(self.said(res), {("definition", "backbone", "unjudged"): 0})
             self.assertFalse(triage.failing(res, {"open"}))

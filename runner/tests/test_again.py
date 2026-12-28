@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from runner import again, objects, references  # noqa: E402
+from runner import again, objects, proven, references  # noqa: E402
 
 MOST_NODES = 60
 # Entries whose definition has no committed value that the rule reaches: held to that of the tool, or by hand below.
@@ -43,13 +43,13 @@ NETWORKS = {p.parent.name: network(p.parent.name) for p in sorted((ROOT / "harne
             if json.loads(p.read_text())["n"] <= MOST_NODES}
 
 
-SPECS = {k: s for _a, k, s in references.load_manifest(str(ROOT / "harness"), set(again.AGAIN))}
+SPECS = {k: s for _a, k, s in references.load_manifest(str(ROOT / "harness"), set(proven.AGAIN))}
 
 
 def committed(entry):
     """{network: the committed values}: the definition's, or NetworkX's where it has none that the rule can speak of, and then not
     on a network with a loop where NetworkX declares that it reads loops otherwise."""
-    of_rows = getattr(again.AGAIN[entry], "of_rows", False)
+    of_rows = getattr(proven.AGAIN[entry], "of_rows", False)
     for side in [OF_A_TOOL[entry]] if entry in OF_A_TOOL else ["definition", "networkx"]:
         out = {}
         for name in NETWORKS:
@@ -58,7 +58,7 @@ def committed(entry):
                                    and any(a == b for a, b, _w in NETWORKS[name].edges)):
                 v = references.parse_golden(p)
                 out[name] = [math.nan if isinstance(x, str) else x for x in references.mode_values(v, SPECS[entry].get("compare", "values"))] if of_rows else numbers(v)
-        if any(again.AGAIN[entry](NETWORKS[name], v) is not None for name, v in out.items()):
+        if any(proven.AGAIN[entry](NETWORKS[name], v) is not None for name, v in out.items()):
             return out
     return {}
 
@@ -88,7 +88,7 @@ def spoiled(v):
 class Again(unittest.TestCase):
     def test_every_rule_gives_the_definitions_value_and_no_wrong_one(self):
         """A group of a partition may have any name: x + 1 can name the node's own group, or one that is as good."""
-        for entry, rule in again.AGAIN.items():
+        for entry, rule in proven.AGAIN.items():
             if entry in BY_HAND or rule is again.no_value:
                 continue
             with self.subTest(entry):
@@ -117,20 +117,20 @@ class Again(unittest.TestCase):
 
     def test_the_rules_of_0_over_0(self):
         for entry, (n, ties, due) in BY_HAND.items():
-            g, rule = objects.Graph(n, False, ties), again.AGAIN[entry]
+            g, rule = objects.Graph(n, False, ties), proven.AGAIN[entry]
             self.assertEqual(rule(g, due), "", entry)
             for w in planted(due):
                 self.assertTrue(rule(g, w), (entry, w))
             self.assertIsNone(rule(objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0)]), [0.5]), entry)
 
     def test_the_entries_are_the_manifests(self):
-        self.assertLessEqual(set(again.AGAIN), {k for _a, k, _s in references.load_manifest(str(ROOT / "harness"))})
+        self.assertLessEqual(set(proven.AGAIN), {k for _a, k, _s in references.load_manifest(str(ROOT / "harness"))})
 
     def test_groups_that_no_merger_ends_in(self):
         """Two triangles and a tie: the triangles are the groups, by either method. All in one is none."""
         g = objects.Graph(6, False, [(0, 1, 1), (1, 2, 1), (0, 2, 1), (3, 4, 1), (4, 5, 1), (3, 5, 1), (2, 3, 1)])
         for entry in ("fast_greedy_membership", "walktrap_membership", "walktrap_cut2"):
-            rule = again.AGAIN[entry]
+            rule = proven.AGAIN[entry]
             self.assertEqual(rule(g, [0, 0, 0, 1, 1, 1]), "")
             self.assertEqual(rule(g, [1, 1, 1, 0, 0, 0]), "")
             for bad in ([0] * 6, [0, 0, 1, 1, 1, 1], [0, 1, 2, 3, 4, 5], [0, 0, 0, 1, 1]):
@@ -138,7 +138,7 @@ class Again(unittest.TestCase):
 
     def test_the_room_of_a_tool_is_its_own(self):
         g = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
-        rule = again.AGAIN["betweenness_normalized"]
+        rule = proven.AGAIN["betweenness_normalized"]
         self.assertTrue(rule(g, [0.0, 0.998, 0.0]))
         self.assertEqual(rule(g, [0.0, 0.998, 0.0], 0.0, 0.005), "")
 
@@ -146,7 +146,7 @@ class Again(unittest.TestCase):
         n = 4000
         g = objects.Graph(n, False, [(i, i + 1, 1.0) for i in range(n - 1)])
         for entry in ("betweenness_normalized", "walktrap", "fast_greedy", "ged", "eig_laplacian_smallest"):
-            self.assertIsNone(again.AGAIN[entry](g, [0.0] * n), entry)
+            self.assertIsNone(proven.AGAIN[entry](g, [0.0] * n), entry)
 
     def test_a_complex_pair_at_the_top_has_no_vector(self):
         """The eigenvalues are -2.578, -0.989 +- 2.671i and 2.278 +- 0.598i: no real vector is due, whatever a tool gives."""
@@ -155,15 +155,15 @@ class Again(unittest.TestCase):
         a = np.array([rows[i] for i in range(5)], float)
         self.assertGreater(abs(max(np.linalg.eigvals(a), key=lambda x: x.real).imag), 0.1)
         g = objects.Graph(5, True, [(i, j, float(rows[i][j])) for i in range(5) for j in range(5) if i != j])
-        self.assertIsNone(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.52, 0.8, -0.35, 0.32]))
+        self.assertIsNone(proven.AGAIN["eigenvector_weighted"](g, [1.0, 0.52, 0.8, -0.35, 0.32]))
         g = objects.Graph(3, True, [(0, 1, 2.0), (1, 2, 2.0), (2, 0, 2.0), (0, 2, -0.5)])
-        self.assertTrue(again.AGAIN["eigenvector_weighted"](g, [1.0, 0.1, 0.8]))
+        self.assertTrue(proven.AGAIN["eigenvector_weighted"](g, [1.0, 0.1, 0.8]))
 
     def test_the_leading_vector_where_two_parts_on_one_path_share_the_eigenvalue(self):
         """2 <-> 6 -> ... -> 4 <-> 5, both pairs with the root of 2: one Jordan block, whose one vector is 0 on the first pair. A tool that
         writes something there, and one that gives a vector of its own to each of two pairs apart, are told from it."""
         ties = [(2, 0, 2.0), (0, 2, 1.0), (0, 1, 1.0), (1, 3, 2.0), (3, 1, 1.0)]
-        rule, r = again.AGAIN["eigenvector_weighted"], math.sqrt(0.5)
+        rule, r = proven.AGAIN["eigenvector_weighted"], math.sqrt(0.5)
         g = objects.Graph(4, True, ties)
         self.assertEqual(rule(g, [0.0, r, 0.0, 1.0]), "")
         for wrong in ([1e-3, r, 0.0, 1.0], [1.0, 0.0, r, 0.0], [0.0, 1.0, 0.0, r]):
@@ -179,13 +179,13 @@ class Again(unittest.TestCase):
             edges = [(name[2 * i + s], name[2 * i + 1 - s], 1.0) for i in range(5) for s in (0, 1)]
             edges += [(name[2 * i + 1], name[2 * i + 2], 1.0) for i in range(4)]
             for pair, right in ((name[8:], True), (name[:2], False)):       # one vector for the whole chain, on its last cycle
-                said = again.AGAIN["eigenvector_weighted"](objects.Graph(10, True, edges), [1.0 if i in pair else 0.0 for i in range(10)])
+                said = proven.AGAIN["eigenvector_weighted"](objects.Graph(10, True, edges), [1.0 if i in pair else 0.0 for i in range(10)])
                 self.assertEqual(said == "", right, said)
 
     def test_no_nodes_have_no_wiener_index(self):
         for entry in ("dm_wiener", "dm_wiener_weighted", "dm_wiener_strength"):
-            self.assertEqual(again.AGAIN[entry](objects.Graph(0, False, []), [math.nan]), "")
-            self.assertTrue(again.AGAIN[entry](objects.Graph(0, False, []), [0.0]))
+            self.assertEqual(proven.AGAIN[entry](objects.Graph(0, False, []), [math.nan]), "")
+            self.assertTrue(proven.AGAIN[entry](objects.Graph(0, False, []), [0.0]))
 
     def test_burts_constraint_by_hand(self):
         """A triangle: two contacts of share 1/2 each, one more path of 1/4 to either: 2 (3/4)^2. A pair: 1. Weights 1 and
@@ -214,9 +214,9 @@ class Again(unittest.TestCase):
         self.assertLess(values[1] / 2e6, 1e-6)
         x = [v * np.sign(v[np.argmax(abs(v) >= abs(v).max() * (1 - 1e-6))]) for v in vectors.T[:3]]
         right = [*values[:3], 1, 1, 1, *np.concatenate(x)]
-        self.assertEqual(again.AGAIN["eig_laplacian_weighted"](g, right), "")
-        self.assertTrue(again.AGAIN["eig_laplacian_weighted"](g, [right[0], right[1] + 2e-4, *right[2:]]))
-        self.assertTrue(again.AGAIN["eig_laplacian_weighted"](g, [*right[:4], 0, *right[5:]]))
+        self.assertEqual(proven.AGAIN["eig_laplacian_weighted"](g, right), "")
+        self.assertTrue(proven.AGAIN["eig_laplacian_weighted"](g, [right[0], right[1] + 2e-4, *right[2:]]))
+        self.assertTrue(proven.AGAIN["eig_laplacian_weighted"](g, [*right[:4], 0, *right[5:]]))
 
 
 class SwapOfThreeArcs(unittest.TestCase):

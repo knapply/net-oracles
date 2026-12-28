@@ -642,7 +642,9 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     eye = np.eye(n)
     if fn == "nxp_katz":
         alpha = float(params.get("alpha", 0.1))
-        if not alpha * float(np.abs(np.linalg.eigvals(a)).max(initial=0.0)) < 1 - 1e-8:
+        from runner import perron
+        top = perron.root(a) if (a >= 0).all() else float(np.abs(np.linalg.eigvals(a)).max(initial=0.0))
+        if top is None or not alpha * top < 1 - 1e-8:
             return None
         inv = np.linalg.inv(eye - alpha * a.T)
         gain = inv @ (alpha * a.T)
@@ -660,6 +662,10 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     vals, vecs = np.linalg.eig(a.T)
     k = int(np.argmax(vals.real))
     rho = float(vals[k].real)
+    if directed and (a >= 0).all():
+        from runner import perron
+        if perron.solver_is_off(a.T) is not False:
+            return None
     others = np.delete(vals, k)
     if not rho > 0 or abs(vals[k].imag) > 1e-9 * rho or (len(others) and float(np.abs(others - rho).min()) <= 1e-8 * rho):
         return None
