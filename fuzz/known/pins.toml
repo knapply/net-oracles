@@ -78,4 +78,7 @@ loose_keys = 42
 # on all of them; 86 more are open from a number of nodes on only
 # 340 to 362: the hosted fuzz of seed 20270213777. Every pair was worked out by hand first, both sides (22 lines more, 18 from fewer nodes on):
 # a star of 730 nodes on which the definitions run out of time, networks whose third side has no value, a leading eigenvalue that is there twice
-open_pairs = 362
+# 362 to 368: the night of seed 20270214888, 311 networks of up to 2,050 nodes and 79,800 ties. Every pair was worked out by hand first: three
+# readings whose scripts run out of time on 2,027 or 2,050 nodes, igraph's Walktrap on 252 nodes (two), and a leading eigenvector where there
+# is no cycle, so that none is the answer; eight older lines now begin at fewer nodes
+open_pairs = 368
