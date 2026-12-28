@@ -1,0 +1,8 @@
+  5 nodes, ties 1>3 5>3 5>4: -3.5269 where it stays; highest in [-1, 1] -3.3992 at -0.999; of all rho -0.4780 at 9.333
+  5 nodes, ties 5>4: -3.5269 where it stays; highest in [-1, 1] -2.6871 at 0.999; of all rho -0.7804 at 5.012
+  5 nodes, ties 3>4: -3.5269 where it stays; highest in [-1, 1] -3.4915 at -0.999; of all rho none, it still rises at 1000 and beyond
+  5 nodes, ties 1>4 3>4: -3.5269 where it stays; highest in [-1, 1] -3.4653 at -0.999; of all rho -3.2324 at -5.012
+  5 nodes, ties 5>4 4>5: -3.5269 where it stays; highest in [-1, 1] -2.8189 at 0.762; of all rho none, it still rises at 1000 and beyond
+sparse networks of 5 to 9 nodes, y and x in whole numbers: 1480 networks; rho stays at 0: 24; and the log-likelihood is lowest there: 5; an error: 13; no answer within 5 s: 19; answers: 1448
+networks of 10 nodes, four ties a node on average, y and x drawn from normal numbers: 300 networks; rho stays at 0: 0; and the log-likelihood is lowest there: 0; an error: 0; no answer within 5 s: 0; answers: 300
+networks of 20 nodes, four ties a node on average, y and x drawn from normal numbers: 300 networks; rho stays at 0: 0; and the log-likelihood is lowest there: 0; an error: 0; no answer within 5 s: 0; answers: 300
