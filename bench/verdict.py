@@ -18,9 +18,10 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   A subject that declares a coarse clock (`clock_resolution`, seconds) is not compared on calls
   shorter than RESOLUTION_FACTOR steps of it (`clock-resolution`).
 - threads: CPU time of the subject's process group over all timed requests, divided by their wall
-  time, may not exceed the threads the subject says it used by more than half a core
+  time, may not exceed the threads the subject says it used by more than the CPU clock can err (cores_limit)
   (`threads-exceed`; on the requests of at least CHECK_REQ_S, and only with CHECK_MIN_S of them in
-  the cell: the CPU clock ticks every 10 ms). In mode `one` a subject must say it used one thread (`not-one-thread`) and, where the
+  the cell: the CPU clock ticks every 10 ms), nor the threads offered, whatever it says and whatever its mask is when it is read
+  back; where that cannot be measured, `cores-unmeasured`. In mode `one` a subject must say it used one thread (`not-one-thread`) and, where the
   runner held it to one CPU, every thread of its group must still be held there after the rounds
   (`not-pinned`).
 - load: the CPU time everything else on the machine used during the timed requests, divided by
@@ -216,10 +217,10 @@ def cores_limit(cell, cores):
 
 def ran_on(cell):
     """"one" or "several": the cores the subject used, measured, not declared. In mode `one` it is one only
-    where the process was held to one CPU, read back after the rounds. None where the record cannot say."""
-    if mode_of(cell) == "one":
-        return "one" if cell.get("cpus_allowed") == 1 else None
+    where the process was held to one CPU, read back after the rounds, and the CPU clock says no more. None where the record cannot say."""
     used = cpu_cores(cell)
+    if mode_of(cell) == "one":
+        return None if cell.get("cpus_allowed") != 1 else "several" if (used or 0) > cores_limit(cell, 1) else "one"
     return None if used is None else "several" if used > MORE_THAN_ONE else "one"
 
 
@@ -352,15 +353,19 @@ def timing_flags(cell, job=None, meas=None):
         flags.append(f"clock-resolution (its clock counts in steps of {float(res):.3g} s)")
     th = cell.get("threads") or 1
     used = cpu_cores(cell)
-    # (a subject that declares as many threads as it may use CPUs cannot have used more)
-    if used is not None and th < (cell.get("cpus_allowed") or math.inf) and used > cores_limit(cell, th):
-        flags.append("threads-exceed")
+    # measured, whatever the mask says when it is read back: a subject can lift it inside a call and put it back
+    offered = 1 if mode_of(cell) == "one" else float(job.get("threads_offered") or math.inf)
+    most = min(th, offered)
+    if used is not None and used > cores_limit(cell, most):
+        flags.append(f"threads-exceed (used {used:.2f} cores, {most:g} " + ("offered)" if th > most else "declared)"))
     if mode_of(cell) == "one":
         if th != 1:
             flags.append(f"not-one-thread (declares {th})")
         if cell.get("cpus_allowed") != 1:
             flags.append(f"not-pinned (its threads may run on {cell.get('cpus_allowed') or 'an unknown number of'} CPUs)")
-    if mode_of(cell) != "one" and used is None and "few-samples" not in flags:
+    elif (cell.get("cpus_allowed") or 0) > offered:
+        flags.append(f"not-pinned (its threads may run on {cell['cpus_allowed']} CPUs, and {offered:g} were offered)")
+    if used is None and "few-samples" not in flags:
         flags.append("cores-unmeasured (too little CPU time to tell one core from several)")
     if "answers_checked" in cell and cell["answers_checked"] < len(s):
         flags.append(f"rounds-unchecked (the answers of {cell['answers_checked']} of {len(s)} timed requests)")

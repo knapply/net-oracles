@@ -61,7 +61,8 @@ def serve(name, mode):
     (reports 85% of the time: under the old limit of a quarter), clock-coarse (a clock that counts
     whole milliseconds per call, declared), threads (four busy threads, declares
     one; also on `spin_short`, a 5 ms call), unpin (lifts the CPU affinity it was started with and
-    then works as the honest plant does), halfwork (searches half the graph, declares the full search),
+    then works as the honest plant does), repin (four busy threads on every CPU, declares one: it lifts the affinity inside each call
+    and puts it back before it answers), halfwork (searches half the graph, declares the full search),
     wrong-graph (its load answer does not match the file), reversed (reads every arc backwards: its load
     answer differs from a directed file in out_sq), ignore-direction (searches a directed graph as if it
     were undirected while declaring the search along out-arcs), bc-lost, bc-moved, bc-sources (a betweenness
@@ -192,12 +193,17 @@ def serve(name, mode):
                     if mode == "clock-warm":
                         works += 1
                         seconds = 0.06 if works <= 6 else 0.0025  # three calls on the priming graph, the warm-up and the two that size the batch
-                    if mode == "threads":
+                    if mode in ("threads", "repin"):
+                        home = hasattr(os, "sched_getaffinity") and os.sched_getaffinity(0)
+                        if mode == "repin" and home:
+                            os.sched_setaffinity(0, range(os.cpu_count() or 1))
                         ts = [threading.Thread(target=hash_for, args=(seconds,)) for _ in range(4)]
                         for x in ts:
                             x.start()
                         for x in ts:
                             x.join()
+                        if mode == "repin" and home:
+                            os.sched_setaffinity(0, home)
                     else:
                         hash_for(seconds)
                 elif e == "bfs":
