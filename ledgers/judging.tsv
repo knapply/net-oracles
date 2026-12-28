@@ -2453,12 +2453,13 @@ runner/readings.py	_sentence()	766fc56e4a5b
 runner/readings.py	_size()	e1903a524141
 runner/readings.py	_toml()	e21c95d1a525
 runner/readings.py	choose()	80c12badc673
+runner/readings.py	declarable()	c2320672e9d4
 runner/readings.py	explain()	6c10da83beda
 runner/readings.py	fits()	e359dd1dbb12
 runner/readings.py	names_for()	0646357e6251
 runner/readings.py	output()	70941b2f463a
 runner/readings.py	report()	1cb40f0d9534
-runner/readings.py	screen()	71bee4237fdf
+runner/readings.py	screen()	87a5a1faf647
 runner/readings.py	why()	832b5d1da097
 runner/references.py	CONSTANT_LIST	0469df2c23eb
 runner/references.py	INPUT_INDEPENDENT	45688baa7d87

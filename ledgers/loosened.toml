@@ -5037,3 +5037,11 @@ why = "The job ran only when the plan was green; it now runs whenever the plan n
 items = [
   "reproductions.yml: job run if: always -> needs.plan.outputs.envs != ''",
 ]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The first screen offers, for a row that fails, a reading the manifest knows where one fits, and says of the others that it does not know them. No verdict is made here: a row fails or counts as before, by verify.py."
+items = [
+  "runner/readings.py: screen(): does 71bee4237fdf -> 87a5a1faf647",
+]
