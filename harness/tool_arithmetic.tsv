@@ -377,7 +377,7 @@ r_inference.R	for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) {	input
 r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
 r_inference.R	if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))	input	-	a draw or fit without a value is left out of the tail count, or a guard
 r_inference.R	s <- unique(x * (2 * y - 1))	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
-r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	input	-	input, numbering or bound: no answer is changed
+r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	scale	lr_qap_p,lr_qap_y_p	counted by r_inference.R	the p-values counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal	p-values of an exact comparison, which on a network with such ties follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another); they are recorded beside ours where no draw ties
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
 r_inference.R	v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
