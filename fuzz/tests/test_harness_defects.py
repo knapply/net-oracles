@@ -156,15 +156,12 @@ class DrawsOnEverySystem(unittest.TestCase):
             if method == "fork":
                 raise ValueError("cannot find context for 'fork'")
             return ask(method)
+        without = {k: v for k, v in vars(os).items() if k != "sched_getaffinity"}
+        two = {k: lambda: 2 for k in ("cpu_count", "process_cpu_count") if k in without}
         with unittest.mock.patch.object(rn.multiprocessing, "get_context", windows), \
-                unittest.mock.patch.object(os, "sched_getaffinity", create=True), \
-                unittest.mock.patch.object(os, "cpu_count", return_value=2):
-            del os.sched_getaffinity
-            if hasattr(os, "process_cpu_count"):
-                with unittest.mock.patch.object(os, "process_cpu_count", return_value=2):
-                    got = rn.draws(nx.sigma, g, 1, 2, 50)
-            else:
-                got = rn.draws(nx.sigma, g, 1, 2, 50)
+                unittest.mock.patch.object(rn.portable, "os", SimpleNamespace(**{**without, **two})):
+            self.assertEqual(rn.portable.usable_cpus(), 2)
+            got = rn.draws(nx.sigma, g, 1, 2, 50)
         self.assertEqual(len(got), 50)
 
 
