@@ -66,4 +66,6 @@ loose_keys = 39
 # NetworKit beside python-igraph where the leading eigenvector is not unique
 # 364 to 340: every line asked against the rules of runner/again.py and runner/in_words.py on 289 networks of a night. 24 places are decided
 # on all of them; 86 more are open from a number of nodes on only
-open_pairs = 340
+# 340 to 362: the hosted fuzz of seed 20270213777. Every pair was worked out by hand first, both sides (22 lines more, 18 from fewer nodes on):
+# a star of 730 nodes on which the definitions run out of time, networks whose third side has no value, a leading eigenvalue that is there twice
+open_pairs = 362
