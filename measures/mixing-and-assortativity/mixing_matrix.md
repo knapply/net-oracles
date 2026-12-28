@@ -74,6 +74,8 @@ Measure id: `cat_degree_matrix_mixing`. Original family: Mixing and assortativit
 
 ## Mixing {#mixing}
 
+**One source on some networks:** `mixing_attribute` on 2 of 41, `mixing_attribute_subset` on 2 of 41, `mixing_degree` on 2 of 41, `mixing_degree_weighted` on 1 of 15.
+
 Measure id: `mixing`. Original family: Mixing and assortativity.
 
 <p><strong>Definition.</strong> The attribute or degree mixing matrix \(M\) as produced by a generic mixing function; the counting of edges in both orders for undirected graphs follows the formula above.</p>

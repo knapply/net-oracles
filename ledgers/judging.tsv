@@ -1073,7 +1073,7 @@ harness/oracles/generators_ext_rustworkx_oracle.py	the file	7622eb0a86b8
 harness/oracles/gephi_oracle.py	the file	ed5f39160342
 harness/oracles/graph_matrices_definition_oracle.py	the file	779380ab2444
 harness/oracles/graph_matrices_networkx_oracle.py	the file	965e4522d625
-harness/oracles/graph_theory_definition_oracle.py	the file	6d631a85252c
+harness/oracles/graph_theory_definition_oracle.py	the file	8da08829d67d
 harness/oracles/graph_theory_networkx_oracle.py	the file	9e7ac7243d1c
 harness/oracles/graph_theory_powerlaw_oracle.py	the file	800c6f93e409
 harness/oracles/graph_theory_pyigraph_oracle.py	the file	5f83b4634656
@@ -1089,7 +1089,7 @@ harness/oracles/groups_definition_oracle.py	the file	5171fd029d02
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	fcffc48b4f10
+harness/oracles/inference_definition_oracle.py	the file	5a9cb6451fb5
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1991,9 +1991,11 @@ runner/lineage.py	OURS	10cc7703d6e1
 runner/lineage.py	TOOLS	4332af6f3995
 runner/lineage.py	computed_here()	54cc93dcf1cd
 runner/lineage.py	covers()	7e938573406c
-runner/lineage.py	lineage_of()	cb680e7e9a4c
-runner/lineage.py	load()	0a5258b6453a
+runner/lineage.py	lineage_of()	eab77312360a
+runner/lineage.py	load()	58b6a007b021
 runner/lineage.py	load_delivers()	164799f217d1
+runner/lineage.py	loop_reading()	c116216d8b46
+runner/lineage.py	looped()	dcc8f3ce3f54
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875
 runner/not_unique.py	PAIR	d29a887f1c8f
@@ -3143,7 +3145,7 @@ scripts/corroboration.py	_FUNCS	08745e4cd574
 scripts/corroboration.py	_num()	d8686597751a
 scripts/corroboration.py	area_of()	276f2a4e234e
 scripts/corroboration.py	basis_of()	7d0fc36d2e25
-scripts/corroboration.py	build()	b24febb8436b
+scripts/corroboration.py	build()	307196b5162a
 scripts/corroboration.py	case_lines()	97a8cb075a78
 scripts/corroboration.py	case_vector()	38e470e74502
 scripts/corroboration.py	class Tree	6dc72b97770d
@@ -3167,6 +3169,7 @@ scripts/corroboration.py	load_markers()	a044fbea6919
 scripts/corroboration.py	load_pin()	38ff1181541e
 scripts/corroboration.py	load_raise()	afb691f3c6fc
 scripts/corroboration.py	load_reasons()	276cde9fd734
+scripts/corroboration.py	loops_review()	8ed34a2d3dea
 scripts/corroboration.py	lost_problems()	05958c2ebf81
 scripts/corroboration.py	main()	9ef6eadbb0be
 scripts/corroboration.py	marker_of()	251d54c19ccb
@@ -3518,6 +3521,7 @@ scripts/oracle_jobs.py	MOVED	010f0975c0da
 scripts/oracle_jobs.py	NOT_ATTEMPTED	103d6c1eb919
 scripts/oracle_jobs.py	NOT_PLANNED	1fa45bd3f5ff
 scripts/oracle_jobs.py	NO_ONE_ANSWER	d19f41c43792
+scripts/oracle_jobs.py	NUMERICAL	e98f9e1fd747
 scripts/oracle_jobs.py	ORACLES	0584fdb14cb0
 scripts/oracle_jobs.py	PROTOCOL_PASS	f9225723c80f
 scripts/oracle_jobs.py	ROOT	105d73ed2ade
@@ -3551,7 +3555,7 @@ scripts/oracle_jobs.py	check_jobs()	2f15df5b882c
 scripts/oracle_jobs.py	classify()	63d3f659568c
 scripts/oracle_jobs.py	cmd_compare()	883e01f45493
 scripts/oracle_jobs.py	cmd_guard_sized()	93c215170def
-scripts/oracle_jobs.py	cmd_keep_committed()	46f81481c493
+scripts/oracle_jobs.py	cmd_keep_committed()	77feb8c4b829
 scripts/oracle_jobs.py	cmd_protocol_check()	6e1b2b86a44d
 scripts/oracle_jobs.py	cmd_run()	88b8d77cdfb0
 scripts/oracle_jobs.py	compare_bytes()	2c2161f4c01f
@@ -3563,6 +3567,7 @@ scripts/oracle_jobs.py	entry_rules()	af42e8fd6f07
 scripts/oracle_jobs.py	fixture_tags()	ce422e011b02
 scripts/oracle_jobs.py	groups()	ef2cbf30bfda
 scripts/oracle_jobs.py	hosted_shards()	a72d5be885cc
+scripts/oracle_jobs.py	imported()	597d1f3a06e2
 scripts/oracle_jobs.py	job_fixtures()	0ac1f1f041da
 scripts/oracle_jobs.py	jobs()	07135da6035f
 scripts/oracle_jobs.py	keep_committed()	2e65c06bdee1
@@ -3573,6 +3578,7 @@ scripts/oracle_jobs.py	no_answer()	b864a31cd940
 scripts/oracle_jobs.py	no_value()	365b99bd7811
 scripts/oracle_jobs.py	own_tolerance()	17311f64a962
 scripts/oracle_jobs.py	parse_path()	21485310a990
+scripts/oracle_jobs.py	plain_definitions()	d887cf7f4ba6
 scripts/oracle_jobs.py	protocol_check()	4a5d2e8b5cf9
 scripts/oracle_jobs.py	r_packages()	44ed699b17eb
 scripts/oracle_jobs.py	rerun_tolerance()	902ae10342c4

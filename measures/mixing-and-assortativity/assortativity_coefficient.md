@@ -58,7 +58,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Assort {#assort}
 
-**One source on some networks:** `assort_attribute` on 2 of 41, `assort_attribute_subset` on 2 of 41, `assort_degree_weighted` on 1 of 15.
+**One source on some networks:** `assort_attribute` on 4 of 41, `assort_attribute_subset` on 4 of 41, `assort_degree` on 2 of 41, `assort_degree_pearson` on 2 of 41, `assort_degree_weighted` on 1 of 15, `assort_numeric` on 2 of 41.
 
 Measure id: `assort`. Original family: Mixing and assortativity.
 
@@ -102,7 +102,7 @@ Measure id: `assort`. Original family: Mixing and assortativity.
 
 ## Assortativity degree {#assortativity_degree}
 
-**One source on some networks:** `assortativity_degree_weighted` on 1 of 15.
+**One source on some networks:** `assortativity_degree_networkx` on 2 of 41, `assortativity_degree_weighted` on 1 of 15.
 
 Measure id: `assortativity_degree`. Original family: Mixing and assortativity.
 
@@ -157,6 +157,8 @@ Measure id: `assortativity_degree`. Original family: Mixing and assortativity.
 
 ## Assortativity nominal {#assortativity_nominal}
 
+**One source on some networks:** `assortativity_nominal_networkx` on 2 of 41.
+
 Measure id: `assortativity_nominal`. Original family: Mixing and assortativity.
 
 <p><strong>Definition.</strong> The categorical formula: \(r=(\mathrm{Tr}\,e-\sum a_ib_i)/(1-\sum a_ib_i)\) over a vertex partition or attribute, with optional directedness and edge weights.</p>
@@ -199,6 +201,8 @@ Measure id: `assortativity_nominal`. Original family: Mixing and assortativity.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 
 ## Assortativity values {#assortativity_values}
+
+**One source on some networks:** `assortativity_values_networkx` on 2 of 41.
 
 Measure id: `assortativity_values`. Original family: Mixing and assortativity.
 
