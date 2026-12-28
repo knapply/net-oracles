@@ -278,9 +278,20 @@ def nilpotent_iteration_unfinished(g: Network, steps=100_000, tol=1e-14) -> bool
     return math.fsum(abs(p - q) for p, q in zip(at(steps), at(steps - 1))) >= g.n * tol
 
 
-def ties_into_one_node(g: Network) -> bool:
-    """Whether every tie of a digraph goes into one and the same node."""
-    return g.directed and len({b for _a, b, _w in g.ties}) == 1
+def error_model_without_maximum(g: Network) -> bool:
+    """Whether every other node of a digraph is tied to one and the same node and to no other, and that node lies off the line of the
+    others in the data of our scripts' network models (y = 7 v mod 11, x = 3 v mod 5). In y = a + b x + e, e = rho W e + nu, the
+    others then share the term rho e_c of the centre c, a second constant. The best fit takes e_c to 0 and rho without end, and none
+    is reached; on the line rho may be anything. With one more node that has no tie the constant is held, and there is a maximum."""
+    ties = {(a, b) for a, b, _w in g.ties}
+    if not g.directed or g.n < 3 or len(ties) != g.n - 1 or len({b for _a, b in ties}) != 1:
+        return False
+    c = next(iter(ties))[1]
+    x, y = [3 * v % 5 for v in range(g.n)], [7 * v % 11 for v in range(g.n)]
+    rest = [v for v in range(g.n) if v != c]
+    mx, my = Fraction(sum(x[v] for v in rest), len(rest)), Fraction(sum(y[v] for v in rest), len(rest))
+    sxx = sum((x[v] - mx) ** 2 for v in rest)
+    return sxx != 0 and y[c] != my + sum((x[v] - mx) * (y[v] - my) for v in rest) / sxx * (x[c] - mx)
 
 
 def flat_profile(g: Network) -> bool:
@@ -326,7 +337,7 @@ CONDITIONS = {
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
-    "ties_into_one_node": ties_into_one_node,
+    "error_model_without_maximum": error_model_without_maximum,
     "acyclic_with_an_arc": lambda g: g.directed and bool(g.edges) and acyclic(g),
     "first_without_tie": lambda g: g.n > 0 and not any(0 in (a, b) for a, b, _w in g.ties),
     "no_arc_from_even": lambda g: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges),   # nor an edge at one
