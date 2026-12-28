@@ -320,8 +320,8 @@ def prominent_greedy(k):
 def autocorrelation_model(model):
     """The numbers of a fit of the network lag or error model that does not stop at the end of the parameters: beta and sigma are
     those of the largest likelihood at its rho, the likelihood stated is theirs, and rho is a peak: asked is what the logarithm L of the
-    likelihood still gains uphill from it, before the next rho at which I - rho W has no inverse, over |L| + 1. Up to STEP the
-    answer is right, above FAR it is refused, and between them nothing is said: the search ends when a step gains less than STEP, and
+    likelihood still gains uphill from it on either side, before the next rho at which I - rho W has no inverse, over |L| + 1. Up to STEP the
+    answer is right, a peak more than FAR above refuses it, and otherwise nothing is said: the search ends when a step gains less than STEP, and
     what is left to gain then has no such bound, only what was seen (FAR). Which of several peaks it is, one past such a rho too, is
     not asked: that is the convention. y = 7 v mod 11, x = 1 and
     3 v mod 5, the ties of a node 1 over their number."""
@@ -359,12 +359,8 @@ def autocorrelation_model(model):
         if wrong := compared([*due, s, like], [*beta, sigma, told], 5e-4, 1e-6):
             return wrong
         poles = [1 / z.real for z in np.linalg.eigvals(w) if abs(z.imag) < 1e-9 and abs(z.real) > 1e-9]
-        top, at = uphill(lambda z: fit(z)[2], rho, max((p for p in poles if p < rho), default=-math.inf),
-                         min((p for p in poles if p > rho), default=math.inf))
-        left = (top - like) / (abs(like) + 1)
-        if left <= STEP:
-            return ""
-        return None if at is None or left <= FAR else f"rho {rho!r} is no peak: the logarithm of the likelihood is {like!r} there and {top!r} at {at!r}"
+        return peak_said(rho, like, uphill(lambda z: fit(z)[2], rho, max((p for p in poles if p < rho), default=-math.inf),
+                                           min((p for p in poles if p > rho), default=math.inf)))
     return rule
 
 
@@ -374,31 +370,54 @@ STEP = 1.5e-8                   # the gain below which R's search by gradients e
 FAR = 1e-5
 
 
-def uphill(f, x, low, high):
-    """(the largest value, where) up the slope from x to the first peak, between low and high; where is None if it still rises
-    a million away. The steps grow with the way gone, so a peak at x is not left for another."""
+LEVEL = 1e-10                   # over |f| + 1: a change below this is rounding, and no way up or down
+
+
+def climb(f, x, end, up):
+    """(the largest value, where) on the way from x to the first peak on one side, up to `end`; where is None if it is still no lower
+    a million away or at the end, a rho without a likelihood, beside which it has no largest value. The steps grow with the way gone, so a peak at x is not left for another. Values that differ by rounding alone
+    are one: the way goes on over them, and only a fall that is none of rounding ends it. Otherwise the last digit of a flat
+    slope would say which way is up, or whether a slope that nears a limit has a peak, and each processor has its own."""
     here, h = f(x), 1e-7 * (1 + abs(x))
-    up = next((d for d in (1, -1) if low < x + d * h < high and f(x + d * h) > here), 0)
-    if not up:
-        return here, x
-    a, b, best = x, x + up * h, f(x + up * h)
+    room = LEVEL * (abs(here) + 1)
+    before, b, at, best = x, x, x, here
     while abs(b) < 1e6:
-        h = min(1.3 * h, (high - b if up > 0 else b - low) / 2)
+        h = min(1.3 * h, abs(end - b) / 2)
         c = b + up * h
-        if h <= 1e-12 * (1 + abs(b)) or not (there := f(c)) > best:
+        if h <= 1e-12 * (1 + abs(b)):
+            return best, None if best > here + room else x
+        if not (there := f(c)) >= best - room:
             break
-        a, b, best = b, c, there
+        if there > best:
+            before, at, best = b, c, there
+        b = c
     else:
-        return best, None
-    low, high = min(a, c), max(a, c)
+        return best, None if best > here + room else x
+    if best <= here + room:
+        return here, x
+    low, high = min(before, c), max(before, c)
     for _ in range(60):
         p, q = low + (high - low) / 3, high - (high - low) / 3
         if f(p) > f(q):
             high = q
         else:
             low = p
-    at = (low + high) / 2
-    return max((f(at), at), (best, b))
+    mid = (low + high) / 2
+    return max((f(mid), mid), (best, at))
+
+
+def uphill(f, x, low, high):
+    """climb() to both sides of x, between low and high: where the slope at x is 0 both can lead up."""
+    return climb(f, x, low, -1), climb(f, x, high, 1)
+
+
+def peak_said(rho, like, ways):
+    """What the two ways up from rho say: a peak on either side that is far above refuses it, whatever the other side does."""
+    left = [((top - like) / (abs(like) + 1), top, at) for top, at in ways]
+    far = max((x for x in left if x[2] is not None and x[0] > FAR), default=None)
+    if far:
+        return f"rho {rho!r} is no peak: the logarithm of the likelihood is {like!r} there and {far[1]!r} at {far[2]!r}"
+    return None if any(at is None or gain > STEP for gain, _top, at in left) else ""
 
 
 def contested_changes(g, v):

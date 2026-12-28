@@ -1468,8 +1468,9 @@ runner/at_least.py	_overstated()	51e6ced26ec7
 runner/at_least.py	_reaching()	d53b2ba95ae2
 runner/at_least.py	_stated()	e1f1b25ed51d
 runner/at_least.py	_whole()	ae8dd43a27d0
-runner/at_least.py	autocorrelation_model()	304731928cef
+runner/at_least.py	autocorrelation_model()	a0af43e6b741
 runner/at_least.py	bounded()	8ece3c784656
+runner/at_least.py	climb()	4193d0cf44c7
 runner/at_least.py	clique_removal()	f28e26ccd7fd
 runner/at_least.py	clique_size()	051fe6c295ae
 runner/at_least.py	code_length()	66b81fed7aa0
@@ -1486,6 +1487,7 @@ runner/at_least.py	nearest_all()	a977472b5621
 runner/at_least.py	nodes_in()	c69557903726
 runner/at_least.py	of_groups()	119d672ddeed
 runner/at_least.py	outcomes()	5085b75aca01
+runner/at_least.py	peak_said()	313323e8d221
 runner/at_least.py	prominent_greedy()	935b69f545fe
 runner/at_least.py	prominent_members()	1919b2153f8c
 runner/at_least.py	quality()	47b640f8ee4f
@@ -1495,7 +1497,7 @@ runner/at_least.py	spreading()	41ee532c88c3
 runner/at_least.py	sums_of_orders()	c393508ff210
 runner/at_least.py	tied_groups()	a781ff507efb
 runner/at_least.py	triples_with_parallels()	9d3821c1c6cc
-runner/at_least.py	uphill()	dd0fc14fa747
+runner/at_least.py	uphill()	a19f72c8cfb6
 runner/candidate.py	(OWN_SHARE, DECLINED_SHARE)	6e8d7169a258
 runner/candidate.py	ANCHORED	d029112c594e
 runner/candidate.py	BUDGET_FILE	a31e71c3e34d
