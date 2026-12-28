@@ -5043,7 +5043,6 @@ items = [
 
 [[loosened]]
 from = "beside"
-why = "The least number of nodes of this line goes up from 400 to 1,391, with 79,000 ties beside it: fewer networks are open than before."
 items = [
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
 ]
