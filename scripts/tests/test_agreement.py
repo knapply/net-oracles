@@ -230,6 +230,14 @@ class Words(unittest.TestCase):
                                 + [dict(fixture="g", entry="other", outcome="documented", detail="max diff 1")])
         self.assertEqual(out, {"pairs": len(got), "networks": {"fast_greedy/igraph": 1}})
 
+    def test_plant_a_side_beyond_a_proven_bound_is_no_convention(self):
+        """The modularity of python-igraph's Leiden on davis_twomode, twice what it is: above the largest that any groups have."""
+        pairs, units = self.judge("davis_twomode", "leiden_modularity", "pyigraph")
+        self.assertNotIn("differs", units.values(), pairs)
+        pairs, units = self.judge("davis_twomode", "leiden_modularity", "pyigraph", lambda rows: [repr(2 * float(rows[0])), *rows[1:]])
+        self.assertIn("differs", {v[0] for v in pairs.values()}, pairs)
+        self.assertEqual(units["pyigraph"], "differs", pairs)
+
 
 class Units(unittest.TestCase):
     def test_an_untested_difference_is_no_convention(self):

@@ -751,6 +751,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     p["detail"] = more[:500] if ok is None else why     # words alone never let a value pass a limit
                     p["outcome"] = "bound" if not why else "differs" if ok is False else pmod.DOCUMENTED if ok else pmod.UNTESTED
                     if p["outcome"] == "differs":
+                        p["limit"] = True
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]), "values", size[g], tol)
                         if recs:
                             p["outcome"] = "known"
@@ -842,9 +843,10 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     for p in vals:
         classes |= blamed(p, s)
     # a documented side whose difference from the side it is settled against is not the one its
-    # block declares (as_declared) is not a convention: it is judged as any other difference
+    # block declares (as_declared), or which breaks a proven bound (`limit`), is not a convention: it is judged as any
+    # other difference
     refused = S["row"]["class"] == "documented" and any(
-        p["outcome"] in ("differs", "known") and UNDECLARED in p["detail"] for p in vals)
+        p["outcome"] in ("differs", "known") and (UNDECLARED in p["detail"] or p.get("limit")) for p in vals)
     if S["row"]["class"] == "documented" and not refused and any(p["outcome"] == pmod.UNTESTED for p in vals):
         return pmod.UNTESTED, against
     if (S["row"]["class"] == "documented" and not refused) or "convention" in classes \
