@@ -5094,9 +5094,8 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "The limit of the rule for JGraphT's transitivity, the comparison of the last judgement with the one before, and 92 cells less that pass on garbage."
-commits = ["533a27986"]
+from = "item"
+why = "These two lines of the list name fewer networks than before (three and two cells less), so each reads as another line. No cell was added to the list and none has another reason; 92 cells left it, because the rules of the words refuse the garbage there."
 items = [
   "runner/garbage.tsv: rows of ergm_terms_change_sums_directed_contested: + ergm_terms_change_sums_directed_contested / pinned / gnp_dir_dense, gn... (9d3e98f37e)",
   "runner/garbage.tsv: rows of ergm_terms_change_sums_undirected_contested: + ergm_terms_change_sums_undirected_contested / pinned / davis_twomode, ... (2f5f936c26)",
