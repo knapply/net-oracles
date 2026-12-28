@@ -316,7 +316,7 @@ against = ["definition", "graphtool", "pyigraph"]
 when = ["directed"]
 within = {abs = 2.0}
 cause = ["missed_leading_vector_weighted", "other_is_leading_vector_weighted"]
-what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891"
+what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891. On three nodes with a loop it gives 0 where the second eigenvalue is much smaller too, 2.867 beside 3.407: in runs of version 1.6.0 on random weighted networks, on 163 of 7,133 of three nodes, the second at least 0.43 of the leading one in size, and on none of 26,588 of four to nine nodes with a second below 0.95. The 0.4 that the cause asks for there is seen in these runs, not derived"
 
 [[key]]
 entry = "eig_adjacency_largest_lanczos"

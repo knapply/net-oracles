@@ -1080,7 +1080,7 @@ group = "C34"
 # a quality is below 1; the cause holds both means to the stable divisions of the network
 within = {abs = 1.0}
 cause = "means_of_stable_divisions_cpm"
-what = "The mean of 20 seeds, each at one of the stable divisions, at each at the library's own rate: 0.1465 of igraph and 0.1833 of leidenalg on a two-mode network of 129 nodes whose stable divisions have from 0.0605 to 0.2120"
+what = "The mean of 20 seeds, each at one of the stable divisions, at each at the library's own rate: 0.1465 of igraph and 0.1833 of leidenalg on a two-mode network of 129 nodes whose stable divisions have from 0.0605 to 0.2120. Checked: each mean is one of 20 divisions and lies between the lowest and the highest quality of a stable division that a search finds. Not checked: how often a library stops at which, for which no law is known, so a wrong mean between the two would pass here; the seeds are judged one by one in leiden_seeds_cpm"
 
 # Found by a round of seed 20270103555 (s078_power_law); fuzz.md, C34 and O42.
 [[key]]

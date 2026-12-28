@@ -1995,9 +1995,10 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
 
 def _missed_leading(c, weighted) -> bool:
     """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
-    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, or on three nodes,
-    a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (on 163 of 7,133 random
-    networks of three nodes with weights, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose second is below 19/20), the real part of
+    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, or with weights on
+    three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
+    on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
+    second is below 19/20), the real part of
     an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
     x a^T x is r within a thousandth (1.00003 for 1)."""
     import numpy as np
@@ -2007,7 +2008,7 @@ def _missed_leading(c, weighted) -> bool:
     z = _spectrum(a)
     size, root = np.sort(abs(z)), max(z.real)
     if not x.any():
-        three = c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
+        three = weighted and c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
         return len(z) > 1 and size[-2] >= (0.4 if three else 0.95) * size[-1] > 1e-9 * abs(a).max()
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
@@ -5260,7 +5261,8 @@ def means_of_stable_divisions_cpm(c) -> bool:
     """The mean CPM quality at 0.1 of 20 seeds, of two libraries that both iterate the Leiden method until nothing changes. Each stops
     at stable divisions, at each at a rate of its own, and here these differ in quality by more than the two means do: both means
     lie between the lowest and the highest that a search of our own finds (fuzz/leiden_runs.py stable_span), and each is one of 20
-    divisions, a whole number of 1 / 400 m. The seeds themselves are judged one by one in leiden_seeds_cpm."""
+    divisions, a whole number of 1 / 400 m. Not checked: how often a library stops at which, so a
+    mean that is wrong and still between the two passes. The divisions themselves are judged seed by seed in leiden_seeds_cpm."""
     from fuzz import leiden_runs
     e, v = _plain_edges(c), [*c.flat(c.t), *c.flat(c.o)]
     if e is None or not e or len(c.t) != 1 or len(c.o) != 1 or not all(map(math.isfinite, v)) or any(w != 1 for *_e, w in e):

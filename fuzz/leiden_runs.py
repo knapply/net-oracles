@@ -350,7 +350,7 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     pool: dict = {}
     idle = 0                                # runs since a row was found
     for beside, many, done in ((c, many, i) for c, many in ((False, most), (True, 10 * most)) for i in range(many)):
-        if not left or beside and idle > 2 * most:
+        if not left or beside and idle > most:
             break
         idle += 1
         # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope from
