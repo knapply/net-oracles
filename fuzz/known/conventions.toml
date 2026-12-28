@@ -1070,6 +1070,18 @@ within = {derived = "group_number_span"}
 cause = "stable_divisions_cpm"
 what = "Each library stops at one of the stable divisions, and at each at its own rate: on a two-mode network of 58 nodes and 133 edges the best division (CPM quality 0.2924, one group of 30) is leidenalg's in 125 of 200 seeds and python-igraph's in 37, whose most frequent one has 0.2545 (138 seeds)"
 
+# Found by a deep fuzz of seed 20270214888 (m011_bipartite); fuzz.md, C34.
+[[key]]
+entry = "leiden_cpm_quality"
+tool = "*"
+against = ["igraph", "leidenalg"]
+class = "convention"
+group = "C34"
+# a quality is below 1; the cause holds both means to the stable divisions of the network
+within = {abs = 1.0}
+cause = "means_of_stable_divisions_cpm"
+what = "The mean of 20 seeds, each at one of the stable divisions, at each at the library's own rate: 0.1465 of igraph and 0.1833 of leidenalg on a two-mode network of 129 nodes whose stable divisions have from 0.0605 to 0.2120"
+
 # Found by a round of seed 20270103555 (s078_power_law); fuzz.md, C34 and O42.
 [[key]]
 entry = "leiden_seeds_cpm"

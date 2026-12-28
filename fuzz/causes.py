@@ -5255,6 +5255,22 @@ def one_iteration_among_stable(c) -> bool:
     return c.t != c.o and _stable_rows(c, ("cpm", 0.1)) and any(_of_one_iteration(c, s) for s in (c.t, c.o))
 
 
+@both
+def means_of_stable_divisions_cpm(c) -> bool:
+    """The mean CPM quality at 0.1 of 20 seeds, of two libraries that both iterate the Leiden method until nothing changes. Each stops
+    at stable divisions, at each at a rate of its own, and here these differ in quality by more than the two means do: both means
+    lie between the lowest and the highest that a search of our own finds (fuzz/leiden_runs.py stable_span), and each is one of 20
+    divisions, a whole number of 1 / 400 m. The seeds themselves are judged one by one in leiden_seeds_cpm."""
+    from fuzz import leiden_runs
+    e, v = _plain_edges(c), [*c.flat(c.t), *c.flat(c.o)]
+    if e is None or not e or len(c.t) != 1 or len(c.o) != 1 or not all(map(math.isfinite, v)) or any(w != 1 for *_e, w in e):
+        return False
+    if any(abs(x - round(x)) > 1e-3 for x in (400 * len(e) * q for q in v)):
+        return False
+    span = leiden_runs.stable_span(c.n, e, ("cpm", 0.1))
+    return span is not None and span[0] - 1e-9 <= min(v) < max(v) <= span[1] + 1e-9
+
+
 @cause
 def one_best_quality(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups) of two libraries in which every row of both has one and the
