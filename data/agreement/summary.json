@@ -34,6 +34,72 @@
   "undefined_valued": 36,
   "vacuous": 1290
  },
+ "in_words": {
+  "pairs": 208,
+  "alone": 82,
+  "networks": {
+   "ap_clique_removal/networkx": 41,
+   "ap_large_clique_size/networkx": 2,
+   "betweenness_normalized/jgrapht": 3,
+   "color_connected_sequential_bfs/definition": 3,
+   "color_connected_sequential_dfs/definition": 3,
+   "css_consensus_romney_batchelder/definition": 7,
+   "cx_load_weighted_definition/sna": 4,
+   "cx_reaching_global_weighted/networkx": 4,
+   "cx_reaching_local_weighted/networkx": 4,
+   "epi_sir_continuous/igraph": 1,
+   "ergm_terms_change_sums_directed_contested/ergm": 12,
+   "ergm_terms_change_sums_undirected_contested/ergm": 24,
+   "fast_greedy/igraph": 1,
+   "infomap_codelength/infomap": 1,
+   "infomap_quality/igraph": 1,
+   "label_prop_fast_seeds/pyigraph": 3,
+   "leiden_seeds/leidenalg": 9,
+   "leiden_seeds/networkit": 9,
+   "leiden_seeds/networkx": 14,
+   "leiden_seeds/pyigraph": 9,
+   "leiden_seeds_cpm/leidenalg": 4,
+   "leiden_seeds_cpm/networkx": 14,
+   "leiden_seeds_cpm/pyigraph": 4,
+   "leiden_seeds_weighted/leidenalg": 3,
+   "leiden_seeds_weighted/networkit": 3,
+   "leiden_seeds_weighted/pyigraph": 3,
+   "louvain_quality/gephi": 2,
+   "louvain_seeds/networkx": 2,
+   "louvain_seeds/pyigraph": 2,
+   "louvain_seeds_resolution/networkx": 1,
+   "louvain_seeds_resolution/pyigraph": 1,
+   "nxo_prominent_greedy/networkx": 2,
+   "nxo_prominent_value_options/networkx": 2,
+   "rem_fit_activity/remstats": 4,
+   "rem_fit_basic/remstats": 2,
+   "rem_fit_closure/remstats": 1,
+   "rem_fit_ties/remstats": 27,
+   "voronoi_radius1/pyigraph": 2,
+   "walktrap_cut2/igraph": 1,
+   "walktrap_steps2/igraph": 1
+  }
+ },
+ "in_windows": {
+  "pairs": 9,
+  "sides": {
+   "fast_greedy/networkx": {
+    "networks": 4,
+    "widest_percent": 12.5,
+    "around_zero": 0
+   },
+   "fast_greedy_resolution/definition": {
+    "networks": 3,
+    "widest_percent": 7.7,
+    "around_zero": 0
+   },
+   "fast_greedy_resolution/networkx": {
+    "networks": 3,
+    "widest_percent": 7.7,
+    "around_zero": 0
+   }
+  }
+ },
  "required": 128060,
  "judged": 128060,
  "stale_waivers": [
@@ -84,13 +150,6 @@
    "ok": true
   },
   {
-   "canary": "documented_far",
-   "row": "complete5_dir/max_cliques/definition~jgrapht",
-   "expect": "documented",
-   "outcome": "documented",
-   "ok": true
-  },
-  {
    "canary": "drop",
    "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
@@ -116,6 +175,13 @@
    "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "agree",
    "outcome": "agree",
+   "ok": true
+  },
+  {
+   "canary": "ruled_far",
+   "row": "complete5_dir/max_cliques/definition~jgrapht",
+   "expect": "differs",
+   "outcome": "differs",
    "ok": true
   },
   {
@@ -149,7 +215,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e43c20b964ed6ef249baafa6d9d3c0763db9f672641a130ae36f1fedc8a9b6d4",
+   "sha256": "4985bae8ada81f4c0120bf8bd3205dbaee772eb4cb00a58d29d00b9670e0dbcd",
    "lines": 128060
   },
   "units.csv": {

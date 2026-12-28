@@ -98,6 +98,14 @@ The distribution of the tolerances used is in the [table below](#tolerance-table
 
 {{EXCUSES}}
 
+### Differences stated in words alone {#words}
+
+{{WORDS}}
+
+### Differences stated as a distance {#windows}
+
+{{WINDOWS}}
+
 ## What each state means {#states}
 
 {{STATE_SECTIONS}}
