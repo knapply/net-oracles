@@ -383,8 +383,10 @@ def spec_of(task: Task, entry: str) -> dict:
 
 # The pairs known to run past the tier's limit on some hosted CPUs and not on others
 # (scripts/oracle_jobs.py SLOW_ON_HOSTED) get this many times the limit, so that whether a run
-# computes their value does not depend on the machine it lands on.
-SLOW_FACTOR = 5
+# computes their value does not depend on the machine it lands on; each runs by itself from the
+# start, so that it takes no other pair's time and no other pair runs twice for it. sna's triad
+# census on mid_plc_dir_4000 ran past 660 s alone on two machines: 20 times 120 s is 40 minutes.
+SLOW_FACTOR = 20
 AGAIN = 3       # times the limit, for the second run of a pair that has a committed value
 again: list[dict] = []      # each second run (--again)
 
@@ -414,11 +416,18 @@ def once_more(task: Task, oracle: str, entry: str, limit: float, depth: int) -> 
 
 
 def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0, times: int = 1) -> None:
-    """Runs the script on the pairs in `admit`, with `times` the limit; on failure splits them."""
+    """Runs the script on the pairs in `admit`, with `times` the limit; on failure splits them.
+    A pair of SLOW_ON_HOSTED runs by itself, after the others."""
     todo = {o: [v for v in vs] for o, vs in admit.items() if vs}
     if not todo or task.unavailable:
         return
     count = sum(len(v) for v in todo.values())
+    slow = [(o, v) for o, vs in todo.items() for v in vs if (o, task.fixture, v) in oracle_jobs.SLOW_ON_HOSTED]
+    if slow and count > 1:
+        run_chunk(task, {o: [v for v in vs if (o, v) not in slow] for o, vs in todo.items()}, depth, times)
+        for o, v in slow:
+            run_chunk(task, {o: [v]}, depth, times)
+        return
     if time.monotonic() > deadline:
         task.cut = True
         return
