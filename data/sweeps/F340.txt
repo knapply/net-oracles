@@ -1,0 +1,3 @@
+random digraphs of 2 to 9 nodes with two random sets: 2000
+value other than the number of arcs between the sets: 1234, with sets that share no node: 0
+value other than that number with every arc out of a node of both sets counted twice: 0

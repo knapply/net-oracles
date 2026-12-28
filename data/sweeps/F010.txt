@@ -1,0 +1,3 @@
+connected random graphs of 6 to 12 nodes: 1000
+with a merge that is not of least delta sigma: 31
+where every better pair holds the group made just before: 29

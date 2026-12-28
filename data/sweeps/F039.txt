@@ -1,0 +1,3 @@
+random networks of 3 to 9 nodes, half of them directed: 2000
+census other than that of the network without its parallel ties: 1407
+census other than the rule's: 0

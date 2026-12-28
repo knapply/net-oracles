@@ -105,7 +105,7 @@ LISTS = {
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
     "ledgers/unsaid.tsv": 3, "ledgers/printed_calls.tsv": 1, "harness/left_out.tsv": 5, "harness/scaled.tsv": 2,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
-    "fuzz/same_values.tsv": 3,
+    "data/sweeps/no_sweep.tsv": 2, "fuzz/same_values.tsv": 3,
 }
 # what a tool's side is, from what our script made to what is the tool's own: the later, the more it counts as a source
 DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}

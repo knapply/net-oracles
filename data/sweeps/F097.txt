@@ -1,0 +1,3 @@
+graphs of up to 6 nodes with an edge, one of each kind: 202, k = 2 and l = 2
+result other than the definition's: 56
+result other than the reading's: 0

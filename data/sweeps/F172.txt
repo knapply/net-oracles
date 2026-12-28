@@ -1,0 +1,2 @@
+2000 random graphs of 4 to 9 nodes with no parallel edges: another value once 60 nodes without edges are added on 0
+2000 random graphs of 4 to 9 nodes with up to three parallel edges: another value once 60 nodes without edges are added on 1426

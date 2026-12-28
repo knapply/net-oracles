@@ -1,0 +1,2 @@
+20000 random graphs of 10 nodes and 14 edges: such a merger on 9, 9 in all
+300 random graphs of 70 nodes and 150 edges: such a merger on 122, 537 in all

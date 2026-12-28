@@ -67,6 +67,7 @@ checks.yml	checks	push,workflow_dispatch	python scripts/provenance.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/reproductions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/separation.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/standings.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/sweeps.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/tool_arithmetic.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/unsaid.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/version_lock.py check
@@ -248,11 +249,13 @@ replay.yml	replay	push,workflow_dispatch	python scripts/opened.py check replay.y
 reproductions.yml	plan	push,workflow_dispatch	echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
 reproductions.yml	plan	push,workflow_dispatch	python scripts/opened.py check reproductions.yml
 reproductions.yml	plan	push,workflow_dispatch	python scripts/reproductions.py check
+reproductions.yml	plan	push,workflow_dispatch	python scripts/sweeps.py check
 reproductions.yml	run	push,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
 reproductions.yml	run	push,workflow_dispatch	bash harness/tools/oracle_envs.sh "${{ matrix.env }}"
 reproductions.yml	run	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
 reproductions.yml	run	push,workflow_dispatch	python scripts/opened.py check reproductions.yml
 reproductions.yml	run	push,workflow_dispatch	python scripts/reproductions.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
+reproductions.yml	run	push,workflow_dispatch	python scripts/sweeps.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
 research-watch.yml	-	schedule	cron 41 9 * * 1
 research-watch.yml	scan	schedule,workflow_dispatch	python3 watch/research_watch.py --days "${{ github.event.inputs.days || '8' }}" --issue /tmp/issue.md
 runner.yml	-	schedule	cron 37 7 * * 0

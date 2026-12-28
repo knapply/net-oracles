@@ -1,7 +1,8 @@
 name: reproductions
 
 # Every reproduction of data/findings.json, run with the tool versions of the locks: a finding of
-# kind defect stands only while its program prints what it records (scripts/reproductions.py). One
+# kind defect stands only while its program prints what it records (scripts/reproductions.py), and every count
+# over many graphs only while its sweep prints it (scripts/sweeps.py). One
 # job per environment: the main interpreter, each isolated Python environment, graph-tool, R,
 # the JVM tools, Boost and GNU Octave.
 on:
@@ -10,7 +11,9 @@ on:
     paths:
       - "data/findings.json"
       - "data/findings_rule.md"
+      - "data/sweeps/**"
       - "scripts/reproductions.py"
+      - "scripts/sweeps.py"
       - "harness/tools/*.py"
       - "harness/tools/locks/**"
       - "harness/oracles/envs/**"
@@ -44,6 +47,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/reproductions.py check
+      - run: python scripts/sweeps.py check
+        if: ${{ !cancelled() }}
       - id: e
         run: echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
       - name: Every file read here starts this workflow
@@ -93,6 +98,11 @@ jobs:
           ORACLE_BOOTSTRAP: "1"
       - name: Run
         run: python scripts/reproductions.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -eo pipefail {0}
+      # the programs that count over many graphs what a finding says of them (data/sweeps)
+      - name: Run the sweeps
+        if: ${{ !cancelled() }}
+        run: python scripts/sweeps.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -eo pipefail {0}
       - name: Every file read here starts this workflow
         if: ${{ !cancelled() }}

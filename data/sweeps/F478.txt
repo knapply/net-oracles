@@ -1,0 +1,2 @@
+1000 random directed graphs of 5 to 10 nodes: some value changed under one renaming on 669
+1000 random undirected graphs of 5 to 10 nodes without self-loops: some value other than the definition's on 0

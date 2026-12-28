@@ -1,0 +1,6 @@
+loopless directed graphs of two and three nodes with an arc: 4110
+with a cycle that only an arc of weight 0 closes: 1316; each asked with 20 seeds
+igraph raises InternalError with every seed: 600
+the answer differs from that without the arcs of weight 0 with some seed: 676
+the two answers are the same with every seed: 40, of them without an arc of positive weight: 40
+anything else: 0

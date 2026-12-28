@@ -1,0 +1,5 @@
+random directed graphs of 2 to 5 nodes and up to 8 arcs, more than half of the arcs that are no loops removed:
+without a loop, without parallel arcs: 0 of 39726
+without a loop, with parallel arcs: 0 of 16385
+with a loop, without parallel arcs: 4 of 69475
+with a loop, with parallel arcs: 5285 of 61426
