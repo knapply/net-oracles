@@ -1361,6 +1361,23 @@ class CutOffByTheGapBelow(unittest.TestCase):
                 self.assertEqual(holds("cutoff_by_gap_below", 49, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
 
 
+class CutOffByAShortFit(unittest.TestCase):
+    """igraph's cut-off where its exponent stops short of the best (fuzz.md, O40): the degrees of l002_gnp_dense, seed 20270216001."""
+    COUNTS = {327: 2, 328: 3, 329: 1, 331: 1, 332: 1, 333: 1, 334: 3, 336: 2, 337: 3, 338: 5, 339: 8, 340: 6, 341: 5, 342: 6,
+              343: 7, 344: 11, 345: 11, 346: 17, 347: 5, 348: 8, 349: 20, 350: 16, 351: 20, 352: 24, 353: 21, 354: 18, 355: 17, 356: 27,
+              357: 20, 358: 16, 359: 17, 360: 22, 361: 12, 362: 18, 363: 12, 364: 19, 365: 16, 366: 15, 367: 7, 368: 10, 369: 10, 370: 8,
+              371: 4, 372: 3, 373: 4, 374: 4, 375: 4, 376: 3, 377: 2, 378: 1, 379: 2, 381: 1, 383: 1}
+
+    def test_the_choice(self):
+        degrees = [d for d, k in self.COUNTS.items() for _ in range(k)]
+        with mock.patch.object(causes, "_degrees", lambda c: degrees):
+            for tool, other, ok in ((375, 364, True), (374, 364, False), (365, 364, False), (364, 364, False), (383, 364, False),
+                                    (375, 365, False), (375, 375, False), (375, 374, False)):
+                self.assertEqual(holds("cutoff_by_a_fit_stopped_short", 500, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
+        with mock.patch.object(causes, "_degrees", lambda c: degrees[-49:]):        # fewer than 50: another exponent, not looked at
+            self.assertFalse(holds("cutoff_by_a_fit_stopped_short", 49, [], [(375.0,)], [(364.0,)]))
+
+
 class GapBelowAtTheFoundExponent(unittest.TestCase):
     """The powerlaw package's distance at the exponent its optimizer stops at (fuzz.md, O44): seed 20270105777, m003_star."""
     def test_the_star(self):

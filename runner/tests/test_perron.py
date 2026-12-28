@@ -81,6 +81,40 @@ class Bounds(unittest.TestCase):
         self.assertTrue(long is None or long[1] > 1)
 
 
+class SmallShares(unittest.TestCase):
+    """The communicability betweenness where the exponential of the ties spans many places."""
+
+    def test_a_path_of_twelve(self):
+        """Seed 20270216002, s003_path: runner/again.py gave up on it, and the definition stood there without a judge."""
+        from runner import again, objects, proven
+        ties = [(11, 3), (11, 10), (10, 5), (5, 4), (7, 8), (4, 0), (0, 8), (8, 7), (2, 7), (6, 2), (9, 6), (9, 1)]
+        right = [0.55661646682842414, 0.0066754503174131672, 0.44669237477971857, 0.0066754503174131672, 0.51999449445459156, 0.44669237477971857,
+                 0.33650536806408871, 0.51999449445459156, 0.55661646682842414, 0.18853663048173308, 0.33650536806408871, 0.18853663048173308]
+        g, rule = objects.Graph(12, False, [(a, b, 1.0) for a, b in ties], False), proven.AGAIN["cx_cbc"]
+        self.assertIsNone(again.AGAIN["cx_cbc"](g, right))
+        self.assertEqual(rule(g, right), "")
+        for i in (1, 4, 11):
+            for x in (right[i] * (1 + 1e-6), right[i] + 1e-7, 0.0, math.nan):
+                self.assertTrue(rule(g, [*right[:i], x, *right[i + 1:]]), (i, x))
+
+    def test_on_small_networks_it_is_the_older_one(self):
+        from runner import again, objects, proven
+        rng = random.Random(8)
+        for n in (0, 1, 2, 3, 6, 9, 14):
+            for p in (0.1, 0.3, 0.8):
+                g = objects.Graph(n, False, [(a, b, 1.0) for a in range(n) for b in range(a, n) if rng.random() < p], False)
+                try:
+                    old = again.communicability_betweenness(g)
+                except again.TooLarge:
+                    continue
+                for x, y in zip(old, proven.communicability_betweenness(g), strict=True):
+                    self.assertTrue(math.isnan(x) and math.isnan(y) or abs(x - y) < 1e-8, (n, p, x, y))
+        with self.assertRaises(again.TooLarge):
+            proven.communicability_betweenness(objects.Graph(201, False, [], False))
+        far = objects.Graph(190, False, [(a, a + 1, 1.0) for a in range(189)], False)        # its ends are below the doubles
+        self.assertIsNone(proven.AGAIN["cx_cbc"](far, [0.0] * 190))
+
+
 class Judged(unittest.TestCase):
     """A right vector is never called wrong, and a wrong one is."""
     RULES = (lambda g, v: proven.AGAIN["eigenvector_weighted"](g, v),

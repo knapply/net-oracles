@@ -4463,6 +4463,31 @@ def largest_within_epsilon(c) -> bool:
     return _extreme_within_epsilon(c, False)
 
 
+@cause
+def largest_within_stated(c) -> bool:
+    """The nodes of largest eccentricity over the nodes reached, two of them equal that differ by at most 1e-12 of the larger, as
+    graph-tool's documentation says of its periphery. The tool lists those nodes, all of them and no other, but for the ones that the rounding of a
+    sum, 2 n u, can take over that line; the other side lists the exact largest, or beside it what python-igraph's allowance adds
+    (_extreme_within_rounding). A list that is the exact one as well is not of this cause."""
+    lists = []
+    for rows in (c.t, c.o):
+        x = c.flat(rows)
+        if not x or any(v != int(v) or not 0 <= v < c.n for v in x) or any(v >= w for v, w in zip(x, x[1:])):
+            return False
+        lists.append({int(v) for v in x})
+    tool, other = lists
+    far = _far(c, True)
+    end, u = max(far), Fraction(1, 2 ** 53)
+    if not end or min(w for *_e, w in c.ties) < 0:
+        return False
+    off = [(end - x) / end for x in far]
+    line, room = Fraction(1, 10 ** 12), 2 * c.n * u
+    exact = {v for v, x in enumerate(off) if not x}
+    return (exact < tool and all(x <= line + room for v, x in enumerate(off) if v in tool)
+            and all(v in tool for v, x in enumerate(off) if x <= line - room)
+            and exact <= other and all(off[v] <= 2 * room for v in other))
+
+
 def _farthest_in_doubles(c, empty) -> bool:
     lists = []
     for rows in (c.t, c.o):
@@ -6053,6 +6078,39 @@ def other_is_best_cutoff(c) -> bool:
     found = {float(low): _power_law_distances(values, low)[1] for low in sorted(set(values))[:-1]}
     o = c.flat(c.o)
     return len(o) == 1 and o[0] in found and found[o[0]] <= min(found.values()) + 1e-7
+
+
+@cause
+def cutoff_by_a_fit_stopped_short(c) -> bool:
+    """igraph's cut-off where its fits of the exponent stop short of the best one. Its exponents at given cut-offs, seen from outside, leave a slope
+    of the log-likelihood of at most 1e-5 times the exponent (8.8e-6 on random lists of 100 and 400 values), which is a long way
+    where a few values lie close together: 136.23 for 137.80 on 14 values from 375 to 383. With each exponent anywhere in that
+    range the tool's cut-off can have the smallest gap just below the degrees (F108), and with the best exponents it does not; the
+    other side is the cut-off of least distance. From 50 values on: below that igraph corrects the exponent for their number."""
+    values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
+    distinct = sorted(set(values))
+    if len(values) < 50 or len(t) != 1 or len(o) != 1 or t[0] == o[0]:
+        return False
+    fits = {low: _power_law_fit(values, low) for low in distinct[:-1]}
+    # as gt_plfit_xmin_as_igraph: not the largest, nor the second largest where the third occurs once
+    tried = distinct[:-2] if len(distinct) > 2 and values.count(distinct[-3]) == 1 else distinct[:-1]
+    if t[0] not in tried or o[0] not in fits or fits[o[0]][2] > min(f[2] for f in fits.values()) + 1e-7:
+        return False
+    if fits[t[0]][1] <= min(fits[x][1] for x in tried) + 1e-7:
+        return False                        # with the best exponents it has the smallest gap already: that is F108 alone
+
+    def gaps(low) -> list[float]:
+        """The gap below the degrees at exponents over the range: the slope falls, for a unit of the exponent, by the
+        number of values times the variance of their logarithm under the law."""
+        a, below, _whole = fits[low]
+        steps = [math.log1p(k / low) for k in range(4000)]
+        p = [math.exp(-a * x) for x in steps]
+        mean = math.fsum(q * x for q, x in zip(p, steps)) / math.fsum(p)
+        spread = math.fsum(q * (x - mean) ** 2 for q, x in zip(p, steps)) / math.fsum(p)
+        h = min(1e-5 * a / (sum(x >= low for x in values) * spread), (a - 1) / 2)
+        return [below, *(_power_law_fit(values, low, a + k * h / 4)[1] for k in range(-4, 5) if k)]
+    least = min(gaps(int(t[0])))
+    return all(fits[x][1] >= least or max(gaps(x)) >= least for x in tried if x != t[0])
 
 
 @cause

@@ -1142,3 +1142,25 @@ within = {abs = 2.0}
 cause = "plane_of_a_complex_pair"
 outside = true
 what = "With a weight below 0 the eigenvalue of largest real part can be one of a complex pair, 3.044 +- 2.109i on 8 nodes, and there is no leading eigenvector in real numbers: igraph and python-igraph each give the real part of some multiple of the complex vector, and neither is an eigenvector"
+
+# Hosted fuzz of seed 20270215999 (m002_cycle); fuzz.md, C63.
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "graphtool"
+class = "convention"
+group = "C63"
+against = ["definition", "pyigraph"]
+within = {labels = true}
+cause = "largest_within_stated"
+what = "graph-tool's periphery takes two eccentricities for equal that differ by at most 1e-12 of themselves, as its documentation says: on a ring of 181 arcs it lists the 18 nodes within 9.2e-13 of the largest, and leaves out the next, at 1.4e-12; the farthest node is 114 alone"
+
+# Hosted fuzz of seed 20270215999 (m002_cycle); fuzz.md, C63.
+[[key]]
+entry = "dm_periphery_weighted"
+tool = "graphtool"
+class = "convention"
+group = "C63"
+against = ["definition", "networkx"]
+within = {labels = true}
+cause = "largest_within_stated"
+what = "graph-tool's periphery takes two eccentricities for equal that differ by at most 1e-12 of themselves, as its documentation says: on a ring of 181 arcs it lists the 18 nodes within 9.2e-13 of the largest, and leaves out the next, at 1.4e-12; the farthest node is 114 alone"

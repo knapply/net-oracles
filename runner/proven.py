@@ -94,7 +94,50 @@ def katz(g):
     return list(x / np.linalg.norm(x))
 
 
+def communicability_betweenness(g):
+    """Estrada, Higham and Hatano (2009): of the communicability G_pq = (e^A)_pq of two other nodes of one component the share that is lost with the
+    node's ties, the mean over all pairs. runner/again.py takes the exponentials from eigenvalues and gives up where the least G_pq is a rounding
+    error of the largest, on a path of 12 nodes already. Here both are sums and products of numbers that are not negative: each element keeps
+    its digits however small it is, up to a few thousand units of rounding. Not above 200 nodes, nor where the sum leaves the doubles."""
+    import math
+
+    import numpy as np
+    n = g.n
+    if n > 200:
+        raise again.TooLarge
+    if n < 3:
+        return [math.nan] * n
+    a = np.zeros((n, n))
+    for x, y, _w in g.edges:
+        a[x, y] = a[y, x] = 1
+    halvings = math.ceil(math.log2(max(16 * a.sum(1).max(), 4 * n)))       # so that 2^halvings steps are above any path's length
+
+    def walks(m):
+        term, total = np.eye(n), np.eye(n)
+        for k in range(1, 17):
+            term = term @ m / (k * 2.0 ** halvings)
+            total += term
+        for _ in range(halvings):
+            with np.errstate(over="ignore", invalid="ignore"):
+                total = total @ total
+        if not np.isfinite(total).all():
+            raise again.TooLarge
+        return total
+    whole, out = walks(a), []
+    met = whole > 0
+    if whole[met].min() < 1e-280:           # below the doubles that keep all their digits a term may have been lost
+        raise again.TooLarge
+    for r in range(n):
+        less = a.copy()
+        less[r] = less[:, r] = 0
+        pairs = met & ~np.eye(n, dtype=bool)
+        pairs[r] = pairs[:, r] = False
+        out.append(math.fsum(1 - walks(less)[pairs] / whole[pairs]) / ((n - 1) * (n - 2)))
+    return out
+
+
 PROVEN = {
+    "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),
     "eigenvector_weighted": leading_vector(True, 2, True),
     "eigenvector_sna": leading_vector(False, 0, False, True),

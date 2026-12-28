@@ -869,6 +869,18 @@ within = {derived = "degree_span"}
 cause = "other_is_best_cutoff"
 what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
+# Hosted fuzz of seed 20270215999 (l002_gnp_dense); fuzz.md, O40.
+[[key]]
+entry = "gt_plfit_xmin"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O40"
+against = ["definition"]
+# two degrees of the network, as for the key above
+within = {derived = "degree_span"}
+cause = "cutoff_by_a_fit_stopped_short"
+what = "igraph's fits of the exponent stop where the slope of the log-likelihood is 1e-5 of the exponent, short of the best one where few values lie close together: on 500 nodes of degree 327 to 383 its exponent from 375 on is 136.23 for 137.80, its distance there 0.0480 for 0.0519, and it returns 375 where the least distance, 0.0504, is that of 364"
+
 [[key]]
 entry = "conn_k_components"
 tool = "pyigraph"

@@ -81,4 +81,7 @@ loose_keys = 42
 # 362 to 368: the night of seed 20270214888, 311 networks of up to 2,050 nodes and 79,800 ties. Every pair was worked out by hand first: three
 # readings whose scripts run out of time on 2,027 or 2,050 nodes, igraph's Walktrap on 252 nodes (two), and a leading eigenvector where there
 # is no cycle, so that none is the answer; eight older lines now begin at fewer nodes
-open_pairs = 368
+# 368 to 370 (seed 20270215999, 311 networks): the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX,
+# and graph-tool beside Gephi where the leading eigenvalue is there three times; five older lines hold from a number of ties on too, one begins at
+# fewer nodes (no cycle, so no leading eigenvector). A tenth place went: runner/proven.py works out the communicability betweenness of a path
+open_pairs = 370

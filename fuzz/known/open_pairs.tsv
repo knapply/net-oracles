@@ -88,7 +88,7 @@ clustering_onnela	definition	bctpy	unjudged	0	the formula has no one value there
 clustering_onnela	definition	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_onnela	definition	networkx	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_zero	bct	*	untested	50	the reading has no value on a network of that size: the time of the script is up
-color_saturation_largest_first	definition	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
+color_saturation_largest_first	definition	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size; or from 88909 ties
 conn_node_cut	networkx	graphtool	unjudged	27	the formula worked out a second time does not reach a network of that size
 conn_node_cut	networkx	pyigraph	unjudged	27	the formula worked out a second time does not reach a network of that size
 conn_node_cut_networkx	networkx	graphtool	unjudged	27	the formula worked out a second time does not reach a network of that size
@@ -97,14 +97,15 @@ constraint	networkx	igraph	untested	1082	the reading has no value on a network o
 constraint	networkx	manynet	untested	1082	the reading has no value on a network of that size: the time of the script is up
 constraint	networkx	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 cx_bc_all_distinct_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
-cx_bc_sampled	graphtool	pyigraph	untested	2027	the reading has no value on a network of that size: the time of the script is up
-cx_bc_sampled	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up
+cx_bc_sampled	graphtool	pyigraph	untested	2027	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties
+cx_bc_sampled	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties
 cx_bc_sampled	pyigraph	graphtool	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_sampled	pyigraph	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
-cx_bc_sampled_raw	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up
+cx_bc_sampled_raw	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties
 cx_bc_sampled_raw	pyigraph	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_sampled_weighted	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
-cx_bc_sampled_weighted	pyigraph	networkx	unjudged	633	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+cx_bc_sampled_weighted	pyigraph	graphtool	unjudged	1297	the formula worked out a second time does not reach a network of that size; or from 79800 ties
+cx_bc_sampled_weighted	pyigraph	networkx	unjudged	633	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number; or from 79800 ties
 cx_bc_subset_nx	definition	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_subset_nx	definition	pyigraph	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_subset_nx_weighted	definition	networkx	unjudged	250	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -193,6 +194,7 @@ eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading 
 eigenvector	gephi	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	graphtool	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
+eigenvector	graphtool	gephi	words	98	its words have a rule (runner/in_words.py), which does not decide there: the leading eigenvalue is there three times, and Gephi, whose reading has no value for that, gives none of its vectors
 eigenvector	igraph	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector	igraph	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	igraph	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
@@ -206,7 +208,7 @@ eigenvector	pyigraph	igraph	unjudged	0	the formula has no one value there: a rep
 eigenvector_networkx	definition	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_networkx	graphtool	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector_networkx	networkx	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
-eigenvector_networkx	rustworkx	graphtool	unjudged	92	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+eigenvector_networkx	rustworkx	graphtool	unjudged	41	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_sna	definition	sna	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_sna	sna	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector_undirected	gephi	graphtool	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words

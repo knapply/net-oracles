@@ -261,6 +261,7 @@ fuzz/causes.py	copies_of_zero_missed()	b7d8d3c4f0c7
 fuzz/causes.py	cut_tie_lost()	555655710b1b
 fuzz/causes.py	cut_tie_lost_multi()	25efa8ce3dc1
 fuzz/causes.py	cut_tie_lost_smallest()	6d7fb0554e5c
+fuzz/causes.py	cutoff_by_a_fit_stopped_short()	2cf4b3783a78
 fuzz/causes.py	cutoff_by_gap_below()	2d44724c410f
 fuzz/causes.py	cycle_entered_late()	62c20012db97
 fuzz/causes.py	cycles_left_out()	6d22817bd8c7
@@ -322,6 +323,7 @@ fuzz/causes.py	kemeny_grounded_digits()	9b3b9ef6cb06
 fuzz/causes.py	largest_mean_within_slack()	c66cf731555d
 fuzz/causes.py	largest_within_epsilon()	1e0561312694
 fuzz/causes.py	largest_within_rounding()	4539d71bb043
+fuzz/causes.py	largest_within_stated()	68a8541f37f4
 fuzz/causes.py	leading_eigenvalue_near_tie()	af9a0b9b58e2
 fuzz/causes.py	leading_eigenvalue_of_parts()	80b2447958c6
 fuzz/causes.py	leading_eigenvalue_of_parts_unit()	a7965860bec3
@@ -2464,7 +2466,8 @@ runner/program.py	heaviest_once()	16d2db322d81
 runner/program.py	solve()	40cc0713f536
 runner/program.py	the lines outside every function	1265089df5fb
 runner/proven.py	AGAIN	eebb7eeb1834
-runner/proven.py	PROVEN	5c592e012286
+runner/proven.py	PROVEN	1ef29e565947
+runner/proven.py	communicability_betweenness()	a423a1aa0e32
 runner/proven.py	katz()	b66e592b97a7
 runner/proven.py	leading_vector()	f0e164581acc
 runner/proven.py	one_leading_line()	656dd475fa67

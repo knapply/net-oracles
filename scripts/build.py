@@ -1261,6 +1261,9 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     for c in d["conventions"]: tc[tclass(c["tolerance"])].append(c)
     trows = [[tnames[k], len(tc[k]), len({c["measure"] for c in tc[k]}), ("abs %g to %g, rel %g to %g" % (min(c["tolerance"]["abs"] for c in tc[k]), max(c["tolerance"]["abs"] for c in tc[k]), min(c["tolerance"]["rel"] for c in tc[k]), max(c["tolerance"]["rel"] for c in tc[k]))) if tc[k] else ""] for k in range(5)]
     mtxt = mtxt.replace("{{TOLERANCES}}", "Tolerances of the %d convention records, by size of the larger bound.\n\n" % len(d["conventions"]) + table(["Class", "Records", "Measures", "Range used"], trows))
+    sized = [t["pairs"] for t in load_json("agreement/sized-summary.json")["tiers"].values()]
+    unasked = sum(p.get("not_judged", 0) for p in sized)
+    mtxt = mtxt.replace("{{SIZED_NOT_JUDGED}}", f"Of the {unasked + sum(p.get('documented', 0) for p in sized):,} pairs that differ on these networks beside a declaration, {unasked:,}")
     mtxt = mtxt.replace("{{EXCUSES}}", excuses_table()).replace("{{WORDS}}", words_table()).replace("{{WINDOWS}}", windows_table())
     mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
              "the one they are evidence for, or they are a bound, a helper, a check of a file format or a record without a value.\n\n"

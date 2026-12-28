@@ -101,6 +101,21 @@ class Epsilon(unittest.TestCase):
             self.assertFalse(holds("largest_within_epsilon", 7, self.PATH, [5], other), other)
 
 
+class WithinTheStatedShare(unittest.TestCase):
+    """graph-tool's periphery takes eccentricities for one that differ by up to 1e-12 of themselves, as its documentation says."""
+    # out of the node 5 the arms 0 to 4: the eccentricity of each is its own length and the longest other
+    LENGTHS = (1.0, 1.0, 1 - 5e-13, 1 - 3e-12, 0.5)
+
+    def test_the_line(self):
+        star = [(5, v, w) for v, w in enumerate(self.LENGTHS)]
+        held = lambda tool, other: holds("largest_within_stated", 6, star, tool, other)     # noqa: E731
+        self.assertTrue(held([0, 1, 2], [0, 1]))
+        for wrong in ([0, 1], [0, 2], [0, 1, 2, 3], [0, 1, 3], [2], [], [0, 1, 2, 5], [0, 1, 1.5], [2, 1, 0]):
+            self.assertFalse(held(wrong, [0, 1]), wrong)
+        for wrong in ([0], [0, 1, 2], [0, 1, 3], [], [3], [1, 0]):
+            self.assertFalse(held([0, 1, 2], wrong), wrong)
+
+
 class ExtremeWithinRounding(unittest.TestCase):
     """The weighted center and periphery from igraph's distances, two eccentricities one within 2 n u. Seed 20270118111, m002_cycle:
     on a ring of 102 arcs the two largest are 5192148.886156339 and 1.2e-8 less, ten units of 2^-53 of them each a sum of 101
