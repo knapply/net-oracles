@@ -2,12 +2,12 @@
  "schema": 1,
  "pack": {
   "tag": "2026.12.6",
-  "commit": "0ae28dea1b848b450754bc6c0ac36272471f8535",
-  "refpack_sha256": "33a0e007a33bb5d1fdf5a64989e8863aafed40c9963aef0276664cc7c811d218"
+  "commit": "18530fdc2fbb7f4d00a197fa040868c4be766bd8",
+  "refpack_sha256": "70384eefb10b4da080fa5d08ca29b5a849f26f9bb40dce5fe0c5715666bf5e9c"
  },
  "fixtures": 41,
  "fixtures_not_judged": [],
- "known_keys_sha256": "19a1bddfbb8254375a8cf126ab1f84fada3c0a01bce00fc913f55a0766a1238d",
+ "known_keys_sha256": "422d4b4b26053a04eb041d509e3cdf95d13f1ff0cc19175cc6cfa3e27be0fcf1",
  "pairs": {
   "agree": 111054,
   "agree_no_value": 2313,
