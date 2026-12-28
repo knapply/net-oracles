@@ -359,6 +359,52 @@ class NothingToDivide(Base):
         self.assertEqual(of(star, 5, "ergm")[0], 100 * float(np.float32(1 / 6)))
         self.assertNotAlmostEqual(of(star, 5, "ergm")[0], 100 / 6, 9)
 
+    def test_changes_that_two_statistics_nearly_hide(self):
+        """On the complete graph of 15 nodes a tie taken off moves gwdegree by r^13 at each end and gwdsp by r^12 at 2 x 13
+        pairs, r = 1 - e^-a, beside totals of 25 and 173: the two totals in double precision leave ten digits of the first."""
+        import math
+        import numpy as np
+        import ergm_definition_oracle as ergm
+        full = 1 - np.eye(15, dtype=int)
+        cov = ergm.undirected_cov(15)
+        pairs = [((i, j), (j, i)) for i in range(15) for j in range(i)]
+        for a in (0.5, 1):
+            r = -math.expm1(-a)
+            for term, want in ((f"gwdegree({a}, fixed = TRUE, cutoff = 100)", 105 * 2 * r ** 13),
+                               (f"gwdsp({a}, fixed = TRUE, cutoff = 100)", 105 * 26 * r ** 12)):
+                got = ergm.change_sum(lambda m: ergm.undirected_term(term, m, cov, exact=True), ergm.toggled(full, pairs))   # noqa: B023
+                self.assertLessEqual(abs(got[0] - want), 1e-14 * want, term)
+                rough = sum(ergm.undirected_term(term, hi, cov)[0] - ergm.undirected_term(term, lo, cov)[0]
+                            for hi, lo in ergm.toggled(full, pairs))
+                if a == 0.5:
+                    self.assertGreater(abs(rough - want), 1e-12 * want, term)
+
+    def test_exact_statistics_are_the_statistics(self):
+        """Every term of the change-sum catalogs, counted exactly and in double precision, on small random networks."""
+        import random
+        import numpy as np
+        import ergm_definition_oracle as ergm
+        rng = random.Random(7)
+        lists = {"directed": [], "undirected": [], "bipartite": []}
+        for k, spec in common.load_area("ergm").items():
+            if spec["params"].get("kind") == "change_sums":
+                lists[next(x for x in ("undirected", "directed", "bipartite") if x in k)] += spec["params"]["terms"]
+        self.assertTrue(all(lists.values()))
+        unlike = 0
+        for _ in range(3):
+            a = np.array([[int(i != j and rng.random() < 0.5) for j in range(7)] for i in range(7)])
+            of = {"directed": lambda t, x: ergm.directed_term(t, a, ergm.dyadic_covariates(7), exact=x),            # noqa: B023
+                  "undirected": lambda t, x: ergm.undirected_term(t, np.triu(a) + np.triu(a).T, ergm.undirected_cov(7), exact=x),   # noqa: B023
+                  "bipartite": lambda t, x: ergm.bipartite_term(t, a[:3, 3:], [0, 1, 2], [3, 4, 5, 6], exact=x)}    # noqa: B023
+            for kind, terms in lists.items():
+                for t in terms:
+                    exact, plain = of[kind](t, True), of[kind](t, False)
+                    self.assertEqual(len(exact), len(plain), t)
+                    for x, y in zip(exact, plain):
+                        self.assertTrue(x != x and y != y or abs(float(x) - y) <= 1e-13 * max(1, abs(y)), (t, x, y))
+                    unlike += any(type(x).__name__ in ("Decimal", "Fraction") for x in exact)
+        self.assertGreater(unlike, 60)
+
 
 class ToolProcedures(Base):
     def test_load_splits_forward(self):
