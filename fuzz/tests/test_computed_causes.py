@@ -1456,6 +1456,13 @@ class RootOfFarWeights(unittest.TestCase):
         self.assertTrue(self.holds("other_is_perron_weighted", self.wrong, self.right))
         self.assertFalse(self.holds("other_is_perron_weighted", self.right, self.wrong))
 
+    def test_a_network_without_a_cycle_has_the_eigenvalue_0(self):
+        """A way there of weight 1 and a way back of weight 0."""
+        held = lambda o: causes.holds("other_is_perron_weighted", 2, [(0, 1, 1.0), (1, 0, 0.0)], True, [(0.0,), (0.0,)], o)  # noqa: E731
+        self.assertTrue(held([(0.0,), (1.0,)]))
+        self.assertFalse(held([(1.0,), (0.0,)]))
+        self.assertFalse(held([(1.0,), (1.0,)]))
+
     def test_nothing_rests_on_the_other_eigenvalues(self):
         import numpy as np
         a = causes._matrix(causes.Case(self.n, self.edges, True, [], []), True)

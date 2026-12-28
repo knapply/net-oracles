@@ -1633,7 +1633,7 @@ def _is_perron(a, rows) -> bool:
         return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
     from runner import perron
     root = perron.root(a)
-    return root is not None and _eigen_equation(a, x, root, 1e-8) and perron.judged(a.T, x) == ""
+    return root is not None and _eigen_equation(a, x, root, 1e-8) and (root == 0 or perron.judged(a.T, x) == "")      # 0: no cycle, and it is exact
 
 
 def _rounded_stop(c, weighted, most) -> bool:

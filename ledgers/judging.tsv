@@ -99,7 +99,7 @@ fuzz/causes.py	_inverted_tree_digits()	1795b38a077a
 fuzz/causes.py	_is()	d0875dfb4abb
 fuzz/causes.py	_is_first_step()	876f21e339ab
 fuzz/causes.py	_is_near()	42feb2507bea
-fuzz/causes.py	_is_perron()	0441e2de996a
+fuzz/causes.py	_is_perron()	1f15bfdd57ba
 fuzz/causes.py	_is_ratio()	ead5481bf040
 fuzz/causes.py	_katz_digits()	dcf0e50d7027
 fuzz/causes.py	_katz_system()	823a9acf2fe9

@@ -5106,7 +5106,7 @@ lets_pass = "more"
 why = "These take the largest eigenvalue between proven bounds, and no longer from a solver, which is off where weights lie far apart round a cycle: 1.594 for 0.8643393538 on 181 nodes. A right vector that was called wrong there passes, and a wrong one that fits the solver's number is refused. On every committed network the solver is right to 3e-13 of the value, and no verdict on a committed value of an eigenvector or of Katz's centrality moved. runner/tests/test_perron.py and fuzz/tests/test_computed_causes.py plant a right and a wrong vector. prover() besides asks the documented sides more than it did: the rule of a block's words, a proven bound, and a value that passes by a distance of more than a thousandth of itself."
 items = [
   "fuzz/causes.py: _chained_root(): does 52fae2bf1de8 -> cd3939932f7f",
-  "fuzz/causes.py: _is_perron(): does 4e12780c4057 -> 0441e2de996a",
+  "fuzz/causes.py: _is_perron(): does 4e12780c4057 -> 1f15bfdd57ba",
   "fuzz/causes.py: _katz_system(): does 0f82e491e05d -> 823a9acf2fe9",
   "fuzz/causes.py: nx_eigenvector_stops_early(): does a965da13bc49 -> d77fc0a8441c",
   "fuzz/compare.py: _nx_power_bound(): does b73b51817370 -> 0c4e53488f37",
