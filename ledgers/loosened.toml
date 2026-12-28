@@ -3852,6 +3852,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Ties of strength 0 are taken out by their key: beside a parallel tie the script took out the wrong one and ended in a division by 0. It now gives the value there, which is judged; no value it gave before changes (fuzz/tests/test_harness_defects.py)."
+items = [
+  "harness/oracles/distance_measures_networkx_oracle.py: the file: does 0bc885a009fc -> bfd233a1333a",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]

@@ -292,7 +292,7 @@ fuzz/causes.py	gap_below_the_degrees()	15919f462e95
 fuzz/causes.py	gap_below_the_points()	933b8c90d6a9
 fuzz/causes.py	group_number_span()	9389655cf56a
 fuzz/causes.py	group_updated_twice()	53a0174e3a53
-fuzz/causes.py	groups_of_another_run()	2a0d343fb8e9
+fuzz/causes.py	groups_of_another_run()	8b72f0e336c8
 fuzz/causes.py	harmonic_from_one()	3c1ef0a81cc2
 fuzz/causes.py	has_loops()	b6741f302c03
 fuzz/causes.py	heaviest_of_shifted_weights()	7db1cee2868a
@@ -572,7 +572,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	53e5bfb7edff
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	d35fe644fd59
+fuzz/conditions.py	CONDITIONS	8aef7ab6ad08
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -585,12 +585,14 @@ fuzz/conditions.py	flat_profile()	fe1582047f83
 fuzz/conditions.py	length_below()	f17a0f5b8c38
 fuzz/conditions.py	met()	1487f7305938
 fuzz/conditions.py	negative_closed_walk()	bad6a8cc2f7c
+fuzz/conditions.py	nilpotent_iteration_unfinished()	0dfc1752cdea
 fuzz/conditions.py	not_from_basal()	f93c4a4f9022
 fuzz/conditions.py	parts()	e19278819080
 fuzz/conditions.py	pieces()	f16182325ea0
 fuzz/conditions.py	reaches_at_0()	7753bb467ebc
 fuzz/conditions.py	ring_of_length_0()	a08f6a7e54c9
 fuzz/conditions.py	shortest()	197721230d41
+fuzz/conditions.py	ties_into_one_node()	05008cb362f9
 fuzz/conditions.py	triangle()	390bad31d440
 fuzz/conditions.py	untrue()	d8937b09b28d
 fuzz/conditions.py	walk_gets_stuck()	7207960704f3
@@ -1054,7 +1056,7 @@ harness/oracles/descriptive_more_definition_oracle.py	the file	e263ecc1a039
 harness/oracles/descriptive_more_networkx_oracle.py	the file	4eace8b26633
 harness/oracles/descriptive_networkx_oracle.py	the file	cb02d57671cc
 harness/oracles/distance_measures_definition_oracle.py	the file	50ea48bd95b0
-harness/oracles/distance_measures_networkx_oracle.py	the file	0bc885a009fc
+harness/oracles/distance_measures_networkx_oracle.py	the file	bfd233a1333a
 harness/oracles/eigenvectors_definition_oracle.py	the file	7da5b41a2582
 harness/oracles/eigenvectors_networkx_oracle.py	the file	ca3d572d011a
 harness/oracles/epidemics_definition_oracle.py	the file	e03a1dbc3c77
