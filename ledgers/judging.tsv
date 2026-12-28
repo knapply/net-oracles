@@ -1182,7 +1182,7 @@ harness/oracles/rem_definition_oracle.py	the file	bc3925086065
 harness/oracles/resilience_definition_oracle.py	the file	74b19ba18208
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
-harness/oracles/rewiring_networkx_oracle.py	the file	b56c7411871e
+harness/oracles/rewiring_networkx_oracle.py	the file	4ca9c8313540
 harness/oracles/roles_definition_oracle.py	the file	143276579e6b
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef

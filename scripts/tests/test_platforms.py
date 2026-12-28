@@ -5,7 +5,9 @@ reason in reasons.tsv fails; and every such row of the committed data has its re
 
     python3 -m pytest -q scripts/tests/test_platforms.py
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -63,6 +65,28 @@ class Check(unittest.TestCase):
 
     def test_unrecorded_fails(self):
         self.assertEqual(self.run_check(0.00191, data_rows=""), 1)
+
+    def test_a_cut_list_says_how_many_there_are(self):
+        # 107 unrecorded rows were read as 48: the annotations stopped at the fiftieth and did not say so
+        with tempfile.TemporaryDirectory() as t:
+            run, data = Path(t) / "run", Path(t) / "data"
+            run.mkdir()
+            data.mkdir()
+            write_run(run, 0.0019)
+            p = run / "platform-macos-graph-tool.json"
+            d = json.loads(p.read_text())
+            d["files"] = [{**d["files"][0], "path": f"harness/golden/graphtool/g{i}/epi_si_discrete.csv"} for i in range(250)]
+            p.write_text(json.dumps(d))
+            (data / "differences.tsv").write_text(HEADER)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(platforms.check(run, data, None), 1)
+        lines = out.getvalue().splitlines()
+        notes = [x for x in lines if x.startswith("::error")]
+        self.assertIn("250 unrecorded", notes[0])
+        self.assertIn(f"the first {platforms.ANNOTATED} of them", notes[0])
+        self.assertEqual(len(notes), 1 + platforms.ANNOTATED)
+        self.assertIn(f"- and {250 - platforms.ROWS_SHOWN} more", lines)
 
     def test_larger_than_recorded_fails(self):
         # planted: the same row, its difference grown (a broken build, another tool version)

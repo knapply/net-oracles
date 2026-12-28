@@ -104,6 +104,8 @@ KEPT_MAX_BYTES = 1 << 20
 # a recorded size is written to three significant digits (_fmt), so a rerun of the same size can
 # read up to half a unit of the third digit above it: 0.5 % of the recorded value
 SIZE_SLACK = 0.005
+ROWS_SHOWN = 200        # rows that `check` lists in its text
+ANNOTATED = 50          # rows it prints as annotations, after one that gives the number of all
 
 
 def set_groups(name: str) -> list[str]:
@@ -516,7 +518,9 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
     if errors:
         lines += [f"**{len(errors)} unrecorded, larger than recorded or without a reason** (record them: `python3 scripts/platforms.py fetch RUN_ID --dir DIR --head-sha SHA` with DIR outside the "
                   "repository, `python3 scripts/platforms.py merge DIR`, then review and commit harness/platforms/):", ""]
-        lines += [f"- {e}" for e in errors[:200]]
+        lines += [f"- {e}" for e in errors[:ROWS_SHOWN]]
+        if len(errors) > ROWS_SHOWN:
+            lines.append(f"- and {len(errors) - ROWS_SHOWN} more")
         lines.append("")
     if gone:
         lines += [f"Recorded rows this run no longer shows ({len(gone)}, first 30):", ""]
@@ -526,7 +530,10 @@ def check(d: Path, data: Path, summary: Path | None) -> int:
         lines += [f"Not compared ({len(notes)}):", ""] + [f"- {n}" for n in notes[:50]] + [""]
     text = "\n".join(lines) + "\n"
     print(text)
-    for e in errors[:50]:
+    if errors:      # the count first: read alone, a cut list passes for the whole
+        cut = f", the first {ANNOTATED} of them named here and more in the summary" if len(errors) > ANNOTATED else ""
+        print(f"::error title=platforms::{len(errors)} unrecorded, larger than recorded or without a reason{cut}")
+    for e in errors[:ANNOTATED]:
         print(f"::error title=platforms::{e}")
     if summary:
         with summary.open("a", encoding="utf-8") as f:

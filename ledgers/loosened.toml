@@ -5138,6 +5138,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The draws of small_world_sigma and small_world_omega are computed in processes started afresh, not forked, and the processors are counted on every system: on macOS and Windows the script failed at the affinity call and gave no value at all. A draw depends on its seed alone, so the values are those of one process, which a test holds."
+items = [
+  "harness/oracles/rewiring_networkx_oracle.py: the file: does b56c7411871e -> 4ca9c8313540",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]
