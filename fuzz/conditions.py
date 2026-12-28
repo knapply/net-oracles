@@ -252,6 +252,37 @@ def length_below(g: Network, share=1e-9) -> bool:
     return False
 
 
+def nilpotent_iteration_unfinished(g: Network, steps=100_000, tol=1e-14) -> bool:
+    """Whether the power iteration x <- x + A^T x, made of length 1 after each step, is still moving after `steps` steps on a digraph
+    without a cycle, by n tol or more over all nodes: NetworkX's rule to stop. A is nilpotent there, so step k is the sum of
+    C(k, j) (A^T)^j x over the lengths j of the walks, and the last step is read off that, in whole numbers. It moves by about 1 / k^2,
+    and 100,000 steps are enough on a star of some thousand nodes, not on a small network."""
+    if not g.directed or not g.edges or not acyclic(g):
+        return False
+    arcs, x, walks = {(a, b) for a, b, _w in g.ties}, [1] * g.n, []
+    while any(x):                                        # the walks of j arcs that end at each node
+        walks.append(x)
+        x, last = [0] * g.n, x
+        for a, b in arcs:
+            x[b] += last[a]
+
+    def at(k: int) -> list[float]:
+        total, pick = [0] * g.n, 1
+        for j, w in enumerate(walks):
+            total = [t + pick * v for t, v in zip(total, w)]
+            pick = pick * (k - j) // (j + 1)
+        most = max(total)
+        y = [t / most for t in total]
+        length = math.sqrt(math.fsum(t * t for t in y))
+        return [t / length for t in y]
+    return math.fsum(abs(p - q) for p, q in zip(at(steps), at(steps - 1))) >= g.n * tol
+
+
+def ties_into_one_node(g: Network) -> bool:
+    """Whether every tie of a digraph goes into one and the same node."""
+    return g.directed and len({b for _a, b, _w in g.ties}) == 1
+
+
 def flat_profile(g: Network) -> bool:
     """Whether the ties of some node to all the others but one, there and back, are all there or all not (isolates and parallel
     edges left out): its correlation with that one is 0 / 0."""
@@ -294,6 +325,8 @@ CONDITIONS = {
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "acyclic": lambda g: g.directed and acyclic(g),
+    "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
+    "ties_into_one_node": ties_into_one_node,
     "acyclic_with_an_arc": lambda g: g.directed and bool(g.edges) and acyclic(g),
     "first_without_tie": lambda g: g.n > 0 and not any(0 in (a, b) for a, b, _w in g.ties),
     "no_arc_from_even": lambda g: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges),   # nor an edge at one
