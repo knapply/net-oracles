@@ -228,7 +228,7 @@ def power_iterate(weighted, tol=1e-9):
         for k in sorted(tries):
             y, creep = step(k)
             far = float(np.abs(y - x).max())
-            if far < off:
+            if far < off - 8 * n * UNIT:         # of steps as near but for rounding, the first: which is nearest is the processor's word
                 off, best = far, k
             if far <= 1e-9 + 8 * n * UNIT * min(k, 1 / max(1 - rest, UNIT)) and abs(creep) <= tol + room:
                 sure = next((i for i in sorted({2 ** i for i in range(1, 40)} | {k - 1, k - 2}) if 0 < i < k
