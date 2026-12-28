@@ -8890,7 +8890,7 @@ formula with n = 4  1.090909 1.714286 1.090909
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
-Last tested: 3.7, 2026-12-26.
+Last tested: 3.7, 2026-12-28.
 
 **Entry:** [Ramsey clique and independent set](measures/graph-theory-and-combinatorics/approx_clique_independent_set.html#ap_nx_ramsey) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: it is documented to differ, and no other source can confirm its value. [Full reason](measures/graph-theory-and-combinatorics/approx_clique_independent_set.html#why-ap_nx_ramsey-networkx).
 
@@ -8924,7 +8924,7 @@ Prints (environment `main`):
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
-Last tested: 3.7, 2026-12-26.
+Last tested: 3.7, 2026-12-28.
 
 **Entry:** [Hampath](measures/graph-theory-and-combinatorics/hamiltonian.html#st_hampath) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: it is documented to differ, and no other source can confirm its value. [Full reason](measures/graph-theory-and-combinatorics/hamiltonian.html#why-st_hampath-networkx).
 
