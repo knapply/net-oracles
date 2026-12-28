@@ -194,8 +194,8 @@ why = "eigh gives the leading vector that splits a group, which igraph finds wit
 
 [[reviewed]]
 area = "inference"
-imports = ["numpy.linalg.cond", "numpy.linalg.eig", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
-why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines; eig and eigvalsh belong to the spectral radius, which bounds the interval that rho is looked for in and is no part of the value; cond asks only whether I - rho W is singular at an end of the interval"
+imports = ["numpy.linalg.cond", "numpy.linalg.eig", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.matrix_rank", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
+why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines; eig and eigvalsh belong to the spectral radius, which bounds the interval that rho is looked for in and is no part of the value; cond asks only whether I - rho W is singular at an end of the interval; matrix_rank asks only whether the three columns of a logistic fit are collinear, where no value is written, and the script of the tools asks it of R's QR"
 
 [[reviewed]]
 area = "nx_power"

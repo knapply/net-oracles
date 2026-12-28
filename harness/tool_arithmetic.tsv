@@ -373,12 +373,14 @@ r_inference.R	adiff = abs(outer(num7(n), num7(n), "-")), stop("unknown dyad rule
 r_inference.R	c(mean(d <= observed + tol), mean(d >= observed - tol), mean(abs(d) >= abs(observed) - tol))	input	-	tolerance or guard
 r_inference.R	d <- draws[!is.na(draws)]	input	-	a draw or fit without a value is left out of the tail count, or a guard
 r_inference.R	f$coefficients / sqrt(diag(cov))	formula	-	z: coefficient over its standard error
+r_inference.R	for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) {	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
 r_inference.R	if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))	input	-	a draw or fit without a value is left out of the tail count, or a guard
-r_inference.R	return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else	input	-	a draw or fit without a value is left out of the tail count, or a guard
+r_inference.R	s <- unique(x * (2 * y - 1))	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	input	-	input, numbering or bound: no answer is changed
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
+r_inference.R	v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]	input	-	input, numbering or bound: no answer is changed
 r_latentnet.R	b <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_latentnet.R	lo <- pmin(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer

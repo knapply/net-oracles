@@ -43,6 +43,10 @@ on:
       - "runner/cells.py"
       - "runner/declared.py"
       - "runner/guarded.py"
+      - "runner/run.py"             # runner/guarded.py reads it, and it the next three
+      - "runner/plan.py"
+      - "runner/portable.py"
+      - "runner/graphio.py"
       - "runner/places.py"
       - "runner/eigen_space.py"
       - "runner/equal_divisions.py"
