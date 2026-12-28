@@ -5349,5 +5349,5 @@ items = [
   "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (15cd22386d)",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
   "fuzz/known/stops.tsv: rows of inference_definition_oracle.py: + inference_definition_oracle.py / ^declined: no ties, a model that fits... (5c296d47e0), inference_definition_oracle.py / ^declined: the likelihood is the same... (57318ff10e)",
-  "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4a5fad050553a4a8",
+  "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4cbf537a70b5765b",
 ]
