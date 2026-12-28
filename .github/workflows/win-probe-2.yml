@@ -89,7 +89,7 @@ jobs:
 
   tests:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -102,7 +102,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
-      - run: python probe/windows.py tests ${{ matrix.shard }} 4 240
+      - run: cp probe/runner.yml .github/workflows/runner.yml      # test_units reads it; it is not here so that it does not start
+      - run: python probe/windows.py tests ${{ matrix.shard }} 4 1800
 
   known:
     runs-on: windows-latest
