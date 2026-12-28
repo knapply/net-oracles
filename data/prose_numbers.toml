@@ -296,7 +296,7 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "Of 1,963 of the {118,704} files the run"
+says = "Of 1,924 of the {118,704} files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tvalue files$'
 
