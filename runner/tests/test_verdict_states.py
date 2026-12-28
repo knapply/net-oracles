@@ -402,9 +402,23 @@ class Cells(unittest.TestCase):
         self.assertEqual(self.state(right, (Outcome.documented, verify.OWN_TESTED, own(), {})), "reading")
 
     def test_rows_that_hold_a_part_hold_no_cell(self):
-        for cls in ("partial", verify.MATCH_CONSTANT, "waived_match"):
-            self.assertEqual(verify.row_group(cls, meta()), ("in_part", cls))
+        for cls, group in (("partial", "in_part"), (verify.MATCH_CONSTANT, "in_part"), ("waived_match", "repeats")):
+            self.assertEqual(verify.row_group(cls, meta()), (group, cls))
             self.assertEqual(self.state((Outcome.match, cls, meta(), {})), "not_judged:" + cls)
+
+    def test_an_answer_that_repeats_a_documented_departure_agrees_with_nothing(self):
+        """karate: igraph's walktrap gives 0.35322 by its defect F010, the definition 0.41979."""
+        m = meta(decl="differs", waiver="cell", entry="walktrap")
+        out, detail, cls = verify.settle(m, [0.35322156476002636], [0.35322156476002636], TOL,
+                                         {"relation": "agrees", "values": [0.35322156476002636]}, None)
+        self.assertEqual((out, cls), (Outcome.match, "waived_match"), detail)
+        self.assertIn("repeats its value", detail)
+        groups = {g: {} for g in verify.GROUPS}
+        groups[verify.row_group(cls, m)[0]][cls] = 1
+        line = verify.verdict_line("run", True, groups)
+        self.assertIn("0 rows agreed", line)
+        self.assertIn(" 0 agree in part", line)
+        self.assertIn("1 repeat a tool's value where the manifest documents that it departs", line)
 
     def test_a_failed_row_fails_the_cell(self):
         self.assertEqual(self.state((Outcome.mismatch_value, "mismatch.value", meta(), {}),

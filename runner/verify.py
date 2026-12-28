@@ -91,7 +91,8 @@ its author's word alone, load_declared), and the failing outcomes (drift, unpinn
 unexplained, stale_reason among them).
 
 What a run says of itself (verdict_line): the rows that agreed with the established answer (checked by
-value: AGREED), those that agree in part (IN_PART: partial, match_constant, waived_match, bounded), those
+value: AGREED), those that agree in part (IN_PART: partial, match_constant, bounded), those that repeat the value of
+a tool where the manifest documents that it departs (repeats: waived_match, which is no agreement with anything established), those
 that differ as the manifest documents (documented_fit: held to the established value of the cell), those that differ by the candidate's own tested
 declaration,those unverified by its author's word, and those not judged, each with its number. A run in which no
 row failed is not called a pass, and its gate exits 3, past a limit of not_a_pass, which no file of a
@@ -2289,7 +2290,7 @@ def settle(meta, ours, ref, tol, pin, reason):
                 if meta["waiver"] == "cell":
                     # a differs_on / pending_on cell of the pinned net-oracles manifest that matched when
                     # it was pinned: reported for the manifest's owner, held by its pin meanwhile
-                    return Outcome.match, "the manifest waives this cell, but it matches (pinned)", "waived_match"
+                    return Outcome.match, "the manifest documents that the tool departs here, and the candidate repeats its value (pinned)", "waived_match"
                 if rel == "vacuous" or special in ("ge", "le", "partial"):
                     return Outcome.match, "", "vacuous" if rel == "vacuous" else (
                         "partial" if special == "partial" else bound_class(meta, ref))
@@ -3199,7 +3200,9 @@ def _row_items(verdict, plan, records, blobs, b):
 #   coarse       it equals a reference that is coarser than the entry asks: rounded, or an iterate stopped early
 #   in_part      it agrees with what the row holds, and the row does not hold the value: the published
 #                entries of a partial table, a reference that is one constant everywhere (match_constant),
-#                an interval proven on both sides (bounded), a waived cell that matches (waived_match)
+#                an interval proven on both sides (bounded)
+#   repeats      it equals the value of a tool in a cell where the manifest documents that the tool departs from the
+#                established answer, by a convention or a defect (waived_match): it agrees with that tool alone
 #   valid_only   the candidate's object has the property asked of it, and that proves nothing: an object that takes no
 #                work has it too, and no optimum or bound tells them apart here (runner/standing.py)
 #   manifest     it differs as the manifest documents for the reference's tool (`tested`: the candidate
@@ -3222,9 +3225,10 @@ def _row_items(verdict, plan, records, blobs, b):
 #   overlay      a row of the candidate's own overlay.yaml: its author chose the tool's output it reads, so whatever it
 #                agrees with, it is no agreement with an established answer, holds no cell and is in no share
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
-IN_PART = (MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
+IN_PART = (MATCH_CONSTANT, "partial", BOUNDED)
+REPEATS = "waived_match"
 OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
-GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
+GROUPS = ("agreed", "estimate", "coarse", "in_part", "repeats", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
           "overlay")
 
 
@@ -3239,6 +3243,8 @@ def _row_group(cls, meta, detail):
         return "agreed", cls
     if cls in IN_PART:
         return "in_part", cls
+    if cls == REPEATS:
+        return "repeats", cls
     if cls in (VALID_ONLY, UNDECIDED):
         return cls, cls
     if cls == WITHIN_SAMPLING:
@@ -3466,7 +3472,8 @@ def verdict_line(word, ok, groups, cells=None):
             f"of an estimate, which holds no value" + (f" ({estimate_parts(groups['estimate'])})" if n.get("estimate") else "")
             + f", {n.get('coarse', 0)} equal a reference that is rounded or coarser than the measure asks, {n['in_part']} agree in "
             f"part" + (f" ({parts('in_part')})" if n["in_part"] else "")
-            + f", {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
+            + f", {n.get('repeats', 0)} repeat a tool's value where the manifest documents that it departs, which agrees with nothing "
+            f"established, {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
             f"no work has too), {n.get('undecided', 0)} undecided (the runner's own check stopped), {n['manifest']} differ as the manifest "
             f"documents ({tested} of them tested against its stated form), {n['own_tested']} differ by the "
             f"candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed']):.1%} of the "
