@@ -1108,6 +1108,7 @@ what = "NetworkX hashes a node's label and its neighbours' joined without a mark
 [[key]]
 entry = "eigenvector_weighted"
 tool = "*"
+against = ["igraph", "pyigraph"]
 class = "convention"
 group = "C62"
 when = ["negative_weights"]

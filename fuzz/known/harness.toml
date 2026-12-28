@@ -562,7 +562,7 @@ against = ["definition"]
 class = "harness"
 group = "H28"
 when = ["undirected"]
-# the bound: a correlation of two nonnegative fits; the cause finds the lesser maximum again to 1e-6
+# the bound: a correlation of two nonnegative fits; the cause finds the lesser maximum again to 1e-8
 within = {abs = 1.0}
 cause = "missed_one_dominating_node"
 what = "The largest correlation is a limit in which one node outgrows the others, and a search from random starts ends at a lesser maximum: on a path of 43 nodes 0.2126073 where the limit is 0.2133190"

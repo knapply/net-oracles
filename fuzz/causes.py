@@ -1814,7 +1814,7 @@ def other_is_perron_loops_twice_unweighted(c) -> bool:
 def plane_of_a_complex_pair(c) -> bool:
     """The eigenvalue z of largest real part of the weight matrix a of a digraph is one of a complex pair, so there is no
     leading eigenvector in real numbers. Both sides give a vector of the real plane that belongs to the pair:
-    a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, its largest element 1 in size, and neither is an eigenvector of a^T. Only with a weight below 0 (Perron and
+    a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, its element of largest size 1, and neither is an eigenvector of a^T. Only with a weight below 0 (Perron and
     Frobenius: without one the root is real)."""
     import numpy as np
     if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
@@ -1827,7 +1827,7 @@ def plane_of_a_complex_pair(c) -> bool:
         return False
     for rows in (c.t, c.o):
         x = np.array([r[0] for r in rows])
-        if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(abs(x).max() - 1) > 1e-9:
+        if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 or x.min() < -1 - 1e-9:
             return False
         x = x / np.linalg.norm(x)
         one = a.T @ x
@@ -6897,7 +6897,7 @@ def missed_one_dominating_node(c) -> bool:
     the products are the pairs of that node. With its k ties fitted and its other pairs at 0 that is the correlation of the
     m ties among N pairs with those k, sqrt(k (N - m) / (m (N - k))), largest for the node of most ties. The other side has
     it. The tool ended at a lesser value where a search from random starts ends as well: a maximum of its neighbourhood, found here again to
-    1e-6, and no start of 200 finds one above the other side's. Undirected, no node of ties to all, at most 60 nodes."""
+    1e-8, and no start of 200 finds one above the other side's. Undirected, no node of ties to all, at most 60 nodes."""
     import numpy as np
     from scipy.optimize import minimize
     t, o = c.flat(c.t), c.flat(c.o)
@@ -6931,7 +6931,7 @@ def missed_one_dominating_node(c) -> bool:
         got = -float(minimize(loss, rng.random(c.n), jac=True, method="BFGS", options={"gtol": 1e-10, "maxiter": 2000}).fun)
         if got > o[0] + 1e-9:
             return False
-        met = met or abs(got - t[0]) <= 1e-6
+        met = met or abs(got - t[0]) <= 1e-8
     return met
 
 

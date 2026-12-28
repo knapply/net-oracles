@@ -407,8 +407,8 @@ class SeedOfThe27th(Held):
     def test_a_search_that_misses_the_limit(self):
         ties = [(1, 2), (0, 11), (5, 7), (6, 9), (9, 11), (5, 8), (6, 7), (4, 9), (6, 10), (1, 10)]
         edges = [(*e, 1.0) for e in ties]
-        limit, less = math.sqrt(3 * 56 / (10 * 63)), 0.41833                   # 10 ties among 66 pairs, 3 of them at one node
-        self.both("missed_one_dominating_node", 12, edges, [less], [limit], [[less + 1e-4], [limit], [0.0]], [[less], [limit + 1e-6]])
+        limit, less = math.sqrt(3 * 56 / (10 * 63)), math.sqrt(0.175)                   # 10 ties among 66 pairs, 3 of them at one node
+        self.both("missed_one_dominating_node", 12, edges, [less], [limit], [[less + 1e-4], [less * (1 + 1e-6)], [limit], [0.0]], [[less], [limit + 1e-6]])
 
     def test_ends_that_tie_exactly_and_not_in_doubles(self):
         path = [(0, 1, 5.8), (1, 2, 7.8), (2, 3, 4.8), (3, 4, 6.7)]
@@ -429,11 +429,11 @@ class SeedOfThe27th(Held):
 
         def turned(by):
             x = (vectors[:, k] * complex(math.cos(by), math.sin(by))).real
-            return list(x / abs(x).max())
+            return list(x / (x.max() if x.max() > -x.min() else x.min()))
         off = turned(0.3)
         off[1] += 1e-6
         real = vectors[:, next(i for i in range(3) if abs(values[i].imag) < 1e-9)].real
-        self.both("plane_of_a_complex_pair", 3, arcs, turned(0.3), turned(1.1), [off, list(real / abs(real).max())], [off], directed=True)
+        self.both("plane_of_a_complex_pair", 3, arcs, turned(0.3), turned(1.1), [off, list(real / abs(real).max()), [-x for x in turned(0.3)]], [off], directed=True)
         self.assertFalse(holds("plane_of_a_complex_pair", 3, [(u, v, abs(w)) for u, v, w in arcs], turned(0.3), turned(1.1), True))
 
     def test_nodes_in_no_tie_can_be_exchanged(self):
