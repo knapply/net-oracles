@@ -17,6 +17,8 @@ from runner.tests.test_again import NETWORKS, planted  # noqa: E402
 GAVE = json.loads((Path(__file__).parent / "data" / "in_words.json").read_text())
 EIGEN = [k for k in in_words.OWN if k[0].startswith("eigenvector")]
 WALKTRAP = [k for k in in_words.OWN if k[0].startswith("walktrap")]
+# a network on which igraph's greedy joins a pair that is not the best (F480): the best mergers' modularity and igraph's
+GREEDY = (8, [(0, 7), (0, 4), (2, 7), (3, 7), (2, 3), (6, 7), (0, 2), (4, 5), (1, 7), (2, 6), (1, 6), (1, 3), (4, 7)], 0.16272189349112426, 0.10946745562130161)
 GROUPS = ("walktrap_membership", "walktrap_cut2", "fast_greedy_membership")
 # committed answers that are those of a run with igraph's fault F010, which the manifest names there
 STALE = {("walktrap", x) for x in ("davis_twomode", "karate", "southern_women")} | {
@@ -249,6 +251,23 @@ class Fitted(unittest.TestCase):
                 ("centralization_eigenvector", "igraph", one, [math.nan], [0.0])):
             self.assertEqual(in_words.verdict(entry, side, g, right), "", entry)
             self.assertTrue(in_words.verdict(entry, side, g, wrong), entry)
+
+    def test_a_greedy_merger_that_is_not_the_best(self):
+        """F480: python-igraph 1.0.0 passes over the best pair of a merger on this network of 8 nodes, and R igraph gives the
+        same value. What it picks by is not known, so the value is neither right nor wrong by its words; a value that no mergers of
+        tied groups can end at is wrong, and so is one that is no modularity of the network."""
+        rule = in_words.OWN["fast_greedy", "igraph"]
+        g = objects.Graph(GREEDY[0], False, [(a, b, 1.0) for a, b in GREEDY[1]])
+        self.assertEqual(rule(g, [GREEDY[2]]), "")
+        self.assertIsNone(rule(g, [GREEDY[3]]))
+        unit = (2 * len(GREEDY[1])) ** 2
+        for wrong in (GREEDY[2] + 0.3 / unit, GREEDY[3] + 1e-9, GREEDY[2] * 1.001, 1.5, -0.7):
+            self.assertTrue(rule(g, [wrong]), wrong)
+        path = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0)])     # {0, 1}, {2, 3}: 1/6
+        self.assertEqual(rule(path, [1 / 6]), "")
+        self.assertIsNone(rule(path, [-1 / 18]))        # 1 and 2 first, then 0, then all: the last level is the best, so the one before
+        for wrong in (0.0, -5 / 18, 1 / 18):            # one group; the nodes one by one, below the best of any run; no level
+            self.assertTrue(rule(path, [wrong]), wrong)
 
     def test_the_paths_of_length_zero_are_counted_as_the_tool_counts_them(self):
         """The recorded networks have ties of length 0 on which the definition's value is another, and each tool's its own."""

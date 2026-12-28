@@ -1166,7 +1166,7 @@ harness/oracles/relations_pyigraph_oracle.py	the file	20dab37ff9e5
 harness/oracles/rem_definition_oracle.py	the file	bc3925086065
 harness/oracles/resilience_definition_oracle.py	the file	74b19ba18208
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
-harness/oracles/rewiring_definition_oracle.py	the file	1493ce6ef7ac
+harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
 harness/oracles/rewiring_networkx_oracle.py	the file	b56c7411871e
 harness/oracles/roles_definition_oracle.py	the file	143276579e6b
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
@@ -1423,7 +1423,7 @@ runner/again.py	squares_closed()	5dafafd712c8
 runner/again.py	stationary()	39208750bd21
 runner/again.py	subset_betweenness()	45f60552b682
 runner/again.py	successor_transitivity()	49d1b012affd
-runner/again.py	swap_owes()	74ba5ebd8fd1
+runner/again.py	swap_owes()	3beb1f551f18
 runner/again.py	swapped()	b1a8e450cfc8
 runner/again.py	symmetrized()	245096aa4eff
 runner/again.py	thirds()	f5c7ad48f06f
@@ -1743,7 +1743,7 @@ runner/in_words.py	eigenvector_centralization_igraph()	d2d4d092afcf
 runner/in_words.py	folded()	4f6f6e33e171
 runner/in_words.py	folded_ei()	073a40192676
 runner/in_words.py	folded_table()	050ae6e2d91e
-runner/in_words.py	greedy_igraph()	afe1335f8615
+runner/in_words.py	greedy_igraph()	c5d9a6efa0ef
 runner/in_words.py	greedy_networkx()	b424342e7f8c
 runner/in_words.py	information_sna()	3cb9008d7be7
 runner/in_words.py	krackhardt_sna()	233095cc9400

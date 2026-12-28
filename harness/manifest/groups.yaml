@@ -545,6 +545,10 @@ fast_greedy:
         floating point, and may reach a different dendrogram and best level (on activsg200 135 of
         the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best
         modularities, 0.77209 to 0.79062).
+        It also joins two groups that are not the best pair, with no tie or rounding behind it (F480, a
+        defect): on 8 nodes and 10 edges the fourth merger gives 0.215 where 0.225 is there. The
+        partition reported can then be worse or better than that of the best mergers (0.0847 against
+        0.0825 on a weighted network of 160 nodes), and by which rule it picks the pair is not known.
       undefined_on: [real_small_activsg200]
       undefined_reason: >-
         The value is not unique there: 135 of the 199 mergers on the greedy path have several best
@@ -655,6 +659,10 @@ fast_greedy_weighted:
         floating point, and may reach a different dendrogram and best level (on activsg200 135 of
         the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best
         modularities, 0.77209 to 0.79062).
+        It also joins two groups that are not the best pair, with no tie or rounding behind it (F480, a
+        defect): on 8 nodes and 10 edges the fourth merger gives 0.215 where 0.225 is there. The
+        partition reported can then be worse or better than that of the best mergers (0.0847 against
+        0.0825 on a weighted network of 160 nodes), and by which rule it picks the pair is not known.
 
 fast_greedy_resolution:
   non_numbers: [nan]
