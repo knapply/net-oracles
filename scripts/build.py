@@ -11,6 +11,8 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 from pathlib import Path
 import defects
 import excuse_kinds
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from runner import words  # noqa: E402
 import left_out_rows
 import bib as bibtex
 import citations
@@ -820,6 +822,54 @@ def render_definition(c, entry, ms_, tid, tool_order, caps_by_m, vocab, fam_find
 
 
 # ---------------------------------------------------------------- pages
+UNCHECKED = os.path.join(ROOT, "harness", "declared_unchecked.tsv")
+
+
+def words_table():
+    """The section of the method page on the differences stated in words alone: what a rule makes of each, and on how many
+    networks the last judgement took the side at its word."""
+    listed = [tuple(ln.split("\t")[:2]) for ln in open(UNCHECKED, encoding="utf-8").read().splitlines()
+              if ln and not ln.startswith("#")][1:]
+    s = load_json("agreement/summary.json")["in_words"]
+    sized = list(load_json("agreement/sized-summary.json")["tiers"].values())
+    by = {kind: [k for k in listed if words.judged(*k) == kind] for kind in ("worked out", "refused", "")}
+    said = {"worked out": "a rule works the answer out", "refused": "a rule refuses what no answer can be, and finds none right",
+            "": "no rule"}
+    rows = [[code(e), esc(o), said[kind], str(s["networks"].get(f"{e}/{o}", 0)), esc(words.NO_RULE.get((e, o), ""))]
+            for kind in ("", "refused", "worked out") for e, o in by[kind]]
+    return (
+        "%d sides state their difference in words alone (`harness/declared_unchecked.tsv`): no form that a reader could "
+        "write down holds their value. For %d of them a rule works out what the words leave of the answer (`runner/words.py`), and "
+        "a value that it refuses counts as a difference that nothing explains. For %d a rule refuses only what no answer "
+        "can be, by range, shape or a sum: **a wrong value inside these passes**. For %d there is no rule: **any value passes**, and the "
+        "reason is in the table. A rule that works the answer out does not always reach it (a network too large, too many "
+        "ties). In the last judgement %s pairs and %s sides without another to compare them with stood at their word, on the numbers of networks "
+        "in the table.\n\nOn the networks of a thousand nodes and more, where most answers are kept as summaries, %s pairs stand at their word: %s because no rule "
+        "reads the words there, %s because the reading that the block names was not computed on those networks, though the same form is tested on the small "
+        "ones, %s whose reading is tested nowhere, and %s because a summary shows too little of the answer (a pair with two such sides counts under both).\n\n" % (
+            len(listed), len(by["worked out"]), len(by["refused"]), len(by[""]), f"{s['pairs']:,}", f"{s['alone']:,}",
+            *(f"{sum(t['at_their_word'][k] for t in sized):,}" for k in ("pairs", "words_alone", "reading_missing_tested_on_the_small",
+                                                                        "reading_missing_tested_nowhere", "summary_shows_too_little")))
+        + table(["Entry", "Tool", "What judges the answer", "Networks at its word", "Why there is no rule"], rows))
+
+
+def windows_table():
+    """The section of the method page on the values of which no more is known than that they lie within a declared distance."""
+    s = load_json("agreement/summary.json")["in_windows"]
+    ask = {"worked out": "a rule tells whether some run of the method ends there, where the runs can be followed",
+           "refused": "a rule refuses what no answer can be, and finds none right", "": "no rule"}
+    rows = [[code(k.split("/")[0]), esc(k.split("/")[1]), ask[words.judged(*k.split("/"), table=words.WITHIN)], str(x["networks"]),
+             "" if x["widest_percent"] is None else f"{x['widest_percent']:g}%" + f" ({x['around_zero']} more around 0)" * bool(x["around_zero"])]
+            for k, x in s["sides"].items()]
+    return (
+        "Where a value hangs on the order of ties or on a random start, its side states how far from the other side's it can lie (`within`). "
+        "A distance of more than %g%% of the value is no test of it but a window: a wrong value inside passes as a right one does. "
+        "Such a value is asked by a rule where there is one (`runner/words.py` WITHIN): whether greedy mergers can end there at all, whether any "
+        "division into groups has that modularity or energy. What is left, %s pairs in the last judgement, lies inside the window, "
+        "and that is all that is known of it.\n\n" % (100 * words.WIDE, f"{s['pairs']:,}")
+        + table(["Entry", "Side", "What else judges the value", "Networks where only the window holds it", "Widest window, of the value"], rows))
+
+
 def excuses_table():
     """The section of the method page on what is held to a value and what is excused, from the counts of
     scripts/excuses.py and the last corroboration count."""
@@ -1208,7 +1258,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     for c in d["conventions"]: tc[tclass(c["tolerance"])].append(c)
     trows = [[tnames[k], len(tc[k]), len({c["measure"] for c in tc[k]}), ("abs %g to %g, rel %g to %g" % (min(c["tolerance"]["abs"] for c in tc[k]), max(c["tolerance"]["abs"] for c in tc[k]), min(c["tolerance"]["rel"] for c in tc[k]), max(c["tolerance"]["rel"] for c in tc[k]))) if tc[k] else ""] for k in range(5)]
     mtxt = mtxt.replace("{{TOLERANCES}}", "Tolerances of the %d convention records, by size of the larger bound.\n\n" % len(d["conventions"]) + table(["Class", "Records", "Measures", "Range used"], trows))
-    mtxt = mtxt.replace("{{EXCUSES}}", excuses_table())
+    mtxt = mtxt.replace("{{EXCUSES}}", excuses_table()).replace("{{WORDS}}", words_table()).replace("{{WINDOWS}}", windows_table())
     mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
              "the one they are evidence for, or they are a bound, a helper, a check of a file format or a record without a value.\n\n"
              + page_text.without_measure(placed(), {t["id"]: t["name"] for t in d["tools"]}, table) + "\n")

@@ -239,7 +239,33 @@ class Teeth(unittest.TestCase):
             known = {(ENTRY, "x"): [dict(KEY, cause="zero_tie_joins")]}
             got = kt.build([Path(tmp)], known, {ENTRY: SPEC})
             self.assertEqual([g["edges"] for g in got["graphs"].values()], [["from,to,weight", "0,1,1.0", "1,2,1.0"]])
-            self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got | {"defects": {}})))
+            self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got | {"defects": {}, "beyond": {}})))
+
+    def test_a_cause_is_planted_on_above_its_limit(self):
+        """A complete graph of 9 nodes has too many divisions to list. The key needs a graph there, its cause refuses the plants, and
+        a cause that says yes once it has given up is flagged."""
+        entry = "girvan_newman_cut3"
+        spec = {"entry": entry, "compare": "partition", "tolerance": {"abs": 0, "rel": 0}, "oracles": {"igraph": None, "networkx": None}}
+        key = {"entry": entry, "tool": "networkx", "class": "convention", "group": "C24", "against": ["igraph"], "alone": ["igraph"],
+               "cause": "division_into_three", "within": {"shape": True}}
+        known = {(entry, "networkx"): [key]}
+        self.assertEqual(kt.limited(known), known)
+        self.assertEqual(kt.limited({(ENTRY, "x"): [dict(KEY, cause="long_cycle")]}), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "graphs").mkdir()
+            teeth = kt.build_beyond([Path(tmp)], known, {entry: spec})
+        self.assertEqual([(g["meta"]["n"], len(g["edges"])) for g in teeth["graphs"].values()], [(9, 37)])
+
+        def held(teeth):
+            return kt.survey(known, {entry: spec}, teeth, "beyond")
+        (r,) = held(teeth)
+        self.assertEqual(r["plants"], 4)
+        self.assertEqual((r["explained"], r["stale"], kt.bare_problems([r], "beyond")), ([], [], []))
+        with mock.patch.dict(kt.causes.CAUSES, division_into_three=lambda c: True):
+            self.assertEqual(len(held(teeth)[0]["explained"]), 4)
+        with mock.patch.dict(kt.causes.GIVES_UP, division_into_three=lambda c: False):
+            self.assertEqual(len(held(teeth)[0]["stale"]), 1)
+        self.assertIn("is above the limit of its cause", kt.bare_problems(held(dict(teeth, beyond={})), "beyond")[0])
 
     def test_the_sides_another_key_refers_to_stay(self):
         graph = {"meta": {}, "edges": []}

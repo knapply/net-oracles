@@ -631,5 +631,5 @@ nxo_prominent_greedy:
         as the exact one, which overstates contributions from the second member on (F115), so
         its value need not be the group betweenness of the group it returns: on cycle7_dir
         (listed above for its tie) it reports 1.58, more than any normalized share can be, where
-        the group it returns has 0.92. On the strongly connected directed fixtures without a tie
+        the group it returns has 0.83 and the best group of three 0.92. On the strongly connected directed fixtures without a tie
         (gnp_dir_dense, osm_village, real_weights_dir) its answer equals the definition's.

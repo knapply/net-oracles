@@ -308,19 +308,22 @@ What a verdict says. A row that passes agreed with the established answer (of an
 answer with the property the entry states, and the entry's `proves` says where that does not show that the
 method it is named after made it; on the larger networks, whose references are kept as summaries, one value
 among many can be off by more than the tolerance and not show: `runner/JUDGE_YOUR_LIBRARY.md`
-says by how much), agrees in part, is valid only (an object with the property asked for,
+says by how much), agrees in part, repeats a tool's documented departure, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
 apart: "gate passes with A rows agreed with the established answer, E lie within the
 sampling error of an estimate, which holds no value, R equal a reference that is rounded or coarser
-than the measure asks, B agree in part,
-V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form), D
+than the measure asks, B agree in part, W repeat a tool's value where the manifest documents
+that it departs, which agrees with nothing established,
+V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form,
+S inside a stated window, which is no test of the value), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
 the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
-a match on a measure that is one constant everywhere, a match with a tool that departs
-from the established value there, and a value between two proven bounds. A measure whose answer a tool may
+a match on a measure that is one constant everywhere, and a value between two proven bounds.
+An answer that equals the one of a tool which departs from the established value there is
+counted apart and is no agreement, in whole or in part. A measure whose answer a tool may
 estimate from random draws (`runner/catalog/sampling.toml`) is held to its exact side at that
 side's precision, unless the candidate says in `entries.toml` `[estimates]` that its answer is
 an estimate and from how many draws: then to what those draws allow, value by value, in the sum

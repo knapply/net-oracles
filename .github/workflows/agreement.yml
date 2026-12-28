@@ -32,6 +32,8 @@ on:
       - "harness/golden/.hashes"
       - "harness/golden/.hashes/*.json"
       - "harness/fixtures/*/edges.csv"    # the causes a declaration names are computed from the networks
+      - "harness/fixtures/*/meta.json"
+      - "harness/golden/*/*/*.csv"        # the tests plant wrong values among the committed ones
       - "answers/**"
       - "packs/requirements.txt"
       - ".github/workflows/agreement.yml"

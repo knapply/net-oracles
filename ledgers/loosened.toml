@@ -5082,7 +5082,6 @@ why = "Words for a failing row, and for one its author has declared: the tool's 
 items = [
   "runner/readings.py: explain(): does 6c10da83beda -> 7263580f3290",
   "runner/readings.py: why(): does 832b5d1da097 -> b4aac97e733c",
-  "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 17f70777f710",
 ]
 
 [[loosened]]
@@ -5165,4 +5164,74 @@ items = [
   "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
   "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (dccf60f7a5)",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two places let something new through. The runs of a division are followed further on small networks (2,000,000 over nodes times edges, 400 at least), so the key that takes the distance between two runs as its size has one on more networks; its cause still finds both sides among the runs that it lists. And the trace of a published count accepts a unit that differs without a pair, where its `against` says that the side's own words refuse it: a side alone in its cell has no pair to name. Planted in fuzz/tests/test_computed_causes.py and scripts/tests/test_agreement.py."
+items = [
+  "fuzz/causes.py: _divisions(): does b581a3ffa38f -> 4def4e767b93",
+  "scripts/agreement.py: trace_full(): does 0573a53dfc93 -> 3a1f5d0aa97c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "What these let through is less than before. A documented side whose block has words alone is asked by the rule of its words, alone in its cell too, and a value that passes by a distance of more than a thousandth of itself is asked by a rule of the method where there is one. A side that breaks a proven bound differs and is no convention. The causes of tied divisions and of chordless cycles no longer answer yes once the runs or cycles are too many to list. An answer that repeats a tool's documented departure is no agreement in part. key_teeth plants above the limit of a cause and refuses a key without such a network. Each is planted in the tests of its script."
+items = [
+  "fuzz/causes.py: _chordless_of_networkx(): does 4e91b693abea -> 7ae8b380f0fe",
+  "fuzz/causes.py: _removal_tie(): does 7e448fc9f8b5 -> gone",
+  "fuzz/causes.py: _same_group_counts(): does ebaab1b11dd0 -> gone",
+  "fuzz/causes.py: division_into_three(): does 894d93f44ff1 -> 6264e31b0bbf",
+  "fuzz/causes.py: division_of_tied_edges(): does 86ba9d0104c1 -> 714f45e69f6c",
+  "fuzz/causes.py: division_tie(): does 095e2337d34a -> gone",
+  "fuzz/causes.py: division_tie_three_groups(): does f9edba06e12f -> gone",
+  "fuzz/causes.py: parallel_on_cycle(): does 4d27d27af94b -> gone",
+  "fuzz/triage.py: as_declared(): does e77a1528f59f -> 85062cf51a70",
+  "fuzz/triage.py: prover(): does f068b00dd951 -> 6c8071a33b97",
+  "runner/verify.py: IN_PART: does 76e010c7d07f -> b255a5e21892",
+  "runner/verify.py: _row_group(): does 54b72caaf745 -> ed165bdacd7c",
+  "runner/verify.py: documented_fit(): does fc3aabd53e67 -> b917a6ad431d",
+  "scripts/agreement.py: as_declared(): does 6a7fefbd5802 -> 27db968b2717",
+  "scripts/agreement.py: judge_pairs(): does a6da944bc9ad -> 249f4b522822",
+  "scripts/agreement.py: prover(): does 7c4209a239a2 -> 89e1207b870c",
+  "scripts/agreement.py: settle_unit(): does c10aee2c67a9 -> c3ecd67df7df",
+  "scripts/key_teeth.py: bare_problems(): does fa5735cd13c8 -> 4d9d44da85f1",
+  "scripts/key_teeth.py: loose_problems(): does 232d565fe442 -> 7f23b0696df0",
+  "scripts/key_teeth.py: survey_of(): does 019f7d374d73 -> b935e2c1fea9",
+  "scripts/sized_agreement.py: judge_pair(): does 59510324ee3b -> a3d62af5abb6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "These carry the new counts and words, and decide no verdict otherwise: the rules are read from runner/words.py, the summaries have the counts of what stands at its word or inside a window, the last line of a run names the two new groups, the new part of the recorded graphs is read and written, and one more canary is planted, whose value a rule refuses. A row that its author declared also says what the manifest says of the tool it equals."
+items = [
+  "fuzz/triage.py: WORDS: does 3938b645899d -> d3e78e5abb68",
+  "fuzz/triage.py: unbroken(): does 19a226a09c41 -> 112e2a5847d2",
+  "runner/verify.py: GROUPS: does 6487cfdeb6ee -> 5af197312847",
+  "runner/verify.py: NOT_JUDGED_ORDER: does b19440e8cecd -> 7327106c7cb7",
+  "runner/verify.py: first_look(): does c4437694efb9 -> 2694aaba2b2c",
+  "runner/verify.py: settle(): does db7ed166df9b -> 248be6dffb59",
+  "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 577f4b8c83d0",
+  "runner/verify.py: verdict_line(): does a309d8226ecd -> 84b58dd6619b",
+  "scripts/agreement.py: assemble(): does 6fc0227b0850 -> a0a4bfd1cc3d",
+  "scripts/agreement.py: main(): does 66463f892d77 -> 82145210982c",
+  "scripts/agreement.py: run_canaries(): does de7f1402f899 -> 2ceb2677f859",
+  "scripts/agreement.py: units_of(): does df87bb11cc94 -> 4ec19609f067",
+  "scripts/key_teeth.py: main(): does a8e118959477 -> 4fc12b940612",
+  "scripts/key_teeth.py: merged(): does 50073f202726 -> 10d1b7791896",
+  "scripts/key_teeth.py: text_of(): does 52095058407d -> cf50adb388d9",
+  "scripts/sized_agreement.py: Asset.__init__(): does 08348a7263e2 -> 9bf93c4c45f0",
+  "scripts/sized_agreement.py: build(): does 007542bbd706 -> 4e8007709000",
+  "scripts/sized_agreement.py: main(): does eb39d6e249c3 -> 8997a57eca9e",
+]
+
+[[loosened]]
+from = "item"
+why = "These two lines of the list name fewer networks than before (three and two cells less), so each reads as another line. No cell was added to the list and none has another reason; 92 cells left it, because the rules of the words refuse the garbage there."
+items = [
+  "runner/garbage.tsv: rows of ergm_terms_change_sums_directed_contested: + ergm_terms_change_sums_directed_contested / pinned / gnp_dir_dense, gn... (9d3e98f37e)",
+  "runner/garbage.tsv: rows of ergm_terms_change_sums_undirected_contested: + ergm_terms_change_sums_undirected_contested / pinned / davis_twomode, ... (2f5f936c26)",
 ]

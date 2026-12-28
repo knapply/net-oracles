@@ -7,6 +7,7 @@
                                                        # --add: only the keys that have no graph yet, also
                                                        # where another key of their entry, tool and group has
                                                        # --defects: only the graphs that show the disagreements
+                                                       # --beyond: only those above the limit of a key's cause
 
 A known key (fuzz/known/*.toml) excuses a disagreement. What it must not excuse is a new error of the tool it
 blames, or of the side it does not blame, on a graph that only looks like the ones it was written for. So
@@ -57,6 +58,11 @@ that still explains a plant, or for which no graph of the packs qualifies, is li
 fuzz/known/toothless.tsv (entry, tool, group, reason); the list may only shrink (`toothless_keys` of
 fuzz/known/pins.toml), and a listed key that no longer fails is refused too.
 
+A cause that lists every run of a method gives up where they are too many, and then holds a pair to less (GIVES_UP of
+fuzz/causes.py). Small networks do not show what it accepts there. So for every key with such a cause the check takes up to three
+networks above the limit (`beyond` of teeth.json, `build --beyond`) and plants on them as well; it refuses a key without one,
+and what is excused there stands in loose.tsv too, by the plants' names with `beyond:` before them.
+
 A key that names the tools it was seen against (`against`) names every tool of the entry whose right value would meet
 the same error, or the pair with the one it leaves out is reported as unknown the first time both answer. The check
 refuses a key that leaves one out (left_out), but for a tool of the same library, one the manifest confines to named
@@ -76,6 +82,7 @@ from __future__ import annotations
 import argparse
 import collections
 import hashlib
+import itertools
 import json
 import math
 import multiprocessing
@@ -112,6 +119,10 @@ DECLARED = ("differs_when", "differs_on", "pending_on", "expect", "reason", "wit
 SMALL = ("nan_one", "mean", "scaled", "millionth", "percent_one", "exchanged", "half", "tenth_less",
          "percent_less")        # small_plants
 BENEATH = ":beneath"            # ends the name of a small plant that lies below the bound of its key
+# where no network of the packs with values is above the limit of a cause: (nodes of a complete graph that is, the groups at which the
+# run of the method ends); both sides are given the value of one run, worked out here
+OF_RUNS = {"division_into_three": (9, 3)}
+PARTS = ("graphs", "values", "keys", "defects", "beyond")        # of teeth.json
 TIGHT = ("cause", "gives", "other", "same_as")
 
 
@@ -530,6 +541,51 @@ def build_defects(packs: list[Path], known: dict, manifest: dict) -> dict:
     return out
 
 
+def gives_up(r: dict, g: Graph) -> bool:
+    """Whether a cause of the key cannot list the runs of its method on this graph."""
+    edges, directed = g.edges()
+    return any(causes.GIVES_UP[c](causes.Case(g.meta["n"], edges, directed, [], []))
+               for c in triage.cause_names(r) if c in causes.GIVES_UP)
+
+
+def limited(known: dict) -> dict:
+    """The keys with a cause that gives up somewhere."""
+    return {k: rs for k, v in known.items() if (rs := [r for r in v if set(triage.cause_names(r)) & set(causes.GIVES_UP)])}
+
+
+def build_beyond(packs: list[Path], known: dict, manifest: dict) -> dict:
+    """The part `beyond` of teeth.json: for each key of limited() the first graphs on which its cause gives up and a pair of it
+    has values, whether they agree there or not."""
+    out: dict = {"graphs": {}, "values": {}, "beyond": {}}
+    graphs = graphs_of(packs)
+    for r in (r for rs in limited(known).values() for r in rs):
+        if key_id(r) in out["beyond"]:
+            continue                    # the graphs of another key of its group
+        spec, seen = manifest[r["entry"]], set()
+        for g, vdir in graphs:
+            if len(seen) >= GRAPHS or g.meta["n"] > MOST:
+                break
+            if g.name in seen or not triage.applies(spec, g.meta) or r.get("when") and not set(r["when"]) & g.tags or not gives_up(r, g):
+                continue
+            st = triage.side_states(spec, g.source, g.tags, vdir, r["entry"])
+            sides = {o: v for o, v in st.items() if isinstance(v, list)}
+            if pairs := pairs_of(r, sides):
+                seen.add(g.name)
+                g.named = other_entries(spec, vdir, g.source, r)
+                record(out, "beyond", r, spec, g, vdir, sides, pairs[:1])
+        if not seen and r.get("cause") in OF_RUNS:
+            n, parts = OF_RUNS[r["cause"]]
+            pairs, tags = list(itertools.combinations(range(n), 2)), ["complete", "onemode", "symmetric_nodes"]
+            rows = ["from,to", *(f"{u},{v}" for u, v in pairs)]
+            name = digest([n, False, "\n".join(rows) + "\n"])
+            out["graphs"][name] = {"meta": {"n": n, "directed": False, "weighted": False, "tags": tags}, "edges": rows}
+            run = [(float(x),) for x in causes.a_run(n, tuple(pairs), parts)[-1]]
+            o = r["against"][0]
+            out["values"].setdefault(name, {})[r["entry"]] = {k: encode(run) for k in sorted((r["tool"], o))}
+            out["beyond"][key_id(r)] = [[name, r["tool"], o]]
+    return out
+
+
 def build(packs: list[Path], known: dict, manifest: dict) -> dict:
     """teeth.json: for each key the first graphs, smallest first, that carry its tags, on which a pair of it
     agrees and that lack its cause (then those whose rule judges the values, then networks without a tie, whose
@@ -571,16 +627,16 @@ def build(packs: list[Path], known: dict, manifest: dict) -> dict:
 def merged(teeth: dict, more: dict, beside=()) -> dict:
     """The graphs and values of both, `more` first, without what no key refers to. `beside`: the ids of which only some
     keys were sought: what is recorded for the others stays."""
-    out = {p: dict(teeth.get(p, {})) for p in ("graphs", "values", "keys", "defects")}
+    out = {p: dict(teeth.get(p, {})) for p in PARTS}
     for g, rec in more["graphs"].items():
         out["graphs"][g] = rec
         had = dict(out["values"].get(g, {}))
         for e, sides in more["values"][g].items():
             had[e] = had.get(e, {}) | sides              # the sides another key of the entry refers to stay
         out["values"][g] = had
-    for p in ("keys", "defects"):
+    for p in PARTS[2:]:
         out[p] |= {k: [x for x in out[p].get(k, []) if x not in v] + v if k in beside else v for k, v in more.get(p, {}).items()}
-    used = {(g, k.split("/")[0]) for p in ("keys", "defects") for k, v in out[p].items() for g, *_ in v}
+    used = {(g, k.split("/")[0]) for p in PARTS[2:] for k, v in out[p].items() for g, *_ in v}
     out["values"] = {g: w for g, v in out["values"].items() if (w := {e: x for e, x in v.items() if (g, e) in used})}
     out["graphs"] = {g: r for g, r in out["graphs"].items() if g in out["values"]}
     return {k: dict(sorted(v.items())) for k, v in out.items()}
@@ -589,7 +645,7 @@ def merged(teeth: dict, more: dict, beside=()) -> dict:
 def text_of(teeth: dict) -> str:
     """One line per graph, value and key, so that a change reads as a change."""
     rows = []
-    for part in ("graphs", "values", "keys", "defects"):
+    for part in PARTS:
         items = [f"  {json.dumps(k)}: {json.dumps(v, separators=(',', ':'), sort_keys=True)}" for k, v in teeth.get(part, {}).items()]
         rows.append(f"{json.dumps(part)}: {{\n" + ",\n".join(items) + "\n}")
     return "{" + ",\n".join(rows) + "}\n"
@@ -638,7 +694,10 @@ def survey_of(rs: list[dict], manifest: dict, teeth: dict, graphs: dict, part: s
             if part == "defects" and not shows(r, spec, g, sides, x, o):
                 row["stale"].append(f"{name}:{x}/{o}")
                 continue
-            n, bad = (bites if part == "keys" else bites_defect)(r, spec, g, sides, x, o)
+            if part == "beyond" and not gives_up(r, g):
+                row["stale"].append(f"{name}:{x}/{o}")
+                continue
+            n, bad = (bites_defect if part == "defects" or part == "beyond" and shows(r, spec, g, sides, x, o) else bites)(r, spec, g, sides, x, o)
             row["graphs"] += n > 0
             row["plants"] += n
             row["explained"] += [f"{name}:{b}" for b in bad if not b.endswith(BENEATH)]
@@ -690,9 +749,9 @@ def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys", jobs: i
 
 def bare_problems(rows: list[dict], part: str) -> list[str]:
     """The keys that share entry, tool and group with one that has graphs and have none themselves."""
-    return [f"{k}: no recorded graph " + ("is without its cause" if part == "keys" else "shows its disagreement") +
-            f", only those of another key of its group: key_teeth.py build --add{' --defects' * (part == 'defects')}"
-            for r in rows if r["plants"] for k in r["bare"]]
+    return [f"{k}: no recorded graph " + ("is without its cause" if part == "keys" else "is above the limit of its cause" if part == "beyond" else "shows its disagreement") +
+            f"{', only those of another key of its group' * (part != 'beyond')}: key_teeth.py build --add{'' if part == 'keys' else ' --' + part}"
+            for r in rows if r["plants"] or part == "beyond" for k in r["bare"]]
 
 
 def left_out(r: dict, spec: dict) -> list[str]:
@@ -756,8 +815,15 @@ def loose(row: dict) -> str:
     return ",".join(sorted({":".join(b.split(":")[1:3]) for b in row["explained"]})) if row["plants"] else "none"
 
 
-def loose_problems(rows: list[dict], listed: list[dict], pin: int | None) -> list[str]:
-    have = {r["key"]: loose(r) for r in rows if loose(r)}
+def beyond(row: dict) -> str:
+    """The plants a key excuses above the limit of its cause, by name."""
+    return ",".join(sorted({"beyond:" + ":".join(b.split(":")[1:3]) for b in row["explained"]}))
+
+
+def loose_problems(rows: list[dict], listed: list[dict], pin: int | None, over: dict | None = None) -> list[str]:
+    """`over`: what each key excuses above the limit of its cause (beyond)."""
+    have = {r["key"]: ",".join(filter(None, (loose(r), (over or {}).get(r["key"])))) for r in rows}
+    have = {k: v for k, v in have.items() if v}
     said = {key_id(x): x["plants"] for x in listed}
     out = [f"{r['key']}: no longer explains the disagreement of its recorded graph {g}: the key is too narrow, or "
            "the graph out of date (key_teeth.py build --defects)" for r in rows for g in r["stale"]]
@@ -837,14 +903,19 @@ def main(argv=None) -> int:
                    "have none by the check")
     b.add_argument("--defects", action="store_true", help="keep the graphs without the causes and rebuild those that show "
                    "the disagreements; with --add only for the keys that have none")
+    b.add_argument("--beyond", action="store_true", help="keep the other parts and rebuild the graphs above the limit of a cause")
     a = ap.parse_args(argv)
     manifest = manifest_of()
     known = triage.load_known(a.known if a.cmd == "survey" else KNOWN)
     if a.cmd == "build":
-        teeth = json.loads(TEETH.read_text()) if a.add or a.defects else {}
+        teeth = json.loads(TEETH.read_text()) if a.add or a.defects or a.beyond else {}
         ids = {key_id(r) for rs in known.values() for r in rs}
-        for part in ("keys", "defects"):
+        for part in PARTS[2:]:
             teeth[part] = {k: v for k, v in teeth.get(part, {}).items() if k in ids}
+        if a.beyond:
+            teeth["beyond"] = {}
+            TEETH.write_text(text_of(merged(teeth, build_beyond(a.packs, known, manifest))))
+            return 0
         part, make = ("defects", build_defects) if a.defects else ("keys", build)
         want, beside = {n for rs in known.values() for n, _r in numbered(rs)}, set()
         if a.add:
@@ -875,9 +946,12 @@ def main(argv=None) -> int:
     bad = problems(rows, triage.table(LIST, COLS), pins.get("toothless_keys"))
     at_work = survey(known, manifest, teeth, "defects")
     bad += bare_problems(rows, "keys") + bare_problems(at_work, "defects")
-    bad += loose_problems(at_work, triage.table(LOOSE, LOOSE_COLS), pins.get("loose_keys"))
+    over = survey(limited(known), manifest, teeth, "beyond")
+    bad += loose_problems(at_work, triage.table(LOOSE, LOOSE_COLS), pins.get("loose_keys"), {r["key"]: beyond(r) for r in over})
     bad += [f"{key_id(r)}: leaves out {o}, a tool of the entry: name it in `against`, its values judged by the cause"
             for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}))]
+    bad += bare_problems(over, "beyond")
+    bad += [f"{r['key']}: its cause no longer gives up on the recorded graph {g}: build --beyond" for r in over for g in r["stale"]]
     alike, tools = stood_in(known, teeth)
     own = {r["key"]: set(loose(r).split(",")) for r in at_work}      # said above, or listed
     for r in survey(known, manifest, alike, "defects"):
@@ -900,7 +974,7 @@ def main(argv=None) -> int:
         print(p)
     print(f"{len(rows)} known keys, {sum(r['plants'] for r in rows)} planted errors, "
           f"{len(triage.table(LIST, COLS))} listed without teeth; {sum(r['plants'] for r in at_work)} more where the defects are "
-          f"at work, {len(triage.table(LOOSE, LOOSE_COLS))} keys listed loose; {sum(map(len, tools.values()))} tools stood in for; plants {len(FALSE_KEYS) + len(LOOSE_KEYS)}, "
+          f"at work, {len(triage.table(LOOSE, LOOSE_COLS))} keys listed loose; {sum(r['plants'] for r in over)} above the limit of a cause; {sum(map(len, tools.values()))} tools stood in for; plants {len(FALSE_KEYS) + len(LOOSE_KEYS)}, "
           f"flagged {len(flagged) + len(more)}; {len(low)} small errors of a tool lie below the bound of its key ({len({x.split(':')[0] for x in low})} graphs), "
           f"{len(bad)} problems")
     return 1 if bad else 0

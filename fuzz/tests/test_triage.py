@@ -1587,6 +1587,22 @@ class OneSided(unittest.TestCase):
                                       tags=("loops",)), "documented")
 
 
+class DeclaredDistance(unittest.TestCase):
+    """A `within` as wide as a tenth of the value is no test of it: the rule of the side's answer is asked (runner/words.py)."""
+
+    def test_the_end_of_greedy_mergers(self):
+        """A path of four nodes: two pairs, 1/6, whichever merger is first; 0.17 is the modularity of no groups."""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "edges.csv").write_text("from,to\n0,1\n1,2\n2,3\n")
+            meta = {"n": 4, "directed": False, "weighted": False}
+            tool = {"differs_when": ["ties"], "expect": [{"within": {"rel": 0, "abs": 0.4}}]}
+            for mine, want in ((1 / 6, True), (0.17, False)):
+                prove = triage.prover(Path(tmp), meta, {}, {}, {"networkx": [mine]}, "values", "fast_greedy")
+                got = triage.as_declared({"params": {}}, ("definition", {}, [0.1]), ("networkx", tool, [mine]), "g", {"ties"}, 0.0, 0.0,
+                                         prove=prove)
+                self.assertIs(got[0], want, got)
+
+
 class DeclaredProperty(unittest.TestCase):
     """`property`: the check of the runner decides on the tool's own answer, on the graph."""
 
@@ -1603,6 +1619,29 @@ class DeclaredProperty(unittest.TestCase):
                 self.assertIs(got[0], want, got)
             got = triage.as_declared(spec, ("definition", {}, [1.0, 0.0, 1.0]), ("x", tool, [0.0, 0.0, 1.0]), "g", {"ties"}, 0.0, 0.0)
             self.assertIsNone(got[0])       # without the graph nothing is decided
+
+
+class ReadingWithoutValue(unittest.TestCase):
+    """JGraphT's transitivity where two joined nodes have equally many edges (finding F172): the reading has no value there, the values
+    that the tool can have are listed (runner/words.py), and the definition is judged by itself."""
+
+    def test_what_the_tool_can_give_is_documented_and_all_else_differs(self):
+        edges = [(1, 0), (2, 0), (2, 0), (2, 1), (3, 1), (4, 0), (4, 0), (4, 0), (4, 2), (4, 2), (4, 2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "edges.csv").write_text("from,to\n" + "".join(f"{a},{b}\n" for a, b in edges))
+            meta = {"n": 65, "directed": False, "weighted": False}
+            tool = {"differs_when": ["multi_edges"], "expect": [{"same_as": "definition/transitivity_as_jgrapht"}]}
+            spec = {"entry": "transitivity", "params": {"fn": "transitivity"}, "oracles": {"definition": {}, "jgrapht": tool}}
+
+            def judged(x, own=True):
+                prove = triage.prover(Path(tmp), meta, {}, {"entry": "transitivity"}, {"jgrapht": [x]}, "values", "transitivity")
+                if not own:
+                    del prove.own
+                return triage.as_declared(spec, ("definition", {}, [0.6]), ("jgrapht", tool, [x]), "g", {"multi_edges"}, 1e-14, 0.0,
+                                          named=lambda _name: None, prove=prove)
+            self.assertEqual([judged(x)[0] for x in (0.4375, 0.625, 0.5, 1.25)], [True, True, False, False])
+            self.assertIn("2 values are possible", judged(0.5)[1])
+            self.assertIsNone(judged(0.5, own=False)[0])            # without the rule nothing is decided
 
 
 class WhenAgainstChanged(unittest.TestCase):

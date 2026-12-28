@@ -32,6 +32,13 @@
     "bound": 32,
     "documented": 1198,
     "explained": 16
+   },
+   "at_their_word": {
+    "words_alone": 42,
+    "reading_missing_tested_on_the_small": 1049,
+    "reading_missing_tested_nowhere": 0,
+    "summary_shows_too_little": 33,
+    "pairs": 1111
    }
   },
   "large": {
@@ -50,6 +57,13 @@
     "agree_summary": 358,
     "vacuous": 3,
     "documented": 104
+   },
+   "at_their_word": {
+    "words_alone": 4,
+    "reading_missing_tested_on_the_small": 88,
+    "reading_missing_tested_nowhere": 0,
+    "summary_shows_too_little": 11,
+    "pairs": 98
    }
   }
  },
@@ -106,7 +120,7 @@
   }
  ],
  "table": {
-  "sha256": "e7c97296fe3dfd418db158977693474c78c7dfe8fdb2e4be8e5ff6422cb02ab0",
+  "sha256": "0f9e9e75fb7c613071da3107208a1123b5ff7af3fe87f85ea57c1adf4a3077e3",
   "lines": 11398
  }
 }
