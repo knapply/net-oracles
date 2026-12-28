@@ -59,5 +59,32 @@ class WordsFit(unittest.TestCase):
         self.assertTrue(verify.cannot_fail(meta(oracle="nobody"), [HALF, 1.0, HALF], TOL))
 
 
+class Windows(unittest.TestCase):
+    """A block whose `expect` is a distance of a tenth of the value: runner/words.py within."""
+    TREE = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0)], True)
+    WIDE = [{"within": {"rel": 0, "abs": 0.4}}]
+
+    def test_an_answer_of_the_method_is_tested_and_another_refused(self):
+        """A path of four nodes: the mergers end at two pairs, 1/6, whichever goes first."""
+        m = meta("fast_greedy", "networkx", self.TREE, expect=self.WIDE)
+        ok, why = fit(m, [1 / 6], [0.0])
+        self.assertIsNone(ok)
+        self.assertIn(verify.AS_DECLARED, why)
+        for bad in (0.17, 1 / 6 + 1 / 36, 0.0123):
+            ok, why = fit(m, [bad], [0.0])
+            self.assertIs(ok, False, why)
+            self.assertIn("no answer of the method", why)
+
+    def test_what_no_rule_finds_right_is_counted_as_inside_a_window(self):
+        m = meta("leiden_modularity", "pyigraph", self.TREE, expect=self.WIDE)
+        ok, why = fit(m, [1 / 6], [0.0])
+        self.assertIsNone(ok)
+        self.assertNotIn(verify.AS_DECLARED, why)
+        self.assertEqual(verify.row_group("documented", m, why), ("manifest", "window"))
+        self.assertIs(fit(m, [0.17], [0.0])[0], False)
+        narrow = meta("leiden_modularity", "pyigraph", self.TREE, expect=[{"within": {"abs": 1e-6}}])
+        self.assertIn(verify.AS_DECLARED, fit(narrow, [0.1666669], [1 / 6])[1])
+
+
 if __name__ == "__main__":
     unittest.main()

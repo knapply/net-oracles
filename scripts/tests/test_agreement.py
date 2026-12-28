@@ -239,6 +239,36 @@ class Words(unittest.TestCase):
         pairs, units = self.judge(g, entry, side, lambda rows: ["9.5", *rows[1:]])
         self.assertEqual((pairs, units[side]), ({}, "differs"))
 
+    def test_plant_a_value_inside_a_wide_window_is_held_to_the_method(self):
+        """Within the distance that the block states, and the quality of no groups, the energy of no groups, or the end of no
+        run of the greedy mergers."""
+        for g, entry, side, wrong in (("karate", "leiden_cpm", "pyigraph", "0.57"), ("twomode_weighted", "fast_greedy", "networkx", "0.213"),
+                                      ("twomode_weighted", "fast_greedy", "definition", "0.213"),
+                                      ("twomode_weighted", "spinglass_energy", "pyigraph", "-8.119"),
+                                      ("twomode_weighted", "spinglass_energy_simple", "pyigraph", "-22.0123")):
+            with self.subTest(g=g, entry=entry, side=side):
+                pairs, units = self.judge(g, entry, side)
+                self.assertNotIn("differs", {*units.values(), *(v[0] for v in pairs.values())})
+                pairs, units = self.judge(g, entry, side, lambda rows: [wrong])
+                self.assertIn("differs", {units.get(side), *(v[0] for v in pairs.values())}, (pairs, units))
+
+    def test_a_value_inside_a_wide_window_is_said_to_be_no_more(self):
+        """No network is at hand for the rule here; and a distance of a rounding is a test of the value, no window."""
+        prove = lambda *_a: None
+        prove.within = lambda side, v, forms: ag.words.within("leiden_cpm", side, None, v, forms)
+        block = {"oracles": {"pyigraph": {"expect": [{"within": {"abs": 0.05, "rel": 0}}]}}}
+        sides = [(n, side(n, c), [x]) for n, c, x in (("networkit", "value", 0.5475), ("pyigraph", "documented", 0.53))]
+        for s in sides:
+            s[1]["partial"] = False
+        ok, why = ag.as_declared(block, "g", *sides, {"abs": 0, "rel": 1e-12}, {}, "", None, prove)
+        self.assertTrue(ok)
+        self.assertEqual(why, "inside a declared window: pyigraph (inside a declared window of 9.4% of the value)")
+        got = ag.in_windows([{"outcome": "documented", "detail": why + "; index 0", "entry": "leiden_cpm", "fixture": "g"}])
+        self.assertEqual(got, {"pairs": 1, "sides": {"leiden_cpm/pyigraph": {"networks": 1, "widest_percent": 9.4, "around_zero": 0}}})
+        block["oracles"]["pyigraph"]["expect"] = [{"within": {"abs": 1e-6}}]
+        sides[1] = ("pyigraph", sides[1][1], [0.5475005])
+        self.assertEqual(ag.as_declared(block, "g", *sides, {"abs": 0, "rel": 1e-12}, {}, "", None, prove), (True, "every element as declared"))
+
     def test_plant_a_side_beyond_a_proven_bound_is_no_convention(self):
         """The modularity of python-igraph's Leiden on davis_twomode, twice what it is: above the largest that any groups have."""
         pairs, units = self.judge("davis_twomode", "leiden_modularity", "pyigraph")

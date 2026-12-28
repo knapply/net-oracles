@@ -490,6 +490,48 @@ def outcomes(seeds=200, resolution=1.0, cpm=False, weighted=False):
     return rule
 
 
+def merged(weighted, resolution=1.0):
+    """The modularity where greedy mergers end, whichever of equally good ones is taken (runner/again.py greedy). Where the
+    runs are too many to follow, or for another resolution: what the modularity of any groups is (quality)."""
+    ends = again.greedy(weighted)
+
+    def rule(g, v):
+        if len(v) != 1:
+            return "one number is due"
+        if not g.edges or any(w < 0 for *_e, w in g.edges):
+            return None
+        wrong = quality(g, v[0], g.n, resolution, False, weighted) if math.isfinite(v[0]) else "no number"
+        return wrong or (ends(g, v) if resolution == 1.0 else None)
+    return rule
+
+
+def of_groups(resolution=1.0, cpm=False):
+    """The quality of some division into groups."""
+    def rule(g, v):
+        if len(v) != 1:
+            return "one number is due"
+        if not g.edges or g.directed:
+            return None
+        return quality(g, v[0], g.n, resolution, cpm, False) if math.isfinite(v[0]) else "no number"
+    return rule
+
+
+def energy(simple):
+    """Reichardt and Bornholdt's energy of some division of the simple network: less the ties inside, more what the null
+    model expects there, a whole number over 2 m, or with one density for all pairs and half its weight over n (n - 1)."""
+    def rule(g, v):
+        m = len({(min(a, b), max(a, b)) for a, b, _w in g.edges if a != b})
+        if len(v) != 1 or not math.isfinite(v[0]):
+            return "one number is due"
+        if not m:
+            return None
+        x = v[0] * (g.n * (g.n - 1) if simple else 2 * m)
+        if not -m * (1 + ROUND) <= v[0] <= m * (1 + ROUND):
+            return f"an energy of {v[0]!r} with {m} ties"
+        return None if abs(x - round(x)) <= 1e-9 * max(1.0, abs(x)) + 1e-9 else f"an energy of {v[0]!r}, which is no whole number of its parts"
+    return rule
+
+
 def labels(g, v):
     """A group for each node."""
     return None if len(v) == g.n and all(_whole(x) and x >= 0 for x in v) else f"{g.n} whole numbers are due"

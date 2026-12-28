@@ -2123,6 +2123,7 @@ def own_fit(meta, ours, ref, tol):
                                                      "its reading takes in answers without testing them", None)
 
 
+IN_WINDOW = "differs by no more than declared"       # that of one of which no more is known: the distance is wide (runner/words.py WIDE)
 AS_DECLARED = "differs as declared"                # the detail of a documented row that was tested
 BY_DIRECTION = "within the declared direction"     # a one-sided form alone: every value on its side passes
 HAS_PROPERTY = "has the declared property"         # a necessary condition of a right answer, no more
@@ -2200,7 +2201,11 @@ def documented_fit(meta, ours, ref, tol):
         if mode in declmod.GROUPS:
             tests += [f for f in expect if set(f) & set(declmod.ONE_SIDED)]
         if tests and test(tests)[0]:
-            return None, f"{AS_DECLARED}: {why}"
+            asked = words.width(tests, ref) > words.WIDE and mode in ("values", "sorted")
+            verdict, said = words.within(meta.get("entry"), meta.get("oracle"), meta.get("graph"), list(ours), tests) if asked else ("", "")
+            if verdict:
+                return False, f"lies {words.WINDOW} ({say}) and is no answer of the method: {said}"
+            return None, f"{AS_DECLARED if verdict == '' else IN_WINDOW}: {said or why}"
         tests += declmod.bounding(expect, ref, rng)
         if tests and test(tests)[0]:
             return None, f"{BY_DIRECTION}: {why}"
@@ -2488,7 +2493,7 @@ def first_look(meta, ours, ref, tol, reason):
         detail = "published entries match; the unpublished ones have no pin"
     held = (schema.classify(out) != "pass" or (out == Outcome.match and cls != "vacuous") or meta.get("waiver") == "file"
             or (cls == "documented" and (any(
-                x in detail for x in (AS_DECLARED, BY_DIRECTION, HAS_PROPERTY)) or meta.get("established"))))
+                x in detail for x in (AS_DECLARED, IN_WINDOW, BY_DIRECTION, HAS_PROPERTY)) or meta.get("established"))))
     if held:
         return out, detail, cls
     return Outcome.not_judged, "no value to hold this row to, and no pin (python3 -m runner verify --pin)", UNPINNED
@@ -3207,7 +3212,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #                work has it too, and no optimum or bound tells them apart here (runner/standing.py)
 #   manifest     it differs as the manifest documents for the reference's tool (`tested`: the candidate
 #                has the established value, or stands in the declared relation to the tool's; `direction`:
-#                it lies on the declared side; `property`: it has the property the block names, which a
+#                it lies on the declared side; `window`: it lies within the distance that the block states, which is more than a
+#                thousandth of the value, and no rule tells whether it is an answer of the method; `property`: it has the property the block names, which a
 #                right answer must have and a wrong one can; `untested`: the block's `expect` reads the tool alone, or
 #                names an output that is missing; `pinned`: the block states its difference in words alone, and no rule of
 #                runner/words.py judged the answer)
@@ -3260,7 +3266,7 @@ def _row_group(cls, meta, detail):
         return "own_untested", cls
     if cls == "documented" and meta.get("decl") == "differs":
         # a direction alone (ge, le) admits every value on its side: no hold on the cell
-        return "manifest", next((w for w, said in (("tested", AS_DECLARED), ("direction", BY_DIRECTION), ("property", HAS_PROPERTY),
+        return "manifest", next((w for w, said in (("tested", AS_DECLARED), ("window", IN_WINDOW), ("direction", BY_DIRECTION), ("property", HAS_PROPERTY),
                                                    ("untested", NOT_READ)) if said in detail), "pinned")
     if cls == "documented":
         return "not_judged", "pending"
@@ -3288,7 +3294,7 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", "untested", "property", "direction", "pending", ONE_SOURCE,
+NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", "untested", "window", "property", "direction", "pending", ONE_SOURCE,
                     CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
 
@@ -3475,7 +3481,8 @@ def verdict_line(word, ok, groups, cells=None):
             + f", {n.get('repeats', 0)} repeat a tool's value where the manifest documents that it departs, which agrees with nothing "
             f"established, {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
             f"no work has too), {n.get('undecided', 0)} undecided (the runner's own check stopped), {n['manifest']} differ as the manifest "
-            f"documents ({tested} of them tested against its stated form), {n['own_tested']} differ by the "
+            f"documents ({tested} of them tested against its stated form, {groups['manifest'].get('window', 0)} inside a stated window, which "
+            f"is no test of the value), {n['own_tested']} differ by the "
             f"candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed']):.1%} of the "
             f"rows held to a value, at most {OWN_SHARE:.0%} in a pass), {n['own_untested']} unverified by its author's word, "
             f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")

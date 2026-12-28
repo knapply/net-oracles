@@ -211,10 +211,10 @@ class VerdictLine(unittest.TestCase):
         return g
 
     def test_a_pass_names_the_three_numbers(self):
-        line = verify.verdict_line("gate", True, self.groups(agreed={"match": 10}, manifest={"tested": 2, "pinned": 1},
+        line = verify.verdict_line("gate", True, self.groups(agreed={"match": 10}, manifest={"tested": 2, "pinned": 1, "window": 4},
                                                              not_judged={"only_on": 4, "one_sided": 1}))
         self.assertTrue(line.startswith("gate passes with 10 rows agreed with the established answer"), line)
-        for part in ("3 differ as the manifest documents (2 of them tested", "0 differ by the candidate's own tested "
+        for part in ("7 differ as the manifest documents (2 of them tested against its stated form, 4 inside a stated window", "0 differ by the candidate's own tested "
                      "declaration", "0 unverified by its author's word", "5 not judged (4 only_on, 1 one_sided)"):
             self.assertIn(part, line)
 

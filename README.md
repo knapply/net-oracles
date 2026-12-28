@@ -299,7 +299,8 @@ apart: "gate passes with A rows agreed with the established answer, E lie within
 sampling error of an estimate, which holds no value, R equal a reference that is rounded or coarser
 than the measure asks, B agree in part, W repeat a tool's value where the manifest documents
 that it departs, which agrees with nothing established,
-V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form), D
+V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form,
+S inside a stated window, which is no test of the value), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
 the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows

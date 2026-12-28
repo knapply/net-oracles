@@ -53,6 +53,16 @@ OF_ROWS = (*in_words.OF_ROWS, *SAMPLES.values())        # these read the rows of
 _FIT = "a partial table of a fit whose optimizer stops short of its own maximum: how far is known by example only"
 NO_RULE = {("rem_fit_activity", "remstats"): _FIT, ("rem_fit_basic", "remstats"): _FIT, ("rem_fit_closure", "remstats"): _FIT,
            ("rem_fit_ties", "remstats"): "a partial table of a fit of another likelihood, which the optimizer does not always bring to its maximum"}
+# Blocks whose `expect` is a distance around the other side's value (`within`), wide as a tenth of it where the answer hangs on ties or
+# on a random start: what else is known of the side's answer. The first four work out whether some run of the method ends there; the
+# others refuse what no division into groups has.
+WITHIN = {("fast_greedy" + x, side): at_least.merged(bool(x)) for x in ("", "_weighted") for side in ("definition", "networkx")}
+WITHIN |= {("fast_greedy_resolution", side): at_least.bounded(at_least.merged(False, 0.5)) for side in ("definition", "networkx")}
+WITHIN |= {("leiden_modularity", "pyigraph"): at_least.bounded(at_least.of_groups()),
+           ("leiden_cpm", "pyigraph"): at_least.bounded(at_least.of_groups(0.1, True)),
+           ("spinglass_energy", "pyigraph"): at_least.bounded(at_least.energy(False)),
+           ("spinglass_energy_simple", "pyigraph"): at_least.bounded(at_least.energy(True))}
+WIDE = 1e-3                     # a distance of more than this share of the largest value is a window, and no test of the value
 WALKTRAP = {"walktrap": False, "walktrap_steps2": False, "walktrap_weighted": True}         # entry: weighted
 
 
@@ -72,10 +82,35 @@ def verdict(entry, side, g, values) -> str | None:
     return rule(g, rows if rule in OF_ROWS else [x for r in rows for x in r])
 
 
-def judged(entry, side) -> str:
+def width(forms, values) -> float:
+    """The distance that the `within` of a block (its forms on this network) leaves, over the largest value; 0 where the block has
+    another form too, by which the value can be tested, or none."""
+    if not forms or any(set(f) != {"within"} for f in forms):
+        return 0.0
+    top = max((abs(x) for x in values if math.isfinite(x)), default=0.0)
+    return max(float(f["within"].get("rel", 0)) + (float(f["within"].get("abs", 0)) / top if top else math.inf) for f in forms)
+
+
+def within(entry, side, g, values, forms) -> tuple[str | None, str]:
+    """(verdict, what to say) of an answer that a `within` lets pass, a list of numbers: "" where it is no window or a rule finds the
+    answer to be of the method, what is wrong with it, or None: it lies inside the window, and that is all that is known."""
+    share = width(forms, values)
+    if share <= WIDE:
+        return "", ""
+    rule = WITHIN.get((entry, side))
+    why = rule(g, values) if rule is not None and g is not None else None
+    if why is not None:
+        return why, why or "some run of the method gives it"
+    return None, f"{WINDOW} of {share:.1%} of the value" if math.isfinite(share) else f"{WINDOW} around 0"
+
+
+WINDOW = "inside a declared window"
+
+
+def judged(entry, side, table=None) -> str:
     """What a rule makes of a side's answer: "worked out" (right or wrong, where it reaches), "refused" (only what no answer
     can be is told; none is found right), or "" without a rule."""
-    rule = OWN.get((entry, side))
+    rule = (OWN if table is None else table).get((entry, side))
     return "" if rule is None else "refused" if getattr(rule, "refuses_only", False) or rule is at_least.code_length_igraph else "worked out"
 
 

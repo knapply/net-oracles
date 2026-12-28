@@ -659,6 +659,13 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
         return owned[side]
     owned: dict = {}
     prove.own = own
+
+    def within(side: str, values: list, forms: list) -> str | None:
+        """What is wrong with an answer that passes by a distance alone (runner/words.py within)."""
+        if (entry, side) not in words.WITHIN:
+            return None
+        return unbroken(broken, (entry, side, "within"), lambda *x: words.within(*x)[0], entry, side, network(), values, forms)
+    prove.within = within
     prove.graph = network
     return prove
 
@@ -730,6 +737,11 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
                 if bounds is not None and isinstance(w, list) and compare(v, w, mode, rel, abs_, False, False,
                                                                           (n, nm), None, bounds)[0]:
                     return True, ""
+    if ok and hasattr(prove, "within") and mode == "values":
+        # what a wide `within` alone lets pass is refused where a rule of the side's answer refuses it
+        wrong = [f"{n} gives {w}" for n, o in docs.items() if (w := prove.within(n, flats[n][0], o["expect"]))]
+        if wrong:
+            return False, "; ".join(wrong)
     if ok is not True and hasattr(prove, "own"):
         # a side whose answer no second run need give (it hangs on rounding) has a rule that says which answers there are
         said = [prove.own(n) for n in docs]
