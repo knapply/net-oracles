@@ -1801,7 +1801,7 @@ gm_bethe_hessian,networkx,checked-agrees,bethe_hessian_matrix,31,0,
 gm_class_matrix,graphtool,checked-agrees,,56,0,
 gm_class_matrix,networkx,checked-agrees,attr_matrix,56,0,
 gm_fiedler,networkit,checked-agrees,,27,0,
-gm_fiedler,networkx,checked-convention,algebraic_connectivity; fiedler_vector; spectral_bisection,109,2,
+gm_fiedler,networkx,checked-defect,algebraic_connectivity; fiedler_vector; spectral_bisection,109,2,
 gm_fiedler,sknetwork,checked-agrees,,27,0,
 gm_incidence,graphtool,checked-convention,incidence,34,5,API listing
 gm_incidence,igraph,reported-in-docs,as_biadjacency_matrix; as_incidence_matrix,0,0,API listing

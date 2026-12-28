@@ -4912,5 +4912,26 @@
    "version": "1.0.0",
    "date": "2026-12-28"
   }
+ },
+ {
+  "id": "F481",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "gm_fiedler",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "algebraic_connectivity with method='tracemin_lu' never returns where rounding keeps its residue above tol",
+  "affected_if": "you call algebraic_connectivity or fiedler_vector with method='tracemin_lu' and a small tol on a network whose weights lie far apart: at 1e-10, by a factor of ten million",
+  "reproduction": "import networkx, signal\ndef stop(*_):\n    raise TimeoutError\nsignal.signal(signal.SIGALRM, stop)\nfor heavy in (1e6, 1e7):\n    G = networkx.Graph()\n    G.add_weighted_edges_from([(0, 1, 1), (1, 2, 1), (2, 3, 1), (3, 4, 1), (4, 5, 1), (5, 6, heavy)])\n    for method in (\"tracemin_pcg\", \"tracemin_lu\"):\n        signal.alarm(5)\n        try:\n            x = networkx.algebraic_connectivity(G, normalized=True, tol=1e-10, method=method, seed=1)\n            print(f\"{heavy:g} {method} {x:.10f}\")\n        except TimeoutError:\n            print(f\"{heavy:g} {method} no answer in 5 s\")\n        signal.alarm(0)",
+  "reproduction_env": "main",
+  "reproduction_output": "1e+06 tracemin_pcg 0.0489436739\n1e+06 tracemin_lu 0.0489436739\n1e+07 tracemin_pcg 0.0489435027\n1e+07 tracemin_lu no answer in 5 s",
+  "observed": "On a path of 7 nodes with five edges of weight 1 and one of 10,000,000 the call with tol=1e-10 does not end; with 1,000,000 it answers in a hundredth of a second.",
+  "expected": "0.0489435027, the second smallest eigenvalue of the normalized Laplacian (a dense eigensolver gives it, and so does the default method), or an error after a limit of steps, as NetworkX's power iterations have. The documentation of tol names no limit below which the call cannot end.",
+  "evidence": "The iteration ends only when its residue is below tol. Written out at each round, the residue falls to 1.3e-11 in 8 rounds with an edge of 1,000,000; with one of 10,000,000 it stands between 2.2e-10 and 2.7e-10 from the eighth round to the 5,000th, and with one of 1,000,000,000 between 3.8e-9 and 9.4e-9: rounding, and nothing counts the rounds. Seeds 1, 2 and 3 behave alike.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-28"
+  }
  }
 ]

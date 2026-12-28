@@ -495,7 +495,7 @@ gm_bethe_hessian,networkx,checked-agrees,31,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0
 gm_class_matrix,graphtool,checked-agrees,56,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_class_matrix,networkx,checked-agrees,56,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_fiedler,networkit,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,12,0
-gm_fiedler,networkx,checked-convention,109,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0
+gm_fiedler,networkx,checked-defect,109,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0
 gm_fiedler,sknetwork,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,12,0
 gm_incidence,graphtool,checked-convention,34,5,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 gm_incidence,networkx,checked-agrees,49,0,0,0,0,0,0,0,2,0,5,0,0,0,0,0,0,0,0

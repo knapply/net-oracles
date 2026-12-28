@@ -27313,56 +27313,39 @@
  {
   "measure": "gm_fiedler",
   "tool": "networkx",
-  "state": "checked-convention",
-  "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 111 comparisons with the reference value 109 agree and 2 differ, on pair.",
-  "short": "Different convention (normalization): An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. algebraic_connectivity with method='tracemin_lu' never returns where rounding keeps its residue above tol (F481). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 111 comparisons with the reference value 109 agree and 2 differ.",
+  "short": "Wrong on some inputs: algebraic_connectivity with method='tracemin_lu' never returns where rounding keeps its residue above tol (F481).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "convention": [
-   "normalization"
+  "observed": "F481: On a path of 7 nodes with five edges of weight 1 and one of 10,000,000 the call with tol=1e-10 does not end; with 1,000,000 it answers in a hundredth of a second.",
+  "expected": "F481: 0.0489435027, the second smallest eigenvalue of the normalized Laplacian (a dense eigensolver gives it, and so does the default method), or an error after a limit of steps, as NetworkX's power iterations have. The documentation of tol names no limit below which the call cannot end.",
+  "findings": [
+   "F481"
   ],
-  "inputs": {
-   "differs": {
-    "tags": [
-     "two_nodes"
-    ],
-    "named": [
-     "pair"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": [
-     "gnp_dir_dense",
-     "gnp_und_dense",
-     "real_weights_dir",
-     "weighted_dir"
-    ]
-   }
-  },
   "comparisons": {
    "agreeing": 109,
    "differing": 2
   },
-  "variants": [
-   {
-    "variant": "gm_fiedler_vector",
-    "outcome": "differs",
-    "reason": "For two nodes NetworkX returns [1, -1] without solving; the definition gives the unit vector with its first entry negative.",
-    "tolerance": {
-     "abs": 1e-06,
-     "rel": 1e-05
-    },
-    "differs_inputs": {
-     "tags": [],
+  "beside": {
+   "state": "checked-convention",
+   "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 111 comparisons with the reference value 109 agree and 2 differ, on pair.",
+   "short": "Different convention (normalization): An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "convention": [
+    "normalization"
+   ],
+   "inputs": {
+    "differs": {
+     "tags": [
+      "two_nodes"
+     ],
      "named": [
       "pair"
      ]
-    }
-   },
-   {
-    "variant": "gm_fiedler_vector_normalized",
-    "no_value_inputs": {
+    },
+    "no_value": {
      "tags": [],
      "named": [
       "gnp_dir_dense",
@@ -27370,23 +27353,56 @@
       "real_weights_dir",
       "weighted_dir"
      ]
-    },
-    "no_value_reason": "NetworkX's tracemin_pcg iteration for the normalized Laplacian does not converge on these graphs and, having no iteration cap, never returns.",
-    "outcome": "differs",
-    "reason": "For two nodes NetworkX returns [1, -1] without solving; the definition returns the unit vector with its first entry negative.",
-    "tolerance": {
-     "abs": 1e-06,
-     "rel": 1e-05
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "pair"
-     ]
     }
-   }
-  ],
-  "why": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative."
+   },
+   "comparisons": {
+    "agreeing": 109,
+    "differing": 2
+   },
+   "variants": [
+    {
+     "variant": "gm_fiedler_vector",
+     "outcome": "differs",
+     "reason": "For two nodes NetworkX returns [1, -1] without solving; the definition gives the unit vector with its first entry negative.",
+     "tolerance": {
+      "abs": 1e-06,
+      "rel": 1e-05
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "pair"
+      ]
+     }
+    },
+    {
+     "variant": "gm_fiedler_vector_normalized",
+     "no_value_inputs": {
+      "tags": [],
+      "named": [
+       "gnp_dir_dense",
+       "gnp_und_dense",
+       "real_weights_dir",
+       "weighted_dir"
+      ]
+     },
+     "no_value_reason": "NetworkX's tracemin_pcg iteration for the normalized Laplacian does not converge on these graphs and, having no iteration cap, never returns.",
+     "outcome": "differs",
+     "reason": "For two nodes NetworkX returns [1, -1] without solving; the definition returns the unit vector with its first entry negative.",
+     "tolerance": {
+      "abs": 1e-06,
+      "rel": 1e-05
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "pair"
+      ]
+     }
+    }
+   ],
+   "why": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative."
+  }
  },
  {
   "measure": "gm_incidence",
