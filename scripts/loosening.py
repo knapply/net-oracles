@@ -32,6 +32,7 @@ What counts (each has its planted mistakes in scripts/tests/test_loosening.py an
 - the known keys (fuzz/known/*.toml): a key added, a bound that grew, any other change of its scope;
 - the ranges of values, wider or gone; known answers, gone, with a wider tolerance or with another answer;
 - what a tool is said to deliver (agreement/delivers.tsv), nearer to a value of its own than before;
+- a finding (data/findings.json) that is gone and not among the withdrawn ones, which say why;
 - the cases of the fuzz and the networks of the corpus, gone or changed;
 - the pins (every *pin.toml and pins.toml but the ones that name a reference pack), raised;
 - a file of pins, of code, of locks or of a workflow, gone;
@@ -652,6 +653,8 @@ def reader(path: str):
         return ranges
     if path == "agreement/delivers.tsv":
         return delivers
+    if path in ("data/findings.json", "data/findings_withdrawn.json"):      # one set: a withdrawal moves the id, with its reason
+        return lambda p, t: {"the findings": Fact("shrinks", {f["id"] for f in json.loads(t)})}
     if path == "runner/catalog/renaming.tsv":
         return asked
     if path == "harness/hits_uniqueness.tsv":
