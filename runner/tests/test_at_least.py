@@ -1,0 +1,129 @@
+"""The rules of runner/at_least.py: the committed answers beside them, and wrong answers made of these."""
+import csv
+import json
+import math
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT)]
+from runner import at_least, in_words, objects  # noqa: E402
+from runner import references as refs  # noqa: E402
+
+GOLDEN = ROOT / "harness/golden"
+MOST = 36                       # nodes of the networks that are read here
+
+
+def network(name):
+    d = ROOT / "harness/fixtures" / name
+    meta = json.loads((d / "meta.json").read_text())
+    with open(d / "edges.csv", newline="") as f:
+        rows = list(csv.reader(f))[1:]
+    return objects.Graph(meta["n"], meta["directed"], [(int(r[0]), int(r[1]), float(r[2]) if len(r) > 2 else 1.0) for r in rows], True)
+
+
+def answers(entry, side):
+    """(fixture, network, answer as the rule reads it) of every small network with a committed answer."""
+    rule = in_words.OWN[entry, side]
+    for p in sorted((GOLDEN / side).glob(f"*/{entry}.csv")):
+        name = p.parent.name
+        g = network(name)
+        if g.n > (MOST if entry != "nxo_prominent_group_members" else 12):
+            continue
+        rows = refs.parse_golden(str(p))
+        if isinstance(rows, list):
+            many = [r if isinstance(r, (list, tuple)) else [r] for r in rows]
+            yield name, g, many if rule in in_words.OF_ROWS else [x for r in many for x in r]
+
+
+def at(i, x):
+    """The answer with x at place i, or x(old)."""
+    return lambda v: [*v[:i], x(v[i]) if callable(x) else x, *(v[i + 1:] if i != -1 else [])]
+
+
+def row(i, *r):
+    return lambda v: [*v[:i], list(r), *v[i + 1:]]
+
+
+GROUPS = [row(0, 0.3, 0), row(0, 0.3, 2.5), row(1, 1.0, 3), row(3, -20.0, 2), row(2, math.nan, 2), lambda v: v[:100]]
+OFF_STEP = [lambda v: [[v[0][0] + 1e-7, v[0][1]], *v[1:]]]             # unweighted: no whole number of its parts
+PLANTS = {
+    ("bcapprox_all_weighted", "networkx"): [at(0, lambda x: x + 1), at(-1, -1.0)],
+    ("cx_voterank", "networkx"): [lambda v: v[::-1], lambda v: v[:-1], at(0, 0.5), lambda v: [*v, v[0]]],
+    ("dm_barycenter_weighted", "networkx"): [lambda v: [], lambda v: [v[0], v[0]], at(0, -1.0)],
+    ("cx_reaching_local_weighted", "networkx"): [at(0, lambda x: x * 1.5 + 1), at(-1, -0.1), lambda v: v[1:]],
+    ("cx_reaching_global_weighted", "networkx"): [at(0, lambda x: x + 0.5), at(0, -0.1)],
+    ("nxo_prominent_group_members", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), at(1, 0.5), lambda v: v[:2]],
+    ("nxo_prominent_greedy", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), lambda v: [*v, 1.0]],
+    ("network_lag_model", "sna"): [at(i, lambda x: x * 1.01 + 0.01) for i in range(5)],
+    ("network_error_model", "sna"): [at(i, lambda x: x * 1.01 + 0.01) for i in (0, 1, 3, 4)],
+    ("paths_goldberg_radzik_shift", "networkx"): [lambda v: [0.0], lambda v: [math.nan, 1.0]],
+    ("color_saturation_largest_first", "definition"): [lambda v: [0.0] * len(v), at(0, 99.0)],
+    ("color_connected_sequential_bfs", "definition"): [lambda v: [0.0] * len(v), at(0, 99.0)],
+    ("color_connected_sequential_dfs", "definition"): [lambda v: [0.0] * len(v), at(0, 99.0)],
+    ("ap_clique_removal", "networkx"): [at(0, 0.0), at(1, 1.0), at(1, 1000.0), at(0, 2.5), lambda v: v[:1]],
+    ("ap_large_clique_size", "networkx"): [at(0, 1.0), at(0, 50.0), at(0, 2.5)],
+    ("css_consensus_romney_batchelder", "definition"): [at(0, 1.0), at(1, 0.5), lambda v: v[1:]],
+    ("cx_load_weighted_definition", "sna"): [at(0, 1e6), at(0, -1.0), lambda v: v[1:]],
+    ("epi_sir_continuous", "igraph"): [at(0, 1.5), at(-1, 0.0), at(1, -0.1), lambda v: v[1:]],
+    ("ergm_terms_change_sums_undirected_contested", "ergm"): [at(1, lambda x: x * 1.01 + 0.01), at(2, lambda x: x + 1), at(2, lambda x: x + 2 ** 32 * 10 ** 6)],
+    ("infomap_codelength", "infomap"): [at(0, 30.0), at(0, -0.1), at(0, math.nan)],
+    ("infomap_quality", "igraph"): [at(0, 30.0), at(0, -0.1)],
+    ("louvain_quality", "gephi"): [at(0, 1.0), at(0, -1.5), at(0, math.nan)],
+    **{k: GROUPS + ([] if k[0].endswith("weighted") else OFF_STEP) for k in in_words.SAMPLES},
+}
+
+
+class AtLeast(unittest.TestCase):
+    def test_every_rule_has_its_plants(self):
+        self.assertEqual(set(PLANTS), set(in_words.AT_LEAST))
+
+    def test_no_committed_answer_is_wrong_and_every_plant_is(self):
+        for (entry, side), plants in PLANTS.items():
+            met = [0] * len(plants)
+            for name, g, v in answers(entry, side):
+                block = {"differs_on": ["cycle7_dir"]}
+                self.assertIn(in_words.told(entry, side, g, v, block, name), ("", None), (entry, side, name))
+                if not v or not any(a != b for a, b, _w in g.edges):
+                    continue
+                for i, plant in enumerate(plants):
+                    if not met[i] and in_words.told(entry, side, g, plant(list(v)), block, name):
+                        met[i] = 1
+            self.assertTrue(all(met), (entry, side, met))
+
+
+class Prominent(unittest.TestCase):
+    RING = objects.Graph(7, True, [(i, (i + 1) % 7, 1.0) for i in range(7)])
+
+    def test_the_overstated_value_is_named_and_passes_only_where_the_block_names_the_network(self):
+        """F115: the directed cycle of 7 nodes, where NetworkX gives the group 6, 3, 2 a value of 1.58 and it has 10 / 12."""
+        entry, side = "nxo_prominent_greedy", "networkx"
+        given = [1.58, 6, 3, 2]
+        self.assertEqual(in_words.verdict(entry, side, self.RING, given), at_least.OVERSTATED)
+        self.assertEqual(in_words.told(entry, side, self.RING, given, {"differs_on": ["ring"]}, "ring"), "")
+        self.assertEqual(in_words.told(entry, side, self.RING, given, {"differs_on": ["ring"]}, "other"), at_least.OVERSTATED)
+        for wrong in (1.56, 1.6, 0.9):
+            self.assertIn("0.8333", in_words.verdict(entry, side, self.RING, [wrong, 6, 3, 2]))
+
+    def test_the_betweenness_of_a_group_by_hand(self):
+        """A star of 5 leaves: the centre and any leaf have every pair of the other leaves, 6 of 6."""
+        star = objects.Graph(6, False, [(0, i, 1.0) for i in range(1, 6)])
+        self.assertEqual(at_least.prominent_members(star, [1.0, 0, 3]), "")
+        self.assertIn("another pair", at_least.prominent_members(star, [0.0, 1, 2]))
+        self.assertEqual(at_least.prominent_members(objects.Graph(4, False, []), [0.0]), "")
+
+
+class Votes(unittest.TestCase):
+    def test_either_of_two_equal_nodes_may_be_elected_first(self):
+        """Two stars of 3 leaves: a centre has 3 votes; once both are elected each leaf has 1 - 1 / 1.5 left of a vote for a node
+        that has none, so nobody is left with one."""
+        g = objects.Graph(8, False, [(c, c + i, 1.0) for c in (0, 4) for i in (1, 2, 3)])
+        self.assertEqual(at_least.elected(g, [0, 4]), "")
+        self.assertEqual(at_least.elected(g, [4, 0]), "")
+        self.assertIn("votes", at_least.elected(g, [1, 0]))
+        self.assertIn("ends", at_least.elected(g, [0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

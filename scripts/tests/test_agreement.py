@@ -172,6 +172,65 @@ class Cells(unittest.TestCase):
                          [{"entry": "e", "side": "definition", "judged_on": 0, "unjudged_on": 1, "networks": "g"}])
 
 
+class Words(unittest.TestCase):
+    """A documented side whose block has no `expect` is held to what its words say, by its rule of runner/in_words.py. The
+    committed networks, blocks and answers, one number of a tool's changed."""
+
+    def judge(self, g: str, entry: str, side: str, change=None):
+        """({(a, b): (outcome, detail)}, {side: (state, against)}) with the rows of one side's answer changed."""
+        import yaml
+
+        import refpack
+        spec = next(s for _f, k, s in ag.refs.load_manifest(str(ROOT / "harness")) if k == entry)
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        files = {f"fixtures/{g}/{n}": (ROOT / "harness/fixtures" / g / n).read_text() for n in ("meta.json", "edges.csv")}
+        files["manifest/m.yaml"] = yaml.safe_dump({entry: spec})
+        for o in spec["oracles"]:
+            p = ROOT / "harness/golden" / o / g / f"{entry}.csv"
+            if p.exists():
+                head, *rows = p.read_text().split("\n")
+                files[f"golden/{o}/{g}/{entry}.csv"] = "\n".join([head, *(change(rows) if change and o == side else rows)])
+        for name, text in files.items():
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / name).write_text(text)
+        rows = refpack.rows({k: v.encode() for k, v in files.items()})
+        library = ag.tools_info()[0]
+        pairs, sides = ag.judge_pairs(str(tmp), rows, {}, library)
+        units = ag.units_of(pairs, sides, library)
+        return {(p["a"], p["b"]): (p["outcome"], p["detail"]) for p in pairs}, {u["oracle"]: u["outcome"] for u in units}
+
+    def test_plants_values_that_the_words_do_not_allow(self):
+        def first(x):
+            return lambda rows: [x, *rows[1:]]
+        for g, entry, side, change in (
+                ("karate", "fast_greedy", "igraph", first("1.5")), ("multi_loops_und", "fast_greedy", "igraph", first("-3")),
+                ("weighted_dir", "eigenvector_networkx", "graphtool", first("-0.5")), ("weighted_dir", "eigenvector", "igraph", first("7")),
+                ("weighted_dir", "max_cliques", "jgrapht", lambda rows: rows[:2])):
+            pairs, units = self.judge(g, entry, side)
+            mine = {k: v for k, v in pairs.items() if side in k}
+            self.assertTrue(mine, (g, entry))
+            self.assertNotIn("differs", {v[0] for v in mine.values()}, (g, entry, mine))
+            pairs, units = self.judge(g, entry, side, change)
+            told = [v for k, v in pairs.items() if side in k and v[0] == "differs" and ag.UNDECLARED in v[1]]
+            self.assertTrue(told, (g, entry, pairs))
+            self.assertEqual(units[side], "differs", (g, entry))
+
+    def test_a_fault_that_the_block_names_on_the_network_stays_documented(self):
+        """igraph's walktrap on karate, F010: the block lists the network for it. Another number is none of its runs."""
+        for change, due in ((None, "convention"), (lambda rows: ["1.5", *rows[1:]], "differs")):
+            pairs, units = self.judge("karate", "walktrap", "igraph", change)
+            self.assertEqual(units["igraph"], due, pairs)
+
+    def test_an_undecided_side_stays_documented_and_is_counted(self):
+        pairs, _units = self.judge("gnp_und_sparse", "fast_greedy", "igraph")
+        got = {k: v for k, v in pairs.items() if "igraph" in k and v[0] == "documented"}
+        self.assertTrue(got and all(v[1].startswith(ag.WORDS) for v in got.values()), pairs)
+        out = ag.in_words_alone([dict(fixture="g", entry="fast_greedy", outcome=o, detail=d) for o, d in got.values()]
+                                + [dict(fixture="g", entry="other", outcome="documented", detail="max diff 1")])
+        self.assertEqual(out, {"pairs": len(got), "networks": {"fast_greedy/igraph": 1}})
+
+
 class Units(unittest.TestCase):
     def test_an_untested_difference_is_no_convention(self):
         sd = {"definition": side("definition"), "x": side("x", "documented", waiver="tag")}

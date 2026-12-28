@@ -16,8 +16,9 @@ from runner import again, in_words, objects  # noqa: E402
 from runner.tests.test_again import NETWORKS, planted  # noqa: E402
 
 GAVE = json.loads((Path(__file__).parent / "data" / "in_words.json").read_text())
-EIGEN = [k for k in in_words.OWN if k[0].startswith("eigenvector")]
-WALKTRAP = [k for k in in_words.OWN if k[0].startswith("walktrap")]
+OWN = {k: f for k, f in in_words.OWN.items() if k not in in_words.AT_LEAST}         # the others: test_at_least.py
+EIGEN = [k for k in OWN if k[0].startswith("eigenvector")]
+WALKTRAP = [k for k in OWN if k[0].startswith("walktrap")]
 # a network on which igraph's greedy joins a pair that is not the best (F480): the best mergers' modularity and igraph's
 GREEDY = (8, [(0, 7), (0, 4), (2, 7), (3, 7), (2, 3), (6, 7), (0, 2), (4, 5), (1, 7), (2, 6), (1, 6), (1, 3), (4, 7)], 0.16272189349112426, 0.10946745562130161)
 GROUPS = ("walktrap_membership", "walktrap_cut2", "fast_greedy_membership")
@@ -82,7 +83,7 @@ def divided(v):
 class InWords(unittest.TestCase):
     def test_every_rule_has_answers_of_its_tool_and_says_the_same_of_them(self):
         self.assertEqual({(c["entry"], c["side"]) for c in GAVE if c["verdict"] == ""},
-                         {k for k in in_words.OWN if k[1] != "definition"})
+                         {k for k in OWN if k[1] != "definition"})
         for c in GAVE:
             got = said(c, network(c), c["values"])
             self.assertTrue(same_words(got, c["verdict"]), (got, c))
@@ -94,7 +95,7 @@ class InWords(unittest.TestCase):
             self.assertFalse(same_words(one, other), other)
 
     def test_no_committed_answer_is_wrong(self):
-        for entry, side in in_words.OWN:
+        for entry, side in OWN:
             for name, g in NETWORKS.items():
                 p = ROOT / "harness/golden" / side / name / f"{entry}.csv"
                 if not p.exists() or not isinstance(v := triage.read_values(p), list):
@@ -107,7 +108,7 @@ class InWords(unittest.TestCase):
         """None would leave the pair in words, so every one is to be named wrong. A label is a name: only another division is
         another answer, and that may be of a run as well. Of a path of 27 nodes the runs are too many to show that none gives it."""
         seen = set()
-        for c, g in cases(*(k for k in in_words.OWN if k[0] not in (*GROUPS, "max_cliques"))):
+        for c, g in cases(*(k for k in OWN if k[0] not in (*GROUPS, "max_cliques"))):
             if c["values"]:
                 if (c["entry"], c["side"]) in EIGEN and many_vectors(c, g) or (c["entry"], c["side"]) in WALKTRAP and g.n > 12:
                     continue
@@ -116,7 +117,7 @@ class InWords(unittest.TestCase):
                 for w in planted([x for r in c["values"] for x in (r if isinstance(r, list) else [r])]):
                     self.assertTrue(said(c, g, w), (c, w))
                     seen.add((c["entry"], c["side"]))
-        self.assertEqual(seen, {k for k in in_words.OWN if k[1] != "definition" and k[0] not in (*GROUPS, "max_cliques")})
+        self.assertEqual(seen, {k for k in OWN if k[1] != "definition" and k[0] not in (*GROUPS, "max_cliques")})
 
 
 class Dispersion(unittest.TestCase):
@@ -206,7 +207,7 @@ class Walktrap(unittest.TestCase):
     def test_plants_groups_of_no_run(self):
         """A node moved to another group, or two groups made one."""
         wrong = 0
-        for c, g in cases(*((e, s) for e, s in in_words.OWN if e in GROUPS)):
+        for c, g in cases(*((e, s) for e, s in OWN if e in GROUPS)):
             v = c["values"]
             for i in range(g.n):
                 for x in set(v):

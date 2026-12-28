@@ -664,7 +664,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
 
 
 # How a documented pair's detail begins where no form was held to the values, so that any value would have passed.
-WORDS = "declared in words alone"
+WORDS = pmod.WORDS
 UNREAD = "its form is not compared (an answer in part, or no numbers)"
 
 
