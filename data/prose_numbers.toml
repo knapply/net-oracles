@@ -291,7 +291,7 @@ says = "-0.0 as {0}), so any change"
 record = "zero, which is one number with either sign"
 
 [[number]]
-says = "Of {1,963} of the 118,704 files the run"
+says = "Of {1,924} of the 118,704 files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
@@ -321,7 +321,7 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
 [[number]]
-says = "are among the {1,963}, so that"
+says = "are among the {1,924}, so that"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
