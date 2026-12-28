@@ -71,6 +71,7 @@ PLANTS = {
     ("infomap_codelength", "infomap"): [at(0, 30.0), at(0, -0.1), at(0, math.nan)],
     ("infomap_quality", "igraph"): [at(0, 30.0), at(0, -0.1)],
     ("voronoi_radius1", "pyigraph"): [at(0, 0.5), at(-1, -1.0), lambda v: v[1:]],
+    ("transitivity", "jgrapht"): [at(0, lambda x: x + 1e-9), at(0, lambda x: x / 2), at(0, math.nan), lambda v: [*v, 1.0]],
     ("louvain_quality", "gephi"): [at(0, 1.0), at(0, -1.5), at(0, math.nan)],
     **{k: GROUPS + ([] if k[0].endswith("weighted") else OFF_STEP) for k in words.SAMPLES},
 }
@@ -84,7 +85,8 @@ class AtLeast(unittest.TestCase):
         lines = (ROOT / "harness/declared_unchecked.tsv").read_text().splitlines()
         listed = {tuple(x.split("\t")[:2]) for x in lines if x and not x.startswith("#")} - {("entry", "oracle")}
         self.assertEqual({k for k in listed if not words.judged(*k)}, set(words.NO_RULE))
-        self.assertLessEqual(set(words.AT_LEAST), listed)
+        self.assertLessEqual(set(words.AT_LEAST) - set(words.BESIDE), listed)
+        self.assertFalse(set(words.BESIDE) & listed)
 
     def test_a_rule_that_only_refuses_finds_no_answer_right(self):
         for (entry, side) in PLANTS:
@@ -103,6 +105,57 @@ class AtLeast(unittest.TestCase):
                     if not met[i] and words.told(entry, side, g, plant(list(v)), block, name):
                         met[i] = 1
             self.assertTrue(all(met), (entry, side, met))
+
+
+class TriplesWithParallels(unittest.TestCase):
+    """Finding F172. Nodes 0, 2 and 4 have six edges each and are joined: JGraphT gave 0.4375 and 0.625 on this network with 60 more
+    nodes without edges, of 1000 times, and 1.25 without them."""
+    EDGES = [(1, 0), (2, 0), (2, 0), (2, 1), (3, 1), (4, 0), (4, 0), (4, 0), (4, 2), (4, 2), (4, 2)]
+
+    def said(self, x, edges=EDGES, n=65, directed=False):
+        return words.verdict("transitivity", "jgrapht", objects.Graph(n, directed, [(a, b, 1.0) for a, b in edges], True), [x])
+
+    def test_the_two_values_of_the_tool_and_no_other(self):
+        self.assertEqual([self.said(x) for x in (0.4375, 0.625)], ["", ""])
+        for x in (1.25, 0.5, 0.5625, 0.4375 + 1e-9, 0.625 - 1e-9, 0.0, 1.0, math.nan, math.inf, -0.4375):   # 0.5, 0.5625: between them
+            self.assertIn("2 values are possible" if math.isfinite(x) else "", self.said(x) or "none", x)
+            self.assertTrue(self.said(x), x)
+        self.assertEqual([bool(self.said(x, n=5)) for x in (1.25, 0.625, 0.4375)], [False, True, True])
+
+    def test_every_choice_of_every_triangle(self):
+        """Beside the sums over all choices, on random networks of parallel edges and loops."""
+        import random
+        from fractions import Fraction
+        from itertools import combinations, product
+        rng, several = random.Random(3), 0
+        for _ in range(150):
+            n = rng.randint(4, 7)
+            edges = [(a, b) for a, b in combinations(range(n), 2) if rng.random() < 0.6 for _t in range(rng.randint(1, 3))]
+            edges += [(a, a) for a in range(n) if rng.random() < 0.2]
+            deg = [sum((a == x) + (b == x) for a, b in edges) for x in range(n)]
+            pairs = sum(d * (d - 1) // 2 for d in deg)
+            if not pairs:
+                continue
+            m = lambda a, b: edges.count((min(a, b), max(a, b)))  # noqa: E731
+            counts = []
+            for t in combinations(range(n), 3):
+                a, b, c = t
+                every = m(a, b) * m(a, c) * m(b, c)
+                if every:
+                    low = min(deg[x] for x in t)
+                    counts.append([every // m(*(y for y in t if y != x)) for x in t if deg[x] == low] if low < 8 else [every])
+            if math.prod(map(len, counts)) > 20000:
+                continue
+            due = {sum(c) for c in product(*counts)}
+            several += len(due) > 1
+            for k in range(max(due) + 3):
+                self.assertEqual(self.said(float(Fraction(3 * k, pairs)), edges) == "", k in due, (edges, k))
+        self.assertGreater(several, 20)
+
+    def test_what_it_does_not_judge(self):
+        self.assertIsNone(self.said(0.5, directed=True))
+        self.assertEqual(self.said(math.nan, [(0, 1)]), "")
+        self.assertTrue(self.said(0.0, [(0, 1)]))
 
 
 class Prominent(unittest.TestCase):

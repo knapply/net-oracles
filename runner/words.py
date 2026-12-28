@@ -47,6 +47,9 @@ SAMPLES |= {("leiden_seeds_cpm", x): at_least.outcomes(resolution=0.1, cpm=True)
 SAMPLES |= {("louvain_seeds", x): at_least.outcomes() for x in ("networkx", "pyigraph")}
 SAMPLES |= {("louvain_seeds_resolution", x): at_least.outcomes(resolution=0.5) for x in ("networkx", "pyigraph")}
 AT_LEAST |= SAMPLES
+# These blocks have an `expect`, a reading, which has no value where the tool's changes from run to run: the rule lists what it can be
+BESIDE = {("transitivity", "jgrapht"): at_least.triples_with_parallels}
+AT_LEAST |= BESIDE
 OWN = {**in_words.OWN, **AT_LEAST}
 OF_ROWS = (*in_words.OF_ROWS, *SAMPLES.values())        # these read the rows of an answer, not one list of all its numbers
 # why no rule judges the others of harness/declared_unchecked.tsv

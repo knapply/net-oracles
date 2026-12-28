@@ -543,3 +543,60 @@ def mean_modularity(g, v):
     if len(v) != 1 or not math.isfinite(v[0]):
         return "one number is due"
     return None if -1 <= v[0] <= 1 - 1 / max(g.n, 1) else f"{v[0]!r} is no modularity"
+
+
+# ------------------------------------------------------------------ triangles of parallel edges
+
+MOST_SUMS = 1 << 22             # triangles counted with their edges: more than this many are not listed
+
+
+def triples_with_parallels(g, v):
+    """JGraphT's global clustering coefficient where parallel edges and loops count (finding F172): 3 T over the sum of
+    d (d - 1) / 2, d the ends of edges at a node. T has a triangle once per choice of its parallel edges, but where its node
+    of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. Which of two nodes of equal least
+    degree that is goes with the identity of the node objects, from one run to the next. So T is any sum with one of the
+    counts of each such triangle, and all these sums are listed, as the bits of one number."""
+    if g.directed:
+        return None
+    if len(v) != 1:
+        return "one number is due"
+    many, deg = defaultdict(int), [0] * g.n
+    for a, b, _w in g.edges:
+        deg[a] += 1
+        deg[b] += 1
+        if a != b:
+            many[min(a, b), max(a, b)] += 1
+    near = near_of(g)
+    pairs, low = sum(d * (d - 1) // 2 for d in deg), math.isqrt(g.n)
+    if not pairs:
+        return "" if v[0] != v[0] else "no two edges meet, and there is a value"
+    base, open_ = 0, []                         # the least sum, and what each open triangle can add to it
+    for (a, b), ab in many.items():
+        for c in near[a] & near[b]:
+            if c > b:
+                ac, bc = many[a, c], many[b, c]
+                every, least = ab * ac * bc, min(deg[a], deg[b], deg[c])
+                counts = {every} if least >= low else {every // m for x, m in ((a, bc), (b, ac), (c, ab)) if deg[x] == least}
+                base += min(counts)
+                if len(counts) > 1:
+                    open_.append({x - min(counts) for x in counts})
+    room = sum(map(max, open_))
+    if room > MOST_SUMS or room * len(open_) > MOST_SUMS << 6:
+        return None
+    sums = 1
+    for more in open_:
+        sums = sum_of_bits(sums << x for x in more)
+    if not math.isfinite(v[0]):
+        return "no number, and there are triples"
+    k = round(v[0] * pairs / 3) - base
+    if 0 <= k <= room and sums >> k & 1 and abs(v[0] - 3 * (base + k) / pairs) <= 1e-14 * v[0]:
+        return ""
+    return f"no choice among equal nodes gives {v[0]!r}: {bin(sums).count('1')} values are possible, " \
+           f"{3 * base / pairs!r} to {3 * (base + room) / pairs!r}"
+
+
+def sum_of_bits(parts) -> int:
+    out = 0
+    for x in parts:
+        out |= x
+    return out

@@ -1621,6 +1621,29 @@ class DeclaredProperty(unittest.TestCase):
             self.assertIsNone(got[0])       # without the graph nothing is decided
 
 
+class ReadingWithoutValue(unittest.TestCase):
+    """JGraphT's transitivity where two joined nodes have equally many edges (finding F172): the reading has no value there, the values
+    that the tool can have are listed (runner/words.py), and the definition is judged by itself."""
+
+    def test_what_the_tool_can_give_is_documented_and_all_else_differs(self):
+        edges = [(1, 0), (2, 0), (2, 0), (2, 1), (3, 1), (4, 0), (4, 0), (4, 0), (4, 2), (4, 2), (4, 2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "edges.csv").write_text("from,to\n" + "".join(f"{a},{b}\n" for a, b in edges))
+            meta = {"n": 65, "directed": False, "weighted": False}
+            tool = {"differs_when": ["multi_edges"], "expect": [{"same_as": "definition/transitivity_as_jgrapht"}]}
+            spec = {"entry": "transitivity", "params": {"fn": "transitivity"}, "oracles": {"definition": {}, "jgrapht": tool}}
+
+            def judged(x, own=True):
+                prove = triage.prover(Path(tmp), meta, {}, {"entry": "transitivity"}, {"jgrapht": [x]}, "values", "transitivity")
+                if not own:
+                    del prove.own
+                return triage.as_declared(spec, ("definition", {}, [0.6]), ("jgrapht", tool, [x]), "g", {"multi_edges"}, 1e-14, 0.0,
+                                          named=lambda _name: None, prove=prove)
+            self.assertEqual([judged(x)[0] for x in (0.4375, 0.625, 0.5, 1.25)], [True, True, False, False])
+            self.assertIn("2 values are possible", judged(0.5)[1])
+            self.assertIsNone(judged(0.5, own=False)[0])            # without the rule nothing is decided
+
+
 class WhenAgainstChanged(unittest.TestCase):
     def test_when(self):
         key = dict(KEY, when=["zero_weights"])
