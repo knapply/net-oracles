@@ -36,7 +36,7 @@ refuse records that do not, so numbers measured without it cannot be published:
   each of its timed requests;
 - memory: every timed cell has the memory of its call;
 - alone (bench-cell/2): every timed cell says that the other subjects were stopped and what was found awake, and has the pages its
-  requests waited for; and what held mode `one` to its CPU is the kernel's filter (hold.py), not a mask that a subject can lift;
+  requests waited for and the memory the machine had left; and what held mode `one` to its CPU is the kernel's filter (hold.py), not a mask that a subject can lift;
 - cores: every faster, slower or within-band verdict is between two tools that were both held to one CPU
   (mode `one`) or both used more than one core (mode `all`), as measured; and no cell held to one CPU shows
   more than the rounding of the CPU clock can make of one core (verdict.py cores_limit), or it was not held;
@@ -305,6 +305,7 @@ def protocol_problems(recs, rows=None):
     if now:
         many("do not say that the other subjects were stopped", [c for c in timed if (c.get("alone") or {}).get("awake") is None])
         many("do not say how many pages their timed requests waited for", [c for c in timed if len(c.get("faults") or []) != len(c.get("samples") or [])])
+        many("do not say how much memory the machine had left", [c for c in timed if not (c.get("machine_mb") or [None])[0]])
     many("were held to one CPU and used more than the limit for one core",
          [c for c in timed if V.mode_of(c) == "one" and c.get("cpus_allowed") == 1 and (V.cpu_cores(c) or 0) > V.cores_limit(c, 1)])
     for g, e, form, says, _ in V.reference_sources(cells, measures()) if rows else []:

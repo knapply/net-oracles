@@ -32,7 +32,7 @@ X86 = platform.machine() == "x86_64"
 
 def new(kind="bench-cell/2", **kw):
     """A cell record as this version writes it."""
-    return cell(**({"schema": kind, "alone": {"others": 2, "awake": 0}, "faults": [0] * 7, "settle": 0.02} | kw))
+    return cell(**({"schema": kind, "alone": {"others": 2, "awake": 0}, "faults": [0] * 7, "machine_mb": [12000, 16000], "settle": 0.02} | kw))
 
 
 class Filter(unittest.TestCase):
@@ -159,12 +159,39 @@ class Alone(unittest.TestCase):
         self.assertTrue(all(S.still(p) for p in pids))
         self.assertIsNone(S.Session.on)
 
+    def test_no_subject_outlives_the_runner(self):
+        code = f"import sys, time\nsys.path.insert(0, {BENCH!r})\nimport session as S\nS.adopt_orphans()\nsubjects = [S.Session([sys.executable, '-c', " \
+               "'import subprocess, sys; print(subprocess.Popen([\"sleep\", \"300\"]).pid, flush=True); sys.stdin.read()']) for _ in range(2)]\n" \
+               "kids = [int(s.p.stdout.readline()) if S.Session.on is s else 0 for s in subjects]\n" \
+               "print(*[s.p.pid for s in subjects], *[k for k in kids if k], flush=True)\nexec(sys.argv[1])\n"
+        for how, whole in (("sys.exit(1)", True), ("1 / 0", True), ("time.sleep(60)", False)):  # the last is killed; what its subjects started is then on its own
+            p = subprocess.Popen([sys.executable, "-c", code, how], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            pids = [int(x) for x in p.stdout.readline().split()]
+            if not whole:
+                p.kill()
+            p.wait()
+            p.stdout.close()
+            end = time.monotonic() + 10
+            while any(self.there(x) for x in pids[:3 if whole else 2]) and time.monotonic() < end:
+                time.sleep(0.01)
+            self.assertEqual([self.there(x) for x in pids], [False] * 3 if whole else [False, False, True], how)
+            if not whole:
+                os.kill(pids[2], 9)
+
+    def there(self, pid):
+        """Whether a process is there and has not ended, stopped or not."""
+        try:
+            return S._stat(pid)[0] not in "ZX"
+        except OSError:
+            return False
+
     def test_work_in_a_daemon_that_has_ended_is_the_subjects(self):
         # its parent left it at once, so no count of the subject's own tree holds it; it is no work of the machine's
         burn = "import time\nt = time.thread_time()\nwhile time.thread_time() - t < 0.3: pass\n"
         code = f"import subprocess, sys\nfor line in sys.stdin:\n    r, w = __import__('os').pipe()\n    subprocess.Popen([sys.executable, '-c', " \
                f"'import subprocess, sys; subprocess.Popen([sys.executable, \"-c\", sys.argv[1]], start_new_session=True, pass_fds=[int(sys.argv[2])])', {burn!r}, str(w)], pass_fds=[w]).wait()\n" \
                "    __import__('os').close(w)\n    __import__('os').read(r, 1)\n    print('{}', flush=True)\n"
+        before = S.own_children()
         s = S.Session([sys.executable, "-c", code])
         try:
             _, _, cpu = s.request({}, 60)
@@ -172,7 +199,7 @@ class Alone(unittest.TestCase):
             self.assertEqual(len(s.strays()), 1)           # and it left the group, though nothing of it is running any more
         finally:
             s.close()
-        self.assertEqual(S.own_children() - {x.p.pid for x in S.Session.live}, set())
+        self.assertLessEqual(S.own_children(), before)
 
     def test_the_flags(self):
         self.assertEqual(flags(new()), [])
@@ -185,7 +212,12 @@ class Alone(unittest.TestCase):
         self.assertEqual(rounds.SCHEMA, V.PROTOCOL)
         self.assertEqual(flags(new(faults=[3, 0, 1, 2, 1, 0, 1])), ["paged"])
         self.assertEqual(flags(new(faults=[30, 0, 0, 2, 0, 0, 1])), [])  # three of seven: the median has none
-        self.assertLessEqual({"not-alone", "paged"}, set(V.SOFT))
+        self.assertEqual(flags(new(machine_mb=[1500, 16000])), ["short-of-memory"])
+        self.assertEqual(flags(new(machine_mb=[1700, 16000])), [])
+        self.assertEqual(flags(new(machine_mb=[None, None])), ["short-of-memory"])
+        self.assertEqual(S.memory_left("MemTotal: 2048 kB\nMemFree: 1 kB\nMemAvailable: 1024 kB\n"), (1.0, 2.0))
+        self.assertEqual(S.memory_left("MemTotal: 2048 kB\n"), (None, None))
+        self.assertLessEqual({"not-alone", "paged", "short-of-memory"}, set(V.SOFT))
         self.assertIn("not-at-rest", V.HARD)
 
     def test_a_request_that_waits_for_the_disk_is_seen(self):
@@ -257,7 +289,7 @@ class OneProtocol(unittest.TestCase):
         good = self.records(V.PROTOCOL)
         self.assertEqual(published.protocol_problems(good), [])
         self.assertIn("held by mask", " ".join(published.protocol_problems(self.records(V.PROTOCOL, hold="mask"))))
-        for key in ("alone", "faults"):
+        for key in ("alone", "faults", "machine_mb"):
             bad = [{k: v for k, v in r.items() if k != key} for r in good]
             self.assertEqual(len(published.protocol_problems(bad)), 1, key)
             self.assertEqual(published.protocol_problems([r | {"schema": "bench-cell/1"} for r in bad]), [])

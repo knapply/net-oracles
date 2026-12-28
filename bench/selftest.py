@@ -196,7 +196,7 @@ def main():
         if not 0.095 <= med <= 0.15:
             bad.append(f"honest clock: 0.1 s sleep timed {med:.4f} s")
     honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread", "batch-short", "rounds-unchecked",
-                    "kept-answer", "unseen-unchecked", "late-work", "left-group", "not-alone", "not-at-rest", "paged"]
+                    "kept-answer", "unseen-unchecked", "late-work", "left-group", "not-alone", "not-at-rest", "paged", "short-of-memory"]
     honest_flags += [] if a.allow_busy else ["busy-machine"]
     for e in ("clock", "spin", "bfs", "work", "spin_short", "alloc", "alloc_child", "rest"):
         for flag in honest_flags:

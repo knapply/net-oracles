@@ -59,6 +59,7 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
 - alone: every other subject is stopped while one is timed; one that could run all the same is `not-alone`, and records of
   this protocol (PROTOCOL) that do not say it are too.
 - rest: a subject that went on using CPU for the whole second after an answer that the runner waits is `not-at-rest`: it works off the clock.
+- memory of the machine: the stopped subjects keep theirs; `short-of-memory` where less than MEMORY_LEFT of it was left after a timed request.
 - pages: `paged` where most of the timed requests had to wait for a page from a disk: memory was short, or the page cache had been emptied.
 
 Replicates (`join_replicates`): a tool's cell is clean only when every replicate job that was planned finished it
@@ -129,6 +130,7 @@ MARGINAL = 1.15         # what one more call may cost by the runner's clock, in 
 FETCH_ABS, FETCH_NODE = 5e-3, 4e-6      # seconds, and seconds per node, that the digest of an answer may take to hand over
 LATE_ABS, LATE_CALL = 5e-4, 0.5         # and seconds, and times its call, that it may take beyond that of an answer that needed no work
 LATER_FACTOR, LATER_MB = 2, 16  # what the timed calls may take beyond the measured one before its memory is no figure
+MEMORY_LEFT = 0.10      # of the machine's memory has to be free while a subject is timed: the others are stopped and keep theirs
 LOAD_LIMIT = 0.25       # cores of foreign CPU time per second of timed wall time (rounds.py LOAD_LIMIT)
 REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
 MODE_LABEL = {"one": "one thread", "all": "all cores"}
@@ -399,6 +401,9 @@ def timing_flags(cell, job=None, meas=None):
         flags.append("not-at-rest (it still used CPU time a second after an answer)")
     if statistics.median(cell.get("faults") or [0]) > 0:
         flags.append(f"paged (its timed requests waited for pages from a disk: {statistics.median(cell['faults']):g} in the median)")
+    free, whole = cell.get("machine_mb") or (None, None)
+    if cell.get("schema") == PROTOCOL and (not free or free < MEMORY_LEFT * whole):
+        flags.append("short-of-memory (" + (f"{free} of the machine's {whole} MB were left" if free else "what was left is not in the record") + ")")
     if cell.get("left_group"):
         flags.append(f"left-group ({cell['left_group']} of its processes left its process group: their memory is in no figure)")
     late = late_times(cell)
@@ -636,7 +641,7 @@ def job_band(pairs):
 HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "kept-answer", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
         "no-record", "rounds-unchecked", "batch-short", "late-work", "clock-fast", "time-outside-clock", "clock-short", "unseen-unchecked", "left-group", "not-pinned", "not-one-thread", "threads-exceed",
         "few-samples", "not-at-rest", "conversion-in-call"]
-SOFT = ["clock-resolution", "busy-machine", "not-alone", "paged", "cores-unmeasured"]
+SOFT = ["clock-resolution", "busy-machine", "not-alone", "paged", "short-of-memory", "cores-unmeasured"]
 
 
 def group_of(job):

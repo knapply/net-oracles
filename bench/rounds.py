@@ -31,6 +31,7 @@ held to one CPU by its affinity mask, set before it runs any code, fixed by a fi
 One at a time. While a subject has a request, every process of all the others is stopped (session.py, `Session.on`): no work a
 subject does between its calls falls on another's. `alone` in the record: how many subjects were stopped, and how many of their
 processes were found able to run after a timed request. `faults`: the pages each timed request had to wait for from a disk.
+Stopped subjects keep their memory: `machine_mb` is the least that was left after a timed request, and what the machine has.
 
 Machine load. Before the subjects of a graph start, the machine must be quiet: at most `--load-limit`
 cores busy over one second (session.machine_load), waited for up to `--quiet-wait` seconds. A graph
@@ -52,6 +53,7 @@ import math
 import os
 import random
 import shutil
+import signal
 import statistics
 import sys
 import tempfile
@@ -67,7 +69,7 @@ import graphs as G  # noqa: E402
 import reference as REF  # noqa: E402
 import run as R  # noqa: E402
 import hold as H  # noqa: E402
-from session import Session, adopt_orphans, graph_proof, load_record, quiet_gate, scrubbed_env, thread_env  # noqa: E402
+from session import Session, adopt_orphans, graph_proof, load_record, memory_left, quiet_gate, scrubbed_env, thread_env  # noqa: E402
 
 SCHEMA = "bench-cell/2"  # the way of measuring, too: records of two are never put together (verdict.py read_all, published.py)
 BATCH_S = 0.05     # a call shorter than this is repeated within one request to about this long
@@ -656,6 +658,7 @@ def main():
                       "subjects": [s.name for s in subjects]}), file=out, flush=True)
     print(f"job {job} mode {mode}: {len(subjects)} subjects, {len(names)} graphs, {len(ids)} measures, {a.rounds} rounds, "
           f"A/A {aa or 'none'}" + (f", subjects held to CPU {sorted(pinned)}" if pinned else ""), flush=True)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped from outside"))  # by way of session.end_all: a stopped subject does not end by itself
     t_job = time.perf_counter()
     refused = 0
     adopt_orphans()
@@ -852,6 +855,9 @@ def main():
                         w["collect"].append(took)
                     ans, outer, cpu = subj.s.request(req, a.budget * w["reps"])
                     foreign, faults, ended = subj.s.foreign, subj.s.major, subj.s.ended_mb  # before the next request
+                    left = memory_left()
+                    if left[0] is not None:
+                        w["left"] = min(w.get("left", left), left)
                     w["awake"] = max(w["awake"], subj.s.others_awake())
                     if ans and ans.get("status") == "ok" and ans.get("handle") is not None:
                         check_answer(w, subj.answer(ans["handle"], a.budget))
@@ -905,7 +911,7 @@ def main():
                     status, note = "error", f"{len(w['inner'])} of {a.rounds} samples"
                 record(subj, status, samples=[round(x, 9) for x in w["inner"]], outer=[round(x, 9) for x in w["outer"]],
                        cpu=[round(x, 6) for x in w["cpu"]], foreign=[None if x is None else round(x, 6) for x in w["foreign"]],
-                       order=w["order"], alone={"others": len(parts) - 1, "awake": w["awake"]}, faults=w["faults"], threads=w["threads"], repeats=w["reps"],
+                       order=w["order"], alone={"others": len(parts) - 1, "awake": w["awake"]}, faults=w["faults"], machine_mb=[x and round(x) for x in w.get("left", (None, None))], threads=w["threads"], repeats=w["reps"],
                        batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], first={"seconds": round(w["warm"][1], 9),
                        "fresh": bool(subj.hello.get("forget")) or subj.s.kernel == "child", "start": subj.start_s.get(mid)}, digest=w["digest"],
                        cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),

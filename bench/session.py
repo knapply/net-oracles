@@ -31,6 +31,7 @@ included, then continues its own and waits until they are at rest. So nothing a 
 """
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import selectors
@@ -236,6 +237,19 @@ def quiet_gate(limit, wait, window=1.0, measure=machine_load, clock=time.perf_co
             return False, seen
 
 
+def memory_left(text=None):
+    """(MB a program could still have without anything being pushed out to a disk, MB of the machine), by the kernel's own estimate
+    (/proc/meminfo), or (None, None)."""
+    try:
+        if text is None:
+            with open("/proc/meminfo") as f:
+                text = f.read()
+        kb = {ln.split(":")[0]: float(ln.split()[1]) for ln in text.splitlines() if ":" in ln}
+        return kb["MemAvailable"] / 1024, kb["MemTotal"] / 1024
+    except (OSError, ValueError, KeyError, IndexError):
+        return None, None
+
+
 def proc_status_mb(pid, key):
     try:
         with open(f"/proc/{pid}/status") as f:
@@ -268,6 +282,7 @@ class Session:
         self.cmd = cmd
         self.left = set()  # processes seen outside the subject's group
         self.adopted = set()  # processes of the subject whose own parent ended (adopt_orphans)
+        self.owner = os.getpid()
         self.halted = set()   # its processes when it was last stopped
         self.err = tempfile.TemporaryFile()
         self.cpus = set(cpus) if cpus else None
@@ -275,6 +290,7 @@ class Session:
             Session.on.pause()
         Session.ours |= own_children()  # nobody else is working: what is there is no part of this one
         no_new_privs, refuse = hold.prepared() if HAS_CHILDREN else (lambda: None, None)
+        dies_with, runner = hold.dies_with(), os.getpid()
         want = self.cpus if hasattr(os, "sched_setaffinity") else None
 
         def begin():  # in the child, before it runs any code: whatever it starts inherits all three
@@ -283,6 +299,7 @@ class Session:
             no_new_privs()
             if want and fixed:
                 refuse()
+            dies_with(runner)
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err,
                                   start_new_session=True, env=env, cwd=cwd, preexec_fn=begin)
         Session.ours.add(self.p.pid)
@@ -606,6 +623,14 @@ class Session:
             self.err.close()
         except OSError:
             pass
+
+
+@atexit.register
+def end_all():
+    """No session outlives the runner: a stopped process would wait for ever, and hold its memory."""
+    for s in list(Session.live):
+        if os.getpid() == s.owner:  # not in a process forked from the runner
+            s.kill("the runner ended")
 
 
 def graph_proof(path):

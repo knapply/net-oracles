@@ -71,6 +71,19 @@ def prepared():
     return no_new_privs, refuse
 
 
+def dies_with():
+    """A function for the new process: have the kernel end it when the process `parent` ends, however that ends. A runner that was
+    killed cannot continue the subjects it has stopped."""
+    libc = ctypes.CDLL(None, use_errno=True) if platform.system() == "Linux" else None
+
+    def ask(parent):
+        if libc:
+            libc.prctl(1, ctypes.c_ulong(9), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))  # PR_SET_PDEATHSIG, SIGKILL
+            if os.getppid() != parent:
+                os._exit(1)  # it ended before this was asked
+    return ask
+
+
 _known = None
 
 
