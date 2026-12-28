@@ -110,10 +110,11 @@ reading (section 5).
   of a triangle have the same least degree, for there the tool's value can change from run to run (F172). The fuzz then holds it to the values that
   the orders of these nodes give, one order for all triangles, as the tool keeps one (3,000 runs on a network that tells the two apart). In a group of
   more than 12 such nodes the orders are not followed, each triangle chooses by itself, and more values pass than the tool can give.
-  The rule of sna's autocorrelation models asks how much the logarithm L of the likelihood still gains uphill from the rho given, over |L| + 1: up to
-  1.5e-8 the answer is right, above 1e-5 it is refused, and between them the side stays at its word. The bounds come from 4,707 fits of sna 2.7.2: those that end
-  at a peak have at most 1.3e-7 left (the next 1.6e-8, half of them below 1e-12), and the only others are five that never leave the start at 0, where
-  the slope is 0 and the likelihood the lowest around; they have 0.03 to 0.6 left. So a rho near a peak is not refused: of the fits on the fixtures,
+  The rule of sna's autocorrelation models asks how much the logarithm L of the likelihood still gains uphill from the rho given, on either side, over |L| + 1: up to
+  1.5e-8 the answer is right, a peak more than 1e-5 above on one side refuses it, and between them, or where it rises without an end, the side stays
+  at its word. A change of less than 1e-10 is rounding and no way up or down, so that the verdict is the same on every processor. The bounds come from 4,707 fits of sna 2.7.2: those that end
+  at a peak have at most 1.3e-7 left (the next 1.6e-8, half of them below 1e-12), and the only others are seven that never leave the start at 0, where
+  the slope is 0 and 0 is no peak: four are refused, with 0.07 to 0.6 left to a peak, and three have a side that rises without an end and no peak far above. So a rho near a peak is not refused: of the fits on the fixtures,
   moved by 0.01 with the numbers that belong to it, 30 of 72 are undecided, moved by 0.05 none. The rule does not choose between peaks: a rho past a pole
   with a lower likelihood than a peak inside (-1, 1) has, as on two triangles and a node apart (F482), passes as the documented difference, on a network
   of the fuzz as on the fixtures.

@@ -271,9 +271,46 @@ class PeakOfTheLikelihood(unittest.TestCase):
         self.assertIn("no rule judges this answer", said)
 
     def test_a_slope_without_an_end_is_not_decided(self):
-        self.assertIsNone(at_least.uphill(lambda x: x, 0.0, -math.inf, math.inf)[1])
-        self.assertAlmostEqual(at_least.uphill(lambda x: -(x - 3) ** 2, 0.0, -math.inf, math.inf)[1], 3, places=6)
-        self.assertLess(at_least.uphill(lambda x: x, 0.0, -1.0, 2.0)[1], 2)
+        inf, up = math.inf, lambda f, x, low, high: at_least.uphill(f, x, low, high)          # noqa: E731
+        self.assertEqual([at for _top, at in up(lambda x: x, 0.0, -inf, inf)], [0.0, None])
+        self.assertAlmostEqual(up(lambda x: -(x - 3) ** 2, 0.0, -inf, inf)[1][1], 3, places=5)
+        self.assertIsNone(up(lambda x: -math.log(2 - x) if x < 2 else math.nan, 0.0, -inf, 2.0)[1][1])         # into a pole
+        self.assertAlmostEqual(up(lambda x: math.log(2 - x) + x * 3, 0.0, -inf, 2.0)[1][1], 5 / 3, places=5)    # before one
+
+    def said(self, f, x=0.0):
+        said = at_least.peak_said(x, f(x), at_least.uphill(f, x, -math.inf, math.inf))
+        return "refused" if said else said
+
+    def test_the_last_digit_of_a_flat_slope_decides_nothing(self):
+        """Flat at the start and lowest there, a peak on one side and no end on the other: refused on whichever side the peak is, and
+        with a unit in the last place added of either sign, at random or always towards one side. Asked was the side whose first
+        step rose at all, so that one processor refused what another left open."""
+        import random
+
+        peak = lambda x: -10.0 + x * x * math.exp(-x)                                             # noqa: E731
+        shapes = {
+            "refused": lambda x: peak(x) if x > 0 else -10.0 + math.log1p(x * x),                 # the peak at 2 against no end
+            None: lambda x: -10.0 + math.log1p(x * x) / (1 if x > 0 else 2),                      # no end on both sides
+            "": lambda x: -10.0 - x * x,
+        }
+        limit = lambda x: -10.0 - 1 / (1 + x) if x > 0 else -11.0 - x * x                         # noqa: E731   nears -10 for good
+        for want, f in [*shapes.items(), (None, limit)]:
+            for turn in (1, -1):
+                for seed in range(12):
+                    rng = random.Random(seed)
+                    pushes = (lambda x: 0.0, lambda x: rng.choice((-1, 0, 1)), lambda x: 1 if x > 0 else -1, lambda x: 1 if x < 0 else -1)
+                    for k, push in enumerate(pushes):
+                        rough = lambda x: (y := f(turn * x)) + push(x) * math.ulp(y)              # noqa: E731, B023
+                        self.assertEqual(self.said(rough), want, (want, turn, seed, k))
+
+    def test_the_networks_whose_search_never_leaves_0(self):
+        """The seven of 1,448 fits to sparse networks where 0 is no peak. Where a peak lies far above on one side, no end on the other does
+        not save the answer; (2, 3) has no peak on either side, and (1, 3) one that is 1.5e-6 above and a pole that it rises into."""
+        for arcs, want in (([(0, 3), (2, 3)], "refused"), ([(0, 2), (4, 2), (4, 3)], "refused"), ([(4, 3)], "refused"),
+                           ([(2, 3)], None), ([(3, 4), (4, 3)], "refused"), ([(1, 3), (3, 1)], None)):
+            g = objects.Graph(5, True, [(a, b, 1.0) for a, b in arcs], True)
+            said = at_least.autocorrelation_model("error")(g, self.fitted("error", g, 0.0))
+            self.assertEqual("refused" if said else said, want, arcs)
 
 
 if __name__ == "__main__":
