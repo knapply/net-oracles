@@ -171,9 +171,9 @@ def networkx_rows(n, edges, objective, seeds):
 
 # ------------------------------------------------------------ divisions with the guarantees of a stable iteration
 
-def _settle(n, adj, size, gamma, rng) -> list[int]:
-    """A division no single node and no two joined groups can improve, from a random start by moves in random order."""
-    lab, start, ties = list(range(n)), rng.randrange(3), rng.choice((0.0, 0.25, 1.0))
+def _start(n, adj, rng) -> list[int]:
+    lab, start = list(range(n)), rng.randrange(3)
+    ties = rng.choice((0.0, 0.25, 1.0))
     for v in rng.sample(range(n), n // 2) if start == 1 else ():        # half the nodes start with a neighbour
         if adj[v]:
             lab[v] = lab[rng.choice(adj[v])[0]]
@@ -183,6 +183,36 @@ def _settle(n, adj, size, gamma, rng) -> list[int]:
             near = [h for h in hubs if v == h or any(u == h for u, _w in adj[v])]
             if near:
                 lab[v] = v if v in hubs else rng.choice(near)
+    return lab, ties
+
+
+def _beside(n, adj, lab, rng) -> list[int]:
+    """The division with a few nodes moved to the group of a neighbour, or of a neighbour's neighbour, or out of theirs: any of
+    the nodes, or of the ones of most neighbours, whose moves change most; or two of these exchanged, and the others alone."""
+    lab = list(lab)
+    free = sorted(set(range(n)) - set(lab))
+    most = sorted(range(n), key=lambda v: (-len(adj[v]), v))[:12]
+    for _ in range(rng.choice((1, 1, 2, 3, 6))):
+        v = rng.choice(most) if rng.random() < 0.5 else rng.randrange(n)
+        if not adj[v]:
+            continue
+        u = rng.choice(adj[v])[0]
+        if rng.random() < 0.5:
+            u = rng.choice(adj[u])[0]
+        lab[v] = free.pop() if free and rng.random() < 0.2 else lab[u]
+    if rng.random() < 0.3:                  # two of the nodes of most neighbours change places, and the others choose anew
+        u, v = rng.choice(most), rng.choice(most)
+        lab[u], lab[v] = lab[v], lab[u]
+        first: dict = {}
+        for v in most:
+            first.setdefault(lab[v], v)
+        lab = [first[lab[v]] if v in most else v for v in range(n)]
+    return lab
+
+
+def _settle(n, adj, size, gamma, rng, lab=None) -> list[int]:
+    """A division no single node and no two joined groups can improve, by moves in random order from `lab` or a random start."""
+    lab, ties = (lab, 0.0) if lab else _start(n, adj, rng)
     total, count = [0] * (n + 1), [0] * (n + 1)
     for v in range(n):
         total[lab[v]] += size[v]
@@ -275,16 +305,40 @@ def on_a_path(m: int, q: float, k: int) -> bool:
 
 
 @lru_cache(maxsize=32)
+def stable_span(n, edges, objective, work=600_000) -> tuple[float, float] | None:
+    """The lowest and the highest quality among the divisions with every guarantee of a stable iteration that a search from random
+    starts finds (at most 4,000 runs, the same ones every time); None where it finds none. There may be some beyond."""
+    from runner import layers
+    size, gamma, _two_m = _sizes(n, edges, objective)
+    adj: list[list] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, w))
+        adj[v].append((u, w))
+    g, spec = layers.SimpleGraph(n, edges, True), {"objective": objective[0], "resolution": objective[1], "slack": SLACK}
+    rng, low, high = random.Random(n), math.inf, -math.inf
+    for _ in range(min(4_000, work // (n + len(edges)))):
+        lab = _settle(n, adj, size, gamma, rng)
+        q = quality(n, edges, lab, objective)
+        if not low <= q <= high:
+            names: dict = {}
+            key = [names.setdefault(x, len(names)) for x in lab]
+            if all(layers.PROPERTIES[p](g, key, spec) == (True, "") for p in GUARANTEES):
+                low, high = min(low, q), max(high, q)
+    return (low, high) if high > -math.inf else None
+
+
+@lru_cache(maxsize=32)
 def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     """Those of `rows` (quality, groups) for which the search found no division of the network with every guarantee of a
     stable iteration of the Leiden method, each division found being checked for them exactly; on a path of more than 400
     nodes those that no such division can have (on_a_path). The search makes at most
-    20,000 runs from random starts, `work` / (nodes and edges) where that is less, and the same ones every time."""
+    20,000 runs from random starts, `work` / (nodes and edges) where that is less, ten times as many
+    from divisions found that are near a missing one, while such runs still find rows, and the same ones every time."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
         return frozenset(r for r in rows if not on_a_path(n - 1, *r))
-    size, gamma, _two_m = _sizes(n, edges, objective)
+    size, gamma, two_m = _sizes(n, edges, objective)
     adj: list[list] = [[] for _ in range(n)]
     for u, v, w in edges:
         adj[u].append((v, w))
@@ -293,12 +347,25 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     spec = {"objective": kind, "resolution": resolution, "slack": SLACK}
     left, rng, failed = set(rows), random.Random(n), set()
     most = min(20_000, work // (n + len(edges)))
-    for done in range(most):
-        # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope
-        if not left or done >= most // 10 and 3 * len(left) > len(rows):
+    pool: dict = {}
+    idle = 0                                # runs since a row was found
+    for beside, many, done in ((c, many, i) for c, many in ((False, most), (True, 10 * most)) for i in range(many)):
+        if not left or beside and idle > most:
             break
-        lab = _settle(n, adj, size, gamma, rng)
+        idle += 1
+        # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope from
+        # these starts
+        if done >= many // 10 and 3 * len(left) > len(rows):
+            continue
+        if beside:                          # a division near one that is missing is one move and what follows from it away
+            if done % 8 == 0:
+                goal = rng.choice(sorted(left))
+                near = sorted(pool, key=lambda r: (abs(r[0] - goal[0]) * two_m + abs(r[1] - goal[1]), r))[:12]
+            lab = _settle(n, adj, size, gamma, rng, _beside(n, adj, pool[rng.choice(near)], rng))
+        else:
+            lab = _settle(n, adj, size, gamma, rng)
         q, k = quality(n, edges, lab, objective), len(set(lab))
+        pool[round(q, 10), k] = lab
         hit = [r for r in left if r[1] == k and abs(r[0] - q) <= 2e-9]
         if hit:
             names: dict = {}
@@ -306,6 +373,7 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
             if key not in failed:
                 if all(layers.PROPERTIES[p](g, list(key), spec) == (True, "") for p in GUARANTEES):
                     left -= set(hit)
+                    idle = 0
                 else:
                     failed.add(key)
     return frozenset(left)

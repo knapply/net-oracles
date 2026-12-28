@@ -2411,14 +2411,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "On a path of over 400 nodes there are too many stable divisions to come upon each one. A result is held to what every stable division of a path must meet, sizes, number and the last digits of the sum of squares: necessary, not sufficient, and planted on both sides (fuzz/tests/test_hosted_causes.py)."
-items = [
-  "fuzz/leiden_runs.py: unseen(): does 3561addfc512 -> aef9f8a6762b",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A rule of the triage that breaks is kept with its graph, entry and side, printed as BROKEN, and fails the night whatever --fail-on asks and whatever key covers the pair (RuleThatBreaks in fuzz/tests/test_held_to_words.py)."
 items = [
@@ -3804,14 +3796,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py). The bound of Kemeny's constant takes the digits that NetworkX's method loses on this network, measured, in place of nothing where the condition number is too large. The centralization read off an iteration that stops early is held to what the iterate can be off, worked out from the network."
-items = [
-  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 7d86bba65ed6",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "An ergm fit is refused after 540 s and not after 600, which is where the runner stops the whole cell: the script's own refusal could not come before that."
 items = [
@@ -3833,6 +3817,46 @@ lets_pass = "fewer"
 why = "The definition finds a swap of a loop and an edge on three nodes too, where it wrote no value for want of a fourth node: 12 more networks have a value to be held to (runner/tests/test_again.py tries every small graph)."
 items = [
   "harness/oracles/rewiring_definition_oracle.py: the file: does 1493ce6ef7ac -> 897281a99719",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where a loop of negative weight leaves no shortest distance, a pair of two leftovers of one pass is explained too, one side's with the loops and the other's without; both are worked out from the network, and a fault planted on either side is found (fuzz/tests/test_hosted_causes.py SeedOfThe28th)."
+items = [
+  "fuzz/causes.py: negative_cycle(): does 79c009678212 -> 7fbe6cc5bf7d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search takes a division to go on from as well; from a random start it does what it did."
+items = [
+  "fuzz/leiden_runs.py: _settle(): does 09039d4d2df1 -> 7e96257d5005",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On a path of over 400 nodes there are too many stable divisions to come upon each one. A result is held to what every stable division of a path must meet, sizes, number and the last digits of the sum of squares: necessary, not sufficient, and planted on both sides (fuzz/tests/test_hosted_causes.py). The search goes on from divisions near a missing row, so more rows are found; each division found is still checked for every guarantee, and a row that no division has stays missing (test_the_search_for_stable_divisions_finds_no_other)."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 3561addfc512 -> 7755ead11189",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py). The bound of Kemeny's constant takes the digits that NetworkX's method loses on this network, measured, in place of nothing where the condition number is too large. The centralization read off an iteration that stops early is held to what the iterate can be off, worked out from the network. loops_in_one_pass is new, for a new key: what two passes, both worked out, lie apart."
+items = [
+  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 9b95b48c2cf4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Ties of strength 0 are taken out by their key: beside a parallel tie the script took out the wrong one and ended in a division by 0. It now gives the value there, which is judged; no value it gave before changes (fuzz/tests/test_harness_defects.py)."
+items = [
+  "harness/oracles/distance_measures_networkx_oracle.py: the file: does 0bc885a009fc -> bfd233a1333a",
 ]
 
 [[loosened]]
@@ -4441,6 +4465,7 @@ items = [
   "known key cyc_chordless_digest/networkx/O51: + known",
   "known key cyc_simple/pyigraph/O37: + known",
   "known key cyc_simple_bound4/pyigraph/O37: + known",
+  "known key distances_weighted/*/C21 (2): + known",
   "known key dm_center_reachable_weighted/graphtool/O47: + known",
   "known key dm_center_reachable_weighted/pyigraph/H23: + known",
   "known key dm_center_weighted/graphtool/O47: + known",
@@ -4513,6 +4538,7 @@ items = [
   "known key leading_eigen_membership/igraph/O28: + known",
   "known key leading_eigen_weighted/igraph/O28: + known",
   "known key leading_eigen_weighted/igraph/O63: + known",
+  "known key leiden_cpm_quality/*/C34: + known",
   "known key leiden_cpm_quality/leidenalg/O65: + known",
   "known key leiden_seeds/*/C34 (2): + known",
   "known key leiden_seeds/*/C34: + known",
@@ -4553,6 +4579,7 @@ items = [
   "known key walktrap/igraph/O60: + known",
   "known key walktrap_cut2/igraph/O60 (2): + known",
   "known key walktrap_cut2/igraph/O60: + known",
+  "known key walktrap_membership/igraph/O60 (2): + known",
   "known key walktrap_membership/igraph/O60: + known",
   "known key walktrap_merges/igraph/O60: + known",
   "known key walktrap_steps2/igraph/O60: + known",

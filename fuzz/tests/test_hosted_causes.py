@@ -498,5 +498,80 @@ class SeedOfThe27th(Held):
             self.assertFalse(causes.computes_other([name]), name)
 
 
+class SeedOfThe28th(Held):
+    """The causes of the hosted fuzz of seed 20270214888 (fuzz.md, C21, C34, H25, O15, O60)."""
+
+    def test_two_leftovers_of_a_loop_below_zero(self):
+        inf = math.inf
+        arcs = [(0, 1, 3.0), (2, 2, -2.0)]
+        boost, rust = [0, 3, inf, inf, 0, inf, inf, inf, -4], [0, 3, inf, inf, 0, inf, inf, inf, 0]
+        self.assertEqual(causes.derived("loops_in_one_pass", 3, [(u, v, w) for u, v, w in arcs], True), 4.0)
+        self.both("negative_cycle", 3, arcs, boost, rust, [[*boost[:-1], -2], [0, 2, *boost[2:]]], [[*rust[:-1], -1], [0, 2, *rust[2:]]], directed=True)
+        self.assertFalse(holds("negative_cycle", 3, [(0, 1, 3.0), (2, 2, 2.0)], boost, rust, True))         # no such loop
+
+    def test_a_walk_that_reads_no_weights(self):
+        arcs, due = [(0, 1, -3.0), (2, 0, 2.0)], [1 / 1.8, 0.8 / 1.8, 0.0]
+        self.both("other_is_restarted_walk", 3, arcs, [0], due, [], [[due[0], due[1] - 1e-9, 1e-9]], directed=True)
+        self.assertFalse(holds("other_is_restarted_walk_weighted", 3, arcs, [0], due, True))
+
+    def test_zero_on_three_nodes_with_a_loop(self):
+        arcs = [(0, 1, 2.5), (2, 1, 3.0), (1, 0, 2.5), (1, 2, 1.0), (2, 2, 1.5)]            # 3.407, -2.867, 0.960
+        name, right = "missed_leading_vector_weighted", [0.7337277968605352, 1.0, 0.5243128788013066]
+        self.both(name, 3, arcs, [0] * 3, right, [right, [0, 0, 1e-3]], [], directed=True)
+        self.assertTrue(holds("other_is_leading_vector_weighted", 3, arcs, [0] * 3, right, True))
+        self.assertFalse(holds("other_is_leading_vector_weighted", 3, arcs, [0] * 3, [0.73, *right[1:]], True))
+        self.assertFalse(holds(name, 4, [*arcs, (0, 3, 0.1), (3, 0, 0.1)], [0] * 4, [0] * 4, True))     # four nodes
+        self.assertFalse(holds(name, 3, [*arcs[:4], (2, 2, 40.0)], [0] * 3, right, True))               # the second far smaller
+        self.assertFalse(holds("missed_leading_vector", 3, arcs, [0] * 3, right, True))                 # seen with weights only
+
+    def test_the_means_of_stable_divisions(self):
+        """Thirty nodes, each tied to two of three others: 0.1975 to 0.2708."""
+        from fuzz import leiden_runs
+        n, edges = 33, [(h, 3 + i, 1.0) for i in range(30) for h in ((0, 1), (0, 2), (1, 2))[i % 3]]
+        case = causes.Case(n, edges, False, [], [])
+        low, high = leiden_runs.stable_span(n, causes._plain_edges(case), ("cpm", 0.1))
+        self.assertLess(low, high)
+        unit = 1 / (400 * len(edges))
+        self.assertGreater(high - low, 4 * unit)
+        t, o = low + unit, high - unit
+        self.both("means_of_stable_divisions_cpm", n, edges, [t], [o], [[low - unit], [high + unit], [t + unit / 3], [o]],
+                  [[low - unit], [high + unit], [o - unit / 3], [t]])
+
+    def test_the_search_for_stable_divisions_finds_no_other(self):
+        from fuzz import leiden_runs
+        n, edges = 33, tuple((h, 3 + i, 1) for i in range(30) for h in ((0, 1), (0, 2), (1, 2))[i % 3])
+        got = leiden_runs.stable_span(n, edges, ("cpm", 0.1))
+        rows = {(round(q, 10), k) for q in got for k in range(1, n + 1)}
+        left = leiden_runs.unseen(n, edges, ("cpm", 0.1), frozenset(rows))
+        self.assertEqual({q for q, _k in rows - left}, {round(q, 10) for q in got})
+        planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)                    # no division has that quality
+        self.assertIn(planted, leiden_runs.unseen(n, edges, ("cpm", 0.1), frozenset({*(rows - left), planted})))
+
+    def test_walktrap_beyond_the_search(self):
+        from runner import again, in_words
+        edges, due, square = [(u, v, 1.0) for u, v in TRIANGLES], 5 / 14, 4 * len(TRIANGLES) ** 2
+        case = causes.Case(6, tuple(edges), False, [], [])
+        least = max(causes._levels_of_every_run(case, False, 4))
+        self.assertAlmostEqual(least * square, round(least * square), 9)
+        some, groups = least + 1 / square, [0, 0, 0, 1, 1, 1]
+        self.assertEqual(again.AGAIN["walktrap_membership"](case, groups), "")
+        names = ("queue_not_searched_out_plain", "queue_not_searched_out_two_steps")
+        for name in names:
+            self.assertFalse(holds(name, 6, edges, [some], [due]), name)             # the search ends, and no run gives it
+        kept = in_words.TRIES, in_words.LARGE
+        for tries, large in ((0, kept[1]), (kept[0], 5)):                            # given up, or not begun
+            in_words.TRIES, in_words.LARGE = tries, large
+            try:
+                in_words._search.cache_clear()
+                for name in names:
+                    self.both(name, 6, edges, [some], [due], [[least - 1 / square], [some + 0.3 / square], [0.9], [some, some]], [[due + 0.01]])
+                first = causes._walktrap_run(case, False)[0][0][0]
+                apart = [2 if v == first else x for v, x in enumerate(groups)]       # the first merge, which every run makes, undone
+                self.both("groups_of_another_run", 6, edges, groups, groups, [apart, [0, 1, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0.5], [0, 0, 0, 7, 7, 7]], [apart])
+            finally:
+                in_words.TRIES, in_words.LARGE = kept
+                in_words._search.cache_clear()
+
+
 if __name__ == "__main__":
     unittest.main()

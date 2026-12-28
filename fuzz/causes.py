@@ -731,31 +731,43 @@ def negative_cycle(c) -> bool:
     """A cycle of negative length (an undirected tie of negative weight is one: back and forth). Where a walk can go round it
     no shortest distance exists: one side has no number for exactly those pairs and the distance for the others, the other
     side what one pass of Floyd and Warshall's updates, made in place, leaves (from a diagonal of 0; a loop is read or
-    not)."""
+    not). Or each side has what such a pass leaves, one with the loops and one without."""
     if not _negative_cycle(c):
         return False
 
-    def one_pass(loops: bool) -> list:
-        d = [[0.0 if i == j else math.inf for j in range(c.n)] for i in range(c.n)]
-        for u, v, w in c.edges:
-            if u != v or loops:
-                d[u][v] = min(d[u][v], w)
-                if not c.directed:
-                    d[v][u] = min(d[v][u], w)
-        for k in range(c.n):
-            for i in range(c.n):
-                for j in range(c.n):
-                    if d[i][k] + d[k][j] < d[i][j]:
-                        d[i][j] = d[i][k] + d[k][j]
-        return d
-    d = one_pass(True)
+    d = _one_pass(c.n, c.directed, c.edges, True)
     round_ = [v for v in range(c.n) if d[v][v] < 0]
     right = [math.nan if any(d[i][v] < math.inf and d[v][j] < math.inf for v in round_) else x
              for i, row in enumerate(d) for j, x in enumerate(row)]
+    left = [[x for row in _one_pass(c.n, c.directed, c.edges, loops) for x in row] for loops in (True, False)]
     for tool, other in ((c, c.o), (Case(c.n, c.edges, c.directed, c.o, c.t), c.t)):
-        if _is(tool, right, other) and any(_is(tool, [x for row in one_pass(loops) for x in row]) for loops in (True, False)):
+        if _is(tool, right, other) and any(_is(tool, x) for x in left) or _is(tool, left[0]) and _is(tool, left[1], other):
             return True
     return False
+
+
+def _one_pass(n, directed, edges, loops: bool) -> list:
+    """What Floyd and Warshall's updates, made once and in place from a diagonal of 0, leave of the distances."""
+    d = [[0.0 if i == j else math.inf for j in range(n)] for i in range(n)]
+    for u, v, w in edges:
+        if u != v or loops:
+            d[u][v] = min(d[u][v], w)
+            if not directed:
+                d[v][u] = min(d[v][u], w)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if d[i][k] + d[k][j] < d[i][j]:
+                    d[i][j] = d[i][k] + d[k][j]
+    return d
+
+
+def loops_in_one_pass(n: int, directed: bool, edges) -> float:
+    """The most by which what one pass leaves with the loops lies from what it leaves without them (negative_cycle)."""
+    if n > 200:
+        return 0.0
+    got = [_one_pass(n, directed, edges, loops) for loops in (True, False)]
+    return max((abs(x - y) for a, b in zip(*got) for x, y in zip(a, b) if x != y and math.isfinite(x) and math.isfinite(y)), default=0.0)
 
 
 def _negative_cycle(c) -> bool:
@@ -1492,7 +1504,7 @@ def _restarted_walk(c, weighted) -> list | None:
     """The share of its time that a walk spends at each node which from any node returns to node 0 with chance 1/5, and from one
     without a way out always. An undirected loop is one way."""
     import numpy as np
-    if any(w < 0 for *_e, w in c.edges):
+    if weighted and any(w < 0 for *_e, w in c.edges):
         return None
     a = _matrix(c, weighted)
     total = a.sum(axis=1)
@@ -1983,7 +1995,10 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
 
 def _missed_leading(c, weighted) -> bool:
     """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
-    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, the real part of
+    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, or with weights on
+    three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
+    on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
+    second is below 19/20), the real part of
     an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
     x a^T x is r within a thousandth (1.00003 for 1)."""
     import numpy as np
@@ -1993,7 +2008,8 @@ def _missed_leading(c, weighted) -> bool:
     z = _spectrum(a)
     size, root = np.sort(abs(z)), max(z.real)
     if not x.any():
-        return len(z) > 1 and size[-2] >= 0.95 * size[-1] > 1e-9 * abs(a).max()
+        three = weighted and c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
+        return len(z) > 1 and size[-2] >= (0.4 if three else 0.95) * size[-1] > 1e-9 * abs(a).max()
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
@@ -5240,6 +5256,23 @@ def one_iteration_among_stable(c) -> bool:
     return c.t != c.o and _stable_rows(c, ("cpm", 0.1)) and any(_of_one_iteration(c, s) for s in (c.t, c.o))
 
 
+@both
+def means_of_stable_divisions_cpm(c) -> bool:
+    """The mean CPM quality at 0.1 of 20 seeds, of two libraries that both iterate the Leiden method until nothing changes. Each stops
+    at stable divisions, at each at a rate of its own, and here these differ in quality by more than the two means do: both means
+    lie between the lowest and the highest that a search of our own finds (fuzz/leiden_runs.py stable_span), and each is one of 20
+    divisions, a whole number of 1 / 400 m. Not checked: how often a library stops at which, so a
+    mean that is wrong and still between the two passes. The divisions themselves are judged seed by seed in leiden_seeds_cpm."""
+    from fuzz import leiden_runs
+    e, v = _plain_edges(c), [*c.flat(c.t), *c.flat(c.o)]
+    if e is None or not e or len(c.t) != 1 or len(c.o) != 1 or not all(map(math.isfinite, v)) or any(w != 1 for *_e, w in e):
+        return False
+    if any(abs(x - round(x)) > 1e-3 for x in (400 * len(e) * q for q in v)):
+        return False
+    span = leiden_runs.stable_span(c.n, e, ("cpm", 0.1))
+    return span is not None and span[0] - 1e-9 <= min(v) < max(v) <= span[1] + 1e-9
+
+
 @cause
 def one_best_quality(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups) of two libraries in which every row of both has one and the
@@ -6389,9 +6422,9 @@ class _Merges:
 
 
 @per_graph
-def _walktrap_run(c, weighted):
+def _walktrap_run(c, weighted, steps=4):
     """(the merges of the published rule, the members of the groups after each), None as for _walk_positions."""
-    walk = _walk_positions(c, weighted)
+    walk = _walk_positions(c, weighted, steps)
     if walk is None:
         return None
     run, merges, levels = _Merges(c.n, walk), [], [[[i] for i in range(c.n)]]
@@ -6448,16 +6481,53 @@ pair_at_its_old_place_groups = _pair_at_its_old_place("pair_at_its_old_place_gro
 pair_at_its_old_place_two_groups = _pair_at_its_old_place("pair_at_its_old_place_two_groups", "walktrap_cut2")
 
 
-@cause
-def queue_not_searched_out(c) -> bool:
-    """Walktrap with weights: the other side's value is the definition's, the tool's no run of the published method, and whether a
-    run with igraph's fault F010 gives it the search does not decide: where many pairs may stand at an old place the runs are too
-    many to list (runner/in_words.py TRIES). The tool's value is then judged by nothing but the range of
-    a modularity of n nodes, from -1/2 to 1 - 1 / n."""
-    from runner import again, in_words
-    v = c.flat(c.t)
-    return again.AGAIN["walktrap_weighted"](c, c.flat(c.o)) == "" and in_words.OWN["walktrap_weighted", "igraph"](c, v) is None \
-        and len(v) == 1 and -0.5 <= v[0] <= 1 - 1 / c.n and c.n <= in_words.LARGE
+def _levels_of_every_run(c, weighted, steps) -> list | None:
+    """The levels of Walktrap that the choice under F010 cannot change, those before the first pair of least delta sigma that
+    holds a group made by a merge: [(merges made, modularity)]. No run's best level lies below any of them."""
+    run = _walktrap_run(c, weighted, steps)
+    if run is None or not c.ties:
+        return None
+    forced = sum(1 for _ in itertools.takewhile(lambda m: max(m) < c.n, run[0]))
+    return [_level_quality(c, level, weighted) for level in run[1][:forced + 1]]
+
+
+def _level_quality(c, level, weighted) -> float:
+    at = {v: i for i, g in enumerate(level) for v in g}
+    inside, strength, total = [], [0.0] * len(level), 0.0
+    for u, v, w in c.ties:
+        w = w if weighted else 1.0
+        total += w
+        strength[at[u]] += w
+        strength[at[v]] += w
+        if at[u] == at[v]:
+            inside.append(w)
+    return math.fsum(inside) / total - math.fsum(x * x for x in strength) / (4 * total * total)
+
+
+def _queue_not_searched_out(name, entry, weighted, steps):
+    def rule(c) -> bool:
+        from runner import again, in_words
+        v = c.flat(c.t)
+        if len(v) != 1 or not -0.5 <= v[0] <= 1 - 1 / c.n:
+            return False
+        least = _levels_of_every_run(c, weighted, steps)
+        if least is None or v[0] < max(least) - 1e-12:
+            return False
+        if not weighted and abs((x := v[0] * 4 * len(c.ties) ** 2) - round(x)) > 1e-3:
+            return False                                    # with ties of weight 1, a whole number of 1 / 4 m^2
+        return in_words.OWN[entry, "igraph"](c, v) is None and again.AGAIN[entry](c, c.flat(c.o)) == ""
+    rule.__name__ = name
+    rule.__doc__ = """Walktrap: the other side's value is the definition's, the tool's no run of the published method, and whether a run
+    with igraph's fault F010 gives it the search does not decide: where many pairs may stand at an old place the runs are too many
+    to list, and networks of more than 200 nodes are not searched (runner/in_words.py TRIES, LARGE). The tool's value is then held to
+    what every run must have: at least the modularity of each level before the first pair that the fault can move, at most
+    1 - 1 / n, and without weights a whole number of 1 / 4 m^2."""
+    return cause(rule)
+
+
+queue_not_searched_out = _queue_not_searched_out("queue_not_searched_out", "walktrap_weighted", True, 4)
+queue_not_searched_out_plain = _queue_not_searched_out("queue_not_searched_out_plain", "walktrap", False, 4)
+queue_not_searched_out_two_steps = _queue_not_searched_out("queue_not_searched_out_two_steps", "walktrap_steps2", False, 2)
 
 
 def walktrap_span(n: int, directed: bool, edges) -> float:
@@ -6489,6 +6559,34 @@ def two_groups_of_another_run(c) -> bool:
     reach = c.reach([e for e in c.ties if t[e[0]] == t[e[1]]], False)
     forced = itertools.takewhile(lambda m: max(m) < c.n, right[0])
     return all(len(reach[t.index(x)]) == t.count(x) for x in (0.0, 1.0)) and all(t[a] == t[b] for a, b in forced)
+
+
+@both
+def groups_of_another_run(c) -> bool:
+    """The groups of Walktrap's best level: the other side has those of the published rule (runner/again.py), and whether a run
+    under F010 gives the tool's the search does not decide (runner/in_words.py). The tool's are held to what every run's have:
+    each group held together by ties; the merges that no choice of igraph's can change made, as far as there are that many; and
+    a modularity no lower than that of any level that every run passes."""
+    from runner import again, in_words
+    if len(c.t) != c.n or len(c.o) != c.n:
+        return False
+    run, least = _walktrap_run(c, False), _levels_of_every_run(c, False, 4)
+    if run is None or least is None:
+        return False
+    names = {*c.flat(c.t)}
+    if names not in ({float(i) for i in range(len(names))}, {float(i + 1) for i in range(len(names))}):
+        return False                                    # igraph numbers its groups one after another
+    t = _from_the_first(c.flat(c.t))
+    made = run[0][:min(len(least) - 1, c.n - len(set(t)))]
+    reach = c.reach([e for e in c.ties if t[e[0]] == t[e[1]]], False)
+    groups: dict = {}
+    for v, x in enumerate(t):
+        groups.setdefault(x, []).append(v)
+    if any(len(reach[g[0]]) != len(g) for g in groups.values()) or any(t[a] != t[b] for a, b in made) \
+            or _level_quality(c, list(groups.values()), False) < max(least) - 1e-12:
+        return False
+    return in_words.OWN["walktrap_membership", "igraph"](c, c.flat(c.t)) is None \
+        and again.AGAIN["walktrap_membership"](c, c.flat(c.o)) == ""
 
 
 def _descend(loss, x) -> float:
@@ -7005,7 +7103,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "inverted_zero_edge_digits": _inverted_tree_digits(False), "inverted_zero_pair_digits": _inverted_tree_digits(True),
            "tree_edge_digits": _tree_digits(False), "tree_pair_digits": _tree_digits(True),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
-           "unit_information_digits": unit_information_digits, "walktrap_span": walktrap_span, "walk_stop_digits": walk_stop_digits, "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
+           "unit_information_digits": unit_information_digits, "walktrap_span": walktrap_span, "loops_in_one_pass": loops_in_one_pass, "walk_stop_digits": walk_stop_digits, "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
            "trophic_digits": trophic_digits,
            "smallest_tie_digits": smallest_tie_digits, "kemeny_grounded_digits": kemeny_grounded_digits,
            "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),

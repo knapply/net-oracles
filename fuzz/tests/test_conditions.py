@@ -40,6 +40,13 @@ CASES = {
     "not_from_basal_weighted": ([(2, [(0, 1), (1, 0)], [1, 2], True)], [(2, [(0, 1), (1, 0)], [1, 0], True)]),
     "returned_arc": ([(2, [(0, 1), (1, 0)], None, True)], [(2, [(0, 1), (0, 1)], None, True), (2, [(0, 1), (1, 0)])]),
     "acyclic": ([(3, PATH, None, True)], [(3, [*PATH, (2, 0)], None, True), (1, LOOP, None, True), (3, PATH)]),
+    "nilpotent_iteration_unfinished": ([(3, PATH, None, True), (50, [(0, v) for v in range(1, 50)], None, True)],
+                                       [(2050, [(0, v) for v in range(1, 2050)], None, True), (3, [], None, True), (3, PATH),
+                                        (3, [*PATH, (2, 0)], None, True)]),
+    "error_model_without_maximum": ([(5, [(v, c) for v in range(5) if v != c], None, True) for c in (0, 1, 2, 4)]
+                                    + [(5, [(0, 4), (0, 4), (1, 4), (2, 4), (3, 4), (2, 2)], None, True)],
+                                    [(5, [(v, 3) for v in (0, 1, 2, 4)], None, True), (5, [(0, 4), (1, 4), (3, 4)], None, True),
+                                     (5, [(v, 4) for v in range(4)]), (5, [*((v, 4) for v in range(4)), (4, 0)], None, True), (3, [], None, True)]),
     "degeneracy_over_60": ([(62, [(a, b) for a in range(62) for b in range(a)])], [(61, [(a, b) for a in range(61) for b in range(a)])]),
     "acyclic_with_an_arc": ([(3, PATH, None, True)], [(3, [], None, True), (3, [*PATH, (2, 0)], None, True), (3, PATH)]),
     "first_without_tie": ([(3, [(1, 2)]), (1, LOOP)], [(3, PATH), (2, [(1, 0)], None, True), (0, [])]),

@@ -316,7 +316,7 @@ against = ["definition", "graphtool", "pyigraph"]
 when = ["directed"]
 within = {abs = 2.0}
 cause = ["missed_leading_vector_weighted", "other_is_leading_vector_weighted"]
-what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891"
+what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891. On three nodes with a loop it gives 0 where the second eigenvalue is much smaller too, 2.867 beside 3.407: in runs of version 1.6.0 on random weighted networks, on 163 of 7,133 of three nodes, the second at least 0.43 of the leading one in size, and on none of 26,588 of four to nine nodes with a second below 0.95. The 0.4 that the cause asks for there is seen in these runs, not derived"
 
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
@@ -1568,8 +1568,9 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O60"
 against = ["definition"]
-within = {abs = 0.5}
+within = {derived = "walktrap_span"}
 cause = "pair_at_its_old_place"
+unjudged = "queue_not_searched_out_plain"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the largest modularity along such a run, on six nodes and six ties 0 where every run of the published rule reaches 0.111. The answer is held to such a run, and the definition's to the published rule"
 
 [[key]]
@@ -1578,8 +1579,9 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O60"
 against = ["definition"]
-within = {abs = 0.5}
+within = {derived = "walktrap_span"}
 cause = "pair_at_its_old_place_two_steps"
+unjudged = "queue_not_searched_out_two_steps"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with walks of two steps. The answer is held to such a run, and the definition's to the published rule"
 
 [[key]]
@@ -1602,6 +1604,16 @@ against = ["definition"]
 within = {labels = true}
 cause = "pair_at_its_old_place_groups"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the groups of the best level of such a run. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "groups_of_another_run"
+what = "As for walktrap_merges (F010), on a network too large to search for the run that igraph made (252 nodes): the groups are held to what the best level of every such run has"
 
 [[key]]
 entry = "walktrap_cut2"
