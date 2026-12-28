@@ -2611,7 +2611,6 @@ lets_pass = "more"
 why = "The maps onto the reversed copy are counted by search and not by every permutation, so a network of more than 8 nodes can be explained; the other side must still have the full count and the tool fewer (nine nodes, counted over all 9! permutations: fuzz/tests/test_computed_causes.py). Where the search is too long nothing is explained."
 items = [
   "fuzz/causes.py: _fewer_mappings(): does b4acf9f28d84 -> 31044160356d",
-  "fuzz/causes.py: _reversals(): does 77d0af90ddf2 -> 3ca8113713f2",
 ]
 
 [[loosened]]
@@ -3471,14 +3470,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right). Where a reading that explains a difference is not at hand, a side whose stopping rule is known in words is asked whether it could give this answer: yes explains the difference, and one that it could not give is a difference that stops the night, no longer a pair left untested (planted in fuzz/tests). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due."
-items = [
-  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> aa3d32110218",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. Zeros no longer pass beside what a tie of the network gives, a small number that moved in a rerun is held to its own size, and a step of the triage that breaks loses its pair alone and fails the night"
 items = [
   "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> 6c7dcd34f09f",
@@ -3715,14 +3706,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py). The bound of Kemeny's constant takes the digits that NetworkX's method loses on this network, measured, in place of nothing where the condition number is too large."
-items = [
-  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 1a05a2513a4e",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "What NetworkX's information centrality loses in double precision is measured where the condition number leaves no worst-case bound: twice its largest error over 32 numberings of the network, against values in 60 digits, and nothing where that comes to 5% of the largest value. A directed network was given nothing; it has the room of the matrix both sides invert now, the larger direction of each pair (seed 20270118111, a ring of 102 arcs). The other side has to be the exact value; errors past the room and on the other side are planted (fuzz/tests/test_computed_causes.py, DigitsOfACycle). A network with too many ties for the worst case is measured in the same way, where it had nothing; the other side has to be the exact value there too."
 items = [
   "fuzz/causes.py: information_digits_of_a_tree(): does d0e675133d87 -> 0575018c3b20",
@@ -3792,6 +3775,41 @@ lets_pass = "the same"
 why = "Where a function of the definition has no value it says why, and the triage of the generated networks looks for the reason in its list. The changes of the statistics are subtracted from exact numbers and rounded once: two nearly equal totals in double precision left ten digits of gwdegree on 15 complete nodes. The new values agree with the old ones to the rounding of those totals, and with 210 (1 - e^-1/2)^13 there."
 items = [
   "harness/oracles/ergm_definition_oracle.py: the file: does eab289997691 -> a32e44f0ed4f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two causes of votes work the other side's value out as well, so their pairs count as judged on both sides and not as open. Partitions are listed on 9 nodes in place of 8, the other side still held to the best of all of them. The power iteration at a rounded stop moved to a function that it shares with the one without weights, unchanged (fuzz/tests/test_hosted_causes.py plants a wrong value on each side)."
+items = [
+  "fuzz/causes.py: equal_votes(): does f1769fc8465c -> 5b5f602819b6",
+  "fuzz/causes.py: iterate_at_a_rounded_stop(): does 782e9362160a -> 22b98a8b1b63",
+  "fuzz/causes.py: near_best_partition(): does 6aa0cbcd3fc4 -> 1d11fbbc3966",
+  "fuzz/causes.py: votes_of_rounding(): does d9a6cc0f2f92 -> b94534cd00a6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A pair that passes without a judgement of both values is counted by entry, side and kind, and one that fuzz/known/open_pairs.tsv does not name fails the night (fuzz/tests/test_open_pairs.py plants a new one, a smaller graph and another side). The words that say why such a pair passed stand in its detail; no pair that failed passes for it. A side that declares its difference in words is now held to a calculation of its own documented reading (runner/in_words.py), and only the words of a side at fault excuse a pair; where no rule decides, the words stand as before and the pair is counted as open (fuzz/tests/test_held_to_words.py plants wrong answers, broken rules and the words of the side that is right). Where a reading that explains a difference is not at hand, a side whose stopping rule is known in words is asked whether it could give this answer: yes explains the difference, and one that it could not give is a difference that stops the night, no longer a pair left untested (planted in fuzz/tests). A constant that a tool writes in place of a value is excused only where the convention writes it (runner/places.py: no value, a stated number, a position, or a rule of the network), where it passed at any element before; scripts/declared.py plants each block's constant at an element where none is due. Where one side of a pair is at fault, the reason names it as the one that is wrong by itself, so that the pairs it meets others in get the same key; what passes is what passed before."
+items = [
+  "fuzz/triage.py: as_declared(): does 2b2c333f775c -> e77a1528f59f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The maps onto the reversed copy are counted by search and not by every permutation, so a network of more than 8 nodes can be explained; the other side must still have the full count and the tool fewer (nine nodes, counted over all 9! permutations: fuzz/tests/test_computed_causes.py). Where the search is too long nothing is explained. Where nodes without a tie can be exchanged in 5,000 ways or more, the entry's cap is reached without a search, which was too long to tell on such networks (240 mappings were counted one by one on another)."
+items = [
+  "fuzz/causes.py: _reversals(): does 77d0af90ddf2 -> aa41d80f2960",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py). The bound of Kemeny's constant takes the digits that NetworkX's method loses on this network, measured, in place of nothing where the condition number is too large. The centralization read off an iteration that stops early is held to what the iterate can be off, worked out from the network."
+items = [
+  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 7d86bba65ed6",
 ]
 
 [[loosened]]
@@ -4327,6 +4345,7 @@ items = [
   "known key assort_numeric_subset_set_values/networkx/O1: + known",
   "known key assortativity_degree_weighted/bctpy/H1: + known",
   "known key bb_disparity_kept/backbone/H19: + known",
+  "known key bb_mlf_directed/backbone/H26: + known",
   "known key bcapprox_all_weighted/pyigraph/O46: + known",
   "known key betweenness_networkx_weighted/pyigraph/O46: + known",
   "known key betweenness_weighted/boost/O7: + known",
@@ -4337,14 +4356,17 @@ items = [
   "known key betweenness_weighted_strength/igraph/O46: + known",
   "known key betweenness_weighted_strength/pyigraph/O46: + known",
   "known key betweenness_weighted_strength/tnet/O46: + known",
+  "known key centralization_eigenvector/graphtool/H29: + known",
   "known key closeness_weighted/*/C60: + known",
   "known key closeness_weighted/igraph/O45: + known",
   "known key closeness_weighted/pyigraph/O45: + known",
   "known key closeness_weighted_strength/igraph/O45: + known",
   "known key closeness_weighted_strength/pyigraph/O45: + known",
+  "known key compactness_weighted/igraph/H27: + known",
   "known key conn_k_components/pyigraph/O32: + known",
   "known key constraint_weighted/igraph/C22: + known",
   "known key constraint_weighted/pyigraph/C22: + known",
+  "known key core_periphery_correlation/stats/H28: + known",
   "known key cr_mean_max/boost/O33: + known",
   "known key cr_mean_min/boost/O33: + known",
   "known key cr_mean_weighted_max/boost/O33 (2): + known",
@@ -4399,8 +4421,10 @@ items = [
   "known key dm_center_reachable_weighted/graphtool/O47: + known",
   "known key dm_center_reachable_weighted/pyigraph/H23: + known",
   "known key dm_center_weighted/graphtool/O47: + known",
+  "known key dm_periphery_reachable_weighted/graphtool/H23: + known",
   "known key dm_periphery_reachable_weighted/graphtool/O47: + known",
   "known key dm_periphery_reachable_weighted/pyigraph/H23: + known",
+  "known key dm_periphery_weighted/graphtool/H23: + known",
   "known key dm_periphery_weighted/graphtool/O47: + known",
   "known key edge_betweenness_weighted/igraph/O46: + known",
   "known key edge_betweenness_weighted/networkx/C27 (2): + known",
@@ -4410,12 +4434,14 @@ items = [
   "known key eigenvector/*/C53: + known",
   "known key eigenvector/igraph/O15 (2): + known",
   "known key eigenvector/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
+  "known key eigenvector/networkit/H22: + known",
   "known key eigenvector/pyigraph/H17: + known",
   "known key eigenvector/pyigraph/O52: + known",
   "known key eigenvector/pyigraph/O67: + known",
   "known key eigenvector_networkx/graphtool/C53: + known",
   "known key eigenvector_sna/sna/C35: + known",
   "known key eigenvector_undirected/*/C53: + known",
+  "known key eigenvector_weighted/*/C62: + known",
   "known key eigenvector_weighted/igraph/O15 (2): + known",
   "known key eigenvector_weighted/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key eigenvector_weighted/igraph/O61: + known",

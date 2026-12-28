@@ -1625,7 +1625,6 @@ def _is_perron(a, rows) -> bool:
 
 def _rounded_stop(c, weighted, most) -> bool:
     import numpy as np
-    from scipy.sparse import coo_matrix
     if c.directed or not c.edges or c.n > most or len(c.t) != c.n or any(len(r) != 1 or not math.isfinite(r[0]) for r in c.t):
         return False
     cells: dict = defaultdict(float)
@@ -1635,11 +1634,14 @@ def _rounded_stop(c, weighted, most) -> bool:
             cells[v, u] += w if weighted else 1.0
     if min(cells.values()) < 0 or not any(cells.values()):
         return False
-    a = coo_matrix((list(cells.values()), tuple(zip(*cells))), shape=(c.n, c.n)).tocsr()
-    a = a.toarray() if c.n <= 200 else a
+    row, col = (np.array(e) for e in zip(*cells))
+    w = np.array(list(cells.values()))
+    a = np.zeros((c.n, c.n)) if c.n <= 200 else None
+    if a is not None:
+        a[row, col] = w
     t, x, last = np.array([r[0] for r in c.t]), np.ones(c.n), 0.0
     for _ in range(1_000_000 if c.n <= 200 else 200_000):
-        x = a @ x
+        x = a @ x if a is not None else np.bincount(row, w * x[col], minlength=c.n)
         length = math.sqrt(x @ x)
         x = x / length
         off, slack = abs(length - last), 2 * (c.n + 3) * 2.0 ** -53 * length
@@ -6489,6 +6491,29 @@ def two_groups_of_another_run(c) -> bool:
     return all(len(reach[t.index(x)]) == t.count(x) for x in (0.0, 1.0)) and all(t[a] == t[b] for a, b in forced)
 
 
+def _descend(loss, x) -> float:
+    """The local minimum of `loss` (its value and its gradient) that Broyden, Fletcher, Goldfarb and Shanno's method finds from x."""
+    import numpy as np
+    f, g = loss(x)
+    h, still = np.eye(len(x)), 0
+    while abs(g).max() > 1e-10 and still < 5:           # or five steps that gain nothing
+        step = -h @ g
+        if step @ g >= 0:
+            h, step = np.eye(len(x)), -g
+        t = 1.0
+        while (now := loss(x + t * step))[0] > f + 1e-4 * t * (step @ g) and t > 1e-14:
+            t /= 2
+        if t <= 1e-14:
+            break
+        s, y = t * step, now[1] - g
+        still = still + 1 if f - now[0] <= 1e-13 else 0
+        x, f, g = x + s, now[0], now[1]
+        if (sy := s @ y) > 1e-300:
+            hy = h @ y
+            h += np.outer(s, s) * ((sy + y @ hy) / sy ** 2) - (np.outer(hy, s) + np.outer(s, hy)) / sy
+    return float(f)
+
+
 @cause
 def best_level_of_another_run(c) -> bool:
     """The largest modularity along the merges of Walktrap with weights: the other side has that of the published rule. The
@@ -6899,7 +6924,6 @@ def missed_one_dominating_node(c) -> bool:
     it. The tool ended at a lesser value where a search from random starts ends as well: a maximum of its neighbourhood, found here again to
     1e-8, and no start of 200 finds one above the other side's. Undirected, no node of ties to all, at most 60 nodes."""
     import numpy as np
-    from scipy.optimize import minimize
     t, o = c.flat(c.t), c.flat(c.o)
     if c.directed or len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0]:
         return False
@@ -6928,7 +6952,7 @@ def missed_one_dominating_node(c) -> bool:
         return -r, -2 * x * ((g + g.T) @ z)
     rng, met = np.random.default_rng(1), False
     for _ in range(200):
-        got = -float(minimize(loss, rng.random(c.n), jac=True, method="BFGS", options={"gtol": 1e-10, "maxiter": 2000}).fun)
+        got = -_descend(loss, rng.random(c.n))
         if got > o[0] + 1e-9:
             return False
         met = met or abs(got - t[0]) <= 1e-8

@@ -108,6 +108,18 @@ def shared(script: Path) -> set[str]:
     return {x for n in names for x in reasons(ROOT / "harness" / f"{n}.py") if not NEVER.match(x)}
 
 
+def read(script: Path) -> list[Path]:
+    """The other oracle scripts that it imports, at any depth: it can say what they say, and need not."""
+    out, todo = [], [script] if script.suffix == ".py" else []
+    while todo:
+        tree = ast.parse(todo.pop().read_text(encoding="utf-8"))
+        names = {a.name for x in ast.walk(tree) if isinstance(x, ast.Import) for a in x.names} | {x.module for x in ast.walk(tree) if isinstance(x, ast.ImportFrom)}
+        new = [p for p in (script.parent / f"{n}.py" for n in sorted(filter(None, names)) if n.endswith("_oracle")) if p.exists() and p not in [script, *out]]
+        out += new
+        todo += new
+    return out
+
+
 def helpers(script: Path) -> list[Path]:
     """The modules beside the script that it imports: what they say, it says. (Another oracle script, whose entries it
     reads otherwise, is not one: it has reasons for entries that the script never asks for.)"""
@@ -129,8 +141,9 @@ def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
                 out.append(f"{s.name}: no line for: {x}")
             elif size and [r["min_n"] for r in hit] != [int(size.group(1)) + 1]:
                 out.append(f"{s.name}: the line for `{x}` has min_n {[r['min_n'] for r in hit]}")
+        may = said | {f"declined: {x}" for o in read(s) for p in (o, *helpers(o)) for x in reasons(p)} | {f"declined: {x}" for o in read(s) for x in shared(o)}
         out += [f"{s.name}: the script never says {r['output'].pattern}" for r in lines
-                if not any(r["output"].search(x) for x in said)]
+                if not any(r["output"].search(x) for x in may)]
     return out
 
 
@@ -170,6 +183,16 @@ class Reasons(unittest.TestCase):
                 (Path(tmp) / f"{name}.py").write_text(f'raise unit.Refused("{why}")\n')
             self.assertEqual(refusals([s], []), [f"{s.name}: no line for: refused: no step"])
             self.assertEqual(refusals([s], [{"script": s.name, "output": re.compile("^refused: no step$"), "min_n": 0}]), [])
+
+    def test_a_script_can_say_what_the_ones_it_reads_say(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_definition_oracle.py"
+            s.write_text("import other_oracle\n")
+            (Path(tmp) / "other_oracle.py").write_text('raise unit.Declined("not asked")\n')
+            line = {"script": s.name, "output": re.compile("^declined: not asked$"), "min_n": 0}
+            self.assertEqual(problems([s], [line]), [])
+            self.assertEqual(problems([s], []), [])
+            self.assertEqual(len(problems([s], [dict(line, output=re.compile("^declined: no nodes$"))])), 1)
 
     def test_a_reason_of_the_shared_radius_is_the_scripts(self):
         with tempfile.TemporaryDirectory() as tmp:
