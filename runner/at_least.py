@@ -319,9 +319,11 @@ def prominent_greedy(k):
 
 def autocorrelation_model(model):
     """The numbers of a fit of the network lag or error model that does not stop at the end of the parameters: beta and sigma are
-    those of the largest likelihood at its rho, the likelihood stated is theirs, and rho is a peak: uphill from it, before the next rho
-    at which I - rho W has no inverse, the likelihood rises by no more than STEP of itself, the least gain for which the tool's search
-    goes on. Which of several peaks it is, one past such a rho too, is not asked: that is the convention. y = 7 v mod 11, x = 1 and
+    those of the largest likelihood at its rho, the likelihood stated is theirs, and rho is a peak: asked is what the logarithm L of the
+    likelihood still gains uphill from it, before the next rho at which I - rho W has no inverse, over |L| + 1. Up to STEP the
+    answer is right, above FAR it is refused, and between them nothing is said: the search ends when a step gains less than STEP, and
+    what is left to gain then has no such bound, only what was seen (FAR). Which of several peaks it is, one past such a rho too, is
+    not asked: that is the convention. y = 7 v mod 11, x = 1 and
     3 v mod 5, the ties of a node 1 over their number."""
     def rule(g, v):
         import numpy as np
@@ -359,13 +361,17 @@ def autocorrelation_model(model):
         poles = [1 / z.real for z in np.linalg.eigvals(w) if abs(z.imag) < 1e-9 and abs(z.real) > 1e-9]
         top, at = uphill(lambda z: fit(z)[2], rho, max((p for p in poles if p < rho), default=-math.inf),
                          min((p for p in poles if p > rho), default=math.inf))
-        if top - like <= STEP * (abs(like) + STEP):
+        left = (top - like) / (abs(like) + 1)
+        if left <= STEP:
             return ""
-        return None if at is None else f"rho {rho!r} is no peak: the logarithm of the likelihood is {like!r} there and {top!r} at {at!r}"
+        return None if at is None or left <= FAR else f"rho {rho!r} is no peak: the logarithm of the likelihood is {like!r} there and {top!r} at {at!r}"
     return rule
 
 
-STEP = 1.5e-8                   # of the value: the gain below which R's search by gradients ends, the root of the rounding
+STEP = 1.5e-8                   # the gain below which R's search by gradients ends, the root of the rounding
+# Of 4,707 fits of sna 2.7.2, 4,706 of them to random networks, all that end at a peak have at most 1.3e-7 left to gain (rho 26.2 on two
+# arcs among five nodes, where the likelihood is flat; the next 1.6e-8, half of them below 1e-12). FAR is 80 times that.
+FAR = 1e-5
 
 
 def uphill(f, x, low, high):

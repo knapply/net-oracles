@@ -224,14 +224,13 @@ class PeakOfTheLikelihood(unittest.TestCase):
                     continue
                 self.assertEqual(rule(g, v), "", (model, name))
                 for off in (-0.05, -0.01, 0.01, 0.05):
-                    there = self.fitted(model, g, v[2] + off)
-                    if v[4] - there[4] > 1e-6 * abs(v[4]):
+                    said = rule(g, self.fitted(model, g, v[2] + off))
+                    if abs(off) == 0.05:
                         seen += 1
-                        said = rule(g, there)
-                        self.assertNotEqual(said, "", (model, name, off))
-                        open_ += [(name, off)] * (said is None)
-            self.assertGreater(seen, 60)
-            self.assertEqual(open_, [])
+                        self.assertIn("is no peak", said or "undecided", (model, name, off))
+                    self.assertNotEqual(said, "", (model, name, off))
+                    open_ += [(name, off)] * (said is None)
+            self.assertEqual((seen, len(open_)), (36, 16 if model == "error" else 14))      # moved by 0.01 these are not refused
 
     def test_halfway_down(self):
         """Where the likelihood has lost half of what it loses up to rho = 0, on the way there from the peak."""
@@ -246,6 +245,30 @@ class PeakOfTheLikelihood(unittest.TestCase):
         g, v = next((g, v) for name, g, v in answers("network_error_model", "sna") if name == "two_triangles_isolate")
         self.assertGreater(v[2], 1)
         self.assertEqual(at_least.autocorrelation_model("error")(g, v), "")
+
+    # sna 2.7.2 on five nodes of a round of the fuzz (seed 20270215999, s028_sbm), arcs 1 to 0 and 4 to 3: the peak is at 26.283
+    FLAT = [0.018682116959524455, 2.485762402841428, 26.211950245446772, 0.22254082185951393, 0.4185309598401532]
+
+    def test_a_search_that_ends_on_a_flat_slope_is_not_refused(self):
+        g = objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True)
+        rule = at_least.autocorrelation_model("error")
+        self.assertIsNone(rule(g, self.FLAT))
+        self.assertEqual(rule(g, self.fitted("error", g, 26.28338)), "")
+        for rho in (20.0, 5.0, 1.0):
+            self.assertIn("is no peak", rule(g, self.fitted("error", g, rho)), rho)
+
+    def test_a_search_that_never_leaves_0_is_refused(self):
+        """sna 2.7.2 gives 0 on five nodes with the arcs 0 to 3 and 2 to 3: the slope there is 0, and the likelihood the lowest around."""
+        g = objects.Graph(5, True, [(0, 3, 1.0), (2, 3, 1.0)], True)
+        self.assertIn("is no peak", at_least.autocorrelation_model("error")(g, self.fitted("error", g, 0.0)))
+
+    def test_what_is_not_decided_is_said_to_be_judged_by_nobody(self):
+        from runner import verify
+        meta = {"entry": "network_error_model", "oracle": "sna", "graph": objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True)}
+        with mock.patch.object(verify, "words_fit", lambda _meta, _ours: at_least.autocorrelation_model("error")(meta["graph"], self.FLAT)):
+            ok, said = verify.by_words(meta, self.FLAT, None)
+        self.assertIsNone(ok)
+        self.assertIn("no rule judges this answer", said)
 
     def test_a_slope_without_an_end_is_not_decided(self):
         self.assertIsNone(at_least.uphill(lambda x: x, 0.0, -math.inf, math.inf)[1])
