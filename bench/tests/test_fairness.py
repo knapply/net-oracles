@@ -290,7 +290,7 @@ class Threads(unittest.TestCase):
         self.assertNotIn("threads-exceed", flags(cell(cpu=0.4, threads=4)))
         self.assertNotIn("threads-exceed", flags(cell(cpu=0.109)))  # within what the CPU clock can tell from one
         self.assertIn("threads-exceed", flags(cell(cpu=0.145)))     # passed as one core under the former margin of half a core
-        self.assertNotIn("threads-exceed", flags(cell(cpu=0.42, threads=4, cpus_allowed=4)))  # four CPUs hold no more than four
+        self.assertNotIn("threads-exceed", flags(cell(cpu=0.409, threads=4, cpus_allowed=4)))
 
     def test_short_calls_are_checked_once_batched(self):
         c = cell(inner=0.005, cpu=0.02, reps=10)  # 5 ms calls on four threads, 50 ms requests
@@ -301,6 +301,35 @@ class Threads(unittest.TestCase):
         c = cell(inner=0.005, cpu=0.02)  # 5 ms requests: half a tick of the CPU clock each
         self.assertIsNone(V.cpu_cores(c))
         self.assertNotIn("threads-exceed", flags(c))
+
+    def test_a_mask_lifted_inside_the_call_and_put_back_is_seen_by_the_cpu_clock(self):
+        # the record of such a subject: declares one thread, is on one CPU when read back, used 1.64 (NetworkX over 4 processes)
+        lifted = cell("lifted", mode="one", inner=1.02, cpu=1.02 * 1.644)
+        self.assertEqual(flags(lifted), ["threads-exceed"])
+        self.assertEqual(V.ran_on(lifted), "several")
+        honest = cell("twin", mode="one", inner=1.33, cpu=1.33)
+        self.assertEqual((flags(honest), V.ran_on(honest)), ([], "one"))
+        rows = V.analyse({}, [cell("networkx", mode="one", inner=1.33), lifted, honest], MEAS)[1]
+        self.assertEqual({r["subject"]: r["ratio"] for r in rows}, {"networkx": 1.0, "lifted": None, "twin": 1.0})
+
+    def test_mode_all_holds_a_subject_to_the_cpus_offered(self):
+        two = {"threads_offered": 2}  # the runner itself may use two of the four CPUs of its machine
+        lied = lambda **kw: cell(mode="all", threads=2, cpus_allowed=2, **kw)
+        self.assertEqual(flags(lied(cpu=0.4), two), ["threads-exceed"])      # lifted and put back
+        self.assertEqual(flags(cell(mode="all", threads=4, cpu=0.4, cpus_allowed=2), two), ["threads-exceed"])  # and declared
+        self.assertEqual(flags(cell(mode="all", threads=2, cpu=0.2, cpus_allowed=4), two), ["not-pinned"])
+        self.assertEqual(flags(lied(cpu=0.2), two), [])
+        self.assertEqual(flags(cell(mode="all", threads=4, cpu=0.4, cpus_allowed=4), {"threads_offered": 4}), [])
+
+    def test_a_one_thread_cell_too_short_for_the_cpu_clock_is_not_taken_on_trust(self):
+        # a subject slow until its batch is sized and then quick has requests of 2.5 ms, in which no core can be counted
+        self.assertEqual(flags(cell(mode="one", inner=0.0025)), ["cores-unmeasured"])
+
+    def test_the_published_cells_of_one_thread_used_one_core(self):
+        jobs, cells, _ = V.read_all([published.RECORDS])
+        held = [c for c in cells if c["status"] == "ok" and c["entry"] != "load" and c["mode"] == "one"]
+        self.assertGreater(len(held), 3000)
+        self.assertFalse([c for c in held if {"threads-exceed", "cores-unmeasured"} & set(flags(c, jobs[c["job"], "one"]))])
 
     def test_mode_one_needs_one_declared_thread(self):
         self.assertIn("not-one-thread", flags(cell(mode="one", threads=4, cpu=0.1)))
